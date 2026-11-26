@@ -32,7 +32,7 @@ public class BillingCustomerUserServiceAdapter implements BillingCustomerUserSer
 
     @Override
     public String regenerateApiKey(final UserId userId) {
-        return this.userApiService.regenerateApiKey(userId);
+        return this.userApiService.regenerateBusinessCustomerApiKey(userId);
     }
 
     @Override

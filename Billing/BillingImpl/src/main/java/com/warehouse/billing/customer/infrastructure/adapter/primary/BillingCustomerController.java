@@ -7,6 +7,7 @@ import com.warehouse.billing.customer.infrastructure.adapter.primary.api.Billing
 import com.warehouse.billing.customer.infrastructure.adapter.primary.api.CreateBillingCustomerApiRequest;
 import com.warehouse.billing.customer.infrastructure.adapter.primary.api.UpdateBillingCustomerApiRequest;
 import com.warehouse.billing.customer.infrastructure.adapter.primary.mapper.BillingCustomerWebMapper;
+import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.exception.ProblemDetails;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
@@ -28,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@AccessUserControl
+@AccessUserControl(minimumLevel = AccountLevel.MANAGER)
 @RestController
 @RequestMapping("/billing/customers")
 public class BillingCustomerController {

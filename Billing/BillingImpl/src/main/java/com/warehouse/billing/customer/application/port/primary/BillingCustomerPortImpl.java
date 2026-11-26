@@ -4,6 +4,11 @@ import com.warehouse.billing.customer.application.port.primary.command.CreateBil
 import com.warehouse.billing.customer.application.port.primary.command.UpdateBillingCustomerCommand;
 import com.warehouse.billing.customer.application.port.secondary.BillingCustomerRepository;
 import com.warehouse.billing.customer.application.port.secondary.BillingCustomerUserServicePort;
+import com.warehouse.billing.customer.domain.enumeration.BillingCustomerStatus;
+import com.warehouse.billing.customer.domain.event.BillingCustomerApiKeyRegenerated;
+import com.warehouse.billing.customer.domain.event.BillingCustomerBlocked;
+import com.warehouse.billing.customer.domain.event.BillingCustomerCreated;
+import com.warehouse.billing.customer.domain.event.BillingCustomerUnblocked;
 import com.warehouse.billing.customer.domain.exception.BillingCustomerException;
 import com.warehouse.billing.customer.domain.model.BillingCustomer;
 import com.warehouse.billing.customer.domain.service.BillingCustomerFactory;
@@ -11,6 +16,7 @@ import com.warehouse.billing.customer.domain.vo.BillingCustomerAccount;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -25,15 +31,19 @@ public class BillingCustomerPortImpl implements BillingCustomerPort {
 
     private final BillingCustomerFactory billingCustomerFactory;
 
+    private final DomainEventPublisher domainEventPublisher;
+
     private final Clock clock;
 
     public BillingCustomerPortImpl(final BillingCustomerRepository billingCustomerRepository,
                                    final BillingCustomerUserServicePort billingCustomerUserServicePort,
                                    final BillingCustomerFactory billingCustomerFactory,
+                                   final DomainEventPublisher domainEventPublisher,
                                    final Clock clock) {
         this.billingCustomerRepository = billingCustomerRepository;
         this.billingCustomerUserServicePort = billingCustomerUserServicePort;
         this.billingCustomerFactory = billingCustomerFactory;
+        this.domainEventPublisher = domainEventPublisher;
         this.clock = clock;
     }
 
@@ -51,6 +61,8 @@ public class BillingCustomerPortImpl implements BillingCustomerPort {
         final BillingCustomer billingCustomer = this.billingCustomerFactory.create(command.taxId(),
                 command.details(), account, this.clock.instant());
         this.billingCustomerRepository.create(billingCustomer);
+        this.domainEventPublisher.publish(new BillingCustomerCreated(billingCustomer.snapshot(),
+                this.clock.instant()));
         return billingCustomer;
     }
 
@@ -98,15 +110,25 @@ public class BillingCustomerPortImpl implements BillingCustomerPort {
     @Override
     @Transactional
     public String regenerateApiKey(final BillingCustomerId billingCustomerId) {
-        return this.billingCustomerUserServicePort.regenerateApiKey(get(billingCustomerId).userId());
+        final BillingCustomer billingCustomer = get(billingCustomerId);
+        final String apiKey = this.billingCustomerUserServicePort.regenerateApiKey(billingCustomer.userId());
+        this.domainEventPublisher.publish(new BillingCustomerApiKeyRegenerated(billingCustomer.snapshot(),
+                this.clock.instant()));
+        return apiKey;
     }
 
     @Override
     @Transactional
     public BillingCustomer block(final BillingCustomerId billingCustomerId) {
         final BillingCustomer billingCustomer = get(billingCustomerId);
+        final BillingCustomerStatus previousStatus = billingCustomer.status();
         billingCustomer.block(this.clock.instant());
+        if (previousStatus == billingCustomer.status()) {
+            return billingCustomer;
+        }
         this.billingCustomerRepository.update(billingCustomer);
+        this.domainEventPublisher.publish(new BillingCustomerBlocked(billingCustomer.snapshot(),
+                this.clock.instant()));
         return billingCustomer;
     }
 
@@ -114,8 +136,14 @@ public class BillingCustomerPortImpl implements BillingCustomerPort {
     @Transactional
     public BillingCustomer unblock(final BillingCustomerId billingCustomerId) {
         final BillingCustomer billingCustomer = get(billingCustomerId);
+        final BillingCustomerStatus previousStatus = billingCustomer.status();
         billingCustomer.unblock(this.clock.instant());
+        if (previousStatus == billingCustomer.status()) {
+            return billingCustomer;
+        }
         this.billingCustomerRepository.update(billingCustomer);
+        this.domainEventPublisher.publish(new BillingCustomerUnblocked(billingCustomer.snapshot(),
+                this.clock.instant()));
         return billingCustomer;
     }
 }

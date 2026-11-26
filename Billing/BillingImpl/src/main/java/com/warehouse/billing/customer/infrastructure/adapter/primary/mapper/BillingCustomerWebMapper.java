@@ -16,10 +16,12 @@ import com.warehouse.billing.customer.infrastructure.adapter.primary.api.UserIdD
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.TaxId;
 
+import java.util.Locale;
+
 public class BillingCustomerWebMapper {
 
     public CreateBillingCustomerCommand toCommand(final CreateBillingCustomerApiRequest request) {
-        return new CreateBillingCustomerCommand(new TaxId(request.taxId()), new BillingCustomerDetails(
+        return new CreateBillingCustomerCommand(new TaxId(request.taxId().toUpperCase(Locale.ROOT)), new BillingCustomerDetails(
                 request.companyName(), new BillingCustomerAddress(request.street(), request.postalCode(),
                 request.city(), request.countryCode()), request.invoiceEmail()));
     }

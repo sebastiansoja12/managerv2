@@ -5,6 +5,10 @@ import com.warehouse.billing.customer.application.port.primary.command.UpdateBil
 import com.warehouse.billing.customer.application.port.secondary.BillingCustomerRepository;
 import com.warehouse.billing.customer.application.port.secondary.BillingCustomerUserServicePort;
 import com.warehouse.billing.customer.domain.enumeration.BillingCustomerStatus;
+import com.warehouse.billing.customer.domain.event.BillingCustomerApiKeyRegenerated;
+import com.warehouse.billing.customer.domain.event.BillingCustomerBlocked;
+import com.warehouse.billing.customer.domain.event.BillingCustomerCreated;
+import com.warehouse.billing.customer.domain.event.BillingCustomerUnblocked;
 import com.warehouse.billing.customer.domain.exception.BillingCustomerException;
 import com.warehouse.billing.customer.domain.model.BillingCustomer;
 import com.warehouse.billing.customer.domain.service.BillingCustomerFactory;
@@ -15,8 +19,11 @@ import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -26,8 +33,11 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isA;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -51,12 +61,15 @@ class BillingCustomerPortImplTest {
 
     private BillingCustomerPortImpl port;
 
+    private DomainEventPublisher domainEventPublisher;
+
     @BeforeEach
     void setUp() {
         this.repository = mock(BillingCustomerRepository.class);
         this.userServicePort = mock(BillingCustomerUserServicePort.class);
+        this.domainEventPublisher = mock(DomainEventPublisher.class);
         this.port = new BillingCustomerPortImpl(this.repository, this.userServicePort, new BillingCustomerFactory(),
-                Clock.fixed(NOW, ZoneOffset.UTC));
+                this.domainEventPublisher, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -75,7 +88,11 @@ class BillingCustomerPortImplTest {
         assertThat(customer.details()).isEqualTo(DETAILS);
         assertThat(customer.status()).isEqualTo(BillingCustomerStatus.ACTIVE);
         assertThat(customer.createdAt()).isEqualTo(NOW);
-        verify(this.repository).create(customer);
+        final InOrder order = inOrder(this.repository, this.domainEventPublisher);
+        order.verify(this.repository).create(customer);
+        final ArgumentCaptor<BillingCustomerCreated> event = ArgumentCaptor.forClass(BillingCustomerCreated.class);
+        order.verify(this.domainEventPublisher).publish(event.capture());
+        assertThat(event.getValue().getSnapshot().billingCustomerId()).isEqualTo(customer.id());
         verify(this.userServicePort, never()).regenerateApiKey(any());
     }
 
@@ -109,7 +126,7 @@ class BillingCustomerPortImplTest {
         assertThatThrownBy(() -> this.port.create(new CreateBillingCustomerCommand(TAX_ID, DETAILS)))
                 .isInstanceOfSatisfying(BillingCustomerException.class, exception ->
                         assertThat(exception.reason()).isEqualTo(BillingCustomerException.Reason.DUPLICATE));
-        verifyNoInteractions(this.userServicePort);
+        verifyNoInteractions(this.userServicePort, this.domainEventPublisher);
     }
 
     @Test
@@ -135,6 +152,7 @@ class BillingCustomerPortImplTest {
         final String apiKey = this.port.regenerateApiKey(customer.id());
 
         assertThat(apiKey).isEqualTo("new-api-key");
+        verify(this.domainEventPublisher).publish(isA(BillingCustomerApiKeyRegenerated.class));
     }
 
     @Test
@@ -147,6 +165,9 @@ class BillingCustomerPortImplTest {
         assertThat(this.port.unblock(customer.id()).status()).isEqualTo(BillingCustomerStatus.ACTIVE);
 
         verifyNoInteractions(this.userServicePort);
+        verify(this.repository, times(2)).update(customer);
+        verify(this.domainEventPublisher, times(1)).publish(isA(BillingCustomerBlocked.class));
+        verify(this.domainEventPublisher, times(1)).publish(isA(BillingCustomerUnblocked.class));
     }
 
     @Test
