@@ -131,8 +131,8 @@ Häufig genutzte Umgebungsvariablen:
 
 `Billing` bepreist Sendungen anhand von Preislisten aus der Datenbank und verfolgt ihren Zahlungsstatus; unbezahlte
 Sendungen können die Entwurfsstatus nicht verlassen. `BILLING_PAYMENT_GATEWAY` wählt das Zahlungsgateway: `fake`
-(Standard, ein lokales Test-Gateway unter `/billing/dev/fake-gateway`) oder `stripe` (Testmodus, mit
-`STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET`).
+(in den Profilen `dev` und `test` gesetzt, ein lokales Test-Gateway unter `POST /billing/dev/fake-gateway`) oder
+`stripe` (Testmodus, mit `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET`); ohne Wert startet die Anwendung nicht.
 
 Kurierzuweisungsläufe in `LogisticsOrchestrator` weisen Zustellungen, die auf einen Kurier warten, je Niederlassung
 in Stapeln zu. Geplant werden sie von Quartz mit einem geclusterten JDBC-Jobspeicher:

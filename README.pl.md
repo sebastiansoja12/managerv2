@@ -128,8 +128,9 @@ Często używane zmienne środowiskowe:
 ### Rozliczenia i przydział kurierów
 
 `Billing` wycenia przesyłki według cenników z bazy danych i śledzi stan ich płatności; nieopłacone przesyłki nie
-mogą opuścić statusów roboczych. `BILLING_PAYMENT_GATEWAY` wybiera bramkę płatności: `fake` (domyślnie, lokalna
-atrapa bramki pod `/billing/dev/fake-gateway`) albo `stripe` (tryb testowy, z `STRIPE_SECRET_KEY` i `STRIPE_WEBHOOK_SECRET`).
+mogą opuścić statusów roboczych. `BILLING_PAYMENT_GATEWAY` wybiera bramkę płatności: `fake` (ustawiona w profilach `dev`
+i `test`, lokalna atrapa bramki pod `POST /billing/dev/fake-gateway`) albo `stripe` (tryb testowy, z
+`STRIPE_SECRET_KEY` i `STRIPE_WEBHOOK_SECRET`); bez tej wartości aplikacja się nie uruchomi.
 
 Przebiegi przydziału kurierów w `LogisticsOrchestrator` przypisują dostawy oczekujące na kuriera partiami w każdym
 oddziale. Harmonogram obsługuje Quartz z klastrowym magazynem zadań JDBC:

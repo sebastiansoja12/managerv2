@@ -128,8 +128,9 @@ Common environment variables:
 ### Billing and courier assignment
 
 `Billing` prices shipments from database price lists and tracks their payment state; unpaid shipments cannot
-leave draft statuses. `BILLING_PAYMENT_GATEWAY` selects the payment gateway: `fake` (default, a local fake gateway
-under `/billing/dev/fake-gateway`) or `stripe` (test mode, with `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`).
+leave draft statuses. `BILLING_PAYMENT_GATEWAY` selects the payment gateway: `fake` (set in the `dev` and `test`
+profiles, a local fake gateway under `POST /billing/dev/fake-gateway`) or `stripe` (test mode, with
+`STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`); the application does not start when it is unset.
 
 Courier assignment runs in `LogisticsOrchestrator` assign deliveries awaiting a courier in batches per department.
 They are scheduled by Quartz with a clustered JDBC job store:

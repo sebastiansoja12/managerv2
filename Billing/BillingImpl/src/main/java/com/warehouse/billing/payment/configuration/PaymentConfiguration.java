@@ -1,9 +1,11 @@
 package com.warehouse.billing.payment.configuration;
 
+import com.warehouse.billing.api.BillingCustomerApiService;
 import com.warehouse.billing.payment.application.port.primary.PaymentPort;
 import com.warehouse.billing.payment.application.port.primary.PaymentPortImpl;
 import com.warehouse.billing.payment.application.port.secondary.LateChargeRefundRepository;
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
+import com.warehouse.billing.payment.application.port.secondary.PaymentAuditLogServicePort;
 import com.stripe.StripeClient;
 import com.warehouse.billing.payment.application.port.secondary.PaymentDeadlineServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentGatewayServicePort;
@@ -31,6 +33,7 @@ import com.warehouse.billing.payment.infrastructure.adapter.primary.mapper.Payme
 import com.warehouse.billing.payment.infrastructure.adapter.primary.mapper.StripeWebhookMapper;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.LateChargeRefundRepositoryImpl;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.PaymentActorServiceAdapter;
+import com.warehouse.billing.payment.infrastructure.adapter.secondary.PaymentAuditLogServiceAdapter;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.PaymentDeadlineServiceAdapter;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.PaymentOperatorContextServiceAdapter;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.PaymentQuoteLookupServiceAdapter;
@@ -52,6 +55,7 @@ import com.warehouse.commonassets.repository.NoOperatorContextBaseRepository;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
@@ -124,23 +128,22 @@ public class PaymentConfiguration implements WebMvcConfigurer {
     }
 
     @Bean
-    @ConditionalOnProperty(name = "billing.payment-gateway", havingValue = "fake", matchIfMissing = true)
-    public PaymentGatewayServicePort fakePaymentGatewayServicePort(
+    public PaymentGatewayServicePort paymentGatewayServicePort(
+            @Value("${billing.payment-gateway:}") final String paymentGateway,
             @Value("${billing.fake-gateway.url:http://localhost:8080/v1/api/billing/dev/fake-gateway}")
-            final String checkoutBaseUrl) {
-        log.warn("Fake payment gateway is active, online payments are simulated and never charged");
-        return new FakePaymentGatewayClient(checkoutBaseUrl, new CheckoutExpiryPolicy(), Clock.systemUTC());
-    }
-
-    @Bean
-    @ConditionalOnProperty(name = "billing.payment-gateway", havingValue = "stripe")
-    public PaymentGatewayServicePort stripePaymentGatewayServicePort(
-            @Value("${billing.stripe.secret-key}") final String secretKey,
-            @Value("${billing.payment.success-url}") final String successUrl,
-            @Value("${billing.payment.cancel-url}") final String cancelUrl) {
-        return new StripePaymentGatewayClient(new StripeClient(secretKey),
-                new StripeCheckoutSessionParamsFactory(successUrl, cancelUrl, new CheckoutExpiryPolicy()),
-                Clock.systemUTC());
+            final String checkoutBaseUrl,
+            @Value("${billing.stripe.secret-key:}") final String secretKey,
+            @Value("${billing.payment.success-url:}") final String successUrl,
+            @Value("${billing.payment.cancel-url:}") final String cancelUrl) {
+        return switch (PaymentGatewayType.of(paymentGateway)) {
+            case FAKE -> {
+                log.warn("Fake payment gateway is active, online payments are simulated and never charged");
+                yield new FakePaymentGatewayClient(checkoutBaseUrl, new CheckoutExpiryPolicy(), Clock.systemUTC());
+            }
+            case STRIPE -> new StripePaymentGatewayClient(new StripeClient(secretKey),
+                    new StripeCheckoutSessionParamsFactory(successUrl, cancelUrl, new CheckoutExpiryPolicy()),
+                    Clock.systemUTC());
+        };
     }
 
     @Bean
@@ -173,8 +176,18 @@ public class PaymentConfiguration implements WebMvcConfigurer {
     }
 
     @Bean
-    public PaymentActorServicePort paymentActorServicePort(final OperatorContextProvider operatorContextProvider) {
-        return new PaymentActorServiceAdapter(operatorContextProvider);
+    public PaymentActorServicePort paymentActorServicePort(final OperatorContextProvider operatorContextProvider,
+                                                           final BillingCustomerApiService billingCustomerApiService) {
+        return new PaymentActorServiceAdapter(operatorContextProvider, billingCustomerApiService);
+    }
+
+    @Bean("paymentAuditLogServicePort")
+    @ConditionalOnProperty(
+            name = "manager.events.outbox.enabled",
+            havingValue = "true")
+    public PaymentAuditLogServicePort paymentAuditLogServicePort(
+            final IntegrationEventPublisher integrationEventPublisher) {
+        return new PaymentAuditLogServiceAdapter(integrationEventPublisher);
     }
 
     @Bean
@@ -194,9 +207,10 @@ public class PaymentConfiguration implements WebMvcConfigurer {
                 paymentDeadlineServicePort, new PaymentFactory(clock));
         final OnlinePaymentCompletion onlinePaymentCompletion = new OnlinePaymentCompletion(paymentRepository,
                 domainEventPublisher, new LateChargeRefundService(lateChargeRefundRepository,
-                paymentGatewayServicePort, new LateChargeRefundFactory(clock)), clock);
+                paymentGatewayServicePort, new LateChargeRefundFactory(clock), domainEventPublisher, clock), clock);
+        final CheckoutCloser checkoutCloser = new CheckoutCloser(paymentGatewayServicePort);
         final PaymentRefundService paymentRefundService = new PaymentRefundService(paymentRepository,
-                paymentGatewayServicePort, domainEventPublisher, new CheckoutCloser(paymentGatewayServicePort), clock);
+                paymentGatewayServicePort, domainEventPublisher, checkoutCloser, paymentOpeningService, clock);
         final OnlinePaymentFinder onlinePaymentFinder = new OnlinePaymentFinder(paymentRepository,
                 lateChargeRefundRepository);
         return new PaymentPortImpl(paymentRepository, paymentOpeningService, paymentActorServicePort,
@@ -208,7 +222,7 @@ public class PaymentConfiguration implements WebMvcConfigurer {
                 paymentQuoteLookupServicePort, paymentOperatorContextServicePort, onlinePaymentFinder,
                 new PaymentExpiryService(paymentRepository, paymentGatewayServicePort, onlinePaymentCompletion,
                         new PaymentExpiration(paymentRepository, domainEventPublisher), transactionTemplate),
-                paymentRefundService);
+                paymentRefundService, checkoutCloser);
     }
 
     @Bean
