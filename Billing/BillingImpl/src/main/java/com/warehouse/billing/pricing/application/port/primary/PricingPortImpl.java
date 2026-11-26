@@ -4,6 +4,7 @@ import com.warehouse.billing.pricing.application.port.primary.command.QuoteShipm
 import com.warehouse.billing.pricing.application.port.primary.command.ReplacePriceListCommand;
 import com.warehouse.billing.pricing.application.port.secondary.PriceListRepository;
 import com.warehouse.billing.pricing.application.port.secondary.PriceQuoteRepository;
+import com.warehouse.billing.pricing.domain.event.PriceListReplaced;
 import com.warehouse.billing.pricing.domain.exception.PriceListException;
 import com.warehouse.billing.pricing.domain.exception.ShipmentNotPriceableException;
 import com.warehouse.billing.pricing.domain.model.PriceList;
@@ -12,6 +13,7 @@ import com.warehouse.billing.pricing.domain.service.PriceCalculator;
 import com.warehouse.billing.pricing.domain.service.PriceListFactory;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -27,17 +29,21 @@ public class PricingPortImpl implements PricingPort {
 
     private final PriceListFactory priceListFactory;
 
+    private final DomainEventPublisher domainEventPublisher;
+
     private final Clock clock;
 
     public PricingPortImpl(final PriceListRepository priceListRepository,
                            final PriceQuoteRepository priceQuoteRepository,
                            final PriceCalculator priceCalculator,
                            final PriceListFactory priceListFactory,
+                           final DomainEventPublisher domainEventPublisher,
                            final Clock clock) {
         this.priceListRepository = priceListRepository;
         this.priceQuoteRepository = priceQuoteRepository;
         this.priceCalculator = priceCalculator;
         this.priceListFactory = priceListFactory;
+        this.domainEventPublisher = domainEventPublisher;
         this.clock = clock;
     }
 
@@ -78,6 +84,7 @@ public class PricingPortImpl implements PricingPort {
                 command.deliveryOptionSurcharges(), command.insurancePercent(), command.vatPercent(),
                 this.clock.instant()));
         this.priceListRepository.update(priceList);
+        this.domainEventPublisher.publish(new PriceListReplaced(priceList.snapshot(), this.clock.instant()));
         return priceList;
     }
 

@@ -7,6 +7,7 @@ import com.warehouse.billing.pricing.infrastructure.adapter.primary.api.PriceQuo
 import com.warehouse.billing.pricing.infrastructure.adapter.primary.api.PriceQuoteApiResponse;
 import com.warehouse.billing.pricing.infrastructure.adapter.primary.api.ReplacePriceListApiRequest;
 import com.warehouse.billing.pricing.infrastructure.adapter.primary.mapper.PricingWebMapper;
+import com.warehouse.commonassets.enumeration.AccountLevel;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,6 +36,7 @@ public class PricingController {
         return ResponseEntity.ok(this.pricingWebMapper.toResponse(this.pricingPort.getPriceList()));
     }
 
+    @AccessUserControl(minimumLevel = AccountLevel.MANAGER)
     @PutMapping("/price-list")
     public ResponseEntity<PriceListApiResponse> replacePriceList(
             @Valid @RequestBody final ReplacePriceListApiRequest request) {

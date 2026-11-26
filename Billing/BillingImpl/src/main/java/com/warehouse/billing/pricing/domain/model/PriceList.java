@@ -3,6 +3,7 @@ package com.warehouse.billing.pricing.domain.model;
 import com.warehouse.billing.pricing.domain.enumeration.DeliveryOption;
 import com.warehouse.billing.pricing.domain.enumeration.ServiceLevel;
 import com.warehouse.billing.pricing.domain.exception.PriceListException;
+import com.warehouse.billing.pricing.domain.vo.PriceListSnapshot;
 import com.warehouse.billing.pricing.domain.vo.SizeClass;
 import com.warehouse.billing.pricing.domain.vo.WeightBand;
 import com.warehouse.commonassets.enumeration.Currency;
@@ -71,6 +72,10 @@ public class PriceList {
         this.insurancePercent = replacement.insurancePercent;
         this.vatPercent = replacement.vatPercent;
         this.updatedAt = replacement.updatedAt;
+    }
+
+    public PriceListSnapshot snapshot() {
+        return new PriceListSnapshot(this.id, this.updatedAt);
     }
 
     public PriceListId id() {
