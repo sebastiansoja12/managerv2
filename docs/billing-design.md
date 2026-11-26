@@ -201,8 +201,9 @@ Flow:
    Every refund issues a correction invoice.
 
 Gateway integration sits behind `PaymentGatewayServicePort` with a Stripe client adapter (Stripe Java SDK) and a
-fake adapter selected by `billing.payment-gateway=stripe|fake` (fake is the default for tests and for running without
-Stripe keys; its "payment URL" points at a dev endpoint that simulates the webhook). Configuration:
+fake adapter selected by `billing.payment-gateway=stripe|fake` (call: no default; the `dev` and `test` profiles set
+`fake`, and startup fails when the property is unset or invalid; the fake "payment URL" points at a POST-only dev
+endpoint that simulates the webhook for a payment of the caller's own operator). Configuration:
 `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `BILLING_PAYMENT_SUCCESS_URL`, `BILLING_PAYMENT_CANCEL_URL`. Locally,
 `stripe listen --forward-to localhost:8080/v1/api/billing/webhooks/stripe` forwards webhooks.
 
