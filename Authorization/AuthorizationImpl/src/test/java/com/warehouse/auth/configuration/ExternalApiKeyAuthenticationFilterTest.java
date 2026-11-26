@@ -19,6 +19,7 @@ import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToke
 import com.warehouse.commonassets.repository.OperatorDetails;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -26,6 +27,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -80,6 +82,19 @@ class ExternalApiKeyAuthenticationFilterTest {
                 .containsExactly(ExternalApiKeyAuthenticationFilter.EXTERNAL_AUTHORITY);
         assertThat(operatorContext.get()).contains(new OperatorDetails(OPERATOR_ID, USER_ID, DEPARTMENT_ID));
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    @Test
+    void shouldPutUserIdWithoutUsernameIntoMdc() throws Exception {
+        givenUserWithKey(OrganizationUser.Role.BUSINESS_CUSTOMER);
+        final AtomicReference<Map<String, String>> mdc = new AtomicReference<>();
+
+        filter.doFilter(bearer(API_KEY), new MockHttpServletResponse(),
+                (servletRequest, servletResponse) -> mdc.set(MDC.getCopyOfContextMap()));
+
+        assertThat(mdc.get()).containsEntry("user", "7");
+        assertThat(mdc.get()).doesNotContainKey("username");
+        assertThat(mdc.get().values()).doesNotContain("shop-1234567890");
     }
 
     @Test

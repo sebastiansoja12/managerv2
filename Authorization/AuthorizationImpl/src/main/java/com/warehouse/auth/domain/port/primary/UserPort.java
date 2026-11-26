@@ -34,6 +34,8 @@ public interface UserPort {
 
     String regenerateApiKey(final UserId userId);
 
+    String regenerateBusinessCustomerApiKey(final UserId userId);
+
     void deleteApiKey(final UserId userId);
 
     void changeRole(final UserId userId, final OrganizationUser.Role role);

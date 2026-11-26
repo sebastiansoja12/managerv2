@@ -105,7 +105,6 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
     private void initMdc(final OrganizationUser user, final HttpServletRequest request) {
         MDC.put("operator", user.operatorId() != null ? user.operatorId().toString() : "N/A");
         MDC.put("user", user.getUserId().value().toString());
-        MDC.put("username", user.getUsername());
         MDC.put("uri", request.getRequestURL().toString());
         MDC.put("time", LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
         MDC.put("method", request.getMethod());

@@ -21,6 +21,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 
 
 @Slf4j
@@ -119,6 +120,18 @@ public class UserPortImpl implements UserPort {
         final String apiKey = generateApiKey();
         this.userService.issueApiKey(userId, this.apiKeyEncoder.encode(userId, apiKey).key(), apiKey, Instant.now());
         return apiKey;
+    }
+
+    @Override
+    public String regenerateBusinessCustomerApiKey(final UserId userId) {
+        final OrganizationUser user = userService.findUserById(userId);
+        final OrganizationUser currentUser = currentUser();
+        if (user == null || !user.isBusinessCustomer()
+                || !Objects.equals(currentUser.operatorId(), user.operatorId())
+                || !currentUser.canAssignRole(OrganizationUser.Role.BUSINESS_CUSTOMER)) {
+            throw new UserAccessDeniedException("Current user cannot regenerate the API key of this business customer");
+        }
+        return regenerateApiKey(userId);
     }
 
     @Override

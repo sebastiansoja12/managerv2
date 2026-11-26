@@ -78,8 +78,8 @@ public class UserApiServiceAdapter implements UserApiService {
     }
 
     @Override
-    public String regenerateApiKey(final UserId userId) {
-        return userPort.regenerateApiKey(userId);
+    public String regenerateBusinessCustomerApiKey(final UserId userId) {
+        return userPort.regenerateBusinessCustomerApiKey(userId);
     }
 
     @Override

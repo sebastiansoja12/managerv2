@@ -22,6 +22,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.warehouse.auth.domain.exception.AuthenticationErrorException;
+import com.warehouse.auth.domain.exception.UserAccessDeniedException;
 import com.warehouse.auth.domain.model.CreateBusinessCustomerUserCommand;
 import com.warehouse.auth.domain.model.CreateOperatorUserCommand;
 import com.warehouse.auth.domain.model.CreateUserCommand;
@@ -163,6 +164,18 @@ class AuthenticationPortImplTest {
         assertThat(passwordEncoder.matches("", createdUser.getPassword())).isFalse();
         assertThat(createdUser.canAuthenticateWithApiKey()).isFalse();
         assertThat(createdUser.getPermissions()).isEmpty();
+    }
+
+    @Test
+    void shouldRejectBusinessCustomerCreationByUserLevel() {
+        givenUser("clerk", "raw-password", OrganizationUser.Role.USER, OperatorId.of(100L));
+        SecurityContextHolder.getContext().setAuthentication(new UsernameTenantPasswordAuthenticationToken(
+                new UserId(1L), OperatorId.of(100L), new DepartmentId(10L), null, List.of()));
+
+        assertThrows(UserAccessDeniedException.class, () -> port.createBusinessCustomerUser(
+                new CreateBusinessCustomerUserCommand("shop-1234567890", "Sklep ABC", "faktury@sklep.pl", "pl")));
+
+        assertThat(userRepository.findByUsername("shop-1234567890")).isNull();
     }
 
     @Test

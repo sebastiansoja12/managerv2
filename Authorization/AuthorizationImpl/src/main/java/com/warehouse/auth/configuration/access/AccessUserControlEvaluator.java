@@ -53,6 +53,7 @@ public class AccessUserControlEvaluator {
         final UserId userId = resolveUserId(authentication);
         final OrganizationUser user = userService.findUserById(userId);
         validateActiveUser(user);
+        validateOfficeUser(user);
         validateActiveDepartment(user.getDepartmentId());
         validateLevel(user, accessUserControl);
         validatePermissions(user, accessUserControl);
@@ -87,6 +88,12 @@ public class AccessUserControlEvaluator {
     private void validateActiveUser(final OrganizationUser user) {
         if (user == null || Boolean.TRUE.equals(user.isDeleted())) {
             throw forbidden("User is inactive or deleted");
+        }
+    }
+
+    private void validateOfficeUser(final OrganizationUser user) {
+        if (user.isBusinessCustomer()) {
+            throw forbidden("Business customer cannot access organization endpoints");
         }
     }
 
