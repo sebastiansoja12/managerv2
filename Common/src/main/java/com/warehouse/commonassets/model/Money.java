@@ -3,6 +3,7 @@ package com.warehouse.commonassets.model;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.warehouse.commonassets.enumeration.Currency;
 
 import jakarta.persistence.Embeddable;
@@ -49,6 +50,7 @@ public class Money implements Comparable<Money> {
         this.currency = currency;
     }
 
+    @JsonIgnore
     public boolean isDefined() {
         return amount != null && currency != null;
     }
@@ -75,10 +77,12 @@ public class Money implements Comparable<Money> {
         return monetary(this.amount.negate());
     }
 
+    @JsonIgnore
     public boolean isZero() {
         return this.amount.signum() == 0;
     }
 
+    @JsonIgnore
     public boolean isPositive() {
         return this.amount.signum() > 0;
     }
