@@ -47,4 +47,17 @@ class AuditLogEventMapperTest {
 
         assertNull(command.eventId());
     }
+
+    @Test
+    void shouldMapBillingResourceTypes() {
+        for (final AuditLogResourceTypeDto resourceType : List.of(AuditLogResourceTypeDto.PAYMENT,
+                AuditLogResourceTypeDto.INVOICE, AuditLogResourceTypeDto.PRICE_LIST,
+                AuditLogResourceTypeDto.BILLING_CUSTOMER)) {
+            final RecordAuditLogCommand command = auditLogEventMapper.toCommand(new AuditLogEntryIntegrationEvent(
+                    new AuditLogEntryData(resourceType, new AuditLogResourceIdDto("1"), "CREATED", List.of(),
+                            PAYLOAD.occurredAt())));
+
+            assertEquals(resourceType.name(), command.resource().type().name());
+        }
+    }
 }

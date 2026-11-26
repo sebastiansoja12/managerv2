@@ -5,5 +5,9 @@ public enum AuditLogResourceTypeDto {
     PICKUP_POINT,
     PALLET,
     DELIVERY_NETWORK,
-    DELIVERY
+    DELIVERY,
+    PAYMENT,
+    INVOICE,
+    PRICE_LIST,
+    BILLING_CUSTOMER
 }
