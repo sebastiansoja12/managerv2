@@ -130,6 +130,17 @@ class ShipmentPaymentGuardTest {
     }
 
     @Test
+    void shouldIgnorePaidForCanceledShipment() {
+        final Shipment shipment = ShipmentFixture.unpaidCreated();
+        shipment.markAsCanceledWithoutPolicy(CancellationReason.CUSTOMER_REQUEST, LocalDateTime.now());
+
+        assertThatCode(shipment::markAsPaid).doesNotThrowAnyException();
+
+        assertThat(shipment.getShipmentStatus()).isEqualTo(ShipmentStatus.CANCELED);
+        assertThat(shipment.getPaymentState()).isEqualTo(PaymentState.UNPAID);
+    }
+
+    @Test
     void shouldRejectPaymentWhenPaymentIsNotRequired() {
         final Shipment shipment = ShipmentFixture.paymentNotRequired(ShipmentStatus.CREATED);
 

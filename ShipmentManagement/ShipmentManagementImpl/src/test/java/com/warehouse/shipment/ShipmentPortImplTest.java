@@ -22,6 +22,7 @@ import com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrat
 import com.warehouse.shipment.application.service.status.*;
 import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
 import com.warehouse.shipment.domain.enumeration.PaymentState;
+import com.warehouse.commonassets.enumeration.CancellationReason;
 import com.warehouse.shipment.domain.vo.PricedShipment;
 import com.warehouse.shipment.domain.enumeration.PackagingType;
 import com.warehouse.shipment.domain.enumeration.PersonType;
@@ -58,6 +59,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -911,6 +913,20 @@ class ShipmentPortImplTest {
 
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verify(this.domainEventPublisher, never()).publish(any());
+    }
+
+    @Test
+    void shouldNotSaveCanceledShipmentWhenPriceQuoteIsPaid() {
+        final Shipment shipment = unpaidShipment();
+        shipment.markAsCanceledWithoutPolicy(CancellationReason.CUSTOMER_REQUEST, LocalDateTime.now());
+        when(this.shipmentRepository.findByPriceQuoteId(new PriceQuoteId(55L))).thenReturn(Optional.of(shipment));
+
+        this.shipmentPort.markAsPaid(new PriceQuoteId(55L));
+
+        assertEquals(PaymentState.UNPAID, shipment.getPaymentState());
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
+        verify(this.domainEventPublisher, never()).publish(any());
+        verify(this.logger).warn(any(String.class), any(Object.class));
     }
 
     @Test

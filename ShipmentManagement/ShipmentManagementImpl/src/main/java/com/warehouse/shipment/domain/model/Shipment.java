@@ -940,7 +940,7 @@ public class Shipment {
     }
 
     public void markAsPaid() {
-        if (PaymentState.PAID.equals(this.paymentState)) {
+        if (PaymentState.PAID.equals(this.paymentState) || ShipmentStatus.CANCELED.equals(this.shipmentStatus)) {
             return;
         }
         if (!PaymentState.UNPAID.equals(this.paymentState)) {
