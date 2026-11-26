@@ -3,6 +3,7 @@ package com.warehouse.billing.invoice.configuration;
 import com.warehouse.billing.api.BillingCustomerApiService;
 import com.warehouse.billing.invoice.application.port.primary.InvoicePort;
 import com.warehouse.billing.invoice.application.port.primary.InvoicePortImpl;
+import com.warehouse.billing.invoice.application.port.secondary.InvoiceAuditLogServicePort;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceBuyerServicePort;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceDocumentServicePort;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceNumberSequenceRepository;
@@ -15,6 +16,7 @@ import com.warehouse.billing.invoice.domain.service.InvoiceFactory;
 import com.warehouse.billing.invoice.domain.service.InvoiceNumberFormatter;
 import com.warehouse.billing.invoice.infrastructure.adapter.primary.mapper.InvoiceIntegrationEventMapper;
 import com.warehouse.billing.invoice.infrastructure.adapter.primary.mapper.InvoiceWebMapper;
+import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceAuditLogServiceAdapter;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceBuyerServiceAdapter;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceNumberSequenceJpaRepository;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceNumberSequenceRepositoryImpl;
@@ -32,11 +34,13 @@ import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.document.api.DocumentStorageApiService;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
@@ -136,5 +140,14 @@ public class InvoiceConfiguration implements WebMvcConfigurer {
     @Bean
     public InvoiceIntegrationEventMapper invoiceIntegrationEventMapper() {
         return new InvoiceIntegrationEventMapper();
+    }
+
+    @Bean("invoiceAuditLogServicePort")
+    @ConditionalOnProperty(
+            name = "manager.events.outbox.enabled",
+            havingValue = "true")
+    public InvoiceAuditLogServicePort invoiceAuditLogServicePort(
+            final IntegrationEventPublisher integrationEventPublisher) {
+        return new InvoiceAuditLogServiceAdapter(integrationEventPublisher);
     }
 }
