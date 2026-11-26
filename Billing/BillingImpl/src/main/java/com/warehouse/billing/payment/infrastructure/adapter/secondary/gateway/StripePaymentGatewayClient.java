@@ -11,6 +11,7 @@ import com.warehouse.billing.payment.application.port.secondary.PaymentGatewaySe
 import com.warehouse.billing.payment.domain.enumeration.CheckoutClosure;
 import com.warehouse.billing.payment.domain.enumeration.RefundOutcome;
 import com.warehouse.billing.payment.domain.exception.PaymentException;
+import com.warehouse.billing.payment.domain.exception.PaymentRefundRejectedException;
 import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.billing.payment.domain.vo.CheckoutSession;
 import com.warehouse.billing.payment.domain.vo.GatewayRefund;
@@ -123,7 +124,7 @@ public class StripePaymentGatewayClient implements PaymentGatewayServicePort {
         } catch (final InvalidRequestException exception) {
             log.warn("Stripe rejected refund for payment {} with code {} (request {})", paymentId.value(),
                     exception.getCode(), exception.getRequestId());
-            throw new PaymentException(PaymentException.Reason.ILLEGAL_STATE, "Payment gateway rejected the refund");
+            throw new PaymentRefundRejectedException(exception.getCode());
         } catch (final StripeException exception) {
             log.warn("Stripe refund for payment {} failed with code {} (request {})", paymentId.value(),
                     exception.getCode(), exception.getRequestId());

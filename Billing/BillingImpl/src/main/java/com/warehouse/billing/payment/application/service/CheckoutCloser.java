@@ -19,7 +19,7 @@ public class CheckoutCloser {
             try {
                 this.paymentGatewayServicePort.expireCheckout(gatewayReference);
             } catch (final RuntimeException exception) {
-                log.warn("Checkout of canceled payment {} was not expired: {}", payment.id().value(),
+                log.warn("Checkout of payment {} was not expired: {}", payment.id().value(),
                         exception.getMessage());
             }
         });

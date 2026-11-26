@@ -7,6 +7,7 @@ import com.warehouse.billing.payment.application.port.secondary.PaymentDeadlineS
 import com.warehouse.billing.payment.application.port.secondary.PaymentGatewayServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
+import com.warehouse.billing.payment.application.service.CheckoutCloser;
 import com.warehouse.billing.payment.application.service.LateChargeRefundService;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentCompletion;
@@ -27,10 +28,6 @@ import com.warehouse.billing.payment.domain.service.CheckoutExpiryPolicy;
 import com.warehouse.billing.payment.domain.service.PaymentFactory;
 import com.warehouse.billing.payment.domain.vo.CheckoutSession;
 import com.warehouse.billing.payment.domain.vo.PaymentQuoteReference;
-import com.warehouse.billing.customer.application.port.primary.BillingCustomerPort;
-import com.warehouse.billing.customer.domain.exception.BillingCustomerException;
-import com.warehouse.billing.customer.domain.model.BillingCustomer;
-import com.warehouse.billing.customer.infrastructure.adapter.primary.BillingCustomerExceptionHandler;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.ExternalPaymentController;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.FakeGatewayController;
@@ -42,6 +39,7 @@ import com.warehouse.billing.pricing.domain.enumeration.PriceQuoteLineType;
 import com.warehouse.billing.pricing.domain.model.PriceQuote;
 import com.warehouse.billing.pricing.domain.vo.PriceQuoteLine;
 import com.warehouse.commonassets.enumeration.Currency;
+import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceListId;
@@ -82,6 +80,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -105,15 +104,13 @@ class PaymentGatewayFlowTest {
 
     private PaymentPortImpl paymentPort;
 
-    private BillingCustomerPort billingCustomerPort;
+    private PaymentActorServicePort paymentActorServicePort;
 
     @BeforeEach
     void setUp() {
         this.paymentRepository = new InMemoryPaymentRepository();
-        this.billingCustomerPort = mock(BillingCustomerPort.class);
-        final BillingCustomer customer = mock(BillingCustomer.class);
-        when(customer.id()).thenReturn(CUSTOMER_ID);
-        when(this.billingCustomerPort.currentActive()).thenReturn(customer);
+        this.paymentActorServicePort = mock(PaymentActorServicePort.class);
+        when(this.paymentActorServicePort.findCurrentActiveBillingCustomer()).thenReturn(Optional.of(CUSTOMER_ID));
         this.domainEventPublisher = mock(DomainEventPublisher.class);
         final PricingPort pricingPort = mock(PricingPort.class);
         final PaymentDeadlineServicePort paymentDeadlineServicePort = mock(PaymentDeadlineServicePort.class);
@@ -130,22 +127,26 @@ class PaymentGatewayFlowTest {
                 this.domainEventPublisher, mock(LateChargeRefundService.class), clock);
         final OnlinePaymentFinder onlinePaymentFinder = new OnlinePaymentFinder(this.paymentRepository,
                 new InMemoryLateChargeRefundRepository());
+        final CheckoutCloser checkoutCloser = new CheckoutCloser(this.paymentGatewayServicePort);
+        final PaymentRefundService paymentRefundService = new PaymentRefundService(this.paymentRepository,
+                this.paymentGatewayServicePort, this.domainEventPublisher, checkoutCloser, paymentOpeningService,
+                clock);
         this.paymentPort = new PaymentPortImpl(this.paymentRepository, paymentOpeningService,
-                mock(PaymentActorServicePort.class), this.domainEventPublisher, clock,
+                this.paymentActorServicePort, this.domainEventPublisher, clock,
                 new OnlineCheckoutService(this.paymentRepository, paymentOpeningService,
                         this.paymentGatewayServicePort, onlinePaymentCompletion, clock),
                 new OnlinePaymentConfirmationService(onlinePaymentFinder, new InMemoryProcessedWebhookRepository(),
-                        onlinePaymentCompletion, mock(PaymentRefundService.class), clock),
+                        onlinePaymentCompletion, paymentRefundService, clock),
                 paymentQuoteLookupServicePort, new DirectOperatorContext(), onlinePaymentFinder,
-                mock(PaymentExpiryService.class), mock(PaymentRefundService.class));
+                mock(PaymentExpiryService.class), paymentRefundService, checkoutCloser);
     }
 
     @Test
     void shouldReuseOpenCheckoutSession() {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
 
-        final CheckoutView first = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
-        final CheckoutView second = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        final CheckoutView first = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
+        final CheckoutView second = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
         assertThat(first.status()).isEqualTo(PaymentStatus.PENDING);
         assertThat(first.amount().getAmount()).isEqualByComparingTo("17.22");
@@ -165,7 +166,7 @@ class PaymentGatewayFlowTest {
         this.paymentRepository.save(payment);
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
 
-        final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
         assertThat(view.paymentUrl()).isNotEqualTo("https://checkout/old");
         verify(this.paymentGatewayServicePort).openCheckout(payment);
@@ -174,10 +175,10 @@ class PaymentGatewayFlowTest {
     @Test
     void shouldReturnStatusWithoutUrlForPaidPayment() {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
-        final CheckoutView opened = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        final CheckoutView opened = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
         this.paymentPort.confirmOnlinePayment(confirmation("evt_1"));
 
-        final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
         assertThat(opened.paymentUrl()).isNotBlank();
         assertThat(view.status()).isEqualTo(PaymentStatus.PAID);
@@ -188,7 +189,7 @@ class PaymentGatewayFlowTest {
     @Test
     void shouldMarkPaidOnCompletedCheckout() {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
-        this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
         this.paymentPort.confirmOnlinePayment(confirmation("evt_1"));
 
@@ -203,7 +204,7 @@ class PaymentGatewayFlowTest {
     @Test
     void shouldIgnoreAlreadyProcessedWebhookEvent() {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
-        this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
         this.paymentPort.confirmOnlinePayment(confirmation("evt_1"));
         final int savesAfterFirstDelivery = this.paymentRepository.saves();
 
@@ -218,7 +219,7 @@ class PaymentGatewayFlowTest {
     void shouldRejectCheckoutWhenShipmentRequiresNoPayment() {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, false, null, CUSTOMER_ID));
 
-        assertThatThrownBy(() -> this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID))
+        assertThatThrownBy(() -> this.paymentPort.openOnlineCheckout(TRACKING_NUMBER))
                 .isNotInstanceOf(PaymentNotReadyException.class);
         assertThat(this.paymentRepository.all()).isEmpty();
     }
@@ -255,7 +256,7 @@ class PaymentGatewayFlowTest {
     void shouldHideShipmentCreatedWithoutBillingCustomer() {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, null));
 
-        assertThatThrownBy(() -> this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID))
+        assertThatThrownBy(() -> this.paymentPort.openOnlineCheckout(TRACKING_NUMBER))
                 .isInstanceOf(PaymentException.class)
                 .hasMessage("Shipment was not found");
         assertThat(this.paymentRepository.all()).isEmpty();
@@ -265,8 +266,7 @@ class PaymentGatewayFlowTest {
     void shouldRejectExternalPaymentReadByBlockedCustomer() throws Exception {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID,
                 CUSTOMER_ID));
-        when(this.billingCustomerPort.currentActive()).thenThrow(new BillingCustomerException(
-                BillingCustomerException.Reason.NOT_ACTIVE, "Business customer is not active"));
+        when(this.paymentActorServicePort.findCurrentActiveBillingCustomer()).thenReturn(Optional.empty());
 
         externalApi().perform(get("/external/payments/TRK-1"))
                 .andExpect(status().isForbidden());
@@ -288,9 +288,9 @@ class PaymentGatewayFlowTest {
     }
 
     @Test
-    void shouldCompleteFakeCheckoutOpenedInBrowser() throws Exception {
+    void shouldCompleteFakeCheckoutThroughPost() throws Exception {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
-        this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
         final PaymentId paymentId = this.paymentRepository.findByPriceQuote(PRICE_QUOTE_ID).orElseThrow().id();
         final FormattingConversionService conversion = new FormattingConversionService();
         conversion.addConverter(String.class, PaymentId.class, value -> new PaymentId(Long.valueOf(value)));
@@ -300,7 +300,7 @@ class PaymentGatewayFlowTest {
                 .setConversionService(conversion)
                 .build();
 
-        fakeGateway.perform(get("/billing/dev/fake-gateway/" + paymentId.value() + "/COMPLETED"))
+        fakeGateway.perform(post("/billing/dev/fake-gateway/" + paymentId.value() + "/COMPLETED"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PAID"));
         verify(this.domainEventPublisher).publish(isA(PaymentPaid.class));
@@ -308,17 +308,30 @@ class PaymentGatewayFlowTest {
 
     private MockMvc externalApi() {
         return MockMvcBuilders
-                .standaloneSetup(new ExternalPaymentController(this.paymentPort, this.billingCustomerPort,
-                        new PaymentWebMapper()))
-                .setControllerAdvice(new PaymentExceptionHandler(), new BillingCustomerExceptionHandler())
+                .standaloneSetup(new ExternalPaymentController(this.paymentPort, new PaymentWebMapper()))
+                .setControllerAdvice(new PaymentExceptionHandler())
                 .build();
+    }
+
+    @Test
+    void shouldNotOpenCheckoutForTombstonedPayment() {
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.paymentPort.handleShipmentCanceled(PRICE_QUOTE_ID, ShipmentStatus.CREATED);
+
+        final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
+
+        assertThat(view.status()).isEqualTo(PaymentStatus.CANCELED);
+        assertThat(view.paymentUrl()).isNull();
+        verify(this.paymentGatewayServicePort, never()).openCheckout(any());
+        assertThat(this.paymentRepository.all()).extracting(Payment::status)
+                .containsExactly(PaymentStatus.CANCELED);
     }
 
     @Test
     void shouldConfirmPaymentFromMetadataForSupersededSession() {
         this.paymentRepository.save(pendingPaymentWithExpiredSession());
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
-        this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
         this.paymentPort.confirmOnlinePayment(new ConfirmOnlinePaymentCommand(new PaymentId(1L), "cs_old", null,
                 new WebhookEventId("evt_late")));
@@ -335,7 +348,7 @@ class PaymentGatewayFlowTest {
         this.paymentRepository.save(payment);
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
 
-        this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
         final InOrder gateway = inOrder(this.paymentGatewayServicePort);
         gateway.verify(this.paymentGatewayServicePort).expireCheckout("cs_old");
@@ -348,7 +361,7 @@ class PaymentGatewayFlowTest {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
         doReturn(CheckoutClosure.COMPLETED).when(this.paymentGatewayServicePort).expireCheckout("cs_old");
 
-        final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
         assertThat(view.status()).isEqualTo(PaymentStatus.PAID);
         assertThat(view.paymentUrl()).isNull();
@@ -365,7 +378,7 @@ class PaymentGatewayFlowTest {
                 QUOTED_AT, null, null, null, null, null, null, null, null, 0L));
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
 
-        final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER, CUSTOMER_ID);
+        final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
         assertThat(view.status()).isEqualTo(PaymentStatus.PENDING);
         assertThat(view.paymentUrl()).isNull();

@@ -94,11 +94,6 @@ public class Payment {
         this.version = version;
     }
 
-    public void markPaid(final PaymentMethod method, final UserId recordedBy, final DepartmentId department,
-                         final Instant paidAt) {
-        pay(method, recordedBy, department, null, paidAt);
-    }
-
     public void markPaidAtCounter(final PaymentMethod method, final UserId recordedBy, final DepartmentId department,
                                   final TaxId buyerTaxId, final Instant paidAt) {
         if (!PaymentChannel.COUNTER.equals(method.channel())) {

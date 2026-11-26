@@ -3,8 +3,11 @@ package com.warehouse.billing.payment.application.service;
 import com.warehouse.billing.payment.application.port.secondary.PaymentGatewayServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentRepository;
 import com.warehouse.billing.payment.domain.enumeration.PaymentStatus;
+import com.warehouse.billing.payment.domain.event.PaymentRefundRejected;
+import com.warehouse.billing.payment.domain.event.PaymentRefundRequested;
 import com.warehouse.billing.payment.domain.event.PaymentRefunded;
 import com.warehouse.billing.payment.domain.exception.PaymentException;
+import com.warehouse.billing.payment.domain.exception.PaymentRefundRejectedException;
 import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.PaymentId;
@@ -26,31 +29,47 @@ public class PaymentRefundService {
 
     private final CheckoutCloser checkoutCloser;
 
+    private final PaymentOpeningService paymentOpeningService;
+
     private final Clock clock;
 
     public PaymentRefundService(final PaymentRepository paymentRepository,
                                 final PaymentGatewayServicePort paymentGatewayServicePort,
                                 final DomainEventPublisher domainEventPublisher,
                                 final CheckoutCloser checkoutCloser,
+                                final PaymentOpeningService paymentOpeningService,
                                 final Clock clock) {
         this.paymentRepository = paymentRepository;
         this.paymentGatewayServicePort = paymentGatewayServicePort;
         this.domainEventPublisher = domainEventPublisher;
         this.checkoutCloser = checkoutCloser;
+        this.paymentOpeningService = paymentOpeningService;
         this.clock = clock;
     }
 
     public void cancelForShipment(final PriceQuoteId priceQuoteId, final ShipmentStatus previousStatus) {
-        this.paymentRepository.findByPriceQuote(priceQuoteId).ifPresentOrElse(payment -> {
-            final PaymentStatus previousPaymentStatus = payment.status();
-            payment.cancelForShipment(previousStatus, this.clock.instant(),
-                    () -> this.paymentGatewayServicePort.refund(payment), () -> this.checkoutCloser.close(payment));
-            record(payment, previousPaymentStatus);
-            if (previousStatus == null && PaymentStatus.PAID.equals(payment.status())) {
-                log.warn("Paid payment {} was not refunded, canceled shipment has no previous status",
-                        payment.id().value());
-            }
-        }, () -> log.warn("Canceled shipment has no payment for price quote {}", priceQuoteId.value()));
+        this.paymentRepository.findByPriceQuote(priceQuoteId)
+                .or(() -> this.paymentOpeningService.open(priceQuoteId))
+                .ifPresentOrElse(payment -> {
+                    final PaymentStatus previousPaymentStatus = payment.status();
+                    try {
+                        payment.cancelForShipment(previousStatus, this.clock.instant(),
+                                () -> this.paymentGatewayServicePort.refund(payment),
+                                () -> this.checkoutCloser.close(payment));
+                    } catch (final PaymentRefundRejectedException exception) {
+                        log.error("Payment gateway rejected the refund of payment {} of a canceled shipment with "
+                                + "code {}, the payment stays paid", payment.id().value(),
+                                exception.gatewayErrorCode());
+                        this.domainEventPublisher.publish(new PaymentRefundRejected(payment.snapshot(),
+                                exception.gatewayErrorCode(), this.clock.instant()));
+                        return;
+                    }
+                    record(payment, previousPaymentStatus);
+                    if (previousStatus == null && PaymentStatus.PAID.equals(payment.status())) {
+                        log.warn("Paid payment {} was not refunded, canceled shipment has no previous status",
+                                payment.id().value());
+                    }
+                }, () -> log.warn("Canceled shipment has no payment for price quote {}", priceQuoteId.value()));
     }
 
     public Payment requestRefund(final PaymentId paymentId) {
@@ -85,6 +104,9 @@ public class PaymentRefundService {
             return;
         }
         this.paymentRepository.save(payment);
+        if (PaymentStatus.REFUND_PENDING.equals(payment.status())) {
+            this.domainEventPublisher.publish(new PaymentRefundRequested(payment.snapshot(), this.clock.instant()));
+        }
         if (PaymentStatus.REFUNDED.equals(payment.status())) {
             this.domainEventPublisher.publish(new PaymentRefunded(payment.snapshot(), this.clock.instant()));
         }

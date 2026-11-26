@@ -39,7 +39,7 @@ class PaymentTest {
     @Test
     void shouldIgnoreRepeatedPaymentWithSameMethod() {
         final Payment payment = PaymentFixture.pending();
-        payment.markPaid(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, NOW);
+        payment.markPaidAtCounter(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, null, NOW);
 
         payment.markPaidAtCounter(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, TaxId.of("5260250995"),
                 NOW.plusSeconds(60));
@@ -51,9 +51,9 @@ class PaymentTest {
     @Test
     void shouldRejectRepeatedPaymentWithDifferentMethod() {
         final Payment payment = PaymentFixture.pending();
-        payment.markPaid(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, NOW);
+        payment.markPaidAtCounter(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, null, NOW);
 
-        assertThatThrownBy(() -> payment.markPaid(PaymentMethod.CARD, USER_ID, DEPARTMENT_ID, NOW))
+        assertThatThrownBy(() -> payment.markPaidAtCounter(PaymentMethod.CARD, USER_ID, DEPARTMENT_ID, null, NOW))
                 .isInstanceOf(PaymentException.class);
     }
 
@@ -61,7 +61,7 @@ class PaymentTest {
     void shouldRejectPaymentOfExpiredPayment() {
         final Payment payment = PaymentFixture.withStatus(PaymentStatus.EXPIRED);
 
-        assertThatThrownBy(() -> payment.markPaid(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, NOW))
+        assertThatThrownBy(() -> payment.markPaidAtCounter(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, null, NOW))
                 .isInstanceOf(PaymentException.class);
     }
 
@@ -91,7 +91,7 @@ class PaymentTest {
     @Test
     void shouldRejectCheckoutForPaidPayment() {
         final Payment payment = PaymentFixture.pending();
-        payment.markPaid(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, NOW);
+        payment.markPaidAtCounter(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, null, NOW);
 
         assertThatThrownBy(() -> payment.attachCheckout(
                 new CheckoutSession("cs_1", "https://checkout/cs_1", NOW.plusSeconds(3600)), NOW))

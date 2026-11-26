@@ -9,7 +9,6 @@ import com.warehouse.billing.payment.application.port.primary.result.CheckoutVie
 import com.warehouse.billing.payment.application.port.primary.result.PaymentPage;
 import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
-import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -23,7 +22,7 @@ public interface PaymentPort {
 
     Payment recordCounterPayment(final RecordCounterPaymentCommand command);
 
-    CheckoutView openOnlineCheckout(final TrackingNumber trackingNumber, final BillingCustomerId billingCustomerId);
+    CheckoutView openOnlineCheckout(final TrackingNumber trackingNumber);
 
     Payment confirmOnlinePayment(final ConfirmOnlinePaymentCommand command);
 

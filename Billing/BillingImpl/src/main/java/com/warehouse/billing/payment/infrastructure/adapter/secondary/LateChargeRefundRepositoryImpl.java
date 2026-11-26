@@ -52,6 +52,6 @@ public class LateChargeRefundRepositoryImpl implements LateChargeRefundRepositor
         this.repository.create(new LateChargeRefundEntity(lateChargeRefund.gatewayReference(),
                 lateChargeRefund.gatewayPaymentIntent(), lateChargeRefund.paymentId(),
                 Money.from(lateChargeRefund.amount().getAmount(), lateChargeRefund.amount().getCurrency()),
-                lateChargeRefund.refundedAt()));
+                lateChargeRefund.refundedAt(), lateChargeRefund.status(), lateChargeRefund.failureReason()));
     }
 }
