@@ -23,6 +23,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.e2e.AbstractE2ETest;
+import com.warehouse.e2e.client.ManagerSessionClient;
 
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.spec.McpSchema;
@@ -91,7 +92,8 @@ class McpE2ETest extends AbstractE2ETest {
             final List<String> tools = client.listTools().tools().stream().map(McpSchema.Tool::name).toList();
 
             assertThat(tools).contains("whoami", "find_shipment", "list_devices", "cancel_delivery",
-                    "change_department_status");
+                    "change_department_type");
+            assertThat(tools).doesNotContain("change_department_status");
         }
     }
 
