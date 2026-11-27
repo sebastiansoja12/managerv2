@@ -1,7 +1,8 @@
 package com.warehouse.auth.configuration;
 
 import tools.jackson.databind.json.JsonMapper;
-import com.warehouse.auth.configuration.exception.ApplicationAccessException;
+import com.warehouse.commonassets.exception.ProblemDetails;
+import com.warehouse.commonassets.exception.ProblemDetailsException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
@@ -21,8 +22,9 @@ public class UserAuthenticationEntryPoint implements AuthenticationEntryPoint {
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
-		OBJECT_MAPPER.writeValue(response.getOutputStream(),
-				new ApplicationAccessException(401, authException.getLocalizedMessage()));
+        response.setHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+		OBJECT_MAPPER.writeValue(response.getOutputStream(), ProblemDetails.fromException(
+                new ProblemDetailsException("about:blank", "Unauthorized", HttpServletResponse.SC_UNAUTHORIZED,
+                        "Authentication required"), request.getRequestURI()));
     }
 }
