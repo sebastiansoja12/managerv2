@@ -155,4 +155,5 @@
     <include file="changes/2026-11-25-shipment-read-model-courier.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-11-24-billing-invoices.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-11-24-billing-customers.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-27-billing-payments-department-id.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>
