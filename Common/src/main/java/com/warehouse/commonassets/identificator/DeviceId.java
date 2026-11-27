@@ -24,6 +24,12 @@ public class DeviceId implements Serializable {
 
     }
 
+    public static DeviceId parse(final String value) {
+        final DeviceId deviceId = new DeviceId(value);
+        deviceId.type();
+        return deviceId;
+    }
+
     public String getValue() {
         return value;
     }
@@ -34,7 +40,7 @@ public class DeviceId implements Serializable {
 
     public DeviceType type() {
         if (this.value == null || this.value.isBlank()) {
-            throw new IllegalStateException("Device id is blank");
+            throw new IllegalArgumentException("Device id is blank");
         }
 
         final String normalized = this.value.toUpperCase(Locale.ROOT);
@@ -47,7 +53,7 @@ public class DeviceId implements Serializable {
         if (normalized.startsWith(MOBILE_PREFIX)) {
             return DeviceType.MOBILE;
         }
-        throw new IllegalStateException("Unknown device type in id: " + this.value);
+        throw new IllegalArgumentException("Unknown device type in id: " + this.value);
     }
 
     @Override
