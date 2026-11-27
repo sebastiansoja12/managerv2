@@ -100,6 +100,9 @@ public class RegisterRequest {
     }
 
     public static RegisterRequest from(final RegisterRequestDto req) {
+        if (StringUtils.isEmpty(req.username())) {
+            throw new IllegalArgumentException("Username cannot be empty");
+        }
 		return new RegisterRequest(new DepartmentCode(req.departmentCode()), req.email(), req.firstName(),
 				req.lastName(), req.password(), req.role(), req.username(), req.language());
     }
