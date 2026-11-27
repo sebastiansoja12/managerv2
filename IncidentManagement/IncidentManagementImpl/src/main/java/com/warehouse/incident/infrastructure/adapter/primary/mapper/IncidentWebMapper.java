@@ -4,6 +4,7 @@ import com.warehouse.incident.domain.vo.IncidentRepackaging;
 import com.warehouse.incident.domain.enumeration.IncidentResolution;
 import com.warehouse.commonassets.identificator.IncidentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.incident.application.port.primary.command.CommentIncidentCommand;
 import com.warehouse.incident.application.port.primary.command.FindIncidentsCommand;
 import com.warehouse.incident.application.port.primary.command.ReopenIncidentCommand;
@@ -32,8 +33,13 @@ import com.warehouse.incident.infrastructure.adapter.primary.api.UserIdDto;
 public class IncidentWebMapper {
 
     public ReportIncidentCommand toCommand(final ReportIncidentApiRequest request) {
-        return new ReportIncidentCommand(new ShipmentId(request.shipmentId().value()), request.category(),
-                request.severity(), request.description());
+        if (request.shipmentId() == null && (request.trackingNumber() == null || request.trackingNumber().isBlank())) {
+            throw new IllegalArgumentException("Shipment id or tracking number is required");
+        }
+        return new ReportIncidentCommand(request.shipmentId() == null ? null : new ShipmentId(request.shipmentId().value()),
+                request.trackingNumber() == null || request.trackingNumber().isBlank() ? null
+                        : new TrackingNumber(request.trackingNumber().trim()),
+                request.category(), request.severity(), request.description());
     }
 
     public CommentIncidentCommand toCommand(final IncidentId incidentId, final CommentIncidentApiRequest request) {
@@ -57,11 +63,12 @@ public class IncidentWebMapper {
                                               final IncidentSeverity severity,
                                               final IncidentCategory category,
                                               final ShipmentId shipmentId,
+                                              final TrackingNumber trackingNumber,
                                               final boolean assignedToMe,
                                               final int page,
                                               final int size) {
         return new FindIncidentsCommand(status, severity, category,
-                shipmentId, assignedToMe, null, page, size);
+                shipmentId, trackingNumber, assignedToMe, null, page, size);
     }
 
     public IncidentIdDto toResponse(final IncidentId incidentId) {

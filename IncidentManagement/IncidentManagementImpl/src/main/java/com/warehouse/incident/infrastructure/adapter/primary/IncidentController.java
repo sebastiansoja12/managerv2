@@ -3,6 +3,7 @@ package com.warehouse.incident.infrastructure.adapter.primary;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.IncidentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.incident.application.port.primary.IncidentPort;
 import com.warehouse.incident.domain.enumeration.IncidentCategory;
 import com.warehouse.incident.domain.enumeration.IncidentSeverity;
@@ -48,11 +49,12 @@ public class IncidentController {
             @RequestParam(required = false) final IncidentSeverity severity,
             @RequestParam(required = false) final IncidentCategory category,
             @RequestParam(required = false) final ShipmentId shipmentId,
+            @RequestParam(required = false) final TrackingNumber trackingNumber,
             @RequestParam(defaultValue = "false") final boolean assignedToMe,
             @RequestParam(defaultValue = "0") final int page,
             @RequestParam(defaultValue = "20") final int size) {
         return ResponseEntity.ok(this.incidentWebMapper.toResponse(this.incidentPort.find(
-                this.incidentWebMapper.toFindCommand(status, severity, category, shipmentId, assignedToMe, page,
+                this.incidentWebMapper.toFindCommand(status, severity, category, shipmentId, trackingNumber, assignedToMe, page,
                         size))));
     }
 

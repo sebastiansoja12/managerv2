@@ -33,7 +33,15 @@ public class IncidentShipmentServiceAdapter implements IncidentShipmentServicePo
 
     @Override
     public IncidentShipment getShipment(final ShipmentId shipmentId) {
-        final ShipmentDetailsDto shipment = this.shipmentApiService.getShipment(shipmentId);
+        return toIncidentShipment(this.shipmentApiService.getShipment(shipmentId));
+    }
+
+    @Override
+    public IncidentShipment getShipment(final TrackingNumber trackingNumber) {
+        return toIncidentShipment(this.shipmentApiService.getShipment(trackingNumber));
+    }
+
+    private IncidentShipment toIncidentShipment(final ShipmentDetailsDto shipment) {
         return new IncidentShipment(shipment.shipmentId(),
                 shipment.trackingNumber() == null ? null : new TrackingNumber(shipment.trackingNumber()),
                 ShipmentStatus.LOST.equals(shipment.status()));

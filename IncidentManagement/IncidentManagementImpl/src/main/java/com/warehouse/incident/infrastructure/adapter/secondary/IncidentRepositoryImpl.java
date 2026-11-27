@@ -138,6 +138,9 @@ public class IncidentRepositoryImpl implements IncidentRepository {
         if (command.shipmentId() != null) {
             criteria.eq("shipmentId.value", command.shipmentId().getValue());
         }
+        if (command.trackingNumber() != null) {
+            criteria.eq("trackingNumber.value", command.trackingNumber().value());
+        }
         if (command.assigneeId() != null) {
             criteria.eq("assigneeUserId.value", command.assigneeId().value());
         }
