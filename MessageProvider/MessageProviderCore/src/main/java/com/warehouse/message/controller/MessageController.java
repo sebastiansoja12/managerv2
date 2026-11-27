@@ -111,6 +111,7 @@ public class MessageController {
             case ACCEPTED -> ACCEPTED;
             case REROUTE -> REROUTE;
             case SENT -> SENT;
+            case OUT_FOR_DELIVERY -> OUT_FOR_DELIVERY;
             case HANDOVER -> HANDOVER;
             case DELIVERY -> DELIVERY;
             case RETURN -> RETURN;
