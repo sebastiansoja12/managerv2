@@ -15,6 +15,14 @@ public class DeviceAccessException extends ProblemDetailsException {
         return new DeviceAccessException(401, "Activation code is invalid or expired");
     }
 
+    public static DeviceAccessException missingActivationCode() {
+        return new DeviceAccessException(400, "Activation code is required");
+    }
+
+    public static DeviceAccessException unsupportedDeviceType() {
+        return new DeviceAccessException(400, "Device type is not supported");
+    }
+
     public static DeviceAccessException missingInstallationId() {
         return new DeviceAccessException(400, "Installation identifier is required to pair a new device");
     }

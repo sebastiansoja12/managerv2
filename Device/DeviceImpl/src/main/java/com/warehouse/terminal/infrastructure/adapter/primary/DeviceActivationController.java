@@ -2,7 +2,7 @@ package com.warehouse.terminal.infrastructure.adapter.primary;
 
 import static org.mapstruct.factory.Mappers.getMapper;
 
-import java.util.Locale;
+import java.util.Arrays;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
+import com.warehouse.terminal.domain.exception.DeviceAccessException;
 import com.warehouse.terminal.domain.model.command.DeviceActivationCommand;
 import com.warehouse.terminal.domain.port.primary.DevicePairPort;
 import com.warehouse.terminal.domain.vo.ActivationCode;
@@ -36,7 +37,10 @@ public class DeviceActivationController {
                 new ActivationCode(activationRequest.activationCode()),
                 activationRequest.installationId(),
                 StringUtils.isNotBlank(activationRequest.deviceType())
-                        ? DeviceType.valueOf(activationRequest.deviceType().toUpperCase(Locale.ROOT))
+                        ? Arrays.stream(DeviceType.values())
+                                .filter(deviceType -> deviceType.name().equalsIgnoreCase(activationRequest.deviceType()))
+                                .findFirst()
+                                .orElseThrow(DeviceAccessException::unsupportedDeviceType)
                         : null,
                 activationRequest.appVersion(),
                 activationRequest.manufacturer(),
