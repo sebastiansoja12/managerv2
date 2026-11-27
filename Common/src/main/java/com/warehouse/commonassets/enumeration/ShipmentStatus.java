@@ -27,5 +27,7 @@ public enum ShipmentStatus {
 
     REDIRECT,
 
-    CANCELED
+    CANCELED,
+
+    OUT_FOR_DELIVERY
 }
