@@ -94,6 +94,10 @@ public interface ShipmentRequestMapper {
     }
 
     default ShipmentDeliveryCommand map(final ShipmentDeliveryRequestApiDto deliveryRequest) {
+        if (deliveryRequest.shipmentId() == null || deliveryRequest.supplierCode() == null
+                || deliveryRequest.deliveryMethod() == null || deliveryRequest.deliveryStatus() == null) {
+            throw new IllegalArgumentException("shipmentId, deliveryMethod, supplierCode and deliveryStatus are required");
+        }
         return new ShipmentDeliveryCommand(new ShipmentId(deliveryRequest.shipmentId().getValue()),
                 DeliveryMethod.valueOf(deliveryRequest.deliveryMethod()), new SupplierCode(deliveryRequest.supplierCode().value()),
                 DeliveryStatus.valueOf(deliveryRequest.deliveryStatus()));
