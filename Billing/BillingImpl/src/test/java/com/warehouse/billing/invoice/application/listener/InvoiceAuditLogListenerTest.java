@@ -5,6 +5,7 @@ import com.warehouse.auditlog.api.dto.AuditLogResourceIdDto;
 import com.warehouse.auditlog.api.dto.AuditLogResourceTypeDto;
 import com.warehouse.auditlog.api.event.AuditLogEntryIntegrationEvent;
 import com.warehouse.auditlog.api.event.snapshot.AuditLogEntryData;
+import com.warehouse.billing.invoice.domain.enumeration.InvoiceStatus;
 import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
 import com.warehouse.billing.invoice.domain.event.InvoiceIssued;
 import com.warehouse.billing.invoice.domain.vo.InvoiceSnapshot;
@@ -40,7 +41,8 @@ class InvoiceAuditLogListenerTest {
     @Test
     void shouldRecordIssuedInvoice() {
         this.listener.handle(new InvoiceIssued(new InvoiceSnapshot(new InvoiceId(8L), "FV/2026/11/1",
-                InvoiceType.INVOICE, null, new PaymentId(1L), new PriceQuoteId(20L), gross(), BUYER_EMAIL, "pl",
+                InvoiceType.INVOICE, InvoiceStatus.UNPAID, null, new PaymentId(1L), new PriceQuoteId(20L), gross(), null,
+                BUYER_EMAIL, "pl",
                 UUID.randomUUID()), NOW));
 
         final AuditLogEntryData entry = recordedEntry();
@@ -56,8 +58,8 @@ class InvoiceAuditLogListenerTest {
     @Test
     void shouldRecordIssuedCorrectionWithoutBuyerData() {
         this.listener.handle(new InvoiceIssued(new InvoiceSnapshot(new InvoiceId(9L), "KOR/2026/12/1",
-                InvoiceType.CORRECTION, new InvoiceId(8L), new PaymentId(1L), new PriceQuoteId(20L), gross(),
-                BUYER_EMAIL, "pl", UUID.randomUUID()), NOW));
+                InvoiceType.CORRECTION, InvoiceStatus.ISSUED, new InvoiceId(8L), new PaymentId(1L),
+                new PriceQuoteId(20L), gross(), null, BUYER_EMAIL, "pl", UUID.randomUUID()), NOW));
 
         final AuditLogEntryData entry = recordedEntry();
         assertThat(entry.resourceType()).isEqualTo(AuditLogResourceTypeDto.INVOICE);

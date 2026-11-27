@@ -46,7 +46,7 @@ public class PricingPersistenceMapper {
 
     public PriceQuoteEntity toEntity(final PriceQuote quote) {
         return new PriceQuoteEntity(quote.id(), quote.priceListId(), quote.currency(), quote.vatPercent(),
-                quote.quotedAt(),
+                quote.quotedAt(), quote.buyerTaxId(),
                 quote.lines().stream()
                         .map(line -> new PriceQuoteLineEmbeddable(line.type(), line.description(),
                                 line.net().getAmount(), line.vat().getAmount(), line.gross().getAmount()))
@@ -61,6 +61,6 @@ public class PricingPersistenceMapper {
                                 Money.from(line.getVat(), entity.getCurrency()),
                                 Money.from(line.getGross(), entity.getCurrency())))
                         .toList(),
-                entity.getVatPercent(), entity.getQuotedAt());
+                entity.getVatPercent(), entity.getQuotedAt(), entity.getBuyerTaxId());
     }
 }

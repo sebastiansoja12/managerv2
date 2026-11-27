@@ -218,7 +218,7 @@ class PaymentPortImplTest {
         return new PriceQuote(PRICE_QUOTE_ID, new PriceListId(1L), Currency.PLN,
                 List.of(new PriceQuoteLine(PriceQuoteLineType.BASE, "Base", pln("14.00"), pln("3.22"),
                         pln("17.22"))),
-                new BigDecimal("23.000"), QUOTED_AT);
+                new BigDecimal("23.000"), QUOTED_AT, null);
     }
 
     private Money pln(final String amount) {

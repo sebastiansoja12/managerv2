@@ -7,7 +7,6 @@ import com.warehouse.billing.invoice.domain.model.InvoiceFixture;
 import com.warehouse.billing.invoice.domain.vo.InvoiceDocument;
 import com.warehouse.billing.invoice.infrastructure.adapter.primary.mapper.InvoiceWebMapper;
 import com.warehouse.commonassets.identificator.InvoiceId;
-import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,16 +50,38 @@ class InvoiceControllerTest {
 
     @Test
     void shouldListInvoices() throws Exception {
-        final Invoice invoice = InvoiceFixture.invoice(new PaymentId(1L), 1);
+        final Invoice invoice = InvoiceFixture.invoice(InvoiceFixture.PRICE_QUOTE_ID, 1);
         when(this.invoicePort.find(any())).thenReturn(new InvoicePage(List.of(invoice), 0, 20, 1));
 
         this.mockMvc.perform(get("/billing/invoices"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.invoices[0].invoiceId.value").value(invoice.id().value()))
                 .andExpect(jsonPath("$.invoices[0].number").value("FV/2026/11/0001"))
-                .andExpect(jsonPath("$.invoices[0].paymentId.value").value(1))
+                .andExpect(jsonPath("$.invoices[0].status").value("UNPAID"))
+                .andExpect(jsonPath("$.invoices[0].paymentId").doesNotExist())
                 .andExpect(jsonPath("$.invoices[0].gross").value(18.45))
                 .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void shouldReturnInvoiceDetails() throws Exception {
+        final Invoice invoice = InvoiceFixture.invoice(InvoiceFixture.PRICE_QUOTE_ID, 1);
+        when(this.invoicePort.findById(invoice.id())).thenReturn(Optional.of(invoice));
+
+        this.mockMvc.perform(get("/billing/invoices/" + invoice.id().value()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.number").value("FV/2026/11/0001"))
+                .andExpect(jsonPath("$.status").value("UNPAID"))
+                .andExpect(jsonPath("$.paymentDeadline").exists())
+                .andExpect(jsonPath("$.lines[0].gross").value(18.45));
+    }
+
+    @Test
+    void shouldReturn404WhenInvoiceDoesNotExist() throws Exception {
+        when(this.invoicePort.findById(any())).thenReturn(Optional.empty());
+
+        this.mockMvc.perform(get("/billing/invoices/404"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

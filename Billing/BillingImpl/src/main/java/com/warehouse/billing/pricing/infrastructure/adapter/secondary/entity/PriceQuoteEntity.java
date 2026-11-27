@@ -1,5 +1,6 @@
 package com.warehouse.billing.pricing.infrastructure.adapter.secondary.entity;
 
+import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.enumeration.Currency;
 import com.warehouse.commonassets.identificator.PriceListId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
@@ -49,6 +50,10 @@ public class PriceQuoteEntity extends BelongsToOperator {
     @Column(name = "quoted_at", nullable = false)
     private Instant quotedAt;
 
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "buyer_tax_id", length = 32))
+    private TaxId buyerTaxId;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "price_quote_lines", joinColumns = @JoinColumn(name = "quote_id", nullable = false))
     @OrderColumn(name = "position")
@@ -59,12 +64,14 @@ public class PriceQuoteEntity extends BelongsToOperator {
                             final Currency currency,
                             final BigDecimal vatPercent,
                             final Instant quotedAt,
+                            final TaxId buyerTaxId,
                             final List<PriceQuoteLineEmbeddable> lines) {
         this.priceQuoteId = priceQuoteId;
         this.priceListId = priceListId;
         this.currency = currency;
         this.vatPercent = vatPercent;
         this.quotedAt = quotedAt;
+        this.buyerTaxId = buyerTaxId;
         this.lines = new ArrayList<>(lines);
     }
 }

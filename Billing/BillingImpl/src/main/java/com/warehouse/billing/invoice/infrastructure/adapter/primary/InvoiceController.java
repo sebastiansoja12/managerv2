@@ -2,6 +2,7 @@ package com.warehouse.billing.invoice.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.billing.invoice.application.port.primary.InvoicePort;
+import com.warehouse.billing.invoice.infrastructure.adapter.primary.api.InvoiceApiResponse;
 import com.warehouse.billing.invoice.infrastructure.adapter.primary.api.InvoicePageApiResponse;
 import com.warehouse.billing.invoice.infrastructure.adapter.primary.mapper.InvoiceWebMapper;
 import com.warehouse.commonassets.identificator.InvoiceId;
@@ -37,6 +38,14 @@ public class InvoiceController {
             @RequestParam(defaultValue = "20") final int size) {
         return ResponseEntity.ok(this.invoiceWebMapper.toResponse(this.invoicePort.find(
                 this.invoiceWebMapper.toFindCommand(priceQuoteId, page, size))));
+    }
+
+    @GetMapping("/{invoiceId}")
+    public ResponseEntity<InvoiceApiResponse> get(@PathVariable final InvoiceId invoiceId) {
+        return this.invoicePort.findById(invoiceId)
+                .map(this.invoiceWebMapper::toResponse)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/{invoiceId}/pdf")

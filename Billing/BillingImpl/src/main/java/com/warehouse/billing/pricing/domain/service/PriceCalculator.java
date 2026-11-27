@@ -59,7 +59,7 @@ public class PriceCalculator {
                     input.declaredValue().percentage(priceList.insurancePercent()), vatPercent));
         }
         return new PriceQuote(PriceQuoteId.nextId(), priceList.id(), priceList.currency(), lines, vatPercent,
-                Instant.now());
+                Instant.now(), null);
     }
 
     private Money amount(final BigDecimal value, final Currency currency) {

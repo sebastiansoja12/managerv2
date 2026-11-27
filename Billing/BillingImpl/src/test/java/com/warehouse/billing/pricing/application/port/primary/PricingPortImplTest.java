@@ -1,5 +1,6 @@
 package com.warehouse.billing.pricing.application.port.primary;
 
+import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.billing.pricing.application.port.primary.command.QuoteShipmentCommand;
 import com.warehouse.billing.pricing.application.port.primary.command.ReplacePriceListCommand;
 import com.warehouse.billing.pricing.application.port.secondary.PriceListRepository;
@@ -138,7 +139,7 @@ class PricingPortImplTest {
 
     private QuoteShipmentCommand command() {
         return new QuoteShipmentCommand(PriceListFixture.input(30, 20, 10, 2, ServiceLevel.STANDARD,
-                DeliveryOption.PICKUP_POINT, (Money) null));
+                DeliveryOption.PICKUP_POINT, (Money) null), new TaxId("5250000000"));
     }
 
     private ReplacePriceListCommand replaceCommand(final PriceList source, final BigDecimal insurancePercent,

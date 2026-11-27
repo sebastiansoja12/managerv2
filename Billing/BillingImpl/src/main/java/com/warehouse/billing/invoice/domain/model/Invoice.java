@@ -1,5 +1,6 @@
 package com.warehouse.billing.invoice.domain.model;
 
+import com.warehouse.billing.invoice.domain.enumeration.InvoiceStatus;
 import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
 import com.warehouse.billing.invoice.domain.exception.InvoiceException;
 import com.warehouse.billing.invoice.domain.vo.InvoiceLine;
@@ -32,11 +33,11 @@ public class Invoice {
 
     private final String correctedInvoiceNumber;
 
-    private final PaymentId paymentId;
+    private PaymentId paymentId;
 
     private final PriceQuoteId priceQuoteId;
 
-    private final PaymentMethod paymentMethod;
+    private PaymentMethod paymentMethod;
 
     private final LocalDate issueDate;
 
@@ -56,6 +57,12 @@ public class Invoice {
 
     private final Instant issuedAt;
 
+    private InvoiceStatus status;
+
+    private final Instant paymentDeadline;
+
+    private Instant paidAt;
+
     private UUID documentId;
 
     private final Long version;
@@ -66,7 +73,8 @@ public class Invoice {
                    final PaymentMethod paymentMethod, final LocalDate issueDate, final LocalDate saleDate,
                    final InvoiceParty seller, final String sellerBankAccount, final InvoiceParty buyer,
                    final String buyerLanguage, final Currency currency, final List<InvoiceLine> lines,
-                   final Instant issuedAt, final UUID documentId, final Long version) {
+                   final Instant issuedAt, final InvoiceStatus status, final Instant paymentDeadline,
+                   final Instant paidAt, final UUID documentId, final Long version) {
         this.id = id;
         this.number = number;
         this.type = type;
@@ -84,6 +92,9 @@ public class Invoice {
         this.currency = currency;
         this.lines = List.copyOf(lines);
         this.issuedAt = issuedAt;
+        this.status = status;
+        this.paymentDeadline = paymentDeadline;
+        this.paidAt = paidAt;
         this.documentId = documentId;
         this.version = version;
     }
@@ -99,9 +110,31 @@ public class Invoice {
         this.documentId = documentId;
     }
 
+    public void markPaid(final PaymentId paymentId, final PaymentMethod paymentMethod, final Instant paidAt) {
+        if (InvoiceStatus.PAID.equals(this.status)) {
+            return;
+        }
+        if (!InvoiceStatus.UNPAID.equals(this.status)) {
+            throw new InvoiceException(InvoiceException.Reason.ILLEGAL_STATE,
+                    "Invoice " + this.number + " in status " + this.status + " cannot be paid");
+        }
+        this.status = InvoiceStatus.PAID;
+        this.paymentId = paymentId;
+        this.paymentMethod = paymentMethod;
+        this.paidAt = paidAt;
+    }
+
+    public void markCorrected() {
+        if (!InvoiceType.INVOICE.equals(this.type)) {
+            throw new InvoiceException(InvoiceException.Reason.ILLEGAL_STATE,
+                    "Correction " + this.number + " cannot be corrected");
+        }
+        this.status = InvoiceStatus.CORRECTED;
+    }
+
     public InvoiceSnapshot snapshot() {
-        return new InvoiceSnapshot(id, number, type, correctedInvoiceId, paymentId, priceQuoteId, gross(),
-                buyer.email(), buyerLanguage, documentId);
+        return new InvoiceSnapshot(id, number, type, status, correctedInvoiceId, paymentId, priceQuoteId, gross(),
+                paymentDeadline, buyer.email(), buyerLanguage, documentId);
     }
 
     public Money net() {
@@ -186,6 +219,18 @@ public class Invoice {
 
     public Instant issuedAt() {
         return issuedAt;
+    }
+
+    public InvoiceStatus status() {
+        return status;
+    }
+
+    public Instant paymentDeadline() {
+        return paymentDeadline;
+    }
+
+    public Instant paidAt() {
+        return paidAt;
     }
 
     public Optional<UUID> documentId() {

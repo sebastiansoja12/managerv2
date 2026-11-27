@@ -1,5 +1,6 @@
 package com.warehouse.billing.invoice.infrastructure.adapter.secondary.entity;
 
+import com.warehouse.billing.invoice.domain.enumeration.InvoiceStatus;
 import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
 import com.warehouse.billing.payment.domain.enumeration.PaymentMethod;
 import com.warehouse.commonassets.enumeration.Currency;
@@ -36,7 +37,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Entity(name = "billing.InvoiceEntity")
 @Table(name = "invoices", uniqueConstraints = {
-        @UniqueConstraint(name = "uq_invoices_payment_type", columnNames = {"payment_id", "type"}),
+        @UniqueConstraint(name = "uq_invoices_price_quote_type", columnNames = {"operator_id", "price_quote_id", "type"}),
         @UniqueConstraint(name = "uq_invoices_operator_number", columnNames = {"operator_id", "number"})
 })
 public class InvoiceEntity extends BelongsToOperator {
@@ -60,7 +61,7 @@ public class InvoiceEntity extends BelongsToOperator {
     private String correctedInvoiceNumber;
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "payment_id", nullable = false))
+    @AttributeOverride(name = "value", column = @Column(name = "payment_id"))
     private PaymentId paymentId;
 
     @Embedded
@@ -114,6 +115,16 @@ public class InvoiceEntity extends BelongsToOperator {
     @Column(name = "issued_at", nullable = false)
     private Instant issuedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    private InvoiceStatus status;
+
+    @Column(name = "payment_deadline")
+    private Instant paymentDeadline;
+
+    @Column(name = "paid_at")
+    private Instant paidAt;
+
     @Column(name = "document_id")
     private UUID documentId;
 
@@ -133,6 +144,7 @@ public class InvoiceEntity extends BelongsToOperator {
                          final LocalDate issueDate, final LocalDate saleDate, final InvoicePartyEmbeddable seller,
                          final String sellerBankAccount, final InvoicePartyEmbeddable buyer,
                          final String buyerLanguage, final Currency currency, final Instant issuedAt,
+                         final InvoiceStatus status, final Instant paymentDeadline, final Instant paidAt,
                          final UUID documentId, final List<InvoiceLineEmbeddable> lines, final Long version) {
         this.invoiceId = invoiceId;
         this.number = number;
@@ -150,6 +162,9 @@ public class InvoiceEntity extends BelongsToOperator {
         this.buyerLanguage = buyerLanguage;
         this.currency = currency;
         this.issuedAt = issuedAt;
+        this.status = status;
+        this.paymentDeadline = paymentDeadline;
+        this.paidAt = paidAt;
         this.documentId = documentId;
         this.lines = new ArrayList<>(lines);
         this.version = version;

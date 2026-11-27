@@ -1,5 +1,6 @@
 package com.warehouse.billing.pricing.domain.model;
 
+import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.billing.pricing.domain.vo.PriceQuoteLine;
 import com.warehouse.commonassets.enumeration.Currency;
 import com.warehouse.commonassets.identificator.PriceListId;
@@ -24,15 +25,22 @@ public class PriceQuote {
     private final BigDecimal vatPercent;
 
     private final Instant quotedAt;
+    private final TaxId buyerTaxId;
 
     public PriceQuote(final PriceQuoteId id, final PriceListId priceListId, final Currency currency,
-                      final List<PriceQuoteLine> lines, final BigDecimal vatPercent, final Instant quotedAt) {
+                      final List<PriceQuoteLine> lines, final BigDecimal vatPercent, final Instant quotedAt,
+                      final TaxId buyerTaxId) {
         this.id = id;
         this.priceListId = priceListId;
         this.currency = currency;
         this.lines = List.copyOf(lines);
         this.vatPercent = vatPercent;
         this.quotedAt = quotedAt;
+        this.buyerTaxId = buyerTaxId;
+    }
+
+    public PriceQuote withBuyerTaxId(final TaxId taxId) {
+        return new PriceQuote(id, priceListId, currency, lines, vatPercent, quotedAt, taxId);
     }
 
     public PriceQuoteId id() {
@@ -57,6 +65,10 @@ public class PriceQuote {
 
     public Instant quotedAt() {
         return quotedAt;
+    }
+
+    public TaxId buyerTaxId() {
+        return buyerTaxId;
     }
 
     public Money net() {

@@ -30,9 +30,10 @@ public class InvoiceWebMapper {
                 new InvoiceIdDto(invoice.id().value()),
                 invoice.number(),
                 invoice.type(),
+                invoice.status(),
                 invoice.correctedInvoiceId() == null ? null : new InvoiceIdDto(invoice.correctedInvoiceId().value()),
                 invoice.correctedInvoiceNumber(),
-                new PaymentIdDto(invoice.paymentId().value()),
+                invoice.paymentId() == null ? null : new PaymentIdDto(invoice.paymentId().value()),
                 new PriceQuoteIdDto(invoice.priceQuoteId().value()),
                 invoice.paymentMethod(),
                 invoice.issueDate(),
@@ -45,6 +46,9 @@ public class InvoiceWebMapper {
                 invoice.gross().getAmount(),
                 invoice.currency(),
                 invoice.issuedAt(),
+                invoice.paymentDeadline(),
+                invoice.paidAt(),
+                invoice.sellerBankAccount(),
                 invoice.documentId().isPresent());
     }
 

@@ -1,5 +1,6 @@
 package com.warehouse.billing.invoice.infrastructure.adapter.primary;
 
+import com.warehouse.billing.api.event.PaymentExpiredIntegrationEvent;
 import com.warehouse.billing.api.event.PaymentRefundedIntegrationEvent;
 import com.warehouse.billing.api.event.PriceQuotePaidIntegrationEvent;
 import com.warehouse.billing.invoice.application.port.primary.InvoicePort;
@@ -22,7 +23,12 @@ public class InvoicePaymentIntegrationListener {
 
     @IntegrationEventListener(group = "manager-billing-invoice")
     public void handle(final PriceQuotePaidIntegrationEvent event) {
-        this.invoicePort.issueForPayment(this.invoiceIntegrationEventMapper.toCommand(event));
+        this.invoicePort.markPaid(this.invoiceIntegrationEventMapper.toCommand(event));
+    }
+
+    @IntegrationEventListener(group = "manager-billing-invoice")
+    public void handle(final PaymentExpiredIntegrationEvent event) {
+        this.invoicePort.cancelUnpaid(this.invoiceIntegrationEventMapper.toCommand(event));
     }
 
     @IntegrationEventListener(group = "manager-billing-invoice")

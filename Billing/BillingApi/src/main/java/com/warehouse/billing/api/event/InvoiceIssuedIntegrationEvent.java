@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
 import com.warehouse.commonassets.identificator.InvoiceId;
+import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
@@ -20,6 +21,10 @@ public class InvoiceIssuedIntegrationEvent extends OperatorAwareContext
 
     private final String number;
 
+    private final String type;
+
+    private final PriceQuoteId priceQuoteId;
+
     private final String buyerEmail;
 
     private final String buyerLanguage;
@@ -29,11 +34,15 @@ public class InvoiceIssuedIntegrationEvent extends OperatorAwareContext
     @JsonCreator
     public InvoiceIssuedIntegrationEvent(@JsonProperty("invoiceId") final InvoiceId invoiceId,
                                          @JsonProperty("number") final String number,
+                                         @JsonProperty("type") final String type,
+                                         @JsonProperty("priceQuoteId") final PriceQuoteId priceQuoteId,
                                          @JsonProperty("buyerEmail") final String buyerEmail,
                                          @JsonProperty("buyerLanguage") final String buyerLanguage,
                                          @JsonProperty("documentId") final UUID documentId) {
         this.invoiceId = invoiceId;
         this.number = number;
+        this.type = type;
+        this.priceQuoteId = priceQuoteId;
         this.buyerEmail = buyerEmail;
         this.buyerLanguage = buyerLanguage;
         this.documentId = documentId;
@@ -47,6 +56,16 @@ public class InvoiceIssuedIntegrationEvent extends OperatorAwareContext
     @JsonProperty("number")
     public String number() {
         return number;
+    }
+
+    @JsonProperty("type")
+    public String type() {
+        return type;
+    }
+
+    @JsonProperty("priceQuoteId")
+    public PriceQuoteId priceQuoteId() {
+        return priceQuoteId;
     }
 
     @JsonProperty("buyerEmail")

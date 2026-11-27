@@ -58,12 +58,16 @@ public final class InvoiceFixture {
     }
 
     public static PriceQuote quote(final PriceQuoteId priceQuoteId) {
+        return quote(priceQuoteId, PAID_AT.minusSeconds(7200));
+    }
+
+    public static PriceQuote quote(final PriceQuoteId priceQuoteId, final Instant quotedAt) {
         return new PriceQuote(priceQuoteId, new PriceListId(3L), Currency.PLN, List.of(
                 new PriceQuoteLine(PriceQuoteLineType.BASE, "Przesyłka standardowa", money("15.00"),
                         money("3.45"), money("18.45")),
                 new PriceQuoteLine(PriceQuoteLineType.INSURANCE, "Ubezpieczenie", money("5.00"),
                         money("1.15"), money("6.15"))),
-                new BigDecimal("23"), PAID_AT.minusSeconds(7200));
+                new BigDecimal("23"), quotedAt, BUYER_TAX_ID);
     }
 
     public static InvoiceSeller seller() {
@@ -82,8 +86,8 @@ public final class InvoiceFixture {
                 Clock.fixed(PAID_AT, ZoneOffset.UTC));
     }
 
-    public static Invoice invoice(final PaymentId paymentId, final long sequence) {
-        return factory().create(new InvoiceDraft(paymentId, PRICE_QUOTE_ID, PaymentMethod.CASH, PAID_AT, seller(),
+    public static Invoice invoice(final PriceQuoteId priceQuoteId, final long sequence) {
+        return factory().create(new InvoiceDraft(priceQuoteId, PAID_AT, PAID_AT.plusSeconds(259200), seller(),
                 buyer(), Currency.PLN, List.of(
                 new InvoiceLine("Przesyłka standardowa", new BigDecimal("23"), money("15.00"), money("3.45"),
                         money("18.45")))), sequence);

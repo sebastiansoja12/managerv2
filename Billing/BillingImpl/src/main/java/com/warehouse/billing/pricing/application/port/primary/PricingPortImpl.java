@@ -50,7 +50,7 @@ public class PricingPortImpl implements PricingPort {
     @Override
     @Transactional(noRollbackFor = {ShipmentNotPriceableException.class, PriceListException.class})
     public PriceQuote quote(final QuoteShipmentCommand command) {
-        final PriceQuote quote = preview(command);
+        final PriceQuote quote = preview(command).withBuyerTaxId(command.buyerTaxId());
         this.priceQuoteRepository.create(quote);
         return quote;
     }

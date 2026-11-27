@@ -1,5 +1,6 @@
 package com.warehouse.billing.pricing.infrastructure.adapter.primary.mapper;
 
+import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.billing.api.dto.PriceQuoteDto;
 import com.warehouse.billing.api.dto.PriceQuoteIdDto;
 import com.warehouse.billing.api.dto.PriceQuoteRequestDto;
@@ -30,14 +31,14 @@ public class PricingWebMapper {
     public QuoteShipmentCommand toCommand(final PriceQuoteApiRequest request) {
         return toCommand(request.lengthCm(), request.widthCm(), request.heightCm(), request.weightKg(),
                 request.serviceLevel(), request.deliveryOption(), request.declaredValueAmount(),
-                request.declaredValueCurrency());
+                request.declaredValueCurrency(), null);
     }
 
     public QuoteShipmentCommand toCommand(final PriceQuoteRequestDto request) {
         return toCommand(request.lengthCm(), request.widthCm(), request.heightCm(), request.weightKg(),
                 ServiceLevel.valueOf(request.serviceLevel().name()),
                 DeliveryOption.valueOf(request.deliveryOption().name()), request.declaredValueAmount(),
-                request.declaredValueCurrency());
+                request.declaredValueCurrency(), request.buyerTaxId());
     }
 
     public ReplacePriceListCommand toCommand(final ReplacePriceListApiRequest request) {
@@ -86,10 +87,11 @@ public class PricingWebMapper {
     private QuoteShipmentCommand toCommand(final BigDecimal lengthCm, final BigDecimal widthCm,
                                            final BigDecimal heightCm, final BigDecimal weightKg,
                                            final ServiceLevel serviceLevel, final DeliveryOption deliveryOption,
-                                           final BigDecimal declaredValueAmount, final Currency declaredValueCurrency) {
+                                           final BigDecimal declaredValueAmount, final Currency declaredValueCurrency,
+                                           final TaxId buyerTaxId) {
         final Money declaredValue = declaredValueAmount == null
                 ? null : Money.from(declaredValueAmount, declaredValueCurrency);
         return new QuoteShipmentCommand(new PricingInput(lengthCm, widthCm, heightCm, weightKg, serviceLevel,
-                deliveryOption, declaredValue));
+                deliveryOption, declaredValue), buyerTaxId);
     }
 }
