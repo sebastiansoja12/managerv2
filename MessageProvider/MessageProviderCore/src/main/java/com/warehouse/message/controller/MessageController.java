@@ -43,6 +43,9 @@ public class MessageController {
     @GetMapping("/title/{title}")
     public ResponseEntity<?> messageByTitle(@PathVariable("title") final String title) {
         final Message message = messageService.findByTitle(title);
+        if (message.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(MessageDto.from(message));
     }
 
@@ -50,6 +53,9 @@ public class MessageController {
     public ResponseEntity<?> messageById(@PathVariable final Long id) {
         final MessageId messageId = new MessageId(id);
         final Message message = messageService.findByMessageId(messageId);
+        if (message.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(MessageDto.from(message));
     }
 
