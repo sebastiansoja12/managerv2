@@ -5,9 +5,13 @@ import com.warehouse.commonassets.exception.ProblemDetailsException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.TypeMismatchException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 
 @ControllerAdvice
@@ -37,9 +41,37 @@ public class ExceptionHandler {
                 .body(body);
     }
 
+    @org.springframework.web.bind.annotation.ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ProblemDetails> handleUnreadableBody(final HttpMessageNotReadableException ex,
+                                                               final HttpServletRequest request) {
+        log.warn("Unreadable request body on {}: {}", resolveRequestUri(request), ex.getMessage());
+        return clientError(HttpStatus.BAD_REQUEST, "Malformed request body", request);
+    }
+
+    @org.springframework.web.bind.annotation.ExceptionHandler(TypeMismatchException.class)
+    public ResponseEntity<ProblemDetails> handleTypeMismatch(final TypeMismatchException ex,
+                                                             final HttpServletRequest request) {
+        log.warn("Invalid request value on {}: {}", resolveRequestUri(request), ex.getMessage());
+        return clientError(HttpStatus.BAD_REQUEST, "Invalid value of parameter '" + ex.getPropertyName() + "'",
+                request);
+    }
+
+    @org.springframework.web.bind.annotation.ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ProblemDetails> handleIllegalArgument(final IllegalArgumentException ex,
+                                                                final HttpServletRequest request) {
+        log.warn("Rejected request argument on {}: {}", resolveRequestUri(request), ex.getMessage());
+        return clientError(HttpStatus.BAD_REQUEST, ex.getMessage() != null ? ex.getMessage() : "Invalid request",
+                request);
+    }
+
     @org.springframework.web.bind.annotation.ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetails> handleUnexpected(final Exception ex,
                                                            final HttpServletRequest request) {
+        if (ex instanceof ErrorResponse errorResponse) {
+            final HttpStatus status = HttpStatus.valueOf(errorResponse.getStatusCode().value());
+            log.warn("Rejected request on {}: {}", resolveRequestUri(request), ex.getMessage());
+            return clientError(status, errorResponse.getBody().getDetail(), request);
+        }
         log.error("Unhandled application exception on {}: {}", resolveRequestUri(request), ex.getMessage(), ex);
         final ProblemDetailsException fallback = new ProblemDetailsException(
                 "about:blank",
@@ -52,6 +84,16 @@ public class ExceptionHandler {
                 .status(500)
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(body);
+    }
+
+    private ResponseEntity<ProblemDetails> clientError(final HttpStatus status, final String detail,
+                                                       final HttpServletRequest request) {
+        final ProblemDetailsException problem = new ProblemDetailsException("about:blank", status.getReasonPhrase(),
+                status.value(), detail);
+        return ResponseEntity
+                .status(status)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(ProblemDetails.fromException(problem, request != null ? request.getRequestURI() : null));
     }
 
     private String resolveRequestUri(final HttpServletRequest request) {
