@@ -1,5 +1,6 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary;
 
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.commonassets.repository.NoOperatorContextRepository;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
@@ -46,6 +47,19 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
         }
         return writeRepository.createCriteria(ShipmentEntity.class)
                 .in("shipmentId.value", shipmentIds.stream().map(ShipmentId::getValue).toList())
+                .list()
+                .stream()
+                .map(this.persistenceMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Shipment> findAllByTrackingNumbers(final Collection<TrackingNumber> trackingNumbers) {
+        if (trackingNumbers.isEmpty()) {
+            return List.of();
+        }
+        return writeRepository.createCriteria(ShipmentEntity.class)
+                .in("trackingNumber.value", trackingNumbers.stream().map(TrackingNumber::value).toList())
                 .list()
                 .stream()
                 .map(this.persistenceMapper::toDomain)

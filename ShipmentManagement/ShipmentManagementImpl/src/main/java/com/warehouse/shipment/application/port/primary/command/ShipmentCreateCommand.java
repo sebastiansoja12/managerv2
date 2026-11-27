@@ -1,5 +1,6 @@
 package com.warehouse.shipment.application.port.primary.command;
 
+import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.enumeration.ShipmentPriority;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.PickupPointId;
@@ -47,6 +48,8 @@ public class ShipmentCreateCommand {
 	private ShipmentSource source;
 
 	private BillingCustomerId billingCustomerId;
+
+	private TaxId buyerTaxId;
 
 	public ShipmentCreateCommand() {
 
@@ -201,5 +204,13 @@ public class ShipmentCreateCommand {
 
 	public void setBillingCustomerId(final BillingCustomerId billingCustomerId) {
 		this.billingCustomerId = billingCustomerId;
+	}
+
+	public TaxId getBuyerTaxId() {
+		return buyerTaxId;
+	}
+
+	public void setBuyerTaxId(final TaxId buyerTaxId) {
+		this.buyerTaxId = buyerTaxId;
 	}
 }

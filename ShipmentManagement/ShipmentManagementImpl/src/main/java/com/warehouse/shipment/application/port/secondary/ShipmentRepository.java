@@ -1,5 +1,6 @@
 package com.warehouse.shipment.application.port.secondary;
 
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.vo.ShipmentOwnerContext;
@@ -32,6 +33,8 @@ public interface ShipmentRepository {
     List<Shipment> findAll();
 
     List<Shipment> findAllByIds(final Collection<ShipmentId> shipmentIds);
+
+    List<Shipment> findAllByTrackingNumbers(final Collection<TrackingNumber> trackingNumbers);
 
     List<Shipment> findAllCreatedBetween(final LocalDateTime createdFromInclusive,
                                          final LocalDateTime createdToExclusive);

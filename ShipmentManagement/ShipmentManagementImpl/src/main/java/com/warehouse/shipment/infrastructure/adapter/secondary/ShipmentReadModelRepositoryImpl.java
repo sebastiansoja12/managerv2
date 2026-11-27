@@ -1,8 +1,11 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary;
 
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
+import com.warehouse.commonassets.enumeration.ShipmentStatus;
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ExternalId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
@@ -153,5 +156,17 @@ public class ShipmentReadModelRepositoryImpl implements ShipmentReadModelReposit
 
     private Shipment toDomain(final ShipmentReadEntity entity) {
         return persistenceMapper.toDomain(entity);
+    }
+
+    @Override
+    public long countCreatedForDestinationBetween(final DepartmentId departmentId,
+                                                  final LocalDateTime createdFromInclusive,
+                                                  final LocalDateTime createdToExclusive) {
+        return this.repository.createCriteria(ShipmentReadEntity.class)
+                .eq("destinationDepartmentId.value", departmentId.getValue())
+                .ge("createdAt", createdFromInclusive)
+                .lt("createdAt", createdToExclusive)
+                .ne("shipmentStatus", ShipmentStatus.CANCELED)
+                .count();
     }
 }

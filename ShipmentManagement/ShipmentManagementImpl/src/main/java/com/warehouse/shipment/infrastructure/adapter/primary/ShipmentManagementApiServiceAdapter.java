@@ -97,7 +97,8 @@ public class ShipmentManagementApiServiceAdapter implements ShipmentManagementAp
                 value(PickupMethodDto.class, request.pickupMethod()),
                 value(DeliveryMethodDto.class, request.deliveryMethod()),
                 pickupPointId(request.pickupPointId()),
-                pickupPointId(request.deliveryPickupPointId()));
+                pickupPointId(request.deliveryPickupPointId()),
+                null);
     }
 
     private PersonApi map(final ShipmentPartyRequestDto party) {

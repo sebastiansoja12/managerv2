@@ -38,6 +38,8 @@ class ShipmentExternalControllerTest {
 
     private static final BillingCustomerId CUSTOMER_ID = new BillingCustomerId(55L);
 
+    private static final UUID EXTERNAL_ID = UUID.fromString("5f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5f");
+
     private static final String BODY = """
             {"operatorId":999,"shipment":{}}""";
 
@@ -86,6 +88,7 @@ class ShipmentExternalControllerTest {
 
         this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.externalId").value(EXTERNAL_ID.toString()))
                 .andExpect(jsonPath("$.trackingNumber").value("TRK-1"))
                 .andExpect(jsonPath("$.paymentPath").value("/external/payments/TRK-1"));
     }
@@ -96,6 +99,7 @@ class ShipmentExternalControllerTest {
 
         this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.externalId").value(EXTERNAL_ID.toString()))
                 .andExpect(jsonPath("$.trackingNumber").value("TRK-1"))
                 .andExpect(jsonPath("$.paymentPath").doesNotExist());
     }
@@ -128,6 +132,6 @@ class ShipmentExternalControllerTest {
 
     private void givenShipped(final boolean paymentRequired) {
         when(this.shipmentPort.ship(any())).thenReturn(Result.success(
-                new ShipmentCreateResponse(new ExternalId<>(UUID.randomUUID()), "TRK-1", paymentRequired)));
+                new ShipmentCreateResponse(new ExternalId<>(EXTERNAL_ID), "TRK-1", paymentRequired)));
     }
 }

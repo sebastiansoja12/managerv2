@@ -1,5 +1,7 @@
 package com.warehouse.shipment.application.port.primary;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
+
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
@@ -147,7 +149,7 @@ public class ShipmentPortImpl implements ShipmentPort {
         }
 
         final Result<DepartmentId, ErrorCode> targetDepartment =
-                this.shipmentDepartmentResolutionService.resolveTargetDepartmentId(command);
+                this.shipmentDepartmentResolutionService.resolveTargetDepartmentId(command, Address.from(recipient));
         if (targetDepartment.isFailure()) {
             return Result.failure(targetDepartment.getFailure());
         }
@@ -183,7 +185,7 @@ public class ShipmentPortImpl implements ShipmentPort {
         final TrackingNumber trackingNumber = requiresTemporaryTrackingNumber(command, shipmentConfiguration)
                 ? this.trackingNumberGenerationService.temporary()
                 : this.trackingNumberGenerationService.generate(workflowSettings,
-                        shipmentConfiguration.trackingNumberRule(), shipmentId);
+                        shipmentConfiguration.trackingNumberRule(), shipmentId, targetDepartment.getSuccess());
 
         final Shipment shipment = new Shipment(
                 shipmentId,
@@ -334,7 +336,9 @@ public class ShipmentPortImpl implements ShipmentPort {
         this.domainEventPublisher.publish(new ShipmentRecipientChanged(previousSnapshot, shipment.snapshot(),
                 Instant.now()));
         if (destinationChanged) {
-            this.domainEventPublisher.publish(new ShipmentDestinationChanged(shipment.snapshot(), Instant.now()));
+            this.domainEventPublisher.publish(new ShipmentDestinationChanged(shipment.snapshot(),
+                    this.shipmentDepartmentResolutionService.resolveCourierDestinationDepartmentId(
+                            Address.from(recipient)).orElse(null), Instant.now()));
         }
     }
 
@@ -355,15 +359,19 @@ public class ShipmentPortImpl implements ShipmentPort {
         if (request.shipmentType() == ShipmentType.CHILD) {
             final ShipmentId parentShipmentId = ShipmentId.nextId();
             final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+            final DepartmentId parentDestinationDepartmentId = this.shipmentDepartmentResolutionService
+                    .resolveSameRouteDestinationDepartmentId(shipment.getShipmentId(),
+                            Address.from(shipment.getRecipient()));
             final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
-                    shipmentConfiguration.trackingNumberRule(), parentShipmentId);
+                    shipmentConfiguration.trackingNumberRule(), parentShipmentId, parentDestinationDepartmentId);
             final Shipment parentShipment = Shipment.parentShipment(parentShipmentId, shipment.getSender(),
                     shipment.getRecipient(), shipment.getShipmentId(), shipment.getPrice(),
                     shipment.getSignatureRequired(), shipment.getShipmentPriority(), trackingNumber,
                     shipmentConfiguration.workflowSettings().defaultStatus());
             changeShipmentTypeTo(request.shipmentId(), ShipmentType.CHILD, parentShipmentId);
             this.shipmentRepository.createOrUpdate(parentShipment);
-            this.domainEventPublisher.publish(new ShipmentCreated(parentShipment.snapshot(), Instant.now()));
+            this.domainEventPublisher.publish(new ShipmentCreated(parentShipment.snapshot(),
+                    parentDestinationDepartmentId, Instant.now()));
         } else {
             changeShipmentTypeTo(request.shipmentId(), ShipmentType.PARENT, null);
             lockShipment(shipment.getShipmentRelatedId());
@@ -410,6 +418,41 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     @Transactional(readOnly = true)
+    public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
+        final Address derivedRecipientAddress = Address.from(find(derivedShipmentId).getRecipient());
+        return this.shipmentRepository.findByShipmentRelatedId(derivedShipmentId)
+                .map(source -> source.getShipmentStatus() == ShipmentStatus.RETURN
+                        ? this.shipmentDepartmentResolutionService.resolveReversedRouteDestinationDepartmentId(
+                                source.getShipmentId(), derivedRecipientAddress)
+                        : this.shipmentDepartmentResolutionService.resolveSameRouteDestinationDepartmentId(
+                                source.getShipmentId(), derivedRecipientAddress));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId) {
+        return this.shipmentDepartmentResolutionService.resolveCourierDestinationDepartmentId(
+                Address.from(find(shipmentId).getRecipient()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<ShipmentId, TrackingNumber> loadTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
+        return this.shipmentRepository.findAllByIds(shipmentIds).stream()
+                .collect(Collectors.toMap(Shipment::getShipmentId, Shipment::getTrackingNumber,
+                        (first, second) -> first));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<TrackingNumber, ShipmentId> loadShipmentIds(final Collection<TrackingNumber> trackingNumbers) {
+        return this.shipmentRepository.findAllByTrackingNumbers(trackingNumbers).stream()
+                .collect(Collectors.toMap(Shipment::getTrackingNumber, Shipment::getShipmentId,
+                        (first, second) -> first));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Map<ShipmentId, String> loadRecipientPostalCodes(final Collection<ShipmentId> shipmentIds) {
         return this.shipmentRepository.findAllByIds(shipmentIds).stream()
                 .filter(shipment -> shipment.getRecipient() != null && shipment.getRecipient().getPostalCode() != null)
@@ -424,7 +467,12 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     public ShipmentResult loadShipment(final TrackingNumber trackingNumber) {
-        return this.shipmentResultFactory.create(find(trackingNumber));
+        return this.shipmentResultFactory.createWithDeliveryDetails(find(trackingNumber));
+    }
+
+    @Override
+    public ShipmentId findShipmentId(final TrackingNumber trackingNumber) {
+        return find(trackingNumber).getShipmentId();
     }
 
     @Override
@@ -487,7 +535,9 @@ public class ShipmentPortImpl implements ShipmentPort {
         this.shipmentRepository.createOrUpdate(shipment);
 
         if (destinationChanged) {
-            this.domainEventPublisher.publish(new ShipmentDestinationChanged(shipment.snapshot(), Instant.now()));
+            this.domainEventPublisher.publish(new ShipmentDestinationChanged(shipment.snapshot(),
+                    this.shipmentDepartmentResolutionService.resolveCourierDestinationDepartmentId(
+                            Address.from(recipient)).orElse(null), Instant.now()));
         }
         this.domainEventPublisher.publish(new ShipmentRerouted(previousSnapshot, shipment.snapshot(), Instant.now()));
         return new ShipmentRerouteResult(shipment.snapshot(), shipment.canBeRerouted());
@@ -511,6 +561,18 @@ public class ShipmentPortImpl implements ShipmentPort {
         shipment.acceptInDepartment();
         this.shipmentRepository.createOrUpdate(shipment);
         publishStatusChanged(previousSnapshot, shipment);
+        return this.shipmentResultFactory.create(shipment);
+    }
+
+    @Override
+    @Transactional
+    public ShipmentResult sendShipmentOutForDelivery(final TrackingNumber trackingNumber) {
+        final Shipment shipment = find(trackingNumber);
+        final ShipmentSnapshot previousSnapshot = shipment.snapshot();
+        shipment.sendOutForDelivery();
+        this.shipmentRepository.createOrUpdate(shipment);
+        this.domainEventPublisher.publish(new ShipmentSentOutForDelivery(previousSnapshot, shipment.snapshot(),
+                Instant.now()));
         return this.shipmentResultFactory.create(shipment);
     }
 
@@ -581,13 +643,17 @@ public class ShipmentPortImpl implements ShipmentPort {
         final Shipment shipment = find(shipmentId);
         final ShipmentId redirectedShipmentId = shipment.getShipmentRelatedId();
         final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+        final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
+                .resolveSameRouteDestinationDepartmentId(shipment.getShipmentId(),
+                        Address.from(shipment.getSender()));
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
-                redirectedShipmentId);
+                redirectedShipmentId, destinationDepartmentId);
         final Shipment redirectedShipment = shipment.redirectToSender(redirectedShipmentId, trackingNumber,
                 ExternalId.randomUUID(), shipmentConfiguration.workflowSettings());
         this.shipmentRepository.createOrUpdate(redirectedShipment);
-        this.domainEventPublisher.publish(new ShipmentCreated(redirectedShipment.snapshot(), Instant.now()));
+        this.domainEventPublisher.publish(new ShipmentCreated(redirectedShipment.snapshot(), destinationDepartmentId,
+                Instant.now()));
     }
 
     @Override
@@ -615,13 +681,17 @@ public class ShipmentPortImpl implements ShipmentPort {
         final Shipment shipment = find(shipmentId);
         final ShipmentId returnShipmentId = ShipmentId.nextId();
         final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+        final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
+                .resolveReversedRouteDestinationDepartmentId(shipment.getShipmentId(),
+                        Address.from(shipment.getSender()));
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
-                returnShipmentId);
+                returnShipmentId, destinationDepartmentId);
         final Shipment returnShipment = shipment.prepareReturnShipmentDraft(returnShipmentId, trackingNumber,
                 shipmentConfiguration.workflowSettings(), ExternalId.randomUUID());
         this.shipmentRepository.createOrUpdate(returnShipment);
-        this.domainEventPublisher.publish(new ShipmentCreated(returnShipment.snapshot(), Instant.now()));
+        this.domainEventPublisher.publish(new ShipmentCreated(returnShipment.snapshot(), destinationDepartmentId,
+                Instant.now()));
         return returnShipmentId;
     }
 
@@ -660,13 +730,17 @@ public class ShipmentPortImpl implements ShipmentPort {
         final Shipment shipment = find(shipmentId);
         final ShipmentId returnedShipmentId = shipment.getShipmentRelatedId();
         final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+        final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
+                .resolveReversedRouteDestinationDepartmentId(shipment.getShipmentId(),
+                        Address.from(shipment.getSender()));
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
-                returnedShipmentId);
+                returnedShipmentId, destinationDepartmentId);
         final Shipment returnedShipment = shipment.returnToSender(returnedShipmentId, trackingNumber,
                 shipmentConfiguration.workflowSettings(), ExternalId.randomUUID());
         this.shipmentRepository.createOrUpdate(returnedShipment);
-        this.domainEventPublisher.publish(new ShipmentCreated(returnedShipment.snapshot(), Instant.now()));
+        this.domainEventPublisher.publish(new ShipmentCreated(returnedShipment.snapshot(), destinationDepartmentId,
+                Instant.now()));
     }
 
     @Override

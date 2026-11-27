@@ -7,5 +7,6 @@ public record ShipmentCreateRequestApi(PersonApi sender, PersonApi recipient, Di
                                        String customerReference, ShipmentPriorityDto shipmentPriority,
                                        PackagingTypeDto packagingType, ShipmentServiceLevelDto serviceLevel,
                                        PickupMethodDto pickupMethod, DeliveryMethodDto deliveryMethod,
-                                       PickupPointId pickupPointId, PickupPointId deliveryPickupPointId) {
+                                       PickupPointId pickupPointId, PickupPointId deliveryPickupPointId,
+                                       String buyerTaxId) {
 }

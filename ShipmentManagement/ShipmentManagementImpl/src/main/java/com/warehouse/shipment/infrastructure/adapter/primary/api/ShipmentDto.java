@@ -51,6 +51,8 @@ public class ShipmentDto {
 
     private final PriceQuoteIdDto priceQuoteId;
 
+    private TrackingNumberDto relatedTrackingNumber;
+
 	public ShipmentDto(final ShipmentIdDto shipmentId, final PersonApi sender, final PersonApi recipient,
                        final ShipmentStatusDto shipmentStatus,
                        final ShipmentIdDto shipmentRelatedId, final ShipmentPriorityDto shipmentPriority,
@@ -102,6 +104,15 @@ public class ShipmentDto {
         this.declaredValue = declaredValue;
         this.paymentState = paymentState;
         this.priceQuoteId = priceQuoteId;
+    }
+
+    public ShipmentDto withRelatedTrackingNumber(final TrackingNumberDto relatedTrackingNumber) {
+        this.relatedTrackingNumber = relatedTrackingNumber;
+        return this;
+    }
+
+    public TrackingNumberDto getRelatedTrackingNumber() {
+        return relatedTrackingNumber;
     }
 
     public ShipmentIdDto getShipmentId() {

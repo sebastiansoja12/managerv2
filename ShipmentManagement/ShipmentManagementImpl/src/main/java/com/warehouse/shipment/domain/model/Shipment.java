@@ -595,6 +595,7 @@ public class Shipment {
         ensureShipmentIsNotLost();
         if (this.shipmentStatus != ShipmentStatus.SENT
                 && this.shipmentStatus != ShipmentStatus.ACCEPTED
+                && this.shipmentStatus != ShipmentStatus.OUT_FOR_DELIVERY
                 && this.shipmentStatus != ShipmentStatus.HANDOVER) {
             throw new ShipmentModificationException("Cannot mark shipment as undeliverable in current status");
         }
@@ -745,6 +746,17 @@ public class Shipment {
                     + shipmentStatus);
         }
         this.shipmentStatus = ShipmentStatus.ACCEPTED;
+        markAsModified();
+    }
+
+    public void sendOutForDelivery() {
+        ensurePaid();
+        ensureShipmentIsNotLost();
+        if (!ShipmentStatus.ACCEPTED.equals(this.shipmentStatus)) {
+            throw new ShipmentModificationException("Shipment cannot be sent out for delivery from status "
+                    + shipmentStatus);
+        }
+        this.shipmentStatus = ShipmentStatus.OUT_FOR_DELIVERY;
         markAsModified();
     }
 
@@ -1050,12 +1062,13 @@ public class Shipment {
 
     private List<ShipmentStatus> incidentReturnableStatuses() {
         return List.of(ShipmentStatus.COLLECTED, ShipmentStatus.ACCEPTED, ShipmentStatus.SENT,
-                ShipmentStatus.HANDOVER, ShipmentStatus.UNDELIVERABLE, ShipmentStatus.DELIVERY);
+                ShipmentStatus.OUT_FOR_DELIVERY, ShipmentStatus.HANDOVER, ShipmentStatus.UNDELIVERABLE,
+                ShipmentStatus.DELIVERY);
     }
 
     private List<ShipmentStatus> handoverableStatuses() {
         return List.of(ShipmentStatus.SENT, ShipmentStatus.COLLECTED, ShipmentStatus.ACCEPTED,
-                ShipmentStatus.REROUTE, ShipmentStatus.REDIRECT);
+                ShipmentStatus.OUT_FOR_DELIVERY, ShipmentStatus.REROUTE, ShipmentStatus.REDIRECT);
     }
 
     private List<ShipmentStatus> draftStatuses() {
@@ -1064,7 +1077,7 @@ public class Shipment {
 
     private List<ShipmentStatus> paymentRequiredStatuses() {
         return List.of(ShipmentStatus.COLLECTED, ShipmentStatus.ACCEPTED, ShipmentStatus.SENT,
-                ShipmentStatus.HANDOVER, ShipmentStatus.DELIVERY);
+                ShipmentStatus.OUT_FOR_DELIVERY, ShipmentStatus.HANDOVER, ShipmentStatus.DELIVERY);
     }
 
     private List<ShipmentStatus> departmentAcceptableStatuses() {

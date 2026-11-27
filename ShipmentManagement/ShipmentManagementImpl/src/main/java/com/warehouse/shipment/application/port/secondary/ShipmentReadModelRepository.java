@@ -1,8 +1,10 @@
 package com.warehouse.shipment.application.port.secondary;
 
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ExternalId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
@@ -35,4 +37,8 @@ public interface ShipmentReadModelRepository {
     Optional<ShipmentId> findIdByExternalId(final ExternalId<String> externalId);
 
     Optional<Shipment> findByTrackingNumber(final TrackingNumber trackingNumber);
+
+    long countCreatedForDestinationBetween(final DepartmentId departmentId,
+                                           final LocalDateTime createdFromInclusive,
+                                           final LocalDateTime createdToExclusive);
 }

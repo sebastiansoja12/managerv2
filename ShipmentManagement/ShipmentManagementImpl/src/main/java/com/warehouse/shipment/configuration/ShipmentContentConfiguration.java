@@ -1,18 +1,14 @@
 package com.warehouse.shipment.configuration;
 
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.shipment.application.port.primary.ShipmentContentPort;
 import com.warehouse.shipment.application.port.primary.ShipmentContentPortImpl;
-import com.warehouse.shipment.application.port.secondary.AuditLogServicePort;
 import com.warehouse.shipment.application.port.secondary.ShipmentActorServicePort;
 import com.warehouse.shipment.application.port.secondary.ShipmentContentRepository;
 import com.warehouse.shipment.application.port.secondary.ShipmentRepository;
-import com.warehouse.shipment.domain.service.ShipmentChangeDetector;
+import com.warehouse.shipment.application.service.ShipmentChangeDetector;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentContentApiMapper;
-import com.warehouse.shipment.infrastructure.adapter.secondary.AuditLogServiceAdapter;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentContentPersistenceMapper;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import com.warehouse.shipment.application.port.primary.ShipmentIncidentPort;
@@ -37,15 +33,6 @@ public class ShipmentContentConfiguration {
                                                      final ShipmentReadModelSyncPort shipmentReadModelSyncPort,
                                                      final ShipmentContentPort shipmentContentPort) {
         return new ShipmentIncidentPortImpl(shipmentPort, shipmentReadModelSyncPort, shipmentContentPort);
-    }
-
-    @Bean("shipmentAuditLogServicePort")
-    @ConditionalOnProperty(
-            name = "manager.events.outbox.enabled",
-            havingValue = "true")
-    public AuditLogServicePort shipmentAuditLogServicePort(
-            final IntegrationEventPublisher integrationEventPublisher) {
-        return new AuditLogServiceAdapter(integrationEventPublisher);
     }
 
     @Bean

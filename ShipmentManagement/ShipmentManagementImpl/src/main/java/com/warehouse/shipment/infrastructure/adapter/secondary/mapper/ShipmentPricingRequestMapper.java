@@ -28,7 +28,8 @@ public class ShipmentPricingRequestMapper {
                 ServiceLevelDto.valueOf(serviceLevel.name()),
                 DeliveryOptionDto.valueOf(command.getDeliveryMethod().name()),
                 declaredValue == null ? null : declaredValue.getAmount(),
-                declaredValue == null ? null : declaredValue.getCurrency());
+                declaredValue == null ? null : declaredValue.getCurrency(),
+                command.getBuyerTaxId());
     }
 
     public PricedShipment map(final PriceQuoteDto quote) {

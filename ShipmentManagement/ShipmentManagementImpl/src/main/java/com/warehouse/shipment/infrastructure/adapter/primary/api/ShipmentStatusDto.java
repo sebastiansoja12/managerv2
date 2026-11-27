@@ -29,7 +29,8 @@ public enum ShipmentStatusDto {
 
     REDIRECT,
 
-    CANCELED;
+    CANCELED,
+    OUT_FOR_DELIVERY;
 
     public static ShipmentStatusDto from(final ShipmentStatus shipmentStatus) {
         return ShipmentStatusDto.valueOf(shipmentStatus.name());

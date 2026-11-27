@@ -25,8 +25,7 @@ public interface ShipmentResponseMapper {
     }
 
     default ShipmentCreateResponseDto map(final ShipmentCreateResponse response) {
-        return new ShipmentCreateResponseDto(response.shipmentId().value().toString(),
-                response.trackingNumber());
+        return new ShipmentCreateResponseDto(response.trackingNumber());
     }
 
     default ShipmentDto map(final ShipmentSnapshot shipment) {
@@ -76,7 +75,9 @@ public interface ShipmentResponseMapper {
                 shipmentResult.incidentReported(),
                 shipmentResult.palletTrackingNumber() == null ? null
                         : new PalletTrackingNumberDto(shipmentResult.palletTrackingNumber().value()),
-                shipment.getPaymentState(), shipment.getPriceQuoteId());
+                shipment.getPaymentState(), shipment.getPriceQuoteId())
+                .withRelatedTrackingNumber(shipmentResult.relatedTrackingNumber() == null ? null
+                        : new TrackingNumberDto(shipmentResult.relatedTrackingNumber().value()));
     }
 
     default ShipmentDeliveryApi map(final ShipmentDeliveryDetails deliveryDetails) {

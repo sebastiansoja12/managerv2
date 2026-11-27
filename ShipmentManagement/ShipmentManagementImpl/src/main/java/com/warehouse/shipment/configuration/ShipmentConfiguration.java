@@ -69,7 +69,14 @@ import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPr
 import com.warehouse.tools.routelog.RouteTrackerLogProperties;
 import com.warehouse.geocoding.api.PostalCodeService;
 
+import java.time.Clock;
 import java.util.List;
+import com.warehouse.geocoding.api.GeocodingCoordinatesService;
+import com.warehouse.organisationstructure.deliveryarea.api.DeliveryAreaApiService;
+import com.warehouse.shipment.domain.service.DepartmentCapacityBalancer;
+import com.warehouse.shipment.infrastructure.adapter.secondary.DepartmentCapacityServiceAdapter;
+import com.warehouse.shipment.infrastructure.adapter.secondary.DestinationDepartmentResolverAdapter;
+import com.warehouse.voronoi.VoronoiService;
 import com.warehouse.shipment.infrastructure.ShipmentManagementApiService;
 import com.warehouse.shipment.infrastructure.adapter.primary.ShipmentManagementApiServiceAdapter;
 
@@ -168,8 +175,47 @@ public class ShipmentConfiguration {
     @Bean
     public ShipmentDepartmentResolutionService shipmentDepartmentResolutionService(
             final PickupPointServicePort pickupPointServicePort,
-            final OperatorContextProvider operatorContextProvider) {
-        return new ShipmentDepartmentResolutionService(pickupPointServicePort, operatorContextProvider);
+            final OperatorContextProvider operatorContextProvider,
+            final DestinationDepartmentResolver shipmentDestinationDepartmentResolver,
+            final ShipmentReadModelRepository shipmentReadModelRepository,
+            final DepartmentServicePort departmentServicePort) {
+        return new ShipmentDepartmentResolutionService(pickupPointServicePort, operatorContextProvider,
+                shipmentDestinationDepartmentResolver, shipmentReadModelRepository, departmentServicePort);
+    }
+
+    @Bean
+    public DestinationDepartmentResolverPort shipmentDestinationDepartmentResolverPort(
+            final GeocodingCoordinatesService geocodingCoordinatesService,
+            final DeliveryAreaApiService deliveryAreaApiService,
+            final VoronoiService voronoiService,
+            final DepartmentApiService departmentApiService,
+            final OperatorConfigurationApiService operatorConfigurationApiService) {
+        return new DestinationDepartmentResolverAdapter(geocodingCoordinatesService, deliveryAreaApiService,
+                voronoiService, departmentApiService, operatorConfigurationApiService);
+    }
+
+    @Bean
+    public DepartmentCapacityServicePort shipmentDepartmentCapacityServicePort(
+            final OperatorConfigurationApiService operatorConfigurationApiService,
+            final DepartmentApiService departmentApiService) {
+        return new DepartmentCapacityServiceAdapter(operatorConfigurationApiService, departmentApiService);
+    }
+
+    @Bean
+    public DestinationCapacityAllocator shipmentDestinationCapacityAllocator(
+            final ShipmentReadModelRepository shipmentReadModelRepository,
+            final DepartmentCapacityServicePort shipmentDepartmentCapacityServicePort) {
+        return new DestinationCapacityAllocator(shipmentReadModelRepository, shipmentDepartmentCapacityServicePort,
+                new DepartmentCapacityBalancer(), Clock.systemDefaultZone(),
+                LOGGER_FACTORY.getLogger(DestinationCapacityAllocator.class));
+    }
+
+    @Bean
+    public DestinationDepartmentResolver shipmentDestinationDepartmentResolver(
+            final DestinationDepartmentResolverPort shipmentDestinationDepartmentResolverPort,
+            final DestinationCapacityAllocator shipmentDestinationCapacityAllocator) {
+        return new DestinationDepartmentResolver(shipmentDestinationDepartmentResolverPort,
+                shipmentDestinationCapacityAllocator);
     }
 
     @Bean
@@ -246,6 +292,11 @@ public class ShipmentConfiguration {
     @Bean
     public ShipmentStatusChangeStrategy shipmentHandedOverStatusChangeStrategy() {
         return new ShipmentHandedOverStatusChangeStrategy();
+    }
+
+    @Bean
+    public ShipmentStatusChangeStrategy shipmentSentOutForDeliveryStatusChangeStrategy() {
+        return new ShipmentSentOutForDeliveryStatusChangeStrategy();
     }
 
     @Bean
@@ -364,8 +415,10 @@ public class ShipmentConfiguration {
 	@Bean
 	public TrackingNumberGenerationService trackingNumberGenerationService(
 			final TrackingNumberService trackingNumberService,
-			final TrackingNumberSequenceService trackingNumberSequenceService) {
-		return new TrackingNumberGenerationService(trackingNumberService, trackingNumberSequenceService);
+			final TrackingNumberSequenceService trackingNumberSequenceService,
+			final DepartmentServicePort departmentServicePort) {
+		return new TrackingNumberGenerationService(trackingNumberService, trackingNumberSequenceService,
+				departmentServicePort);
 	}
 	
 	@Bean

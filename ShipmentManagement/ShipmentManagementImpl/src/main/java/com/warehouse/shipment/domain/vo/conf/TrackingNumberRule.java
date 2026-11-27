@@ -18,6 +18,7 @@ public record TrackingNumberRule(
     public TrackingNumberRule {
         prefixMode = Objects.requireNonNullElse(prefixMode, inferPrefixMode(key));
         key = prefixMode == TrackingNumberPrefixMode.NONE
+                || prefixMode == TrackingNumberPrefixMode.DESTINATION_DEPARTMENT_CODE && (key == null || key.isBlank())
                 ? ""
                 : key == null ? "MGR" : key.trim();
         separator = separator == null ? "-" : separator;
@@ -67,6 +68,26 @@ public record TrackingNumberRule(
                     uppercase
             );
         }
+    }
+
+    public boolean requiresDestinationDepartmentCode() {
+        return prefixMode == TrackingNumberPrefixMode.DESTINATION_DEPARTMENT_CODE;
+    }
+
+    public TrackingNumberRule withDestinationDepartmentCode(final DepartmentCode destinationDepartmentCode) {
+        if (!requiresDestinationDepartmentCode() || destinationDepartmentCode == null) {
+            return this;
+        }
+        return new TrackingNumberRule(
+                prefixMode,
+                destinationDepartmentCode.getValue(),
+                separator,
+                source,
+                randomLength,
+                includeDate,
+                dateFormat,
+                uppercase
+        );
     }
 
     private static TrackingNumberPrefixMode inferPrefixMode(final String key) {

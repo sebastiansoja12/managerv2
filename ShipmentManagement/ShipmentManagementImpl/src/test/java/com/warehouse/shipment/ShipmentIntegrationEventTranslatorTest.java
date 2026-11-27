@@ -23,6 +23,7 @@ import com.warehouse.shipment.api.event.ShipmentChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDeliveredIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
+import com.warehouse.shipment.api.event.ShipmentOutForDeliveryIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentStatusChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
 import com.warehouse.shipment.api.event.snapshot.ShipmentDeliveryData;
@@ -37,6 +38,7 @@ import com.warehouse.shipment.domain.event.ShipmentDestinationChanged;
 import com.warehouse.shipment.domain.event.ShipmentNoteAdded;
 import com.warehouse.shipment.domain.event.ShipmentReturned;
 import com.warehouse.shipment.domain.event.ShipmentSent;
+import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
 import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
@@ -127,6 +129,14 @@ class ShipmentIntegrationEventTranslatorTest {
         this.bridge.onDomainEvent(new ShipmentDelivered(this.shipment.snapshot(), Instant.now()));
 
         assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentDeliveredIntegrationEvent.class);
+    }
+
+    @Test
+    void shouldPublishStatusChangedAndOutForDeliveryWhenShipmentIsSentOutForDelivery() {
+        this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(this.shipment.snapshot(), this.shipment.snapshot(),
+                Instant.now()));
+
+        assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentOutForDeliveryIntegrationEvent.class);
     }
 
     @Test

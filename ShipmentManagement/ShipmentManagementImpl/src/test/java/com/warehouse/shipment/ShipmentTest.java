@@ -422,6 +422,38 @@ class ShipmentTest {
     }
 
     @Test
+    void shouldSendShipmentOutForDeliveryWhenShipmentIsAccepted() {
+        final Shipment shipment = shipment(null);
+        shipment.acceptInDepartment();
+
+        shipment.sendOutForDelivery();
+
+        assertEquals(ShipmentStatus.OUT_FOR_DELIVERY, shipment.getShipmentStatus());
+    }
+
+    @Test
+    void shouldRejectSendingOutForDeliveryWhenShipmentIsNotAccepted() {
+        final Shipment shipment = shipment(null);
+        shipment.notifyShipmentSent();
+
+        final ShipmentModificationException exception =
+                assertThrows(ShipmentModificationException.class, shipment::sendOutForDelivery);
+
+        assertEquals("Shipment cannot be sent out for delivery from status SENT", exception.getMessage());
+    }
+
+    @Test
+    void shouldHandOverShipmentWhenShipmentIsOutForDelivery() {
+        final Shipment shipment = shipment(null);
+        shipment.acceptInDepartment();
+        shipment.sendOutForDelivery();
+
+        shipment.handOver();
+
+        assertEquals(ShipmentStatus.HANDOVER, shipment.getShipmentStatus());
+    }
+
+    @Test
     void shouldRejectHandOverWhenShipmentIsLost() {
         final Shipment shipment = shipment(null);
         shipment.markAsLost();

@@ -1,5 +1,6 @@
 package com.warehouse.shipment.domain.event;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 
@@ -12,8 +13,10 @@ public class ShipmentCreated extends ShipmentChanged implements ShipmentEvent {
 
     private final ShipmentDeliveryPlan deliveryPlan;
 
+    private final DepartmentId derivedDestinationDepartmentId;
+
     public ShipmentCreated(final ShipmentSnapshot snapshot, final Instant timestamp) {
-        this(snapshot, null, timestamp);
+        this(snapshot, (DepartmentId) null, timestamp);
     }
 
     public ShipmentCreated(final ShipmentSnapshot snapshot, final ShipmentDeliveryPlan deliveryPlan,
@@ -21,6 +24,15 @@ public class ShipmentCreated extends ShipmentChanged implements ShipmentEvent {
         super(snapshot, timestamp);
         this.snapshot = snapshot;
         this.deliveryPlan = deliveryPlan;
+        this.derivedDestinationDepartmentId = null;
+    }
+
+    public ShipmentCreated(final ShipmentSnapshot snapshot, final DepartmentId derivedDestinationDepartmentId,
+                           final Instant timestamp) {
+        super(snapshot, timestamp);
+        this.snapshot = snapshot;
+        this.deliveryPlan = null;
+        this.derivedDestinationDepartmentId = derivedDestinationDepartmentId;
     }
 
     @Override
@@ -30,5 +42,9 @@ public class ShipmentCreated extends ShipmentChanged implements ShipmentEvent {
 
     public Optional<ShipmentDeliveryPlan> getDeliveryPlan() {
         return Optional.ofNullable(deliveryPlan);
+    }
+
+    public Optional<DepartmentId> getDerivedDestinationDepartmentId() {
+        return Optional.ofNullable(derivedDestinationDepartmentId);
     }
 }

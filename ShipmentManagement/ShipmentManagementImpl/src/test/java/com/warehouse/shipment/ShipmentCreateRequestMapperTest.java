@@ -1,5 +1,6 @@
 package com.warehouse.shipment;
 
+import com.warehouse.commonassets.identificator.TaxId;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
@@ -44,13 +45,14 @@ class ShipmentCreateRequestMapperTest {
                 "Electronics", new MoneyApi(new BigDecimal("2500"), "PLN"), "ORDER-123",
                 ShipmentPriorityDto.MEDIUM,
                 PackagingTypeDto.BOX, ShipmentServiceLevelDto.EXPRESS,
-                null, null, null, null);
+                null, null, null, null, " 525-000-00-00 ");
 
         final ShipmentCreateCommand command = mapper.mapCreateRequest(request);
 
         assertThat(command.getDimensions()).isEqualTo(new Dimensions(
                 new BigDecimal("40"), new BigDecimal("30"), new BigDecimal("20"), LengthUnit.CM));
         assertThat(command.getWeight()).isEqualTo(new Weight(new BigDecimal("5.5"), WeightUnit.KG));
+        assertThat(command.getBuyerTaxId()).isEqualTo(new TaxId("5250000000"));
         assertThat(command.getCustomerReference()).isEqualTo(new CustomerReference("ORDER-123"));
         assertThat(command.getContentDescription()).isEqualTo("Electronics");
         assertThat(command.getDeclaredValue().getAmount()).isEqualByComparingTo("2500");

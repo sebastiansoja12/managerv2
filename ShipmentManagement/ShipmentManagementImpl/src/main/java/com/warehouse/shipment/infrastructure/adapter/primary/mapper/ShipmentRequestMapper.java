@@ -1,5 +1,7 @@
 package com.warehouse.shipment.infrastructure.adapter.primary.mapper;
 
+import java.util.Locale;
+import com.warehouse.commonassets.identificator.TaxId;
 import java.util.List;
 
 import org.mapstruct.Mapper;
@@ -45,6 +47,13 @@ public interface ShipmentRequestMapper {
         final ShipmentCreateCommand command = mapCreateRequest(shipmentRequest);
         command.setSource(ShipmentSource.EXTERNAL);
         return command;
+    }
+
+    default TaxId mapTaxId(final String buyerTaxId) {
+        if (buyerTaxId == null || buyerTaxId.isBlank()) {
+            return null;
+        }
+        return new TaxId(buyerTaxId.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT));
     }
 
     default Money map(final MoneyApi money) {

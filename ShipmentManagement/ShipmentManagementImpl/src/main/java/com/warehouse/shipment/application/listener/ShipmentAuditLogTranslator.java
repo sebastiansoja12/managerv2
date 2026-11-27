@@ -1,6 +1,13 @@
 package com.warehouse.shipment.application.listener;
 
-import com.warehouse.shipment.application.port.secondary.AuditLogServicePort;
+import com.warehouse.auditlog.api.dto.AuditLogChangeDto;
+import com.warehouse.auditlog.api.dto.AuditLogResourceIdDto;
+import com.warehouse.auditlog.api.dto.AuditLogResourceTypeDto;
+import com.warehouse.auditlog.api.event.AuditLogEntryIntegrationEvent;
+import com.warehouse.auditlog.api.event.snapshot.AuditLogEntryData;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
+import com.warehouse.shipment.application.service.ShipmentChangeDetector;
 import com.warehouse.shipment.domain.enumeration.ShipmentAuditLogType;
 import com.warehouse.shipment.domain.event.ShipmentCanceled;
 import com.warehouse.shipment.domain.event.ShipmentChanged;
@@ -19,49 +26,56 @@ import com.warehouse.shipment.domain.event.ShipmentSenderChanged;
 import com.warehouse.shipment.domain.event.ShipmentSent;
 import com.warehouse.shipment.domain.event.ShipmentStatusChanged;
 import com.warehouse.shipment.domain.event.ShipmentTypeChanged;
-import com.warehouse.shipment.domain.service.ShipmentChangeDetector;
-import com.warehouse.shipment.domain.vo.ShipmentAuditLog;
 import com.warehouse.shipment.domain.vo.ShipmentFieldChange;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
 @Component
-@ConditionalOnProperty(
-        name = "manager.events.outbox.enabled",
-        havingValue = "true")
-public class ShipmentAuditLogListener {
-
-    private final AuditLogServicePort auditLogServicePort;
+public class ShipmentAuditLogTranslator {
 
     private final ShipmentChangeDetector shipmentChangeDetector;
 
-    public ShipmentAuditLogListener(final AuditLogServicePort auditLogServicePort,
-                                    final ShipmentChangeDetector shipmentChangeDetector) {
-        this.auditLogServicePort = auditLogServicePort;
+    public ShipmentAuditLogTranslator(final ShipmentChangeDetector shipmentChangeDetector) {
         this.shipmentChangeDetector = shipmentChangeDetector;
     }
 
-    @EventListener
-    public void handle(final ShipmentChanged event) {
-        auditLogType(event).ifPresent(type -> this.auditLogServicePort.record(
-                new ShipmentAuditLog(event.shipmentId(), type, changes(event))));
+    @IntegrationEventTranslation
+    public List<AuditLogEntryIntegrationEvent> translate(final ShipmentChanged event) {
+        return auditLogType(event)
+                .map(type -> List.of(entry(event.shipmentId(), type, changes(event), event.getTimestamp())))
+                .orElse(List.of());
     }
 
-    @EventListener
-    public void handle(final ShipmentNoteAdded event) {
-        this.auditLogServicePort.record(new ShipmentAuditLog(event.getShipmentId(), ShipmentAuditLogType.NOTE_ADDED,
-                List.of(new ShipmentFieldChange("note.internal", null, String.valueOf(event.isInternal())))));
+    @IntegrationEventTranslation
+    public AuditLogEntryIntegrationEvent translate(final ShipmentNoteAdded event) {
+        return entry(event.getShipmentId(), ShipmentAuditLogType.NOTE_ADDED,
+                List.of(new ShipmentFieldChange("note.internal", null, String.valueOf(event.isInternal()))),
+                event.getTimestamp());
     }
 
-    @EventListener
-    public void handle(final ShipmentDocumentAdded event) {
-        this.auditLogServicePort.record(new ShipmentAuditLog(event.getShipmentId(),
-                ShipmentAuditLogType.DOCUMENT_ADDED,
-                List.of(new ShipmentFieldChange("document.filename", null, event.getFilename()))));
+    @IntegrationEventTranslation
+    public AuditLogEntryIntegrationEvent translate(final ShipmentDocumentAdded event) {
+        return entry(event.getShipmentId(), ShipmentAuditLogType.DOCUMENT_ADDED,
+                List.of(new ShipmentFieldChange("document.filename", null, event.getFilename())),
+                event.getTimestamp());
+    }
+
+    private AuditLogEntryIntegrationEvent entry(final ShipmentId shipmentId,
+                                                final ShipmentAuditLogType type,
+                                                final List<ShipmentFieldChange> changes,
+                                                final Instant occurredAt) {
+        return new AuditLogEntryIntegrationEvent(new AuditLogEntryData(
+                AuditLogResourceTypeDto.SHIPMENT,
+                AuditLogResourceIdDto.of(shipmentId.getValue()),
+                type.name(),
+                changes.stream()
+                        .map(change -> new AuditLogChangeDto(change.field(), change.previousValue(),
+                                change.currentValue()))
+                        .toList(),
+                occurredAt));
     }
 
     private Optional<ShipmentAuditLogType> auditLogType(final ShipmentChanged event) {
@@ -79,14 +93,10 @@ public class ShipmentAuditLogListener {
             case final ShipmentRedirected ignored -> ShipmentAuditLogType.REDIRECTED;
             case final ShipmentReturned ignored -> ShipmentAuditLogType.RETURNED;
             case final ShipmentReturnedCompleted ignored -> ShipmentAuditLogType.RETURN_COMPLETED;
-            case final ShipmentStatusChanged statusChanged when isPlainStatusChange(statusChanged) ->
-                    ShipmentAuditLogType.STATUS_CHANGED;
+            case final ShipmentStatusChanged statusChanged
+                    when statusChanged.getClass() == ShipmentStatusChanged.class -> ShipmentAuditLogType.STATUS_CHANGED;
             default -> null;
         });
-    }
-
-    private boolean isPlainStatusChange(final ShipmentStatusChanged event) {
-        return event.getClass() == ShipmentStatusChanged.class;
     }
 
     private List<ShipmentFieldChange> changes(final ShipmentChanged event) {
