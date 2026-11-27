@@ -1,5 +1,8 @@
 package com.warehouse.palletmanagement.infrastructure.adapter.primary;
 
+import com.warehouse.palletmanagement.domain.vo.PalletPage;
+import java.util.Map;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.palletmanagement.infrastructure.adapter.primary.dto.PalletUpdateRequestApi;
 import com.warehouse.palletmanagement.domain.vo.PalletDocumentFile;
 import com.warehouse.palletmanagement.infrastructure.adapter.primary.dto.PalletCarrierRequestApi;
@@ -64,13 +67,14 @@ public class PalletController {
     @PostMapping
     public ResponseEntity<PalletResponseApi> createEmptyPallet() {
         final PalletDetails pallet = this.palletPort.createEmptyPallet();
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.palletResponseMapper.map(pallet));
+        return ResponseEntity.status(HttpStatus.CREATED).body(response(pallet));
     }
 
     @PostMapping("/shipments")
     public ResponseEntity<PalletResponseApi> createPallet(@RequestBody final CreatePalletRequestApi request) {
-        final PalletDetails pallet = this.palletPort.createPallet(this.palletRequestMapper.map(request));
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.palletResponseMapper.map(pallet));
+        final PalletDetails pallet = this.palletPort.createPallet(this.palletRequestMapper.map(request,
+                resolve(request == null ? null : request.trackingNumbers())));
+        return ResponseEntity.status(HttpStatus.CREATED).body(response(pallet));
     }
 
     @GetMapping
@@ -80,53 +84,65 @@ public class PalletController {
             @RequestParam(name = "page", defaultValue = "0") final int page,
             @RequestParam(name = "size", defaultValue = "20") final int size) {
         final PalletSearchCriteria criteria = new PalletSearchCriteria(palletStatus, onlyEmpty, page, size);
-        return ResponseEntity.ok(this.palletResponseMapper.map(this.palletPort.findPallets(criteria)));
+        return ResponseEntity.ok(page(this.palletPort.findPallets(criteria)));
     }
 
     @GetMapping("/tracking/{trackingNumber}")
     public ResponseEntity<PalletResponseApi> getPallet(@PathVariable final String trackingNumber) {
         final PalletDetails pallet = this.palletPort.getPallet(new PalletTrackingNumber(trackingNumber));
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+        return ResponseEntity.ok(response(pallet));
     }
 
     @GetMapping("/{palletId}")
     public ResponseEntity<PalletResponseApi> getPalletById(@PathVariable final String palletId) {
-        return ResponseEntity.ok(this.palletResponseMapper.map(this.palletPort.getPallet(new PalletId(palletId))));
+        return ResponseEntity.ok(response(this.palletPort.getPallet(new PalletId(palletId))));
     }
 
     @PutMapping("/{palletId}/cancel")
     public ResponseEntity<PalletResponseApi> cancelPallet(@PathVariable final String palletId) {
         final PalletDetails pallet = this.palletPort.cancelPallet(new PalletId(palletId));
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+        return ResponseEntity.ok(response(pallet));
     }
 
     @PutMapping("/{palletId}/revert-loading")
     public ResponseEntity<PalletResponseApi> revertLoading(@PathVariable final String palletId) {
         final PalletDetails pallet = this.palletScanPort.revertLoading(new PalletId(palletId));
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+        return ResponseEntity.ok(response(pallet));
     }
 
     @PutMapping("/{palletId}/unload")
     public ResponseEntity<PalletResponseApi> unload(@PathVariable final String palletId,
                                                     @RequestBody(required = false) final PalletUnloadRequestApi request) {
         final PalletDetails pallet = this.palletScanPort.unload(
-                this.palletRequestMapper.map(new PalletId(palletId), request));
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+                this.palletRequestMapper.map(new PalletId(palletId), request,
+                        resolve(request == null ? null : request.missingTrackingNumbers())));
+        return ResponseEntity.ok(response(pallet));
     }
 
     @PutMapping("/{palletId}/shipments")
     public ResponseEntity<PalletResponseApi> addShipments(@PathVariable final String palletId,
                                                           @RequestBody final PalletShipmentsRequestApi request) {
         final PalletDetails pallet = this.palletPort.addShipments(
-                this.palletRequestMapper.map(new PalletId(palletId), request));
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+                this.palletRequestMapper.map(new PalletId(palletId), request,
+                        resolve(request == null ? null : request.trackingNumbers())));
+        return ResponseEntity.ok(response(pallet));
     }
 
     @DeleteMapping("/{palletId}/shipments/{shipmentId}")
     public ResponseEntity<PalletResponseApi> removeShipment(@PathVariable final String palletId,
                                                             @PathVariable final Long shipmentId) {
         final PalletDetails pallet = this.palletPort.removeShipment(new PalletId(palletId), new ShipmentId(shipmentId));
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+        return ResponseEntity.ok(response(pallet));
+    }
+
+    @DeleteMapping("/{palletId}/shipments/tracking-numbers/{trackingNumber}")
+    public ResponseEntity<PalletResponseApi> removeShipmentByTrackingNumber(@PathVariable final String palletId,
+                                                                            @PathVariable final String trackingNumber) {
+        final ShipmentId shipmentId = resolve(List.of(trackingNumber)).get(new TrackingNumber(trackingNumber.trim()));
+        if (shipmentId == null) {
+            throw new IllegalArgumentException("Shipment " + trackingNumber + " was not found");
+        }
+        return ResponseEntity.ok(response(this.palletPort.removeShipment(new PalletId(palletId), shipmentId)));
     }
 
     @PutMapping("/{palletId}/max-weight")
@@ -134,7 +150,7 @@ public class PalletController {
                                                                   @RequestBody final PalletMaxWeightRequestApi request) {
         final PalletDetails pallet = this.palletPort.defineMaxGrossWeight(new PalletId(palletId),
                 request.maxGrossWeight());
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+        return ResponseEntity.ok(response(pallet));
     }
 
     @GetMapping("/{palletId}/history")
@@ -147,7 +163,7 @@ public class PalletController {
                                                                @RequestBody final PalletDepartmentsRequestApi request) {
         final PalletDetails pallet = this.palletPort.changeDepartments(new PalletId(palletId),
                 this.palletRequestMapper.map(request));
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+        return ResponseEntity.ok(response(pallet));
     }
 
     @PutMapping("/{palletId}")
@@ -155,7 +171,7 @@ public class PalletController {
                                                           @RequestBody final PalletUpdateRequestApi request) {
         final PalletDetails pallet = this.palletPort.updatePallet(new PalletId(palletId),
                 this.palletRequestMapper.map(request));
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+        return ResponseEntity.ok(response(pallet));
     }
 
     @PutMapping("/{palletId}/carrier")
@@ -163,7 +179,7 @@ public class PalletController {
                                                            @RequestBody final PalletCarrierRequestApi request) {
         final PalletDetails pallet = this.palletPort.assignCarrier(new PalletId(palletId),
                 this.palletRequestMapper.map(request));
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+        return ResponseEntity.ok(response(pallet));
     }
 
     @PutMapping("/{palletId}/status")
@@ -171,7 +187,7 @@ public class PalletController {
                                                           @RequestBody final PalletStatusRequestApi request) {
         final PalletDetails pallet = this.palletPort.changeStatus(new PalletId(palletId),
                 this.palletRequestMapper.map(request));
-        return ResponseEntity.ok(this.palletResponseMapper.map(pallet));
+        return ResponseEntity.ok(response(pallet));
     }
 
     @GetMapping(value = "/tracking/{trackingNumber}/label", produces = MediaType.APPLICATION_PDF_VALUE)
@@ -200,4 +216,21 @@ public class PalletController {
         return ResponseEntity.ok(this.palletResponseMapper.map(
                 this.palletScanPort.scan(this.palletRequestMapper.map(request))));
     }
+
+    private Map<TrackingNumber, ShipmentId> resolve(final List<String> trackingNumbers) {
+        final List<TrackingNumber> requested = this.palletRequestMapper.trackingNumbers(trackingNumbers);
+        return requested.isEmpty() ? Map.of() : this.palletPort.findShipmentIds(requested);
+    }
+
+    private PalletResponseApi response(final PalletDetails pallet) {
+        return this.palletResponseMapper.map(pallet, this.palletPort.findShipmentTrackingNumbers(pallet.shipmentIds()));
+    }
+
+    private PalletPageResponseApi page(final PalletPage page) {
+        return this.palletResponseMapper.map(page, this.palletPort.findShipmentTrackingNumbers(page.pallets().stream()
+                .flatMap(pallet -> pallet.shipmentIds().stream())
+                .distinct()
+                .toList()));
+    }
+
 }

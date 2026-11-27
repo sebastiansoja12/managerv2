@@ -1,5 +1,8 @@
 package com.warehouse.palletmanagement.infrastructure.adapter.primary.mapper;
 
+import java.util.stream.Stream;
+import java.util.Map;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.CarrierId;
 import com.warehouse.commonassets.identificator.DriverId;
 import com.warehouse.commonassets.identificator.VehicleId;
@@ -32,25 +35,54 @@ import java.util.List;
 
 public class PalletRequestMapper {
 
-    public CreatePalletCommand map(final CreatePalletRequestApi request) {
-        if (request == null || request.shipmentIds() == null) {
+    public CreatePalletCommand map(final CreatePalletRequestApi request,
+                                   final Map<TrackingNumber, ShipmentId> resolvedShipmentIds) {
+        if (request == null || (request.shipmentIds() == null && request.trackingNumbers() == null)) {
             throw new IllegalArgumentException("At least one shipment is required");
         }
-        return new CreatePalletCommand(request.shipmentIds().stream().map(ShipmentId::new).toList());
+        return new CreatePalletCommand(shipmentIds(request.shipmentIds(), request.trackingNumbers(),
+                resolvedShipmentIds));
     }
 
-    public AddPalletShipmentsCommand map(final PalletId palletId, final PalletShipmentsRequestApi request) {
-        if (request == null || request.shipmentIds() == null) {
+    public AddPalletShipmentsCommand map(final PalletId palletId, final PalletShipmentsRequestApi request,
+                                         final Map<TrackingNumber, ShipmentId> resolvedShipmentIds) {
+        if (request == null || (request.shipmentIds() == null && request.trackingNumbers() == null)) {
             throw new IllegalArgumentException("At least one shipment is required");
         }
-        return new AddPalletShipmentsCommand(palletId, request.shipmentIds().stream().map(ShipmentId::new).toList());
+        return new AddPalletShipmentsCommand(palletId, shipmentIds(request.shipmentIds(), request.trackingNumbers(),
+                resolvedShipmentIds));
     }
 
-    public UnloadPalletCommand map(final PalletId palletId, final PalletUnloadRequestApi request) {
-        if (request == null || request.missingShipmentIds() == null) {
+    public UnloadPalletCommand map(final PalletId palletId, final PalletUnloadRequestApi request,
+                                   final Map<TrackingNumber, ShipmentId> resolvedShipmentIds) {
+        if (request == null) {
             return new UnloadPalletCommand(palletId, List.of());
         }
-        return new UnloadPalletCommand(palletId, request.missingShipmentIds().stream().map(ShipmentId::new).toList());
+        return new UnloadPalletCommand(palletId, shipmentIds(request.missingShipmentIds(),
+                request.missingTrackingNumbers(), resolvedShipmentIds));
+    }
+
+    public List<TrackingNumber> trackingNumbers(final List<String> trackingNumbers) {
+        return trackingNumbers == null ? List.of() : trackingNumbers.stream()
+                .filter(trackingNumber -> trackingNumber != null && !trackingNumber.isBlank())
+                .map(trackingNumber -> new TrackingNumber(trackingNumber.trim()))
+                .distinct()
+                .toList();
+    }
+
+    private List<ShipmentId> shipmentIds(final List<Long> shipmentIds, final List<String> trackingNumbers,
+                                         final Map<TrackingNumber, ShipmentId> resolvedShipmentIds) {
+        final List<ShipmentId> byTrackingNumber = trackingNumbers(trackingNumbers).stream()
+                .map(trackingNumber -> {
+                    final ShipmentId shipmentId = resolvedShipmentIds.get(trackingNumber);
+                    if (shipmentId == null) {
+                        throw new IllegalArgumentException("Shipment " + trackingNumber.value() + " was not found");
+                    }
+                    return shipmentId;
+                })
+                .toList();
+        return Stream.concat(shipmentIds == null ? Stream.empty() : shipmentIds.stream().map(ShipmentId::new),
+                byTrackingNumber.stream()).distinct().toList();
     }
 
     public PalletDepartmentsChange map(final PalletDepartmentsRequestApi request) {

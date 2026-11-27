@@ -1,5 +1,8 @@
 package com.warehouse.palletmanagement.application.port.primary;
 
+import java.util.Map;
+import java.util.Collection;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.palletmanagement.application.port.primary.command.AddPalletShipmentsCommand;
 import com.warehouse.palletmanagement.application.port.primary.command.CreatePalletCommand;
@@ -36,4 +39,8 @@ public interface PalletPort {
     PalletDocumentFile generateLabel(final PalletTrackingNumber trackingNumber);
     PalletDocumentFile generateTransportDocument(final PalletTrackingNumber trackingNumber);
     PalletDetails changeDepartments(final PalletId palletId, final PalletDepartmentsChange departmentsChange);
+
+    Map<ShipmentId, TrackingNumber> findShipmentTrackingNumbers(final Collection<ShipmentId> shipmentIds);
+
+    Map<TrackingNumber, ShipmentId> findShipmentIds(final Collection<TrackingNumber> trackingNumbers);
 }

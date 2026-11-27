@@ -1,5 +1,8 @@
 package com.warehouse.palletmanagement.infrastructure.adapter.primary.mapper;
 
+import java.util.Optional;
+import java.util.Map;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.palletmanagement.infrastructure.adapter.primary.dto.PalletDimensionResponseApi;
 import com.warehouse.palletmanagement.domain.vo.PalletCarrier;
 import com.warehouse.palletmanagement.infrastructure.adapter.primary.dto.PalletCarrierResponseApi;
@@ -25,6 +28,10 @@ import java.util.List;
 public class PalletResponseMapper {
 
     public PalletResponseApi map(final PalletDetails pallet) {
+        return map(pallet, Map.of());
+    }
+
+    public PalletResponseApi map(final PalletDetails pallet, final Map<ShipmentId, TrackingNumber> trackingNumbers) {
         final PalletWeight grossWeight = pallet.grossWeight();
         final PalletWeight maxGrossWeight = pallet.maxGrossWeight();
         return new PalletResponseApi(
@@ -33,6 +40,10 @@ public class PalletResponseMapper {
                 pallet.palletStatus().name(),
                 pallet.storageStatus(),
                 pallet.shipmentIds().stream().map(ShipmentId::getValue).toList(),
+                pallet.shipmentIds().stream()
+                        .map(shipmentId -> Optional.ofNullable(trackingNumbers.get(shipmentId))
+                                .map(TrackingNumber::value).orElse(null))
+                        .toList(),
                 pallet.empty(),
                 pallet.loadable(),
                 pallet.blockReason().map(Enum::name).orElse(null),
@@ -65,7 +76,12 @@ public class PalletResponseMapper {
     }
 
     public PalletPageResponseApi map(final PalletPage page) {
-        return new PalletPageResponseApi(page.pallets().stream().map(this::map).toList(), page.page(), page.size(),
+        return map(page, Map.of());
+    }
+
+    public PalletPageResponseApi map(final PalletPage page, final Map<ShipmentId, TrackingNumber> trackingNumbers) {
+        return new PalletPageResponseApi(page.pallets().stream().map(pallet -> map(pallet, trackingNumbers)).toList(),
+                page.page(), page.size(),
                 page.totalElements());
     }
 

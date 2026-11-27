@@ -1,5 +1,8 @@
 package com.warehouse.palletmanagement.application.port.primary;
 
+import java.util.Map;
+import java.util.Collection;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.palletmanagement.application.port.primary.command.AddPalletShipmentsCommand;
 import com.warehouse.palletmanagement.application.port.primary.command.CreatePalletCommand;
@@ -190,5 +193,15 @@ public class PalletPortImpl implements PalletPort {
     private void ensurePalletizable(final List<ShipmentId> shipmentIds) {
         shipmentIds.forEach(shipmentId -> PalletizableShipmentPolicy.ensurePalletizable(shipmentId,
                 this.shipmentServicePort.findShipment(shipmentId)));
+    }
+
+    @Override
+    public Map<ShipmentId, TrackingNumber> findShipmentTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
+        return this.shipmentServicePort.findTrackingNumbers(shipmentIds);
+    }
+
+    @Override
+    public Map<TrackingNumber, ShipmentId> findShipmentIds(final Collection<TrackingNumber> trackingNumbers) {
+        return this.shipmentServicePort.findShipmentIds(trackingNumbers);
     }
 }
