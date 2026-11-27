@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-11-27-delivery-current-department-accepted-at" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="delivery"/>
+                <not>
+                    <columnExists tableName="delivery" columnName="current_department_accepted_at"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="delivery">
+            <column name="current_department_accepted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="2026-11-27-delivery-current-department-accepted-at-backfill" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="delivery" columnName="current_department_accepted_at"/>
+        </preConditions>
+        <update tableName="delivery">
+            <column name="current_department_accepted_at" valueComputed="current_department_since"/>
+            <where>current_department_accepted_at IS NULL
+                AND status IN ('CREATED', 'MODIFIED')
+                AND current_department_id = destination_department_id
+                AND current_department_id &lt;&gt; origin_department_id</where>
+        </update>
+    </changeSet>
+</databaseChangeLog>

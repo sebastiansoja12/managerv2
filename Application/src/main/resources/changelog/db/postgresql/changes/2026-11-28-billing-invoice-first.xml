@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-11-28-postgresql-invoices-status" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="invoices"/>
+            <not>
+                <columnExists tableName="invoices" columnName="status"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="invoices">
+            <column name="status" type="VARCHAR(20)"/>
+            <column name="payment_deadline" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="paid_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+        <sql>
+            UPDATE invoices SET status = 'ISSUED' WHERE type = 'CORRECTION';
+            UPDATE invoices SET status = 'PAID', paid_at = issued_at WHERE type = 'INVOICE';
+            UPDATE invoices SET status = 'CORRECTED'
+            WHERE type = 'INVOICE'
+              AND id IN (SELECT corrected_invoice_id FROM invoices WHERE corrected_invoice_id IS NOT NULL);
+        </sql>
+        <addNotNullConstraint tableName="invoices" columnName="status" columnDataType="VARCHAR(20)"/>
+    </changeSet>
+
+    <changeSet id="2026-11-28-postgresql-invoices-payment-optional" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="invoices"/>
+        </preConditions>
+        <dropNotNullConstraint tableName="invoices" columnName="payment_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="2026-11-28-postgresql-invoices-price-quote-type-unique" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="invoices"/>
+            <not>
+                <indexExists tableName="invoices" indexName="uq_invoices_price_quote_type"/>
+            </not>
+        </preConditions>
+        <sql>
+            ALTER TABLE invoices DROP CONSTRAINT IF EXISTS uq_invoices_payment_type;
+            CREATE UNIQUE INDEX uq_invoices_price_quote_type ON invoices (operator_id, price_quote_id, type);
+        </sql>
+    </changeSet>
+
+    <changeSet id="2026-11-28-postgresql-price-quotes-buyer-tax-id" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="price_quotes"/>
+            <not>
+                <columnExists tableName="price_quotes" columnName="buyer_tax_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="price_quotes">
+            <column name="buyer_tax_id" type="VARCHAR(32)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>
