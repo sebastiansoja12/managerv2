@@ -31,7 +31,7 @@ class InvoiceMailKafkaListenerTest {
 
     @Test
     void shouldSendIssuedInvoiceWithPdfAttachment() {
-        this.listener.handle(new InvoiceIssuedIntegrationEvent(new InvoiceId(9L), "FV/2026/11/0001",
+        this.listener.handle(new InvoiceIssuedIntegrationEvent(new InvoiceId(9L), "FV/2026/11/0001", "INVOICE", null,
                 "jan@example.com", "de", DOCUMENT_ID));
 
         assertEquals(1, this.mailPort.requests.size());
@@ -45,7 +45,7 @@ class InvoiceMailKafkaListenerTest {
 
     @Test
     void shouldUseDefaultLocaleWhenBuyerLanguageIsUnknown() {
-        this.listener.handle(new InvoiceIssuedIntegrationEvent(new InvoiceId(9L), "FV/2026/11/0001",
+        this.listener.handle(new InvoiceIssuedIntegrationEvent(new InvoiceId(9L), "FV/2026/11/0001", "INVOICE", null,
                 "jan@example.com", null, DOCUMENT_ID));
 
         assertEquals(POLISH, this.mailPort.requests.get(0).locale());
@@ -53,7 +53,7 @@ class InvoiceMailKafkaListenerTest {
 
     @Test
     void shouldSkipMailWhenBuyerEmailIsUnknown() {
-        this.listener.handle(new InvoiceIssuedIntegrationEvent(new InvoiceId(9L), "FV/2026/11/0001", null, "pl",
+        this.listener.handle(new InvoiceIssuedIntegrationEvent(new InvoiceId(9L), "FV/2026/11/0001", "INVOICE", null, null, "pl",
                 DOCUMENT_ID));
 
         assertTrue(this.mailPort.requests.isEmpty());
