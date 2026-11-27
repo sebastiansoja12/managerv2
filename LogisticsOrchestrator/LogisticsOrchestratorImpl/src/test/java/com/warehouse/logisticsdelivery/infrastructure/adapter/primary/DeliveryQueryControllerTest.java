@@ -1,5 +1,6 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary;
 
+import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryReadModelPort;
 import com.warehouse.logisticsdelivery.application.port.primary.command.SearchDeliveriesCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadPage;
@@ -20,7 +21,8 @@ class DeliveryQueryControllerTest {
     private final DeliveryReadModelPort deliveryReadModelPort = mock(DeliveryReadModelPort.class);
 
     private final DeliveryQueryController controller =
-            new DeliveryQueryController(deliveryReadModelPort, new DeliveryReadModelResponseMapper());
+            new DeliveryQueryController(deliveryReadModelPort, new DeliveryReadModelResponseMapper(),
+                    mock(DeliveryPort.class));
 
     @Test
     void shouldPassMissingDestinationFilterToReadModel() {

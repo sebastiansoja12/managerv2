@@ -7,12 +7,15 @@ import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.logisticsdelivery.api.event.snapshot.DeliveryEventData;
 
+import java.time.Instant;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 @IntegrationEventType(value = "delivery.modified", version = 1, topic = DeliveryTopics.EVENTS)
 public class DeliveryModifiedIntegrationEvent extends DeliveryChangedIntegrationEvent implements IntegrationEvent {
 
     @JsonCreator
-    public DeliveryModifiedIntegrationEvent(@JsonProperty("payload") final DeliveryEventData deliveryEventData) {
-        super(deliveryEventData);
+    public DeliveryModifiedIntegrationEvent(@JsonProperty("payload") final DeliveryEventData deliveryEventData,
+            @JsonProperty("occurredAt") final Instant occurredAt) {
+        super(deliveryEventData, occurredAt);
     }
 }

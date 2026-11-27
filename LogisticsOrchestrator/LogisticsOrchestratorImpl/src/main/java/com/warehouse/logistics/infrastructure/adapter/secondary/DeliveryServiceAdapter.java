@@ -7,6 +7,7 @@ import com.warehouse.logistics.domain.enumeration.DeliverySaveStatus;
 import com.warehouse.logistics.domain.enumeration.DeliveryTargetType;
 import com.warehouse.logistics.domain.enumeration.UpdateStatus;
 import com.warehouse.logistics.domain.vo.DeliveryTarget;
+import com.warehouse.logistics.domain.vo.ShipmentCourierAssignment;
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
@@ -19,6 +20,7 @@ import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryCompletionRequest
 import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliverySupplierAssignmentRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptResultDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryTargetDto;
+import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryDto;
 
 public class DeliveryServiceAdapter implements DeliveryServicePort {
 
@@ -55,6 +57,13 @@ public class DeliveryServiceAdapter implements DeliveryServicePort {
                                          final String recipientName, final String signature) {
         this.deliveryApiService.completeShipmentDelivery(
                 new ShipmentDeliveryCompletionRequestDto(shipmentId, recipientSigned, recipientName, signature));
+    }
+
+    @Override
+    public ShipmentCourierAssignment getCourierAssignment(final ShipmentId shipmentId) {
+        final ShipmentDeliveryDto shipmentDelivery = this.deliveryApiService.getShipmentDelivery(shipmentId);
+        return new ShipmentCourierAssignment(shipmentId, shipmentDelivery.supplierId(),
+                shipmentDelivery.currentDepartmentId(), shipmentDelivery.destinationDepartmentId());
     }
 
     @Override

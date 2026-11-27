@@ -1,32 +1,14 @@
 package com.warehouse.logisticsdelivery.application.port.primary;
 
-import com.warehouse.commonassets.identificator.DeliveryId;
-import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.commonassets.identificator.VehicleId;
-import com.warehouse.logisticsdelivery.application.port.primary.command.AssignDeliverySupplierCommand;
+import com.warehouse.commonassets.identificator.*;
+import com.warehouse.logisticsdelivery.application.port.primary.command.*;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryRelation;
-import com.warehouse.logisticsdelivery.application.port.primary.command.AttachDeliveryStepSignatureCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.ChangeDeliveryConditionsCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.ChangeDeliveryRouteCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CommentDeliveryStepCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CorrectDeliveryStepStatusCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.ReassignDeliveryStepCarrierCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.RegisterDeliveryAttemptCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CompleteDeliveryCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDeliveryCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDerivedDeliveryCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.ChangePalletDeliveryRouteCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CreatePalletDeliveryCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.RecordDeliveryAttemptCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.RevertPalletDeliveryCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.UnloadPalletDeliveryCommand;
 import com.warehouse.logisticsdelivery.domain.model.Signature;
 import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
-import com.warehouse.logisticsdelivery.domain.vo.RecipientAddress;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface DeliveryPort {
@@ -45,9 +27,13 @@ public interface DeliveryPort {
 
     void completeDelivery(final CompleteDeliveryCommand command);
 
+    void acceptDelivery(final AcceptDeliveryCommand acceptDeliveryCommand);
+
+    void sendDeliveryOut(final SendDeliveryOutCommand sendDeliveryOutCommand);
+
     DeliverySnapshot recordAttempt(final RecordDeliveryAttemptCommand command);
 
-    void changeRecipientAddress(final ShipmentId shipmentId, final RecipientAddress recipientAddress);
+    void changeDestinationDepartment(final ShipmentId shipmentId, final DepartmentId destinationDepartmentId);
 
     DeliverySnapshot resolveDestinationDepartment(final DeliveryId deliveryId);
 
@@ -94,5 +80,9 @@ public interface DeliveryPort {
 
     DeliverySnapshot findDeliveryByShipmentId(final ShipmentId shipmentId);
 
+    DeliverySnapshot findDeliveryByTrackingNumber(final TrackingNumber trackingNumber);
+
     DeliverySnapshot findDeliveryByPalletId(final String palletId);
+
+    Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds);
 }

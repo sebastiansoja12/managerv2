@@ -3,7 +3,7 @@ package com.warehouse.logisticsdelivery.application.port.primary;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
-import com.warehouse.logisticsdelivery.application.service.DestinationCapacityAllocator;
+import com.warehouse.logisticsdelivery.application.service.DepartmentLoadCalculator;
 import com.warehouse.logisticsdelivery.domain.event.DeliveryModified;
 import com.warehouse.logisticsdelivery.domain.exception.DeliveryModificationException;
 import com.warehouse.logisticsdelivery.domain.model.Delivery;
@@ -24,14 +24,14 @@ public class DepartmentWorkloadPortImpl implements DepartmentWorkloadPort {
 
     private final DomainEventPublisher domainEventPublisher;
 
-    private final DestinationCapacityAllocator destinationCapacityAllocator;
+    private final DepartmentLoadCalculator departmentLoadCalculator;
 
     public DepartmentWorkloadPortImpl(final DeliveryRepository deliveryRepository,
                                       final DomainEventPublisher domainEventPublisher,
-                                      final DestinationCapacityAllocator destinationCapacityAllocator) {
+                                      final DepartmentLoadCalculator departmentLoadCalculator) {
         this.deliveryRepository = deliveryRepository;
         this.domainEventPublisher = domainEventPublisher;
-        this.destinationCapacityAllocator = destinationCapacityAllocator;
+        this.departmentLoadCalculator = departmentLoadCalculator;
     }
 
     @Override
@@ -65,6 +65,6 @@ public class DepartmentWorkloadPortImpl implements DepartmentWorkloadPort {
     @Override
     @Transactional(readOnly = true)
     public List<DepartmentLoad> findDepartmentLoads() {
-        return this.destinationCapacityAllocator.loads();
+        return this.departmentLoadCalculator.loads();
     }
 }

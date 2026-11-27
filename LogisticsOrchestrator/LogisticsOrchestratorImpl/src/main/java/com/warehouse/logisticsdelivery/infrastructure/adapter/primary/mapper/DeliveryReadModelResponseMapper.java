@@ -1,5 +1,9 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.mapper;
 
+import java.util.Optional;
+import java.util.Map;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadItem;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadPage;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.DeliveryReadItemResponseDto;
@@ -7,15 +11,18 @@ import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.Delive
 
 public class DeliveryReadModelResponseMapper {
 
-    public DeliveryReadPageResponseDto map(final DeliveryReadPage page) {
-        return new DeliveryReadPageResponseDto(page.items().stream().map(this::map).toList(), page.page(),
-                page.size(), page.hasNext());
+    public DeliveryReadPageResponseDto map(final DeliveryReadPage page,
+                                           final Map<ShipmentId, TrackingNumber> trackingNumbers) {
+        return new DeliveryReadPageResponseDto(page.items().stream().map(item -> map(item, trackingNumbers)).toList(),
+                page.page(), page.size(), page.hasNext());
     }
 
-    private DeliveryReadItemResponseDto map(final DeliveryReadItem item) {
+    private DeliveryReadItemResponseDto map(final DeliveryReadItem item,
+                                            final Map<ShipmentId, TrackingNumber> trackingNumbers) {
         return new DeliveryReadItemResponseDto(
                 item.deliveryId().getId(),
                 item.shipmentId() == null ? null : String.valueOf(item.shipmentId().getValue()),
+                Optional.ofNullable(item.shipmentId()).map(trackingNumbers::get).map(TrackingNumber::value).orElse(null),
                 item.targetType().name(),
                 item.targetId(),
                 item.type().name(),

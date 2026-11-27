@@ -18,6 +18,7 @@ public record DeliveryEventData(
         String lifecycleStatus,
         DepartmentId originDepartmentId,
         DepartmentId destinationDepartmentId,
+        DepartmentId currentDepartmentId,
         String pickupMethod,
         String deliveryMethod,
         PickupPointId pickupPointId,
@@ -26,6 +27,7 @@ public record DeliveryEventData(
         @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDateTime createdAt,
         @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDateTime plannedAt,
         @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDateTime deliveredAt,
+        int stepCount,
         DeliveryStepEventData lastStep
 ) {
 }

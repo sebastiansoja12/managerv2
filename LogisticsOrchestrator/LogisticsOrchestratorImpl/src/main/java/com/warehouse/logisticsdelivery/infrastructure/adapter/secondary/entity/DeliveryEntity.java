@@ -99,6 +99,9 @@ public class DeliveryEntity extends BelongsToOperator {
     @Column(name = "current_department_since")
     private LocalDateTime currentDepartmentSince;
 
+    @Column(name = "current_department_accepted_at")
+    private LocalDateTime currentDepartmentAcceptedAt;
+
     @Version
     @Column(name = "version", nullable = false)
     private Long version;
@@ -141,6 +144,7 @@ public class DeliveryEntity extends BelongsToOperator {
                            final LocalDateTime plannedAt,
                            final LocalDateTime deliveredAt,
                            final LocalDateTime currentDepartmentSince,
+                           final LocalDateTime currentDepartmentAcceptedAt,
                            final String token,
                            final String replacedByDeliveryId,
                            final List<DeliveryStepEntity> deliverySteps,
@@ -167,6 +171,7 @@ public class DeliveryEntity extends BelongsToOperator {
         this.plannedAt = plannedAt;
         this.deliveredAt = deliveredAt;
         this.currentDepartmentSince = currentDepartmentSince;
+        this.currentDepartmentAcceptedAt = currentDepartmentAcceptedAt;
         this.token = token;
         this.replacedByDeliveryId = replacedByDeliveryId;
         this.deliverySteps = deliverySteps == null ? new ArrayList<>() : new ArrayList<>(deliverySteps);
@@ -187,6 +192,7 @@ public class DeliveryEntity extends BelongsToOperator {
     public DepartmentId getDestinationDepartmentId() { return destinationDepartmentId; }
     public DepartmentId getCurrentDepartmentId() { return currentDepartmentId; }
     public LocalDateTime getCurrentDepartmentSince() { return currentDepartmentSince; }
+    public LocalDateTime getCurrentDepartmentAcceptedAt() { return currentDepartmentAcceptedAt; }
     public Long getVersion() { return version; }
     public PickupMethod getPickupMethod() { return pickupMethod; }
     public DeliveryMethod getMethod() { return method; }

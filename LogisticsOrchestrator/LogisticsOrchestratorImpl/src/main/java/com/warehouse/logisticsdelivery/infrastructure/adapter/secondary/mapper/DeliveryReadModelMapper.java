@@ -1,17 +1,17 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper;
 
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadItem;
-import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
+import com.warehouse.logisticsdelivery.domain.vo.DeliveryReadModelSnapshot;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
 
 public class DeliveryReadModelMapper {
 
-    public DeliveryReadEntity toEntity(final DeliverySnapshot delivery) {
+    public DeliveryReadEntity toEntity(final DeliveryReadModelSnapshot delivery) {
         return DeliveryReadEntity.builder()
                 .id(delivery.deliveryId())
                 .shipmentId(delivery.shipmentId())
-                .targetType(delivery.target().type())
-                .targetId(delivery.target().id())
+                .targetType(delivery.targetType())
+                .targetId(delivery.targetId())
                 .type(delivery.type())
                 .deliveryStatus(delivery.deliveryStatus())
                 .status(delivery.status())
@@ -19,9 +19,10 @@ public class DeliveryReadModelMapper {
                 .destinationDepartmentId(delivery.destinationDepartmentId())
                 .currentDepartmentId(delivery.currentDepartmentId())
                 .method(delivery.method())
-                .stepCount(delivery.deliverySteps().size())
+                .stepCount(delivery.stepCount())
                 .created(delivery.createdAt())
                 .deliveredAt(delivery.deliveredAt())
+                .lastEventAt(delivery.occurredAt())
                 .build();
     }
 

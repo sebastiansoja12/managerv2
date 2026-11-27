@@ -1,5 +1,9 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary;
 
+import java.util.Objects;
+import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadItem;
+import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadPage;
+import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
@@ -35,10 +39,14 @@ public class DeliveryQueryController {
     private final DeliveryReadModelPort deliveryReadModelPort;
     private final DeliveryReadModelResponseMapper responseMapper;
 
+    private final DeliveryPort deliveryPort;
+
     public DeliveryQueryController(final DeliveryReadModelPort deliveryReadModelPort,
-                                   final DeliveryReadModelResponseMapper responseMapper) {
+                                   final DeliveryReadModelResponseMapper responseMapper,
+                                   final DeliveryPort deliveryPort) {
         this.deliveryReadModelPort = deliveryReadModelPort;
         this.responseMapper = responseMapper;
+        this.deliveryPort = deliveryPort;
     }
 
     @GetMapping("/query")
@@ -86,8 +94,13 @@ public class DeliveryQueryController {
                     createdTo);
             final DeliveryReadSort readSort = new DeliveryReadSort(DeliveryReadSortField.valueOf(sort),
                     "asc".equalsIgnoreCase(direction));
-            return responseMapper.map(deliveryReadModelPort.search(new SearchDeliveriesCommand(page, size, filter,
-                    readSort)));
+            final DeliveryReadPage result = deliveryReadModelPort.search(new SearchDeliveriesCommand(page, size, filter,
+                    readSort));
+            return responseMapper.map(result, deliveryPort.findTrackingNumbers(result.items().stream()
+                    .map(DeliveryReadItem::shipmentId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList()));
         } catch (final IllegalArgumentException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid delivery filter");
         }

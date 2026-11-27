@@ -7,7 +7,7 @@ import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryReadMo
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.logisticsdelivery.domain.event.DeliveryReadModelRebuilt;
 import com.warehouse.logisticsdelivery.domain.model.Delivery;
-import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
+import com.warehouse.logisticsdelivery.domain.vo.DeliveryReadModelSnapshot;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -30,7 +30,7 @@ public class DeliveryReadModelPortImpl implements DeliveryReadModelPort {
 
     @Override
     @Transactional
-    public void sync(final DeliverySnapshot delivery) {
+    public void sync(final DeliveryReadModelSnapshot delivery) {
         this.deliveryReadModelRepository.sync(delivery);
     }
 
@@ -43,8 +43,9 @@ public class DeliveryReadModelPortImpl implements DeliveryReadModelPort {
         deliveries.stream()
                 .map(Delivery::snapshot)
                 .forEach(delivery -> {
-                    this.deliveryReadModelRepository.sync(delivery);
-                    this.domainEventPublisher.publish(new DeliveryReadModelRebuilt(delivery, Instant.now()));
+                    final Instant rebuiltAt = Instant.now();
+                    this.deliveryReadModelRepository.sync(new DeliveryReadModelSnapshot(delivery, rebuiltAt));
+                    this.domainEventPublisher.publish(new DeliveryReadModelRebuilt(delivery, rebuiltAt));
                 });
         return deliveries.size();
     }

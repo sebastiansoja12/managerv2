@@ -41,6 +41,12 @@ import com.warehouse.logistics.infrastructure.adapter.primary.DeviceTypeResolver
 import com.warehouse.logistics.infrastructure.adapter.primary.LoggingSoapEndpointExceptionResolver;
 import com.warehouse.logistics.infrastructure.adapter.primary.LogisticsProcessFinishAspect;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.AcceptMapper;
+import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPort;
+import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPortImpl;
+import com.warehouse.logistics.application.port.secondary.ShipmentOutForDeliveryServicePort;
+import com.warehouse.logistics.application.service.ShipmentOutForDeliveryDispatcher;
+import com.warehouse.logistics.infrastructure.adapter.primary.mapper.OutForDeliveryMapper;
+import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentOutForDeliveryServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.CollectMapper;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.HandoverMapper;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.LogisticsRequestMapper;
@@ -241,6 +247,33 @@ public class LogisticsConfiguration {
     @Bean
     public ShipmentAcceptServicePort shipmentAcceptServicePort(final ShipmentApiService shipmentApiService) {
         return new ShipmentAcceptServiceAdapter(shipmentApiService);
+    }
+
+    @Bean
+    public OutForDeliveryMapper outForDeliveryMapper() {
+        return new OutForDeliveryMapper();
+    }
+
+    @Bean
+    public ShipmentOutForDeliveryServicePort shipmentOutForDeliveryServicePort(
+            final ShipmentApiService shipmentApiService) {
+        return new ShipmentOutForDeliveryServiceAdapter(shipmentApiService);
+    }
+
+    @Bean
+    public ShipmentOutForDeliveryDispatcher shipmentOutForDeliveryDispatcher(
+            final ShipmentOutForDeliveryServicePort shipmentOutForDeliveryServicePort,
+            final DeliveryServicePort deliveryServicePort,
+            final ProcessHubServicePort processHubServicePort) {
+        return new ShipmentOutForDeliveryDispatcher(shipmentOutForDeliveryServicePort, deliveryServicePort,
+                processHubServicePort);
+    }
+
+    @Bean
+    public ShipmentOutForDeliveryPort shipmentOutForDeliveryPort(
+            final SupplierServicePort supplierServicePort,
+            final ShipmentOutForDeliveryDispatcher shipmentOutForDeliveryDispatcher) {
+        return new ShipmentOutForDeliveryPortImpl(supplierServicePort, shipmentOutForDeliveryDispatcher);
     }
 
     @Bean

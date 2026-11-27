@@ -22,6 +22,7 @@ public class DeliveryEventDataMapper implements DeliveryEventDataMapperPort {
                 delivery.status().name(),
                 delivery.originDepartmentId(),
                 delivery.destinationDepartmentId(),
+                delivery.currentDepartmentId(),
                 delivery.pickupMethod() == null ? null : delivery.pickupMethod().name(),
                 delivery.method() == null ? null : delivery.method().name(),
                 delivery.pickupPointId(),
@@ -30,6 +31,7 @@ public class DeliveryEventDataMapper implements DeliveryEventDataMapperPort {
                 delivery.createdAt(),
                 delivery.plannedAt(),
                 delivery.deliveredAt(),
+                delivery.deliverySteps().size(),
                 delivery.deliverySteps().stream()
                         .max(Comparator.comparingInt(DeliveryStepSnapshot::stepNumber))
                         .map(this::map)

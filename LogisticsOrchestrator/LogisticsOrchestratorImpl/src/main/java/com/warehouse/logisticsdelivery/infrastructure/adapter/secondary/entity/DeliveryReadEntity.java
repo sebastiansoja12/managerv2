@@ -12,6 +12,7 @@ import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
 import jakarta.persistence.*;
 import lombok.Builder;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity(name = "delivery.DeliveryReadEntity")
@@ -70,6 +71,9 @@ public class DeliveryReadEntity extends BelongsToOperator {
     @Column(name = "delivered_at")
     private LocalDateTime deliveredAt;
 
+    @Column(name = "last_event_at")
+    private Instant lastEventAt;
+
     protected DeliveryReadEntity() {
     }
 
@@ -87,7 +91,8 @@ public class DeliveryReadEntity extends BelongsToOperator {
                                final DeliveryMethod method,
                                final Integer stepCount,
                                final LocalDateTime created,
-                               final LocalDateTime deliveredAt) {
+                               final LocalDateTime deliveredAt,
+                               final Instant lastEventAt) {
         this.id = id;
         this.shipmentId = shipmentId;
         this.targetType = targetType;
@@ -102,6 +107,11 @@ public class DeliveryReadEntity extends BelongsToOperator {
         this.stepCount = stepCount;
         this.created = created;
         this.deliveredAt = deliveredAt;
+        this.lastEventAt = lastEventAt;
+    }
+
+    public boolean isNewerThan(final Instant occurredAt) {
+        return lastEventAt != null && lastEventAt.isAfter(occurredAt);
     }
 
     public DeliveryId getId() { return id; }

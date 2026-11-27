@@ -1,6 +1,7 @@
 package com.warehouse.logisticsdelivery.domain;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.VehicleId;
@@ -13,7 +14,10 @@ import static com.warehouse.logisticsdelivery.CourierAssignmentFixture.assignedT
 import static com.warehouse.logisticsdelivery.CourierAssignmentFixture.awaitingCourierAtDestination;
 import static com.warehouse.logisticsdelivery.CourierAssignmentFixture.inTransit;
 import static com.warehouse.logisticsdelivery.CourierAssignmentFixture.lastScannedWith;
+import static com.warehouse.logisticsdelivery.DeliveryFixture.DESTINATION_DEPARTMENT_ID;
+import static com.warehouse.logisticsdelivery.DeliveryFixture.USER_ID;
 import static com.warehouse.logisticsdelivery.DeliveryFixture.courierShipmentDelivery;
+import static com.warehouse.logisticsdelivery.DeliveryFixture.localCourierShipmentDelivery;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -64,6 +68,77 @@ class DeliveryCourierAssignmentTest {
         final Delivery delivery = awaitingCourierAtDestination("d-1", new ShipmentId(1L));
 
         assertThat(delivery.getCurrentDepartmentSince()).isEqualTo(ARRIVED_AT);
+    }
+
+    @Test
+    void shouldNotAwaitCourierWhenLocalShipmentWasNotAcceptedAtDepartment() {
+        final Delivery delivery = localCourierShipmentDelivery(new ShipmentId(1L));
+
+        assertThat(delivery.isInDestinationDepartment()).isTrue();
+        assertThat(delivery.isAwaitingCourierAtDestination()).isFalse();
+    }
+
+    @Test
+    void shouldAwaitCourierWhenShipmentWasAcceptedAtDestinationDepartment() {
+        final Delivery delivery = localCourierShipmentDelivery(new ShipmentId(1L));
+
+        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID);
+
+        assertThat(delivery.isAwaitingCourierAtDestination()).isTrue();
+        assertThat(delivery.getCurrentDepartmentSince()).isEqualTo(delivery.getCurrentDepartmentAcceptedAt());
+    }
+
+    @Test
+    void shouldKeepFirstAcceptanceTimeWhenAcceptedAgainInSameDepartment() {
+        final Delivery delivery = awaitingCourierAtDestination("d-1", new ShipmentId(1L));
+
+        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID);
+
+        assertThat(delivery.getCurrentDepartmentAcceptedAt()).isEqualTo(ARRIVED_AT);
+    }
+
+    @Test
+    void shouldRecordNewAcceptanceWhenAcceptedInAnotherDepartment() {
+        final Delivery delivery = awaitingCourierAtDestination("d-1", new ShipmentId(1L));
+
+        delivery.acceptAtDepartment(new DepartmentId(78L));
+
+        assertThat(delivery.getCurrentDepartmentAcceptedAt()).isAfter(ARRIVED_AT);
+        assertThat(delivery.isAwaitingCourierAtDestination()).isFalse();
+    }
+
+    @Test
+    void shouldSendOutDeliveryAssignedToCourier() {
+        final Delivery delivery = assignedTo("d-1", new ShipmentId(1L), SUPPLIER_ID);
+
+        delivery.sendOut(USER_ID);
+
+        assertThat(delivery.getDeliverySteps()).last()
+                .satisfies(step -> {
+                    assertThat(step.deliveryStatus()).isEqualTo(DeliveryStatus.DELIVERY);
+                    assertThat(step.supplierId()).isEqualTo(SUPPLIER_ID);
+                    assertThat(step.departmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
+                });
+        assertThat(delivery.getCurrentDepartmentAcceptedAt()).isEqualTo(ARRIVED_AT);
+    }
+
+    @Test
+    void shouldNotRecordSendOutTwice() {
+        final Delivery delivery = assignedTo("d-1", new ShipmentId(1L), SUPPLIER_ID);
+        delivery.sendOut(USER_ID);
+        final int steps = delivery.getDeliverySteps().size();
+
+        delivery.sendOut(USER_ID);
+
+        assertThat(delivery.getDeliverySteps()).hasSize(steps);
+    }
+
+    @Test
+    void shouldRejectSendOutWithoutAssignedCourier() {
+        final Delivery delivery = awaitingCourierAtDestination("d-1", new ShipmentId(1L));
+
+        assertThatThrownBy(() -> delivery.sendOut(USER_ID))
+                .isInstanceOf(DeliveryModificationException.class);
     }
 
     @Test

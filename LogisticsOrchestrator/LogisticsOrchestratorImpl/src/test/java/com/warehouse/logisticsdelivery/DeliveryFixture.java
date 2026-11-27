@@ -31,6 +31,12 @@ public final class DeliveryFixture {
                 PICKUP_POINT_ID, DELIVERY_PICKUP_POINT_ID, null, false, USER_ID);
     }
 
+    public static Delivery localCourierShipmentDelivery(final ShipmentId shipmentId) {
+        return new Delivery(DeliveryTarget.shipment(shipmentId), shipmentId, DeliveryType.OUTBOUND,
+                DESTINATION_DEPARTMENT_ID, DESTINATION_DEPARTMENT_ID, PickupMethod.DEPARTMENT, DeliveryMethod.COURIER,
+                null, null, null, false, USER_ID);
+    }
+
     public static Delivery courierShipmentDelivery(final ShipmentId shipmentId) {
         return new Delivery(DeliveryTarget.shipment(shipmentId), shipmentId, DeliveryType.OUTBOUND,
                 null, null, null, DeliveryMethod.COURIER, null, null, null, false, USER_ID);

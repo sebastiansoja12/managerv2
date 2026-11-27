@@ -1,59 +1,27 @@
 package com.warehouse.logisticsdelivery.application.port.primary;
 
-import com.warehouse.commonassets.identificator.DeliveryId;
-import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.commonassets.identificator.VehicleId;
+import com.warehouse.commonassets.identificator.*;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.logisticsdelivery.application.port.primary.command.AssignDeliverySupplierCommand;
+import com.warehouse.logisticsdelivery.application.port.primary.command.*;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryRelation;
-import com.warehouse.logisticsdelivery.application.port.primary.command.AttachDeliveryStepSignatureCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.ChangeDeliveryConditionsCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.ChangeDeliveryRouteCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.ChangePalletDeliveryRouteCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CommentDeliveryStepCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CorrectDeliveryStepStatusCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.ReassignDeliveryStepCarrierCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.RegisterDeliveryAttemptCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CompleteDeliveryCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDeliveryCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDerivedDeliveryCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CreatePalletDeliveryCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.RecordDeliveryAttemptCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.RevertPalletDeliveryCommand;
-import com.warehouse.logisticsdelivery.application.port.primary.command.UnloadPalletDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.logisticsdelivery.application.port.secondary.ShipmentServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.SignatureRepository;
-import com.warehouse.logisticsdelivery.application.service.DeliveryChangeService;
-import com.warehouse.logisticsdelivery.application.service.DeliveryCompletionService;
-import com.warehouse.logisticsdelivery.application.service.DeliveryDestinationResolver;
-import com.warehouse.logisticsdelivery.application.service.DeliveryFinder;
-import com.warehouse.logisticsdelivery.application.service.DeliveryRelationResolver;
-import com.warehouse.logisticsdelivery.application.service.PalletDeliveryService;
+import com.warehouse.logisticsdelivery.application.service.*;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
-import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
-import com.warehouse.logisticsdelivery.domain.event.DeliveryAttemptRecorded;
-import com.warehouse.logisticsdelivery.domain.event.DeliveryCanceled;
-import com.warehouse.logisticsdelivery.domain.event.DeliveryCompleted;
-import com.warehouse.logisticsdelivery.domain.event.DeliveryCreated;
-import com.warehouse.logisticsdelivery.domain.event.DeliveryModified;
+import com.warehouse.logisticsdelivery.domain.event.*;
 import com.warehouse.logisticsdelivery.domain.exception.DestinationDepartmentNotResolvedException;
 import com.warehouse.logisticsdelivery.domain.model.Delivery;
 import com.warehouse.logisticsdelivery.domain.model.Signature;
 import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryStepSnapshot;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryTarget;
-import com.warehouse.logisticsdelivery.domain.vo.RecipientAddress;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 public class DeliveryPortImpl implements DeliveryPort {
 
@@ -71,8 +39,6 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     private final DeliveryChangeService deliveryChangeService;
 
-    private final DeliveryDestinationResolver deliveryDestinationResolver;
-
     private final DeliveryRelationResolver deliveryRelationResolver;
 
     private final DeliveryCompletionService deliveryCompletionService;
@@ -85,7 +51,6 @@ public class DeliveryPortImpl implements DeliveryPort {
                             final SignatureRepository signatureRepository,
                             final DeliveryFinder deliveryFinder,
                             final DeliveryChangeService deliveryChangeService,
-                            final DeliveryDestinationResolver deliveryDestinationResolver,
                             final DeliveryRelationResolver deliveryRelationResolver,
                             final DeliveryCompletionService deliveryCompletionService,
                             final PalletDeliveryService palletDeliveryService) {
@@ -95,7 +60,6 @@ public class DeliveryPortImpl implements DeliveryPort {
         this.signatureRepository = signatureRepository;
         this.deliveryFinder = deliveryFinder;
         this.deliveryChangeService = deliveryChangeService;
-        this.deliveryDestinationResolver = deliveryDestinationResolver;
         this.deliveryRelationResolver = deliveryRelationResolver;
         this.deliveryCompletionService = deliveryCompletionService;
         this.palletDeliveryService = palletDeliveryService;
@@ -106,12 +70,8 @@ public class DeliveryPortImpl implements DeliveryPort {
     public void createDelivery(final CreateDeliveryCommand command) {
         final DeliveryTarget target = DeliveryTarget.shipment(command.shipmentId());
         this.deliveryFinder.ensureDoesNotExist(target);
-        final DepartmentId destinationDepartmentId = command.destinationDepartmentId() == null
-                && command.method() == DeliveryMethod.COURIER
-                ? this.deliveryDestinationResolver.resolveForShipment(command.shipmentId()).orElse(null)
-                : command.destinationDepartmentId();
         this.deliveryChangeService.save(new Delivery(target, command.shipmentId(), DeliveryType.OUTBOUND,
-                command.originDepartmentId(), destinationDepartmentId, command.pickupMethod(), command.method(),
+                command.originDepartmentId(), command.destinationDepartmentId(), command.pickupMethod(), command.method(),
                 command.pickupPointId(), command.deliveryPickupPointId(), command.signatureId(),
                 command.signatureRequired(), command.userId()), DeliveryCreated::new);
     }
@@ -125,7 +85,11 @@ public class DeliveryPortImpl implements DeliveryPort {
         this.shipmentServicePort.findSourceShipment(command.shipmentId()).ifPresentOrElse(
                 sourceShipment -> this.deliveryChangeService.save(Delivery.derivedFrom(
                         this.deliveryFinder.getShipmentDelivery(sourceShipment.shipmentId()), command.shipmentId(),
-                        sourceShipment.derivationType(), command.signatureRequired(), command.userId()),
+                        sourceShipment.derivationType(), Optional.ofNullable(command.destinationDepartmentId())
+                                .or(() -> this.shipmentServicePort.resolveDerivedDestinationDepartment(
+                                        command.shipmentId()))
+                                .orElse(null),
+                        command.signatureRequired(), command.userId()),
                         DeliveryCreated::new),
                 () -> log.info("Shipment {} is not linked to a source shipment yet, delivery will be derived once linked",
                         command.shipmentId().getValue()));
@@ -209,6 +173,24 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
+    public void sendDeliveryOut(final SendDeliveryOutCommand command) {
+        this.deliveryFinder.findActiveShipmentDelivery(command.shipmentId()).ifPresent(delivery -> {
+            delivery.sendOut(command.userId());
+            this.deliveryChangeService.save(delivery, DeliveryModified::new);
+        });
+    }
+
+    @Override
+    @Transactional
+    public void acceptDelivery(final AcceptDeliveryCommand command) {
+        this.deliveryFinder.findActiveShipmentDelivery(command.shipmentId()).ifPresent(delivery -> {
+            delivery.acceptAtDepartment(command.currentDepartmentId());
+            this.deliveryChangeService.save(delivery, DeliveryAccepted::new);
+        });
+    }
+
+    @Override
+    @Transactional
     public DeliverySnapshot recordAttempt(final RecordDeliveryAttemptCommand command) {
         final Delivery delivery = this.deliveryFinder.getCurrent(command.target(), command.type());
         delivery.recordAttempt(command.deliveryStatus(), command.userId(), command.supplierId(),
@@ -218,10 +200,10 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
-    public void changeRecipientAddress(final ShipmentId shipmentId, final RecipientAddress recipientAddress) {
+    public void changeDestinationDepartment(final ShipmentId shipmentId, final DepartmentId destinationDepartmentId) {
         this.deliveryFinder.findActiveShipmentDelivery(shipmentId).ifPresent(delivery -> {
             final DeliverySnapshot previousSnapshot = delivery.snapshot();
-            delivery.changeRecipientAddress(recipientAddress, this.deliveryDestinationResolver::resolve);
+            delivery.changeDestinationDepartment(destinationDepartmentId);
             this.deliveryChangeService.saveChanged(delivery, previousSnapshot, DeliveryModified::new);
         });
     }
@@ -274,8 +256,8 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Transactional
     public DeliverySnapshot resolveDestinationDepartment(final DeliveryId deliveryId) {
         final Delivery delivery = this.deliveryFinder.get(deliveryId);
-        final DepartmentId destinationDepartmentId = this.deliveryDestinationResolver
-                .resolveForShipment(delivery.getShipmentId())
+        final DepartmentId destinationDepartmentId = this.shipmentServicePort
+                .resolveDestinationDepartment(delivery.getShipmentId())
                 .orElseThrow(() -> new DestinationDepartmentNotResolvedException(
                         "Destination department of delivery " + deliveryId.getId() + " could not be resolved"));
         delivery.assignDestinationDepartment(destinationDepartmentId);
@@ -413,7 +395,17 @@ public class DeliveryPortImpl implements DeliveryPort {
     }
 
     @Override
+    public DeliverySnapshot findDeliveryByTrackingNumber(final TrackingNumber trackingNumber) {
+        return this.deliveryFinder.getShipmentDelivery(this.shipmentServicePort.getShipmentId(trackingNumber)).snapshot();
+    }
+
+    @Override
     public DeliverySnapshot findDeliveryByPalletId(final String palletId) {
         return this.deliveryFinder.getPalletDelivery(palletId).snapshot();
+    }
+
+    @Override
+    public Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
+        return this.shipmentServicePort.findTrackingNumbers(shipmentIds);
     }
 }

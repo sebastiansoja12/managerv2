@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 public record DeliveryReadItemResponseDto(String id,
                                           String shipmentId,
+                                          String trackingNumber,
                                           String targetType,
                                           String targetId,
                                           String type,

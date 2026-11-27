@@ -170,6 +170,55 @@
         </xs:sequence>
     </xs:complexType>
 
+    <xs:element name="OutForDeliveryRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="DeviceInformation" type="DeviceType"/>
+                <xs:element name="OutForDeliveryDetails" type="OutForDeliveryDetailsType"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="OutForDeliveryResponse">
+        <xs:complexType>
+            <xs:complexContent>
+                <xs:extension base="ProcessResponseType">
+                    <xs:sequence>
+                        <xs:element name="OutForDeliveryResponseDetails" type="OutForDeliveryResponseDetailsType"
+                                    minOccurs="0"/>
+                    </xs:sequence>
+                </xs:extension>
+            </xs:complexContent>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:complexType name="OutForDeliveryDetailsType">
+        <xs:sequence>
+            <xs:element name="OutForDeliveryDetail" type="OutForDeliveryDetailType" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="OutForDeliveryDetailType">
+        <xs:sequence>
+            <xs:element name="TrackingNumber" type="xs:string"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="OutForDeliveryResponseDetailsType">
+        <xs:sequence>
+            <xs:element name="OutForDeliveryResponseDetail" type="OutForDeliveryResponseDetailType" minOccurs="0"
+                        maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="OutForDeliveryResponseDetailType">
+        <xs:sequence>
+            <xs:element name="TrackingNumber" type="xs:string"/>
+            <xs:element name="Success" type="xs:boolean"/>
+            <xs:element name="ErrorMessage" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
     <xs:element name="PalletScanRequest">
         <xs:complexType>
             <xs:sequence>

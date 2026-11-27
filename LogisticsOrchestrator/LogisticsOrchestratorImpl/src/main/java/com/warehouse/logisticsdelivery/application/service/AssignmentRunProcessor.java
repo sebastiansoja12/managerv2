@@ -89,8 +89,8 @@ public class AssignmentRunProcessor {
         try {
             CourierRoster roster = this.courierRosterLoader.load(run.getDepartmentId());
             if (roster.isEmpty()) {
-                finish(run, () -> run.stop("No active couriers with a delivery area in the department",
-                        this.clock.instant()), claimedAt);
+                finish(run, () -> run.stop("No active couriers with a delivery area and automatic area "
+                        + "assignment enabled in the department", this.clock.instant()), claimedAt);
                 return;
             }
             final DeliveryTimeRange range = new DeliveryTimeRange(toStorageTime(window.backlogFrom()),

@@ -1,5 +1,7 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.mapper;
 
+import java.util.Map;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.ShipmentId;
@@ -30,7 +32,8 @@ class DeliveryReadModelResponseMapperTest {
                 DeliveryLifecycleStatus.CREATED, ORIGIN_DEPARTMENT_ID, DESTINATION_DEPARTMENT_ID, ORIGIN_DEPARTMENT_ID,
                 DeliveryMethod.COURIER, 1, createdAt, null)), 2, 25, true);
 
-        final DeliveryReadPageResponseDto response = new DeliveryReadModelResponseMapper().map(page);
+        final DeliveryReadPageResponseDto response = new DeliveryReadModelResponseMapper().map(page,
+                Map.of(new ShipmentId(10L), new TrackingNumber("MGR-10")));
 
         assertThat(response.page()).isEqualTo(2);
         assertThat(response.size()).isEqualTo(25);
@@ -38,6 +41,7 @@ class DeliveryReadModelResponseMapperTest {
         final DeliveryReadItemResponseDto item = response.items().get(0);
         assertThat(item.id()).isEqualTo("delivery-1");
         assertThat(item.shipmentId()).isEqualTo("10");
+        assertThat(item.trackingNumber()).isEqualTo("MGR-10");
         assertThat(item.targetType()).isEqualTo("SHIPMENT");
         assertThat(item.deliveryStatus()).isEqualTo("DEPOT");
         assertThat(item.lifecycleStatus()).isEqualTo("CREATED");

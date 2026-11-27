@@ -100,6 +100,6 @@ public final class CourierAssignmentFixture {
         return new Delivery(id, DeliveryTarget.shipment(shipmentId), shipmentId, DeliveryType.OUTBOUND,
                 List.of(created, arrived), CREATED_AT, supplierId, null, DeliveryStatus.DEPOT,
                 DeliveryLifecycleStatus.MODIFIED, ORIGIN_DEPARTMENT_ID, DESTINATION_DEPARTMENT_ID, lastDepartment,
-                PickupMethod.DEPARTMENT, DeliveryMethod.COURIER, null, null, false, null, null, null, null, null, 1L);
+                DESTINATION_DEPARTMENT_ID.equals(lastDepartment) ? ARRIVED_AT : null, PickupMethod.DEPARTMENT, DeliveryMethod.COURIER, null, null, false, null, null, null, null, null, 1L);
     }
 }

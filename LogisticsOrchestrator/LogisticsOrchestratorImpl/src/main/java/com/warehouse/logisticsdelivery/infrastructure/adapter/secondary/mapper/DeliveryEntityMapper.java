@@ -25,7 +25,7 @@ public interface DeliveryEntityMapper {
                 entity.getDeliveryStatus() == null ? null
                         : DeliveryStatus.valueOf(entity.getDeliveryStatus().name()),
                 entity.getStatus(), entity.getOriginDepartmentId(), entity.getDestinationDepartmentId(),
-                entity.getCurrentDepartmentId(), entity.getPickupMethod(), entity.getMethod(), entity.getPickupPointId(), entity.getDeliveryPickupPointId(),
+                entity.getCurrentDepartmentId(), entity.getCurrentDepartmentAcceptedAt(), entity.getPickupMethod(), entity.getMethod(), entity.getPickupPointId(), entity.getDeliveryPickupPointId(),
                 Boolean.TRUE.equals(entity.getSignatureRequired()), entity.getInstructions(), entity.getPlannedAt(),
                 entity.getDeliveredAt(), entity.getToken(),
                 entity.getReplacedByDeliveryId() == null ? null : new DeliveryId(entity.getReplacedByDeliveryId()),
@@ -66,6 +66,7 @@ public interface DeliveryEntityMapper {
                 .plannedAt(delivery.getPlannedAt())
                 .deliveredAt(delivery.getDeliveredAt())
                 .currentDepartmentSince(delivery.getCurrentDepartmentSince())
+                .currentDepartmentAcceptedAt(delivery.getCurrentDepartmentAcceptedAt())
                 .token(delivery.getToken())
                 .replacedByDeliveryId(delivery.getReplacedByDeliveryId() == null ? null
                         : delivery.getReplacedByDeliveryId().getId())

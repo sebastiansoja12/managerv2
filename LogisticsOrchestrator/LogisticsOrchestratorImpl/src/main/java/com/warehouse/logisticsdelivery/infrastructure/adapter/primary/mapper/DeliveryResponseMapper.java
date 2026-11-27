@@ -1,5 +1,9 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.mapper;
 
+import java.util.Optional;
+import java.util.Map;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryHistoryEntry;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryRelation;
 import com.warehouse.logisticsdelivery.domain.model.Signature;
@@ -23,13 +27,26 @@ public class DeliveryResponseMapper {
     }
 
     public List<DeliveryResponseDto> map(final List<DeliverySnapshot> deliveries) {
-        return deliveries.stream().map(this::map).toList();
+        return map(deliveries, Map.of());
+    }
+
+    public List<DeliveryResponseDto> map(final List<DeliverySnapshot> deliveries,
+                                         final Map<ShipmentId, TrackingNumber> trackingNumbers) {
+        return deliveries.stream().map(delivery -> map(delivery, trackingNumbers)).toList();
     }
 
     public DeliveryResponseDto map(final DeliverySnapshot delivery) {
+        return map(delivery, Map.of());
+    }
+
+    public DeliveryResponseDto map(final DeliverySnapshot delivery,
+                                   final Map<ShipmentId, TrackingNumber> trackingNumbers) {
         return new DeliveryResponseDto(delivery.deliveryId().getId(), delivery.target().type().name(),
                 delivery.target().id(), delivery.shipmentId() == null ? null
-                : String.valueOf(delivery.shipmentId().getValue()), delivery.type().name(),
+                : String.valueOf(delivery.shipmentId().getValue()),
+                Optional.ofNullable(delivery.shipmentId()).map(trackingNumbers::get).map(TrackingNumber::value)
+                        .orElse(null),
+                delivery.type().name(),
                 delivery.deliveryStatus() == null ? null : delivery.deliveryStatus().name(),
                 delivery.status().name(),
                 delivery.originDepartmentId() == null ? null
@@ -50,9 +67,11 @@ public class DeliveryResponseMapper {
                 attemptLimit, delivery.deliverySteps().stream().map(this::map).toList());
     }
 
-    public List<DeliveryRelationResponseDto> mapRelations(final List<DeliveryRelation> relations) {
+    public List<DeliveryRelationResponseDto> mapRelations(final List<DeliveryRelation> relations,
+                                                          final Map<ShipmentId, TrackingNumber> trackingNumbers) {
         return relations.stream()
-                .map(relation -> new DeliveryRelationResponseDto(relation.relation().name(), map(relation.delivery())))
+                .map(relation -> new DeliveryRelationResponseDto(relation.relation().name(),
+                        map(relation.delivery(), trackingNumbers)))
                 .toList();
     }
 

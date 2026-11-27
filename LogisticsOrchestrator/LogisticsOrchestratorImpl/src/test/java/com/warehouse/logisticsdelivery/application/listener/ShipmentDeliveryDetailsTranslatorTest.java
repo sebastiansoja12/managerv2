@@ -7,12 +7,14 @@ import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.publication.DomainEventTranslationBridge;
 import com.warehouse.eventoutbox.publication.IntegrationEventTranslationRegistry;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.logisticsdelivery.application.port.secondary.CourierServicePort;
 import com.warehouse.logisticsdelivery.domain.vo.AssignedCourier;
+import com.warehouse.logisticsdelivery.domain.event.DeliveryAccepted;
 import com.warehouse.logisticsdelivery.domain.event.DeliveryCanceled;
 import com.warehouse.logisticsdelivery.domain.event.DeliveryModified;
 import com.warehouse.logisticsdelivery.domain.event.DeliveryReadModelRebuilt;
@@ -50,6 +52,18 @@ class ShipmentDeliveryDetailsTranslatorTest {
         assertThat(event.eventKey()).isEqualTo("10");
         assertThat(event.payload().courierCode()).isNull();
         assertThat(event.payload().courierName()).isNull();
+    }
+
+    @Test
+    void shouldPublishCurrentDepartmentWhenShipmentDeliveryAccepted() {
+        final Delivery delivery = shipmentDelivery(new ShipmentId(13L));
+        delivery.acceptAtDepartment(new DepartmentId(99L));
+
+        bridge.onDomainEvent(new DeliveryAccepted(delivery.snapshot(), Instant.now()));
+
+        final ShipmentDeliveryReadModelChanged event = publishedEvent();
+        assertThat(event.payload().shipmentId()).isEqualTo(new ShipmentId(13L));
+        assertThat(event.payload().currentDepartmentId()).isEqualTo(new DepartmentId(99L));
     }
 
     @Test
