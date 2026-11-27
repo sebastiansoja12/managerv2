@@ -13,13 +13,18 @@ public class ChangeDepartmentStatusApiValidator extends DepartmentRequestValidat
     @Override
     public Result<Void, List<String>> validateBody(final ChangeDepartmentStatusApi request) {
         final List<String> errors = new ArrayList<>();
-        if (request.departmentCode() == null || request.departmentCode().value().isBlank()) {
+        if (request.departmentCode() == null || request.departmentCode().value() == null
+                || request.departmentCode().value().isBlank()) {
             errors.add("Department code cannot be empty");
         }
-        try {
-            Department.Status.valueOf(request.status());
-        } catch (final IllegalArgumentException e) {
-            errors.add("Invalid status: " + request.status());
+        if (request.status() == null) {
+            errors.add("Status cannot be empty");
+        } else {
+            try {
+                Department.Status.valueOf(request.status());
+            } catch (final IllegalArgumentException e) {
+                errors.add("Invalid status: " + request.status());
+            }
         }
         return errors.isEmpty() ? Result.success() : Result.failure(errors);
     }

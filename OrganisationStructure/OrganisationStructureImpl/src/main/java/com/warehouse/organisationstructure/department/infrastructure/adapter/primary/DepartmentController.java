@@ -167,6 +167,9 @@ public class DepartmentController {
     public ResponseEntity<?> viewByDepartmentCode(@PathVariable final String value) {
         final DepartmentCode departmentCode = new DepartmentCode(value);
         final Department department = departmentPort.findByDepartmentCode(departmentCode);
+        if (department == null) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ResponseMapper.map(department));
@@ -175,6 +178,9 @@ public class DepartmentController {
     @GetMapping("/id/{value}")
     public ResponseEntity<?> viewByDepartmentId(@PathVariable final Long value) {
         final Department department = departmentPort.findByDepartmentId(new DepartmentId(value));
+        if (department == null) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ResponseMapper.map(department));
