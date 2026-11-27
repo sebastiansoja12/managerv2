@@ -17,6 +17,8 @@ import com.warehouse.terminal.request.DeviceOwnershipRequestDto;
 import com.warehouse.terminal.request.DeviceSecurityRequestDto;
 import com.warehouse.terminal.request.DeviceSoftwareRequestDto;
 import com.warehouse.terminal.request.DeviceUpdateRequestDto;
+import com.warehouse.terminal.request.DeviceUserRequestDto;
+import com.warehouse.terminal.request.DeviceVersionRequestDto;
 import com.warehouse.terminal.dto.DeviceTypeDto;
 
 @Service
@@ -99,6 +101,28 @@ public class DeviceRequestValidationService {
             }
         }
 
+        throwIfUpdateValidationFailed(validationErrors);
+    }
+
+    public void validateUserRequest(final DeviceUserRequestDto request) {
+        final List<DeviceInvalidParam> validationErrors = new ArrayList<>();
+        if (request.getDeviceId() == null || StringUtils.isBlank(request.getDeviceId().value())) {
+            validationErrors.add(DeviceInvalidParam.missingDeviceId());
+        }
+        if (request.getUsername() == null || StringUtils.isBlank(request.getUsername().value())) {
+            validationErrors.add(DeviceInvalidParam.missingUsername());
+        }
+        throwIfUpdateValidationFailed(validationErrors);
+    }
+
+    public void validateVersionRequest(final DeviceVersionRequestDto request) {
+        final List<DeviceInvalidParam> validationErrors = new ArrayList<>();
+        if (request.getDeviceId() == null || StringUtils.isBlank(request.getDeviceId().value())) {
+            validationErrors.add(DeviceInvalidParam.missingDeviceId());
+        }
+        if (request.getVersion() == null || StringUtils.isBlank(request.getVersion().value())) {
+            validationErrors.add(DeviceInvalidParam.blankVersion());
+        }
         throwIfUpdateValidationFailed(validationErrors);
     }
 
