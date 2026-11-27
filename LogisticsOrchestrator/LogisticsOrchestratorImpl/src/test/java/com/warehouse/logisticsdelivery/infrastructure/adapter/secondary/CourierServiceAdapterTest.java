@@ -31,13 +31,13 @@ class CourierServiceAdapterTest {
             supplierConfigurationApiService);
 
     @Test
-    void shouldIncludeDeliveryAreaCourierRegardlessOfAutoAssignSetting() {
+    void shouldIncludeDeliveryAreaCourierWithAutoAssignEnabled() {
         final DepartmentId departmentId = new DepartmentId(1L);
         final SupplierId supplierId = new SupplierId(10L);
         when(supplierApiService.findDeliveryAreaCouriers(departmentId)).thenReturn(List.of(
                 new DeliveryAreaCourierDto(supplierId, new VehicleId(20L), Set.of(" 44-204 "))));
         when(supplierConfigurationApiService.findBySupplierId(supplierId)).thenReturn(Optional.of(
-                new SupplierConfigurationDto(supplierId, Map.of("AUTO_ASSIGN_SHIPMENTS_BY_AREA", false), 3, 15,
+                new SupplierConfigurationDto(supplierId, Map.of("AUTO_ASSIGN_SHIPMENTS_BY_AREA", true), 3, 15,
                         null, "PDF_A6", "DELIVERY_ORDER")));
 
         final List<Courier> couriers = adapter.findCouriers(departmentId);
@@ -46,7 +46,22 @@ class CourierServiceAdapterTest {
     }
 
     @Test
-    void shouldIncludeDeliveryAreaCourierWithoutConfiguration() {
+    void shouldSkipDeliveryAreaCourierWithAutoAssignDisabled() {
+        final DepartmentId departmentId = new DepartmentId(1L);
+        final SupplierId supplierId = new SupplierId(10L);
+        when(supplierApiService.findDeliveryAreaCouriers(departmentId)).thenReturn(List.of(
+                new DeliveryAreaCourierDto(supplierId, new VehicleId(20L), Set.of("44-204"))));
+        when(supplierConfigurationApiService.findBySupplierId(supplierId)).thenReturn(Optional.of(
+                new SupplierConfigurationDto(supplierId, Map.of("AUTO_ASSIGN_SHIPMENTS_BY_AREA", false), 3, 15,
+                        null, "PDF_A6", "DELIVERY_ORDER")));
+
+        final List<Courier> couriers = adapter.findCouriers(departmentId);
+
+        assertEquals(List.of(), couriers);
+    }
+
+    @Test
+    void shouldSkipDeliveryAreaCourierWithoutConfiguration() {
         final DepartmentId departmentId = new DepartmentId(1L);
         final SupplierId supplierId = new SupplierId(11L);
         when(supplierApiService.findDeliveryAreaCouriers(departmentId)).thenReturn(List.of(
@@ -55,6 +70,6 @@ class CourierServiceAdapterTest {
 
         final List<Courier> couriers = adapter.findCouriers(departmentId);
 
-        assertEquals(List.of(new Courier(supplierId, null, Set.of("44-251"), null)), couriers);
+        assertEquals(List.of(), couriers);
     }
 }

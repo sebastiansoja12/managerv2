@@ -8,13 +8,14 @@ import com.warehouse.logisticsdelivery.domain.vo.Courier;
 import com.warehouse.supplier.api.SupplierApiService;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
 import com.warehouse.supplier.api.dto.DeliveryAreaCourierDto;
-import com.warehouse.supplier.api.dto.SupplierConfigurationDto;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class CourierServiceAdapter implements CourierServicePort {
+
+    private static final String AUTO_ASSIGN_SHIPMENTS_BY_AREA = "AUTO_ASSIGN_SHIPMENTS_BY_AREA";
 
     private final SupplierApiService supplierApiService;
 
@@ -29,10 +30,10 @@ public class CourierServiceAdapter implements CourierServicePort {
     @Override
     public List<Courier> findCouriers(final DepartmentId departmentId) {
         return this.supplierApiService.findDeliveryAreaCouriers(departmentId).stream()
-                .map(courier -> toCourier(courier, this.supplierConfigurationApiService
-                        .findBySupplierId(courier.supplierId())
-                        .map(SupplierConfigurationDto::maxShipmentsPerRoute)
-                        .orElse(null)))
+                .flatMap(courier -> this.supplierConfigurationApiService.findBySupplierId(courier.supplierId())
+                        .filter(configuration -> configuration.isEnabled(AUTO_ASSIGN_SHIPMENTS_BY_AREA))
+                        .map(configuration -> toCourier(courier, configuration.maxShipmentsPerRoute()))
+                        .stream())
                 .toList();
     }
 
