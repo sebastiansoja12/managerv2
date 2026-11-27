@@ -19,10 +19,10 @@ public class CsvExporterServiceImpl implements CsvExporterService {
     @Override
     public void exportToCSV(HttpServletResponse response, Long id) throws IOException {
 
+        final ParcelCsv parcelCsv = shipmentServicePort.find(id);
+
         final CsvBeanWriter csvWriter = new CsvBeanWriter(response.getWriter(),
                 CsvPreference.EXCEL_NORTH_EUROPE_PREFERENCE);
-
-        final ParcelCsv parcelCsv = shipmentServicePort.find(id);
 
         final String[] csvHeader = {"Kod paczki", "Imie nadawcy", "Nazwisko nadawcy", "Numer tel nadawcy",
                 "Imie odbiorcy", "Nazwisko odbiorcy", "Numer tel odbiorcy", "Miasto", "Ulica", "Email"};
