@@ -66,6 +66,8 @@ public interface OperatorConfigurationPort {
 
     ShipmentConfiguration updateCurrentShipmentPaymentConfiguration(final ShipmentPaymentConfiguration paymentConfiguration);
 
+    ShipmentConfiguration updateCurrentPaymentsEnabled(final boolean paymentsEnabled);
+
     ShipmentConfiguration updateCurrentShipmentSlaConfiguration(final ShipmentSlaConfiguration slaConfiguration);
 
     ShipmentConfiguration updateCurrentShipmentDataRetentionConfiguration(final ShipmentDataRetentionConfiguration dataRetentionConfiguration);

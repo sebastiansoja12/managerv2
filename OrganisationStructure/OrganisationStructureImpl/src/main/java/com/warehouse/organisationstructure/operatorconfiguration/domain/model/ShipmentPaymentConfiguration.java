@@ -58,6 +58,12 @@ public class ShipmentPaymentConfiguration {
                 DEFAULT_PAYMENT_DEADLINE_HOURS, false);
     }
 
+    public ShipmentPaymentConfiguration withPaymentsEnabled(final boolean enabled) {
+        return new ShipmentPaymentConfiguration(allowCashOnDelivery, maxCashOnDeliveryAmount,
+                cashOnDeliveryPaymentMethod, requireInsuranceAboveValue, paymentDeadlineHours, enabled, billingStreet,
+                billingPostalCode, billingCity, billingCountryCode, bankAccount);
+    }
+
     public boolean isAllowCashOnDelivery() { return allowCashOnDelivery; }
     public double getMaxCashOnDeliveryAmount() { return maxCashOnDeliveryAmount; }
     public CashOnDeliveryPaymentMethod getCashOnDeliveryPaymentMethod() { return cashOnDeliveryPaymentMethod; }

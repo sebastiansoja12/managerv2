@@ -59,7 +59,8 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
 
     @Override
     public OperatorConfiguration updateCurrentShipmentConfiguration(final ShipmentConfiguration shipmentConfiguration) {
-        return updateCurrentShipmentConfiguration(currentShipmentConfiguration -> shipmentConfiguration);
+        return updateCurrentShipmentConfiguration(currentShipmentConfiguration -> shipmentConfiguration
+                .withPaymentsEnabled(currentShipmentConfiguration.isPaymentsEnabled()));
     }
 
     @Override
@@ -121,7 +122,15 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
     @Override
     public ShipmentConfiguration updateCurrentShipmentPaymentConfiguration(final ShipmentPaymentConfiguration paymentConfiguration) {
         return updateCurrentShipmentConfiguration(
-                shipmentConfiguration -> shipmentConfiguration.withPaymentConfiguration(paymentConfiguration))
+                shipmentConfiguration -> shipmentConfiguration.withPaymentConfiguration(paymentConfiguration)
+                        .withPaymentsEnabled(shipmentConfiguration.isPaymentsEnabled()))
+                .getShipmentConfiguration();
+    }
+
+    @Override
+    public ShipmentConfiguration updateCurrentPaymentsEnabled(final boolean paymentsEnabled) {
+        return updateCurrentShipmentConfiguration(
+                shipmentConfiguration -> shipmentConfiguration.withPaymentsEnabled(paymentsEnabled))
                 .getShipmentConfiguration();
     }
 

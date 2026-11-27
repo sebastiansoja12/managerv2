@@ -24,6 +24,8 @@ public interface OperatorConfigurationApiService {
 
     ShipmentConfigurationDto updateCurrentShipmentConfiguration(final ShipmentConfigurationDto configuration);
 
+    ShipmentConfigurationDto updateCurrentPaymentsEnabled(final boolean paymentsEnabled);
+
     Optional<ShipmentLimitsDto> getCurrentShipmentLimits();
 
     ShipmentNotificationConfigurationDto getShipmentNotificationConfiguration(final OperatorId operatorId);

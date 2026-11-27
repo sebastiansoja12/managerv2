@@ -56,6 +56,12 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
     }
 
     @Override
+    public ShipmentConfigurationDto updateCurrentPaymentsEnabled(final boolean paymentsEnabled) {
+        return OperatorMapper.toDtoShipmentConfiguration(
+                operatorConfigurationPort.updateCurrentPaymentsEnabled(paymentsEnabled));
+    }
+
+    @Override
     public Optional<ShipmentLimitsDto> getCurrentShipmentLimits() {
         return operatorConfigurationPort.getCurrent()
                 .map(OperatorMapper::toDtoCurrentShipmentLimits);
