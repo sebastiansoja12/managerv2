@@ -30,7 +30,7 @@ public class CsvPortImplTest {
     @BeforeEach
     void setup() {
         final CsvExporterService csvExporterService = new CsvExporterServiceImpl(shipmentServicePort);
-        csvPort = new CsvPortImpl(csvExporterService);
+        csvPort = new CsvPortImpl(csvExporterService, shipmentServicePort);
     }
 
     @Test

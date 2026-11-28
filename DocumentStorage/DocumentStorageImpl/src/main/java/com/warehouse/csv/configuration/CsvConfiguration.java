@@ -15,8 +15,8 @@ import com.warehouse.csv.domain.service.CsvExporterServiceImpl;
 public class CsvConfiguration {
 
     @Bean
-    public CsvPort csvPort(CsvExporterService exporterService) {
-        return new CsvPortImpl(exporterService);
+    public CsvPort csvPort(CsvExporterService exporterService, ShipmentServicePort shipmentServicePort) {
+        return new CsvPortImpl(exporterService, shipmentServicePort);
     }
 
     @Bean

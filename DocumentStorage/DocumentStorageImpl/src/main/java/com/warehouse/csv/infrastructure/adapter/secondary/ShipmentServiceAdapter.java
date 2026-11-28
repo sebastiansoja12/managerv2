@@ -1,5 +1,6 @@
 package com.warehouse.csv.infrastructure.adapter.secondary;
 
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.csv.domain.port.secondary.ShipmentServicePort;
 import com.warehouse.csv.domain.vo.ParcelCsv;
@@ -13,6 +14,11 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
 
     public ShipmentServiceAdapter(final ShipmentApiService shipmentApiService) {
         this.shipmentApiService = shipmentApiService;
+    }
+
+    @Override
+    public Long findShipmentId(final TrackingNumber trackingNumber) {
+        return shipmentApiService.getShipment(trackingNumber).shipmentId().getValue();
     }
 
     @Override

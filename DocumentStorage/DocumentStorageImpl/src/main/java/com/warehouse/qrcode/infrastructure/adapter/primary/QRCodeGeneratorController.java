@@ -1,5 +1,6 @@
 package com.warehouse.qrcode.infrastructure.adapter.primary;
 
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.qrcode.domain.port.primary.QrCodePort;
 import com.warehouse.qrcode.domain.vo.ShipmentId;
@@ -18,6 +19,12 @@ import jakarta.servlet.http.HttpServletResponse;
 public class QRCodeGeneratorController {
 
     private final QrCodePort qrCodePort;
+
+    @GetMapping("/tracking-numbers/{trackingNumber}")
+    public void exportShipmentByTrackingNumberToPdf(HttpServletResponse response, @PathVariable String trackingNumber)
+            throws Exception {
+        qrCodePort.exportShipment(response, new TrackingNumber(trackingNumber));
+    }
 
     @GetMapping("/{id}")
     public void exportShipmentByIdToPdf(HttpServletResponse response, @PathVariable Long id) throws Exception {

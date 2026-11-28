@@ -1,5 +1,7 @@
 package com.warehouse.csv.domain.port.primary;
 
+import com.warehouse.csv.domain.port.secondary.ShipmentServicePort;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.itextpdf.text.DocumentException;
 import com.warehouse.csv.domain.service.CsvExporterService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -17,6 +19,8 @@ public class CsvPortImpl implements CsvPort {
 
     private final CsvExporterService exporterService;
 
+    private final ShipmentServicePort shipmentServicePort;
+
     private final DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
 
     private final String headerKey = "Content-Disposition";
@@ -27,6 +31,12 @@ public class CsvPortImpl implements CsvPort {
 
     public static final String CSV = ".csv";
 
+
+    @Override
+    public void exportToCSV(final HttpServletResponse response, final TrackingNumber trackingNumber)
+            throws DocumentException, IOException {
+        exportToCSV(response, shipmentServicePort.findShipmentId(trackingNumber));
+    }
 
     @Override
     public void exportToCSV(HttpServletResponse response, Long id) throws DocumentException, IOException {

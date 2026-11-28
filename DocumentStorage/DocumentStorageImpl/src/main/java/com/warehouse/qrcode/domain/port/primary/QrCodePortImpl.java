@@ -1,5 +1,6 @@
 package com.warehouse.qrcode.domain.port.primary;
 
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -30,6 +31,11 @@ public class QrCodePortImpl implements QrCodePort {
         this.shipmentServicePort = shipmentServicePort;
         this.labelConfigurationServicePort = labelConfigurationServicePort;
         this.shipmentLabelGeneratorFactory = shipmentLabelGeneratorFactory;
+    }
+
+    @Override
+    public void exportShipment(final HttpServletResponse response, final TrackingNumber trackingNumber) throws Exception {
+        exportShipment(response, shipmentServicePort.findShipmentId(trackingNumber));
     }
 
     @Override
