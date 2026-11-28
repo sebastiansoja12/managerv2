@@ -12,15 +12,12 @@ public class XmlToStringServiceImplTest {
 
     @Test
     void shouldParseXmlToString() {
-        // given
         final TerminalRequest terminalRequest = new TerminalRequest();
         final String expectedXml = """
                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
                 <TerminalRequest/>
                 """;
-        // when
         final String xmlString = xmlToStringService.convertToString(terminalRequest);
-        // then
         assertEquals(expectedXml, xmlString);
     }
 }
