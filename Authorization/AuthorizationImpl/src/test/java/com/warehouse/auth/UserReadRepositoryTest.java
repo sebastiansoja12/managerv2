@@ -33,21 +33,15 @@ public class UserReadRepositoryTest {
 
     @Test
     void shouldFindByUsername() {
-        // given
         final String username = "s-soja";
-        // when
         final Optional<UserEntity> user = repository.findByUsername(username);
-        // then
         assertTrue(user.isPresent());
     }
 
     @Test
     void shouldNotFindByUsername() {
-        // given
         final String username = "fakeUser";
-        // when
         final Optional<UserEntity> user = repository.findByUsername(username);
-        // then
         assertTrue(user.isEmpty());
     }
 

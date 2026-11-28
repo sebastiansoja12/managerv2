@@ -9,15 +9,17 @@ import com.warehouse.onboarding.application.port.secondary.UserOnboardingReposit
 import com.warehouse.onboarding.domain.enumeration.ConsentType;
 import com.warehouse.onboarding.domain.model.UserOnboarding;
 import com.warehouse.onboarding.domain.vo.ConsentVersion;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.Arrays;
 import java.util.function.Consumer;
 
-@Slf4j
 public class UserOnboardingPortImpl implements UserOnboardingPort {
+
+    private static final Logger log = LoggerFactory.getLogger(UserOnboardingPortImpl.class);
 
     private final UserOnboardingRepository userOnboardingRepository;
     private final CurrentUserServicePort currentUserServicePort;

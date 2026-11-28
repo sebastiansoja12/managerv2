@@ -1,5 +1,6 @@
 package com.warehouse.auth.domain.port.primary;
 
+import com.warehouse.auth.TestJwtKeys;
 import com.warehouse.auth.domain.exception.AuthenticationErrorException;
 import com.warehouse.auth.domain.exception.ImpersonationConsentRequiredException;
 import com.warehouse.auth.domain.model.ImpersonationConsent;
@@ -55,7 +56,8 @@ class PlatformOwnerAuthenticationPortImplTest {
     @BeforeEach
     void setUp() {
         final JwtProvider jwtProvider = new JwtProvider();
-        jwtProvider.setSecretKey("404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970");
+        jwtProvider.setPrivateKey(TestJwtKeys.privateKey());
+        jwtProvider.setPublicKey(TestJwtKeys.publicKey());
         jwtProvider.setExpiration(86400000L);
         jwtProvider.setIssuer("manager-v2");
         jwtProvider.setAudience("manager-v2-gui");

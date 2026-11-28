@@ -14,7 +14,8 @@ import com.warehouse.mcpkey.domain.model.McpAccessPolicy;
 import com.warehouse.mcpkey.domain.model.McpKey;
 import com.warehouse.mcpkey.domain.service.McpKeyFactory;
 import com.warehouse.mcpkey.domain.vo.McpKeySecret;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -22,8 +23,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-@Slf4j
 public class McpKeyPortImpl implements McpKeyPort {
+
+    private static final Logger log = LoggerFactory.getLogger(McpKeyPortImpl.class);
 
     private final McpKeyRepository mcpKeyRepository;
     private final McpKeyFactory mcpKeyFactory;

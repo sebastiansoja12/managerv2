@@ -19,11 +19,13 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
-@Slf4j
 public class AuthEventListener {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthEventListener.class);
 
     private final AuthenticationPort authenticationPort;
 

@@ -24,11 +24,9 @@ import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticat
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.PlatformOwnerAuthenticationFilter;
 
 import jakarta.servlet.DispatcherType;
-import lombok.RequiredArgsConstructor;
 
 @Configuration
 @EnableWebSecurity
-@RequiredArgsConstructor
 @EnableMethodSecurity
 public class SecurityConfiguration {
 
@@ -41,6 +39,26 @@ public class SecurityConfiguration {
     private final AuthProperties authProperties;
     private final DepartmentReadSyncBasicAuthenticationFilter departmentReadSyncBasicAuthenticationFilter;
     private final ShipmentReadSyncBasicAuthenticationFilter shipmentReadSyncBasicAuthenticationFilter;
+
+    public SecurityConfiguration(final AuthenticationProvider authenticationProvider,
+                                 final JwtAuthenticationFilter authenticationFilter,
+                                 final PlatformOwnerAuthenticationFilter platformOwnerAuthenticationFilter,
+                                 final ObjectProvider<DeviceTenantMdcFilter> deviceAuthenticationFilter,
+                                 final ApiExposureProperties apiExposureProperties,
+                                 final UserAuthenticationEntryPoint authenticationEntryPoint,
+                                 final AuthProperties authProperties,
+                                 final DepartmentReadSyncBasicAuthenticationFilter departmentReadSyncBasicAuthenticationFilter,
+                                 final ShipmentReadSyncBasicAuthenticationFilter shipmentReadSyncBasicAuthenticationFilter) {
+        this.authenticationProvider = authenticationProvider;
+        this.authenticationFilter = authenticationFilter;
+        this.platformOwnerAuthenticationFilter = platformOwnerAuthenticationFilter;
+        this.deviceAuthenticationFilter = deviceAuthenticationFilter;
+        this.apiExposureProperties = apiExposureProperties;
+        this.authenticationEntryPoint = authenticationEntryPoint;
+        this.authProperties = authProperties;
+        this.departmentReadSyncBasicAuthenticationFilter = departmentReadSyncBasicAuthenticationFilter;
+        this.shipmentReadSyncBasicAuthenticationFilter = shipmentReadSyncBasicAuthenticationFilter;
+    }
 
     @Bean
     @Order(3)

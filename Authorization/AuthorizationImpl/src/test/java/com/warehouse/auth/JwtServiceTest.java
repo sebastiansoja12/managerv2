@@ -9,6 +9,12 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
 import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.security.SignatureException;
+import java.util.Date;
 import io.micrometer.common.util.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 
 
@@ -33,15 +40,16 @@ public class JwtServiceTest {
 
     private JwtService jwtService;
 
-    private final String SECRET_KEY = "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970";
 
     private final Long EXPIRATION = 86400000L;
 
     @BeforeEach
     void setup() {
+        doReturn(TestJwtKeys.privateKey()).when(jwtProvider).getPrivateKey();
+        doReturn(TestJwtKeys.publicKey()).when(jwtProvider).getPublicKey();
         jwtService = new JwtServiceImpl(jwtProvider);
-        doReturn("manager-v2").when(jwtProvider).getIssuer();
-        doReturn("manager-v2-gui").when(jwtProvider).getAudience();
+        lenient().doReturn("manager-v2").when(jwtProvider).getIssuer();
+        lenient().doReturn("manager-v2-gui").when(jwtProvider).getAudience();
     }
 
     @Test
@@ -52,24 +60,16 @@ public class JwtServiceTest {
                 .when(jwtProvider)
                 .getExpiration();
 
-        doReturn(SECRET_KEY)
-                .when(jwtProvider)
-                .getSecretKey();
-
         final String jwtToken = jwtService.generateToken(user);
 
         assertTrue(StringUtils.isNotEmpty(jwtToken));
-        assertTrue(jwtToken.startsWith("eyJhbGciOiJIUzM4NCJ9"));
+        assertTrue(jwtToken.startsWith("eyJhbGciOiJSUzI1NiJ9"));
     }
 
     @Test
     void shouldCheckIfTokenIsValid() {
         final OrganizationUser user = user(new UserId(2L), "test", OrganizationUser.Role.ADMIN);
         user.setDeleted(false);
-
-        doReturn(SECRET_KEY)
-                .when(jwtProvider)
-                .getSecretKey();
 
         doReturn(EXPIRATION)
                 .when(jwtProvider)
@@ -86,10 +86,6 @@ public class JwtServiceTest {
     void shouldTokenBeInvalid() {
         final OrganizationUser user = user(new UserId(3L), "test", OrganizationUser.Role.USER);
 
-        doReturn(SECRET_KEY)
-                .when(jwtProvider)
-                .getSecretKey();
-
         doReturn(-1L)
                 .when(jwtProvider)
                 .getExpiration();
@@ -104,9 +100,6 @@ public class JwtServiceTest {
     @Test
     void shouldExtractUsernameFromJwt() {
         final OrganizationUser user = user(new UserId(4L), "test", OrganizationUser.Role.ADMIN);
-        doReturn(SECRET_KEY)
-                .when(jwtProvider)
-                .getSecretKey();
         doReturn(EXPIRATION)
                 .when(jwtProvider)
                 .getExpiration();
@@ -114,6 +107,53 @@ public class JwtServiceTest {
         final String jwtToken = jwtService.generateToken(user);
         final String username = jwtService.extractUsername(jwtToken);
         assertEquals("test", username);
+    }
+
+    @Test
+    void shouldRejectTokenSignedWithSharedSecret() {
+        final OrganizationUser user = user(new UserId(5L), "test", OrganizationUser.Role.USER);
+        final String forgedToken = Jwts.builder()
+                .setSubject("test")
+                .setIssuer("manager-v2")
+                .setAudience("manager-v2-gui")
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION))
+                .signWith(Keys.hmacShaKeyFor(TestJwtKeys.KEY_PAIR.getPublic().getEncoded()), SignatureAlgorithm.HS256)
+                .compact();
+
+        assertThrows(JwtException.class, () -> jwtService.isTokenValid(forgedToken, user));
+    }
+
+    @Test
+    void shouldRejectTokenSignedWithForeignPrivateKey() {
+        final OrganizationUser user = user(new UserId(6L), "test", OrganizationUser.Role.USER);
+        final String foreignToken = Jwts.builder()
+                .setSubject("test")
+                .setIssuer("manager-v2")
+                .setAudience("manager-v2-gui")
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION))
+                .signWith(TestJwtKeys.OTHER_KEY_PAIR.getPrivate(), SignatureAlgorithm.RS256)
+                .compact();
+
+        assertThrows(SignatureException.class, () -> jwtService.isTokenValid(foreignToken, user));
+    }
+
+    @Test
+    void shouldRejectKeysThatAreNotAPair() {
+        final JwtProvider mismatched = new JwtProvider();
+        mismatched.setPrivateKey(TestJwtKeys.privateKey());
+        mismatched.setPublicKey(TestJwtKeys.otherPublicKey());
+
+        assertThrows(IllegalStateException.class, () -> new JwtServiceImpl(mismatched));
+    }
+
+    @Test
+    void shouldNotExposeKeysInToString() {
+        final JwtProvider provider = new JwtProvider();
+        provider.setPrivateKey(TestJwtKeys.privateKey());
+        provider.setPublicKey(TestJwtKeys.publicKey());
+
+        assertFalse(provider.toString().contains(TestJwtKeys.privateKey()));
+        assertFalse(provider.toString().contains("Key"));
     }
 
     private OrganizationUser user(final UserId userId, final String username, final OrganizationUser.Role role) {

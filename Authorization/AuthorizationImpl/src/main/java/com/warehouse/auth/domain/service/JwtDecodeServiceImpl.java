@@ -1,9 +1,10 @@
 package com.warehouse.auth.domain.service;
 
-import java.security.Key;
+import java.security.PublicKey;
 
 import org.springframework.stereotype.Service;
 
+import com.warehouse.auth.domain.provider.JwtKeys;
 import com.warehouse.auth.domain.provider.JwtProvider;
 import com.warehouse.auth.domain.vo.DecodedApiTenant;
 import com.warehouse.commonassets.identificator.OperatorId;
@@ -13,8 +14,6 @@ import com.warehouse.exceptionhandler.exception.RestException;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtDecodeServiceImpl implements JwtDecodeService {
@@ -23,8 +22,11 @@ public class JwtDecodeServiceImpl implements JwtDecodeService {
 
     private final JwtProvider jwtProvider;
 
+    private final PublicKey verificationKey;
+
     public JwtDecodeServiceImpl(final JwtProvider jwtProvider) {
         this.jwtProvider = jwtProvider;
+        this.verificationKey = JwtKeys.publicKey(jwtProvider.getPublicKey());
     }
 
     @Override
@@ -32,7 +34,7 @@ public class JwtDecodeServiceImpl implements JwtDecodeService {
         try {
             final Claims claims = Jwts
                     .parserBuilder()
-                    .setSigningKey(getSigningKey())
+                    .setSigningKey(this.verificationKey)
                     .requireIssuer(jwtProvider.getIssuer())
                     .requireAudience(jwtProvider.getAudience())
                     .build()
@@ -64,10 +66,5 @@ public class JwtDecodeServiceImpl implements JwtDecodeService {
             }
         }
         return null;
-    }
-
-    private Key getSigningKey() {
-        final byte[] keyBytes = Decoders.BASE64.decode(jwtProvider.getSecretKey());
-        return Keys.hmacShaKeyFor(keyBytes);
     }
 }

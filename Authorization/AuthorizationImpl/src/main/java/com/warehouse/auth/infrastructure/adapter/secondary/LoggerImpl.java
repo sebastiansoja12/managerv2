@@ -1,13 +1,14 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
-import lombok.AllArgsConstructor;
-import lombok.NonNull;
+import java.util.Objects;
 
-@AllArgsConstructor
 public class LoggerImpl implements Logger {
 
-    @NonNull
     private final org.slf4j.Logger logger;
+
+    public LoggerImpl(final org.slf4j.Logger logger) {
+        this.logger = Objects.requireNonNull(logger, "logger is marked non-null but is null");
+    }
 
     @Override
     public void info(String format, Object... args) {

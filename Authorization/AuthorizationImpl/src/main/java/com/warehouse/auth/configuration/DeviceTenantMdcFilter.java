@@ -22,12 +22,14 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
-@Slf4j
 @ConditionalOnBean(DeviceApiService.class)
 public class DeviceTenantMdcFilter extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(DeviceTenantMdcFilter.class);
 
     private static final String HEADER_DEVICE_PAIR_KEY = "X-DEVICE-PAIR-KEY";
     private static final String PARAMETER_PAIR_KEY = "pairKey";

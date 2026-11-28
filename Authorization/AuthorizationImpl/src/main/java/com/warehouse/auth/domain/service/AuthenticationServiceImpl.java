@@ -66,8 +66,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             throw new AuthenticationErrorException("Refresh token owner is missing or deleted");
         }
 
-        // Rotated token stays valid for a short grace period, so concurrent refreshes (several browser tabs,
-        // parallel terminal requests, a lost response) don't end the session.
         refreshTokenRepository.expireAt(refreshTokenValue, now.plus(rotationGracePeriod));
         final RefreshToken rotatedRefreshToken = RefreshToken.builder()
                 .username(user.getUsername())

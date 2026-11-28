@@ -52,15 +52,12 @@ public class UserServiceTest {
 
     @Test
     void shouldCreate() {
-        // given
         final OrganizationUser user = OrganizationUser.of(null, "s-soja", "test", "Sebastian", "Soja", "sebastian5152@wp.pl", OrganizationUser.Role.USER,
                 new DepartmentId(10L), "");
 
         when(departmentServicePort.getDepartmentCode(new DepartmentId(10L)))
                 .thenReturn(new DepartmentCode("TST"));
-        // when
         final RegisterResponse registerResponse = userService.create(user);
-        // then
         assertThat(registerResponse.userResponse().username()).isNotNull();
     }
 

@@ -14,13 +14,15 @@ import com.warehouse.auth.domain.vo.LoginRequest;
 import com.warehouse.auth.domain.vo.PlatformOwnerAuthentication;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
-@Slf4j
 public class PlatformOwnerAuthenticationPortImpl implements PlatformOwnerAuthenticationPort {
+
+    private static final Logger log = LoggerFactory.getLogger(PlatformOwnerAuthenticationPortImpl.class);
 
     private final PlatformOwnerRepository platformOwnerRepository;
 
