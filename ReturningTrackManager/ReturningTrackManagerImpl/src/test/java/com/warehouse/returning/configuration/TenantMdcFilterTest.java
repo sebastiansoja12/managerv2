@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -81,6 +82,40 @@ class TenantMdcFilterTest {
         final AtomicBoolean filterChainInvoked = new AtomicBoolean(false);
         when(apiKeyService.decodeJwt("access-token")).thenReturn(new DecodedApiOperator(
                 new UserId(11L), new DepartmentId(1L), new com.warehouse.returning.domain.vo.OperatorId(10001L), "operator"));
+
+        filter.doFilter(request, response, (servletRequest, servletResponse) -> filterChainInvoked.set(true));
+
+        assertTrue(filterChainInvoked.get());
+    }
+
+    @Test
+    void shouldExposeAuthenticatedOperatorToSpringSecurityOnlyDuringRequest() throws Exception {
+        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
+        final TenantMdcFilter filter = new TenantMdcFilter(apiKeyService, "AUTH-TOKEN");
+        final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v1/api/returns/123");
+        request.addHeader("Authorization", "Bearer access-token");
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+        final DecodedApiOperator operator = new DecodedApiOperator(new UserId(11L), new DepartmentId(1L),
+                new com.warehouse.returning.domain.vo.OperatorId(10001L), "operator");
+        final AtomicBoolean authenticatedInChain = new AtomicBoolean(false);
+        when(apiKeyService.decodeJwt("access-token")).thenReturn(operator);
+
+        filter.doFilter(request, response, (servletRequest, servletResponse) -> authenticatedInChain.set(
+                SecurityContextHolder.getContext().getAuthentication() != null
+                        && SecurityContextHolder.getContext().getAuthentication().isAuthenticated()
+                        && operator.equals(SecurityContextHolder.getContext().getAuthentication().getPrincipal())));
+
+        assertTrue(authenticatedInChain.get(), "operator should be authenticated inside the filter chain");
+        assertEquals(null, SecurityContextHolder.getContext().getAuthentication(),
+                "security context must be cleared after the request");
+    }
+
+    @Test
+    void shouldLetHealthCheckThroughWithoutToken() throws Exception {
+        final TenantMdcFilter filter = new TenantMdcFilter(mock(ApiKeyService.class), "AUTH-TOKEN");
+        final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v1/api/actuator/health");
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+        final AtomicBoolean filterChainInvoked = new AtomicBoolean(false);
 
         filter.doFilter(request, response, (servletRequest, servletResponse) -> filterChainInvoked.set(true));
 

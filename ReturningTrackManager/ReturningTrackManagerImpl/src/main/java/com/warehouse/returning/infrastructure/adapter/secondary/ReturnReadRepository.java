@@ -21,8 +21,9 @@ import java.util.Optional;
 public interface ReturnReadRepository extends JpaRepository<ReturnPackageEntity, ReturnId> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId")
-    Optional<ReturnPackageEntity> findForProcessing(@Param("returnId") final ReturnId returnId);
+    @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId AND r.operatorId = :operatorId")
+    Optional<ReturnPackageEntity> findForProcessing(@Param("returnId") final ReturnId returnId,
+                                                    @Param("operatorId") final OperatorId operatorId);
 
 
     @Query("SELECT r FROM ReturnPackageEntity r WHERE r.shipmentId = :shipmentId AND r.returnStatus <> 'CANCELLED'")
@@ -31,8 +32,17 @@ public interface ReturnReadRepository extends JpaRepository<ReturnPackageEntity,
     @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId AND r.returnStatus <> 'CANCELLED'")
     Optional<ReturnPackageEntity> findById(@Param("returnId") final ReturnId returnId);
 
+    @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId AND r.returnStatus <> 'CANCELLED' "
+            + "AND r.operatorId = :operatorId")
+    Optional<ReturnPackageEntity> findActiveByIdAndOperatorId(@Param("returnId") final ReturnId returnId,
+                                                              @Param("operatorId") final OperatorId operatorId);
+
     @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId")
     Optional<ReturnPackageEntity> findDetailsById(@Param("returnId") final ReturnId returnId);
+
+    @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId AND r.operatorId = :operatorId")
+    Optional<ReturnPackageEntity> findDetailsByIdAndOperatorId(@Param("returnId") final ReturnId returnId,
+                                                               @Param("operatorId") final OperatorId operatorId);
 
     @Query("SELECT r FROM ReturnPackageEntity r "
             + "WHERE r.shipmentId = :shipmentId AND r.operatorId = :operatorId "

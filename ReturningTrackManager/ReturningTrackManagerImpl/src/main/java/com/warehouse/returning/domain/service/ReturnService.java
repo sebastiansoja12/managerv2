@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public interface ReturnService {
 
-    ReturnPackage getReturn(final ReturnPackageId returnId);
+    ReturnPackage getReturn(final ReturnPackageId returnId, final OperatorId operatorId);
 
     Optional<ReturnPackage> findLatestReturn(final ShipmentId shipmentId, final OperatorId operatorId);
 

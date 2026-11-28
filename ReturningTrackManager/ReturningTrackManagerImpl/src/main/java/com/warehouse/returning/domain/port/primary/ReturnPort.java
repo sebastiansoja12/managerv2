@@ -11,13 +11,13 @@ import com.warehouse.returning.domain.vo.*;
 public interface ReturnPort {
     ReturnResponse process(final ReturnRequest request);
 
-    void changeReasonCode(final ChangeReasonCodeRequest request);
+    void changeReasonCode(final ChangeReasonCodeRequest request, final OperatorId operatorId);
 
-    void startProcessing(final ReturnPackageId returnPackageId);
+    void startProcessing(final ReturnPackageId returnPackageId, final OperatorId operatorId);
 
-    void complete(final ReturnPackageId returnPackageId);
+    void complete(final ReturnPackageId returnPackageId, final OperatorId operatorId);
 
-    ReturnPackage getReturn(final ReturnPackageId returnId);
+    ReturnPackage getReturn(final ReturnPackageId returnId, final OperatorId operatorId);
 
     Optional<ReturnPackage> findLatestReturn(final ShipmentId shipmentId, final OperatorId operatorId);
 
@@ -25,5 +25,5 @@ public interface ReturnPort {
 
     ReturnTokenValidation validateReturnToken(final ShipmentId shipmentId, final ReturnToken returnToken);
 
-    void delete(final ReturnPackageId returnPackageId);
+    void delete(final ReturnPackageId returnPackageId, final OperatorId operatorId);
 }

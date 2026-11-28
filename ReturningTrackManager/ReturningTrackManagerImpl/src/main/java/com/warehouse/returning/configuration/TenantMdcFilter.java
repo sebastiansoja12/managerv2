@@ -9,7 +9,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 
 import org.slf4j.MDC;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -22,11 +27,13 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
-@Slf4j
 public class TenantMdcFilter extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(TenantMdcFilter.class);
 
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS", "TRACE");
 
@@ -63,7 +70,9 @@ public class TenantMdcFilter extends OncePerRequestFilter {
                     || uri.startsWith("/v1/api/v3/api-docs")
                     || uri.startsWith("/v1/api/swagger-resources")
                     || uri.startsWith("/v1/api/webjars")
-                    || uri.startsWith("/v1/api/auth/login")) {
+                    || uri.startsWith("/v1/api/auth/login")
+                    || uri.startsWith("/v1/api/actuator/health")
+                    || uri.equals("/v1/api/actuator/info")) {
                 filterChain.doFilter(request, response);
                 return;
             }
@@ -74,8 +83,6 @@ public class TenantMdcFilter extends OncePerRequestFilter {
                 response.getWriter().write("Missing access token");
                 return;
             }
-            // A cookie is sent by the browser on its own, so a state-changing request authenticated only by the
-            // cookie must also prove it comes from our page (double-submit of the XSRF token).
             if (!hasBearerToken(request) && !SAFE_METHODS.contains(request.getMethod())
                     && !hasMatchingCsrfToken(request)) {
                 log.warn("Rejected {} request without a valid CSRF token", request.getMethod());
@@ -98,6 +105,11 @@ public class TenantMdcFilter extends OncePerRequestFilter {
                 MDC.put("operator", operator);
                 MDC.put("user", user);
                 MDC.put("username", username);
+
+                final SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+                securityContext.setAuthentication(
+                        UsernamePasswordAuthenticationToken.authenticated(decodedApiOperator, null, List.of()));
+                SecurityContextHolder.setContext(securityContext);
 
                 log.info("Incoming {} request", requestMethod);
 
@@ -129,6 +141,7 @@ public class TenantMdcFilter extends OncePerRequestFilter {
         } finally {
             MDC.clear();
             JwtContext.clear();
+            SecurityContextHolder.clearContext();
         }
     }
 

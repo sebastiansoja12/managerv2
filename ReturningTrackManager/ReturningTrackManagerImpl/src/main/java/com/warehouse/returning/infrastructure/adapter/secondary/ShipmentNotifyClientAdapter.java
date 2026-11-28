@@ -14,10 +14,12 @@ import com.warehouse.returning.domain.vo.ReturnPackageSnapshot;
 import com.warehouse.returning.infrastructure.adapter.secondary.api.ShipmentReturnRequestApi;
 import com.warehouse.returning.infrastructure.adapter.secondary.mapper.RequestMapper;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class ShipmentNotifyClientAdapter implements ShipmentNotifyClientPort {
+
+    private static final Logger log = LoggerFactory.getLogger(ShipmentNotifyClientAdapter.class);
 
     private final RestClient restClient;
 

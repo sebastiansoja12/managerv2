@@ -8,11 +8,13 @@ import com.warehouse.returning.domain.port.secondary.ShipmentNotifyClientPort;
 import com.warehouse.returning.domain.service.ReturnService;
 import com.warehouse.returning.domain.vo.ReturnPackageSnapshot;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
-@Slf4j
 public class ReturnPackageEventListener {
+
+    private static final Logger log = LoggerFactory.getLogger(ReturnPackageEventListener.class);
 
     private final ReturnService returnService;
 
@@ -29,11 +31,5 @@ public class ReturnPackageEventListener {
     @EventListener
     public void handle(final ReturnPackageChanged event) {
         final ReturnPackageSnapshot snapshot = event.getSnapshot();
-//        final Result<ResponseStatus, ErrorCode> result = this.shipmentNotifyClientPort.notifyReturnChanged(snapshot);
-//        if (result.isSuccess()) {
-//            log.info(String.format("Shipment %s updated successfully", snapshot.shipmentId().value()));
-//        } else if (result.isFailure()) {
-//            log.error(String.format("Shipment %s failed to update", snapshot.shipmentId().value()));
-//        }
     }
 }
