@@ -160,7 +160,10 @@ class ShipmentPortImplTest {
                 this.trackingNumberGenerationService, this.shipmentConfigurationPort,
                 shipmentDeliveryStrategyResolver, shipmentStatusChangeStrategyResolver,
                 this.domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
-                this.postalCodeServicePort, operatorServicePort, this.shipmentPricingServicePort,
+                this.postalCodeServicePort, operatorServicePort,
+                new ShipmentCreationService(shipmentRepository, this.trackingNumberGenerationService,
+                        this.shipmentPricingServicePort, this.domainEventPublisher, this.logger),
+                new ShipmentAddressChangeService(shipmentRepository, this.domainEventPublisher),
                 new ShipmentPaymentService(shipmentRepository, this.domainEventPublisher, this.logger));
         lenient().when(this.shipmentPricingServicePort.quote(any(ShipmentCreateCommand.class),
                         any(ShipmentServiceLevel.class)))

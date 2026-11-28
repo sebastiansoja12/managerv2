@@ -2,7 +2,10 @@ package com.warehouse.shipment.infrastructure.adapter.secondary;
 
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
@@ -79,6 +82,19 @@ public class ShipmentReadModelRepositoryImpl implements ShipmentReadModelReposit
                 .eq("shipmentId.value", shipmentId.getValue())
                 .one()
                 .map(this::toDomain);
+    }
+
+    @Override
+    public Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
+        if (shipmentIds.isEmpty()) {
+            return Map.of();
+        }
+        return this.repository.createCriteria(ShipmentReadEntity.class)
+                .in("shipmentId.value", shipmentIds.stream().map(ShipmentId::getValue).toList())
+                .list()
+                .stream()
+                .collect(Collectors.toMap(ShipmentReadEntity::getShipmentId, ShipmentReadEntity::getTrackingNumber,
+                        (first, second) -> first));
     }
 
     @Override

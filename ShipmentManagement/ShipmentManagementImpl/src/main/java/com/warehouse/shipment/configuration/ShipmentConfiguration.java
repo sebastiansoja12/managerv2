@@ -125,6 +125,22 @@ public class ShipmentConfiguration {
 	}
 
 	@Bean
+	public ShipmentCreationService shipmentCreationService(final ShipmentRepository shipmentRepository,
+														   final TrackingNumberGenerationService trackingNumberGenerationService,
+														   final ShipmentPricingServicePort shipmentPricingServicePort,
+														   final DomainEventPublisher domainEventPublisher) {
+		return new ShipmentCreationService(shipmentRepository, trackingNumberGenerationService,
+				shipmentPricingServicePort, domainEventPublisher,
+				LOGGER_FACTORY.getLogger(ShipmentCreationService.class));
+	}
+
+	@Bean
+	public ShipmentAddressChangeService shipmentAddressChangeService(final ShipmentRepository shipmentRepository,
+																	 final DomainEventPublisher domainEventPublisher) {
+		return new ShipmentAddressChangeService(shipmentRepository, domainEventPublisher);
+	}
+
+	@Bean
 	public ShipmentPort shipmentPort(final ShipmentRepository shipmentRepository,
 									 final DepartmentCountryAvailabilityService departmentCountryAvailabilityService,
 									 final ShipmentResultFactory shipmentResultFactory,
@@ -136,7 +152,8 @@ public class ShipmentConfiguration {
                                      final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService,
                                      final PostalCodeServicePort postalCodeServicePort,
                                      final OperatorServicePort shipmentOperatorServicePort,
-                                     final ShipmentPricingServicePort shipmentPricingServicePort) {
+                                     final ShipmentCreationService shipmentCreationService,
+                                     final ShipmentAddressChangeService shipmentAddressChangeService) {
 		final AddressValidationService addressValidationService = new AddressValidationService();
 		final Logger shipmentPortLogger = LOGGER_FACTORY.getLogger(ShipmentPortImpl.class);
 		return new ShipmentPortImpl(shipmentRepository,
@@ -146,7 +163,8 @@ public class ShipmentConfiguration {
 				shipmentConfigurationServicePort,
                 shipmentDeliveryStrategyResolver, shipmentStatusChangeStrategyResolver,
                 domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
-                postalCodeServicePort, shipmentOperatorServicePort, shipmentPricingServicePort,
+                postalCodeServicePort, shipmentOperatorServicePort, shipmentCreationService,
+                shipmentAddressChangeService,
                 new ShipmentPaymentService(shipmentRepository, domainEventPublisher, shipmentPortLogger));
 	}
 

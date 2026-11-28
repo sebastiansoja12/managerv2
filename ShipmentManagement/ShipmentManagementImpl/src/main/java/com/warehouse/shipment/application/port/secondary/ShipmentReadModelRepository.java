@@ -2,6 +2,8 @@ package com.warehouse.shipment.application.port.secondary;
 
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
@@ -19,6 +21,8 @@ public interface ShipmentReadModelRepository {
     void sync(final ShipmentSnapshot snapshot, final ShipmentDeliveryDetails deliveryDetails);
 
     Optional<Shipment> findById(final ShipmentId shipmentId);
+
+    Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds);
 
     Optional<ShipmentDeliveryDetails> findDeliveryDetails(final ShipmentId shipmentId);
 

@@ -21,7 +21,6 @@ public class OperatorContextDepartmentCodeAdapter implements CurrentDepartmentCo
 
     @Override
     public Optional<DepartmentCode> currentDepartmentCode() {
-        // external requests run without a department in context
         return operatorContextProvider.currentContext()
                 .map(OperatorDetails::departmentId)
                 .map(departmentServicePort::getDepartmentCode);

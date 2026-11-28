@@ -1,5 +1,8 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
+import jakarta.persistence.OptimisticLockException;
+import org.hibernate.StaleStateException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
@@ -12,6 +15,7 @@ import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
+import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.Party;
@@ -244,6 +248,18 @@ public class ShipmentInternalController {
     @ExceptionHandler(ShipmentModificationException.class)
     public ResponseEntity<?> handleException(final ShipmentModificationException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
+
+    @ExceptionHandler(ShipmentRequestRejectedException.class)
+    public ResponseEntity<?> handleException(final ShipmentRequestRejectedException exception) {
+        return ResponseEntity.status(exception.getErrorCode().getCode()).body(exception.getMessage());
+    }
+
+    @ExceptionHandler({OptimisticLockingFailureException.class, OptimisticLockException.class,
+            StaleStateException.class})
+    public ResponseEntity<?> handleConcurrentModification(final RuntimeException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body("Shipment was changed by another request, reload it and retry");
     }
 
 

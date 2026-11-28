@@ -6,13 +6,15 @@ import com.warehouse.returning.api.ReturningApiService;
 import com.warehouse.returning.api.dto.ReturnDetailsDto;
 import com.warehouse.shipment.application.port.secondary.ReturningServicePort;
 import com.warehouse.shipment.domain.exception.ReturnDetailsUnavailableException;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClientException;
 
 import java.util.Optional;
 
-@Slf4j
 public class ReturningServiceClient implements ReturningServicePort {
+    private static final Logger log = LoggerFactory.getLogger(ReturningServiceClient.class);
+
     private final ReturningApiService returningApiService;
 
     public ReturningServiceClient(final ReturningApiService returningApiService) {

@@ -8,12 +8,14 @@ import com.warehouse.shipment.api.event.IncidentResolved;
 import com.warehouse.shipment.application.port.primary.ShipmentIncidentPort;
 import com.warehouse.shipment.domain.enumeration.IncidentNoteType;
 import com.warehouse.shipment.infrastructure.adapter.primary.kafka.mapper.ShipmentIncidentEventMapper;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @Component
 public class ShipmentIncidentIntegrationListener {
+
+    private static final Logger log = LoggerFactory.getLogger(ShipmentIncidentIntegrationListener.class);
 
     private final ShipmentIncidentPort shipmentIncidentPort;
 

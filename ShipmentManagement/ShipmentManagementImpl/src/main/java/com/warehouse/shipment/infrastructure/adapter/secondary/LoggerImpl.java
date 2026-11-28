@@ -1,14 +1,16 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary;
 
-import com.warehouse.shipment.application.port.secondary.Logger;
-import lombok.AllArgsConstructor;
-import lombok.NonNull;
+import java.util.Objects;
 
-@AllArgsConstructor
+import com.warehouse.shipment.application.port.secondary.Logger;
+
 public class LoggerImpl implements Logger {
 
-    @NonNull
     private final org.slf4j.Logger logger;
+
+    public LoggerImpl(final org.slf4j.Logger logger) {
+        this.logger = Objects.requireNonNull(logger, "logger is marked non-null but is null");
+    }
 
     @Override
     public void info(final String format, final Object... args) {

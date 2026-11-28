@@ -75,6 +75,8 @@ public class Shipment {
 
     private BillingCustomerId billingCustomerId;
 
+    private Long version;
+
     private Shipment(final ShipmentId shipmentId,
                     final Party sender,
                     final Party recipient,
@@ -224,7 +226,8 @@ public class Shipment {
                                      final ShipmentSource source,
                                      final PaymentState paymentState,
                                      final PriceQuoteId priceQuoteId,
-                                     final BillingCustomerId billingCustomerId) {
+                                     final BillingCustomerId billingCustomerId,
+                                     final Long version) {
         final Shipment shipment = new Shipment(shipmentId, sender, recipient, shipmentStatus, shipmentType,
                 shipmentRelatedId, price, createdAt, updatedAt, locked, signatureRequired,
                 shipmentPriority, trackingNumber, externalShipmentId);
@@ -242,6 +245,7 @@ public class Shipment {
         shipment.paymentState = paymentState;
         shipment.priceQuoteId = priceQuoteId;
         shipment.billingCustomerId = billingCustomerId;
+        shipment.version = version;
         return shipment;
     }
 
@@ -363,6 +367,14 @@ public class Shipment {
 
     public BillingCustomerId getBillingCustomerId() {
         return billingCustomerId;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void applyPersistedVersion(final Long persistedVersion) {
+        this.version = persistedVersion;
     }
 
     public void prepareShipmentToCreate() {
@@ -494,12 +506,6 @@ public class Shipment {
         this.shipmentType = ShipmentType.CHILD;
         this.shipmentStatus = ShipmentStatus.REDIRECT;
         lockShipment();
-        markAsModified();
-    }
-
-    public void changeCurrency(final Currency currency) {
-        ensureCanBeModified();
-        this.price.changeCurrency(currency);
         markAsModified();
     }
 

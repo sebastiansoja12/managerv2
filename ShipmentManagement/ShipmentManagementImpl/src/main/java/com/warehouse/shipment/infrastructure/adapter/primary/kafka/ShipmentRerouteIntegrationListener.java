@@ -6,15 +6,17 @@ import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener
 import com.warehouse.reroute.api.event.ShipmentRerouteRequestedIntegrationEvent;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
+import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.vo.ShipmentOwnerContext;
 import com.warehouse.shipment.infrastructure.adapter.primary.kafka.mapper.ShipmentRerouteEventMapper;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-
-@Slf4j
 @Component
 public class ShipmentRerouteIntegrationListener {
+
+    private static final Logger log = LoggerFactory.getLogger(ShipmentRerouteIntegrationListener.class);
 
     private final ShipmentPort shipmentPort;
 
@@ -40,7 +42,7 @@ public class ShipmentRerouteIntegrationListener {
 
         try {
             operatorContext.runAs(context.operatorId(), null, null, () -> shipmentPort.reroute(mapper.map(event)));
-        } catch (final ShipmentModificationException exception) {
+        } catch (final ShipmentModificationException | ShipmentRequestRejectedException exception) {
             log.warn("Reroute skipped, shipment {} cannot be rerouted: {}", event.trackingNumber(), exception.getMessage());
             return;
         }

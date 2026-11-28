@@ -10,10 +10,12 @@ import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.PricedShipment;
 import com.warehouse.shipment.domain.vo.conf.ShipmentServiceLevel;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPricingRequestMapper;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class ShipmentPricingServiceAdapter implements ShipmentPricingServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(ShipmentPricingServiceAdapter.class);
 
     private final PriceQuoteApiService priceQuoteApiService;
 

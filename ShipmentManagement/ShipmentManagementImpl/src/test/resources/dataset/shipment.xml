@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <dataset>
-    <shipment
+    <shipment version="0"
             shipment_id = "100002"
             first_name="dangerous"
             last_name="goods"
@@ -34,7 +34,7 @@
             external_id="6562ac45-e710-40b6-bf80-64144792bebb"
             tracking_number="7654321"
     />
-    <shipment
+    <shipment version="0"
             shipment_id = "100001"
             first_name="test"
             last_name="test"

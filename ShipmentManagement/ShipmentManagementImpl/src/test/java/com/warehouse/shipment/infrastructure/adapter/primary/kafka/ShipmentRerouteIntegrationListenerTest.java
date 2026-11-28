@@ -11,6 +11,8 @@ import com.warehouse.reroute.api.event.snapshot.ReroutePartyData;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.application.port.primary.command.ShipmentRerouteCommand;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
+import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
+import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.vo.ShipmentOwnerContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,6 +69,17 @@ class ShipmentRerouteIntegrationListenerTest {
     void shouldNotRetryWhenShipmentCannotBeRerouted() {
         when(shipmentPort.findContext(TRACKING_NUMBER)).thenReturn(new ShipmentOwnerContext(OperatorId.of(7L)));
         when(shipmentPort.reroute(any())).thenThrow(new ShipmentModificationException("Shipment cannot be rerouted"));
+
+        listener.handle(event());
+
+        verify(shipmentPort).reroute(any());
+    }
+
+    @Test
+    void shouldNotRetryWhenRerouteAddressIsRejected() {
+        when(shipmentPort.findContext(TRACKING_NUMBER)).thenReturn(new ShipmentOwnerContext(OperatorId.of(7L)));
+        when(shipmentPort.reroute(any()))
+                .thenThrow(new ShipmentRequestRejectedException(ErrorCode.RECIPIENT_POSTAL_CODE_NOT_FOUND));
 
         listener.handle(event());
 

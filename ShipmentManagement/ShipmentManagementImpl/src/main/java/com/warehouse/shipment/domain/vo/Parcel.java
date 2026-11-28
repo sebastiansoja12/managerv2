@@ -6,10 +6,6 @@ import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.ShipmentId;
 
-import lombok.Builder;
-
-
-@Builder
 public class Parcel {
     
     private final Party sender;
@@ -84,5 +80,74 @@ public class Parcel {
 
     public Boolean getLocked() {
         return locked;
+    }
+
+    public static ParcelBuilder builder() {
+        return new ParcelBuilder();
+    }
+
+    public static class ParcelBuilder {
+
+        private Party sender;
+        private Party recipient;
+        private ShipmentStatus shipmentStatus;
+        private ShipmentType shipmentType;
+        private ShipmentId shipmentRelatedId;
+        private double price;
+        private LocalDateTime createdAt;
+        private LocalDateTime updatedAt;
+        private Boolean locked;
+
+        ParcelBuilder() {
+        }
+
+        public ParcelBuilder sender(final Party sender) {
+            this.sender = sender;
+            return this;
+        }
+
+        public ParcelBuilder recipient(final Party recipient) {
+            this.recipient = recipient;
+            return this;
+        }
+
+        public ParcelBuilder shipmentStatus(final ShipmentStatus shipmentStatus) {
+            this.shipmentStatus = shipmentStatus;
+            return this;
+        }
+
+        public ParcelBuilder shipmentType(final ShipmentType shipmentType) {
+            this.shipmentType = shipmentType;
+            return this;
+        }
+
+        public ParcelBuilder shipmentRelatedId(final ShipmentId shipmentRelatedId) {
+            this.shipmentRelatedId = shipmentRelatedId;
+            return this;
+        }
+
+        public ParcelBuilder price(final double price) {
+            this.price = price;
+            return this;
+        }
+
+        public ParcelBuilder createdAt(final LocalDateTime createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
+        public ParcelBuilder updatedAt(final LocalDateTime updatedAt) {
+            this.updatedAt = updatedAt;
+            return this;
+        }
+
+        public ParcelBuilder locked(final Boolean locked) {
+            this.locked = locked;
+            return this;
+        }
+
+        public Parcel build() {
+            return new Parcel(sender, recipient, shipmentStatus, shipmentType, shipmentRelatedId, price, createdAt, updatedAt, locked);
+        }
     }
 }

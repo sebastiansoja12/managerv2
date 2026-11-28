@@ -19,6 +19,7 @@ import com.warehouse.shipment.infrastructure.dto.*;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 
 public class ShipmentApiServiceAdapter implements ShipmentApiService {
@@ -43,6 +44,11 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public Map<ShipmentId, String> findRecipientPostalCodes(final Collection<ShipmentId> shipmentIds) {
         return shipmentPort.loadRecipientPostalCodes(shipmentIds);
+    }
+
+    @Override
+    public Set<ShipmentId> findCanceledShipmentIds(final Collection<ShipmentId> shipmentIds) {
+        return shipmentPort.loadCanceledShipmentIds(shipmentIds);
     }
 
     @Override
@@ -161,7 +167,6 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
                     e.getMessage(), null);
         }
     }
-    // The rejection already happened; a missing related shipment must not turn it into a failure.
     private ShipmentResult loadRelatedShipment(final ShipmentId relatedShipmentId) {
         try {
             return this.shipmentPort.loadShipment(relatedShipmentId);

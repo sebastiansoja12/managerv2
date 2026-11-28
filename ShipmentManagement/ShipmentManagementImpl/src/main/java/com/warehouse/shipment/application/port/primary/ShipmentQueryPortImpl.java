@@ -20,9 +20,7 @@ public class ShipmentQueryPortImpl implements ShipmentQueryPort {
 
     @Override
     public ShipmentPageResult searchShipments(final ShipmentSearchCriteria criteria) {
-        final List<ShipmentResult> content = specificationShipmentRepository.list(criteria).stream()
-                .map(shipmentResultFactory::create)
-                .toList();
+        final List<ShipmentResult> content = shipmentResultFactory.createAll(specificationShipmentRepository.list(criteria));
         final long totalElements = specificationShipmentRepository.count(criteria);
         final int size = criteria.pageSize();
         final int totalPages = (int) ((totalElements + size - 1) / size);

@@ -1,8 +1,5 @@
 package com.warehouse.shipment.domain.exception.enumeration;
 
-import lombok.Getter;
-
-@Getter
 public enum ErrorCode {
 
     SHIPMENT_201(401, "URL for payment has not been generated"),
@@ -18,7 +15,9 @@ public enum ErrorCode {
     ROUTE_TRACKER_SERVICE_ERROR(401, "Error occurred in route tracker"),
     SHIPMENT_EXTENDED_LIMITATIONS(400, "Shipment invalid limitations"),
     SHIPMENT_NOT_PRICEABLE(400, "Shipment cannot be priced"),
-    BILLING_CUSTOMER_NOT_ACTIVE(403, "Business customer is not active");
+    BILLING_CUSTOMER_NOT_ACTIVE(403, "Business customer is not active"),
+    SHIPMENT_TYPE_UNCHANGED(400, "Shipment type cannot be changed to the same type"),
+    SHIPMENT_STATE_NOT_ALLOWED(400, "Shipment state does not allow this operation");
 
     private final int code;
 
@@ -27,5 +26,13 @@ public enum ErrorCode {
     ErrorCode(int code, String message) {
         this.code = code;
         this.message = message;
+    }
+
+    public int getCode() {
+        return code;
+    }
+
+    public String getMessage() {
+        return message;
     }
 }

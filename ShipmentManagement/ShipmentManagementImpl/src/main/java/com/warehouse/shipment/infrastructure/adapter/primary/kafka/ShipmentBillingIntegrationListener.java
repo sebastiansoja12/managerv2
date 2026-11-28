@@ -5,12 +5,14 @@ import com.warehouse.billing.api.event.PriceQuotePaidIntegrationEvent;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @Component
 public class ShipmentBillingIntegrationListener {
+
+    private static final Logger log = LoggerFactory.getLogger(ShipmentBillingIntegrationListener.class);
 
     private final ShipmentPort shipmentPort;
 

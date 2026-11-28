@@ -11,7 +11,9 @@ import com.warehouse.shipment.application.port.secondary.ShipmentReadModelReposi
 import com.warehouse.shipment.domain.enumeration.ShipmentSource;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
+import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.vo.Address;
+import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
 
 import java.util.Optional;
@@ -36,7 +38,6 @@ public class ShipmentDepartmentResolutionService {
         this.departmentServicePort = departmentServicePort;
     }
 
-    // Split and redirected shipments keep the source route, so the source destination department delivers them.
     public DepartmentId resolveSameRouteDestinationDepartmentId(final ShipmentId sourceShipmentId,
                                                                 final Address derivedRecipientAddress) {
         return inheritActiveDepartment(this.shipmentReadModelRepository.findDeliveryDetails(sourceShipmentId)
@@ -44,7 +45,6 @@ public class ShipmentDepartmentResolutionService {
                 .orElse(null), derivedRecipientAddress);
     }
 
-    // A returned shipment travels the source route backwards, so the source origin department delivers it.
     public DepartmentId resolveReversedRouteDestinationDepartmentId(final ShipmentId sourceShipmentId,
                                                                     final Address derivedRecipientAddress) {
         return inheritActiveDepartment(this.shipmentReadModelRepository.findDeliveryDetails(sourceShipmentId)
@@ -52,8 +52,6 @@ public class ShipmentDepartmentResolutionService {
                 .orElse(null), derivedRecipientAddress);
     }
 
-    // An inherited department that was archived or deleted in the meantime cannot deliver anymore,
-    // so the delivering department is resolved again from the derived shipment's recipient address.
     private DepartmentId inheritActiveDepartment(final DepartmentId inheritedDepartmentId,
                                                  final Address derivedRecipientAddress) {
         if (inheritedDepartmentId == null || this.departmentServicePort.isActive(inheritedDepartmentId)) {
@@ -73,6 +71,13 @@ public class ShipmentDepartmentResolutionService {
 
     public Optional<DepartmentId> resolveCourierDestinationDepartmentId(final Address recipientAddress) {
         return this.destinationDepartmentResolver.resolve(recipientAddress);
+    }
+
+    public Optional<DepartmentId> resolveChangedDestinationDepartmentId(final Shipment shipment, final Party recipient) {
+        if (shipment.recipientAddressMatches(recipient)) {
+            return Optional.empty();
+        }
+        return resolveCourierDestinationDepartmentId(Address.from(recipient));
     }
 
     public Result<DepartmentId, ErrorCode> resolveOriginDepartmentId(final ShipmentCreateCommand command) {

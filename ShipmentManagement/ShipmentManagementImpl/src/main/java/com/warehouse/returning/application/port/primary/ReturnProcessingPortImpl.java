@@ -90,7 +90,6 @@ public class ReturnProcessingPortImpl implements ReturnProcessingPort {
     }
 
     private void applyMissingReturn(final ShipmentId shipmentId, final ShipmentId returnShipmentId) {
-        // return.processing.started and return.completed use separate topics, so completion may arrive first
         if (returnShipmentId == null || !shipmentServicePort.getShipment(shipmentId).isReturnable()) {
             return;
         }

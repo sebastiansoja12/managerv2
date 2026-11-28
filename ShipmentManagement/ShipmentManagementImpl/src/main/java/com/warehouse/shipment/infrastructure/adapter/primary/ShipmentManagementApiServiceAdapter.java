@@ -29,6 +29,7 @@ import com.warehouse.shipment.infrastructure.dto.ShipmentCreatedDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentPartyRequestDto;
 import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPort;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
+import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 
@@ -70,13 +71,21 @@ public class ShipmentManagementApiServiceAdapter implements ShipmentManagementAp
 
     @Override
     public void changeSender(final ShipmentId shipmentId, final ShipmentPartyRequestDto sender) {
-        this.shipmentPort.changePersonTo(this.requestMapper.mapToParty(map(sender)), PersonType.SENDER, shipmentId);
+        try {
+            this.shipmentPort.changePersonTo(this.requestMapper.mapToParty(map(sender)), PersonType.SENDER, shipmentId);
+        } catch (final ShipmentRequestRejectedException exception) {
+            throw new IllegalArgumentException(exception.getMessage(), exception);
+        }
     }
 
     @Override
     public void changeRecipient(final ShipmentId shipmentId, final ShipmentPartyRequestDto recipient) {
-        this.shipmentPort.changePersonTo(this.requestMapper.mapToParty(map(recipient)), PersonType.RECIPIENT,
-                shipmentId);
+        try {
+            this.shipmentPort.changePersonTo(this.requestMapper.mapToParty(map(recipient)), PersonType.RECIPIENT,
+                    shipmentId);
+        } catch (final ShipmentRequestRejectedException exception) {
+            throw new IllegalArgumentException(exception.getMessage(), exception);
+        }
     }
 
     private ShipmentCreateRequestApi map(final ShipmentCreateApiRequestDto request) {

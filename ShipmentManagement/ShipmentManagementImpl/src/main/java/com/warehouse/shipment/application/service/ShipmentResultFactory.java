@@ -1,6 +1,10 @@
 package com.warehouse.shipment.application.service;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.domain.vo.ShipmentListEntry;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
@@ -52,9 +56,19 @@ public class ShipmentResultFactory {
                 .orElse(null);
     }
 
-    public ShipmentResult create(final ShipmentListEntry entry) {
-        return new ShipmentResult(entry.shipment().snapshot(), entry.deliveryDetails(), entry.incidentReported(),
-                entry.palletTrackingNumber(), relatedTrackingNumber(entry.shipment()));
+    public List<ShipmentResult> createAll(final List<ShipmentListEntry> entries) {
+        final Map<ShipmentId, TrackingNumber> relatedTrackingNumbers = this.shipmentReadModelRepository
+                .findTrackingNumbers(entries.stream()
+                        .map(entry -> entry.shipment().getShipmentRelatedId())
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .toList());
+        return entries.stream()
+                .map(entry -> new ShipmentResult(entry.shipment().snapshot(), entry.deliveryDetails(),
+                        entry.incidentReported(), entry.palletTrackingNumber(),
+                        entry.shipment().getShipmentRelatedId() == null ? null
+                                : relatedTrackingNumbers.get(entry.shipment().getShipmentRelatedId())))
+                .toList();
     }
 
     public ShipmentRouteLog createControlCenter(final Shipment shipment) {

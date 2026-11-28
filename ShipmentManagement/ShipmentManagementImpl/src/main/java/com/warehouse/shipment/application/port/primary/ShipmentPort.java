@@ -3,6 +3,7 @@ package com.warehouse.shipment.application.port.primary;
 import com.warehouse.commonassets.identificator.DepartmentId;
 
 import java.util.Map;
+import java.util.Set;
 
 import java.util.Collection;
 
@@ -47,6 +48,8 @@ public interface ShipmentPort {
     ShipmentResult loadShipment(final ShipmentId shipmentId);
 
     Map<ShipmentId, String> loadRecipientPostalCodes(final Collection<ShipmentId> shipmentIds);
+
+    Set<ShipmentId> loadCanceledShipmentIds(final Collection<ShipmentId> shipmentIds);
 
     Map<ShipmentId, TrackingNumber> loadTrackingNumbers(final Collection<ShipmentId> shipmentIds);
 

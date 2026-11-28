@@ -1,5 +1,6 @@
 package com.warehouse.reroute.configuration;
 
+import com.warehouse.commonassets.scheduling.ScheduledJobLock;
 import java.time.Clock;
 import java.time.Duration;
 
@@ -79,7 +80,8 @@ public class RerouteConfiguration {
     }
 
     @Bean
-    public ExpiredRerouteTokenCleanupJob expiredRerouteTokenCleanupJob(final RerouteTokenPort rerouteTokenPort) {
-        return new ExpiredRerouteTokenCleanupJob(rerouteTokenPort);
+    public ExpiredRerouteTokenCleanupJob expiredRerouteTokenCleanupJob(final RerouteTokenPort rerouteTokenPort,
+                                                                       final ScheduledJobLock scheduledJobLock) {
+        return new ExpiredRerouteTokenCleanupJob(rerouteTokenPort, scheduledJobLock);
     }
 }

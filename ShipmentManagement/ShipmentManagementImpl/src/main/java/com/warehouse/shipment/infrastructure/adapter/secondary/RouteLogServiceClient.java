@@ -7,10 +7,12 @@ import com.warehouse.shipment.infrastructure.adapter.secondary.api.RouteLogRecor
 import com.warehouse.tools.routelog.RouteTrackerLogProperties;
 
 import feign.FeignException;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class RouteLogServiceClient implements RouteLogServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(RouteLogServiceClient.class);
 
     private final GenericFeignResourceService genericFeignResourceService;
     private final RouteTrackerLogProperties routeTrackerLogProperties;

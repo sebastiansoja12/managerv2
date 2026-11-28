@@ -4,6 +4,7 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 
 import com.warehouse.commonassets.identificator.PriceQuoteId;
@@ -25,6 +26,8 @@ public interface ShipmentApiService {
     ShipmentDetailsDto getShipment(final ShipmentId shipmentId);
 
     Map<ShipmentId, String> findRecipientPostalCodes(final Collection<ShipmentId> shipmentIds);
+
+    Set<ShipmentId> findCanceledShipmentIds(final Collection<ShipmentId> shipmentIds);
 
     Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds);
 
@@ -66,7 +69,6 @@ public interface ShipmentApiService {
 
     ShipmentId createReturnShipmentDraft(final ShipmentId shipmentId);
 
-    // Ends the shipment's lifecycle as returned and creates the return shipment (recipient -> sender).
     ShipmentReturnResponseDto returnShipment(final ShipmentId shipmentId);
 
     void markDelivered(final ShipmentId shipmentId);

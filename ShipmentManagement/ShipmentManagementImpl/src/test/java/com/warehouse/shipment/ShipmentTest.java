@@ -930,15 +930,6 @@ class ShipmentTest {
     }
 
     @Test
-    void shouldChangeCurrency() {
-        final Shipment shipment = shipment(null);
-
-        shipment.changeCurrency(Currency.EUR);
-
-        assertEquals(Currency.EUR, shipment.getPrice().getCurrency());
-    }
-
-    @Test
     void shouldChangeSignatureRequirement() {
         final Shipment shipment = shipment(null);
 

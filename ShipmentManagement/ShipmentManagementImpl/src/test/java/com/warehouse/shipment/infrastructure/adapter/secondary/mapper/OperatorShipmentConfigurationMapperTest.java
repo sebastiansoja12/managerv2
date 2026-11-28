@@ -1,5 +1,7 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary.mapper;
 
+import java.math.BigDecimal;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
@@ -98,7 +100,7 @@ class OperatorShipmentConfigurationMapperTest {
 
     private ShipmentConfigurationDto configurationWithPayments(final Boolean paymentsEnabled) {
         return new ShipmentConfigurationDto(null, null, null, null, null, null, null, null,
-                new ShipmentPaymentConfigurationDto(true, 5000.0, CashOnDeliveryPaymentMethodDto.BOTH, 0.0, 72,
+                new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000.00"), CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), 72,
                         paymentsEnabled),
                 null, null);
     }

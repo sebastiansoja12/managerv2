@@ -34,9 +34,10 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
     public void createOrUpdate(final Shipment shipment) {
         final ShipmentEntity entity = this.persistenceMapper.toEntity(shipment);
         if (shipmentExists(shipment.getShipmentId())) {
-            writeRepository.update(entity);
+            shipment.applyPersistedVersion(writeRepository.updateAndFlush(entity).getVersion());
         } else {
             writeRepository.create(entity);
+            shipment.applyPersistedVersion(entity.getVersion());
         }
     }
 
