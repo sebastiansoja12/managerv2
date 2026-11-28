@@ -8,12 +8,14 @@ import com.warehouse.supplier.application.port.secondary.OperatorServicePort;
 import com.warehouse.supplier.application.port.secondary.SupplierRepository;
 import com.warehouse.supplier.domain.model.Supplier;
 import com.warehouse.supplier.domain.service.DriverLicenseService;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
 
-@Slf4j
 public class DriverLicenseObserverPortImpl implements DriverLicenseObserverPort {
+
+    private static final Logger log = LoggerFactory.getLogger(DriverLicenseObserverPortImpl.class);
 
     private final DriverLicenseService driverLicenseService;
 

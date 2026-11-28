@@ -27,7 +27,7 @@ public record DeliveryArea(
         @Column(name = "country")
         String country,
 
-        @ElementCollection
+        @ElementCollection(fetch = FetchType.EAGER)
         @CollectionTable(name = "delivery_area_postal_codes",
                 joinColumns = @JoinColumn(name = "delivery_area_id"))
         @Column(name = "postal_code")
