@@ -13,13 +13,9 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "billing.LateChargeRefundEntity")
 @Table(name = "payment_late_refunds")
 public class LateChargeRefundEntity extends BelongsToOperator {
@@ -53,6 +49,9 @@ public class LateChargeRefundEntity extends BelongsToOperator {
     @Column(name = "failure_reason", length = 100)
     private String failureReason;
 
+    public LateChargeRefundEntity() {
+    }
+
     public LateChargeRefundEntity(final String gatewayReference, final String gatewayPaymentIntent,
                                   final PaymentId paymentId, final Money amount, final Instant refundedAt,
                                   final LateChargeRefundStatus status, final String failureReason) {
@@ -63,5 +62,33 @@ public class LateChargeRefundEntity extends BelongsToOperator {
         this.refundedAt = refundedAt;
         this.status = status;
         this.failureReason = failureReason;
+    }
+
+    public String getGatewayReference() {
+        return gatewayReference;
+    }
+
+    public String getGatewayPaymentIntent() {
+        return gatewayPaymentIntent;
+    }
+
+    public PaymentId getPaymentId() {
+        return paymentId;
+    }
+
+    public Money getAmount() {
+        return amount;
+    }
+
+    public Instant getRefundedAt() {
+        return refundedAt;
+    }
+
+    public LateChargeRefundStatus getStatus() {
+        return status;
+    }
+
+    public String getFailureReason() {
+        return failureReason;
     }
 }

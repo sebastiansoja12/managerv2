@@ -18,16 +18,12 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "billing.PriceQuoteEntity")
 @Table(name = "price_quotes")
 public class PriceQuoteEntity extends BelongsToOperator {
@@ -59,6 +55,9 @@ public class PriceQuoteEntity extends BelongsToOperator {
     @OrderColumn(name = "position")
     private List<PriceQuoteLineEmbeddable> lines = new ArrayList<>();
 
+    public PriceQuoteEntity() {
+    }
+
     public PriceQuoteEntity(final PriceQuoteId priceQuoteId,
                             final PriceListId priceListId,
                             final Currency currency,
@@ -73,5 +72,33 @@ public class PriceQuoteEntity extends BelongsToOperator {
         this.quotedAt = quotedAt;
         this.buyerTaxId = buyerTaxId;
         this.lines = new ArrayList<>(lines);
+    }
+
+    public PriceQuoteId getPriceQuoteId() {
+        return priceQuoteId;
+    }
+
+    public PriceListId getPriceListId() {
+        return priceListId;
+    }
+
+    public Currency getCurrency() {
+        return currency;
+    }
+
+    public BigDecimal getVatPercent() {
+        return vatPercent;
+    }
+
+    public Instant getQuotedAt() {
+        return quotedAt;
+    }
+
+    public TaxId getBuyerTaxId() {
+        return buyerTaxId;
+    }
+
+    public List<PriceQuoteLineEmbeddable> getLines() {
+        return lines;
     }
 }

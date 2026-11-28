@@ -11,6 +11,7 @@ import java.time.Instant;
 
 public record PaymentApiResponse(PaymentIdDto paymentId,
                                  PriceQuoteIdDto priceQuoteId,
+                                 InvoiceIdDto invoiceId,
                                  BigDecimal amount,
                                  Currency currency,
                                  PaymentChannel channel,

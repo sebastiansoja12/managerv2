@@ -4,13 +4,15 @@ import com.warehouse.billing.customer.application.port.primary.BillingCustomerPo
 import com.warehouse.billing.customer.domain.exception.BillingCustomerException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
 import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-@Slf4j
 public class ExternalBillingCustomerInterceptor implements HandlerInterceptor {
+
+    private static final Logger log = LoggerFactory.getLogger(ExternalBillingCustomerInterceptor.class);
 
     private final BillingCustomerPort billingCustomerPort;
 

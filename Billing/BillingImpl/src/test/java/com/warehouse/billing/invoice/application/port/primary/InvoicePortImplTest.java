@@ -26,15 +26,31 @@ import com.warehouse.billing.pricing.application.port.primary.PricingPort;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import com.warehouse.billing.invoice.application.port.primary.command.InvoicePaymentCommand;
+import com.warehouse.billing.invoice.application.port.primary.command.ManualInvoiceCommand;
+import com.warehouse.billing.invoice.application.service.InvoiceFinder;
+import com.warehouse.billing.invoice.application.service.InvoicePaymentRecorder;
+import com.warehouse.billing.invoice.application.service.ManualInvoiceDetailsResolver;
+import com.warehouse.billing.invoice.application.service.ManualInvoiceService;
+import com.warehouse.billing.invoice.domain.vo.InvoiceBuyer;
+import com.warehouse.billing.invoice.domain.vo.InvoiceParty;
+import com.warehouse.billing.invoice.domain.vo.ManualInvoiceLine;
+import com.warehouse.billing.payment.application.port.primary.command.ChangeManualPaymentCommand;
+import com.warehouse.billing.payment.application.port.primary.command.RecordManualPaymentCommand;
+import com.warehouse.commonassets.enumeration.Currency;
+import com.warehouse.commonassets.model.Money;
+import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -77,6 +93,8 @@ class InvoicePortImplTest {
 
     private DomainEventPublisher domainEventPublisher;
 
+    private PaymentPort paymentPort;
+
     private InvoicePortImpl invoicePort;
 
     @BeforeEach
@@ -85,6 +103,7 @@ class InvoicePortImplTest {
         final InMemoryInvoiceNumberSequenceRepository sequenceRepository =
                 new InMemoryInvoiceNumberSequenceRepository(this.currentOperator::get);
         final PaymentPort paymentPort = mock(PaymentPort.class);
+        this.paymentPort = paymentPort;
         this.pricingPort = mock(PricingPort.class);
         this.invoiceDocumentServicePort = mock(InvoiceDocumentServicePort.class);
         this.domainEventPublisher = mock(DomainEventPublisher.class);
@@ -97,6 +116,8 @@ class InvoicePortImplTest {
         when(sellerServicePort.currentSeller()).thenReturn(seller());
         when(buyerServicePort.findBuyer(any(PriceQuoteId.class), eq(BUYER_TAX_ID))).thenReturn(buyer());
         when(deadlineServicePort.paymentDeadline()).thenReturn(PAYMENT_DEADLINE);
+        when(buyerServicePort.manualBuyer(any(InvoiceParty.class)))
+                .thenAnswer(invocation -> new InvoiceBuyer(invocation.getArgument(0), "pl"));
         when(this.invoiceDocumentServicePort.store(any(Invoice.class), any())).thenReturn(DOCUMENT_ID);
         when(paymentPort.findById(PAYMENT_ID)).thenReturn(Optional.of(paidAtCounter(PAYMENT_ID, PRICE_QUOTE_ID,
                 PAID_AT)));
@@ -108,10 +129,156 @@ class InvoicePortImplTest {
         final InvoiceIssuer invoiceIssuer = new InvoiceIssuer(this.invoiceRepository, sequenceRepository,
                 this.pricingPort, sellerServicePort, buyerServicePort, deadlineServicePort, authorServicePort,
                 invoiceFactory, invoiceRegistration);
+        final InvoiceFinder invoiceFinder = new InvoiceFinder(this.invoiceRepository);
         this.invoicePort = new InvoicePortImpl(invoiceIssuer,
                 new CorrectionInvoiceIssuer(this.invoiceRepository, sequenceRepository, paymentPort,
                         invoiceFactory, invoiceRegistration, invoiceIssuer, authorServicePort),
-                this.invoiceRepository, this.invoiceDocumentServicePort, paymentPort);
+                this.invoiceRepository, this.invoiceDocumentServicePort, paymentPort,
+                new ManualInvoiceService(this.invoiceRepository, invoiceFinder,
+                        new ManualInvoiceDetailsResolver(buyerServicePort, invoiceFactory), sequenceRepository,
+                        sellerServicePort, deadlineServicePort, authorServicePort, invoiceFactory,
+                        invoiceRegistration),
+                new InvoicePaymentRecorder(this.invoiceRepository, invoiceFinder, paymentPort));
+    }
+
+    @Test
+    void shouldCreateDraftWithoutNumberAndComputeVat() {
+        final Invoice draft = this.invoicePort.createDraft(manualInvoice("100.00"));
+
+        assertThat(draft.status()).isEqualTo(InvoiceStatus.DRAFT);
+        assertThat(draft.number()).isNull();
+        assertThat(draft.priceQuoteId()).isNull();
+        assertThat(draft.buyer().name()).isEqualTo("Hurtownia Nowak");
+        assertThat(draft.vat().getAmount()).isEqualByComparingTo("23.00");
+        assertThat(draft.gross().getAmount()).isEqualByComparingTo("123.00");
+        assertThat(draft.paymentDeadline()).isEqualTo(Instant.parse("2026-12-10T22:59:59Z"));
+        assertThat(draft.documentId()).isEmpty();
+        verify(this.domainEventPublisher, times(0)).publish(any());
+    }
+
+    @Test
+    void shouldChangeDraftLines() {
+        final Invoice draft = this.invoicePort.createDraft(manualInvoice("100.00"));
+
+        this.invoicePort.changeDraft(draft.id(), manualInvoice("200.00"));
+
+        assertThat(this.invoiceRepository.findById(draft.id()).orElseThrow().gross().getAmount())
+                .isEqualByComparingTo("246.00");
+    }
+
+    @Test
+    void shouldIssueDraftWithNumberAndDocument() {
+        final Invoice draft = this.invoicePort.createDraft(manualInvoice("100.00"));
+
+        final Invoice issued = this.invoicePort.issueDraft(draft.id());
+
+        assertThat(issued.status()).isEqualTo(InvoiceStatus.UNPAID);
+        assertThat(issued.number()).isEqualTo("FV/2026/11/0001");
+        assertThat(issued.issueDate()).isEqualTo(LocalDate.of(2026, 11, 24));
+        assertThat(issued.documentId()).contains(DOCUMENT_ID);
+        verify(this.domainEventPublisher).publish(isA(InvoiceIssued.class));
+    }
+
+    @Test
+    void shouldUseConfiguredDeadlineWhenDraftHasNoDueDate() {
+        final Invoice draft = this.invoicePort.createDraft(new ManualInvoiceCommand(LocalDate.of(2026, 11, 20), null,
+                manualBuyer(), Currency.PLN, List.of(manualLine("100.00"))));
+
+        final Invoice issued = this.invoicePort.issueDraft(draft.id());
+
+        assertThat(issued.paymentDeadline()).isEqualTo(Instant.parse("2026-11-24T12:05:00Z").plus(PAYMENT_DEADLINE));
+    }
+
+    @Test
+    void shouldRejectEditingIssuedInvoice() {
+        final Invoice draft = this.invoicePort.createDraft(manualInvoice("100.00"));
+        this.invoicePort.issueDraft(draft.id());
+
+        assertThatThrownBy(() -> this.invoicePort.changeDraft(draft.id(), manualInvoice("200.00")))
+                .isInstanceOfSatisfying(InvoiceException.class, exception ->
+                        assertThat(exception.reason()).isEqualTo(InvoiceException.Reason.ILLEGAL_STATE));
+    }
+
+    @Test
+    void shouldRejectDraftWithoutLines() {
+        assertThatThrownBy(() -> this.invoicePort.createDraft(new ManualInvoiceCommand(LocalDate.of(2026, 11, 20),
+                null, manualBuyer(), Currency.PLN, List.of())))
+                .isInstanceOfSatisfying(InvoiceException.class, exception ->
+                        assertThat(exception.reason()).isEqualTo(InvoiceException.Reason.INVALID_REQUEST));
+    }
+
+    @Test
+    void shouldDiscardDraft() {
+        final Invoice draft = this.invoicePort.createDraft(manualInvoice("100.00"));
+
+        this.invoicePort.discardDraft(draft.id());
+
+        assertThat(this.invoiceRepository.findById(draft.id())).isEmpty();
+    }
+
+    @Test
+    void shouldRejectDiscardingIssuedInvoice() {
+        final Invoice draft = this.invoicePort.createDraft(manualInvoice("100.00"));
+        this.invoicePort.issueDraft(draft.id());
+
+        assertThatThrownBy(() -> this.invoicePort.discardDraft(draft.id()))
+                .isInstanceOf(InvoiceException.class);
+        assertThat(this.invoiceRepository.findById(draft.id())).isPresent();
+    }
+
+    @Test
+    void shouldRecordManualPaymentOfIssuedInvoice() {
+        final Invoice draft = this.invoicePort.createDraft(manualInvoice("100.00"));
+        this.invoicePort.issueDraft(draft.id());
+
+        final Invoice paid = this.invoicePort.recordPayment(
+                new InvoicePaymentCommand(draft.id(), PaymentMethod.BANK_TRANSFER, PAID_AT));
+
+        assertThat(paid.status()).isEqualTo(InvoiceStatus.PAID);
+        assertThat(paid.paymentMethod()).isEqualTo(PaymentMethod.BANK_TRANSFER);
+        assertThat(paid.paidAt()).isEqualTo(PAID_AT);
+        final ArgumentCaptor<RecordManualPaymentCommand> command =
+                ArgumentCaptor.forClass(RecordManualPaymentCommand.class);
+        verify(this.paymentPort).recordManualPayment(command.capture());
+        assertThat(command.getValue().paymentId()).isEqualTo(paid.paymentId());
+        assertThat(command.getValue().invoiceId()).isEqualTo(draft.id());
+        assertThat(command.getValue().amount().getAmount()).isEqualByComparingTo("123.00");
+    }
+
+    @Test
+    void shouldChangeManualPaymentOfPaidInvoice() {
+        final Invoice draft = this.invoicePort.createDraft(manualInvoice("100.00"));
+        this.invoicePort.issueDraft(draft.id());
+        final Invoice paid = this.invoicePort.recordPayment(
+                new InvoicePaymentCommand(draft.id(), PaymentMethod.BANK_TRANSFER, PAID_AT));
+
+        final Invoice changed = this.invoicePort.changePayment(
+                new InvoicePaymentCommand(draft.id(), PaymentMethod.CASH, REFUNDED_AT));
+
+        assertThat(changed.paymentMethod()).isEqualTo(PaymentMethod.CASH);
+        assertThat(changed.paidAt()).isEqualTo(REFUNDED_AT);
+        verify(this.paymentPort).changeManualPayment(
+                new ChangeManualPaymentCommand(paid.paymentId(), PaymentMethod.CASH, REFUNDED_AT));
+    }
+
+    @Test
+    void shouldRejectManualPaymentOfDraft() {
+        final Invoice draft = this.invoicePort.createDraft(manualInvoice("100.00"));
+
+        assertThatThrownBy(() -> this.invoicePort.recordPayment(
+                new InvoicePaymentCommand(draft.id(), PaymentMethod.CASH, PAID_AT)))
+                .isInstanceOf(InvoiceException.class);
+        verify(this.paymentPort, times(0)).recordManualPayment(any());
+    }
+
+    @Test
+    void shouldRejectManualPaymentOfQuoteInvoice() {
+        this.invoicePort.issue(new IssueInvoiceCommand(PRICE_QUOTE_ID));
+
+        assertThatThrownBy(() -> this.invoicePort.recordPayment(
+                new InvoicePaymentCommand(original().id(), PaymentMethod.CASH, PAID_AT)))
+                .isInstanceOfSatisfying(InvoiceException.class, exception ->
+                        assertThat(exception.reason()).isEqualTo(InvoiceException.Reason.ILLEGAL_STATE));
     }
 
     @Test
@@ -238,6 +405,21 @@ class InvoicePortImplTest {
 
         assertThat(this.invoiceRepository.all()).extracting(Invoice::number)
                 .containsExactly("FV/2026/11/0001", "FV/2026/11/0002", "FV/2026/12/0001", "FV/2026/11/0001");
+    }
+
+    private static ManualInvoiceCommand manualInvoice(final String net) {
+        return new ManualInvoiceCommand(LocalDate.of(2026, 11, 20), LocalDate.of(2026, 12, 10), manualBuyer(),
+                Currency.PLN, List.of(manualLine(net)));
+    }
+
+    private static ManualInvoiceLine manualLine(final String net) {
+        return new ManualInvoiceLine("Usługa magazynowa", new BigDecimal("23"),
+                Money.from(new BigDecimal(net), Currency.PLN));
+    }
+
+    private static InvoiceParty manualBuyer() {
+        return new InvoiceParty("Hurtownia Nowak", BUYER_TAX_ID, "Krótka 2", "30-001", "Kraków", "PL",
+                "faktury@nowak.pl");
     }
 
     private Invoice original() {

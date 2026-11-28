@@ -24,8 +24,6 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -33,8 +31,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "billing.InvoiceEntity")
 @Table(name = "invoices", uniqueConstraints = {
         @UniqueConstraint(name = "uq_invoices_price_quote_type", columnNames = {"operator_id", "price_quote_id", "type"}),
@@ -46,7 +42,7 @@ public class InvoiceEntity extends BelongsToOperator {
     @AttributeOverride(name = "value", column = @Column(name = "id"))
     private InvoiceId invoiceId;
 
-    @Column(name = "number", nullable = false, length = 32)
+    @Column(name = "number", length = 32)
     private String number;
 
     @Enumerated(EnumType.STRING)
@@ -65,7 +61,7 @@ public class InvoiceEntity extends BelongsToOperator {
     private PaymentId paymentId;
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "price_quote_id", nullable = false))
+    @AttributeOverride(name = "value", column = @Column(name = "price_quote_id"))
     private PriceQuoteId priceQuoteId;
 
     @Enumerated(EnumType.STRING)
@@ -137,6 +133,9 @@ public class InvoiceEntity extends BelongsToOperator {
     @Column(name = "version", nullable = false)
     private Long version;
 
+    public InvoiceEntity() {
+    }
+
     public InvoiceEntity(final InvoiceId invoiceId, final String number, final InvoiceType type,
                          final InvoiceId correctedInvoiceId, final String correctedInvoiceNumber,
                          final PaymentId paymentId,
@@ -168,5 +167,93 @@ public class InvoiceEntity extends BelongsToOperator {
         this.documentId = documentId;
         this.lines = new ArrayList<>(lines);
         this.version = version;
+    }
+
+    public InvoiceId getInvoiceId() {
+        return invoiceId;
+    }
+
+    public String getNumber() {
+        return number;
+    }
+
+    public InvoiceType getType() {
+        return type;
+    }
+
+    public InvoiceId getCorrectedInvoiceId() {
+        return correctedInvoiceId;
+    }
+
+    public String getCorrectedInvoiceNumber() {
+        return correctedInvoiceNumber;
+    }
+
+    public PaymentId getPaymentId() {
+        return paymentId;
+    }
+
+    public PriceQuoteId getPriceQuoteId() {
+        return priceQuoteId;
+    }
+
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public LocalDate getIssueDate() {
+        return issueDate;
+    }
+
+    public LocalDate getSaleDate() {
+        return saleDate;
+    }
+
+    public InvoicePartyEmbeddable getSeller() {
+        return seller;
+    }
+
+    public String getSellerBankAccount() {
+        return sellerBankAccount;
+    }
+
+    public InvoicePartyEmbeddable getBuyer() {
+        return buyer;
+    }
+
+    public String getBuyerLanguage() {
+        return buyerLanguage;
+    }
+
+    public Currency getCurrency() {
+        return currency;
+    }
+
+    public Instant getIssuedAt() {
+        return issuedAt;
+    }
+
+    public InvoiceStatus getStatus() {
+        return status;
+    }
+
+    public Instant getPaymentDeadline() {
+        return paymentDeadline;
+    }
+
+    public Instant getPaidAt() {
+        return paidAt;
+    }
+
+    public UUID getDocumentId() {
+        return documentId;
+    }
+
+    public List<InvoiceLineEmbeddable> getLines() {
+        return lines;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 }

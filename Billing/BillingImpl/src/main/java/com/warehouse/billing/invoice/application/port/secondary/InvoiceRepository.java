@@ -13,6 +13,8 @@ public interface InvoiceRepository {
 
     void save(final Invoice invoice);
 
+    void delete(final Invoice invoice);
+
     Optional<Invoice> findById(final InvoiceId invoiceId);
 
     Optional<Invoice> findByPriceQuote(final PriceQuoteId priceQuoteId, final InvoiceType type);

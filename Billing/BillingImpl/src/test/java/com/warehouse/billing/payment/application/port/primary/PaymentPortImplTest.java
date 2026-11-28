@@ -9,6 +9,7 @@ import com.warehouse.billing.payment.application.port.secondary.PaymentGatewaySe
 import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
+import com.warehouse.billing.payment.application.service.ManualPaymentService;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentConfirmationService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentFinder;
@@ -88,7 +89,7 @@ class PaymentPortImplTest {
                 mock(OnlinePaymentConfirmationService.class), mock(PaymentQuoteLookupServicePort.class),
                 mock(PaymentOperatorContextServicePort.class), mock(OnlinePaymentFinder.class),
                 mock(PaymentExpiryService.class), mock(PaymentRefundService.class),
-                new CheckoutCloser(this.paymentGatewayServicePort));
+                new CheckoutCloser(this.paymentGatewayServicePort), mock(ManualPaymentService.class));
     }
 
     @Test

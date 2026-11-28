@@ -9,6 +9,7 @@ import com.warehouse.billing.payment.application.port.secondary.PaymentGatewaySe
 import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
+import com.warehouse.billing.payment.application.service.ManualPaymentService;
 import com.warehouse.billing.payment.application.service.LateChargeRefundService;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentCompletion;
@@ -110,7 +111,8 @@ class PaymentRefundTest {
                 new OnlinePaymentConfirmationService(onlinePaymentFinder, new InMemoryProcessedWebhookRepository(),
                         onlinePaymentCompletion, paymentRefundService, clock),
                 mock(PaymentQuoteLookupServicePort.class), new DirectOperatorContext(), onlinePaymentFinder,
-                mock(PaymentExpiryService.class), paymentRefundService, checkoutCloser);
+                mock(PaymentExpiryService.class), paymentRefundService, checkoutCloser,
+                mock(ManualPaymentService.class));
     }
 
     @Test

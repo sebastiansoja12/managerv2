@@ -9,13 +9,15 @@ import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.billing.payment.domain.service.LateChargeRefundFactory;
 import com.warehouse.billing.payment.domain.vo.CheckoutSession;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Clock;
 import java.util.Optional;
 
-@Slf4j
 public class LateChargeRefundService {
+
+    private static final Logger log = LoggerFactory.getLogger(LateChargeRefundService.class);
 
     private final LateChargeRefundRepository lateChargeRefundRepository;
 

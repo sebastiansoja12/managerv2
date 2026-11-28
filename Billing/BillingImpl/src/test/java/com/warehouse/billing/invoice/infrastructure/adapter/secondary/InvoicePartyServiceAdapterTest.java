@@ -1,5 +1,7 @@
 package com.warehouse.billing.invoice.infrastructure.adapter.secondary;
 
+import java.math.BigDecimal;
+
 import com.warehouse.billing.invoice.domain.vo.InvoiceBuyer;
 import com.warehouse.billing.invoice.domain.vo.InvoiceParty;
 import com.warehouse.billing.invoice.domain.vo.InvoiceSeller;
@@ -104,7 +106,7 @@ class InvoicePartyServiceAdapterTest {
     @Test
     void shouldReadSellerBillingSettingsFromOperator() {
         when(this.operatorApiService.getById(OPERATOR_ID)).thenReturn(operator(new ShipmentPaymentConfigurationDto(
-                true, 5000.0, CashOnDeliveryPaymentMethodDto.BOTH, 0.0, 72, true, "ul. Żółkiewskiego 5", "00-950",
+                true, new BigDecimal("5000.00"), CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), 72, true, "ul. Żółkiewskiego 5", "00-950",
                 "Łódź", "PL", "PL61109010140000071219812874")));
 
         final InvoiceSeller seller = this.sellerAdapter.currentSeller();

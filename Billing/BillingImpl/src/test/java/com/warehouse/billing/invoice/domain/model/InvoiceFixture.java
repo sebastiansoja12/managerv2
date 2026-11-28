@@ -7,6 +7,7 @@ import com.warehouse.billing.invoice.domain.vo.InvoiceDraft;
 import com.warehouse.billing.invoice.domain.vo.InvoiceLine;
 import com.warehouse.billing.invoice.domain.vo.InvoiceParty;
 import com.warehouse.billing.invoice.domain.vo.InvoiceSeller;
+import com.warehouse.billing.invoice.domain.vo.ManualInvoiceDetails;
 import com.warehouse.billing.payment.domain.enumeration.PaymentChannel;
 import com.warehouse.billing.payment.domain.enumeration.PaymentMethod;
 import com.warehouse.billing.payment.domain.enumeration.PaymentStatus;
@@ -26,6 +27,7 @@ import com.warehouse.commonassets.model.Money;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -52,7 +54,7 @@ public final class InvoiceFixture {
 
     public static Payment paidAtCounter(final PaymentId paymentId, final PriceQuoteId priceQuoteId,
                                         final Instant paidAt) {
-        return new Payment(paymentId, priceQuoteId, money("24.60"), PaymentChannel.COUNTER, PaymentMethod.CASH,
+        return new Payment(paymentId, priceQuoteId, null, money("24.60"), PaymentChannel.COUNTER, PaymentMethod.CASH,
                 PaymentStatus.PAID, null, 0, paidAt.plusSeconds(72 * 3600), paidAt.minusSeconds(3600), paidAt,
                 USER_ID, new DepartmentId(100L), BUYER_TAX_ID, null, null, null, null, 1L);
     }
@@ -91,6 +93,12 @@ public final class InvoiceFixture {
                 buyer(), Currency.PLN, List.of(
                 new InvoiceLine("Przesyłka standardowa", new BigDecimal("23"), money("15.00"), money("3.45"),
                         money("18.45")))), sequence);
+    }
+
+    public static Invoice draft() {
+        return factory().createDraft(new ManualInvoiceDetails(LocalDate.of(2026, 11, 20), null, buyer(), Currency.PLN,
+                List.of(new InvoiceLine("Usługa magazynowa", new BigDecimal("23"), money("100.00"), money("23.00"),
+                        money("123.00")))), seller());
     }
 
     public static Money money(final String amount) {

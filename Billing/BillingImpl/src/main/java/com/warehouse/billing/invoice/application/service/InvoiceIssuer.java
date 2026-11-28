@@ -15,13 +15,15 @@ import com.warehouse.billing.invoice.domain.vo.InvoiceLine;
 import com.warehouse.billing.pricing.application.port.primary.PricingPort;
 import com.warehouse.billing.pricing.domain.model.PriceQuote;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
 import java.util.Optional;
 
-@Slf4j
 public class InvoiceIssuer {
+
+    private static final Logger log = LoggerFactory.getLogger(InvoiceIssuer.class);
 
     private final InvoiceRepository invoiceRepository;
 

@@ -6,12 +6,14 @@ import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.billing.payment.domain.service.PaymentFactory;
 import com.warehouse.billing.pricing.application.port.primary.PricingPort;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
 
-@Slf4j
 public class PaymentOpeningService {
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentOpeningService.class);
 
     private final PricingPort pricingPort;
 

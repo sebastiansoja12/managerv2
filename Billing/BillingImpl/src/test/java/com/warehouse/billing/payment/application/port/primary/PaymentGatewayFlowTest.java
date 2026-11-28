@@ -8,6 +8,7 @@ import com.warehouse.billing.payment.application.port.secondary.PaymentGatewaySe
 import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
+import com.warehouse.billing.payment.application.service.ManualPaymentService;
 import com.warehouse.billing.payment.application.service.LateChargeRefundService;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentCompletion;
@@ -138,7 +139,8 @@ class PaymentGatewayFlowTest {
                 new OnlinePaymentConfirmationService(onlinePaymentFinder, new InMemoryProcessedWebhookRepository(),
                         onlinePaymentCompletion, paymentRefundService, clock),
                 paymentQuoteLookupServicePort, new DirectOperatorContext(), onlinePaymentFinder,
-                mock(PaymentExpiryService.class), paymentRefundService, checkoutCloser);
+                mock(PaymentExpiryService.class), paymentRefundService, checkoutCloser,
+                mock(ManualPaymentService.class));
     }
 
     @Test
@@ -373,7 +375,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldNotOpenCheckoutAfterDeadline() {
-        this.paymentRepository.save(new Payment(new PaymentId(1L), PRICE_QUOTE_ID,
+        this.paymentRepository.save(new Payment(new PaymentId(1L), PRICE_QUOTE_ID, null,
                 Money.from(new BigDecimal("17.22"), Currency.PLN), null, null, PaymentStatus.PENDING, null, 0, NOW,
                 QUOTED_AT, null, null, null, null, null, null, null, null, 0L));
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
@@ -411,7 +413,7 @@ class PaymentGatewayFlowTest {
     }
 
     private Payment pendingPayment() {
-        return new Payment(new PaymentId(1L), PRICE_QUOTE_ID, Money.from(new BigDecimal("17.22"), Currency.PLN),
+        return new Payment(new PaymentId(1L), PRICE_QUOTE_ID, null, Money.from(new BigDecimal("17.22"), Currency.PLN),
                 null, null, PaymentStatus.PENDING, null, 0, QUOTED_AT.plus(Duration.ofHours(72)), NOW, null, null,
                 null, null, null, null, null, null, 0L);
     }

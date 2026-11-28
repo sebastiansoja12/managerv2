@@ -3,6 +3,8 @@ package com.warehouse.billing.payment.application.listener;
 import com.warehouse.billing.payment.application.port.secondary.PaymentAuditLogServicePort;
 import com.warehouse.billing.payment.domain.enumeration.PaymentAuditLogType;
 import com.warehouse.billing.payment.domain.event.LateChargeRefundRejected;
+import com.warehouse.billing.payment.domain.event.ManualPaymentChanged;
+import com.warehouse.billing.payment.domain.event.ManualPaymentRecorded;
 import com.warehouse.billing.payment.domain.event.PaymentPaid;
 import com.warehouse.billing.payment.domain.event.PaymentRefundRejected;
 import com.warehouse.billing.payment.domain.event.PaymentRefundRequested;
@@ -35,6 +37,17 @@ public class PaymentAuditLogListener {
     }
 
     @EventListener
+    public void handle(final ManualPaymentRecorded event) {
+        record(event.getSnapshot(), PaymentAuditLogType.MANUALLY_RECORDED, List.of());
+    }
+
+    @EventListener
+    public void handle(final ManualPaymentChanged event) {
+        record(event.getSnapshot(), PaymentAuditLogType.MANUALLY_CHANGED,
+                List.of(new FieldDifference("paidAt", null, String.valueOf(event.getSnapshot().paidAt()))));
+    }
+
+    @EventListener
     public void handle(final PaymentRefundRequested event) {
         record(event.getSnapshot(), PaymentAuditLogType.REFUND_REQUESTED, List.of());
     }
@@ -62,7 +75,8 @@ public class PaymentAuditLogListener {
                 new FieldDifference("status", null, String.valueOf(snapshot.status())),
                 new FieldDifference("channel", null, String.valueOf(snapshot.channel())),
                 new FieldDifference("method", null, String.valueOf(snapshot.method())),
-                new FieldDifference("priceQuoteId", null, String.valueOf(snapshot.priceQuoteId().value()))));
+                new FieldDifference("priceQuoteId", null, snapshot.priceQuoteId() == null
+                        ? null : String.valueOf(snapshot.priceQuoteId().value()))));
         changes.addAll(details);
         this.paymentAuditLogServicePort.record(new PaymentAuditLog(snapshot.paymentId(), type, changes));
     }

@@ -6,6 +6,7 @@ import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorC
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
+import com.warehouse.billing.payment.application.service.ManualPaymentService;
 import com.warehouse.billing.payment.application.service.LateChargeRefundService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentCompletion;
 import com.warehouse.billing.payment.application.service.OnlinePaymentConfirmationService;
@@ -79,7 +80,7 @@ class PaymentExpiryTest {
                 mock(OnlineCheckoutService.class), mock(OnlinePaymentConfirmationService.class),
                 mock(PaymentQuoteLookupServicePort.class), mock(PaymentOperatorContextServicePort.class),
                 mock(OnlinePaymentFinder.class), paymentExpiryService, mock(PaymentRefundService.class),
-                new CheckoutCloser(this.paymentGatewayServicePort));
+                new CheckoutCloser(this.paymentGatewayServicePort), mock(ManualPaymentService.class));
     }
 
     @Test

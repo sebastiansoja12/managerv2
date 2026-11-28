@@ -3,10 +3,12 @@ package com.warehouse.billing.payment.application.service;
 import com.warehouse.billing.payment.application.port.secondary.PaymentGatewayServicePort;
 import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.billing.payment.domain.vo.CheckoutSession;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class CheckoutCloser {
+
+    private static final Logger log = LoggerFactory.getLogger(CheckoutCloser.class);
 
     private final PaymentGatewayServicePort paymentGatewayServicePort;
 

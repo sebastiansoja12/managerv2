@@ -13,13 +13,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "billing.BillingCustomerEntity")
 @Table(name = "billing_customers")
 public class BillingCustomerEntity extends BelongsToOperator {
@@ -64,6 +60,9 @@ public class BillingCustomerEntity extends BelongsToOperator {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    public BillingCustomerEntity() {
+    }
+
     public BillingCustomerEntity(final BillingCustomerId billingCustomerId, final String companyName,
                                  final TaxId taxId, final String street, final String postalCode,
                                  final String city, final String countryCode, final String invoiceEmail,
@@ -81,5 +80,53 @@ public class BillingCustomerEntity extends BelongsToOperator {
         this.userId = userId;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+    }
+
+    public BillingCustomerId getBillingCustomerId() {
+        return billingCustomerId;
+    }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public TaxId getTaxId() {
+        return taxId;
+    }
+
+    public String getStreet() {
+        return street;
+    }
+
+    public String getPostalCode() {
+        return postalCode;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public String getCountryCode() {
+        return countryCode;
+    }
+
+    public String getInvoiceEmail() {
+        return invoiceEmail;
+    }
+
+    public BillingCustomerStatus getStatus() {
+        return status;
+    }
+
+    public UserId getUserId() {
+        return userId;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 }

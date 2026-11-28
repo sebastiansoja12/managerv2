@@ -12,7 +12,11 @@ import com.warehouse.billing.invoice.application.port.secondary.InvoicePaymentDe
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceRepository;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceSellerServicePort;
 import com.warehouse.billing.invoice.application.service.CorrectionInvoiceIssuer;
+import com.warehouse.billing.invoice.application.service.InvoiceFinder;
 import com.warehouse.billing.invoice.application.service.InvoiceIssuer;
+import com.warehouse.billing.invoice.application.service.InvoicePaymentRecorder;
+import com.warehouse.billing.invoice.application.service.ManualInvoiceDetailsResolver;
+import com.warehouse.billing.invoice.application.service.ManualInvoiceService;
 import com.warehouse.billing.invoice.application.service.InvoiceRegistration;
 import com.warehouse.billing.invoice.domain.service.InvoiceFactory;
 import com.warehouse.billing.invoice.domain.service.InvoiceNumberFormatter;
@@ -144,10 +148,16 @@ public class InvoiceConfiguration implements WebMvcConfigurer {
         final InvoiceIssuer invoiceIssuer = new InvoiceIssuer(invoiceRepository, invoiceNumberSequenceRepository,
                 pricingPort, invoiceSellerServicePort, invoiceBuyerServicePort, invoicePaymentDeadlineServicePort,
                 invoiceAuthorServicePort, invoiceFactory, invoiceRegistration);
+        final InvoiceFinder invoiceFinder = new InvoiceFinder(invoiceRepository);
         return new InvoicePortImpl(invoiceIssuer,
                 new CorrectionInvoiceIssuer(invoiceRepository, invoiceNumberSequenceRepository, paymentPort,
                         invoiceFactory, invoiceRegistration, invoiceIssuer, invoiceAuthorServicePort),
-                invoiceRepository, invoiceDocumentServicePort, paymentPort);
+                invoiceRepository, invoiceDocumentServicePort, paymentPort,
+                new ManualInvoiceService(invoiceRepository, invoiceFinder,
+                        new ManualInvoiceDetailsResolver(invoiceBuyerServicePort, invoiceFactory),
+                        invoiceNumberSequenceRepository, invoiceSellerServicePort, invoicePaymentDeadlineServicePort,
+                        invoiceAuthorServicePort, invoiceFactory, invoiceRegistration),
+                new InvoicePaymentRecorder(invoiceRepository, invoiceFinder, paymentPort));
     }
 
     @Bean

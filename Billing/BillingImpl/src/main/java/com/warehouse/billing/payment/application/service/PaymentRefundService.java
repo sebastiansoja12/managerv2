@@ -14,12 +14,14 @@ import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Clock;
 
-@Slf4j
 public class PaymentRefundService {
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentRefundService.class);
 
     private final PaymentRepository paymentRepository;
 

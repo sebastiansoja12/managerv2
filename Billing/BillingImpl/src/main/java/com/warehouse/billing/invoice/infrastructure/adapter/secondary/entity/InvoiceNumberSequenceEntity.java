@@ -11,11 +11,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "billing.InvoiceNumberSequenceEntity")
 @Table(name = "invoice_number_sequences", uniqueConstraints = @UniqueConstraint(
         name = "uq_invoice_number_sequences_operator_type_period",
@@ -36,6 +32,9 @@ public class InvoiceNumberSequenceEntity extends BelongsToOperator {
     @Column(name = "last_value", nullable = false)
     private long lastValue;
 
+    public InvoiceNumberSequenceEntity() {
+    }
+
     public InvoiceNumberSequenceEntity(final InvoiceNumberSequenceId sequenceId, final InvoiceType type,
                                        final String period) {
         this.sequenceId = sequenceId;
@@ -47,5 +46,21 @@ public class InvoiceNumberSequenceEntity extends BelongsToOperator {
     public long increment() {
         this.lastValue = this.lastValue + 1;
         return this.lastValue;
+    }
+
+    public InvoiceNumberSequenceId getSequenceId() {
+        return sequenceId;
+    }
+
+    public InvoiceType getType() {
+        return type;
+    }
+
+    public String getPeriod() {
+        return period;
+    }
+
+    public long getLastValue() {
+        return lastValue;
     }
 }

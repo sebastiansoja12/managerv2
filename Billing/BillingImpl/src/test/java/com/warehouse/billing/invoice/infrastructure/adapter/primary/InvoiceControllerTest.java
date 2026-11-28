@@ -1,15 +1,18 @@
 package com.warehouse.billing.invoice.infrastructure.adapter.primary;
 
 import com.warehouse.billing.invoice.application.port.primary.InvoicePort;
+import com.warehouse.billing.invoice.application.port.primary.command.ManualInvoiceCommand;
 import com.warehouse.billing.invoice.application.port.primary.result.InvoicePage;
 import com.warehouse.billing.invoice.domain.model.Invoice;
 import com.warehouse.billing.invoice.domain.model.InvoiceFixture;
 import com.warehouse.billing.invoice.domain.vo.InvoiceDocument;
 import com.warehouse.billing.invoice.infrastructure.adapter.primary.mapper.InvoiceWebMapper;
+import com.warehouse.billing.payment.domain.exception.PaymentException;
 import com.warehouse.commonassets.identificator.InvoiceId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.format.support.FormattingConversionService;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -18,12 +21,15 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -114,5 +120,47 @@ class InvoiceControllerTest {
 
         this.mockMvc.perform(get("/billing/invoices/9/pdf"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldCreateDraftInvoice() throws Exception {
+        when(this.invoicePort.createDraft(any())).thenReturn(InvoiceFixture.draft());
+
+        this.mockMvc.perform(post("/billing/invoices").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"saleDate": "2026-11-20", "paymentDueDate": "2026-12-10", "currency": "PLN",
+                         "buyer": {"name": "Hurtownia Nowak", "taxId": "5260250995", "countryCode": "pl"},
+                         "lines": [{"description": "Usługa", "vatPercent": 23, "net": 100.00}]}
+                        """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("DRAFT"))
+                .andExpect(jsonPath("$.number").doesNotExist())
+                .andExpect(jsonPath("$.priceQuoteId").doesNotExist())
+                .andExpect(jsonPath("$.gross").value(123.00));
+
+        final ArgumentCaptor<ManualInvoiceCommand> command = ArgumentCaptor.forClass(ManualInvoiceCommand.class);
+        verify(this.invoicePort).createDraft(command.capture());
+        assertThat(command.getValue().buyer().countryCode()).isEqualTo("PL");
+        assertThat(command.getValue().lines().getFirst().net().getAmount()).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void shouldReturn400WhenDraftHasNoLines() throws Exception {
+        this.mockMvc.perform(post("/billing/invoices").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"saleDate": "2026-11-20", "currency": "PLN", "buyer": {"name": "Nowak"}, "lines": []}
+                        """))
+                .andExpect(status().isBadRequest());
+
+        verify(this.invoicePort, never()).createDraft(any());
+    }
+
+    @Test
+    void shouldReturn409WhenPaymentCannotBeChanged() throws Exception {
+        when(this.invoicePort.changePayment(any())).thenThrow(new PaymentException(
+                PaymentException.Reason.ILLEGAL_STATE, "Only manually recorded payments can be edited"));
+
+        this.mockMvc.perform(put("/billing/invoices/9/payment").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"method": "CASH", "paidAt": "2026-11-24T12:00:00Z"}
+                        """))
+                .andExpect(status().isConflict());
     }
 }

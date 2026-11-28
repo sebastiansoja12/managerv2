@@ -4,10 +4,19 @@ import com.warehouse.billing.payment.domain.enumeration.PaymentChannel;
 import com.warehouse.billing.payment.domain.enumeration.PaymentMethod;
 import com.warehouse.billing.payment.domain.enumeration.PaymentStatus;
 import com.warehouse.billing.payment.domain.exception.PaymentException;
+import com.warehouse.billing.payment.domain.service.PaymentFactory;
 import com.warehouse.billing.payment.domain.vo.CheckoutSession;
+import com.warehouse.billing.payment.domain.vo.PaymentActor;
+import com.warehouse.commonassets.enumeration.Currency;
+import com.warehouse.commonassets.identificator.InvoiceId;
+import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.TaxId;
+import com.warehouse.commonassets.model.Money;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.ZoneOffset;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.warehouse.billing.payment.domain.model.PaymentFixture.DEPARTMENT_ID;
@@ -20,6 +29,56 @@ class PaymentTest {
 
     private static final Runnable NO_LATE_CHARGE = () -> {
     };
+
+    @Test
+    void shouldRecordManualPaymentAsPaid() {
+        final Payment payment = PaymentFixture.manual();
+
+        assertThat(payment.status()).isEqualTo(PaymentStatus.PAID);
+        assertThat(payment.channel()).isEqualTo(PaymentChannel.MANUAL);
+        assertThat(payment.priceQuoteId()).isNull();
+        assertThat(payment.invoiceId()).isEqualTo(new InvoiceId(7L));
+        assertThat(payment.recordedBy()).isEqualTo(USER_ID);
+    }
+
+    @Test
+    void shouldRejectOnlineMethodForManualPayment() {
+        assertThatThrownBy(() -> new PaymentFactory(Clock.fixed(NOW, ZoneOffset.UTC)).createManual(new PaymentId(3L),
+                new InvoiceId(7L), Money.from(BigDecimal.TEN, Currency.PLN), PaymentMethod.STRIPE, NOW, null,
+                new PaymentActor(USER_ID, DEPARTMENT_ID), null))
+                .isInstanceOfSatisfying(PaymentException.class, exception ->
+                        assertThat(exception.reason()).isEqualTo(PaymentException.Reason.INVALID_REQUEST));
+    }
+
+    @Test
+    void shouldChangeManualPayment() {
+        final Payment payment = PaymentFixture.manual();
+
+        payment.changeManualPayment(PaymentMethod.CASH, NOW.minusSeconds(3600));
+
+        assertThat(payment.method()).isEqualTo(PaymentMethod.CASH);
+        assertThat(payment.paidAt()).isEqualTo(NOW.minusSeconds(3600));
+        assertThat(payment.channel()).isEqualTo(PaymentChannel.MANUAL);
+    }
+
+    @Test
+    void shouldRejectChangingCounterPayment() {
+        final Payment payment = PaymentFixture.pending();
+        payment.markPaidAtCounter(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, null, NOW);
+
+        assertThatThrownBy(() -> payment.changeManualPayment(PaymentMethod.CARD, NOW))
+                .isInstanceOfSatisfying(PaymentException.class, exception ->
+                        assertThat(exception.reason()).isEqualTo(PaymentException.Reason.ILLEGAL_STATE));
+    }
+
+    @Test
+    void shouldRejectRefundOfManualPayment() {
+        final Payment payment = PaymentFixture.manual();
+
+        assertThatThrownBy(() -> payment.requestRefund(NOW, () -> null))
+                .isInstanceOf(PaymentException.class);
+        assertThat(payment.status()).isEqualTo(PaymentStatus.PAID);
+    }
 
     @Test
     void shouldMarkPendingPaymentAsPaidAtCounter() {

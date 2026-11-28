@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.YearMonth;
+import java.util.Optional;
 
 import static com.warehouse.billing.invoice.domain.model.InvoiceFixture.DOCUMENT_ID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -79,6 +80,30 @@ class InvoicePersistenceIntegrationTest {
         assertThat(stored.paymentId()).isNull();
         assertThat(this.invoiceRepository.findById(invoice.id())).isPresent();
         assertThat(page.invoices()).extracting(Invoice::id).contains(invoice.id());
+    }
+
+    @Test
+    void shouldStoreDraftWithoutNumberAndPriceQuote() {
+        final TransactionTemplate transaction = new TransactionTemplate(this.transactionManager);
+        final Invoice firstDraft = InvoiceFixture.draft();
+        final Invoice secondDraft = InvoiceFixture.draft();
+        transaction.executeWithoutResult(status -> this.invoiceRepository.save(firstDraft));
+        transaction.executeWithoutResult(status -> this.invoiceRepository.save(secondDraft));
+
+        final Invoice stored = transaction.execute(status ->
+                this.invoiceRepository.findById(firstDraft.id()).orElseThrow());
+        transaction.executeWithoutResult(status -> this.invoiceRepository.delete(stored));
+        final Optional<Invoice> discarded = transaction.execute(status ->
+                this.invoiceRepository.findById(firstDraft.id()));
+        final Optional<Invoice> remaining = transaction.execute(status ->
+                this.invoiceRepository.findById(secondDraft.id()));
+
+        assertThat(stored.status()).isEqualTo(InvoiceStatus.DRAFT);
+        assertThat(stored.number()).isNull();
+        assertThat(stored.priceQuoteId()).isNull();
+        assertThat(stored.gross().getAmount()).isEqualByComparingTo("123.00");
+        assertThat(discarded).isEmpty();
+        assertThat(remaining).isPresent();
     }
 
     @Test

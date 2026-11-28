@@ -11,6 +11,7 @@ import com.warehouse.billing.payment.domain.vo.GatewayRefund;
 import com.warehouse.billing.payment.domain.vo.PaymentSnapshot;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.InvoiceId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.TaxId;
@@ -31,6 +32,8 @@ public class Payment {
     private final PaymentId id;
 
     private final PriceQuoteId priceQuoteId;
+
+    private final InvoiceId invoiceId;
 
     private final Money amount;
 
@@ -66,7 +69,7 @@ public class Payment {
 
     private final Long version;
 
-    public Payment(final PaymentId id, final PriceQuoteId priceQuoteId, final Money amount,
+    public Payment(final PaymentId id, final PriceQuoteId priceQuoteId, final InvoiceId invoiceId, final Money amount,
                    final PaymentChannel channel, final PaymentMethod method, final PaymentStatus status,
                    final CheckoutSession checkoutSession, final int checkoutAttempt,
                    final Instant deadline, final Instant createdAt,
@@ -75,6 +78,7 @@ public class Payment {
                    final Instant refundedAt, final UserId refundedBy, final Long version) {
         this.id = id;
         this.priceQuoteId = priceQuoteId;
+        this.invoiceId = invoiceId;
         this.amount = amount;
         this.channel = channel;
         this.method = method;
@@ -138,6 +142,10 @@ public class Payment {
         if (PaymentStatus.REFUND_PENDING.equals(this.status) || PaymentStatus.REFUNDED.equals(this.status)) {
             return;
         }
+        if (PaymentChannel.MANUAL.equals(this.channel)) {
+            throw new PaymentException(PaymentException.Reason.ILLEGAL_STATE,
+                    "Manually recorded payment is changed through its invoice, not refunded");
+        }
         if (!PaymentStatus.PAID.equals(this.status)) {
             throw new PaymentException(PaymentException.Reason.ILLEGAL_STATE,
                     "Payment cannot be refunded in status " + this.status);
@@ -154,6 +162,23 @@ public class Payment {
         }
         this.status = PaymentStatus.REFUND_PENDING;
         this.refundRequestedAt = now;
+    }
+
+    public void changeManualPayment(final PaymentMethod method, final Instant paidAt) {
+        if (!PaymentChannel.MANUAL.equals(this.channel)) {
+            throw new PaymentException(PaymentException.Reason.ILLEGAL_STATE,
+                    "Only manually recorded payments can be edited");
+        }
+        if (!PaymentStatus.PAID.equals(this.status)) {
+            throw new PaymentException(PaymentException.Reason.ILLEGAL_STATE,
+                    "Payment cannot be edited in status " + this.status);
+        }
+        if (PaymentChannel.ONLINE.equals(method.channel())) {
+            throw new PaymentException(PaymentException.Reason.INVALID_REQUEST,
+                    "Manual payment accepts only cash, card or bank transfer");
+        }
+        this.method = method;
+        this.paidAt = paidAt;
     }
 
     public void markRefunded(final Instant now) {
@@ -252,6 +277,10 @@ public class Payment {
 
     public PriceQuoteId priceQuoteId() {
         return priceQuoteId;
+    }
+
+    public InvoiceId invoiceId() {
+        return invoiceId;
     }
 
     public Money amount() {

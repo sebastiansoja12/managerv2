@@ -38,6 +38,14 @@ public class InvoiceRepositoryImpl implements InvoiceRepository {
     }
 
     @Override
+    public void delete(final Invoice invoice) {
+        this.repository.createCriteria(InvoiceEntity.class)
+                .eq("invoiceId.value", invoice.id().value())
+                .one()
+                .ifPresent(this.repository::delete);
+    }
+
+    @Override
     public Optional<Invoice> findById(final InvoiceId invoiceId) {
         return this.repository.createCriteria(InvoiceEntity.class)
                 .eq("invoiceId.value", invoiceId.value())

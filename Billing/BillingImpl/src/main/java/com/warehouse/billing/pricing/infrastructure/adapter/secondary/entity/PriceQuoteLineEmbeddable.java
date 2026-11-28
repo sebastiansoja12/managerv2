@@ -5,13 +5,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-@Getter
-@NoArgsConstructor
 @Embeddable
 public class PriceQuoteLineEmbeddable {
 
@@ -31,6 +27,9 @@ public class PriceQuoteLineEmbeddable {
     @Column(name = "gross", nullable = false, precision = 19, scale = 2)
     private BigDecimal gross;
 
+    public PriceQuoteLineEmbeddable() {
+    }
+
     public PriceQuoteLineEmbeddable(final PriceQuoteLineType type, final String description, final BigDecimal net,
                                     final BigDecimal vat, final BigDecimal gross) {
         this.type = type;
@@ -38,5 +37,25 @@ public class PriceQuoteLineEmbeddable {
         this.net = net;
         this.vat = vat;
         this.gross = gross;
+    }
+
+    public PriceQuoteLineType getType() {
+        return type;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public BigDecimal getNet() {
+        return net;
+    }
+
+    public BigDecimal getVat() {
+        return vat;
+    }
+
+    public BigDecimal getGross() {
+        return gross;
     }
 }

@@ -23,6 +23,11 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
     }
 
     @Override
+    public void delete(final Invoice invoice) {
+        this.invoices.remove(invoice.id());
+    }
+
+    @Override
     public Optional<Invoice> findById(final InvoiceId invoiceId) {
         return Optional.ofNullable(this.invoices.get(invoiceId));
     }
@@ -30,7 +35,7 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
     @Override
     public Optional<Invoice> findByPriceQuote(final PriceQuoteId priceQuoteId, final InvoiceType type) {
         return this.invoices.values().stream()
-                .filter(invoice -> invoice.priceQuoteId().equals(priceQuoteId) && invoice.type() == type)
+                .filter(invoice -> priceQuoteId.equals(invoice.priceQuoteId()) && invoice.type() == type)
                 .findFirst();
     }
 

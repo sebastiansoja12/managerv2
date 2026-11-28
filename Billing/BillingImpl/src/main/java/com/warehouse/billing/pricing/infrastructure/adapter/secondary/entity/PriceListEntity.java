@@ -19,8 +19,6 @@ import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapKeyEnumerated;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -29,8 +27,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "billing.PriceListEntity")
 @Table(name = "price_lists")
 public class PriceListEntity extends BelongsToOperator {
@@ -83,6 +79,9 @@ public class PriceListEntity extends BelongsToOperator {
     @Column(name = "surcharge", nullable = false, precision = 19, scale = 2)
     private Map<DeliveryOption, BigDecimal> deliveryOptionSurcharges = new HashMap<>();
 
+    public PriceListEntity() {
+    }
+
     public PriceListEntity(final PriceListId priceListId,
                            final boolean template,
                            final Currency currency,
@@ -103,5 +102,45 @@ public class PriceListEntity extends BelongsToOperator {
         this.weightBands = new ArrayList<>(weightBands);
         this.serviceLevelMultipliers = new HashMap<>(serviceLevelMultipliers);
         this.deliveryOptionSurcharges = new HashMap<>(deliveryOptionSurcharges);
+    }
+
+    public PriceListId getPriceListId() {
+        return priceListId;
+    }
+
+    public boolean isTemplate() {
+        return template;
+    }
+
+    public Currency getCurrency() {
+        return currency;
+    }
+
+    public BigDecimal getInsurancePercent() {
+        return insurancePercent;
+    }
+
+    public BigDecimal getVatPercent() {
+        return vatPercent;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public List<SizeClassEmbeddable> getSizeClasses() {
+        return sizeClasses;
+    }
+
+    public List<WeightBandEmbeddable> getWeightBands() {
+        return weightBands;
+    }
+
+    public Map<ServiceLevel, BigDecimal> getServiceLevelMultipliers() {
+        return serviceLevelMultipliers;
+    }
+
+    public Map<DeliveryOption, BigDecimal> getDeliveryOptionSurcharges() {
+        return deliveryOptionSurcharges;
     }
 }

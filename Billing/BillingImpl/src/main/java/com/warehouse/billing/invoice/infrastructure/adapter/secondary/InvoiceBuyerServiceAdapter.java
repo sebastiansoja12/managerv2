@@ -42,6 +42,11 @@ public class InvoiceBuyerServiceAdapter implements InvoiceBuyerServicePort {
                 .orElseGet(() -> new InvoiceBuyer(InvoiceParty.unknown(buyerTaxId), null));
     }
 
+    @Override
+    public InvoiceBuyer manualBuyer(final InvoiceParty party) {
+        return new InvoiceBuyer(party, language());
+    }
+
     private Optional<InvoiceParty> party(final ShipmentBillingPartyDto party, final TaxId buyerTaxId) {
         if (party.billingCustomerId() != null) {
             return this.billingCustomerApiService.findById(party.billingCustomerId()).map(this::billingCustomer);

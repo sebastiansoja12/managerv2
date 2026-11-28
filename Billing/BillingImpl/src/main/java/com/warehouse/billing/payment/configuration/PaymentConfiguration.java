@@ -1,5 +1,6 @@
 package com.warehouse.billing.payment.configuration;
 
+import com.warehouse.commonassets.scheduling.ScheduledJobLock;
 import com.warehouse.billing.api.BillingCustomerApiService;
 import com.warehouse.billing.payment.application.port.primary.PaymentPort;
 import com.warehouse.billing.payment.application.port.primary.PaymentPortImpl;
@@ -15,6 +16,7 @@ import com.warehouse.billing.payment.application.port.secondary.PaymentRepositor
 import com.warehouse.billing.payment.application.port.secondary.ProcessedWebhookRepository;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
 import com.warehouse.billing.payment.application.service.LateChargeRefundService;
+import com.warehouse.billing.payment.application.service.ManualPaymentService;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentCompletion;
 import com.warehouse.billing.payment.application.service.OnlinePaymentConfirmationService;
@@ -60,7 +62,8 @@ import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import jakarta.persistence.EntityManager;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -72,9 +75,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.time.Clock;
 
-@Slf4j
 @Configuration
 public class PaymentConfiguration implements WebMvcConfigurer {
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentConfiguration.class);
 
     @Override
     public void addFormatters(final FormatterRegistry registry) {
@@ -203,8 +207,9 @@ public class PaymentConfiguration implements WebMvcConfigurer {
                                    final PaymentOperatorContextServicePort paymentOperatorContextServicePort,
                                    final TransactionTemplate transactionTemplate) {
         final Clock clock = Clock.systemUTC();
+        final PaymentFactory paymentFactory = new PaymentFactory(clock);
         final PaymentOpeningService paymentOpeningService = new PaymentOpeningService(pricingPort,
-                paymentDeadlineServicePort, new PaymentFactory(clock));
+                paymentDeadlineServicePort, paymentFactory);
         final OnlinePaymentCompletion onlinePaymentCompletion = new OnlinePaymentCompletion(paymentRepository,
                 domainEventPublisher, new LateChargeRefundService(lateChargeRefundRepository,
                 paymentGatewayServicePort, new LateChargeRefundFactory(clock), domainEventPublisher, clock), clock);
@@ -222,14 +227,17 @@ public class PaymentConfiguration implements WebMvcConfigurer {
                 paymentQuoteLookupServicePort, paymentOperatorContextServicePort, onlinePaymentFinder,
                 new PaymentExpiryService(paymentRepository, paymentGatewayServicePort, onlinePaymentCompletion,
                         new PaymentExpiration(paymentRepository, domainEventPublisher), transactionTemplate),
-                paymentRefundService, checkoutCloser);
+                paymentRefundService, checkoutCloser, new ManualPaymentService(paymentRepository, paymentFactory,
+                        paymentActorServicePort, domainEventPublisher, clock));
     }
 
     @Bean
     public PaymentDeadlineJob paymentDeadlineJob(final PaymentPort paymentPort,
                                                  final OperatorApiService operatorApiService,
-                                                 final OperatorContext operatorContext) {
-        return new PaymentDeadlineJob(paymentPort, operatorApiService, operatorContext, Clock.systemUTC());
+                                                 final OperatorContext operatorContext,
+                                                 final ScheduledJobLock scheduledJobLock) {
+        return new PaymentDeadlineJob(paymentPort, operatorApiService, operatorContext, Clock.systemUTC(),
+                scheduledJobLock);
     }
 
     @Bean

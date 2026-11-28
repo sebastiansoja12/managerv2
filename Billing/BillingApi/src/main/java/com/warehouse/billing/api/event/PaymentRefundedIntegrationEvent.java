@@ -3,10 +3,10 @@ package com.warehouse.billing.api.event;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.warehouse.billing.api.dto.MoneyDto;
 import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
-import com.warehouse.commonassets.model.Money;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
@@ -22,14 +22,14 @@ public class PaymentRefundedIntegrationEvent extends OperatorAwareContext
 
     private final PaymentId paymentId;
 
-    private final Money amount;
+    private final MoneyDto amount;
 
     private final Instant refundedAt;
 
     @JsonCreator
     public PaymentRefundedIntegrationEvent(@JsonProperty("priceQuoteId") final PriceQuoteId priceQuoteId,
                                            @JsonProperty("paymentId") final PaymentId paymentId,
-                                           @JsonProperty("amount") final Money amount,
+                                           @JsonProperty("amount") final MoneyDto amount,
                                            @JsonProperty("refundedAt") final Instant refundedAt) {
         this.priceQuoteId = priceQuoteId;
         this.paymentId = paymentId;
@@ -48,7 +48,7 @@ public class PaymentRefundedIntegrationEvent extends OperatorAwareContext
     }
 
     @JsonProperty("amount")
-    public Money amount() {
+    public MoneyDto amount() {
         return amount;
     }
 

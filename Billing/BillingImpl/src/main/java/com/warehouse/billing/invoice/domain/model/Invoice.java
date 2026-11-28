@@ -5,6 +5,8 @@ import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
 import com.warehouse.billing.invoice.domain.exception.InvoiceException;
 import com.warehouse.billing.invoice.domain.vo.InvoiceLine;
 import com.warehouse.billing.invoice.domain.vo.InvoiceParty;
+import com.warehouse.billing.invoice.domain.vo.InvoiceSeller;
+import com.warehouse.billing.invoice.domain.vo.ManualInvoiceDetails;
 import com.warehouse.billing.invoice.domain.vo.InvoiceSnapshot;
 import com.warehouse.billing.payment.domain.enumeration.PaymentMethod;
 import com.warehouse.commonassets.enumeration.Currency;
@@ -25,7 +27,7 @@ public class Invoice {
 
     private final InvoiceId id;
 
-    private final String number;
+    private String number;
 
     private final InvoiceType type;
 
@@ -39,27 +41,27 @@ public class Invoice {
 
     private PaymentMethod paymentMethod;
 
-    private final LocalDate issueDate;
+    private LocalDate issueDate;
 
-    private final LocalDate saleDate;
+    private LocalDate saleDate;
 
-    private final InvoiceParty seller;
+    private InvoiceParty seller;
 
-    private final String sellerBankAccount;
+    private String sellerBankAccount;
 
-    private final InvoiceParty buyer;
+    private InvoiceParty buyer;
 
-    private final String buyerLanguage;
+    private String buyerLanguage;
 
-    private final Currency currency;
+    private Currency currency;
 
-    private final List<InvoiceLine> lines;
+    private List<InvoiceLine> lines;
 
-    private final Instant issuedAt;
+    private Instant issuedAt;
 
     private InvoiceStatus status;
 
-    private final Instant paymentDeadline;
+    private Instant paymentDeadline;
 
     private Instant paidAt;
 
@@ -122,6 +124,73 @@ public class Invoice {
         this.paymentId = paymentId;
         this.paymentMethod = paymentMethod;
         this.paidAt = paidAt;
+    }
+
+    public void changeDraft(final ManualInvoiceDetails details) {
+        if (!InvoiceStatus.DRAFT.equals(this.status)) {
+            throw new InvoiceException(InvoiceException.Reason.ILLEGAL_STATE,
+                    "Invoice " + this.number + " in status " + this.status + " cannot be edited");
+        }
+        this.saleDate = details.saleDate();
+        this.paymentDeadline = details.paymentDeadline();
+        this.buyer = details.buyer().party();
+        this.buyerLanguage = details.buyer().language();
+        this.currency = details.currency();
+        this.lines = details.lines();
+    }
+
+    public void discardDraft() {
+        if (!InvoiceStatus.DRAFT.equals(this.status)) {
+            throw new InvoiceException(InvoiceException.Reason.ILLEGAL_STATE,
+                    "Invoice " + this.number + " in status " + this.status + " cannot be discarded");
+        }
+    }
+
+    public void issueDraft(final String number, final LocalDate issueDate, final Instant issuedAt,
+                           final InvoiceSeller seller, final Instant defaultPaymentDeadline) {
+        if (!InvoiceStatus.DRAFT.equals(this.status)) {
+            throw new InvoiceException(InvoiceException.Reason.ILLEGAL_STATE,
+                    "Invoice " + this.number + " in status " + this.status + " cannot be issued");
+        }
+        this.number = number;
+        this.issueDate = issueDate;
+        this.issuedAt = issuedAt;
+        this.seller = seller.party();
+        this.sellerBankAccount = seller.bankAccount();
+        if (this.paymentDeadline == null) {
+            this.paymentDeadline = defaultPaymentDeadline;
+        }
+        this.status = InvoiceStatus.UNPAID;
+    }
+
+    public void recordManualPayment(final PaymentId paymentId, final PaymentMethod paymentMethod,
+                                    final Instant paidAt) {
+        requireManual();
+        if (!InvoiceStatus.UNPAID.equals(this.status)) {
+            throw new InvoiceException(InvoiceException.Reason.ILLEGAL_STATE,
+                    "Payment cannot be recorded for invoice " + this.number + " in status " + this.status);
+        }
+        this.status = InvoiceStatus.PAID;
+        this.paymentId = paymentId;
+        this.paymentMethod = paymentMethod;
+        this.paidAt = paidAt;
+    }
+
+    public void changeManualPayment(final PaymentMethod paymentMethod, final Instant paidAt) {
+        requireManual();
+        if (!InvoiceStatus.PAID.equals(this.status)) {
+            throw new InvoiceException(InvoiceException.Reason.ILLEGAL_STATE,
+                    "Invoice " + this.number + " in status " + this.status + " has no payment to change");
+        }
+        this.paymentMethod = paymentMethod;
+        this.paidAt = paidAt;
+    }
+
+    private void requireManual() {
+        if (this.priceQuoteId != null) {
+            throw new InvoiceException(InvoiceException.Reason.ILLEGAL_STATE,
+                    "Invoice " + this.number + " is settled by the payment of its price quote");
+        }
     }
 
     public void markCorrected() {
