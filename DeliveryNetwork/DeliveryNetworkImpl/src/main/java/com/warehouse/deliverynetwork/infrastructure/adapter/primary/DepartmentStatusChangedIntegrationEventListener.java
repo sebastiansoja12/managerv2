@@ -5,12 +5,14 @@ import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener
 import com.warehouse.deliverynetwork.application.port.primary.DeliveryNetworkPort;
 import com.warehouse.organisationstructure.department.api.dto.DepartmentStatusDto;
 import com.warehouse.organisationstructure.department.api.event.DepartmentStatusChangedIntegrationEvent;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
-@Slf4j
 public class DepartmentStatusChangedIntegrationEventListener {
+
+    private static final Logger log = LoggerFactory.getLogger(DepartmentStatusChangedIntegrationEventListener.class);
 
     private final DeliveryNetworkPort deliveryNetworkPort;
 
