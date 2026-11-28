@@ -25,7 +25,9 @@ public enum E2EUser {
     OPERATOR_B_SUPPLIER(new UserId(2203L), "e2e.b.supplier@manager.local", E2EOperators.OPERATOR_B, AccountLevel.USER,
             Permissions.SUPPLIER),
     OPERATOR_B_USER(new UserId(2204L), "e2e.b.user@manager.local", E2EOperators.OPERATOR_B, AccountLevel.USER,
-            Set.of());
+            Set.of()),
+    OPERATOR_B_SUPERADMIN(new UserId(2205L), "e2e.b.superadmin@manager.local", E2EOperators.OPERATOR_B,
+            AccountLevel.SUPERADMIN, Permissions.ADMIN);
 
     public static final String PASSWORD = "E2e-Mcp-Password-1";
 

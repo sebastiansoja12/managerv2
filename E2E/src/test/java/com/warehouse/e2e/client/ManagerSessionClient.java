@@ -93,7 +93,11 @@ public class ManagerSessionClient {
     }
 
     public JsonNode json(final HttpResponse<String> response) {
-        return JSON_MAPPER.readTree(response.body());
+        return json(response.body());
+    }
+
+    public JsonNode json(final String body) {
+        return JSON_MAPPER.readTree(body);
     }
 
     private ManagerSessionClient authenticate(final String loginPath, final String username, final String password) {

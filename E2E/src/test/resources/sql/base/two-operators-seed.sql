@@ -34,7 +34,10 @@ VALUES (2101, 'e2e.a.admin@manager.local', '$2y$10$BR2Q1zrLZka3GHcKxEv3TumUwKrt2
         'Supplier', 'OperatorB', 'e2e.b.supplier@manager.local', 'SUPPLIER', 2002, false, now(), now(), 'pl', false,
         2002),
        (2204, 'e2e.b.user@manager.local', '$2y$10$BR2Q1zrLZka3GHcKxEv3TumUwKrt2Z5MOROGtRlhIqHEQeQxWnjFq',
-        'User', 'OperatorB', 'e2e.b.user@manager.local', 'USER', 2002, false, now(), now(), 'pl', false, 2002)
+        'User', 'OperatorB', 'e2e.b.user@manager.local', 'USER', 2002, false, now(), now(), 'pl', false, 2002),
+       (2205, 'e2e.b.superadmin@manager.local', '$2y$10$BR2Q1zrLZka3GHcKxEv3TumUwKrt2Z5MOROGtRlhIqHEQeQxWnjFq',
+        'Superadmin', 'OperatorB', 'e2e.b.superadmin@manager.local', 'SUPERADMIN', 2002, false, now(), now(), 'pl',
+        false, 2002)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO role_permissions (id, name)
@@ -47,7 +50,7 @@ SELECT setval(pg_get_serial_sequence('role_permissions', 'id'), (SELECT MAX(id) 
 
 INSERT INTO users_role_permissions (user_id, permission_id)
 SELECT granted.user_id, permission.id
-FROM (VALUES (2101, 'ROLE_ADMIN_'), (2201, 'ROLE_ADMIN_'), (2101, 'ROLE_MANAGER_'), (2201, 'ROLE_MANAGER_'),
+FROM (VALUES (2101, 'ROLE_ADMIN_'), (2201, 'ROLE_ADMIN_'), (2205, 'ROLE_ADMIN_'), (2205, 'ROLE_MANAGER_'), (2101, 'ROLE_MANAGER_'), (2201, 'ROLE_MANAGER_'),
              (2102, 'ROLE_MANAGER_'), (2202, 'ROLE_MANAGER_'), (2103, 'ROLE_SUPPLIER_'),
              (2203, 'ROLE_SUPPLIER_')) AS granted(user_id, permission_prefix)
          JOIN role_permissions permission ON permission.name LIKE granted.permission_prefix || '%'
@@ -82,3 +85,43 @@ VALUES (2301, 'Jan', 'NadawcaA', '+48111222333', 'nadawca.a@manager.local', 'Kat
         'CREATED', 'PARENT', now(), now(), false, 'MEDIUM', 'STANDARD', false, 25.00, 'PLN', 30.000, 20.000, 10.000,
         'CM', 2.500, 'KG', '8d1f2a40-2302-4e8a-9f21-0e2d3c4b2302', 'E2E-OPERATOR-B-2302', 2002, 'NOT_REQUIRED')
 ON CONFLICT DO NOTHING;
+
+INSERT INTO price_lists (id, operator_id, template, currency, insurance_percent, vat_percent, updated_at)
+SELECT o.operator_id, o.operator_id, false, t.currency, t.insurance_percent, t.vat_percent, now()
+FROM operators o
+         CROSS JOIN price_lists t
+WHERE t.template = true
+  AND o.operator_id IN (2001, 2002)
+  AND NOT EXISTS (SELECT 1 FROM price_lists existing WHERE existing.operator_id = o.operator_id);
+
+INSERT INTO price_list_size_classes (price_list_id, position, code, max_length_cm, max_width_cm, max_height_cm, net_price)
+SELECT c.id, s.position, s.code, s.max_length_cm, s.max_width_cm, s.max_height_cm, s.net_price
+FROM price_lists c
+         JOIN price_lists t ON t.template = true
+         JOIN price_list_size_classes s ON s.price_list_id = t.id
+WHERE c.operator_id IN (2001, 2002)
+  AND NOT EXISTS (SELECT 1 FROM price_list_size_classes x WHERE x.price_list_id = c.id);
+
+INSERT INTO price_list_weight_bands (price_list_id, position, from_kg, to_kg, net_surcharge)
+SELECT c.id, w.position, w.from_kg, w.to_kg, w.net_surcharge
+FROM price_lists c
+         JOIN price_lists t ON t.template = true
+         JOIN price_list_weight_bands w ON w.price_list_id = t.id
+WHERE c.operator_id IN (2001, 2002)
+  AND NOT EXISTS (SELECT 1 FROM price_list_weight_bands x WHERE x.price_list_id = c.id);
+
+INSERT INTO price_list_service_levels (price_list_id, service_level, multiplier)
+SELECT c.id, s.service_level, s.multiplier
+FROM price_lists c
+         JOIN price_lists t ON t.template = true
+         JOIN price_list_service_levels s ON s.price_list_id = t.id
+WHERE c.operator_id IN (2001, 2002)
+  AND NOT EXISTS (SELECT 1 FROM price_list_service_levels x WHERE x.price_list_id = c.id);
+
+INSERT INTO price_list_delivery_methods (price_list_id, delivery_method, surcharge)
+SELECT c.id, d.delivery_method, d.surcharge
+FROM price_lists c
+         JOIN price_lists t ON t.template = true
+         JOIN price_list_delivery_methods d ON d.price_list_id = t.id
+WHERE c.operator_id IN (2001, 2002)
+  AND NOT EXISTS (SELECT 1 FROM price_list_delivery_methods x WHERE x.price_list_id = c.id);
