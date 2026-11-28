@@ -6,10 +6,12 @@ import java.time.Instant;
 
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxEventRepository;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class OutboxCleanup {
+
+    private static final Logger log = LoggerFactory.getLogger(OutboxCleanup.class);
 
     private final OutboxEventRepository repository;
     private final Clock clock;

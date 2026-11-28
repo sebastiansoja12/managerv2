@@ -10,10 +10,12 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import com.warehouse.eventoutbox.outbox.application.service.OutboxCleanup;
 import com.warehouse.eventoutbox.outbox.application.service.OutboxRelay;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class OutboxRelayScheduler implements SmartLifecycle {
+
+    private static final Logger log = LoggerFactory.getLogger(OutboxRelayScheduler.class);
 
     private final OutboxRelay relay;
     private final OutboxCleanup cleanup;

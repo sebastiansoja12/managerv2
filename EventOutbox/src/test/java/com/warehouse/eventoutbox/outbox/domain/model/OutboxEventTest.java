@@ -42,7 +42,7 @@ class OutboxEventTest {
     @Test
     void shouldBecomeDeadWhenRetryPolicyIsExhausted() {
         final OutboxEvent event = pendingEvent("SH-1");
-        final OutboxRetryPolicy singleAttempt = new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1);
+        final OutboxRetryPolicy singleAttempt = new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1, Duration.ofSeconds(30));
 
         event.registerFailedAttempt(singleAttempt, "serialization failed", NOW);
 
@@ -52,9 +52,31 @@ class OutboxEventTest {
     }
 
     @Test
+    void shouldKeepAttemptCountAfterTransientFailure() {
+        final OutboxEvent event = pendingEvent("SH-1");
+
+        event.registerTransientFailure(retryPolicy(), "broker unavailable", NOW);
+
+        assertThat(event.getStatus()).isEqualTo(OutboxEventStatus.PENDING);
+        assertThat(event.getAttemptCount()).isZero();
+        assertThat(event.getNextAttemptAt()).isEqualTo(NOW.plusSeconds(30));
+        assertThat(event.getLastError()).isEqualTo("broker unavailable");
+    }
+
+    @Test
+    void shouldMoveNextAttemptToLeaseWhenClaimed() {
+        final OutboxEvent event = pendingEvent("SH-1");
+
+        event.claim(NOW.plusSeconds(20));
+
+        assertThat(event.getNextAttemptAt()).isEqualTo(NOW.plusSeconds(20));
+        assertThat(event.getAttemptCount()).isZero();
+    }
+
+    @Test
     void shouldRejectPublishingDeadEvent() {
         final OutboxEvent event = pendingEvent("SH-1");
-        event.registerFailedAttempt(new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1),
+        event.registerFailedAttempt(new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1, Duration.ofSeconds(30)),
                 "serialization failed", NOW);
 
         assertThatThrownBy(() -> event.markPublished(NOW))

@@ -10,10 +10,12 @@ import org.springframework.util.ClassUtils;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class IntegrationEventTypeScanner {
+
+    private static final Logger log = LoggerFactory.getLogger(IntegrationEventTypeScanner.class);
 
     private final ClassLoader classLoader;
 

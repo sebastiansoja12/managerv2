@@ -38,6 +38,6 @@ public final class OutboxFixture {
     }
 
     public static OutboxRetryPolicy retryPolicy() {
-        return new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofMinutes(5), 10);
+        return new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofMinutes(5), 10, Duration.ofSeconds(30));
     }
 }

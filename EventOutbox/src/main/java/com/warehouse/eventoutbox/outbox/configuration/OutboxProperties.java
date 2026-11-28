@@ -28,7 +28,8 @@ public record OutboxProperties(@DefaultValue("false") boolean enabled,
 
     public record Retry(@DefaultValue("5s") Duration initialDelay,
                         @DefaultValue("5m") Duration maxDelay,
-                        @DefaultValue("10") int maxAttempts) {
+                        @DefaultValue("10") int maxAttempts,
+                        @DefaultValue("30s") Duration transientDelay) {
     }
 
     public record Cleanup(@DefaultValue("7d") Duration retention,

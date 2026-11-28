@@ -27,6 +27,7 @@ import com.warehouse.eventoutbox.outbox.domain.service.OutboxRetryPolicy;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.primary.OutboxRelayScheduler;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.EventMetadataFactory;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.KafkaOutboxDeadLetterAdapter;
+import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.KafkaOutboxSendFailureClassifier;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.IntegrationEventOutboxAdapter;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.OutboxEventJpaRepository;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.OutboxEventRepositoryImpl;
@@ -116,7 +117,9 @@ public class OutboxConfiguration {
                 new PostgresOutboxRelayLock(jdbcTemplate, relay.lockKey()),
                 new OutboxEventSenderServiceAdapter(kafkaTemplate, outboxTracing.getIfAvailable(() -> OutboxTracing.NOOP)),
                 new KafkaOutboxDeadLetterAdapter(kafkaTemplate, properties.deadLetterTopic()),
-                new OutboxRetryPolicy(retry.initialDelay(), retry.maxDelay(), retry.maxAttempts()),
+                new OutboxRetryPolicy(retry.initialDelay(), retry.maxDelay(), retry.maxAttempts(),
+                        retry.transientDelay()),
+                new KafkaOutboxSendFailureClassifier(),
                 outboxPublicationMetrics,
                 new TransactionTemplate(transactionManager),
                 outboxSendExecutor,

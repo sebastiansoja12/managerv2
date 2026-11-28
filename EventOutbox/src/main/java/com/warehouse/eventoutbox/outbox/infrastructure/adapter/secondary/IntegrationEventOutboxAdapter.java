@@ -19,10 +19,12 @@ import com.warehouse.eventoutbox.outbox.domain.service.OutboxEventFactory;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.mapper.OutboxEventHeadersMapper;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.mapper.OutboxEventPayloadMapper;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class IntegrationEventOutboxAdapter implements IntegrationEventPublisher {
+
+    private static final Logger log = LoggerFactory.getLogger(IntegrationEventOutboxAdapter.class);
 
     private final IntegrationEventRegistry registry;
     private final OutboxEventRepository repository;

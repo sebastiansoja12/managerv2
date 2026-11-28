@@ -10,10 +10,12 @@ import com.warehouse.eventoutbox.kafka.KafkaEventHeaders;
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxDeadLetterPort;
 import com.warehouse.eventoutbox.outbox.domain.model.OutboxEvent;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class KafkaOutboxDeadLetterAdapter implements OutboxDeadLetterPort {
+
+    private static final Logger log = LoggerFactory.getLogger(KafkaOutboxDeadLetterAdapter.class);
 
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final String topic;

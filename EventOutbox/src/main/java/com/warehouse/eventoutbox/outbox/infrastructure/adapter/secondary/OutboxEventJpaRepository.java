@@ -4,8 +4,11 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -32,6 +35,10 @@ public interface OutboxEventJpaRepository extends JpaRepository<OutboxEventEntit
                                             final Pageable pageable);
 
     List<OutboxEventEntity> findAllByEventIdIn(final Collection<EventId> eventIds);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT outboxEvent FROM OutboxEventEntity outboxEvent WHERE outboxEvent.eventId IN :eventIds")
+    List<OutboxEventEntity> findAllForUpdateByEventIdIn(@Param("eventIds") final Collection<EventId> eventIds);
 
     @Query("""
             SELECT outboxEvent.sequenceNumber FROM OutboxEventEntity outboxEvent

@@ -68,7 +68,7 @@ class OutboxEventRepositoryImplTest {
         this.repository.save(dead);
         this.repository.save(blocked);
         this.repository.save(unkeyed);
-        dead.registerFailedAttempt(new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1),
+        dead.registerFailedAttempt(new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1, Duration.ofSeconds(30)),
                 "serialization failed", NOW);
         this.repository.saveAll(List.of(dead));
 

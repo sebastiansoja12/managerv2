@@ -12,7 +12,8 @@ public class IntegrationEventListenerConfiguration {
 
     @Bean
     public static IntegrationEventListenerRegistrar integrationEventListenerRegistrar(
-            final ObjectProvider<IntegrationEventRegistry> integrationEventRegistry) {
-        return new IntegrationEventListenerRegistrar(integrationEventRegistry);
+            final ObjectProvider<IntegrationEventRegistry> integrationEventRegistry,
+            final ObjectProvider<IntegrationEventTopicProperties> integrationEventTopicProperties) {
+        return new IntegrationEventListenerRegistrar(integrationEventRegistry, integrationEventTopicProperties);
     }
 }

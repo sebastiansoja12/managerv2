@@ -8,10 +8,12 @@ import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPubl
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class DomainEventTranslationBridge {
+
+    private static final Logger log = LoggerFactory.getLogger(DomainEventTranslationBridge.class);
 
     private final IntegrationEventTranslationRegistry translationRegistry;
     private final IntegrationEventPublisher integrationEventPublisher;

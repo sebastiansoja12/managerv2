@@ -10,10 +10,12 @@ import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxEventSe
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxTracing;
 import com.warehouse.eventoutbox.outbox.domain.model.OutboxEvent;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class OutboxEventSenderServiceAdapter implements OutboxEventSenderServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(OutboxEventSenderServiceAdapter.class);
 
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final OutboxTracing tracing;
