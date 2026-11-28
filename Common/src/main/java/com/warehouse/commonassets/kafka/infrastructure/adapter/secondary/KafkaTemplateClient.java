@@ -10,7 +10,8 @@ import com.warehouse.commonassets.event.integration.context.OperatorAwareEvent;
 import com.warehouse.commonassets.kafka.infrastructure.annotation.KafkaTopic;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.commonassets.repository.OperatorDetails;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.env.Environment;
@@ -23,9 +24,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
-@Slf4j
 @Component
 public class KafkaTemplateClient {
+
+    private static final Logger log = LoggerFactory.getLogger(KafkaTemplateClient.class);
 
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;

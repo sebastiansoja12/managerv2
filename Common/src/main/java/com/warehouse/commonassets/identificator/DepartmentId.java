@@ -4,7 +4,6 @@ import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
 import java.util.Objects;
-import java.util.UUID;
 
 @Embeddable
 public class DepartmentId implements Serializable {
@@ -18,7 +17,7 @@ public class DepartmentId implements Serializable {
     }
 
     public static DepartmentId generate() {
-        return new DepartmentId(Math.abs(UUID.randomUUID().getLeastSignificantBits()));
+        return new DepartmentId(TimeOrderedIdGenerator.nextValue());
     }
 
     public Long value() {

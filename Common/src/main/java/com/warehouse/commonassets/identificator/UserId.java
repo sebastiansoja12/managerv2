@@ -13,7 +13,6 @@ public record UserId(Long value) implements Serializable {
         return value;
     }
 
-    // TODO
     @JsonIgnore
     public boolean isAdmin() {
         return this.value > 1000;

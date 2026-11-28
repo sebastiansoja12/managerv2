@@ -4,7 +4,6 @@ import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
 import java.util.Objects;
-import java.util.UUID;
 
 @Embeddable
 public class DeliveryAreaId implements Serializable {
@@ -19,7 +18,7 @@ public class DeliveryAreaId implements Serializable {
     }
 
     public static DeliveryAreaId generate() {
-        return new DeliveryAreaId(Math.abs(UUID.randomUUID().getLeastSignificantBits()));
+        return new DeliveryAreaId(TimeOrderedIdGenerator.nextValue());
     }
 
     public Long value() {

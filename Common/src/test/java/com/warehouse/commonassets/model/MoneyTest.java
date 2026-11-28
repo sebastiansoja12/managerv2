@@ -82,4 +82,18 @@ class MoneyTest {
         assertThatThrownBy(() -> pln.subtract(eur)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> pln.compareTo(eur)).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void shouldBeEqualRegardlessOfAmountScale() {
+        final Money first = Money.from(new BigDecimal("10.0"), Currency.PLN);
+        final Money second = Money.from(new BigDecimal("10.00"), Currency.PLN);
+
+        assertThat(first).isEqualTo(second);
+        assertThat(first.hashCode()).isEqualTo(second.hashCode());
+    }
+
+    @Test
+    void shouldNotBeEqualForDifferentCurrencies() {
+        assertThat(Money.from(BigDecimal.TEN, Currency.PLN)).isNotEqualTo(Money.from(BigDecimal.TEN, Currency.EUR));
+    }
 }

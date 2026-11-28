@@ -11,10 +11,6 @@ import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToke
 import ch.qos.logback.classic.pattern.ClassicConverter;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 
-/**
- * Resolves log context from the authentication active when the event is logged, so code running inside
- * {@code OperatorContext.runAs} is logged as that operator. Falls back to the MDC value set by request filters.
- */
 abstract class SecurityContextLogConverter extends ClassicConverter {
 
     static final String NOT_AVAILABLE = "N/A";

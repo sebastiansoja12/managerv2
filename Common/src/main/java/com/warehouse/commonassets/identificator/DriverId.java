@@ -3,7 +3,6 @@ package com.warehouse.commonassets.identificator;
 import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
-import java.util.UUID;
 
 @Embeddable
 public record DriverId(Long value) implements ObjectValue<Long>, Serializable {
@@ -13,7 +12,7 @@ public record DriverId(Long value) implements ObjectValue<Long>, Serializable {
     }
 
     public static DriverId generate() {
-        return new DriverId(Math.abs(UUID.randomUUID().getLeastSignificantBits()));
+        return new DriverId(TimeOrderedIdGenerator.nextValue());
     }
 
     public Long getValue() {
