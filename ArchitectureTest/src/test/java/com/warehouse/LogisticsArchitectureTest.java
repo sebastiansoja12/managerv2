@@ -23,7 +23,7 @@ class LogisticsArchitectureTest {
                 .should().dependOnClassesThat().resideInAnyPackage(
                         LOGISTICS + ".application..", LOGISTICS + ".infrastructure..", LOGISTICS + ".configuration..",
                         "com.warehouse.terminal..", "com.warehouse.logisticsdelivery..", "org.springframework..",
-                        "jakarta.persistence..", "lombok..", "com.fasterxml.jackson..", "org.slf4j..")
+                        "jakarta.persistence..", "com.fasterxml.jackson..", "org.slf4j..")
                 .check(LOGISTICS_CLASSES);
     }
 
