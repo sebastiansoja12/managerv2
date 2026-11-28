@@ -1,6 +1,5 @@
 package com.warehouse.deliverytoken;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.reset;
@@ -61,7 +60,6 @@ public class DeliveryTokenIntegrationTest {
 
     @Test
     void shouldProtectDelivery() {
-        // given
         final DeliveryTokenRequest request = new DeliveryTokenRequest(
                 createDeliveryRequests(1L, null, null, null, "1"),
                 new Supplier("dwvscq")
@@ -69,9 +67,7 @@ public class DeliveryTokenIntegrationTest {
         final Parcel parcel = new Parcel(1L, null, ShipmentType.PARENT, "KT1");
         when(parcelServicePort.downloadParcel(new ParcelId(1L)))
                 .thenReturn(parcel);
-        // when
         final DeliveryTokenResponse response = deliveryTokenPort.protect(request);
-        // then
         final String token = response.getPackageResponses().stream()
                         .map(DeliveryPackageResponse::getProtectedDelivery)
                         .map(ProtectedDelivery::getProtectionToken)
@@ -81,7 +77,6 @@ public class DeliveryTokenIntegrationTest {
 
     @Test
     void shouldThrowCommunicationException() {
-        // given
         final String exceptionMessage = "Connection with %s could not be established";
         final String domainName = "Shipment";
         final int code = 400;
@@ -91,9 +86,7 @@ public class DeliveryTokenIntegrationTest {
         );
         when(parcelServicePort.downloadParcel(new ParcelId(1L)))
                 .thenThrow(new CommunicationException(domainName));
-        // when
         final Executable executable = () -> deliveryTokenPort.protect(request);
-        // then
         final CommunicationException exception = assertThrows(CommunicationException.class, executable);
         assertEquals(String.format(exceptionMessage, domainName), exception.getMessage());
         assertEquals(code, exception.getCode());
@@ -101,7 +94,6 @@ public class DeliveryTokenIntegrationTest {
 
     @Test
     void shouldThrowTechnicalException() {
-        // given
         final String exceptionMessage = "Http exception while connecting with %s service";
         final String domainName = "Shipment";
         final int code = 500;
@@ -111,9 +103,7 @@ public class DeliveryTokenIntegrationTest {
         );
         when(parcelServicePort.downloadParcel(new ParcelId(1L)))
                 .thenThrow(new TechnicalException(domainName));
-        // when
         final Executable executable = () -> deliveryTokenPort.protect(request);
-        // then
         final TechnicalException exception = assertThrows(TechnicalException.class, executable);
         assertEquals(String.format(exceptionMessage, domainName), exception.getMessage());
         assertEquals(code, exception.getCode());
@@ -121,7 +111,6 @@ public class DeliveryTokenIntegrationTest {
 
     @Test
     void shouldThrowExceptionWhenSupplierIsNotAllowed() {
-        // given
         final String exceptionMessage = "Supplier %s does not have any access to deliveries";
         final String supplierCode = "abc";
         final DeliveryTokenRequest request = new DeliveryTokenRequest(
@@ -131,9 +120,7 @@ public class DeliveryTokenIntegrationTest {
         final Parcel parcel = new Parcel(1L, null, ShipmentType.PARENT, "KT1");
         when(parcelServicePort.downloadParcel(new ParcelId(1L)))
                 .thenReturn(parcel);
-        // when
         final Executable executable = () -> deliveryTokenPort.protect(request);
-        // then
         final SupplierNotAllowedException exception = assertThrows(SupplierNotAllowedException.class, executable);
         assertEquals(String.format(exceptionMessage, supplierCode), exception.getMessage());
     }

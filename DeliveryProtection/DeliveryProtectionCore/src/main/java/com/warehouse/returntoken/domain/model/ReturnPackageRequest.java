@@ -5,11 +5,6 @@ import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 
-import lombok.Builder;
-import lombok.Setter;
-
-@Setter
-@Builder
 public class ReturnPackageRequest {
     private final ShipmentId shipmentId;
     private final DepartmentCode departmentCode;
@@ -47,5 +42,50 @@ public class ReturnPackageRequest {
 
     public SupplierCode getSupplierCode() {
         return supplierCode;
+    }
+
+    public static ReturnPackageRequestBuilder builder() {
+        return new ReturnPackageRequestBuilder();
+    }
+
+    public static class ReturnPackageRequestBuilder {
+
+        private ShipmentId shipmentId;
+        private DepartmentCode departmentCode;
+        private SupplierCode supplierCode;
+        private DeliveryStatus deliveryStatus;
+        private Boolean locked;
+
+        ReturnPackageRequestBuilder() {
+        }
+
+        public ReturnPackageRequestBuilder shipmentId(final ShipmentId shipmentId) {
+            this.shipmentId = shipmentId;
+            return this;
+        }
+
+        public ReturnPackageRequestBuilder departmentCode(final DepartmentCode departmentCode) {
+            this.departmentCode = departmentCode;
+            return this;
+        }
+
+        public ReturnPackageRequestBuilder supplierCode(final SupplierCode supplierCode) {
+            this.supplierCode = supplierCode;
+            return this;
+        }
+
+        public ReturnPackageRequestBuilder deliveryStatus(final DeliveryStatus deliveryStatus) {
+            this.deliveryStatus = deliveryStatus;
+            return this;
+        }
+
+        public ReturnPackageRequestBuilder locked(final Boolean locked) {
+            this.locked = locked;
+            return this;
+        }
+
+        public ReturnPackageRequest build() {
+            return new ReturnPackageRequest(shipmentId, departmentCode, supplierCode, deliveryStatus, locked);
+        }
     }
 }

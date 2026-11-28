@@ -1,6 +1,5 @@
 package com.warehouse.returntoken.domain.vo;
 
-
 import java.util.List;
 import java.util.Map;
 
@@ -13,13 +12,12 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.returntoken.domain.model.ReturnPackageRequest;
 
-import lombok.Builder;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-
-@Slf4j
-@Builder
 public class ReturnTokenRequest {
+    private static final Logger log = LoggerFactory.getLogger(ReturnTokenRequest.class);
+
     private final List<ReturnPackageRequest> returnPackageRequests;
     private final Supplier supplier;
 
@@ -63,4 +61,30 @@ public class ReturnTokenRequest {
                 .toList();
     }
 
+    public static ReturnTokenRequestBuilder builder() {
+        return new ReturnTokenRequestBuilder();
+    }
+
+    public static class ReturnTokenRequestBuilder {
+
+        private List<ReturnPackageRequest> returnPackageRequests;
+        private Supplier supplier;
+
+        ReturnTokenRequestBuilder() {
+        }
+
+        public ReturnTokenRequestBuilder returnPackageRequests(final List<ReturnPackageRequest> returnPackageRequests) {
+            this.returnPackageRequests = returnPackageRequests;
+            return this;
+        }
+
+        public ReturnTokenRequestBuilder supplier(final Supplier supplier) {
+            this.supplier = supplier;
+            return this;
+        }
+
+        public ReturnTokenRequest build() {
+            return new ReturnTokenRequest(returnPackageRequests, supplier);
+        }
+    }
 }

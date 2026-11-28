@@ -1,6 +1,5 @@
 package com.warehouse.deliverytoken;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
@@ -46,7 +45,6 @@ public class DeliveryTokenPortImplTest {
     
     @Test
     void shouldProtectTheDelivery() {
-		// given
 		final DeliveryTokenRequest request = new DeliveryTokenRequest(
                 createDeliveryRequests(1L, null, null, null, "1"),
                 new Supplier("abc")
@@ -69,30 +67,24 @@ public class DeliveryTokenPortImplTest {
 		doReturn(expectedResponse)
                 .when(deliveryTokenServicePort)
                 .protect(request);
-		// when
 		final DeliveryTokenResponse response = deliveryTokenPort.protect(request);
-		// then
 		assertEquals(expectedResponse.getPackageResponses(), response.getPackageResponses());
     }
 
     @Test
     void shouldFailWhenParcelIdIsMissing() {
-        // given
         final String exceptionMessage = "Missing parcel in request";
         final DeliveryTokenRequest request = new DeliveryTokenRequest(
                 createDeliveryRequests(null, null, null, null, "1"),
                 new Supplier("abc")
         );
-        // when
         final Executable executable = () -> deliveryTokenPort.protect(request);
-        // then
         final MissingParcelIdException exception = assertThrows(MissingParcelIdException.class, executable);
         assertEquals(exceptionMessage, exception.getMessage());
     }
     
     @Test
     void shouldThrowCommunicationException() {
-		// given
         final String exceptionMessage = "Connection with %s could not be established";
         final int code = 400;
         final String domainName = "Shipment";
@@ -105,9 +97,7 @@ public class DeliveryTokenPortImplTest {
 		doThrow(new CommunicationException(domainName))
                 .when(parcelServicePort)
                 .downloadParcel(parcelId);
-        // when
         final Executable executable = () -> deliveryTokenPort.protect(request);
-        // then
         final CommunicationException exception = assertThrows(CommunicationException.class, executable);
         assertEquals(String.format(exceptionMessage, domainName), exception.getMessage());
         assertEquals(code, exception.getCode());

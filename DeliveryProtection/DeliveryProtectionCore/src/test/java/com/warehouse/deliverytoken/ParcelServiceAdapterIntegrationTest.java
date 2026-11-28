@@ -1,6 +1,5 @@
 package com.warehouse.deliverytoken;
 
-
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -65,40 +64,31 @@ public class ParcelServiceAdapterIntegrationTest {
 
     @Test
     void shouldDownloadParcel() {
-        // given
         final Resource resource = new ClassPathResource(PARCEL_RESPONSE_JSON_URL);
         final ParcelId parcelId = new ParcelId(PARCEL_ID);
         mockRestServiceServer.expect(requestTo(String.format(URL, PARCEL_ID)))
                 .andRespond(withSuccess(resource, MediaType.APPLICATION_JSON));
-        // when
         final Parcel parcel = parcelServiceAdapter.downloadParcel(parcelId);
-        // then
         mockRestServiceServer.verify();
         assertNotNull(parcel);
     }
 
     @Test
     void shouldFailAndThrowTechnicalException() {
-        // given
         final ParcelId parcelId = new ParcelId(PARCEL_ID);
         mockRestServiceServer.expect(requestTo(String.format(URL, PARCEL_ID)))
                 .andRespond(withServerError());
-        // when
         final Executable executable = () -> parcelServiceAdapter.downloadParcel(parcelId);
-        // then
         assertThrows(TechnicalException.class, executable);
         mockRestServiceServer.verify();
     }
 
     @Test
     void shouldFailAndThrowBusinessException() {
-        // given
         final ParcelId parcelId = new ParcelId(PARCEL_ID);
         mockRestServiceServer.expect(requestTo(String.format(URL, PARCEL_ID)))
                 .andRespond(withResourceNotFound());
-        // when
         final Executable executable = () -> parcelServiceAdapter.downloadParcel(parcelId);
-        // then
         assertThrows(CommunicationException.class, executable);
         mockRestServiceServer.verify();
     }
