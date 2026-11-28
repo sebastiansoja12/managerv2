@@ -6,6 +6,8 @@ import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.platformadministration.application.port.primary.OperatorSettingsPort;
 import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
 import com.warehouse.platformadministration.domain.vo.OperatorShipmentSettings;
+import com.warehouse.platformadministration.infrastructure.adapter.primary.api.ChangeOperatorPaymentsRequest;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -45,6 +47,14 @@ public class OperatorSettingsController {
                                                                       @RequestBody final Map<String, Object> request) {
         return ResponseEntity.ok(operatorSettingsPort.updateShipmentSettings(OperatorId.of(operatorId),
                 new OperatorShipmentSettings(request)).values());
+    }
+
+    @PutMapping("/payments")
+    public ResponseEntity<Map<String, Object>> changePayments(@PathVariable @Positive final Long operatorId,
+                                                              @Valid @RequestBody
+                                                              final ChangeOperatorPaymentsRequest request) {
+        return ResponseEntity.ok(operatorSettingsPort.changePayments(OperatorId.of(operatorId),
+                request.paymentsEnabled()).values());
     }
 
     @ExceptionHandler(OperatorNotFoundException.class)

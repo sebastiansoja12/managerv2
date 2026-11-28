@@ -58,4 +58,21 @@ class OperatorSettingsPortImplTest {
 
         assertThrows(OperatorNotFoundException.class, () -> port.findShipmentSettings(OPERATOR_ID));
     }
+
+    @Test
+    void shouldChangePaymentsInsideOperatorScope() {
+        final OperatorShipmentSettings settings = new OperatorShipmentSettings(
+                Map.of("paymentConfiguration", Map.of("paymentsEnabled", true)));
+        when(operatorServicePort.findScope(OPERATOR_ID)).thenReturn(Optional.of(SCOPE));
+        when(settingsServicePort.updatePaymentsEnabled(SCOPE, true)).thenReturn(settings);
+
+        assertThat(port.changePayments(OPERATOR_ID, true)).isEqualTo(settings);
+    }
+
+    @Test
+    void shouldRejectChangingPaymentsOfUnknownOperator() {
+        when(operatorServicePort.findScope(OPERATOR_ID)).thenReturn(Optional.empty());
+
+        assertThrows(OperatorNotFoundException.class, () -> port.changePayments(OPERATOR_ID, true));
+    }
 }

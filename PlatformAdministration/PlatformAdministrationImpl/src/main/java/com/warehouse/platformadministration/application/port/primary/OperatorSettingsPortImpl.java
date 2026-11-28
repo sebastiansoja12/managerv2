@@ -39,6 +39,15 @@ public class OperatorSettingsPortImpl implements OperatorSettingsPort {
         return updatedSettings;
     }
 
+    @Override
+    public OperatorShipmentSettings changePayments(final OperatorId operatorId, final boolean paymentsEnabled) {
+        final OperatorShipmentSettings updatedSettings = operatorShipmentSettingsServicePort.updatePaymentsEnabled(
+                scope(operatorId), paymentsEnabled);
+        log.info("Platform owner {} payments of operator {}", paymentsEnabled ? "enabled" : "disabled",
+                operatorId.value());
+        return updatedSettings;
+    }
+
     private OperatorScope scope(final OperatorId operatorId) {
         return operatorServicePort.findScope(operatorId)
                 .orElseThrow(() -> new OperatorNotFoundException(operatorId));

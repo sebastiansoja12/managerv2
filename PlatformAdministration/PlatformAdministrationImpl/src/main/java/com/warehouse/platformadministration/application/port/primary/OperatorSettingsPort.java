@@ -8,4 +8,6 @@ public interface OperatorSettingsPort {
     OperatorShipmentSettings findShipmentSettings(final OperatorId operatorId);
 
     OperatorShipmentSettings updateShipmentSettings(final OperatorId operatorId, final OperatorShipmentSettings settings);
+
+    OperatorShipmentSettings changePayments(final OperatorId operatorId, final boolean paymentsEnabled);
 }
