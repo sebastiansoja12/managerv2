@@ -8,10 +8,12 @@ import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.SupplierServicePort;
 import com.warehouse.logistics.domain.vo.SupplierAssignment;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class ShipmentCollectPortImpl implements ShipmentCollectPort {
+
+    private static final Logger log = LoggerFactory.getLogger(ShipmentCollectPortImpl.class);
 
     private final DeliveryCollectServicePort deliveryCollectServicePort;
 

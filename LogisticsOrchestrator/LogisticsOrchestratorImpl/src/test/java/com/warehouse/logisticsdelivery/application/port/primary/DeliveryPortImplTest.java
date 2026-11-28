@@ -57,6 +57,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
 import static com.warehouse.logisticsdelivery.DeliveryFixture.DESTINATION_DEPARTMENT_ID;
@@ -453,8 +454,8 @@ class DeliveryPortImplTest {
         replaced.replaceByPalletDelivery(palletDelivery.getDeliveryId(), USER_ID);
         when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.pallet("pallet-1"), DeliveryType.OUTBOUND))
                 .thenReturn(Optional.of(palletDelivery));
-        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(new ShipmentId(10L)),
-                DeliveryType.OUTBOUND)).thenReturn(Optional.of(shipmentDelivery(new ShipmentId(10L))));
+        when(this.deliveryRepository.findTargetIdsWithCurrentDelivery(DeliveryTargetType.SHIPMENT, List.of("10"),
+                DeliveryType.OUTBOUND)).thenReturn(Set.of("10"));
         when(this.deliveryRepository.findReplacedBy(palletDelivery.getDeliveryId())).thenReturn(List.of(replaced));
 
         this.deliveryPort.unloadPalletDelivery(new UnloadPalletDeliveryCommand(new PalletId("pallet-1"),
@@ -474,7 +475,7 @@ class DeliveryPortImplTest {
         when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(new ShipmentId(10L)),
                 DeliveryType.OUTBOUND)).thenReturn(Optional.of(replaced));
         when(this.deliveryRepository.findReplacedBy(palletDelivery.getDeliveryId())).thenReturn(List.of(replaced));
-        when(this.shipmentServicePort.isCanceled(new ShipmentId(10L))).thenReturn(true);
+        when(this.shipmentServicePort.findCanceled(List.of(new ShipmentId(10L)))).thenReturn(Set.of(new ShipmentId(10L)));
 
         this.deliveryPort.unloadPalletDelivery(new UnloadPalletDeliveryCommand(new PalletId("pallet-1"),
                 List.of(new ShipmentId(10L)), DESTINATION_DEPARTMENT_ID, USER_ID));

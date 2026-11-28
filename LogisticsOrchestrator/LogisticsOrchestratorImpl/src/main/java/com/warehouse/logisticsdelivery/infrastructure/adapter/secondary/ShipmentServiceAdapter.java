@@ -12,6 +12,7 @@ import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 
 public class ShipmentServiceAdapter implements ShipmentServicePort {
@@ -56,11 +57,8 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
     }
 
     @Override
-    public boolean isCanceled(final ShipmentId shipmentId) {
-        return Optional.ofNullable(this.shipmentApiService.getShipment(shipmentId))
-                .map(ShipmentDetailsDto::status)
-                .filter(ShipmentStatus.CANCELED::equals)
-                .isPresent();
+    public Set<ShipmentId> findCanceled(final Collection<ShipmentId> shipmentIds) {
+        return shipmentIds.isEmpty() ? Set.of() : this.shipmentApiService.findCanceledShipmentIds(shipmentIds);
     }
 
     @Override

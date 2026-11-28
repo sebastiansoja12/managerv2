@@ -25,7 +25,10 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Root;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.Optional;
 
 public class DeliveryRepositoryImpl implements DeliveryRepository {
@@ -193,6 +196,23 @@ public class DeliveryRepositoryImpl implements DeliveryRepository {
                 .list().stream()
                 .map(mapper::toDomain)
                 .toList();
+    }
+
+    @Override
+    public Set<String> findTargetIdsWithCurrentDelivery(final DeliveryTargetType targetType,
+                                                        final Collection<String> targetIds,
+                                                        final DeliveryType type) {
+        if (targetIds.isEmpty()) {
+            return Set.of();
+        }
+        return repository.createCriteria(DeliveryEntity.class)
+                .eq("targetType", targetType)
+                .in("targetId", targetIds)
+                .eq("type", type)
+                .ne("status", DeliveryLifecycleStatus.CANCELED)
+                .list().stream()
+                .map(DeliveryEntity::getTargetId)
+                .collect(Collectors.toSet());
     }
 
     @Override

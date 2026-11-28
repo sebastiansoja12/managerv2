@@ -4,10 +4,12 @@ import org.springframework.core.Ordered;
 import org.springframework.ws.context.MessageContext;
 import org.springframework.ws.server.EndpointExceptionResolver;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class LoggingSoapEndpointExceptionResolver implements EndpointExceptionResolver, Ordered {
+
+    private static final Logger log = LoggerFactory.getLogger(LoggingSoapEndpointExceptionResolver.class);
 
     @Override
     public boolean resolveException(final MessageContext messageContext,

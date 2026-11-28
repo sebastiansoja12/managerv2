@@ -5,7 +5,6 @@ import com.warehouse.commonassets.identificator.*;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryCommentCode;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryStepOutcome;
 import jakarta.persistence.*;
-import lombok.Builder;
 
 import java.time.LocalDateTime;
 
@@ -72,7 +71,6 @@ public class DeliveryStepEntity {
     protected DeliveryStepEntity() {
     }
 
-    @Builder(toBuilder = true)
     private DeliveryStepEntity(final DeliveryStepId id,
                                final DeliveryId deliveryId,
                                final Integer stepNumber,
@@ -120,4 +118,128 @@ public class DeliveryStepEntity {
     public DeliveryCommentCode getCommentCode() { return commentCode; }
     public String getFailureReason() { return failureReason; }
     public String getToken() { return token; }
+
+    public static DeliveryStepEntityBuilder builder() {
+        return new DeliveryStepEntityBuilder();
+    }
+
+    public DeliveryStepEntityBuilder toBuilder() {
+        return new DeliveryStepEntityBuilder()
+                .id(this.id)
+                .deliveryId(this.deliveryId)
+                .stepNumber(this.stepNumber)
+                .attemptedAt(this.attemptedAt)
+                .outcome(this.outcome)
+                .deliveryStatus(this.deliveryStatus)
+                .signatureId(this.signatureId)
+                .userId(this.userId)
+                .supplierId(this.supplierId)
+                .departmentId(this.departmentId)
+                .vehicleId(this.vehicleId)
+                .comment(this.comment)
+                .commentCode(this.commentCode)
+                .failureReason(this.failureReason)
+                .token(this.token);
+    }
+
+    public static class DeliveryStepEntityBuilder {
+
+        private DeliveryStepId id;
+        private DeliveryId deliveryId;
+        private Integer stepNumber;
+        private LocalDateTime attemptedAt;
+        private DeliveryStepOutcome outcome;
+        private DeliveryStatus deliveryStatus;
+        private SignatureId signatureId;
+        private UserId userId;
+        private SupplierId supplierId;
+        private DepartmentId departmentId;
+        private VehicleId vehicleId;
+        private String comment;
+        private DeliveryCommentCode commentCode;
+        private String failureReason;
+        private String token;
+
+        DeliveryStepEntityBuilder() {
+        }
+
+        public DeliveryStepEntityBuilder id(final DeliveryStepId id) {
+            this.id = id;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder deliveryId(final DeliveryId deliveryId) {
+            this.deliveryId = deliveryId;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder stepNumber(final Integer stepNumber) {
+            this.stepNumber = stepNumber;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder attemptedAt(final LocalDateTime attemptedAt) {
+            this.attemptedAt = attemptedAt;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder outcome(final DeliveryStepOutcome outcome) {
+            this.outcome = outcome;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder deliveryStatus(final DeliveryStatus deliveryStatus) {
+            this.deliveryStatus = deliveryStatus;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder signatureId(final SignatureId signatureId) {
+            this.signatureId = signatureId;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder userId(final UserId userId) {
+            this.userId = userId;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder supplierId(final SupplierId supplierId) {
+            this.supplierId = supplierId;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder departmentId(final DepartmentId departmentId) {
+            this.departmentId = departmentId;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder vehicleId(final VehicleId vehicleId) {
+            this.vehicleId = vehicleId;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder comment(final String comment) {
+            this.comment = comment;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder commentCode(final DeliveryCommentCode commentCode) {
+            this.commentCode = commentCode;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder failureReason(final String failureReason) {
+            this.failureReason = failureReason;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder token(final String token) {
+            this.token = token;
+            return this;
+        }
+
+        public DeliveryStepEntity build() {
+            return new DeliveryStepEntity(id, deliveryId, stepNumber, attemptedAt, outcome, deliveryStatus, signatureId, userId, supplierId, departmentId, vehicleId, comment, commentCode, failureReason, token);
+        }
+    }
 }

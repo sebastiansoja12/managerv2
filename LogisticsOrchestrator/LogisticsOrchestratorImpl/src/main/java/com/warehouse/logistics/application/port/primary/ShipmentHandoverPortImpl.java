@@ -11,10 +11,12 @@ import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.logistics.domain.vo.ProcessCommunication;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class ShipmentHandoverPortImpl implements ShipmentHandoverPort {
+
+    private static final Logger log = LoggerFactory.getLogger(ShipmentHandoverPortImpl.class);
 
     private final DeliveryHandoverServicePort deliveryHandoverServicePort;
 

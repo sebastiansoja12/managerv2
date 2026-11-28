@@ -8,7 +8,6 @@ import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
 import com.warehouse.logisticsdelivery.domain.enumeration.PickupMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryTargetType;
 import jakarta.persistence.*;
-import lombok.Builder;
 import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
@@ -121,7 +120,6 @@ public class DeliveryEntity extends BelongsToOperator {
     protected DeliveryEntity() {
     }
 
-    @Builder(toBuilder = true)
     private DeliveryEntity(final DeliveryId id,
                            final ShipmentId shipmentId,
                            final DeliveryTargetType targetType,
@@ -206,5 +204,213 @@ public class DeliveryEntity extends BelongsToOperator {
     public String getReplacedByDeliveryId() { return replacedByDeliveryId; }
     public List<DeliveryStepEntity> getDeliverySteps() {
         return deliverySteps == null ? List.of() : List.copyOf(deliverySteps);
+    }
+
+    public static DeliveryEntityBuilder builder() {
+        return new DeliveryEntityBuilder();
+    }
+
+    public DeliveryEntityBuilder toBuilder() {
+        return new DeliveryEntityBuilder()
+                .id(this.id)
+                .shipmentId(this.shipmentId)
+                .targetType(this.targetType)
+                .targetId(this.targetId)
+                .type(this.type)
+                .supplierId(this.supplierId)
+                .vehicleId(this.vehicleId)
+                .created(this.created)
+                .deliveryStatus(this.deliveryStatus)
+                .status(this.status)
+                .originDepartmentId(this.originDepartmentId)
+                .destinationDepartmentId(this.destinationDepartmentId)
+                .currentDepartmentId(this.currentDepartmentId)
+                .pickupMethod(this.pickupMethod)
+                .method(this.method)
+                .pickupPointId(this.pickupPointId)
+                .deliveryPickupPointId(this.deliveryPickupPointId)
+                .signatureRequired(this.signatureRequired)
+                .instructions(this.instructions)
+                .plannedAt(this.plannedAt)
+                .deliveredAt(this.deliveredAt)
+                .currentDepartmentSince(this.currentDepartmentSince)
+                .currentDepartmentAcceptedAt(this.currentDepartmentAcceptedAt)
+                .token(this.token)
+                .replacedByDeliveryId(this.replacedByDeliveryId)
+                .deliverySteps(this.deliverySteps)
+                .version(this.version);
+    }
+
+    public static class DeliveryEntityBuilder {
+
+        private DeliveryId id;
+        private ShipmentId shipmentId;
+        private DeliveryTargetType targetType;
+        private String targetId;
+        private DeliveryType type;
+        private SupplierId supplierId;
+        private VehicleId vehicleId;
+        private LocalDateTime created;
+        private DeliveryStatusColumn deliveryStatus;
+        private DeliveryLifecycleStatus status;
+        private DepartmentId originDepartmentId;
+        private DepartmentId destinationDepartmentId;
+        private DepartmentId currentDepartmentId;
+        private PickupMethod pickupMethod;
+        private DeliveryMethod method;
+        private PickupPointId pickupPointId;
+        private PickupPointId deliveryPickupPointId;
+        private Boolean signatureRequired;
+        private String instructions;
+        private LocalDateTime plannedAt;
+        private LocalDateTime deliveredAt;
+        private LocalDateTime currentDepartmentSince;
+        private LocalDateTime currentDepartmentAcceptedAt;
+        private String token;
+        private String replacedByDeliveryId;
+        private List<DeliveryStepEntity> deliverySteps;
+        private Long version;
+
+        DeliveryEntityBuilder() {
+        }
+
+        public DeliveryEntityBuilder id(final DeliveryId id) {
+            this.id = id;
+            return this;
+        }
+
+        public DeliveryEntityBuilder shipmentId(final ShipmentId shipmentId) {
+            this.shipmentId = shipmentId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder targetType(final DeliveryTargetType targetType) {
+            this.targetType = targetType;
+            return this;
+        }
+
+        public DeliveryEntityBuilder targetId(final String targetId) {
+            this.targetId = targetId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder type(final DeliveryType type) {
+            this.type = type;
+            return this;
+        }
+
+        public DeliveryEntityBuilder supplierId(final SupplierId supplierId) {
+            this.supplierId = supplierId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder vehicleId(final VehicleId vehicleId) {
+            this.vehicleId = vehicleId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder created(final LocalDateTime created) {
+            this.created = created;
+            return this;
+        }
+
+        public DeliveryEntityBuilder deliveryStatus(final DeliveryStatusColumn deliveryStatus) {
+            this.deliveryStatus = deliveryStatus;
+            return this;
+        }
+
+        public DeliveryEntityBuilder status(final DeliveryLifecycleStatus status) {
+            this.status = status;
+            return this;
+        }
+
+        public DeliveryEntityBuilder originDepartmentId(final DepartmentId originDepartmentId) {
+            this.originDepartmentId = originDepartmentId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder destinationDepartmentId(final DepartmentId destinationDepartmentId) {
+            this.destinationDepartmentId = destinationDepartmentId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder currentDepartmentId(final DepartmentId currentDepartmentId) {
+            this.currentDepartmentId = currentDepartmentId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder pickupMethod(final PickupMethod pickupMethod) {
+            this.pickupMethod = pickupMethod;
+            return this;
+        }
+
+        public DeliveryEntityBuilder method(final DeliveryMethod method) {
+            this.method = method;
+            return this;
+        }
+
+        public DeliveryEntityBuilder pickupPointId(final PickupPointId pickupPointId) {
+            this.pickupPointId = pickupPointId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder deliveryPickupPointId(final PickupPointId deliveryPickupPointId) {
+            this.deliveryPickupPointId = deliveryPickupPointId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder signatureRequired(final Boolean signatureRequired) {
+            this.signatureRequired = signatureRequired;
+            return this;
+        }
+
+        public DeliveryEntityBuilder instructions(final String instructions) {
+            this.instructions = instructions;
+            return this;
+        }
+
+        public DeliveryEntityBuilder plannedAt(final LocalDateTime plannedAt) {
+            this.plannedAt = plannedAt;
+            return this;
+        }
+
+        public DeliveryEntityBuilder deliveredAt(final LocalDateTime deliveredAt) {
+            this.deliveredAt = deliveredAt;
+            return this;
+        }
+
+        public DeliveryEntityBuilder currentDepartmentSince(final LocalDateTime currentDepartmentSince) {
+            this.currentDepartmentSince = currentDepartmentSince;
+            return this;
+        }
+
+        public DeliveryEntityBuilder currentDepartmentAcceptedAt(final LocalDateTime currentDepartmentAcceptedAt) {
+            this.currentDepartmentAcceptedAt = currentDepartmentAcceptedAt;
+            return this;
+        }
+
+        public DeliveryEntityBuilder token(final String token) {
+            this.token = token;
+            return this;
+        }
+
+        public DeliveryEntityBuilder replacedByDeliveryId(final String replacedByDeliveryId) {
+            this.replacedByDeliveryId = replacedByDeliveryId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder deliverySteps(final List<DeliveryStepEntity> deliverySteps) {
+            this.deliverySteps = deliverySteps;
+            return this;
+        }
+
+        public DeliveryEntityBuilder version(final Long version) {
+            this.version = version;
+            return this;
+        }
+
+        public DeliveryEntity build() {
+            return new DeliveryEntity(id, shipmentId, targetType, targetId, type, supplierId, vehicleId, created, deliveryStatus, status, originDepartmentId, destinationDepartmentId, currentDepartmentId, pickupMethod, method, pickupPointId, deliveryPickupPointId, signatureRequired, instructions, plannedAt, deliveredAt, currentDepartmentSince, currentDepartmentAcceptedAt, token, replacedByDeliveryId, deliverySteps, version);
+        }
     }
 }

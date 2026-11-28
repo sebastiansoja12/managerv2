@@ -10,7 +10,6 @@ import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryTargetType;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
 import jakarta.persistence.*;
-import lombok.Builder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -77,7 +76,6 @@ public class DeliveryReadEntity extends BelongsToOperator {
     protected DeliveryReadEntity() {
     }
 
-    @Builder
     private DeliveryReadEntity(final DeliveryId id,
                                final ShipmentId shipmentId,
                                final DeliveryTargetType targetType,
@@ -128,4 +126,109 @@ public class DeliveryReadEntity extends BelongsToOperator {
     public Integer getStepCount() { return stepCount; }
     public LocalDateTime getCreated() { return created; }
     public LocalDateTime getDeliveredAt() { return deliveredAt; }
+
+    public static DeliveryReadEntityBuilder builder() {
+        return new DeliveryReadEntityBuilder();
+    }
+
+    public static class DeliveryReadEntityBuilder {
+
+        private DeliveryId id;
+        private ShipmentId shipmentId;
+        private DeliveryTargetType targetType;
+        private String targetId;
+        private DeliveryType type;
+        private DeliveryStatus deliveryStatus;
+        private DeliveryLifecycleStatus status;
+        private DepartmentId originDepartmentId;
+        private DepartmentId destinationDepartmentId;
+        private DepartmentId currentDepartmentId;
+        private DeliveryMethod method;
+        private Integer stepCount;
+        private LocalDateTime created;
+        private LocalDateTime deliveredAt;
+        private Instant lastEventAt;
+
+        DeliveryReadEntityBuilder() {
+        }
+
+        public DeliveryReadEntityBuilder id(final DeliveryId id) {
+            this.id = id;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder shipmentId(final ShipmentId shipmentId) {
+            this.shipmentId = shipmentId;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder targetType(final DeliveryTargetType targetType) {
+            this.targetType = targetType;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder targetId(final String targetId) {
+            this.targetId = targetId;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder type(final DeliveryType type) {
+            this.type = type;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder deliveryStatus(final DeliveryStatus deliveryStatus) {
+            this.deliveryStatus = deliveryStatus;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder status(final DeliveryLifecycleStatus status) {
+            this.status = status;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder originDepartmentId(final DepartmentId originDepartmentId) {
+            this.originDepartmentId = originDepartmentId;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder destinationDepartmentId(final DepartmentId destinationDepartmentId) {
+            this.destinationDepartmentId = destinationDepartmentId;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder currentDepartmentId(final DepartmentId currentDepartmentId) {
+            this.currentDepartmentId = currentDepartmentId;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder method(final DeliveryMethod method) {
+            this.method = method;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder stepCount(final Integer stepCount) {
+            this.stepCount = stepCount;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder created(final LocalDateTime created) {
+            this.created = created;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder deliveredAt(final LocalDateTime deliveredAt) {
+            this.deliveredAt = deliveredAt;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder lastEventAt(final Instant lastEventAt) {
+            this.lastEventAt = lastEventAt;
+            return this;
+        }
+
+        public DeliveryReadEntity build() {
+            return new DeliveryReadEntity(id, shipmentId, targetType, targetId, type, deliveryStatus, status, originDepartmentId, destinationDepartmentId, currentDepartmentId, method, stepCount, created, deliveredAt, lastEventAt);
+        }
+    }
 }

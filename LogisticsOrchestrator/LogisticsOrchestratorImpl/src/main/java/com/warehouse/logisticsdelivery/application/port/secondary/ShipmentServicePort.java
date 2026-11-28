@@ -6,6 +6,7 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 
 public interface ShipmentServicePort {
@@ -22,7 +23,7 @@ public interface ShipmentServicePort {
 
     Map<ShipmentId, String> findRecipientPostalCodes(final Collection<ShipmentId> shipmentIds);
 
-    boolean isCanceled(final ShipmentId shipmentId);
+    Set<ShipmentId> findCanceled(final Collection<ShipmentId> shipmentIds);
 
     void markDelivered(final ShipmentId shipmentId);
 

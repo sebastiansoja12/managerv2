@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 public class PalletDeliveryService {
@@ -53,10 +54,18 @@ public class PalletDeliveryService {
         final Map<ShipmentId, Delivery> replacedDeliveries = new LinkedHashMap<>();
         this.deliveryRepository.findReplacedBy(palletDelivery.getDeliveryId())
                 .forEach(replaced -> replacedDeliveries.putIfAbsent(replaced.getShipmentId(), replaced));
-        shipmentIds.stream()
+        final List<ShipmentId> replacedShipmentIds = shipmentIds.stream()
                 .filter(replacedDeliveries::containsKey)
-                .filter(shipmentId -> !this.deliveryFinder.hasCurrentDelivery(DeliveryTarget.shipment(shipmentId)))
-                .filter(shipmentId -> !this.shipmentServicePort.isCanceled(shipmentId))
+                .distinct()
+                .toList();
+        final Set<ShipmentId> withCurrentDelivery = this.deliveryFinder.findShipmentsWithCurrentDelivery(
+                replacedShipmentIds);
+        final Set<ShipmentId> canceled = this.shipmentServicePort.findCanceled(replacedShipmentIds.stream()
+                .filter(shipmentId -> !withCurrentDelivery.contains(shipmentId))
+                .toList());
+        replacedShipmentIds.stream()
+                .filter(shipmentId -> !withCurrentDelivery.contains(shipmentId))
+                .filter(shipmentId -> !canceled.contains(shipmentId))
                 .map(shipmentId -> continuation.apply(replacedDeliveries.get(shipmentId)))
                 .forEach(delivery -> this.deliveryChangeService.save(delivery, DeliveryCreated::new));
     }

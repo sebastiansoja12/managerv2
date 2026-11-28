@@ -26,11 +26,13 @@ import com.warehouse.terminal.jaxb.AcceptRequest;
 import com.warehouse.terminal.jaxb.AcceptResponse;
 import com.warehouse.xmlconverter.XmlToStringService;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 @Endpoint
 public class AcceptDispatchAdapter {
+
+    private static final Logger log = LoggerFactory.getLogger(AcceptDispatchAdapter.class);
 
     private final ProcessInitializerPort processInitializerPort;
 

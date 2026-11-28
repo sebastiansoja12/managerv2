@@ -15,11 +15,13 @@ import com.warehouse.process.infrastructure.event.ProcessFinishEvent;
 import com.warehouse.terminal.jaxb.ProcessResponseType;
 import com.warehouse.terminal.response.TerminalResponse;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Aspect
-@Slf4j
 public class LogisticsProcessFinishAspect {
+
+    private static final Logger log = LoggerFactory.getLogger(LogisticsProcessFinishAspect.class);
 
     private static final String PROCESS_FAILED = "Process failed without error message";
 
