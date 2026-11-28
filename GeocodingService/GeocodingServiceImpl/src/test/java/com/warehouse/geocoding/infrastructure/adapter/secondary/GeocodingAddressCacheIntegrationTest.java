@@ -1,20 +1,16 @@
 package com.warehouse.geocoding.infrastructure.adapter.secondary;
 
-import static com.warehouse.geocoding.GeocodingTestFixtures.configuration;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-
+import com.warehouse.commonassets.enumeration.GeocodingProvider;
+import com.warehouse.geocoding.api.GeocodingAddressDto;
+import com.warehouse.geocoding.api.GeocodingCoordinatesDto;
+import com.warehouse.geocoding.application.port.primary.GeocodingCoordinatesPortImpl;
+import com.warehouse.geocoding.application.port.primary.GeocodingPort;
+import com.warehouse.geocoding.application.port.secondary.GeocodingProviderServicePort;
+import com.warehouse.geocoding.domain.vo.Coordinates;
+import com.warehouse.geocoding.domain.vo.GeocodingAddress;
+import com.warehouse.geocoding.domain.vo.GeocodingConfig;
+import com.warehouse.geocoding.infrastructure.adapter.primary.GeocodingCoordinatesServiceAdapter;
+import com.warehouse.geocoding.infrastructure.adapter.secondary.entity.GeocodingAddressEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,17 +24,16 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.warehouse.commonassets.enumeration.GeocodingProvider;
-import com.warehouse.geocoding.api.GeocodingAddressDto;
-import com.warehouse.geocoding.api.GeocodingCoordinatesDto;
-import com.warehouse.geocoding.application.port.primary.GeocodingCoordinatesPortImpl;
-import com.warehouse.geocoding.application.port.primary.GeocodingPort;
-import com.warehouse.geocoding.application.port.secondary.GeocodingProviderServicePort;
-import com.warehouse.geocoding.domain.vo.Coordinates;
-import com.warehouse.geocoding.domain.vo.GeocodingAddress;
-import com.warehouse.geocoding.domain.vo.GeocodingConfig;
-import com.warehouse.geocoding.infrastructure.adapter.primary.GeocodingCoordinatesServiceAdapter;
-import com.warehouse.geocoding.infrastructure.adapter.secondary.entity.GeocodingAddressEntity;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static com.warehouse.geocoding.GeocodingTestFixtures.configuration;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @DataJpaTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:geocoding;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
@@ -151,7 +146,6 @@ class GeocodingAddressCacheIntegrationTest {
         public Coordinates obtainCoordinates(final GeocodingAddress address, final GeocodingConfig config) {
             calls.incrementAndGet();
             if (barrier != null) {
-                // hold every request until all of them missed the cache, so the inserts really race
                 barrier.countDown();
                 try {
                     barrier.await(5, TimeUnit.SECONDS);

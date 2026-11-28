@@ -10,6 +10,7 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.resilience.CircuitBreakerExecutor;
 import com.warehouse.commonassets.security.CredentialCipher;
 import com.warehouse.geocoding.api.GeocodingCoordinatesService;
 import com.warehouse.geocoding.api.PostalCodeService;
@@ -28,6 +29,7 @@ import com.warehouse.geocoding.application.service.GeocodingServiceImpl;
 import com.warehouse.geocoding.infrastructure.adapter.primary.GeocodingServiceAdapter;
 import com.warehouse.geocoding.infrastructure.adapter.primary.GeocodingCoordinatesServiceAdapter;
 import com.warehouse.geocoding.infrastructure.adapter.primary.PostalCodeServiceAdapter;
+import com.warehouse.geocoding.infrastructure.adapter.secondary.CircuitBreakerGeocodingProviderAdapter;
 import com.warehouse.geocoding.infrastructure.adapter.secondary.GeocodingAddressReadRepository;
 import com.warehouse.geocoding.infrastructure.adapter.secondary.GeocodingAddressRepositoryImpl;
 import com.warehouse.geocoding.infrastructure.adapter.secondary.GeocodingConfigurationRepositoryImpl;
@@ -40,8 +42,16 @@ import com.warehouse.geocoding.infrastructure.adapter.secondary.PostalCodeReposi
 import com.warehouse.geocoding.infrastructure.adapter.secondary.entity.GeocodingConfigurationEntity;
 import com.warehouse.infrastructure.GeocodingApiService;
 
+import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+
 @Configuration
 public class GeocodingConfig {
+
+    private static final String POSITION_STACK_CIRCUIT_BREAKER = "geocoding-position-stack";
+    private static final String GEOAPIFY_CIRCUIT_BREAKER = "geocoding-geoapify";
+    private static final String OPEN_CAGE_CIRCUIT_BREAKER = "geocoding-open-cage";
+    private static final String GEOCODIFY_CIRCUIT_BREAKER = "geocoding-geocodify";
 
     @Bean
     public GeocodingRepository geocodingRepository(
@@ -76,31 +86,67 @@ public class GeocodingConfig {
     }
 
     @Bean
-    public GeocodingProviderServicePort positionStackProviderServicePort(final RestTemplate geocodingRestTemplate) {
+    public CircuitBreakerConfig geocodingCircuitBreakerConfig(
+            @Value("${geocoding.circuit-breaker.sliding-window-size:20}") final int slidingWindowSize,
+            @Value("${geocoding.circuit-breaker.minimum-number-of-calls:10}") final int minimumNumberOfCalls,
+            @Value("${geocoding.circuit-breaker.failure-rate-threshold:50}") final float failureRateThreshold,
+            @Value("${geocoding.circuit-breaker.wait-duration-in-open-state:30s}") final Duration waitDurationInOpenState,
+            @Value("${geocoding.circuit-breaker.permitted-calls-in-half-open-state:3}") final int permittedCallsInHalfOpenState) {
+        return CircuitBreakerConfig.custom()
+                .slidingWindowType(CircuitBreakerConfig.SlidingWindowType.COUNT_BASED)
+                .slidingWindowSize(slidingWindowSize)
+                .minimumNumberOfCalls(minimumNumberOfCalls)
+                .failureRateThreshold(failureRateThreshold)
+                .waitDurationInOpenState(waitDurationInOpenState)
+                .permittedNumberOfCallsInHalfOpenState(permittedCallsInHalfOpenState)
+                .automaticTransitionFromOpenToHalfOpenEnabled(true)
+                .recordException(new GeocodingCircuitBreakerFailurePredicate())
+                .build();
+    }
+
+    @Bean
+    public GeocodingProviderServicePort positionStackProviderServicePort(final RestTemplate geocodingRestTemplate,
+            final CircuitBreakerRegistry circuitBreakerRegistry,
+            final CircuitBreakerConfig geocodingCircuitBreakerConfig,
+            final CircuitBreakerExecutor circuitBreakerExecutor) {
         final GeolocationPositionStackClientServiceAdapter adapter = new GeolocationPositionStackClientServiceAdapter();
         adapter.setRestTemplate(geocodingRestTemplate);
-        return adapter;
+        circuitBreakerRegistry.circuitBreaker(POSITION_STACK_CIRCUIT_BREAKER, geocodingCircuitBreakerConfig);
+        return new CircuitBreakerGeocodingProviderAdapter(adapter, POSITION_STACK_CIRCUIT_BREAKER,
+                circuitBreakerExecutor);
     }
 
     @Bean
-    public GeocodingProviderServicePort geoapifyProviderServicePort(final RestTemplate geocodingRestTemplate) {
+    public GeocodingProviderServicePort geoapifyProviderServicePort(final RestTemplate geocodingRestTemplate,
+            final CircuitBreakerRegistry circuitBreakerRegistry,
+            final CircuitBreakerConfig geocodingCircuitBreakerConfig,
+            final CircuitBreakerExecutor circuitBreakerExecutor) {
         final GeolocationGeoapifyClientServiceAdapter adapter = new GeolocationGeoapifyClientServiceAdapter();
         adapter.setRestTemplate(geocodingRestTemplate);
-        return adapter;
+        circuitBreakerRegistry.circuitBreaker(GEOAPIFY_CIRCUIT_BREAKER, geocodingCircuitBreakerConfig);
+        return new CircuitBreakerGeocodingProviderAdapter(adapter, GEOAPIFY_CIRCUIT_BREAKER, circuitBreakerExecutor);
     }
 
     @Bean
-    public GeocodingProviderServicePort openCageProviderServicePort(final RestTemplate geocodingRestTemplate) {
+    public GeocodingProviderServicePort openCageProviderServicePort(final RestTemplate geocodingRestTemplate,
+            final CircuitBreakerRegistry circuitBreakerRegistry,
+            final CircuitBreakerConfig geocodingCircuitBreakerConfig,
+            final CircuitBreakerExecutor circuitBreakerExecutor) {
         final GeolocationOpenCageClientServiceAdapter adapter = new GeolocationOpenCageClientServiceAdapter();
         adapter.setRestTemplate(geocodingRestTemplate);
-        return adapter;
+        circuitBreakerRegistry.circuitBreaker(OPEN_CAGE_CIRCUIT_BREAKER, geocodingCircuitBreakerConfig);
+        return new CircuitBreakerGeocodingProviderAdapter(adapter, OPEN_CAGE_CIRCUIT_BREAKER, circuitBreakerExecutor);
     }
 
     @Bean
-    public GeocodingProviderServicePort geocodifyProviderServicePort(final RestTemplate geocodingRestTemplate) {
+    public GeocodingProviderServicePort geocodifyProviderServicePort(final RestTemplate geocodingRestTemplate,
+            final CircuitBreakerRegistry circuitBreakerRegistry,
+            final CircuitBreakerConfig geocodingCircuitBreakerConfig,
+            final CircuitBreakerExecutor circuitBreakerExecutor) {
         final GeolocationGeocodifyClientServiceAdapter adapter = new GeolocationGeocodifyClientServiceAdapter();
         adapter.setRestTemplate(geocodingRestTemplate);
-        return adapter;
+        circuitBreakerRegistry.circuitBreaker(GEOCODIFY_CIRCUIT_BREAKER, geocodingCircuitBreakerConfig);
+        return new CircuitBreakerGeocodingProviderAdapter(adapter, GEOCODIFY_CIRCUIT_BREAKER, circuitBreakerExecutor);
     }
 
     @Bean

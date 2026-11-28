@@ -4,10 +4,6 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Cache key for geocoded addresses. Every part is trimmed, has inner whitespace collapsed and is lower-cased;
- * missing parts become an empty string so the unique constraint on the table also covers them.
- */
 public record NormalizedGeocodingAddress(String countryCode, String postalCode, String city, String street,
                                          String houseNumber) {
 
