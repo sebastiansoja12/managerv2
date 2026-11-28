@@ -19,13 +19,12 @@ import com.warehouse.routetracker.infrastructure.adapter.secondary.mapper.RouteL
 import com.warehouse.routetracker.infrastructure.adapter.secondary.mapper.RouteLogToModelMapper;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.mapper.RouteModelMapper;
 
-import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-
-@AllArgsConstructor
-@Slf4j
 public class RouteLogRepositoryImpl implements RouteLogRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(RouteLogRepositoryImpl.class);
 
     private final RouteLogRecordReadRepository routeLogRecordReadRepository;
 
@@ -34,6 +33,10 @@ public class RouteLogRepositoryImpl implements RouteLogRepository {
     private final RouteLogToModelMapper logToModelMapper = getMapper(RouteLogToModelMapper.class);
 
     private final RouteLogToEntityMapper logToEntityMapper = getMapper(RouteLogToEntityMapper.class);
+
+    public RouteLogRepositoryImpl(final RouteLogRecordReadRepository routeLogRecordReadRepository) {
+        this.routeLogRecordReadRepository = routeLogRecordReadRepository;
+    }
 
 
     @Override

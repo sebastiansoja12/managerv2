@@ -20,16 +20,17 @@ import com.warehouse.routetracker.infrastructure.adapter.primary.api.ShipmentId;
 import com.warehouse.routetracker.infrastructure.adapter.primary.dto.ErrorResponseDto;
 import com.warehouse.routetracker.infrastructure.adapter.primary.mapper.RouteResponseMapper;
 
-import lombok.AllArgsConstructor;
-
 @RestController
 @RequestMapping("/routes")
-@AllArgsConstructor
 public class RouteTrackerController {
 
     private final RouteTrackerLogPort trackerLogPort;
 
     private final RouteResponseMapper responseMapper = Mappers.getMapper(RouteResponseMapper.class);
+
+    public RouteTrackerController(final RouteTrackerLogPort trackerLogPort) {
+        this.trackerLogPort = trackerLogPort;
+    }
 
     @GetMapping
     public ResponseEntity<?> getAll() {

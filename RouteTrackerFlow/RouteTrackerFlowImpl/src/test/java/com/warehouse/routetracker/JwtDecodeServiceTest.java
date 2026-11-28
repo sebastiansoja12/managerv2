@@ -1,8 +1,11 @@
 package com.warehouse.routetracker;
 
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.security.Key;
 import java.util.Date;
 
 import org.junit.jupiter.api.Test;
@@ -16,20 +19,18 @@ import com.warehouse.routetracker.infrastructure.adapter.primary.JwtDecodeServic
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
 
 class JwtDecodeServiceTest {
 
-    private static final String SECRET_KEY =
-            "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970";
+    private static final KeyPair KEY_PAIR = keyPair();
+    private static final String PUBLIC_KEY = Base64.getEncoder().encodeToString(KEY_PAIR.getPublic().getEncoded());
     private static final String ISSUER = "manager-v2";
     private static final String AUDIENCE = "manager-v2-gui";
 
     @Test
     void shouldDecodeUserOperatorAndDepartmentFromAccessToken() {
         final JwtDecodeService jwtDecodeService = new JwtDecodeService(
-                new JwtProperties(SECRET_KEY, ISSUER, AUDIENCE)
+                new JwtProperties(PUBLIC_KEY, ISSUER, AUDIENCE)
         );
         final String token = createAccessToken(42L, 7L, 10L);
 
@@ -41,8 +42,6 @@ class JwtDecodeServiceTest {
     }
 
     private String createAccessToken(final Long userId, final Long operatorId, final Long departmentId) {
-        final byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
-        final Key signingKey = Keys.hmacShaKeyFor(keyBytes);
         return Jwts.builder()
                 .setSubject("user")
                 .setIssuer(ISSUER)
@@ -53,7 +52,18 @@ class JwtDecodeServiceTest {
                 .claim("departmentId", departmentId)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + 60_000))
-                .signWith(signingKey, SignatureAlgorithm.forSigningKey(signingKey))
+                .signWith(KEY_PAIR.getPrivate(), SignatureAlgorithm.RS256)
                 .compact();
     }
+
+    private static KeyPair keyPair() {
+        try {
+            final KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+            generator.initialize(2048);
+            return generator.generateKeyPair();
+        } catch (final NoSuchAlgorithmException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
 }

@@ -1,8 +1,5 @@
 package com.warehouse.routetracker.configuration.common;
 
-import lombok.Getter;
-
-@Getter
 public class RestException extends RuntimeException {
 
     int code;
@@ -13,5 +10,13 @@ public class RestException extends RuntimeException {
         super(exMessage);
         this.code = code;
         this.message = exMessage;
+    }
+
+    public int getCode() {
+        return code;
+    }
+
+    public String getMessage() {
+        return message;
     }
 }

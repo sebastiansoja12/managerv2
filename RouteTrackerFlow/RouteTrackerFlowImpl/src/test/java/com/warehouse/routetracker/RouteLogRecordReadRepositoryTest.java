@@ -1,6 +1,5 @@
 package com.warehouse.routetracker;
 
-
 import com.github.springtestdbunit.TransactionDbUnitTestExecutionListener;
 import com.github.springtestdbunit.annotation.DatabaseSetup;
 import com.warehouse.routetracker.configuration.RouteTrackerTestConfiguration;
@@ -77,22 +76,16 @@ public class RouteLogRecordReadRepositoryTest {
 
     @Test
     void shouldFindRouteLogRecordByProcessId() {
-        // given
         final UUID id = UUID.fromString("7ecaa82b-eda9-4b5d-ae9f-933f9adaee27");
-        // when
         final Optional<RouteLogRecordEntity> routeLogRecord = repository.findById(
                 new RouteLogRecordId(String.valueOf(id)));
-        // then
         assertTrue(routeLogRecord.isPresent());
     }
 
     @Test
     void shouldFindRouteLogRecordByShipmentId() {
-        // given
         final Long id = 123456L;
-        // when
         final Optional<RouteLogRecordEntity> routeLogRecord = repository.findByShipmentId(new ShipmentId(id));
-        // then
         assertTrue(routeLogRecord.isPresent());
     }
 
@@ -118,12 +111,9 @@ public class RouteLogRecordReadRepositoryTest {
 
     @Test
     void shouldNotFindRouteLogRecordByProcessId() {
-        // given
         final UUID id = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
-        // when
         final Optional<RouteLogRecordEntity> routeLogRecord = repository.findById(
                 new RouteLogRecordId(String.valueOf(id)));
-        // then
         assertTrue(routeLogRecord.isEmpty());
     }
 
@@ -153,19 +143,14 @@ public class RouteLogRecordReadRepositoryTest {
 
     @Test
     void shouldNotFindRouteLogRecordByShipmentId() {
-        // given
         final Long id = 2L;
-        // when
         final Optional<RouteLogRecordEntity> routeLogRecord = repository.findByShipmentId(new ShipmentId(id));
-        // then
         assertTrue(routeLogRecord.isEmpty());
     }
 
     @Test
     void shouldFindAll() {
-        // given && when
         final List<RouteLogRecordEntity> routeLogRecord = repository.findAll();
-        // then
         assertFalse(routeLogRecord.isEmpty());
         assertTrue(routeLogRecord.stream()
                 .allMatch(record -> Hibernate.isInitialized(record.getRouteLogRecordDetails())));

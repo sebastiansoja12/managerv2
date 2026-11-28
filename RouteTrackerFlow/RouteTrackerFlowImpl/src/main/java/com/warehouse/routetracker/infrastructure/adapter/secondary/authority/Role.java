@@ -1,15 +1,10 @@
 package com.warehouse.routetracker.infrastructure.adapter.secondary.authority;
 
-
 import static com.warehouse.routetracker.infrastructure.adapter.secondary.authority.Permission.*;
 
 import java.util.Collections;
 import java.util.Set;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
-@RequiredArgsConstructor
 public enum Role {
 
     USER(Collections.emptySet()),
@@ -34,6 +29,13 @@ public enum Role {
             )
     );
 
-    @Getter
     private final Set<Permission> permissions;
+
+    Role(final Set<Permission> permissions) {
+        this.permissions = permissions;
+    }
+
+    public Set<Permission> getPermissions() {
+        return permissions;
+    }
 }

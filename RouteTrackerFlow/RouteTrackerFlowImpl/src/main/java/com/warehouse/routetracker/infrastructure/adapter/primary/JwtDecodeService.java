@@ -1,8 +1,8 @@
 package com.warehouse.routetracker.infrastructure.adapter.primary;
 
-import java.security.Key;
 
 import com.warehouse.routetracker.configuration.JwtProperties;
+import com.warehouse.routetracker.configuration.JwtPublicKeys;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.OperatorId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
@@ -11,8 +11,6 @@ import com.warehouse.routetracker.domain.vo.UserContext;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
 
 public class JwtDecodeService {
 
@@ -21,10 +19,8 @@ public class JwtDecodeService {
     private final JwtParser jwtParser;
 
     public JwtDecodeService(final JwtProperties jwtProperties) {
-        final byte[] keyBytes = Decoders.BASE64.decode(jwtProperties.secretKey());
-        final Key signingKey = Keys.hmacShaKeyFor(keyBytes);
         this.jwtParser = Jwts.parserBuilder()
-                .setSigningKey(signingKey)
+                .setSigningKey(JwtPublicKeys.parse(jwtProperties.publicKey()))
                 .requireIssuer(jwtProperties.issuer())
                 .requireAudience(jwtProperties.audience())
                 .require("tokenType", ACCESS_TOKEN_TYPE)

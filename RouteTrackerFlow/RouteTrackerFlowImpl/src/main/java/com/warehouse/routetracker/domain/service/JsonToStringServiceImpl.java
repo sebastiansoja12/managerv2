@@ -2,10 +2,12 @@ package com.warehouse.routetracker.domain.service;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class JsonToStringServiceImpl implements JsonToStringService {
+
+    private static final Logger log = LoggerFactory.getLogger(JsonToStringServiceImpl.class);
 
     private final JsonMapper mapper = JsonMapper.builder().configureForJackson2().build();
 
