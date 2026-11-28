@@ -1,10 +1,12 @@
 package com.warehouse.organisationstructure.api.dto;
 
+import java.math.BigDecimal;
+
 public record ShipmentPaymentConfigurationDto(
         boolean allowCashOnDelivery,
-        double maxCashOnDeliveryAmount,
+        BigDecimal maxCashOnDeliveryAmount,
         CashOnDeliveryPaymentMethodDto cashOnDeliveryPaymentMethod,
-        double requireInsuranceAboveValue,
+        BigDecimal requireInsuranceAboveValue,
         Integer paymentDeadlineHours,
         Boolean paymentsEnabled,
         String billingStreet,
@@ -15,9 +17,9 @@ public record ShipmentPaymentConfigurationDto(
 ) {
 
     public ShipmentPaymentConfigurationDto(final boolean allowCashOnDelivery,
-                                           final double maxCashOnDeliveryAmount,
+                                           final BigDecimal maxCashOnDeliveryAmount,
                                            final CashOnDeliveryPaymentMethodDto cashOnDeliveryPaymentMethod,
-                                           final double requireInsuranceAboveValue,
+                                           final BigDecimal requireInsuranceAboveValue,
                                            final Integer paymentDeadlineHours,
                                            final Boolean paymentsEnabled) {
         this(allowCashOnDelivery, maxCashOnDeliveryAmount, cashOnDeliveryPaymentMethod, requireInsuranceAboveValue,

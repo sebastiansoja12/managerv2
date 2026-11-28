@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.department.configuration;
 
+import com.warehouse.commonassets.scheduling.ScheduledJobLock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -98,8 +99,10 @@ public class DepartmentConfiguration {
     @Bean
     public InactiveDepartmentArchiveJob inactiveDepartmentArchiveJob(final DepartmentPort departmentPort,
                                                                      final OperatorApiService operatorApiService,
-                                                                     final OperatorContext operatorContext) {
-        return new InactiveDepartmentArchiveJob(departmentPort, operatorApiService, operatorContext);
+                                                                     final OperatorContext operatorContext,
+                                                                     final ScheduledJobLock scheduledJobLock) {
+        return new InactiveDepartmentArchiveJob(departmentPort, operatorApiService, operatorContext,
+                scheduledJobLock);
     }
 
     @Bean

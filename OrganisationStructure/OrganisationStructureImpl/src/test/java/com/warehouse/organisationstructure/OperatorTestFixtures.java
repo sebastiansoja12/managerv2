@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure;
 
+import java.math.BigDecimal;
+
 import java.time.Instant;
 import java.time.LocalDate;
 
@@ -425,7 +427,7 @@ public final class OperatorTestFixtures {
                 ),
                 new ShipmentDeliveryConfigurationDto(false, ProofOfDeliveryModeDto.SIGNATURE, 2, false, false, true),
                 new ShipmentReturnConfigurationDto(true, 14, true, 7, false),
-                new ShipmentPaymentConfigurationDto(true, 5000.0, CashOnDeliveryPaymentMethodDto.BOTH, 0.0, 72, false),
+                new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000.00"), CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), 72, false),
                 new ShipmentSlaConfigurationDto(96, 48, 24, 24, true, false),
                 new ShipmentDataRetentionConfigurationDto(365, 90, 180)
         );

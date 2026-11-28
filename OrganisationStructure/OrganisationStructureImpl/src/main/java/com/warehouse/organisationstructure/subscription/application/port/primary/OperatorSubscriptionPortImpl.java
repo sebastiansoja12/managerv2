@@ -14,15 +14,17 @@ import com.warehouse.organisationstructure.subscription.domain.exception.Platfor
 import com.warehouse.organisationstructure.subscription.domain.model.OperatorSubscription;
 import com.warehouse.organisationstructure.subscription.domain.vo.PlatformActor;
 import com.warehouse.organisationstructure.subscription.domain.vo.StarterSubscription;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
 
-@Slf4j
 public class OperatorSubscriptionPortImpl implements OperatorSubscriptionPort {
+
+    private static final Logger log = LoggerFactory.getLogger(OperatorSubscriptionPortImpl.class);
 
     private final OperatorSubscriptionRepository operatorSubscriptionRepository;
 

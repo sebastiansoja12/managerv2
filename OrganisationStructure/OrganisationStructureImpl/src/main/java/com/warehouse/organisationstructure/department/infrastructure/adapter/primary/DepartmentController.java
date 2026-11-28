@@ -26,13 +26,15 @@ import com.warehouse.organisationstructure.department.infrastructure.adapter.pri
 import com.warehouse.organisationstructure.department.infrastructure.adapter.primary.mapper.ResponseMapper;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.primary.validator.DepartmentRequestValidator;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/departments")
-@Slf4j
 @AccessUserControl
 public class DepartmentController {
+
+    private static final Logger log = LoggerFactory.getLogger(DepartmentController.class);
 
     private final DepartmentPort departmentPort;
 

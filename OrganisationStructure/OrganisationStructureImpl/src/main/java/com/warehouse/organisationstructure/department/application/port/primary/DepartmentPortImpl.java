@@ -16,7 +16,8 @@ import com.warehouse.organisationstructure.department.domain.registry.DomainRegi
 import com.warehouse.organisationstructure.department.domain.service.DepartmentService;
 import com.warehouse.organisationstructure.department.domain.validator.Validator;
 import com.warehouse.organisationstructure.department.domain.vo.*;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
@@ -24,8 +25,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@Slf4j
 public class DepartmentPortImpl implements DepartmentPort {
+
+    private static final Logger log = LoggerFactory.getLogger(DepartmentPortImpl.class);
 
     private final DepartmentRepository departmentRepository;
 

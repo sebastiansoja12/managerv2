@@ -3,7 +3,8 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 import com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -15,8 +16,9 @@ import tools.jackson.databind.json.JsonMapper;
 import java.time.Duration;
 import java.util.Optional;
 
-@Slf4j
 public class RedisOperatorConfigurationCache implements OperatorConfigurationCache {
+
+    private static final Logger log = LoggerFactory.getLogger(RedisOperatorConfigurationCache.class);
 
     static final Duration CONFIGURATION_TTL = Duration.ofMinutes(10);
 
