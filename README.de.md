@@ -43,13 +43,13 @@ Kuriere und Konfiguration abfragen und, mit Managerrechten, ändern.
 
 - Java 21
 - Maven-Build mit mehreren Modulen
-- Spring Boot 3.5.5
-- Spring Cloud 2025.0.3
+- Spring Boot 4.1.2
+- Spring Cloud 2025.1.4
 - Spring Web, Security, Validation, Actuator und OpenFeign
 - Spring Data JPA/JDBC, Liquibase und PostgreSQL
 - Kafka für Domänenereignisse und die Synchronisierung des Sendungs-Lesemodells
 - Service Discovery mit Eureka und ein schlanker Gateway-Dienst
-- Lombok, MapStruct und springdoc OpenAPI
+- MapStruct und springdoc OpenAPI
 
 ## Hauptmodule
 
@@ -121,7 +121,7 @@ Häufig genutzte Umgebungsvariablen:
 - `PICKUP_POINT_READ_MODEL_SYNC_GROUP_ID`
 - `RETURNING_SERVICE_URL`
 - `RETURNING_SERVICE_ENDPOINT`
-- `JWT_SECRET_KEY`
+- `JWT_PRIVATE_KEY` (RSA PKCS#8 in Base64, nur Authorization) und `JWT_PUBLIC_KEY` (X.509 in Base64, jeder Dienst, der Tokens prüft)
 - `AUTH_CORS_ALLOWED_ORIGINS`
 - `CREDENTIALS_ENCRYPTION_KEY`
 - `BILLING_PAYMENT_GATEWAY`, `BILLING_FAKE_GATEWAY_URL`, `BILLING_PAYMENT_SUCCESS_URL`, `BILLING_PAYMENT_CANCEL_URL`
