@@ -38,10 +38,12 @@ import com.warehouse.terminal.domain.vo.DevicePairKey;
 import com.warehouse.terminal.domain.vo.DeviceSoftware;
 import com.warehouse.terminal.domain.vo.IssuedDevicePairKey;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class DevicePairPortImpl implements DevicePairPort {
+
+    private static final Logger log = LoggerFactory.getLogger(DevicePairPortImpl.class);
 
     private static final String INSTALLATION_ID_PREFIX = "app:";
 

@@ -19,13 +19,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
-@NoArgsConstructor
 @Entity
 @Table(name = "terminals")
 public class TerminalEntity extends BelongsToOperator {
@@ -98,6 +92,9 @@ public class TerminalEntity extends BelongsToOperator {
     @Embedded
     private Ownership ownership;
 
+    public TerminalEntity() {
+    }
+
     @PrePersist
     void ensureDefaults() {
         if (this.deviceType == null) {
@@ -118,5 +115,149 @@ public class TerminalEntity extends BelongsToOperator {
         if (this.active == null) {
             this.active = DeviceStatus.ACTIVE.equals(this.status);
         }
+    }
+
+    public DeviceId getDeviceId() {
+        return deviceId;
+    }
+
+    public ExternalId<String> getExternalDeviceId() {
+        return externalDeviceId;
+    }
+
+    public DeviceType getDeviceType() {
+        return deviceType;
+    }
+
+    public DeviceStatus getStatus() {
+        return status;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public UserId getUserId() {
+        return userId;
+    }
+
+    public DepartmentCode getDepartmentCode() {
+        return departmentCode;
+    }
+
+    public String getVersion() {
+        return version;
+    }
+
+    public Instant getLastUpdate() {
+        return lastUpdate;
+    }
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public Identity getIdentity() {
+        return identity;
+    }
+
+    public Hardware getHardware() {
+        return hardware;
+    }
+
+    public Software getSoftware() {
+        return software;
+    }
+
+    public Network getNetwork() {
+        return network;
+    }
+
+    public Security getSecurity() {
+        return security;
+    }
+
+    public Location getLocation() {
+        return location;
+    }
+
+    public Ownership getOwnership() {
+        return ownership;
+    }
+
+    public void setDeviceId(final DeviceId deviceId) {
+        this.deviceId = deviceId;
+    }
+
+    public void setExternalDeviceId(final ExternalId<String> externalDeviceId) {
+        this.externalDeviceId = externalDeviceId;
+    }
+
+    public void setDeviceType(final DeviceType deviceType) {
+        this.deviceType = deviceType;
+    }
+
+    public void setStatus(final DeviceStatus status) {
+        this.status = status;
+    }
+
+    public void setCreatedAt(final Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public void setUpdatedAt(final Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public void setUserId(final UserId userId) {
+        this.userId = userId;
+    }
+
+    public void setDepartmentCode(final DepartmentCode departmentCode) {
+        this.departmentCode = departmentCode;
+    }
+
+    public void setVersion(final String version) {
+        this.version = version;
+    }
+
+    public void setLastUpdate(final Instant lastUpdate) {
+        this.lastUpdate = lastUpdate;
+    }
+
+    public void setActive(final Boolean active) {
+        this.active = active;
+    }
+
+    public void setIdentity(final Identity identity) {
+        this.identity = identity;
+    }
+
+    public void setHardware(final Hardware hardware) {
+        this.hardware = hardware;
+    }
+
+    public void setSoftware(final Software software) {
+        this.software = software;
+    }
+
+    public void setNetwork(final Network network) {
+        this.network = network;
+    }
+
+    public void setSecurity(final Security security) {
+        this.security = security;
+    }
+
+    public void setLocation(final Location location) {
+        this.location = location;
+    }
+
+    public void setOwnership(final Ownership ownership) {
+        this.ownership = ownership;
     }
 }

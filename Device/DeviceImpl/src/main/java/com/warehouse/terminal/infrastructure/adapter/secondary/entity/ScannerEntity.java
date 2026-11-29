@@ -20,13 +20,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
-@NoArgsConstructor
 @Entity
 @Table(name = "scanners")
 public class ScannerEntity extends BelongsToOperator {
@@ -89,6 +83,9 @@ public class ScannerEntity extends BelongsToOperator {
     @Column(name = "scanner_type")
     private Scanner.ScannerType scannerType;
 
+    public ScannerEntity() {
+    }
+
     @PrePersist
     void ensureDefaults() {
         if (this.deviceType == null) {
@@ -103,5 +100,117 @@ public class ScannerEntity extends BelongsToOperator {
         if (this.updatedAt == null) {
             this.updatedAt = Instant.now();
         }
+    }
+
+    public DeviceId getDeviceId() {
+        return deviceId;
+    }
+
+    public ExternalId<String> getExternalDeviceId() {
+        return externalDeviceId;
+    }
+
+    public DeviceType getDeviceType() {
+        return deviceType;
+    }
+
+    public DeviceStatus getStatus() {
+        return status;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public UserId getUserId() {
+        return userId;
+    }
+
+    public DepartmentCode getDepartmentCode() {
+        return departmentCode;
+    }
+
+    public Identity getIdentity() {
+        return identity;
+    }
+
+    public Hardware getHardware() {
+        return hardware;
+    }
+
+    public Network getNetwork() {
+        return network;
+    }
+
+    public Ownership getOwnership() {
+        return ownership;
+    }
+
+    public Scanner.ScanType getScanType() {
+        return scanType;
+    }
+
+    public Scanner.ScannerType getScannerType() {
+        return scannerType;
+    }
+
+    public void setDeviceId(final DeviceId deviceId) {
+        this.deviceId = deviceId;
+    }
+
+    public void setExternalDeviceId(final ExternalId<String> externalDeviceId) {
+        this.externalDeviceId = externalDeviceId;
+    }
+
+    public void setDeviceType(final DeviceType deviceType) {
+        this.deviceType = deviceType;
+    }
+
+    public void setStatus(final DeviceStatus status) {
+        this.status = status;
+    }
+
+    public void setCreatedAt(final Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public void setUpdatedAt(final Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public void setUserId(final UserId userId) {
+        this.userId = userId;
+    }
+
+    public void setDepartmentCode(final DepartmentCode departmentCode) {
+        this.departmentCode = departmentCode;
+    }
+
+    public void setIdentity(final Identity identity) {
+        this.identity = identity;
+    }
+
+    public void setHardware(final Hardware hardware) {
+        this.hardware = hardware;
+    }
+
+    public void setNetwork(final Network network) {
+        this.network = network;
+    }
+
+    public void setOwnership(final Ownership ownership) {
+        this.ownership = ownership;
+    }
+
+    public void setScanType(final Scanner.ScanType scanType) {
+        this.scanType = scanType;
+    }
+
+    public void setScannerType(final Scanner.ScannerType scannerType) {
+        this.scannerType = scannerType;
     }
 }

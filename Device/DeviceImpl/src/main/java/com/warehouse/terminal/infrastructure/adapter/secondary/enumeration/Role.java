@@ -1,15 +1,10 @@
 package com.warehouse.terminal.infrastructure.adapter.secondary.enumeration;
 
-
 import static com.warehouse.terminal.infrastructure.adapter.secondary.enumeration.Permission.*;
 
 import java.util.Collections;
 import java.util.Set;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
-@RequiredArgsConstructor
 public enum Role {
 
     USER(Collections.emptySet()),
@@ -42,6 +37,13 @@ public enum Role {
                     SUPPLIER_CREATE)
     );
 
-    @Getter
     private final Set<Permission> permissions;
+
+    Role(final Set<Permission> permissions) {
+        this.permissions = permissions;
+    }
+
+    public Set<Permission> getPermissions() {
+        return permissions;
+    }
 }
