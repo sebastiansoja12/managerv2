@@ -17,13 +17,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "fleettracking.TrackingSessionEntity")
 @Table(name = "tracking_session")
 public class TrackingSessionEntity extends BelongsToOperator {
@@ -74,6 +70,9 @@ public class TrackingSessionEntity extends BelongsToOperator {
     })
     private PositionEmbeddable lastPosition;
 
+    public TrackingSessionEntity() {
+    }
+
     public TrackingSessionEntity(final TrackingSessionId trackingSessionId,
                                  final UserId driverUserId,
                                  final Username driverUsername,
@@ -94,5 +93,45 @@ public class TrackingSessionEntity extends BelongsToOperator {
         this.startedAt = startedAt;
         this.finishedAt = finishedAt;
         this.lastPosition = lastPosition;
+    }
+
+    public TrackingSessionId getTrackingSessionId() {
+        return trackingSessionId;
+    }
+
+    public UserId getDriverUserId() {
+        return driverUserId;
+    }
+
+    public Username getDriverUsername() {
+        return driverUsername;
+    }
+
+    public DeviceId getDeviceId() {
+        return deviceId;
+    }
+
+    public VehicleId getVehicleId() {
+        return vehicleId;
+    }
+
+    public DepartmentCode getDepartmentCode() {
+        return departmentCode;
+    }
+
+    public TrackingSessionStatus getStatus() {
+        return status;
+    }
+
+    public Instant getStartedAt() {
+        return startedAt;
+    }
+
+    public Instant getFinishedAt() {
+        return finishedAt;
+    }
+
+    public PositionEmbeddable getLastPosition() {
+        return lastPosition;
     }
 }
