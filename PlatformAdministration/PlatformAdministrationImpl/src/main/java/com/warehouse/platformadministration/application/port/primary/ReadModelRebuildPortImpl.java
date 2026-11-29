@@ -7,14 +7,16 @@ import com.warehouse.platformadministration.application.port.secondary.ReadModel
 import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
 import com.warehouse.platformadministration.domain.exception.ReadModelRebuildJobNotFoundException;
 import com.warehouse.platformadministration.domain.vo.ReadModelRebuildJob;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
-@Slf4j
 public class ReadModelRebuildPortImpl implements ReadModelRebuildPort {
+
+    private static final Logger log = LoggerFactory.getLogger(ReadModelRebuildPortImpl.class);
 
     static final int MAX_RANGE_DAYS = 366;
 

@@ -5,10 +5,12 @@ import com.warehouse.platformadministration.application.port.secondary.OperatorS
 import com.warehouse.platformadministration.application.port.secondary.OperatorSessionServicePort;
 import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
 import com.warehouse.platformadministration.domain.vo.OperatorAccess;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class OperatorAccessPortImpl implements OperatorAccessPort {
+
+    private static final Logger log = LoggerFactory.getLogger(OperatorAccessPortImpl.class);
 
     private final OperatorServicePort operatorServicePort;
 

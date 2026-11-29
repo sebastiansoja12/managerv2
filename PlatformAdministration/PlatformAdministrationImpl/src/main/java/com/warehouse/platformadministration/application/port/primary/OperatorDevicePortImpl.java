@@ -9,13 +9,15 @@ import com.warehouse.platformadministration.domain.exception.OperatorNotFoundExc
 import com.warehouse.platformadministration.domain.vo.OperatorApiKey;
 import com.warehouse.platformadministration.domain.vo.OperatorDevice;
 import com.warehouse.platformadministration.domain.vo.OperatorScope;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Set;
 
-@Slf4j
 public class OperatorDevicePortImpl implements OperatorDevicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(OperatorDevicePortImpl.class);
 
     static final Set<String> ALLOWED_STATUSES = Set.of("ACTIVE", "BLOCKED");
 

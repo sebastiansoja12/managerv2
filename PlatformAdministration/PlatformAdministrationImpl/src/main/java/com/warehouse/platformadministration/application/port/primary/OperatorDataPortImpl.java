@@ -20,15 +20,17 @@ import com.warehouse.platformadministration.domain.vo.OperatorProfile;
 import com.warehouse.platformadministration.domain.vo.OperatorScope;
 import com.warehouse.platformadministration.domain.vo.OperatorShipmentSettings;
 import com.warehouse.platformadministration.domain.vo.PlatformActor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 
-@Slf4j
 public class OperatorDataPortImpl implements OperatorDataPort {
+
+    private static final Logger log = LoggerFactory.getLogger(OperatorDataPortImpl.class);
 
     static final int AUDIT_EXPORT_LIMIT = 500;
 

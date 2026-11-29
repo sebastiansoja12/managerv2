@@ -6,10 +6,12 @@ import com.warehouse.platformadministration.application.port.secondary.OperatorS
 import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
 import com.warehouse.platformadministration.domain.vo.OperatorScope;
 import com.warehouse.platformadministration.domain.vo.OperatorShipmentSettings;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class OperatorSettingsPortImpl implements OperatorSettingsPort {
+
+    private static final Logger log = LoggerFactory.getLogger(OperatorSettingsPortImpl.class);
 
     private final OperatorServicePort operatorServicePort;
 

@@ -16,12 +16,14 @@ import com.warehouse.platformadministration.domain.vo.OperatorCourier;
 import com.warehouse.platformadministration.domain.vo.OperatorDepartment;
 import com.warehouse.platformadministration.domain.vo.OperatorScope;
 import com.warehouse.platformadministration.domain.vo.OperatorUser;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-@Slf4j
 public class OperatorDirectoryPortImpl implements OperatorDirectoryPort {
+
+    private static final Logger log = LoggerFactory.getLogger(OperatorDirectoryPortImpl.class);
 
     private final OperatorServicePort operatorServicePort;
 
