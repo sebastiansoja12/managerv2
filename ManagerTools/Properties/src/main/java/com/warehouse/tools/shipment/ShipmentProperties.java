@@ -2,11 +2,6 @@ package com.warehouse.tools.shipment;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import lombok.Getter;
-import lombok.Setter;
-
-@Getter
-@Setter
 @ConfigurationProperties(prefix = "shipment")
 public class ShipmentProperties {
 
@@ -15,4 +10,28 @@ public class ShipmentProperties {
     private String name;
 
     private String endpoint;
+
+    public String getUrl() {
+        return url;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEndpoint() {
+        return endpoint;
+    }
+
+    public void setUrl(final String url) {
+        this.url = url;
+    }
+
+    public void setName(final String name) {
+        this.name = name;
+    }
+
+    public void setEndpoint(final String endpoint) {
+        this.endpoint = endpoint;
+    }
 }

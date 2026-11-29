@@ -1,26 +1,29 @@
 package com.warehouse.properties;
 
-import static javax.naming.InitialContext.doLookup;
-
-import lombok.SneakyThrows;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
 
 public class Properties {
 
     private static final String JNDI_TEMPLATE = "jndi";
 
-    @SneakyThrows
     protected String getStringPropertyValue(String jndi, String value) {
-        return JNDI_TEMPLATE.equals(value) ? ((String) doLookup(jndi)).trim() : value;
+        return JNDI_TEMPLATE.equals(value) ? ((String) lookup(jndi)).trim() : value;
     }
 
-    @SneakyThrows
     protected String getIntegerPropertyValue(String jndi, String value) {
-        return JNDI_TEMPLATE.equals(value) ? String.valueOf((Integer) doLookup(jndi)) : value;
+        return JNDI_TEMPLATE.equals(value) ? String.valueOf((Integer) lookup(jndi)) : value;
     }
 
-    @SneakyThrows
     protected String getBooleanPropertyValue(String jndi, String value) {
-        return JNDI_TEMPLATE.equals(value) ? String.valueOf((Boolean) doLookup(jndi)) : value;
+        return JNDI_TEMPLATE.equals(value) ? String.valueOf((Boolean) lookup(jndi)) : value;
     }
 
+    private static <T> T lookup(final String jndi) {
+        try {
+            return InitialContext.doLookup(jndi);
+        } catch (final NamingException e) {
+            throw new IllegalStateException("JNDI lookup failed for " + jndi, e);
+        }
+    }
 }

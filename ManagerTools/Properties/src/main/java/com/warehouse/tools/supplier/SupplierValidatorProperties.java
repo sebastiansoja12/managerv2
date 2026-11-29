@@ -1,9 +1,7 @@
 package com.warehouse.tools.supplier;
 
-import lombok.Getter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-@Getter
 @ConfigurationProperties(prefix = "supplier")
 public class SupplierValidatorProperties {
     private String url;
@@ -17,4 +15,12 @@ public class SupplierValidatorProperties {
     }
 
     private String endpoint;
+
+    public String getUrl() {
+        return url;
+    }
+
+    public String getEndpoint() {
+        return endpoint;
+    }
 }
