@@ -17,10 +17,12 @@ import com.warehouse.process.domain.vo.ProcessCommunication;
 import com.warehouse.process.domain.vo.ShipmentRejected;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class ProcessPortImpl implements ProcessPort {
+
+    private static final Logger log = LoggerFactory.getLogger(ProcessPortImpl.class);
 
     private final ProcessService processService;
 

@@ -10,9 +10,6 @@ import com.warehouse.process.domain.vo.ProcessLogSnapshot;
 import com.warehouse.process.domain.vo.ShipmentRejected;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
 
-import lombok.Builder;
-
-@Builder
 public class ProcessLog {
     private ProcessId processId;
     private String request;
@@ -23,6 +20,26 @@ public class ProcessLog {
     private ProcessStatus status;
     private String faultDescription;
     private DeviceInformation deviceInformation;
+
+    ProcessLog(final ProcessId processId,
+               final String request,
+               final String response,
+               final Instant createdAt,
+               final Instant modifiedAt,
+               final CommunicationLogDetails communicationLogDetails,
+               final ProcessStatus status,
+               final String faultDescription,
+               final DeviceInformation deviceInformation) {
+        this.processId = processId;
+        this.request = request;
+        this.response = response;
+        this.createdAt = createdAt;
+        this.modifiedAt = modifiedAt;
+        this.communicationLogDetails = communicationLogDetails;
+        this.status = status;
+        this.faultDescription = faultDescription;
+        this.deviceInformation = deviceInformation;
+    }
 
     public CommunicationLogDetails getCommunicationLogDetails() {
         if (communicationLogDetails == null) {
@@ -154,5 +171,74 @@ public class ProcessLog {
         this.status = snapshot.status();
         this.faultDescription = snapshot.faultDescription();
         this.deviceInformation = snapshot.deviceInformation();
+    }
+
+    public static ProcessLogBuilder builder() {
+        return new ProcessLogBuilder();
+    }
+
+    public static class ProcessLogBuilder {
+
+        private ProcessId processId;
+        private String request;
+        private String response;
+        private Instant createdAt;
+        private Instant modifiedAt;
+        private CommunicationLogDetails communicationLogDetails;
+        private ProcessStatus status;
+        private String faultDescription;
+        private DeviceInformation deviceInformation;
+
+        ProcessLogBuilder() {
+        }
+
+        public ProcessLogBuilder processId(final ProcessId processId) {
+            this.processId = processId;
+            return this;
+        }
+
+        public ProcessLogBuilder request(final String request) {
+            this.request = request;
+            return this;
+        }
+
+        public ProcessLogBuilder response(final String response) {
+            this.response = response;
+            return this;
+        }
+
+        public ProcessLogBuilder createdAt(final Instant createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
+        public ProcessLogBuilder modifiedAt(final Instant modifiedAt) {
+            this.modifiedAt = modifiedAt;
+            return this;
+        }
+
+        public ProcessLogBuilder communicationLogDetails(final CommunicationLogDetails communicationLogDetails) {
+            this.communicationLogDetails = communicationLogDetails;
+            return this;
+        }
+
+        public ProcessLogBuilder status(final ProcessStatus status) {
+            this.status = status;
+            return this;
+        }
+
+        public ProcessLogBuilder faultDescription(final String faultDescription) {
+            this.faultDescription = faultDescription;
+            return this;
+        }
+
+        public ProcessLogBuilder deviceInformation(final DeviceInformation deviceInformation) {
+            this.deviceInformation = deviceInformation;
+            return this;
+        }
+
+        public ProcessLog build() {
+            return new ProcessLog(processId, request, response, createdAt, modifiedAt, communicationLogDetails, status, faultDescription, deviceInformation);
+        }
     }
 }

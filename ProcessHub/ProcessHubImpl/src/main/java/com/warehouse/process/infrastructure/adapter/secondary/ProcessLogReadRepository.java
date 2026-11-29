@@ -64,4 +64,8 @@ public interface ProcessLogReadRepository extends JpaRepository<ProcessLogReadEn
                                                                   final Long userId);
 
     Optional<ProcessLogReadEntity> findByProcessId(final ProcessId processId);
+
+    @Override
+    @EntityGraph(attributePaths = "communicationLogs")
+    Optional<ProcessLogReadEntity> findById(final ProcessId processId);
 }

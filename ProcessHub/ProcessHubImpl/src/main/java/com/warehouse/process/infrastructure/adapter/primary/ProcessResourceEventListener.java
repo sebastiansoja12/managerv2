@@ -19,12 +19,14 @@ import com.warehouse.process.infrastructure.adapter.primary.mapper.RequestMapper
 import com.warehouse.process.infrastructure.dto.ShipmentUpdateDto;
 import com.warehouse.process.infrastructure.event.*;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
-@Slf4j
 @ControllerAdvice
 public class ProcessResourceEventListener {
+
+    private static final Logger log = LoggerFactory.getLogger(ProcessResourceEventListener.class);
 
     private final ProcessPort processPort;
 

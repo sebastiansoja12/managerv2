@@ -4,13 +4,15 @@ import com.warehouse.commonassets.exception.ProcessException;
 import com.warehouse.commonassets.exception.ProcessFailureDetails;
 import com.warehouse.process.domain.enumeration.ProcessStatus;
 import com.warehouse.process.domain.port.primary.ProcessPort;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 @ControllerAdvice
-@Slf4j
 public class ProcessFailureHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(ProcessFailureHandler.class);
 
     private final ProcessPort processPort;
 
