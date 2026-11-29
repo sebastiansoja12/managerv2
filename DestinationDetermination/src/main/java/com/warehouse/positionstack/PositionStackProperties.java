@@ -1,11 +1,9 @@
 package com.warehouse.positionstack;
 
 import com.warehouse.properties.Properties;
-import lombok.Getter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
-@Getter
 @Component
 @ConfigurationProperties(prefix = "positionstack")
 public class PositionStackProperties extends Properties {
@@ -30,5 +28,13 @@ public class PositionStackProperties extends Properties {
 
     public String createRequest(final String url, final String token, final String value) {
         return url + DIVIDER + ACCESS_KEY + token + QUERY + value;
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public String getStage() {
+        return stage;
     }
 }
