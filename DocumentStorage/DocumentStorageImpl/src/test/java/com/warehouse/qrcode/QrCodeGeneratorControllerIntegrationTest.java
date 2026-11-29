@@ -1,6 +1,5 @@
 package com.warehouse.qrcode;
 
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -49,18 +48,15 @@ public class QrCodeGeneratorControllerIntegrationTest {
 
     @Test
     void shouldGenerateQrCodeForParcel() {
-        // given
         final Long parcelId = 1L;
         final ShipmentPartyDto party = new ShipmentPartyDto("Jan", "Kowalski", "jan@test.pl", "123456789",
                 "Katowice", "40-000", "Mariacka 1", "PL");
         when(shipmentApiService.getShipmentDocument(any())).thenReturn(new ShipmentDocumentDto(
                 new ShipmentId(parcelId), null, null, "INP000000001", null, party, party, null, null, null));
-        // when
         final ResponseEntity<Void> qrCode = restClient.get()
                 .uri("/v1/api/qrcodes/{id}", parcelId)
                 .retrieve()
                 .toBodilessEntity();
-        // then
         assertThat(qrCode.getStatusCode()).isEqualTo(HttpStatusCode.valueOf(200));
     }
 }

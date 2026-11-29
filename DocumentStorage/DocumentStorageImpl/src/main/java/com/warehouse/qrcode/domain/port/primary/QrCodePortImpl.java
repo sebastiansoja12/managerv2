@@ -12,10 +12,12 @@ import com.warehouse.qrcode.domain.service.ShipmentLabelGeneratorFactory;
 import com.warehouse.qrcode.domain.vo.ShipmentId;
 
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class QrCodePortImpl implements QrCodePort {
+
+    private static final Logger log = LoggerFactory.getLogger(QrCodePortImpl.class);
 
     private static final DateTimeFormatter FILE_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
 

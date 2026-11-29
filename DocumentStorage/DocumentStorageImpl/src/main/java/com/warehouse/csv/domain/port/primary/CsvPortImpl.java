@@ -5,17 +5,17 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.itextpdf.text.DocumentException;
 import com.warehouse.csv.domain.service.CsvExporterService;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-@AllArgsConstructor
-@Slf4j
 public class CsvPortImpl implements CsvPort {
+
+    private static final Logger log = LoggerFactory.getLogger(CsvPortImpl.class);
 
     private final CsvExporterService exporterService;
 
@@ -30,6 +30,11 @@ public class CsvPortImpl implements CsvPort {
     private final String fileName = "%s_%s%s";
 
     public static final String CSV = ".csv";
+
+    public CsvPortImpl(final CsvExporterService exporterService, final ShipmentServicePort shipmentServicePort) {
+        this.exporterService = exporterService;
+        this.shipmentServicePort = shipmentServicePort;
+    }
 
 
     @Override

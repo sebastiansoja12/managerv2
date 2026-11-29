@@ -39,15 +39,12 @@ public class CsvControllerIntegrationTest {
 
     @Test
     void shouldGenerateCsv() throws Exception {
-        // given
         final Long parcelId = 1L;
         final ShipmentPartyDto party = new ShipmentPartyDto("Jan", "Kowalski", "jan@test.pl", "123456789",
                 "Katowice", "40-000", "Mariacka 1", "PL");
         when(shipmentApiService.getShipmentDocument(any())).thenReturn(new ShipmentDocumentDto(
                 new ShipmentId(parcelId), null, null, null, null, party, party, null, null, null));
-        // when
         mockMvc.perform(get("/v1/api/csv/{id}", parcelId).contextPath("/v1/api"))
-        // then
                 .andExpect(status().isOk());
     }
 }

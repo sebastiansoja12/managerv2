@@ -9,12 +9,14 @@ import org.supercsv.prefs.CsvPreference;
 import com.warehouse.csv.domain.vo.ParcelCsv;
 
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.AllArgsConstructor;
 
-@AllArgsConstructor
 public class CsvExporterServiceImpl implements CsvExporterService {
 
     private final ShipmentServicePort shipmentServicePort;
+
+    public CsvExporterServiceImpl(final ShipmentServicePort shipmentServicePort) {
+        this.shipmentServicePort = shipmentServicePort;
+    }
 
     @Override
     public void exportToCSV(HttpServletResponse response, Long id) throws IOException {
