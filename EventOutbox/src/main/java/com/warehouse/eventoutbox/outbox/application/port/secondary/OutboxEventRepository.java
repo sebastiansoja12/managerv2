@@ -19,6 +19,8 @@ public interface OutboxEventRepository {
 
     int deletePublishedBefore(final Instant publishedBefore, final int limit);
 
+    int deleteCapturedBefore(final Instant occurredBefore, final int limit);
+
     long countByStatus(final OutboxEventStatus status);
 
     Optional<Instant> findOldestPendingOccurredAt();

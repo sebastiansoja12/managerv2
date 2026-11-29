@@ -140,7 +140,8 @@ class IntegrationEventListenerRegistrarTest {
         }
         final ObjectProvider<IntegrationEventRegistry> registry = beanFactory.getBeanProvider(IntegrationEventRegistry.class);
         final IntegrationEventListenerRegistrar listenerRegistrar = new IntegrationEventListenerRegistrar(registry,
-                beanFactory.getBeanProvider(IntegrationEventTopicProperties.class));
+                beanFactory.getBeanProvider(IntegrationEventTopicProperties.class),
+                beanFactory.getBeanProvider(IntegrationEventRetryTopics.class));
         listenerRegistrar.setBeanFactory(beanFactory);
         return listenerRegistrar;
     }

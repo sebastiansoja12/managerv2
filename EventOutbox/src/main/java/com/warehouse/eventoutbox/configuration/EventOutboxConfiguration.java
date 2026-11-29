@@ -9,6 +9,7 @@ import com.warehouse.eventoutbox.outbox.configuration.OutboxTracingConfiguration
 @Configuration
 @Import({IntegrationEventRegistryConfiguration.class, IntegrationEventListenerConfiguration.class,
         IntegrationEventTopicConfiguration.class, IntegrationEventTranslationConfiguration.class, OutboxConfiguration.class,
-        OutboxTracingConfiguration.class})
+        OutboxTracingConfiguration.class, SystemVariableConfiguration.class,
+        IntegrationEventRetryConfiguration.class})
 public class EventOutboxConfiguration {
 }

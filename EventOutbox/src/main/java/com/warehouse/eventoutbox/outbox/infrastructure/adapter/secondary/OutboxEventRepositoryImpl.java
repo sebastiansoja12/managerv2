@@ -96,6 +96,17 @@ public class OutboxEventRepositoryImpl implements OutboxEventRepository {
     }
 
     @Override
+    public int deleteCapturedBefore(final Instant occurredBefore, final int limit) {
+        final List<Long> sequenceNumbers = this.jpaRepository.findSequenceNumbersOccurredBefore(
+                OutboxEventStatus.CAPTURED, occurredBefore, PageRequest.of(0, limit));
+        if (sequenceNumbers.isEmpty()) {
+            return 0;
+        }
+        this.jpaRepository.deleteAllByIdInBatch(sequenceNumbers);
+        return sequenceNumbers.size();
+    }
+
+    @Override
     public long countByStatus(final OutboxEventStatus status) {
         return this.jpaRepository.countByStatus(status);
     }

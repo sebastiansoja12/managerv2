@@ -37,6 +37,23 @@ public final class OutboxFixture {
                 null);
     }
 
+    public static OutboxEvent capturedEvent(final String messageKey, final Instant occurredAt) {
+        return new OutboxEvent(
+                EventId.nextId(),
+                "shipment.created",
+                1,
+                "shipment.created",
+                messageKey,
+                "{\"shipmentId\":1}",
+                Map.of("ce_type", "shipment.created"),
+                occurredAt,
+                OutboxEventStatus.CAPTURED,
+                0,
+                occurredAt,
+                null,
+                null);
+    }
+
     public static OutboxRetryPolicy retryPolicy() {
         return new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofMinutes(5), 10, Duration.ofSeconds(30));
     }

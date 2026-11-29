@@ -50,6 +50,16 @@ public interface OutboxEventJpaRepository extends JpaRepository<OutboxEventEntit
                                                   @Param("publishedBefore") final Instant publishedBefore,
                                                   final Pageable pageable);
 
+    @Query("""
+            SELECT outboxEvent.sequenceNumber FROM OutboxEventEntity outboxEvent
+             WHERE outboxEvent.status = :status
+               AND outboxEvent.occurredAt < :occurredBefore
+             ORDER BY outboxEvent.sequenceNumber
+            """)
+    List<Long> findSequenceNumbersOccurredBefore(@Param("status") final OutboxEventStatus status,
+                                                 @Param("occurredBefore") final Instant occurredBefore,
+                                                 final Pageable pageable);
+
     long countByStatus(final OutboxEventStatus status);
 
     @Query("SELECT MIN(outboxEvent.occurredAt) FROM OutboxEventEntity outboxEvent WHERE outboxEvent.status = :status")

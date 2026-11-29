@@ -3,6 +3,7 @@ package com.warehouse.eventoutbox.outbox.application.service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.function.IntUnaryOperator;
 
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxEventRepository;
 
@@ -28,16 +29,23 @@ public class OutboxCleanup {
         this.batchSize = batchSize;
     }
 
-    public void deletePublished() {
-        final Instant publishedBefore = this.clock.instant().minus(this.retention);
+    public void deleteExpired() {
+        final Instant expiredBefore = this.clock.instant().minus(this.retention);
+        final long published = deleteAll(limit -> this.repository.deletePublishedBefore(expiredBefore, limit));
+        final long captured = deleteAll(limit -> this.repository.deleteCapturedBefore(expiredBefore, limit));
+        if (published + captured > 0) {
+            log.info("[outbox] deleted {} published and {} captured events older than {}",
+                    published, captured, expiredBefore);
+        }
+    }
+
+    private long deleteAll(final IntUnaryOperator deleteBatch) {
         long deletedTotal = 0;
         int deleted;
         do {
-            deleted = this.repository.deletePublishedBefore(publishedBefore, this.batchSize);
+            deleted = deleteBatch.applyAsInt(this.batchSize);
             deletedTotal += deleted;
         } while (deleted == this.batchSize);
-        if (deletedTotal > 0) {
-            log.info("[outbox] deleted {} published events older than {}", deletedTotal, publishedBefore);
-        }
+        return deletedTotal;
     }
 }
