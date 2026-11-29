@@ -9,13 +9,13 @@ import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResp
 import com.warehouse.shipment.application.port.secondary.Logger;
 import com.warehouse.shipment.application.port.secondary.ShipmentPricingServicePort;
 import com.warehouse.shipment.application.port.secondary.ShipmentRepository;
-import com.warehouse.shipment.domain.enumeration.PaymentState;
 import com.warehouse.shipment.domain.enumeration.PickupMethod;
 import com.warehouse.shipment.domain.enumeration.ShipmentSource;
 import com.warehouse.shipment.domain.event.ShipmentCreated;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.model.ShipmentFactory;
 import com.warehouse.shipment.domain.vo.PricedShipment;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
 import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
@@ -28,17 +28,20 @@ import java.time.Instant;
 public class ShipmentCreationService {
 
     private final ShipmentRepository shipmentRepository;
+    private final ShipmentFactory shipmentFactory;
     private final TrackingNumberGenerationService trackingNumberGenerationService;
     private final ShipmentPricingServicePort shipmentPricingServicePort;
     private final DomainEventPublisher domainEventPublisher;
     private final Logger logger;
 
     public ShipmentCreationService(final ShipmentRepository shipmentRepository,
+                                   final ShipmentFactory shipmentFactory,
                                    final TrackingNumberGenerationService trackingNumberGenerationService,
                                    final ShipmentPricingServicePort shipmentPricingServicePort,
                                    final DomainEventPublisher domainEventPublisher,
                                    final Logger logger) {
         this.shipmentRepository = shipmentRepository;
+        this.shipmentFactory = shipmentFactory;
         this.trackingNumberGenerationService = trackingNumberGenerationService;
         this.shipmentPricingServicePort = shipmentPricingServicePort;
         this.domainEventPublisher = domainEventPublisher;
@@ -74,27 +77,23 @@ public class ShipmentCreationService {
                 : this.trackingNumberGenerationService.generate(workflowSettings,
                         shipmentConfiguration.trackingNumberRule(), shipmentId, creation.targetDepartmentId());
 
-        final Shipment shipment = new Shipment(
+        final Shipment shipment = this.shipmentFactory.create(
                 shipmentId,
                 creation.sender(),
                 creation.recipient(),
-                null,
-                paymentsEnabled ? pricedShipment.gross() : null,
-                false,
-                command.getShipmentPriority(),
                 trackingNumber,
                 initialStatus,
+                command.getShipmentPriority(),
+                creation.serviceLevel(),
+                command.getPackagingType(),
+                command.getSource(),
                 command.getDimensions(),
                 command.getWeight(),
                 command.getCustomerReference(),
                 command.getContentDescription(),
                 command.getDeclaredValue(),
-                creation.serviceLevel(),
-                command.getPackagingType(),
-                command.getSource(),
-                paymentsEnabled ? PaymentState.UNPAID : PaymentState.NOT_REQUIRED,
-                paymentsEnabled ? pricedShipment.quoteId() : null,
-                command.getBillingCustomerId()
+                command.getBillingCustomerId(),
+                pricedShipment
         );
 
         this.shipmentRepository.createOrUpdate(shipment);

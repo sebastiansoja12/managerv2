@@ -51,23 +51,24 @@ public class ShipmentResultFactory {
 
     private TrackingNumber relatedTrackingNumber(final Shipment shipment) {
         return Optional.ofNullable(shipment.getShipmentRelatedId())
-                .flatMap(this.shipmentReadModelRepository::findById)
-                .map(Shipment::getTrackingNumber)
+                .map(relatedShipmentId -> this.shipmentReadModelRepository
+                        .findTrackingNumbers(List.of(relatedShipmentId))
+                        .get(relatedShipmentId))
                 .orElse(null);
     }
 
     public List<ShipmentResult> createAll(final List<ShipmentListEntry> entries) {
         final Map<ShipmentId, TrackingNumber> relatedTrackingNumbers = this.shipmentReadModelRepository
                 .findTrackingNumbers(entries.stream()
-                        .map(entry -> entry.shipment().getShipmentRelatedId())
+                        .map(entry -> entry.snapshot().shipmentRelatedId())
                         .filter(Objects::nonNull)
                         .distinct()
                         .toList());
         return entries.stream()
-                .map(entry -> new ShipmentResult(entry.shipment().snapshot(), entry.deliveryDetails(),
+                .map(entry -> new ShipmentResult(entry.snapshot(), entry.deliveryDetails(),
                         entry.incidentReported(), entry.palletTrackingNumber(),
-                        entry.shipment().getShipmentRelatedId() == null ? null
-                                : relatedTrackingNumbers.get(entry.shipment().getShipmentRelatedId())))
+                        entry.snapshot().shipmentRelatedId() == null ? null
+                                : relatedTrackingNumbers.get(entry.snapshot().shipmentRelatedId())))
                 .toList();
     }
 

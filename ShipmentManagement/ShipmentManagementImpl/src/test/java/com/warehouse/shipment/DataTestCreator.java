@@ -9,6 +9,7 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.model.Money;
 import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.vo.CustomerReference;
 import com.warehouse.shipment.domain.vo.Dimensions;
 import com.warehouse.shipment.domain.vo.LengthUnit;
@@ -78,30 +79,33 @@ public class DataTestCreator {
     }
 
     static Shipment shipment(final ShipmentId relatedShipmentId, final Boolean locked) {
-        return new Shipment(
-                shipmentId(),
-                sender(),
-                recipient(),
-                relatedShipmentId,
-                money(),
-                locked,
-                ShipmentPriority.MEDIUM,
-                trackingNumber(),
-                ShipmentStatus.CREATED
-        );
+        return ShipmentFixture.builder()
+                .shipmentId(shipmentId())
+                .sender(sender())
+                .recipient(recipient())
+                .shipmentRelatedId(relatedShipmentId)
+                .price(money())
+                .locked(locked)
+                .shipmentPriority(ShipmentPriority.MEDIUM)
+                .trackingNumber(trackingNumber())
+                .build();
     }
 
     static Shipment shipmentWithParcelDetails() {
-        return new Shipment(
-                shipmentId(), sender(), recipient(), null,
-                money(), false,
-                ShipmentPriority.MEDIUM, trackingNumber(), ShipmentStatus.CREATED,
-                new Dimensions(new BigDecimal("40"), new BigDecimal("30"), new BigDecimal("20"), LengthUnit.CM),
-                new Weight(new BigDecimal("5.5"), WeightUnit.KG),
-                new CustomerReference("ORDER-2026-12345"), "Electronics",
-                new Money(new BigDecimal("2500.00"), Currency.PLN),
-                null, null, ShipmentSource.WEB, PaymentState.NOT_REQUIRED, null, null
-        );
+        return ShipmentFixture.builder()
+                .shipmentId(shipmentId())
+                .sender(sender())
+                .recipient(recipient())
+                .price(money())
+                .shipmentPriority(ShipmentPriority.MEDIUM)
+                .trackingNumber(trackingNumber())
+                .dimensions(new Dimensions(new BigDecimal("40"), new BigDecimal("30"), new BigDecimal("20"),
+                        LengthUnit.CM))
+                .weight(new Weight(new BigDecimal("5.5"), WeightUnit.KG))
+                .customerReference(new CustomerReference("ORDER-2026-12345"))
+                .contentDescription("Electronics")
+                .declaredValue(new Money(new BigDecimal("2500.00"), Currency.PLN))
+                .build();
     }
 
 }

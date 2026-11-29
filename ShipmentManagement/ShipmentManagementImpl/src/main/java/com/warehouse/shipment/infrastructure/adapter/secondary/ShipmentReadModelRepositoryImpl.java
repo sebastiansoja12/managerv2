@@ -15,7 +15,6 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.shipment.application.port.secondary.ShipmentReadModelRepository;
-import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentReadEntity;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPersistenceMapper;
@@ -71,17 +70,6 @@ public class ShipmentReadModelRepositoryImpl implements ShipmentReadModelReposit
                 .one()
                 .ifPresent(entity -> this.repository.update(
                         this.persistenceMapper.withIncidentReported(entity, incidentReported)));
-    }
-
-    @Override
-    public Optional<Shipment> findById(final ShipmentId shipmentId) {
-        if (shipmentId == null) {
-            return Optional.empty();
-        }
-        return this.repository.createCriteria(ShipmentReadEntity.class)
-                .eq("shipmentId.value", shipmentId.getValue())
-                .one()
-                .map(this::toDomain);
     }
 
     @Override
@@ -147,31 +135,11 @@ public class ShipmentReadModelRepositoryImpl implements ShipmentReadModelReposit
     }
 
     @Override
-    public Optional<Shipment> findByExternalId(final ExternalId<String> externalId) {
-        return this.repository.createCriteria(ShipmentReadEntity.class)
-                .eq("externalId.value", externalId.value())
-                .one()
-                .map(this::toDomain);
-    }
-
-    @Override
     public Optional<ShipmentId> findIdByExternalId(final ExternalId<String> externalId) {
         return this.repository.createCriteria(ShipmentReadEntity.class)
                 .eq("externalId.value", externalId.value())
                 .one()
                 .map(ShipmentReadEntity::getShipmentId);
-    }
-
-    @Override
-    public Optional<Shipment> findByTrackingNumber(final TrackingNumber trackingNumber) {
-        return this.repository.createCriteria(ShipmentReadEntity.class)
-                .eq("trackingNumber.value", trackingNumber.value())
-                .one()
-                .map(this::toDomain);
-    }
-
-    private Shipment toDomain(final ShipmentReadEntity entity) {
-        return persistenceMapper.toDomain(entity);
     }
 
     @Override

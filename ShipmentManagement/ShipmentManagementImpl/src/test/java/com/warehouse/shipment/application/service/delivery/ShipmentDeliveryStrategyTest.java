@@ -93,7 +93,7 @@ class ShipmentDeliveryStrategyTest {
         assertTrue(unchangedStrategy.process(shipment).isEmpty());
 
         verify(shipment, never()).markAsDelivered();
-        verify(shipment, never()).notifyShipmentReturned();
+        verify(shipment, never()).notifyShipmentReturned(any(ShipmentId.class));
         verify(shipment, never()).notifyShipmentSent();
         verify(shipment, never()).notifyRelatedShipmentRedirected(any(ShipmentId.class));
     }

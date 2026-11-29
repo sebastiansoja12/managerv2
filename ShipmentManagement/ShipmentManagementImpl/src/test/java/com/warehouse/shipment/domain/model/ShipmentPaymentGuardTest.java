@@ -41,11 +41,7 @@ class ShipmentPaymentGuardTest {
                 Arguments.of("handOver", (Consumer<Shipment>) Shipment::handOver),
                 Arguments.of("notifyShipmentAccepted", (Consumer<Shipment>) Shipment::notifyShipmentAccepted),
                 Arguments.of("notifyShipmentSent", (Consumer<Shipment>) Shipment::notifyShipmentSent),
-                Arguments.of("prepareShipmentToSend", (Consumer<Shipment>) Shipment::prepareShipmentToSend),
-                Arguments.of("prepareShipmentToDeliver", (Consumer<Shipment>) Shipment::prepareShipmentToDeliver),
                 Arguments.of("markAsDelivered", (Consumer<Shipment>) Shipment::markAsDelivered),
-                Arguments.of("changeShipmentStatus to SENT",
-                        (Consumer<Shipment>) shipment -> shipment.changeShipmentStatus(ShipmentStatus.SENT)),
                 Arguments.of("ACCEPTED strategy",
                         (Consumer<Shipment>) shipment -> new ShipmentAcceptedStatusChangeStrategy().process(shipment)),
                 Arguments.of("SENT strategy",
@@ -195,12 +191,17 @@ class ShipmentPaymentGuardTest {
 
     static Stream<Arguments> derivedShipments() {
         return Stream.of(
-                Arguments.of("redirectToSender", (Function<Shipment, Shipment>) shipment ->
-                        shipment.redirectToSender(new ShipmentId(2L), new TrackingNumber("MGR-2"),
-                                ExternalId.randomUUID(), ShipmentWorkflowSettings.defaults())),
-                Arguments.of("returnToSender", (Function<Shipment, Shipment>) shipment ->
-                        shipment.returnToSender(new ShipmentId(2L), new TrackingNumber("MGR-2"),
-                                ShipmentWorkflowSettings.defaults(), ExternalId.randomUUID())),
+                Arguments.of("redirectToSender", (Function<Shipment, Shipment>) shipment -> {
+                    shipment.notifyRelatedShipmentRedirected(new ShipmentId(2L));
+                    return shipment.redirectToSender(new TrackingNumber("MGR-2"), ExternalId.randomUUID(),
+                            ShipmentWorkflowSettings.defaults());
+                }),
+                Arguments.of("returnToSender", (Function<Shipment, Shipment>) shipment -> {
+                    shipment.markAsDelivered();
+                    shipment.notifyShipmentReturned(new ShipmentId(2L));
+                    return shipment.returnToSender(new TrackingNumber("MGR-2"), ShipmentWorkflowSettings.defaults(),
+                            ExternalId.randomUUID());
+                }),
                 Arguments.of("prepareReturnShipmentDraft", (Function<Shipment, Shipment>) shipment -> {
                     shipment.markAsDelivered();
                     return shipment.prepareReturnShipmentDraft(new ShipmentId(2L), new TrackingNumber("MGR-2"),
@@ -226,7 +227,7 @@ class ShipmentPaymentGuardTest {
     void shouldRejectSplitOfUnpaidShipment() {
         final Shipment shipment = ShipmentFixture.unpaidCreated();
 
-        assertThatThrownBy(() -> shipment.changeShipmentTypeWithRelatedId(ShipmentType.CHILD, new ShipmentId(2L)))
+        assertThatThrownBy(() -> shipment.changeToChildShipment(new ShipmentId(2L)))
                 .isInstanceOf(ShipmentModificationException.class)
                 .hasMessage(UNPAID_MESSAGE);
         assertThat(shipment.getShipmentType()).isEqualTo(ShipmentType.PARENT);
@@ -239,7 +240,7 @@ class ShipmentPaymentGuardTest {
         final Shipment shipment = ShipmentFixture.unpaidCreated();
         shipment.markAsPaid();
 
-        shipment.changeShipmentTypeWithRelatedId(ShipmentType.CHILD, new ShipmentId(2L));
+        shipment.changeToChildShipment(new ShipmentId(2L));
 
         assertThat(shipment.getShipmentType()).isEqualTo(ShipmentType.CHILD);
         assertThat(shipment.getShipmentRelatedId()).isEqualTo(new ShipmentId(2L));
@@ -249,13 +250,11 @@ class ShipmentPaymentGuardTest {
         return Stream.of(
                 Arguments.of("notifyRelatedShipmentRedirected", (Consumer<Shipment>) shipment ->
                         shipment.notifyRelatedShipmentRedirected(new ShipmentId(2L))),
-                Arguments.of("prepareShipmentToRedirect", (Consumer<Shipment>) shipment ->
-                        shipment.prepareShipmentToRedirect(new ShipmentId(2L))),
                 Arguments.of("REDIRECT strategy", (Consumer<Shipment>) shipment ->
                         new ShipmentRedirectedStatusChangeStrategy().process(shipment)),
                 Arguments.of("redirectToSender", (Consumer<Shipment>) shipment ->
-                        shipment.redirectToSender(new ShipmentId(2L), new TrackingNumber("MGR-2"),
-                                ExternalId.randomUUID(), ShipmentWorkflowSettings.defaults())));
+                        shipment.redirectToSender(new TrackingNumber("MGR-2"), ExternalId.randomUUID(),
+                                ShipmentWorkflowSettings.defaults())));
     }
 
     @ParameterizedTest(name = "{0}")

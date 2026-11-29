@@ -17,7 +17,7 @@ public class ShipmentPreparedStatusChangeStrategy implements ShipmentStatusChang
 
     @Override
     public ShipmentEvent process(final Shipment shipment) {
-        shipment.changeShipmentStatus(ShipmentStatus.PREPARED);
+        shipment.markAsPrepared();
         return new ShipmentStatusChanged(shipment.snapshot(), Instant.now());
     }
 }

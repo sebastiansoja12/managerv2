@@ -38,6 +38,7 @@ import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.application.port.primary.ShipmentQueryPort;
 import com.warehouse.shipment.application.port.primary.ShipmentQueryPortImpl;
 import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.model.ShipmentFactory;
 import com.warehouse.shipment.domain.vo.ShipmentListEntry;
 import com.warehouse.shipment.domain.vo.ShipmentSearchCriteria;
 import com.warehouse.shipment.application.port.primary.ShipmentPortImpl;
@@ -125,11 +126,17 @@ public class ShipmentConfiguration {
 	}
 
 	@Bean
+	public ShipmentFactory shipmentFactory() {
+		return new ShipmentFactory();
+	}
+
+	@Bean
 	public ShipmentCreationService shipmentCreationService(final ShipmentRepository shipmentRepository,
+														   final ShipmentFactory shipmentFactory,
 														   final TrackingNumberGenerationService trackingNumberGenerationService,
 														   final ShipmentPricingServicePort shipmentPricingServicePort,
 														   final DomainEventPublisher domainEventPublisher) {
-		return new ShipmentCreationService(shipmentRepository, trackingNumberGenerationService,
+		return new ShipmentCreationService(shipmentRepository, shipmentFactory, trackingNumberGenerationService,
 				shipmentPricingServicePort, domainEventPublisher,
 				LOGGER_FACTORY.getLogger(ShipmentCreationService.class));
 	}
@@ -153,7 +160,8 @@ public class ShipmentConfiguration {
                                      final PostalCodeServicePort postalCodeServicePort,
                                      final OperatorServicePort shipmentOperatorServicePort,
                                      final ShipmentCreationService shipmentCreationService,
-                                     final ShipmentAddressChangeService shipmentAddressChangeService) {
+                                     final ShipmentAddressChangeService shipmentAddressChangeService,
+                                     final ShipmentFactory shipmentFactory) {
 		final AddressValidationService addressValidationService = new AddressValidationService();
 		final Logger shipmentPortLogger = LOGGER_FACTORY.getLogger(ShipmentPortImpl.class);
 		return new ShipmentPortImpl(shipmentRepository,
@@ -165,7 +173,8 @@ public class ShipmentConfiguration {
                 domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
                 postalCodeServicePort, shipmentOperatorServicePort, shipmentCreationService,
                 shipmentAddressChangeService,
-                new ShipmentPaymentService(shipmentRepository, domainEventPublisher, shipmentPortLogger));
+                new ShipmentPaymentService(shipmentRepository, domainEventPublisher, shipmentPortLogger),
+                shipmentFactory);
 	}
 
     @Bean

@@ -1,14 +1,14 @@
 package com.warehouse.shipment;
 
 import com.warehouse.commonassets.enumeration.*;
-import com.warehouse.shipment.domain.enumeration.PaymentState;
 import com.warehouse.shipment.domain.enumeration.ShipmentSource;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.commonassets.model.Money;
 import com.warehouse.shipment.domain.enumeration.PackagingType;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
 import com.warehouse.shipment.domain.model.Shipment;
-import com.warehouse.shipment.domain.model.ShipmentUpdate;
+import com.warehouse.shipment.domain.model.ShipmentFactory;
+import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.vo.*;
 import com.warehouse.shipment.domain.vo.WeightUnit;
 import com.warehouse.shipment.domain.vo.conf.ShipmentServiceLevel;
@@ -25,20 +25,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class ShipmentTest {
 
     @Test
-    void shouldCreateShipmentWithParcelDetailsInConstructor() {
+    void shouldCreateShipmentWithParcelDetailsThroughFactory() {
         final Dimensions dimensions = new Dimensions(
                 BigDecimal.valueOf(40), BigDecimal.valueOf(30), BigDecimal.valueOf(20), LengthUnit.CM);
         final Weight weight = new Weight(BigDecimal.valueOf(5.5), WeightUnit.KG);
         final CustomerReference customerReference = new CustomerReference("ORDER-123");
         final Money declaredValue = new Money(BigDecimal.valueOf(2500), Currency.PLN);
 
-        final Shipment shipment = new Shipment(
-                shipmentId(), sender(), recipient(), null,
-                money(), false,
-                ShipmentPriority.MEDIUM, trackingNumber(), ShipmentStatus.CREATED,
-                dimensions, weight, customerReference, "Electronics", declaredValue,
-                ShipmentServiceLevel.EXPRESS, PackagingType.BOX, ShipmentSource.WEB,
-                PaymentState.NOT_REQUIRED, null, null
+        final Shipment shipment = new ShipmentFactory().create(
+                shipmentId(), sender(), recipient(), trackingNumber(), ShipmentStatus.CREATED,
+                ShipmentPriority.MEDIUM, ShipmentServiceLevel.EXPRESS, PackagingType.BOX, ShipmentSource.WEB,
+                dimensions, weight, customerReference, "Electronics", declaredValue, null, null
         );
 
         assertAll(
@@ -84,7 +81,7 @@ class ShipmentTest {
         final Shipment shipment = shipment(new ShipmentId(2L));
         final LocalDateTime previousUpdatedAt = shipment.getUpdatedAt();
 
-        shipment.changeShipmentType(ShipmentType.PARENT);
+        shipment.changeToParentShipment();
 
         assertAll(
                 () -> assertEquals(ShipmentType.PARENT, shipment.getShipmentType()),
@@ -100,11 +97,12 @@ class ShipmentTest {
         final Shipment shipment = shipment(null);
         final ShipmentId relatedShipmentId = new ShipmentId(2L);
 
-        shipment.changeShipmentTypeWithRelatedId(ShipmentType.CHILD, relatedShipmentId);
+        shipment.changeToChildShipment(relatedShipmentId);
 
         assertAll(
                 () -> assertEquals(ShipmentType.CHILD, shipment.getShipmentType()),
                 () -> assertEquals(relatedShipmentId, shipment.getShipmentRelatedId()),
+                () -> assertEquals(ShipmentStatus.REDIRECT, shipment.getShipmentStatus()),
                 () -> assertTrue(shipment.getLocked())
         );
     }
@@ -131,10 +129,10 @@ class ShipmentTest {
         assertAll(
                 () -> assertThrows(ShipmentModificationException.class, () -> shipment.changeSender(sender())),
                 () -> assertThrows(ShipmentModificationException.class, () -> shipment.changeRecipient(recipient())),
+                () -> assertThrows(ShipmentModificationException.class, shipment::markAsPrepared),
+                () -> assertThrows(ShipmentModificationException.class, shipment::changeToParentShipment),
                 () -> assertThrows(ShipmentModificationException.class,
-                        () -> shipment.changeShipmentStatus(ShipmentStatus.SENT)),
-                () -> assertThrows(ShipmentModificationException.class,
-                        () -> shipment.changeShipmentType(ShipmentType.PARENT))
+                        () -> shipment.changeToChildShipment(new ShipmentId(2L)))
         );
     }
 
@@ -168,7 +166,7 @@ class ShipmentTest {
     @Test
     void shouldNotTreatAcceptedShipmentAsCancelableDraft() {
         final Shipment shipment = shipment(null);
-        shipment.changeShipmentStatus(ShipmentStatus.ACCEPTED);
+        shipment.acceptInDepartment();
 
         assertThrows(ShipmentModificationException.class,
                 () -> shipment.cancel(workflowSettings(30), shipment.getCreatedAt().plusMinutes(10)));
@@ -178,7 +176,7 @@ class ShipmentTest {
     void shouldRecordWhenShipmentWasAccepted() {
         final Shipment shipment = shipment(null);
 
-        shipment.prepareShipmentToSend();
+        shipment.notifyShipmentSent();
         shipment.notifyShipmentAccepted();
 
         assertAll(
@@ -236,7 +234,7 @@ class ShipmentTest {
     @Test
     void shouldMarkAcceptedShipmentAsSentWhenLoadedOnPallet() {
         final Shipment shipment = shipment(null);
-        shipment.changeShipmentStatus(ShipmentStatus.ACCEPTED);
+        shipment.acceptInDepartment();
 
         shipment.notifyShipmentLoadedOnPallet();
 
@@ -285,7 +283,7 @@ class ShipmentTest {
     @Test
     void shouldIgnorePalletLoadingRevertOfShipmentThatIsNotSent() {
         final Shipment shipment = shipment(null);
-        shipment.changeShipmentStatus(ShipmentStatus.ACCEPTED);
+        shipment.acceptInDepartment();
 
         shipment.revertLoadingFromPallet(ShipmentWorkflowSettings.defaults());
 
@@ -303,7 +301,7 @@ class ShipmentTest {
     @Test
     void shouldRejectPalletLoadingOfCanceledShipment() {
         final Shipment shipment = shipment(null);
-        shipment.changeShipmentStatus(ShipmentStatus.CANCELED);
+        shipment.markAsCanceledWithoutPolicy();
 
         final ShipmentModificationException exception = assertThrows(
                 ShipmentModificationException.class,
@@ -361,18 +359,19 @@ class ShipmentTest {
     void shouldMarkPlannedReturnShipmentDraftAsCollectedWhenCollectedFromClient() {
         final Shipment shipment = shipment(null);
         shipment.markAsDelivered();
-        shipment.prepareReturnShipmentDraft(new ShipmentId(21L), new TrackingNumber("RETURN-DRAFT-TRACKING-NUMBER"),
-                ShipmentWorkflowSettings.defaults(), ExternalId.randomUUID());
+        final Shipment draft = shipment.prepareReturnShipmentDraft(new ShipmentId(21L),
+                new TrackingNumber("RETURN-DRAFT-TRACKING-NUMBER"), ShipmentWorkflowSettings.defaults(),
+                ExternalId.randomUUID());
 
-        shipment.notifyShipmentCollected();
+        draft.notifyShipmentCollected();
 
-        assertEquals(ShipmentStatus.COLLECTED, shipment.getShipmentStatus());
+        assertEquals(ShipmentStatus.COLLECTED, draft.getShipmentStatus());
     }
 
     @Test
     void shouldMarkPreparedShipmentAsCollectedWhenCollectedFromClient() {
         final Shipment shipment = shipment(null);
-        shipment.changeShipmentStatus(ShipmentStatus.PREPARED);
+        shipment.markAsPrepared();
 
         shipment.notifyShipmentCollected();
 
@@ -541,7 +540,7 @@ class ShipmentTest {
     @Test
     void shouldRejectCollectingShipmentThatWasAlreadySent() {
         final Shipment shipment = shipment(null);
-        shipment.prepareShipmentToSend();
+        shipment.notifyShipmentSent();
 
         final ShipmentModificationException exception = assertThrows(
                 ShipmentModificationException.class,
@@ -569,77 +568,24 @@ class ShipmentTest {
         final Party originalSender = shipment.getSender();
         final Party originalRecipient = shipment.getRecipient();
         final ShipmentId redirectedShipmentId = new ShipmentId(10L);
+        shipment.notifyRelatedShipmentRedirected(redirectedShipmentId);
         final TrackingNumber redirectedTrackingNumber = new TrackingNumber("REDIRECTED-TRACKING-NUMBER");
         final ExternalId<UUID> externalId = new ExternalId<>(
                 UUID.fromString("00000000-0000-4000-8000-000000000001"));
         final ShipmentWorkflowSettings shipmentWorkflowSettings = ShipmentWorkflowSettings.defaults();
 
-        final Shipment redirectedShipment = shipment.redirectToSender(redirectedShipmentId, redirectedTrackingNumber,
-                externalId, shipmentWorkflowSettings);
+        final Shipment redirectedShipment = shipment.redirectToSender(redirectedTrackingNumber, externalId,
+                shipmentWorkflowSettings);
 
         assertAll(
-                () -> assertSame(shipment, redirectedShipment),
+                () -> assertNotSame(shipment, redirectedShipment),
+                () -> assertEquals(shipmentId(), shipment.getShipmentId()),
+                () -> assertEquals(ShipmentStatus.REDIRECT, shipment.getShipmentStatus()),
                 () -> assertEquals(redirectedShipmentId, redirectedShipment.getShipmentId()),
                 () -> assertEquals(ShipmentType.PARENT, redirectedShipment.getShipmentType()),
                 () -> assertEquals(ShipmentStatus.CREATED, redirectedShipment.getShipmentStatus()),
                 () -> assertEquals(originalRecipient.getFirstName(), redirectedShipment.getSender().getFirstName()),
                 () -> assertEquals(originalSender.getFirstName(), redirectedShipment.getRecipient().getFirstName())
-        );
-    }
-
-    @Test
-    void shouldPrepareShipmentToCreate() {
-        final Shipment shipment = shipment(null);
-        shipment.changeShipmentStatus(ShipmentStatus.PREPARED);
-
-        shipment.prepareShipmentToCreate();
-
-        assertEquals(ShipmentStatus.CREATED, shipment.getShipmentStatus());
-    }
-
-    @Test
-    void shouldPrepareShipmentToReroute() {
-        final Shipment shipment = shipment(null);
-
-        shipment.prepareShipmentToReroute();
-
-        assertEquals(ShipmentStatus.REROUTE, shipment.getShipmentStatus());
-    }
-
-    @Test
-    void shouldPrepareShipmentToRedirectAndLockIt() {
-        final Shipment shipment = shipment(null);
-        final ShipmentId relatedShipmentId = new ShipmentId(20L);
-
-        shipment.prepareShipmentToRedirect(relatedShipmentId);
-
-        assertAll(
-                () -> assertEquals(ShipmentStatus.REDIRECT, shipment.getShipmentStatus()),
-                () -> assertEquals(ShipmentType.CHILD, shipment.getShipmentType()),
-                () -> assertEquals(relatedShipmentId, shipment.getShipmentRelatedId()),
-                () -> assertTrue(shipment.getLocked())
-        );
-    }
-
-    @Test
-    void shouldPrepareShipmentToSend() {
-        final Shipment shipment = shipment(null);
-
-        shipment.prepareShipmentToSend();
-
-        assertEquals(ShipmentStatus.SENT, shipment.getShipmentStatus());
-    }
-
-    @Test
-    void shouldPrepareShipmentToDeliverWithoutLockingIt() {
-        final Shipment shipment = shipment(null);
-
-        shipment.prepareShipmentToDeliver();
-
-        assertAll(
-                () -> assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus()),
-                () -> assertFalse(shipment.getLocked()),
-                () -> assertFalse(shipment.isFullyDelivered())
         );
     }
 
@@ -673,81 +619,12 @@ class ShipmentTest {
     }
 
     @Test
-    void shouldChangePrice() {
-        final Shipment shipment = shipment(null);
-        final Money newPrice = new Money(BigDecimal.valueOf(25), Currency.EUR);
-
-        shipment.changePrice(newPrice);
-
-        assertSame(newPrice, shipment.getPrice());
-    }
-
-    @Test
-    void shouldUpdateSenderAndRecipientFromShipmentUpdate() {
-        final Shipment shipment = shipment(null);
-        final Party newSender = Party.builder().firstName("updated sender").build();
-        final Party newRecipient = Party.builder().firstName("updated recipient").build();
-
-        shipment.update(new ShipmentUpdate(newSender, newRecipient, "token"));
-
-        assertAll(
-                () -> assertSame(newSender, shipment.getSender()),
-                () -> assertSame(newRecipient, shipment.getRecipient())
-        );
-    }
-
-    @Test
-    void shouldUpdateAllEditableShipmentData() {
-        final Shipment shipment = shipment(null);
-        final Party newSender = Party.builder().firstName("updated sender").build();
-        final Party newRecipient = Party.builder().firstName("updated recipient").build();
-        final Money newPrice = new Money(BigDecimal.valueOf(99), Currency.GBP);
-        final Dimensions newDimensions = new Dimensions(
-                BigDecimal.valueOf(40), BigDecimal.valueOf(30), BigDecimal.valueOf(20), LengthUnit.CM);
-        final Weight newWeight = new Weight(BigDecimal.valueOf(5.5), WeightUnit.KG);
-        final CustomerReference newCustomerReference = new CustomerReference("ORDER-123");
-        final Money newDeclaredValue = new Money(BigDecimal.valueOf(2500), Currency.PLN);
-
-        shipment.update(
-                newSender,
-                newRecipient,
-                ShipmentStatus.ACCEPTED,
-                ShipmentPriority.EXPRESS,
-                newPrice,
-                true,
-                newDimensions,
-                newWeight,
-                newCustomerReference,
-                "Electronics",
-                newDeclaredValue,
-                ShipmentServiceLevel.EXPRESS,
-                PackagingType.BOX
-        );
-
-        assertAll(
-                () -> assertSame(newSender, shipment.getSender()),
-                () -> assertSame(newRecipient, shipment.getRecipient()),
-                () -> assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus()),
-                () -> assertEquals(ShipmentPriority.EXPRESS, shipment.getShipmentPriority()),
-                () -> assertSame(newPrice, shipment.getPrice()),
-                () -> assertTrue(shipment.getSignatureRequired()),
-                () -> assertEquals(newDimensions, shipment.getDimensions()),
-                () -> assertEquals(newWeight, shipment.getWeight()),
-                () -> assertEquals(newCustomerReference, shipment.getCustomerReference()),
-                () -> assertEquals("Electronics", shipment.getContentDescription()),
-                () -> assertEquals(newDeclaredValue, shipment.getDeclaredValue()),
-                () -> assertEquals(ShipmentServiceLevel.EXPRESS, shipment.getServiceLevel()),
-                () -> assertEquals(PackagingType.BOX, shipment.getPackagingType())
-        );
-    }
-
-    @Test
-    void shouldChangeShipmentStatus() {
+    void shouldMarkShipmentAsPrepared() {
         final Shipment shipment = shipment(null);
 
-        shipment.changeShipmentStatus(ShipmentStatus.ACCEPTED);
+        shipment.markAsPrepared();
 
-        assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
+        assertEquals(ShipmentStatus.PREPARED, shipment.getShipmentStatus());
     }
 
     @Test
@@ -766,11 +643,11 @@ class ShipmentTest {
     }
 
     @Test
-    void shouldApplyRelatedShipmentLockedNotification() {
+    void shouldChangeChildShipmentBackToParentAndUnlockIt() {
         final Shipment shipment = shipment(null);
-        shipment.changeShipmentTypeWithRelatedId(ShipmentType.CHILD, new ShipmentId(22L));
+        shipment.changeToChildShipment(new ShipmentId(22L));
 
-        shipment.notifyRelatedShipmentLocked();
+        shipment.changeToParentShipment();
 
         assertAll(
                 () -> assertEquals(ShipmentType.PARENT, shipment.getShipmentType()),
@@ -802,7 +679,7 @@ class ShipmentTest {
         final Shipment shipment = shipment(null);
         shipment.markAsDelivered();
 
-        shipment.notifyShipmentReturned();
+        shipment.notifyShipmentReturned(new ShipmentId(20L));
 
         assertAll(
                 () -> assertEquals(ShipmentStatus.RETURN, shipment.getShipmentStatus()),
@@ -816,7 +693,7 @@ class ShipmentTest {
 
         final ShipmentModificationException exception = assertThrows(
                 ShipmentModificationException.class,
-                shipment::notifyShipmentReturned
+                () -> shipment.notifyShipmentReturned(new ShipmentId(20L))
         );
 
         assertEquals("Cannot return shipment in current status", exception.getMessage());
@@ -826,7 +703,7 @@ class ShipmentTest {
     void shouldCancelShipmentReturn() {
         final Shipment shipment = shipment(null);
         shipment.markAsDelivered();
-        shipment.notifyShipmentReturned();
+        shipment.notifyShipmentReturned(new ShipmentId(20L));
 
         shipment.notifyShipmentReturnCanceled();
 
@@ -846,7 +723,7 @@ class ShipmentTest {
         shipment.markAsDelivered();
         shipment.notifyShipmentReturned(returnShipmentId);
 
-        final Shipment returnShipment = shipment.returnToSender(returnShipmentId, returnTrackingNumber,
+        final Shipment returnShipment = shipment.returnToSender(returnTrackingNumber,
                 ShipmentWorkflowSettings.defaults(), ExternalId.randomUUID());
 
         assertAll(
@@ -985,28 +862,29 @@ class ShipmentTest {
         final ExternalId<UUID> externalId = new ExternalId<>(
                 UUID.fromString("00000000-0000-4000-8000-000000000001"));
         final ShipmentWorkflowSettings workflowSettings = ShipmentWorkflowSettings.defaults();
+        shipment.notifyRelatedShipmentRedirected(new ShipmentId(31L));
 
-        shipment.redirectToSender(new ShipmentId(31L), newTrackingNumber, externalId, workflowSettings);
+        final Shipment redirectedShipment = shipment.redirectToSender(newTrackingNumber, externalId,
+                workflowSettings);
 
         assertAll(
-                () -> assertNotEquals(previousExternalShipmentId, shipment.getExternalShipmentId()),
-                () -> assertEquals(externalId, shipment.getExternalShipmentId()),
-                () -> assertEquals(newTrackingNumber, shipment.getTrackingNumber())
+                () -> assertNotEquals(previousExternalShipmentId, redirectedShipment.getExternalShipmentId()),
+                () -> assertEquals(externalId, redirectedShipment.getExternalShipmentId()),
+                () -> assertEquals(newTrackingNumber, redirectedShipment.getTrackingNumber()),
+                () -> assertEquals(previousExternalShipmentId, shipment.getExternalShipmentId())
         );
     }
 
     private Shipment shipment(final ShipmentId relatedShipmentId) {
-        return new Shipment(
-                shipmentId(),
-                sender(),
-                recipient(),
-                relatedShipmentId,
-                money(),
-                false,
-                ShipmentPriority.MEDIUM,
-                new TrackingNumber("TEST-TRACKING-NUMBER"),
-                ShipmentStatus.CREATED
-        );
+        return ShipmentFixture.builder()
+                .shipmentId(shipmentId())
+                .sender(sender())
+                .recipient(recipient())
+                .shipmentRelatedId(relatedShipmentId)
+                .price(money())
+                .shipmentPriority(ShipmentPriority.MEDIUM)
+                .trackingNumber(new TrackingNumber("TEST-TRACKING-NUMBER"))
+                .build();
     }
 
     private ShipmentWorkflowSettings workflowSettings(final int cancellationWindowMinutes) {

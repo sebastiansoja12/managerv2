@@ -41,7 +41,7 @@ class ShipmentQueryPortImplTest {
         final ShipmentDeliveryDetails deliveryDetails = new ShipmentDeliveryDetails(new DepartmentId(3L),
                 new DepartmentId(5L), new DepartmentId(3L), null, null);
         final PalletTrackingNumber palletTrackingNumber = new PalletTrackingNumber("PAL000000000001");
-        when(repository.list(criteria)).thenReturn(List.of(new ShipmentListEntry(shipment, deliveryDetails, false,
+        when(repository.list(criteria)).thenReturn(List.of(new ShipmentListEntry(shipment.snapshot(), deliveryDetails, false,
                 palletTrackingNumber)));
         when(repository.count(criteria)).thenReturn(1L);
 
@@ -88,8 +88,8 @@ class ShipmentQueryPortImplTest {
         final Shipment first = relatedShipment(1L, 11L);
         final Shipment second = relatedShipment(2L, 12L);
         final Shipment standalone = relatedShipment(3L, null);
-        when(repository.list(criteria)).thenReturn(List.of(new ShipmentListEntry(first, null, false, null),
-                new ShipmentListEntry(second, null, false, null), new ShipmentListEntry(standalone, null, false, null)));
+        when(repository.list(criteria)).thenReturn(List.of(new ShipmentListEntry(first.snapshot(), null, false, null),
+                new ShipmentListEntry(second.snapshot(), null, false, null), new ShipmentListEntry(standalone.snapshot(), null, false, null)));
         when(readModelRepository.findTrackingNumbers(List.of(new ShipmentId(11L), new ShipmentId(12L))))
                 .thenReturn(Map.of(new ShipmentId(11L), new TrackingNumber("TRK-11"),
                         new ShipmentId(12L), new TrackingNumber("TRK-12")));
@@ -100,7 +100,6 @@ class ShipmentQueryPortImplTest {
         assertEquals(new TrackingNumber("TRK-12"), result.content().get(1).relatedTrackingNumber());
         assertNull(result.content().get(2).relatedTrackingNumber());
         verify(readModelRepository, times(1)).findTrackingNumbers(any());
-        verify(readModelRepository, never()).findById(any());
     }
 
     private Shipment relatedShipment(final Long shipmentId, final Long relatedShipmentId) {

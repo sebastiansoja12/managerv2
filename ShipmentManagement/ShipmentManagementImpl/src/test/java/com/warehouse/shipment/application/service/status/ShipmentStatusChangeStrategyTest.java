@@ -166,7 +166,7 @@ class ShipmentStatusChangeStrategyTest {
 
         assertInstanceOf(ShipmentStatusChanged.class, preparedStrategy.process(shipment));
 
-        verify(shipment).changeShipmentStatus(ShipmentStatus.PREPARED);
+        verify(shipment).markAsPrepared();
     }
 
     @Test

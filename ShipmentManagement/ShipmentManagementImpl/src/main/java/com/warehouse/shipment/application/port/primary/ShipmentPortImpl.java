@@ -31,6 +31,7 @@ import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.model.ShipmentFactory;
 import com.warehouse.shipment.domain.service.AddressValidationService;
 import com.warehouse.shipment.domain.service.ShipmentStateValidatorService;
 import com.warehouse.shipment.domain.service.ShipmentStateValidatorServiceImpl;
@@ -73,6 +74,7 @@ public class ShipmentPortImpl implements ShipmentPort {
     private final ShipmentAddressChangeService shipmentAddressChangeService;
 
     private final ShipmentPaymentService shipmentPaymentService;
+    private final ShipmentFactory shipmentFactory;
     private final ShipmentStateValidatorService shipmentStateValidatorService = new ShipmentStateValidatorServiceImpl();
 
     public ShipmentPortImpl(final ShipmentRepository shipmentRepository,
@@ -90,7 +92,8 @@ public class ShipmentPortImpl implements ShipmentPort {
                             final OperatorServicePort operatorServicePort,
                             final ShipmentCreationService shipmentCreationService,
                             final ShipmentAddressChangeService shipmentAddressChangeService,
-                            final ShipmentPaymentService shipmentPaymentService) {
+                            final ShipmentPaymentService shipmentPaymentService,
+                            final ShipmentFactory shipmentFactory) {
         this.shipmentRepository = shipmentRepository;
         this.logger = logger;
         this.departmentCountryAvailabilityService = departmentCountryAvailabilityService;
@@ -107,6 +110,7 @@ public class ShipmentPortImpl implements ShipmentPort {
         this.shipmentCreationService = shipmentCreationService;
         this.shipmentAddressChangeService = shipmentAddressChangeService;
         this.shipmentPaymentService = shipmentPaymentService;
+        this.shipmentFactory = shipmentFactory;
     }
 
     @Override
@@ -284,10 +288,8 @@ public class ShipmentPortImpl implements ShipmentPort {
                             Address.from(shipment.getRecipient()));
             final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                     shipmentConfiguration.trackingNumberRule(), parentShipmentId, parentDestinationDepartmentId);
-            final Shipment parentShipment = Shipment.parentShipment(parentShipmentId, shipment.getSender(),
-                    shipment.getRecipient(), shipment.getShipmentId(), shipment.getPrice(),
-                    shipment.getSignatureRequired(), shipment.getShipmentPriority(), trackingNumber,
-                    shipmentConfiguration.workflowSettings().defaultStatus());
+            final Shipment parentShipment = this.shipmentFactory.createSplitParent(shipment, parentShipmentId,
+                    trackingNumber, shipmentConfiguration.workflowSettings().defaultStatus());
             changeShipmentTypeTo(request.shipmentId(), ShipmentType.CHILD, parentShipmentId);
             this.shipmentRepository.createOrUpdate(parentShipment);
             this.domainEventPublisher.publish(new ShipmentCreated(parentShipment.snapshot(),
@@ -305,10 +307,10 @@ public class ShipmentPortImpl implements ShipmentPort {
                                      final ShipmentId relatedShipmentId) {
         final Shipment shipment = find(shipmentId);
         final ShipmentSnapshot previousSnapshot = shipment.snapshot();
-        if (relatedShipmentId == null) {
-            shipment.changeShipmentType(shipmentType);
+        if (shipmentType == ShipmentType.CHILD) {
+            shipment.changeToChildShipment(relatedShipmentId);
         } else {
-            shipment.changeShipmentTypeWithRelatedId(shipmentType, relatedShipmentId);
+            shipment.changeToParentShipment();
         }
         this.shipmentRepository.createOrUpdate(shipment);
         this.domainEventPublisher.publish(new ShipmentTypeChanged(previousSnapshot, shipment.snapshot(),
@@ -566,8 +568,8 @@ public class ShipmentPortImpl implements ShipmentPort {
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
                 redirectedShipmentId, destinationDepartmentId);
-        final Shipment redirectedShipment = shipment.redirectToSender(redirectedShipmentId, trackingNumber,
-                ExternalId.randomUUID(), shipmentConfiguration.workflowSettings());
+        final Shipment redirectedShipment = shipment.redirectToSender(trackingNumber, ExternalId.randomUUID(),
+                shipmentConfiguration.workflowSettings());
         this.shipmentRepository.createOrUpdate(redirectedShipment);
         this.domainEventPublisher.publish(new ShipmentCreated(redirectedShipment.snapshot(), destinationDepartmentId,
                 Instant.now()));
@@ -653,7 +655,7 @@ public class ShipmentPortImpl implements ShipmentPort {
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
                 returnedShipmentId, destinationDepartmentId);
-        final Shipment returnedShipment = shipment.returnToSender(returnedShipmentId, trackingNumber,
+        final Shipment returnedShipment = shipment.returnToSender(trackingNumber,
                 shipmentConfiguration.workflowSettings(), ExternalId.randomUUID());
         this.shipmentRepository.createOrUpdate(returnedShipment);
         this.domainEventPublisher.publish(new ShipmentCreated(returnedShipment.snapshot(), destinationDepartmentId,

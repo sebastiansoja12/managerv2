@@ -40,6 +40,7 @@ import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
 import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
 import com.warehouse.shipment.domain.enumeration.PaymentState;
 import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.RouteLogRecord;
 import com.warehouse.shipment.domain.vo.RouteLogRecordDetail;
@@ -103,8 +104,11 @@ class ShipmentApiServiceAdapterTest {
         when(this.shipmentPort.loadShipment(new ShipmentId(1L)))
                 .thenReturn(shipmentResult(new ShipmentId(99L)));
         when(this.shipmentPort.loadShipment(new ShipmentId(99L)))
-                .thenReturn(new ShipmentResult(new Shipment(new ShipmentId(99L), null, null, null, null, false, null,
-                        new TrackingNumber("FTM-REDIRECT-99"), null).snapshot()));
+                .thenReturn(new ShipmentResult(ShipmentFixture.builder()
+                        .shipmentId(new ShipmentId(99L))
+                        .trackingNumber(new TrackingNumber("FTM-REDIRECT-99"))
+                        .build()
+                        .snapshot()));
 
         final ShipmentRejectResponseItemDto response = reject(1L, "REJECTED").shipments().getFirst();
 
@@ -165,9 +169,9 @@ class ShipmentApiServiceAdapterTest {
     }
 
     private ShipmentResult shipmentResult(final ShipmentId relatedShipmentId) {
-        final Shipment shipment = new Shipment(
-                new ShipmentId(1L), null, null, relatedShipmentId, null,
-                false, null, null, null);
+        final Shipment shipment = ShipmentFixture.builder()
+                .shipmentRelatedId(relatedShipmentId)
+                .build();
         return new ShipmentResult(shipment.snapshot());
     }
 

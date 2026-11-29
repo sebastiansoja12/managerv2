@@ -3,17 +3,13 @@ package com.warehouse.shipment.domain.event;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 
-import jakarta.validation.constraints.NotNull;
-
 import java.time.Instant;
 import java.util.Optional;
 
 public class ShipmentChanged implements ShipmentEvent {
 
-    @NotNull
     private final ShipmentSnapshot snapshot;
 
-    @NotNull
     private final Instant timestamp;
 
     private final ShipmentSnapshot previousSnapshot;

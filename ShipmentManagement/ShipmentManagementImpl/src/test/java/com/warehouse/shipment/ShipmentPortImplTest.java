@@ -31,6 +31,8 @@ import com.warehouse.shipment.domain.event.*;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.model.ShipmentFactory;
+import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.service.AddressValidationService;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.shipment.domain.vo.Address;
@@ -161,10 +163,12 @@ class ShipmentPortImplTest {
                 shipmentDeliveryStrategyResolver, shipmentStatusChangeStrategyResolver,
                 this.domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
                 this.postalCodeServicePort, operatorServicePort,
-                new ShipmentCreationService(shipmentRepository, this.trackingNumberGenerationService,
-                        this.shipmentPricingServicePort, this.domainEventPublisher, this.logger),
+                new ShipmentCreationService(shipmentRepository, new ShipmentFactory(),
+                        this.trackingNumberGenerationService, this.shipmentPricingServicePort,
+                        this.domainEventPublisher, this.logger),
                 new ShipmentAddressChangeService(shipmentRepository, this.domainEventPublisher),
-                new ShipmentPaymentService(shipmentRepository, this.domainEventPublisher, this.logger));
+                new ShipmentPaymentService(shipmentRepository, this.domainEventPublisher, this.logger),
+                new ShipmentFactory());
         lenient().when(this.shipmentPricingServicePort.quote(any(ShipmentCreateCommand.class),
                         any(ShipmentServiceLevel.class)))
                 .thenReturn(Result.success(PRICED_SHIPMENT));
@@ -1043,7 +1047,7 @@ class ShipmentPortImplTest {
     @Test
     void shouldPublishCreatedEventWithoutRouteWhenReturningShipmentToSender() {
         final ShipmentId returnedShipmentId = new ShipmentId(2L);
-        final Shipment shipment = DataTestCreator.shipment(returnedShipmentId, false);
+        final Shipment shipment = sourceShipment(ShipmentStatus.RETURN, ShipmentType.PARENT, returnedShipmentId);
         final OperatorShipmentConfiguration configuration = permissiveConfiguration();
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
         when(this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration()).thenReturn(configuration);
@@ -1061,7 +1065,7 @@ class ShipmentPortImplTest {
     @Test
     void shouldUseSourceOriginDepartmentAsDestinationOfShipmentReturnedToSender() {
         final ShipmentId returnedShipmentId = new ShipmentId(2L);
-        final Shipment shipment = DataTestCreator.shipment(returnedShipmentId, false);
+        final Shipment shipment = sourceShipment(ShipmentStatus.RETURN, ShipmentType.PARENT, returnedShipmentId);
         final OperatorShipmentConfiguration configuration = permissiveConfiguration();
         final DepartmentId sourceOriginDepartmentId = new DepartmentId(4L);
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
@@ -1082,7 +1086,7 @@ class ShipmentPortImplTest {
 
     @Test
     void shouldUseSourceDestinationDepartmentAsDestinationOfRedirectedShipment() {
-        final Shipment shipment = DataTestCreator.shipment(new ShipmentId(2L), false);
+        final Shipment shipment = sourceShipment(ShipmentStatus.REDIRECT, ShipmentType.CHILD, new ShipmentId(2L));
         final OperatorShipmentConfiguration configuration = permissiveConfiguration();
         final DepartmentId sourceDestinationDepartmentId = new DepartmentId(8L);
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
@@ -1116,7 +1120,12 @@ class ShipmentPortImplTest {
         final ShipmentCreated created = publishedEvent(ShipmentCreated.class);
         assertEquals(draftShipmentId, created.getSnapshot().shipmentId());
         assertEquals(ShipmentStatus.PLANNED, created.getSnapshot().shipmentStatus());
-        verify(this.shipmentRepository).createOrUpdate(shipment);
+        final ArgumentCaptor<Shipment> savedShipment = ArgumentCaptor.forClass(Shipment.class);
+        verify(this.shipmentRepository).createOrUpdate(savedShipment.capture());
+        assertEquals(draftShipmentId, savedShipment.getValue().getShipmentId());
+        assertNotSame(shipment, savedShipment.getValue());
+        assertEquals(shipmentId(), shipment.getShipmentId());
+        assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus());
     }
 
     @Test
@@ -1152,7 +1161,7 @@ class ShipmentPortImplTest {
     @Test
     void shouldAssignNewDeliveringDepartmentToShipmentReturnedToSenderWhenOriginDepartmentWasDeleted() {
         final ShipmentId returnedShipmentId = new ShipmentId(2L);
-        final Shipment shipment = DataTestCreator.shipment(returnedShipmentId, false);
+        final Shipment shipment = sourceShipment(ShipmentStatus.RETURN, ShipmentType.PARENT, returnedShipmentId);
         final OperatorShipmentConfiguration configuration = permissiveConfiguration();
         final DepartmentId deletedOriginDepartmentId = new DepartmentId(4L);
         final DepartmentId newDeliveringDepartmentId = new DepartmentId(9L);
@@ -1289,33 +1298,53 @@ class ShipmentPortImplTest {
     }
 
     private Shipment unpaidShipment() {
-        return new Shipment(shipmentId(), sender(), recipient(), null, DataTestCreator.money(), false,
-                ShipmentPriority.MEDIUM, trackingNumber(), ShipmentStatus.CREATED,
-                new Dimensions(new java.math.BigDecimal("20"), new java.math.BigDecimal("20"),
-                        new java.math.BigDecimal("20"), LengthUnit.CM),
-                new Weight(new java.math.BigDecimal("5"), WeightUnit.KG), null, null, null,
-                ShipmentServiceLevel.STANDARD, null, ShipmentSource.WEB, PaymentState.UNPAID,
-                new PriceQuoteId(55L), null);
+        return ShipmentFixture.builder()
+                .shipmentId(shipmentId())
+                .sender(sender())
+                .recipient(recipient())
+                .price(DataTestCreator.money())
+                .shipmentPriority(ShipmentPriority.MEDIUM)
+                .trackingNumber(trackingNumber())
+                .dimensions(new Dimensions(new java.math.BigDecimal("20"), new java.math.BigDecimal("20"),
+                        new java.math.BigDecimal("20"), LengthUnit.CM))
+                .weight(new Weight(new java.math.BigDecimal("5"), WeightUnit.KG))
+                .paymentState(PaymentState.UNPAID)
+                .priceQuoteId(new PriceQuoteId(55L))
+                .build();
+    }
+
+    private Shipment sourceShipment(final ShipmentStatus shipmentStatus, final ShipmentType shipmentType,
+                                    final ShipmentId relatedShipmentId) {
+        return ShipmentFixture.builder()
+                .shipmentId(shipmentId())
+                .sender(sender())
+                .recipient(recipient())
+                .shipmentStatus(shipmentStatus)
+                .shipmentType(shipmentType)
+                .shipmentRelatedId(relatedShipmentId)
+                .price(DataTestCreator.money())
+                .locked(true)
+                .shipmentPriority(ShipmentPriority.MEDIUM)
+                .trackingNumber(trackingNumber())
+                .build();
     }
 
     private Shipment plannedShipment() {
-        return new Shipment(
-                shipmentId(),
-                sender(),
-                recipient(),
-                null,
-                DataTestCreator.money(),
-                false,
-                ShipmentPriority.MEDIUM,
-                new TrackingNumber("PLANNED-TRACKING-NUMBER"),
-                ShipmentStatus.PLANNED
-        );
+        return ShipmentFixture.builder()
+                .shipmentId(shipmentId())
+                .sender(sender())
+                .recipient(recipient())
+                .price(DataTestCreator.money())
+                .shipmentPriority(ShipmentPriority.MEDIUM)
+                .trackingNumber(new TrackingNumber("PLANNED-TRACKING-NUMBER"))
+                .shipmentStatus(ShipmentStatus.PLANNED)
+                .build();
     }
 
     private Shipment returnedShipment() {
         final Shipment shipment = shipment();
         shipment.markAsDelivered();
-        shipment.notifyShipmentReturned();
+        shipment.notifyShipmentReturned(new ShipmentId(20L));
         return shipment;
     }
 

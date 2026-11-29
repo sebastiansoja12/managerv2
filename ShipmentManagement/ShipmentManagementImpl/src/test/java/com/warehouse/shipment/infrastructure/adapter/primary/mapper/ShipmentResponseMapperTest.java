@@ -12,6 +12,7 @@ import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
 import com.warehouse.shipment.domain.enumeration.PaymentState;
 import com.warehouse.shipment.domain.enumeration.ShipmentSource;
 import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.vo.Dimensions;
 import com.warehouse.shipment.domain.vo.LengthUnit;
 import com.warehouse.shipment.domain.vo.Party;
@@ -37,12 +38,17 @@ class ShipmentResponseMapperTest {
         final Party party = Party.builder().firstName("Jan").lastName("Nowak").email("jan@test.pl")
                 .telephoneNumber("123456789").city("Warszawa").street("Prosta 1").postalCode("00-001")
                 .countryCode(CountryCode.PL).build();
-        final Shipment shipment = new Shipment(new ShipmentId(1L), party, party, null,
-                new Money(new BigDecimal("24.60"), Currency.PLN), false, ShipmentPriority.MEDIUM,
-                new TrackingNumber("MGR-1"), ShipmentStatus.CREATED,
-                new Dimensions(BigDecimal.TEN, BigDecimal.TEN, BigDecimal.TEN, LengthUnit.CM),
-                new Weight(BigDecimal.ONE, WeightUnit.KG), null, null, null, ShipmentServiceLevel.STANDARD, null,
-                ShipmentSource.WEB, PaymentState.UNPAID, new PriceQuoteId(77L), null);
+        final Shipment shipment = ShipmentFixture.builder()
+                .sender(party)
+                .recipient(party)
+                .price(new Money(new BigDecimal("24.60"), Currency.PLN))
+                .shipmentPriority(ShipmentPriority.MEDIUM)
+                .trackingNumber(new TrackingNumber("MGR-1"))
+                .dimensions(new Dimensions(BigDecimal.TEN, BigDecimal.TEN, BigDecimal.TEN, LengthUnit.CM))
+                .weight(new Weight(BigDecimal.ONE, WeightUnit.KG))
+                .paymentState(PaymentState.UNPAID)
+                .priceQuoteId(new PriceQuoteId(77L))
+                .build();
 
         final ShipmentDto response = this.mapper.map(new ShipmentResult(shipment.snapshot()));
 
