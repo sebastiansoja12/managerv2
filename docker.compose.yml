@@ -7,7 +7,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env, see scripts/generate-dev-secrets.sh}
       POSTGRES_DB: ${POSTGRES_DB:-dev}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
@@ -28,8 +28,8 @@ services:
     container_name: manager-redis
     restart: unless-stopped
     environment:
-      REDISCLI_AUTH: ${REDIS_PASSWORD:-manager}
-    command: ["redis-server", "--save", "", "--appendonly", "no", "--requirepass", "${REDIS_PASSWORD:-manager}"]
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env, see scripts/generate-dev-secrets.sh}
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env, see scripts/generate-dev-secrets.sh}"]
     ports:
       - "127.0.0.1:${REDIS_PORT:-6380}:6379"
     healthcheck:
@@ -240,9 +240,10 @@ services:
       CONSOLE_LOG_CHARSET: UTF-8
       SPRING_DATASOURCE_URL: ${RETURNING_MANAGER_DATASOURCE_URL:-jdbc:postgresql://postgresql:5432/rm}
       SPRING_DATASOURCE_USERNAME: ${RETURNING_MANAGER_DATASOURCE_USERNAME:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${RETURNING_MANAGER_DATASOURCE_PASSWORD:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${RETURNING_MANAGER_DATASOURCE_PASSWORD:-${POSTGRES_PASSWORD}}
       SPRING_JPA_HIBERNATE_DDL_AUTO: ${RETURNING_MANAGER_JPA_HIBERNATE_DDL_AUTO:-validate}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:-kafka:29092}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?set JWT_PUBLIC_KEY in .env, see scripts/generate-dev-secrets.sh}
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://jaeger:4318/v1/traces}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:-http://eureka-server:8761/eureka/}
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:-true}
@@ -270,8 +271,9 @@ services:
     environment:
       SPRING_DATASOURCE_URL: ${ROUTE_TRACKER_DATASOURCE_URL:-jdbc:postgresql://postgresql:5432/rt}
       SPRING_DATASOURCE_USERNAME: ${ROUTE_TRACKER_DATASOURCE_USERNAME:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${ROUTE_TRACKER_DATASOURCE_PASSWORD:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${ROUTE_TRACKER_DATASOURCE_PASSWORD:-${POSTGRES_PASSWORD}}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:-kafka:29092}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?set JWT_PUBLIC_KEY in .env, see scripts/generate-dev-secrets.sh}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:-http://eureka-server:8761/eureka/}
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:-true}
     depends_on:

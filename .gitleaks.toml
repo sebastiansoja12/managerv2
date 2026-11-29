@@ -1,0 +1,13 @@
+title = "managerv2 secret scan"
+
+[extend]
+useDefault = true
+
+# Test-only keys and passwords live in src/test/resources and are never used outside tests.
+# Templates (*.example) only contain placeholders.
+[allowlist]
+description = "Test fixtures and configuration templates"
+paths = [
+    '''(^|/)src/test/resources/''',
+    '''\.example$''',
+]

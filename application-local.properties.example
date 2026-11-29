@@ -8,3 +8,14 @@ MAIL_SMTP_STARTTLS=false
 MAIL_USERNAME=your-login@wp.pl
 MAIL_PASSWORD=your-mailbox-password
 MAIL_FROM_ADDRESS=your-login@wp.pl
+
+# Secrets: generate them with scripts/generate-dev-secrets.sh instead of filling them in by hand.
+# None of them has a default in src/main/resources, so the application does not start without them.
+JWT_PRIVATE_KEY=<base64 PKCS#8 RSA private key, 2048+ bits>
+JWT_PUBLIC_KEY=<base64 X.509 RSA public key matching JWT_PRIVATE_KEY>
+CREDENTIALS_ENCRYPTION_KEY=<64 hex characters>
+REFRESH_TOKEN_KEY=<random value>
+API_KEY_SECRET=<random value>
+DEVICE_PAIR_KEY=<random value>
+SPRING_DATASOURCE_PASSWORD=<same as POSTGRES_PASSWORD in .env>
+REDIS_PASSWORD=<same as REDIS_PASSWORD in .env>
