@@ -18,12 +18,9 @@ public class ReturnTokenServiceMockAdapterTest {
 
     @Test
     void shouldSignDeliveryReturn() {
-        // given
         final List<ReturnPackageRequest> requests = List.of(ReturnPackageRequest.builder().build());
         final ReturnTokenRequest request = new ReturnTokenRequest(requests, new Supplier(new SupplierCode("abc")));
-        // when
         final ReturnTokenResponse response = adapter.sign(request);
-        // then
         assertThat(response.getDeliveryReturnSignatures())
                 .extracting(ReturnPackageResponse::getReturnToken)
                 .extracting(ReturnToken::value)
@@ -32,19 +29,15 @@ public class ReturnTokenServiceMockAdapterTest {
 
     @Test
     void shouldValidateExistingReturnToken() {
-        // when
         final ReturnTokenValidationResult response = adapter.validate(
                 new ReturnTokenValidationRequest(null, new ShipmentId(1L), new ReturnToken("12345")));
-        // then
         assertThat(response.valid()).isTrue();
     }
 
     @Test
     void shouldRejectWrongReturnToken() {
-        // when
         final ReturnTokenValidationResult response = adapter.validate(
                 new ReturnTokenValidationRequest(null, new ShipmentId(1L), new ReturnToken("wrong")));
-        // then
         assertThat(response.valid()).isFalse();
         assertThat(response.message()).isEqualTo("Wrong return token");
     }

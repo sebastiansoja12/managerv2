@@ -12,11 +12,12 @@ import com.warehouse.deliverymissed.infrastructure.adapter.secondary.api.dto.Upd
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.mapper.UpdateStatusParcelRequestMapper;
 import com.warehouse.tools.parcelstatus.ShipmentStatusProperties;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-
-@Slf4j
 public class ShipmentUpdateServiceAdapter implements ShipmentUpdateServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(ShipmentUpdateServiceAdapter.class);
 
     private final RestClient restClient;
 

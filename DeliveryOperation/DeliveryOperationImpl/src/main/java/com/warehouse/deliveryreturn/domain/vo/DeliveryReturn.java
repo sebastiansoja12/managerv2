@@ -1,11 +1,7 @@
 package com.warehouse.deliveryreturn.domain.vo;
 
-import lombok.Builder;
-
 import java.util.UUID;
 
-
-@Builder
 public class DeliveryReturn {
     private final UUID processId;
     private final Long shipmentId;
@@ -50,5 +46,56 @@ public class DeliveryReturn {
 
     public String getToken() {
         return token;
+    }
+
+    public static DeliveryReturnBuilder builder() {
+        return new DeliveryReturnBuilder();
+    }
+
+    public static class DeliveryReturnBuilder {
+
+        private UUID processId;
+        private Long shipmentId;
+        private String departmentCode;
+        private String supplierCode;
+        private String deliveryStatus;
+        private String token;
+
+        DeliveryReturnBuilder() {
+        }
+
+        public DeliveryReturnBuilder processId(final UUID processId) {
+            this.processId = processId;
+            return this;
+        }
+
+        public DeliveryReturnBuilder shipmentId(final Long shipmentId) {
+            this.shipmentId = shipmentId;
+            return this;
+        }
+
+        public DeliveryReturnBuilder departmentCode(final String departmentCode) {
+            this.departmentCode = departmentCode;
+            return this;
+        }
+
+        public DeliveryReturnBuilder supplierCode(final String supplierCode) {
+            this.supplierCode = supplierCode;
+            return this;
+        }
+
+        public DeliveryReturnBuilder deliveryStatus(final String deliveryStatus) {
+            this.deliveryStatus = deliveryStatus;
+            return this;
+        }
+
+        public DeliveryReturnBuilder token(final String token) {
+            this.token = token;
+            return this;
+        }
+
+        public DeliveryReturn build() {
+            return new DeliveryReturn(processId, shipmentId, departmentCode, supplierCode, deliveryStatus, token);
+        }
     }
 }

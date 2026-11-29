@@ -10,10 +10,12 @@ import com.warehouse.deliveryhandover.domain.model.DeliveryHandover;
 import com.warehouse.deliveryhandover.domain.vo.HandoverResult;
 import com.warehouse.deliveryhandover.domain.vo.RecipientConfirmation;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class DeliveryHandoverPortImpl implements DeliveryHandoverPort {
+
+    private static final Logger log = LoggerFactory.getLogger(DeliveryHandoverPortImpl.class);
 
     private final ShipmentHandoverServicePort shipmentHandoverServicePort;
 

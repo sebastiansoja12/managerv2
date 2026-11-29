@@ -3,11 +3,8 @@ package com.warehouse.deliveryreturn.domain.vo;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.*;
 
-import lombok.Builder;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 
-
-@Builder
 public class DeliveryReturnResponseDetails {
     private ProcessId processId;
     private DeliveryId deliveryId;
@@ -132,5 +129,92 @@ public class DeliveryReturnResponseDetails {
 
     public String getErrorMessage() {
         return errorMessage;
+    }
+
+    public static DeliveryReturnResponseDetailsBuilder builder() {
+        return new DeliveryReturnResponseDetailsBuilder();
+    }
+
+    public static class DeliveryReturnResponseDetailsBuilder {
+
+        private ProcessId processId;
+        private DeliveryId deliveryId;
+        private DepartmentCode departmentCode;
+        private SupplierCode supplierCode;
+        private ShipmentId shipmentId;
+        private DeliveryStatus deliveryStatus;
+        private ReturnToken returnToken;
+        private UpdateStatus updateStatus;
+        private String errorMessage;
+        private TrackingNumber trackingNumber;
+        private ShipmentId newShipmentId;
+        private TrackingNumber newTrackingNumber;
+
+        DeliveryReturnResponseDetailsBuilder() {
+        }
+
+        public DeliveryReturnResponseDetailsBuilder processId(final ProcessId processId) {
+            this.processId = processId;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder deliveryId(final DeliveryId deliveryId) {
+            this.deliveryId = deliveryId;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder departmentCode(final DepartmentCode departmentCode) {
+            this.departmentCode = departmentCode;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder supplierCode(final SupplierCode supplierCode) {
+            this.supplierCode = supplierCode;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder shipmentId(final ShipmentId shipmentId) {
+            this.shipmentId = shipmentId;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder deliveryStatus(final DeliveryStatus deliveryStatus) {
+            this.deliveryStatus = deliveryStatus;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder returnToken(final ReturnToken returnToken) {
+            this.returnToken = returnToken;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder updateStatus(final UpdateStatus updateStatus) {
+            this.updateStatus = updateStatus;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder errorMessage(final String errorMessage) {
+            this.errorMessage = errorMessage;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder trackingNumber(final TrackingNumber trackingNumber) {
+            this.trackingNumber = trackingNumber;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder newShipmentId(final ShipmentId newShipmentId) {
+            this.newShipmentId = newShipmentId;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetailsBuilder newTrackingNumber(final TrackingNumber newTrackingNumber) {
+            this.newTrackingNumber = newTrackingNumber;
+            return this;
+        }
+
+        public DeliveryReturnResponseDetails build() {
+            return new DeliveryReturnResponseDetails(processId, deliveryId, departmentCode, supplierCode, shipmentId, deliveryStatus, returnToken, updateStatus, errorMessage, trackingNumber, newShipmentId, newTrackingNumber);
+        }
     }
 }

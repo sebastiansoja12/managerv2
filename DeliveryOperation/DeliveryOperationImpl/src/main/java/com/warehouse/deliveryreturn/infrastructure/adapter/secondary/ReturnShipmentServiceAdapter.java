@@ -14,10 +14,12 @@ import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnResponseDto;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class ReturnShipmentServiceAdapter implements ReturnShipmentServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(ReturnShipmentServiceAdapter.class);
 
     private final ShipmentApiService shipmentApiService;
     private final ProcessHubEventPublisher processHubEventPublisher;

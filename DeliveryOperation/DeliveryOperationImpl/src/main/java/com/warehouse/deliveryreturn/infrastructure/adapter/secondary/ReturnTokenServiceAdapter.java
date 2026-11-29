@@ -26,13 +26,12 @@ import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
 import com.warehouse.tools.returntoken.ReturnTokenProperties;
 
-import lombok.Builder;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Builder
-@Slf4j
 public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(ReturnTokenServiceAdapter.class);
 
 
     private final ReturnTokenProperties returnTokenProperties;
@@ -46,6 +45,16 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
     private final DeliveryReturnTokenRequestMapper requestMapper = getMapper(DeliveryReturnTokenRequestMapper.class);
 
     private final DeliveryReturnTokenResponseMapper responseMapper = getMapper(DeliveryReturnTokenResponseMapper.class);
+
+    ReturnTokenServiceAdapter(final ReturnTokenProperties returnTokenProperties,
+                              final RestClient restClient,
+                              final ProcessHubEventPublisher processHubEventPublisher,
+                              final CurrentUserApiService currentUserApiService) {
+        this.returnTokenProperties = returnTokenProperties;
+        this.restClient = restClient;
+        this.processHubEventPublisher = processHubEventPublisher;
+        this.currentUserApiService = currentUserApiService;
+    }
 
 
 	private ReturnTokenResponseDto signWithReturnToken(final PropertiesConfiguration configuration,
@@ -135,10 +144,13 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
     }
     
     
-    @RequiredArgsConstructor
     private static class PropertiesConfiguration implements Properties {
         
         private final ReturnTokenProperties returnTokenProperties;
+
+        public PropertiesConfiguration(final ReturnTokenProperties returnTokenProperties) {
+            this.returnTokenProperties = returnTokenProperties;
+        }
 
         @Override
         public String getUrl() {
@@ -148,6 +160,45 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
         @Override
         public String getEndpoint() {
             return returnTokenProperties.getEndpoint();
+        }
+    }
+
+    public static ReturnTokenServiceAdapterBuilder builder() {
+        return new ReturnTokenServiceAdapterBuilder();
+    }
+
+    public static class ReturnTokenServiceAdapterBuilder {
+
+        private ReturnTokenProperties returnTokenProperties;
+        private RestClient restClient;
+        private ProcessHubEventPublisher processHubEventPublisher;
+        private CurrentUserApiService currentUserApiService;
+
+        ReturnTokenServiceAdapterBuilder() {
+        }
+
+        public ReturnTokenServiceAdapterBuilder returnTokenProperties(final ReturnTokenProperties returnTokenProperties) {
+            this.returnTokenProperties = returnTokenProperties;
+            return this;
+        }
+
+        public ReturnTokenServiceAdapterBuilder restClient(final RestClient restClient) {
+            this.restClient = restClient;
+            return this;
+        }
+
+        public ReturnTokenServiceAdapterBuilder processHubEventPublisher(final ProcessHubEventPublisher processHubEventPublisher) {
+            this.processHubEventPublisher = processHubEventPublisher;
+            return this;
+        }
+
+        public ReturnTokenServiceAdapterBuilder currentUserApiService(final CurrentUserApiService currentUserApiService) {
+            this.currentUserApiService = currentUserApiService;
+            return this;
+        }
+
+        public ReturnTokenServiceAdapter build() {
+            return new ReturnTokenServiceAdapter(returnTokenProperties, restClient, processHubEventPublisher, currentUserApiService);
         }
     }
 }

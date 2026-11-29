@@ -18,10 +18,12 @@ import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectRequestDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectResponseDto;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class RejectShipmentServiceAdapter implements RejectShipmentServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(RejectShipmentServiceAdapter.class);
 
     private final ShipmentApiService shipmentApiService;
     private final RejectShipmentServiceMapper mapper;

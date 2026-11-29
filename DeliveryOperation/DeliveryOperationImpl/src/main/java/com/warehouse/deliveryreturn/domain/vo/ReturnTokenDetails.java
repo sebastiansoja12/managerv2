@@ -1,15 +1,11 @@
 package com.warehouse.deliveryreturn.domain.vo;
 
-
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.deliveryreturn.domain.exception.WrongDeliveryStatusException;
 
-import lombok.Builder;
-
-@Builder
 public class ReturnTokenDetails {
     private ShipmentId shipmentId;
     private DeliveryStatus deliveryStatus;
@@ -82,5 +78,50 @@ public class ReturnTokenDetails {
                 .supplierCode(supplierCode)
                 .departmentCode(departmentCode)
                 .build();
+    }
+
+    public static ReturnTokenDetailsBuilder builder() {
+        return new ReturnTokenDetailsBuilder();
+    }
+
+    public static class ReturnTokenDetailsBuilder {
+
+        private ShipmentId shipmentId;
+        private DeliveryStatus deliveryStatus;
+        private DepartmentCode departmentCode;
+        private SupplierCode supplierCode;
+        private ReturnToken returnToken;
+
+        ReturnTokenDetailsBuilder() {
+        }
+
+        public ReturnTokenDetailsBuilder shipmentId(final ShipmentId shipmentId) {
+            this.shipmentId = shipmentId;
+            return this;
+        }
+
+        public ReturnTokenDetailsBuilder deliveryStatus(final DeliveryStatus deliveryStatus) {
+            this.deliveryStatus = deliveryStatus;
+            return this;
+        }
+
+        public ReturnTokenDetailsBuilder departmentCode(final DepartmentCode departmentCode) {
+            this.departmentCode = departmentCode;
+            return this;
+        }
+
+        public ReturnTokenDetailsBuilder supplierCode(final SupplierCode supplierCode) {
+            this.supplierCode = supplierCode;
+            return this;
+        }
+
+        public ReturnTokenDetailsBuilder returnToken(final ReturnToken returnToken) {
+            this.returnToken = returnToken;
+            return this;
+        }
+
+        public ReturnTokenDetails build() {
+            return new ReturnTokenDetails(shipmentId, deliveryStatus, departmentCode, supplierCode, returnToken);
+        }
     }
 }

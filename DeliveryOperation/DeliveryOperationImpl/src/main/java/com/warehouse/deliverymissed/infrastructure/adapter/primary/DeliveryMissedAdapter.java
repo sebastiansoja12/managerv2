@@ -1,6 +1,5 @@
 package com.warehouse.deliverymissed.infrastructure.adapter.primary;
 
-
 import static org.mapstruct.factory.Mappers.getMapper;
 
 import org.springframework.stereotype.Component;
@@ -14,11 +13,13 @@ import com.warehouse.deliverymissed.dto.DeliveryMissedResponseDto;
 import com.warehouse.deliverymissed.infrastructure.adapter.primary.mapper.DeliveryMissedRequestMapper;
 import com.warehouse.deliverymissed.infrastructure.adapter.primary.mapper.DeliveryMissedResponseMapper;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
-@Slf4j
 public class DeliveryMissedAdapter implements DeliveryMissedService {
+
+    private static final Logger log = LoggerFactory.getLogger(DeliveryMissedAdapter.class);
 
     private final DeliveryMissedRequestMapper requestMapper = getMapper(DeliveryMissedRequestMapper.class);
 
