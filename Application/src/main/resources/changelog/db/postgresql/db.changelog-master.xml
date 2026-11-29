@@ -163,4 +163,7 @@
     <include file="changes/2026-11-28-shipment-version.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-11-28-scheduled-job-lock.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-11-28-operator-payment-amounts-numeric.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-29-platform-system-variable.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-29-integration-dead-letter.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-30-integration-dead-letter-version.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

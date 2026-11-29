@@ -46,7 +46,31 @@ import com.warehouse.platformadministration.infrastructure.adapter.secondary.Ope
 import com.warehouse.platformadministration.infrastructure.adapter.secondary.PlatformMaintenanceReadRepository;
 import com.warehouse.platformadministration.infrastructure.adapter.secondary.ReadModelRebuildServiceAdapter;
 import com.warehouse.platformadministration.infrastructure.adapter.secondary.RuntimeStatusServiceAdapter;
+import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
+import com.warehouse.eventoutbox.system.SystemVariableDefinition;
+import com.warehouse.platformadministration.application.port.primary.SystemVariablePort;
+import com.warehouse.platformadministration.application.port.primary.SystemVariablePortImpl;
+import com.warehouse.platformadministration.application.port.secondary.SystemVariableRepository;
+import com.warehouse.platformadministration.domain.model.SystemVariableCatalog;
+import com.warehouse.platformadministration.infrastructure.adapter.primary.SystemVariableStartupPublisher;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.PlatformSystemVariableReadRepository;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.SystemVariableEventServiceAdapter;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.SystemVariableRepositoryImpl;
+import com.warehouse.platformadministration.application.port.primary.IntegrationDeadLetterPort;
+import com.warehouse.platformadministration.application.port.primary.IntegrationDeadLetterPortImpl;
+import com.warehouse.platformadministration.domain.service.IntegrationDeadLetterFactory;
+import com.warehouse.platformadministration.application.service.PlatformOwnerGuard;
+import com.warehouse.platformadministration.infrastructure.adapter.primary.IntegrationDeadLetterListener;
+import com.warehouse.platformadministration.infrastructure.adapter.primary.mapper.DeadLetterRecordMapper;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.IntegrationDeadLetterReadRepository;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.IntegrationDeadLetterReplayServiceAdapter;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.IntegrationDeadLetterRepositoryImpl;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.mapper.IntegrationDeadLetterEntityMapper;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.info.BuildProperties;
@@ -85,6 +109,53 @@ public class PlatformSystemConfiguration {
     public MaintenanceModePort maintenanceModePort(final MaintenanceModeRepository maintenanceModeRepository,
                                                    final PlatformActorServicePort platformActorServicePort) {
         return new MaintenanceModePortImpl(maintenanceModeRepository, platformActorServicePort, Clock.systemUTC());
+    }
+
+    @Bean
+    public SystemVariableCatalog systemVariableCatalog(final List<SystemVariableDefinition<?>> definitions) {
+        return new SystemVariableCatalog(definitions);
+    }
+
+    @Bean
+    public SystemVariableRepository systemVariableRepository(final PlatformSystemVariableReadRepository repository) {
+        return new SystemVariableRepositoryImpl(repository);
+    }
+
+    @Bean
+    public SystemVariablePort systemVariablePort(final SystemVariableCatalog systemVariableCatalog,
+                                                 final SystemVariableRepository systemVariableRepository,
+                                                 final IntegrationEventPublisher integrationEventPublisher,
+                                                 final PlatformActorServicePort platformActorServicePort,
+                                                 final PlatformTransactionManager transactionManager) {
+        return new SystemVariablePortImpl(systemVariableCatalog, systemVariableRepository,
+                new SystemVariableEventServiceAdapter(integrationEventPublisher), new PlatformOwnerGuard(platformActorServicePort),
+                new TransactionTemplate(transactionManager), Clock.systemUTC());
+    }
+
+    @Bean
+    public SystemVariableStartupPublisher systemVariableStartupPublisher(final SystemVariablePort systemVariablePort) {
+        return new SystemVariableStartupPublisher(systemVariablePort);
+    }
+
+    @Bean
+    public IntegrationDeadLetterPort integrationDeadLetterPort(final IntegrationDeadLetterReadRepository repository,
+                                                               final KafkaTemplate<String, String> kafkaTemplate,
+                                                               final PlatformActorServicePort platformActorServicePort,
+                                                               final PlatformTransactionManager transactionManager,
+                                                               final ObjectMapper objectMapper) {
+        return new IntegrationDeadLetterPortImpl(
+                new IntegrationDeadLetterRepositoryImpl(repository, new IntegrationDeadLetterEntityMapper(objectMapper)),
+                new IntegrationDeadLetterReplayServiceAdapter(kafkaTemplate), new IntegrationDeadLetterFactory(),
+                new PlatformOwnerGuard(platformActorServicePort), new TransactionTemplate(transactionManager),
+                Clock.systemUTC());
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "manager.events.dead-letters.collector.enabled", havingValue = "true",
+            matchIfMissing = true)
+    public IntegrationDeadLetterListener integrationDeadLetterListener(
+            final IntegrationDeadLetterPort integrationDeadLetterPort) {
+        return new IntegrationDeadLetterListener(integrationDeadLetterPort, new DeadLetterRecordMapper());
     }
 
     @Bean

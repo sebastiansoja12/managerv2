@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-11-29-postgresql-table-platform-system-variable" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="platform_system_variable"/>
+            </not>
+        </preConditions>
+        <createTable tableName="platform_system_variable">
+            <column name="variable_key" type="VARCHAR(128)">
+                <constraints nullable="false" primaryKey="true" />
+            </column>
+            <column name="variable_value" type="VARCHAR(500)">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_by" type="VARCHAR(255)">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>
