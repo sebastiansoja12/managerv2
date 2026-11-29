@@ -5,6 +5,8 @@ services:
     image: postgres:16-alpine
     container_name: manager-postgresql
     restart: unless-stopped
+    # logical: lets Debezium read the outbox from the WAL; the slot limit stops a stopped connector from filling the disk
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_slot_wal_keep_size=${POSTGRES_MAX_SLOT_WAL_KEEP_SIZE:-1GB}"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env, see scripts/generate-dev-secrets.sh}
@@ -108,6 +110,60 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: ${KAFKA_UI_CLUSTER_NAME:-local}
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: ${KAFKA_UI_BOOTSTRAP_SERVERS:-kafka:29092}
+    networks:
+      - manager_network
+
+  # Publishes integration_event_outbox rows to Kafka instead of the relay. Start with
+  #   docker compose -f docker.compose.yml --profile debezium up -d
+  # and run the services with MANAGER_EVENTS_OUTBOX_DEBEZIUM_ENABLED=true.
+  debezium-connect:
+    profiles: ["debezium"]
+    build:
+      context: .
+      dockerfile: docker/debezium/Dockerfile
+    image: managerv2/debezium-connect:local
+    container_name: debezium-connect
+    restart: unless-stopped
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DEBEZIUM_CONNECT_PORT:-18083}:8083"
+    environment:
+      BOOTSTRAP_SERVERS: ${DEBEZIUM_BOOTSTRAP_SERVERS:-kafka:29092}
+      GROUP_ID: debezium-outbox
+      CONFIG_STORAGE_TOPIC: debezium_connect_configs
+      OFFSET_STORAGE_TOPIC: debezium_connect_offsets
+      STATUS_STORAGE_TOPIC: debezium_connect_statuses
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_CONFIG_PROVIDERS: env
+      CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env, see scripts/generate-dev-secrets.sh}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8083/connectors >/dev/null"]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - manager_network
+
+  debezium-connectors:
+    profiles: ["debezium"]
+    image: curlimages/curl:8.11.1
+    container_name: debezium-connectors
+    depends_on:
+      debezium-connect:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/register-connectors.sh"]
+    volumes:
+      - ./docker/debezium/register-connectors.sh:/register-connectors.sh:ro
+      - ./docker/debezium/connectors:/connectors:ro
     networks:
       - manager_network
 
@@ -243,6 +299,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${RETURNING_MANAGER_DATASOURCE_PASSWORD:-${POSTGRES_PASSWORD}}
       SPRING_JPA_HIBERNATE_DDL_AUTO: ${RETURNING_MANAGER_JPA_HIBERNATE_DDL_AUTO:-validate}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:-kafka:29092}
+      MANAGER_EVENTS_OUTBOX_DEBEZIUM_ENABLED: ${MANAGER_EVENTS_OUTBOX_DEBEZIUM_ENABLED:-false}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?set JWT_PUBLIC_KEY in .env, see scripts/generate-dev-secrets.sh}
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://jaeger:4318/v1/traces}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:-http://eureka-server:8761/eureka/}
