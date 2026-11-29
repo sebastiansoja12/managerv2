@@ -1,10 +1,5 @@
 package com.warehouse.voronoi.domain.model;
 
-
-import lombok.Builder;
-
-
-@Builder
 public class Department {
     private String city;
 
@@ -66,5 +61,50 @@ public class Department {
 
     public Coordinates getCoordinates() {
         return coordinates;
+    }
+
+    public static DepartmentBuilder builder() {
+        return new DepartmentBuilder();
+    }
+
+    public static class DepartmentBuilder {
+
+        private String city;
+        private String street;
+        private String country;
+        private String departmentCode;
+        private Coordinates coordinates;
+
+        DepartmentBuilder() {
+        }
+
+        public DepartmentBuilder city(final String city) {
+            this.city = city;
+            return this;
+        }
+
+        public DepartmentBuilder street(final String street) {
+            this.street = street;
+            return this;
+        }
+
+        public DepartmentBuilder country(final String country) {
+            this.country = country;
+            return this;
+        }
+
+        public DepartmentBuilder departmentCode(final String departmentCode) {
+            this.departmentCode = departmentCode;
+            return this;
+        }
+
+        public DepartmentBuilder coordinates(final Coordinates coordinates) {
+            this.coordinates = coordinates;
+            return this;
+        }
+
+        public Department build() {
+            return new Department(city, street, country, departmentCode, coordinates);
+        }
     }
 }

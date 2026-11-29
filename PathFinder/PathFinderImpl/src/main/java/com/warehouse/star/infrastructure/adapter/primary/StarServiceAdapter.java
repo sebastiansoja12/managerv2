@@ -7,16 +7,19 @@ import com.warehouse.star.domain.model.Coordinates;
 import com.warehouse.star.domain.model.Depot;
 import com.warehouse.star.application.port.primary.StarPort;
 import com.warehouse.star.infrastructure.adapter.primary.mapper.StarRequestMapper;
-import lombok.AllArgsConstructor;
 
 import java.util.List;
 
-@AllArgsConstructor
 public class StarServiceAdapter implements StarService {
 
     private final StarPort starPort;
 
     private final StarRequestMapper starRequestMapper;
+
+    public StarServiceAdapter(final StarPort starPort, final StarRequestMapper starRequestMapper) {
+        this.starPort = starPort;
+        this.starRequestMapper = starRequestMapper;
+    }
 
     @Override
     public String starPathFinder(String depotCode, List<DepotDto> depotsRequestList, CoordinatesDto coordinatesDto) {

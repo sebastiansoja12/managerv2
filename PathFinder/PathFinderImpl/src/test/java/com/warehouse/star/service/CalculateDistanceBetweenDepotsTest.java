@@ -14,10 +14,8 @@ public class CalculateDistanceBetweenDepotsTest {
 
     @Test
     void shouldCalculateDistance() {
-        // given
         final double expectedDistanceBetweenDepots = 153.04679741751193;
 
-        // GLIWICE
         final Depot depotKT1 = Depot.builder()
                 .depotCode("KT1")
                 .coordinates(Coordinates.builder()
@@ -26,7 +24,6 @@ public class CalculateDistanceBetweenDepotsTest {
                         .build())
                 .build();
 
-        // KRAKÓW
         final Depot depotKR1 = Depot.builder()
                 .depotCode("KR1")
                 .coordinates(Coordinates.builder()
@@ -35,19 +32,15 @@ public class CalculateDistanceBetweenDepotsTest {
                         .build())
                 .build();
 
-        // when
         final double distance =
                 calculateDistanceBetweenDepots.calculateDistanceBetweenDepots(depotKT1, depotKR1);
-        // then
         assertThat(distance).isEqualTo(expectedDistanceBetweenDepots);
     }
 
     @Test
     void shouldCalculateDistanceWithoutEarthCurve() {
-        // given
         final double expectedDistanceBetweenDepots = 100.98804411276734;
 
-        // GLIWICE
         final Depot depotKT1 = Depot.builder()
                 .depotCode("KT1")
                 .coordinates(Coordinates.builder()
@@ -56,7 +49,6 @@ public class CalculateDistanceBetweenDepotsTest {
                         .build())
                 .build();
 
-        // KRAKÓW
         final Depot depotKR1 = Depot.builder()
                 .depotCode("KR1")
                 .coordinates(Coordinates.builder()
@@ -65,10 +57,8 @@ public class CalculateDistanceBetweenDepotsTest {
                         .build())
                 .build();
 
-        // when
         final double distance =
                 calculateDistanceBetweenDepots.calculateDistanceBetweenDepotsWithoutEarthCurve(depotKT1, depotKR1);
-        // then
         assertThat(distance).isEqualTo(expectedDistanceBetweenDepots);
     }
 }

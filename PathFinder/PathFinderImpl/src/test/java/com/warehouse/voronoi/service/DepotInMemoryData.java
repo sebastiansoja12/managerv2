@@ -9,7 +9,6 @@ public class DepotInMemoryData {
 
     public static List<Department> depots() {
 
-        // WROCŁAW
         final Department department = Department.builder()
                 .departmentCode("WRO")
                 .coordinates(Coordinates.builder()
@@ -18,7 +17,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // WARSZAWA
         final Department department2 = Department.builder()
                 .departmentCode("WA1")
                 .coordinates(Coordinates.builder()
@@ -27,7 +25,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // LUBLIN
         final Department department3 = Department.builder()
                 .departmentCode("LUB")
                 .coordinates(Coordinates.builder()
@@ -36,7 +33,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // GLIWICE
         final Department department4 = Department.builder()
                 .departmentCode("KT1")
                 .coordinates(Coordinates.builder()
@@ -45,7 +41,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // POZNAŃ
         final Department department5 = Department.builder()
                 .departmentCode("POZ")
                 .coordinates(Coordinates.builder()
@@ -54,7 +49,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // KRAKÓW
         final Department department6 = Department.builder()
                 .departmentCode("KR1")
                 .coordinates(Coordinates.builder()
