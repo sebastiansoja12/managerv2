@@ -7,6 +7,9 @@ import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
+import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.pickuppoint.application.port.secondary.OperatorFeatureServicePort;
+import com.warehouse.pickuppoint.infrastructure.adapter.secondary.OperatorFeatureServiceAdapter;
 import com.warehouse.pickuppoint.api.PickupPointApiService;
 import com.warehouse.pickuppoint.api.PickupPointReadModelRebuildApiService;
 import com.warehouse.pickuppoint.application.port.primary.PickupPointPort;
@@ -136,8 +139,16 @@ public class PickupPointConfiguration {
 
     @Bean
     public PickupPointConfigurationService pickupPointConfigurationService(
-            final PickupPointCoordinatesServicePort pickupPointCoordinatesServicePort) {
-        return new PickupPointConfigurationService(pickupPointCoordinatesServicePort);
+            final PickupPointCoordinatesServicePort pickupPointCoordinatesServicePort,
+            final OperatorFeatureServicePort pickupPointOperatorFeatureServicePort) {
+        return new PickupPointConfigurationService(pickupPointCoordinatesServicePort,
+                pickupPointOperatorFeatureServicePort);
+    }
+
+    @Bean
+    public OperatorFeatureServicePort pickupPointOperatorFeatureServicePort(
+            final OperatorConfigurationApiService operatorConfigurationApiService) {
+        return new OperatorFeatureServiceAdapter(operatorConfigurationApiService);
     }
 
     @Bean

@@ -1,5 +1,7 @@
 package com.warehouse.pickuppoint.application.port.primary;
 
+import com.warehouse.commonassets.enumeration.Feature;
+import com.warehouse.pickuppoint.domain.exception.PickupPointTypeNotEnabledException;
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.DepartmentCode;
@@ -37,6 +39,7 @@ import com.warehouse.pickuppoint.domain.vo.PickupPointDepartment;
 import com.warehouse.pickuppoint.domain.vo.PickupPointServicePolicy;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumSet;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -81,10 +84,11 @@ class PickupPointPortImplTest {
     private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);
     private final PickupPointDepartmentService pickupPointDepartmentService =
             new PickupPointDepartmentService(departmentDirectoryServicePort);
+    private final Set<Feature> enabledFeatures = EnumSet.allOf(Feature.class);
     private final PickupPointPortImpl pickupPointPort = new PickupPointPortImpl(
             pickupPointRepository,
             pickupPointDepartmentService,
-            new PickupPointConfigurationService(pickupPointCoordinatesServicePort),
+            new PickupPointConfigurationService(pickupPointCoordinatesServicePort, () -> enabledFeatures),
             new PickupPointStatusService(pickupPointDepartmentService),
             new PickupPointSearchService(pickupPointSearchRepository, pickupPointDepartmentService),
             new PickupPointResultFactory(pickupPointDepartmentService),
@@ -101,6 +105,32 @@ class PickupPointPortImplTest {
         assertThrows(InvalidPickupPointConfigurationException.class, () -> pickupPointPort.create(command));
 
         verifyNoInteractions(pickupPointCoordinatesServicePort, domainEventPublisher);
+        verify(pickupPointRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldRejectCreateWhenServicePointsAreNotEnabled() {
+        when(pickupPointRepository.existsByCode(any())).thenReturn(false);
+        departmentExists(true);
+        enabledFeatures.remove(Feature.PICKUP_POINTS);
+        final CreatePickupPointCommand command =
+                new CreatePickupPointCommand(new PickupPointCode("WAW-PP-003"), configuration(NAME));
+
+        assertThrows(PickupPointTypeNotEnabledException.class, () -> pickupPointPort.create(command));
+
+        verify(pickupPointRepository, never()).save(any());
+        verifyNoInteractions(domainEventPublisher);
+    }
+
+    @Test
+    void shouldRejectUpdateWhenServicePointsAreNotEnabled() {
+        pickupPointExists(pickupPoint());
+        departmentExists(true);
+        enabledFeatures.remove(Feature.PICKUP_POINTS);
+
+        assertThrows(PickupPointTypeNotEnabledException.class, () -> pickupPointPort.update(
+                new UpdatePickupPointCommand(PICKUP_POINT_ID, configuration("Renamed point"))));
+
         verify(pickupPointRepository, never()).save(any());
     }
 
