@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
 import com.warehouse.commonassets.enumeration.UserPermission;
@@ -48,7 +49,8 @@ public class GeocodingController {
                 .toList());
     }
 
-    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_READ, UserPermission.ROLE_MANAGER_READ})
+    @AccessUserControl(audience = AccessAudience.ANY_ACCOUNT,
+            permissions = {UserPermission.ROLE_ADMIN_READ, UserPermission.ROLE_MANAGER_READ})
     @GetMapping("/providers")
     public ResponseEntity<List<GeocodingProviderApiResponse>> getProviders() {
         return ResponseEntity.ok(Arrays.stream(GeocodingProvider.values())
