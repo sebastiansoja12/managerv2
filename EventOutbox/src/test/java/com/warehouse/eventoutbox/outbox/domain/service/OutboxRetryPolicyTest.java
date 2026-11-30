@@ -14,7 +14,7 @@ class OutboxRetryPolicyTest {
 
     @Test
     void shouldDoubleDelayUntilMaximumDelay() {
-        final OutboxRetryPolicy policy = new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(60), 10);
+        final OutboxRetryPolicy policy = new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(60), 10, Duration.ofSeconds(30));
 
         assertThat(policy.nextAttemptAt(1, NOW)).contains(NOW.plusSeconds(5));
         assertThat(policy.nextAttemptAt(2, NOW)).contains(NOW.plusSeconds(10));
@@ -25,7 +25,7 @@ class OutboxRetryPolicyTest {
 
     @Test
     void shouldReturnEmptyWhenMaxAttemptsAreReached() {
-        final OutboxRetryPolicy policy = new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(60), 3);
+        final OutboxRetryPolicy policy = new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(60), 3, Duration.ofSeconds(30));
 
         assertThat(policy.nextAttemptAt(2, NOW)).isPresent();
         assertThat(policy.nextAttemptAt(3, NOW)).isEmpty();
@@ -33,7 +33,7 @@ class OutboxRetryPolicyTest {
 
     @Test
     void shouldThrowExceptionWhenMaximumDelayIsShorterThanInitialDelay() {
-        assertThatThrownBy(() -> new OutboxRetryPolicy(Duration.ofSeconds(10), Duration.ofSeconds(5), 3))
+        assertThatThrownBy(() -> new OutboxRetryPolicy(Duration.ofSeconds(10), Duration.ofSeconds(5), 3, Duration.ofSeconds(30)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

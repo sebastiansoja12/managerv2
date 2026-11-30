@@ -6,7 +6,8 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.HexFormat;
 import java.util.Locale;
-import java.util.Objects;
+
+import com.warehouse.terminal.domain.exception.DeviceAccessException;
 
 public record ActivationCode(String value) {
 
@@ -16,7 +17,9 @@ public record ActivationCode(String value) {
     private static final int GROUP_LENGTH = 4;
 
     public ActivationCode {
-        Objects.requireNonNull(value, "Activation code cannot be null");
+        if (value == null || value.isBlank()) {
+            throw DeviceAccessException.missingActivationCode();
+        }
     }
 
     public static ActivationCode generate() {

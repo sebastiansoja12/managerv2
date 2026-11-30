@@ -9,17 +9,16 @@ import java.util.function.Predicate;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.enumeration.ProcessType;
 
-import lombok.*;
-
-@Builder
-@Getter
-@Setter
-@EqualsAndHashCode
-@AllArgsConstructor
-@NoArgsConstructor
 public class RouteLogRecordDetails {
 
     private Set<RouteLogRecordDetail> routeLogRecordDetailSet;
+
+    public RouteLogRecordDetails() {
+    }
+
+    public RouteLogRecordDetails(final Set<RouteLogRecordDetail> routeLogRecordDetailSet) {
+        this.routeLogRecordDetailSet = routeLogRecordDetailSet;
+    }
 
     public Set<RouteLogRecordDetail> getRouteLogRecordDetailSet() {
         if (routeLogRecordDetailSet == null) {
@@ -68,5 +67,46 @@ public class RouteLogRecordDetails {
 
     private Predicate<? super RouteLogRecordDetail> equalProcessType(ProcessType processType) {
         return routeLogRecordDetail -> processType.equals(routeLogRecordDetail.getProcessType());
+    }
+
+    public static RouteLogRecordDetailsBuilder builder() {
+        return new RouteLogRecordDetailsBuilder();
+    }
+
+    public void setRouteLogRecordDetailSet(final Set<RouteLogRecordDetail> routeLogRecordDetailSet) {
+        this.routeLogRecordDetailSet = routeLogRecordDetailSet;
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof RouteLogRecordDetails other)) {
+            return false;
+        }
+        return Objects.equals(routeLogRecordDetailSet, other.routeLogRecordDetailSet);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(routeLogRecordDetailSet);
+    }
+
+    public static class RouteLogRecordDetailsBuilder {
+
+        private Set<RouteLogRecordDetail> routeLogRecordDetailSet;
+
+        RouteLogRecordDetailsBuilder() {
+        }
+
+        public RouteLogRecordDetailsBuilder routeLogRecordDetailSet(final Set<RouteLogRecordDetail> routeLogRecordDetailSet) {
+            this.routeLogRecordDetailSet = routeLogRecordDetailSet;
+            return this;
+        }
+
+        public RouteLogRecordDetails build() {
+            return new RouteLogRecordDetails(routeLogRecordDetailSet);
+        }
     }
 }

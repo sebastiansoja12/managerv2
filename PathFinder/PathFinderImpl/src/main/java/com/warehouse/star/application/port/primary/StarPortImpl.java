@@ -10,9 +10,6 @@ import com.warehouse.star.domain.model.Coordinates;
 import com.warehouse.star.domain.model.Depot;
 import com.warehouse.star.domain.service.CalculateDistanceBetweenDepots;
 
-import lombok.AllArgsConstructor;
-
-@AllArgsConstructor
 public class StarPortImpl implements StarPort {
 
     public static final Integer NUM_NEIGHBORS = 2;
@@ -26,6 +23,10 @@ public class StarPortImpl implements StarPort {
     public static final double PI = 3.14;
 
     private final CalculateDistanceBetweenDepots calculateDistance;
+
+    public StarPortImpl(final CalculateDistanceBetweenDepots calculateDistance) {
+        this.calculateDistance = calculateDistance;
+    }
 
     @Override
     public String starPathFinder(String depotCode, List<Depot> depots, Coordinates coordinates) {
@@ -83,7 +84,6 @@ public class StarPortImpl implements StarPort {
         return null;
     }
 
-
     private static StringBuilder reconstructPath(Map<Depot, Depot> cameFrom, Depot current) {
         if (!cameFrom.containsKey(current)) {
             final StringBuilder path = new StringBuilder();
@@ -124,7 +124,6 @@ public class StarPortImpl implements StarPort {
             if (neighbors.size() <= NUM_NEIGHBORS) {
                 neighbors.add(value);
             } else {
-                // replace farthest neighbor with closer one
                 double farthestDistance = 0;
                 int farthestIndex = -1;
                 for (int j = 0; j < neighbors.size(); j++) {
@@ -141,7 +140,6 @@ public class StarPortImpl implements StarPort {
         }
         return neighbors;
     }
-
 
     private void validateRequest(String depotCode, List<Depot> depots, Coordinates coordinates) {
         if (depots.isEmpty()) {

@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.api;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.api.dto.OperatorConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
@@ -7,6 +8,7 @@ import com.warehouse.organisationstructure.api.dto.ShipmentLimitsDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentNotificationConfigurationDto;
 
 import java.util.Optional;
+import java.util.Set;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationsDto;
@@ -20,9 +22,13 @@ public interface OperatorConfigurationApiService {
 
     Optional<OperatorConfigurationDto> getCurrent();
 
+    Set<Feature> getCurrentFeatures();
+
     ShipmentConfigurationDto getCurrentShipmentConfiguration();
 
     ShipmentConfigurationDto updateCurrentShipmentConfiguration(final ShipmentConfigurationDto configuration);
+
+    ShipmentConfigurationDto updateCurrentPaymentsEnabled(final boolean paymentsEnabled);
 
     Optional<ShipmentLimitsDto> getCurrentShipmentLimits();
 

@@ -1,5 +1,6 @@
 package com.warehouse.shipment.application.service;
 
+import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.shipment.application.port.secondary.Logger;
@@ -37,6 +38,10 @@ public class ShipmentPaymentService {
         final ShipmentSnapshot previousSnapshot = shipment.snapshot();
         shipment.markAsPaid();
         if (previousSnapshot.paymentState() == shipment.getPaymentState()) {
+            if (ShipmentStatus.CANCELED.equals(shipment.getShipmentStatus())) {
+                this.logger.warn("Payment of canceled shipment with price quote {} was ignored",
+                        shipment.getPriceQuoteId().value());
+            }
             return;
         }
         this.shipmentRepository.createOrUpdate(shipment);

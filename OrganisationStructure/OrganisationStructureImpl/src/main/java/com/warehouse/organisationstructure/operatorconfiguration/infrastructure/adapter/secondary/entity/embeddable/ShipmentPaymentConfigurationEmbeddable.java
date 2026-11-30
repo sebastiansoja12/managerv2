@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
+import java.math.BigDecimal;
+
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CashOnDeliveryPaymentMethod;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentPaymentConfiguration;
 import jakarta.persistence.Column;
@@ -13,15 +15,15 @@ public class ShipmentPaymentConfigurationEmbeddable {
     @Column(name = "shipment_allow_cash_on_delivery")
     private boolean allowCashOnDelivery;
 
-    @Column(name = "shipment_max_cash_on_delivery_amount")
-    private double maxCashOnDeliveryAmount;
+    @Column(name = "shipment_max_cash_on_delivery_amount", precision = 19, scale = 2)
+    private BigDecimal maxCashOnDeliveryAmount;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "shipment_cash_on_delivery_payment_method")
     private CashOnDeliveryPaymentMethod cashOnDeliveryPaymentMethod;
 
-    @Column(name = "shipment_require_insurance_above_value")
-    private double requireInsuranceAboveValue;
+    @Column(name = "shipment_require_insurance_above_value", precision = 19, scale = 2)
+    private BigDecimal requireInsuranceAboveValue;
 
     @Column(name = "shipment_payment_deadline_hours")
     private int paymentDeadlineHours;

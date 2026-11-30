@@ -3,11 +3,11 @@ package com.warehouse.eventoutbox.outbox.application.service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -22,19 +22,23 @@ import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxEventRe
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxEventSenderServicePort;
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxPublicationMetrics;
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxRelayLock;
+import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxSendFailureClassifier;
 import com.warehouse.eventoutbox.outbox.domain.model.OutboxEvent;
 import com.warehouse.eventoutbox.outbox.domain.service.OutboxRetryPolicy;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class OutboxRelay {
+
+    private static final Logger log = LoggerFactory.getLogger(OutboxRelay.class);
 
     private final OutboxEventRepository repository;
     private final OutboxRelayLock relayLock;
     private final OutboxEventSenderServicePort sender;
     private final OutboxDeadLetterPort deadLetter;
     private final OutboxRetryPolicy retryPolicy;
+    private final OutboxSendFailureClassifier failureClassifier;
     private final OutboxPublicationMetrics metrics;
     private final TransactionOperations transactionOperations;
     private final Executor sendExecutor;
@@ -47,6 +51,7 @@ public class OutboxRelay {
                        final OutboxEventSenderServicePort sender,
                        final OutboxDeadLetterPort deadLetter,
                        final OutboxRetryPolicy retryPolicy,
+                       final OutboxSendFailureClassifier failureClassifier,
                        final OutboxPublicationMetrics metrics,
                        final TransactionOperations transactionOperations,
                        final Executor sendExecutor,
@@ -58,6 +63,7 @@ public class OutboxRelay {
         this.sender = sender;
         this.deadLetter = deadLetter;
         this.retryPolicy = retryPolicy;
+        this.failureClassifier = failureClassifier;
         this.metrics = metrics;
         this.transactionOperations = transactionOperations;
         this.sendExecutor = sendExecutor;
@@ -74,41 +80,81 @@ public class OutboxRelay {
     }
 
     public int publishBatch() {
-        final Integer processed = this.transactionOperations.execute(status -> {
-            if (!this.relayLock.tryAcquire()) {
-                return 0;
-            }
-            final List<OutboxEvent> events = this.repository.findPublishable(this.clock.instant(), this.batchSize);
-            publish(events);
-            return events.size();
-        });
-        return Objects.requireNonNullElse(processed, 0);
-    }
-
-    private void publish(final List<OutboxEvent> events) {
-        final Map<String, List<OutboxEvent>> eventsByOrderingKey = events.stream()
+        final Claim claim = this.transactionOperations.execute(status -> claim());
+        if (claim == null || claim.events().isEmpty()) {
+            return 0;
+        }
+        final Map<String, List<OutboxEvent>> eventsByOrderingKey = claim.events().stream()
                 .collect(Collectors.groupingBy(OutboxEvent::orderingKey, LinkedHashMap::new, Collectors.toList()));
         final List<CompletableFuture<PublicationResult>> results = eventsByOrderingKey.values().stream()
                 .map(this::sendInOrder)
                 .toList();
         CompletableFuture.allOf(results.toArray(CompletableFuture[]::new)).join();
+        this.transactionOperations.executeWithoutResult(status -> complete(claim, results));
+        return claim.events().size();
+    }
 
+    private Claim claim() {
+        if (!this.relayLock.tryAcquire()) {
+            return Claim.none();
+        }
+        final Instant now = this.clock.instant();
+        final List<OutboxEvent> events = this.repository.findPublishable(now, this.batchSize);
+        if (events.isEmpty()) {
+            return Claim.none();
+        }
+        final Instant leaseUntil = leaseUntil(now, events);
+        events.forEach(event -> event.claim(leaseUntil));
+        this.repository.saveAll(events);
+        return new Claim(events, leaseUntil);
+    }
+
+    private Instant leaseUntil(final Instant now, final List<OutboxEvent> events) {
+        final long longestChain = events.stream()
+                .collect(Collectors.groupingBy(OutboxEvent::orderingKey, Collectors.counting()))
+                .values().stream()
+                .mapToLong(Long::longValue)
+                .max()
+                .orElse(1L);
+        return now.plus(this.sendTimeout.multipliedBy(longestChain + 1)).truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    private void complete(final Claim claim, final List<CompletableFuture<PublicationResult>> results) {
         final Instant now = this.clock.instant();
         final List<OutboxEvent> changed = new ArrayList<>();
         results.stream().map(CompletableFuture::join).forEach(result -> {
             result.published().forEach(event -> {
                 event.markPublished(now);
-                recordPublished(event);
                 changed.add(event);
             });
             result.failure().ifPresent(failure -> {
-                failure.event().registerFailedAttempt(this.retryPolicy, errorMessage(failure.exception()), now);
-                recordFailure(failure.event(), failure.exception());
+                registerFailure(failure, now);
                 changed.add(failure.event());
             });
         });
-        this.repository.saveAll(changed);
-        changed.stream().filter(OutboxEvent::isDead).forEach(this.deadLetter::publish);
+        final List<OutboxEvent> saved = this.repository.saveClaimed(changed, claim.leaseUntil());
+        if (saved.size() < changed.size()) {
+            log.warn("[outbox] {} of {} events lost their claim before completion and will be retried",
+                    changed.size() - saved.size(), changed.size());
+        }
+        saved.forEach(this::record);
+        saved.stream().filter(OutboxEvent::isDead).forEach(this.deadLetter::publish);
+    }
+
+    private void registerFailure(final PublicationFailure failure, final Instant now) {
+        if (this.failureClassifier.isTransient(failure.exception())) {
+            failure.event().registerTransientFailure(this.retryPolicy, errorMessage(failure.exception()), now);
+            return;
+        }
+        failure.event().registerFailedAttempt(this.retryPolicy, errorMessage(failure.exception()), now);
+    }
+
+    private void record(final OutboxEvent event) {
+        if (event.getPublishedAt() != null) {
+            recordPublished(event);
+            return;
+        }
+        recordFailure(event);
     }
 
     private CompletableFuture<PublicationResult> sendInOrder(final List<OutboxEvent> orderedEvents) {
@@ -143,18 +189,18 @@ public class OutboxRelay {
                 event.getEventId().value(), event.getEventType(), event.getTopic(), event.getMessageKey());
     }
 
-    private void recordFailure(final OutboxEvent event, final Throwable exception) {
+    private void recordFailure(final OutboxEvent event) {
         if (event.isDead()) {
             this.metrics.dead(event);
-            log.error("[outbox] dead eventId={} type={} topic={} key={} attempt={}",
+            log.error("[outbox] dead eventId={} type={} topic={} key={} attempt={} error={}",
                     event.getEventId().value(), event.getEventType(), event.getTopic(), event.getMessageKey(),
-                    event.getAttemptCount(), exception);
+                    event.getAttemptCount(), event.getLastError());
             return;
         }
         this.metrics.retryScheduled(event);
-        log.warn("[outbox] failed eventId={} type={} topic={} key={} attempt={} nextAttemptAt={}",
+        log.warn("[outbox] failed eventId={} type={} topic={} key={} attempt={} nextAttemptAt={} error={}",
                 event.getEventId().value(), event.getEventType(), event.getTopic(), event.getMessageKey(),
-                event.getAttemptCount(), event.getNextAttemptAt(), exception);
+                event.getAttemptCount(), event.getNextAttemptAt(), event.getLastError());
     }
 
     private Throwable unwrap(final Throwable exception) {
@@ -167,6 +213,13 @@ public class OutboxRelay {
         return exception.getMessage() == null
                 ? exception.getClass().getName()
                 : exception.getClass().getName() + ": " + exception.getMessage();
+    }
+
+    private record Claim(List<OutboxEvent> events, Instant leaseUntil) {
+
+        private static Claim none() {
+            return new Claim(List.of(), null);
+        }
     }
 
     private record PublicationFailure(OutboxEvent event, Throwable exception) {

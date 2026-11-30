@@ -1,5 +1,6 @@
 package com.warehouse.supplier.configuration;
 
+import com.warehouse.commonassets.scheduling.ScheduledJobLock;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentLifecycleParticipant;
 import com.warehouse.supplier.application.port.secondary.CourierLimitServicePort;
@@ -98,8 +99,9 @@ public class SupplierConfiguration {
 
     @Bean
     public SupplierValidityJob supplierValidityJob(final DriverLicenseObserverPort driverLicenseObserverPort,
-                                                   final DangerousGoodObserverPort dangerousGoodObserverPort) {
-        return new SupplierValidityJob(driverLicenseObserverPort, dangerousGoodObserverPort);
+                                                   final DangerousGoodObserverPort dangerousGoodObserverPort,
+                                                   final ScheduledJobLock scheduledJobLock) {
+        return new SupplierValidityJob(driverLicenseObserverPort, dangerousGoodObserverPort, scheduledJobLock);
     }
 
     @Bean

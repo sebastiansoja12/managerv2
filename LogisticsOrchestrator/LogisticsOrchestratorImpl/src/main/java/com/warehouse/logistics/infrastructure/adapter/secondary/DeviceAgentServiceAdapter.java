@@ -12,12 +12,14 @@ import com.warehouse.terminal.DeviceEventPublisher;
 import com.warehouse.terminal.dto.*;
 import com.warehouse.terminal.event.DeviceUpdateEvent;
 import com.warehouse.terminal.event.DeviceValidationEvent;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
 
-@Slf4j
 public class DeviceAgentServiceAdapter implements DeviceAgentServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(DeviceAgentServiceAdapter.class);
 
     private final DeviceEventPublisher deviceEventPublisher;
     

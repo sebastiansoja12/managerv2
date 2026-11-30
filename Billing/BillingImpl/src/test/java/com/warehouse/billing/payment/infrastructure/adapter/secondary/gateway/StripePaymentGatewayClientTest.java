@@ -12,6 +12,7 @@ import com.stripe.net.RequestOptions;
 import com.stripe.net.StripeResponseGetter;
 import com.warehouse.billing.payment.domain.enumeration.CheckoutClosure;
 import com.warehouse.billing.payment.domain.enumeration.RefundOutcome;
+import com.warehouse.billing.payment.domain.exception.PaymentRefundRejectedException;
 import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.billing.payment.domain.model.PaymentFixture;
 import com.warehouse.billing.payment.domain.vo.CheckoutSession;
@@ -79,8 +80,10 @@ class StripePaymentGatewayClientTest {
                 "Invalid amount", "amount", "req_4", "amount_too_large", 400, null)));
 
         assertThatThrownBy(() -> client.refund(paidPayment()))
-                .isInstanceOfSatisfying(PaymentException.class, exception ->
-                        assertThat(exception.reason()).isEqualTo(PaymentException.Reason.ILLEGAL_STATE));
+                .isInstanceOfSatisfying(PaymentRefundRejectedException.class, exception -> {
+                    assertThat(exception.reason()).isEqualTo(PaymentException.Reason.ILLEGAL_STATE);
+                    assertThat(exception.gatewayErrorCode()).isEqualTo("amount_too_large");
+                });
     }
 
     private Payment paidPayment() {

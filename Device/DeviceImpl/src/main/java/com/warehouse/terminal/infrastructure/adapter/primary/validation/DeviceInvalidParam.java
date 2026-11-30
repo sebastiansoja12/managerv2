@@ -22,6 +22,10 @@ public class DeviceInvalidParam {
         return of("request", "must contain at least one updatable field");
     }
 
+    public static DeviceInvalidParam missingUsername() {
+        return of("username", "is required");
+    }
+
     public static DeviceInvalidParam missingUserId() {
         return of("userId", "is required");
     }

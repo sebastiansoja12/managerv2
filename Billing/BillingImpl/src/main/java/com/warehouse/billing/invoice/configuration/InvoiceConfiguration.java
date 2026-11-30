@@ -3,21 +3,31 @@ package com.warehouse.billing.invoice.configuration;
 import com.warehouse.billing.api.BillingCustomerApiService;
 import com.warehouse.billing.invoice.application.port.primary.InvoicePort;
 import com.warehouse.billing.invoice.application.port.primary.InvoicePortImpl;
+import com.warehouse.billing.invoice.application.port.secondary.InvoiceAuditLogServicePort;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceBuyerServicePort;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceDocumentServicePort;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceNumberSequenceRepository;
+import com.warehouse.billing.invoice.application.port.secondary.InvoiceAuthorServicePort;
+import com.warehouse.billing.invoice.application.port.secondary.InvoicePaymentDeadlineServicePort;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceRepository;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceSellerServicePort;
 import com.warehouse.billing.invoice.application.service.CorrectionInvoiceIssuer;
+import com.warehouse.billing.invoice.application.service.InvoiceFinder;
 import com.warehouse.billing.invoice.application.service.InvoiceIssuer;
+import com.warehouse.billing.invoice.application.service.InvoicePaymentRecorder;
+import com.warehouse.billing.invoice.application.service.ManualInvoiceDetailsResolver;
+import com.warehouse.billing.invoice.application.service.ManualInvoiceService;
 import com.warehouse.billing.invoice.application.service.InvoiceRegistration;
 import com.warehouse.billing.invoice.domain.service.InvoiceFactory;
 import com.warehouse.billing.invoice.domain.service.InvoiceNumberFormatter;
 import com.warehouse.billing.invoice.infrastructure.adapter.primary.mapper.InvoiceIntegrationEventMapper;
 import com.warehouse.billing.invoice.infrastructure.adapter.primary.mapper.InvoiceWebMapper;
+import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceAuditLogServiceAdapter;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceBuyerServiceAdapter;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceNumberSequenceJpaRepository;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceNumberSequenceRepositoryImpl;
+import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceAuthorServiceAdapter;
+import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoicePaymentDeadlineServiceAdapter;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceRepositoryImpl;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.InvoiceSellerServiceAdapter;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.PdfInvoiceDocumentServiceAdapter;
@@ -32,11 +42,13 @@ import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.document.api.DocumentStorageApiService;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
@@ -107,6 +119,18 @@ public class InvoiceConfiguration implements WebMvcConfigurer {
     }
 
     @Bean
+    public InvoicePaymentDeadlineServicePort invoicePaymentDeadlineServicePort(
+            final OperatorConfigurationApiService operatorConfigurationApiService) {
+        return new InvoicePaymentDeadlineServiceAdapter(operatorConfigurationApiService);
+    }
+
+    @Bean
+    public InvoiceAuthorServicePort invoiceAuthorServicePort(final OperatorApiService operatorApiService,
+                                                             final OperatorContextProvider operatorContextProvider) {
+        return new InvoiceAuthorServiceAdapter(operatorApiService, operatorContextProvider);
+    }
+
+    @Bean
     public InvoicePort invoicePort(final InvoiceRepository invoiceRepository,
                                    final InvoiceNumberSequenceRepository invoiceNumberSequenceRepository,
                                    final PaymentPort paymentPort,
@@ -114,18 +138,26 @@ public class InvoiceConfiguration implements WebMvcConfigurer {
                                    final InvoiceSellerServicePort invoiceSellerServicePort,
                                    final InvoiceBuyerServicePort invoiceBuyerServicePort,
                                    final InvoiceDocumentServicePort invoiceDocumentServicePort,
+                                   final InvoicePaymentDeadlineServicePort invoicePaymentDeadlineServicePort,
+                                   final InvoiceAuthorServicePort invoiceAuthorServicePort,
                                    final DomainEventPublisher domainEventPublisher) {
         final Clock clock = Clock.systemUTC();
         final InvoiceFactory invoiceFactory = new InvoiceFactory(new InvoiceNumberFormatter(), BUSINESS_ZONE, clock);
         final InvoiceRegistration invoiceRegistration = new InvoiceRegistration(invoiceRepository,
                 invoiceDocumentServicePort, domainEventPublisher, clock);
         final InvoiceIssuer invoiceIssuer = new InvoiceIssuer(invoiceRepository, invoiceNumberSequenceRepository,
-                paymentPort, pricingPort, invoiceSellerServicePort, invoiceBuyerServicePort, invoiceFactory,
-                invoiceRegistration);
+                pricingPort, invoiceSellerServicePort, invoiceBuyerServicePort, invoicePaymentDeadlineServicePort,
+                invoiceAuthorServicePort, invoiceFactory, invoiceRegistration);
+        final InvoiceFinder invoiceFinder = new InvoiceFinder(invoiceRepository);
         return new InvoicePortImpl(invoiceIssuer,
                 new CorrectionInvoiceIssuer(invoiceRepository, invoiceNumberSequenceRepository, paymentPort,
-                        invoiceFactory, invoiceRegistration, invoiceIssuer),
-                invoiceRepository, invoiceDocumentServicePort);
+                        invoiceFactory, invoiceRegistration, invoiceIssuer, invoiceAuthorServicePort),
+                invoiceRepository, invoiceDocumentServicePort, paymentPort,
+                new ManualInvoiceService(invoiceRepository, invoiceFinder,
+                        new ManualInvoiceDetailsResolver(invoiceBuyerServicePort, invoiceFactory),
+                        invoiceNumberSequenceRepository, invoiceSellerServicePort, invoicePaymentDeadlineServicePort,
+                        invoiceAuthorServicePort, invoiceFactory, invoiceRegistration),
+                new InvoicePaymentRecorder(invoiceRepository, invoiceFinder, paymentPort));
     }
 
     @Bean
@@ -135,6 +167,15 @@ public class InvoiceConfiguration implements WebMvcConfigurer {
 
     @Bean
     public InvoiceIntegrationEventMapper invoiceIntegrationEventMapper() {
-        return new InvoiceIntegrationEventMapper();
+        return new InvoiceIntegrationEventMapper(Clock.systemUTC());
+    }
+
+    @Bean("invoiceAuditLogServicePort")
+    @ConditionalOnProperty(
+            name = "manager.events.outbox.enabled",
+            havingValue = "true")
+    public InvoiceAuditLogServicePort invoiceAuditLogServicePort(
+            final IntegrationEventPublisher integrationEventPublisher) {
+        return new InvoiceAuditLogServiceAdapter(integrationEventPublisher);
     }
 }

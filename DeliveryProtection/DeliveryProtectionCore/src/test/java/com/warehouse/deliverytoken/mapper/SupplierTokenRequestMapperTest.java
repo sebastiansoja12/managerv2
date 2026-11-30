@@ -16,26 +16,19 @@ public class SupplierTokenRequestMapperTest {
 
     private final SupplierTokenRequestMapper mapper = getMapper(SupplierTokenRequestMapper.class);
 
-
     @Test
     void shouldMap() {
-        // given
         final DeliveryPackageRequestDto request = createDeliveryPackageRequestDto();
-        // when
         final DeliveryPackageRequest deliveryPackageRequest = mapper.map(request);
-        // then
         assertEquals(request.getDelivery().getId(), deliveryPackageRequest.getDelivery().getId());
         assertEquals(request.getParcelId().getValue(), deliveryPackageRequest.getParcel().getId());
     }
 
     @Test
     void shouldMapDeliveryTokenRequest() {
-        // given
         final DeliveryTokenRequestDto request = new DeliveryTokenRequestDto(
                 List.of(createDeliveryPackageRequestDto()), new SupplierDto("abc"));
-        // when
         final DeliveryTokenRequest deliveryTokenRequest = mapper.map(request);
-        // then
         assertEquals(request.getDeliveryPackageRequests().get(0).getDelivery().getId(),
                 deliveryTokenRequest.getDeliveryPackageRequests().get(0).getDelivery().getId());
     }

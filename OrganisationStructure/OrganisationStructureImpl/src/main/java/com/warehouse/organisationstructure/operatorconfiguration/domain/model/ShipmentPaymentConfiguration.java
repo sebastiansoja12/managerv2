@@ -1,12 +1,17 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 public class ShipmentPaymentConfiguration {
     public static final int DEFAULT_PAYMENT_DEADLINE_HOURS = 72;
+    public static final int MONEY_SCALE = 2;
+    public static final BigDecimal DEFAULT_MAX_CASH_ON_DELIVERY_AMOUNT = new BigDecimal("5000.00");
 
     private boolean allowCashOnDelivery;
-    private double maxCashOnDeliveryAmount;
+    private BigDecimal maxCashOnDeliveryAmount = money(null);
     private CashOnDeliveryPaymentMethod cashOnDeliveryPaymentMethod;
-    private double requireInsuranceAboveValue;
+    private BigDecimal requireInsuranceAboveValue = money(null);
     private int paymentDeadlineHours = DEFAULT_PAYMENT_DEADLINE_HOURS;
     private boolean paymentsEnabled;
     private String billingStreet;
@@ -19,9 +24,9 @@ public class ShipmentPaymentConfiguration {
     }
 
     public ShipmentPaymentConfiguration(final boolean allowCashOnDelivery,
-                                        final double maxCashOnDeliveryAmount,
+                                        final BigDecimal maxCashOnDeliveryAmount,
                                         final CashOnDeliveryPaymentMethod cashOnDeliveryPaymentMethod,
-                                        final double requireInsuranceAboveValue,
+                                        final BigDecimal requireInsuranceAboveValue,
                                         final Integer paymentDeadlineHours,
                                         final Boolean paymentsEnabled) {
         this(allowCashOnDelivery, maxCashOnDeliveryAmount, cashOnDeliveryPaymentMethod, requireInsuranceAboveValue,
@@ -29,9 +34,9 @@ public class ShipmentPaymentConfiguration {
     }
 
     public ShipmentPaymentConfiguration(final boolean allowCashOnDelivery,
-                                        final double maxCashOnDeliveryAmount,
+                                        final BigDecimal maxCashOnDeliveryAmount,
                                         final CashOnDeliveryPaymentMethod cashOnDeliveryPaymentMethod,
-                                        final double requireInsuranceAboveValue,
+                                        final BigDecimal requireInsuranceAboveValue,
                                         final Integer paymentDeadlineHours,
                                         final Boolean paymentsEnabled,
                                         final String billingStreet,
@@ -40,9 +45,9 @@ public class ShipmentPaymentConfiguration {
                                         final String billingCountryCode,
                                         final String bankAccount) {
         this.allowCashOnDelivery = allowCashOnDelivery;
-        this.maxCashOnDeliveryAmount = maxCashOnDeliveryAmount;
+        this.maxCashOnDeliveryAmount = money(maxCashOnDeliveryAmount);
         this.cashOnDeliveryPaymentMethod = cashOnDeliveryPaymentMethod;
-        this.requireInsuranceAboveValue = requireInsuranceAboveValue;
+        this.requireInsuranceAboveValue = money(requireInsuranceAboveValue);
         this.paymentDeadlineHours = paymentDeadlineHours != null ? paymentDeadlineHours
                 : DEFAULT_PAYMENT_DEADLINE_HOURS;
         this.paymentsEnabled = Boolean.TRUE.equals(paymentsEnabled);
@@ -54,14 +59,21 @@ public class ShipmentPaymentConfiguration {
     }
 
     public static ShipmentPaymentConfiguration defaultConfiguration() {
-        return new ShipmentPaymentConfiguration(true, 5000.0, CashOnDeliveryPaymentMethod.BOTH, 0.0,
+        return new ShipmentPaymentConfiguration(true, DEFAULT_MAX_CASH_ON_DELIVERY_AMOUNT, CashOnDeliveryPaymentMethod.BOTH,
+                BigDecimal.ZERO,
                 DEFAULT_PAYMENT_DEADLINE_HOURS, false);
     }
 
+    public ShipmentPaymentConfiguration withPaymentsEnabled(final boolean enabled) {
+        return new ShipmentPaymentConfiguration(allowCashOnDelivery, maxCashOnDeliveryAmount,
+                cashOnDeliveryPaymentMethod, requireInsuranceAboveValue, paymentDeadlineHours, enabled, billingStreet,
+                billingPostalCode, billingCity, billingCountryCode, bankAccount);
+    }
+
     public boolean isAllowCashOnDelivery() { return allowCashOnDelivery; }
-    public double getMaxCashOnDeliveryAmount() { return maxCashOnDeliveryAmount; }
+    public BigDecimal getMaxCashOnDeliveryAmount() { return maxCashOnDeliveryAmount; }
     public CashOnDeliveryPaymentMethod getCashOnDeliveryPaymentMethod() { return cashOnDeliveryPaymentMethod; }
-    public double getRequireInsuranceAboveValue() { return requireInsuranceAboveValue; }
+    public BigDecimal getRequireInsuranceAboveValue() { return requireInsuranceAboveValue; }
     public int getPaymentDeadlineHours() { return paymentDeadlineHours; }
     public boolean isPaymentsEnabled() { return paymentsEnabled; }
     public String getBillingStreet() { return billingStreet; }
@@ -69,4 +81,12 @@ public class ShipmentPaymentConfiguration {
     public String getBillingCity() { return billingCity; }
     public String getBillingCountryCode() { return billingCountryCode; }
     public String getBankAccount() { return bankAccount; }
+
+    /**
+     * Money is always kept with two decimal places, so 5000, 5000.0 and 5000.00 are the same value
+     * in memory, in the database (NUMERIC(19,2)) and in equals().
+     */
+    static BigDecimal money(final BigDecimal amount) {
+        return (amount != null ? amount : BigDecimal.ZERO).setScale(MONEY_SCALE, RoundingMode.HALF_UP);
+    }
 }

@@ -1,15 +1,20 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary;
 
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+import com.warehouse.commonassets.enumeration.ShipmentStatus;
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ExternalId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.shipment.application.port.secondary.ShipmentReadModelRepository;
-import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentReadEntity;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPersistenceMapper;
@@ -68,14 +73,16 @@ public class ShipmentReadModelRepositoryImpl implements ShipmentReadModelReposit
     }
 
     @Override
-    public Optional<Shipment> findById(final ShipmentId shipmentId) {
-        if (shipmentId == null) {
-            return Optional.empty();
+    public Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
+        if (shipmentIds.isEmpty()) {
+            return Map.of();
         }
         return this.repository.createCriteria(ShipmentReadEntity.class)
-                .eq("shipmentId.value", shipmentId.getValue())
-                .one()
-                .map(this::toDomain);
+                .in("shipmentId.value", shipmentIds.stream().map(ShipmentId::getValue).toList())
+                .list()
+                .stream()
+                .collect(Collectors.toMap(ShipmentReadEntity::getShipmentId, ShipmentReadEntity::getTrackingNumber,
+                        (first, second) -> first));
     }
 
     @Override
@@ -128,14 +135,6 @@ public class ShipmentReadModelRepositoryImpl implements ShipmentReadModelReposit
     }
 
     @Override
-    public Optional<Shipment> findByExternalId(final ExternalId<String> externalId) {
-        return this.repository.createCriteria(ShipmentReadEntity.class)
-                .eq("externalId.value", externalId.value())
-                .one()
-                .map(this::toDomain);
-    }
-
-    @Override
     public Optional<ShipmentId> findIdByExternalId(final ExternalId<String> externalId) {
         return this.repository.createCriteria(ShipmentReadEntity.class)
                 .eq("externalId.value", externalId.value())
@@ -144,14 +143,14 @@ public class ShipmentReadModelRepositoryImpl implements ShipmentReadModelReposit
     }
 
     @Override
-    public Optional<Shipment> findByTrackingNumber(final TrackingNumber trackingNumber) {
+    public long countCreatedForDestinationBetween(final DepartmentId departmentId,
+                                                  final LocalDateTime createdFromInclusive,
+                                                  final LocalDateTime createdToExclusive) {
         return this.repository.createCriteria(ShipmentReadEntity.class)
-                .eq("trackingNumber.value", trackingNumber.value())
-                .one()
-                .map(this::toDomain);
-    }
-
-    private Shipment toDomain(final ShipmentReadEntity entity) {
-        return persistenceMapper.toDomain(entity);
+                .eq("destinationDepartmentId.value", departmentId.getValue())
+                .ge("createdAt", createdFromInclusive)
+                .lt("createdAt", createdToExclusive)
+                .ne("shipmentStatus", ShipmentStatus.CANCELED)
+                .count();
     }
 }

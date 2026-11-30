@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
@@ -20,7 +21,7 @@ class OperatorConfigurationServiceAdapterTest {
         when(operatorConfigurationPort.getCurrent()).thenReturn(Optional.of(OperatorTestFixtures.configuration()));
         final OperatorConfigurationServiceAdapter adapter = new OperatorConfigurationServiceAdapter(operatorConfigurationPort);
 
-        final boolean supportsReturns = adapter.supportsReturnShipments();
+        final boolean supportsReturns = adapter.getCurrentFeatures().contains(Feature.RETURN_SHIPMENTS);
 
         assertTrue(supportsReturns);
     }
@@ -31,7 +32,7 @@ class OperatorConfigurationServiceAdapterTest {
         when(operatorConfigurationPort.getCurrent()).thenReturn(Optional.of(OperatorConfiguration.defaultFor(false, false, false)));
         final OperatorConfigurationServiceAdapter adapter = new OperatorConfigurationServiceAdapter(operatorConfigurationPort);
 
-        final boolean supportsReturns = adapter.supportsReturnShipments();
+        final boolean supportsReturns = adapter.getCurrentFeatures().contains(Feature.RETURN_SHIPMENTS);
 
         assertFalse(supportsReturns);
     }
@@ -42,7 +43,7 @@ class OperatorConfigurationServiceAdapterTest {
         when(operatorConfigurationPort.getCurrent()).thenReturn(Optional.empty());
         final OperatorConfigurationServiceAdapter adapter = new OperatorConfigurationServiceAdapter(operatorConfigurationPort);
 
-        final boolean supportsReturns = adapter.supportsReturnShipments();
+        final boolean supportsReturns = adapter.getCurrentFeatures().contains(Feature.RETURN_SHIPMENTS);
 
         assertFalse(supportsReturns);
     }

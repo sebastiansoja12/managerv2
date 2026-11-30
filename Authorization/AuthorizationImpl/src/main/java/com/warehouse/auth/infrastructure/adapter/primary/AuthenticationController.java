@@ -26,14 +26,14 @@ import com.warehouse.auth.infrastructure.adapter.secondary.exception.UserNotFoun
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 @RestController
 @RequestMapping("/auth")
-@AllArgsConstructor
 public class AuthenticationController {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthenticationController.class);
 
     private static final String LOGIN_SCOPE = "user";
 
@@ -45,6 +45,18 @@ public class AuthenticationController {
 
     private final CookieCsrfTokenRepository csrfTokenRepository;
     private final LoginThrottle loginThrottle;
+
+    public AuthenticationController(final AuthenticationPort authenticationPort,
+                                    final AuthenticationResponseMapper responseMapper,
+                                    final AuthCookieService authCookieService,
+                                    final CookieCsrfTokenRepository csrfTokenRepository,
+                                    final LoginThrottle loginThrottle) {
+        this.authenticationPort = authenticationPort;
+        this.responseMapper = responseMapper;
+        this.authCookieService = authCookieService;
+        this.csrfTokenRepository = csrfTokenRepository;
+        this.loginThrottle = loginThrottle;
+    }
 
     @PostMapping("/signup")
     @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_CREATE, UserPermission.ROLE_MANAGER_CREATE})

@@ -1,13 +1,19 @@
 package com.warehouse.shipment.application.port.primary;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
+
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.*;
+import com.warehouse.shipment.domain.service.ShipmentFeatureValidationService;
+import com.warehouse.shipment.domain.vo.ShipmentServiceProfile;
+import com.warehouse.shipment.application.service.ShipmentAddressChangeService;
+import com.warehouse.shipment.application.service.ShipmentCreation;
+import com.warehouse.shipment.application.service.ShipmentCreationService;
 import com.warehouse.shipment.application.service.ShipmentPaymentService;
-import com.warehouse.exceptionhandler.exception.RestException;
 import com.warehouse.shipment.application.port.primary.command.*;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
@@ -21,22 +27,19 @@ import com.warehouse.shipment.application.service.TrackingNumberGenerationServic
 import com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrategyResolver;
 import com.warehouse.shipment.application.service.status.ShipmentStatusChangeStrategyResolver;
 import com.warehouse.shipment.domain.enumeration.PackagingType;
-import com.warehouse.shipment.domain.enumeration.PaymentState;
 import com.warehouse.shipment.domain.enumeration.PersonType;
-import com.warehouse.shipment.domain.enumeration.PickupMethod;
-import com.warehouse.shipment.domain.enumeration.ShipmentSource;
 import com.warehouse.shipment.domain.event.*;
+import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.model.ShipmentFactory;
 import com.warehouse.shipment.domain.service.AddressValidationService;
 import com.warehouse.shipment.domain.service.ShipmentStateValidatorService;
 import com.warehouse.shipment.domain.service.ShipmentStateValidatorServiceImpl;
 import com.warehouse.shipment.domain.vo.Address;
 import com.warehouse.shipment.domain.vo.Dimensions;
 import com.warehouse.shipment.domain.vo.Party;
-import com.warehouse.shipment.domain.vo.PricedShipment;
-import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
 import com.warehouse.shipment.domain.vo.ShipmentOwnerContext;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 import com.warehouse.shipment.domain.vo.Weight;
@@ -44,7 +47,6 @@ import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
 import com.warehouse.shipment.domain.vo.conf.ShipmentMetrics;
 import com.warehouse.shipment.domain.vo.conf.ShipmentServiceLevel;
 import com.warehouse.shipment.domain.vo.conf.ShipmentWorkflowSettings;
-import com.warehouse.shipment.domain.vo.conf.TrackingNumberPrefixMode;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -52,6 +54,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.Map;
+import java.util.Set;
 import java.util.Collection;
 
 public class ShipmentPortImpl implements ShipmentPort {
@@ -69,10 +72,14 @@ public class ShipmentPortImpl implements ShipmentPort {
     private final AddressValidationService addressValidationService;
     private final PostalCodeServicePort postalCodeServicePort;
     private final OperatorServicePort operatorServicePort;
-    private final ShipmentPricingServicePort shipmentPricingServicePort;
+    private final ShipmentCreationService shipmentCreationService;
+    private final ShipmentAddressChangeService shipmentAddressChangeService;
 
     private final ShipmentPaymentService shipmentPaymentService;
+    private final ShipmentFactory shipmentFactory;
     private final ShipmentStateValidatorService shipmentStateValidatorService = new ShipmentStateValidatorServiceImpl();
+
+    private final ShipmentFeatureValidationService shipmentFeatureValidationService;
 
     public ShipmentPortImpl(final ShipmentRepository shipmentRepository,
                             final Logger logger,
@@ -87,9 +94,13 @@ public class ShipmentPortImpl implements ShipmentPort {
                             final AddressValidationService addressValidationService,
                             final PostalCodeServicePort postalCodeServicePort,
                             final OperatorServicePort operatorServicePort,
-                            final ShipmentPricingServicePort shipmentPricingServicePort,
-                            final ShipmentPaymentService shipmentPaymentService) {
+                            final ShipmentCreationService shipmentCreationService,
+                            final ShipmentAddressChangeService shipmentAddressChangeService,
+                            final ShipmentPaymentService shipmentPaymentService,
+                            final ShipmentFactory shipmentFactory,
+                            final ShipmentFeatureValidationService shipmentFeatureValidationService) {
         this.shipmentRepository = shipmentRepository;
+        this.shipmentFeatureValidationService = shipmentFeatureValidationService;
         this.logger = logger;
         this.departmentCountryAvailabilityService = departmentCountryAvailabilityService;
         this.shipmentResultFactory = shipmentResultFactory;
@@ -102,12 +113,13 @@ public class ShipmentPortImpl implements ShipmentPort {
         this.addressValidationService = addressValidationService;
         this.postalCodeServicePort = postalCodeServicePort;
         this.operatorServicePort = operatorServicePort;
-        this.shipmentPricingServicePort = shipmentPricingServicePort;
+        this.shipmentCreationService = shipmentCreationService;
+        this.shipmentAddressChangeService = shipmentAddressChangeService;
         this.shipmentPaymentService = shipmentPaymentService;
+        this.shipmentFactory = shipmentFactory;
     }
 
     @Override
-    @Transactional
     public Result<ShipmentCreateResponse, ErrorCode> ship(final ShipmentCreateCommand command) {
         final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
 
@@ -138,6 +150,19 @@ public class ShipmentPortImpl implements ShipmentPort {
             return Result.failure(countryValidation.getFailure());
         }
 
+        final ShipmentServiceLevel serviceLevel = command.getServiceLevel() == null
+                ? shipmentConfiguration.workflowSettings().defaultServiceLevel()
+                : command.getServiceLevel();
+
+        final Result<Void, ErrorCode> featureValidation = this.shipmentFeatureValidationService.validate(
+                new ShipmentServiceProfile(sender.getCountryCode(), recipient.getCountryCode(), serviceLevel,
+                        command.getShipmentPriority(), command.getPickupMethod(), command.getDeliveryMethod(),
+                        command.getDeclaredValue()),
+                shipmentConfiguration.features());
+        if (featureValidation.isFailure()) {
+            return Result.failure(featureValidation.getFailure());
+        }
+
         final ShipmentMetrics shipmentMetrics = ShipmentMetrics.from(
                 command.getDimensions(), command.getWeight(), command.getDeclaredValue());
         final Result<Void, String> limitationValidation = this.shipmentStateValidatorService
@@ -147,7 +172,7 @@ public class ShipmentPortImpl implements ShipmentPort {
         }
 
         final Result<DepartmentId, ErrorCode> targetDepartment =
-                this.shipmentDepartmentResolutionService.resolveTargetDepartmentId(command);
+                this.shipmentDepartmentResolutionService.resolveTargetDepartmentId(command, Address.from(recipient));
         if (targetDepartment.isFailure()) {
             return Result.failure(targetDepartment.getFailure());
         }
@@ -158,72 +183,8 @@ public class ShipmentPortImpl implements ShipmentPort {
             return Result.failure(originDepartment.getFailure());
         }
 
-        final PickupMethod pickupMethod = command.getPickupMethod();
-        final ShipmentWorkflowSettings workflowSettings = shipmentConfiguration.workflowSettings();
-        final ShipmentServiceLevel serviceLevel = command.getServiceLevel() == null
-                ? workflowSettings.defaultServiceLevel()
-                : command.getServiceLevel();
-
-        final boolean paymentsEnabled = shipmentConfiguration.paymentsEnabled();
-        PricedShipment pricedShipment = null;
-        if (paymentsEnabled) {
-            final Result<PricedShipment, ErrorCode> quote =
-                    this.shipmentPricingServicePort.quote(command, serviceLevel);
-            if (quote.isFailure()) {
-                return Result.failure(quote.getFailure());
-            }
-            pricedShipment = quote.getSuccess();
-        }
-
-        final ShipmentStatus initialStatus = pickupMethod.isPickupPointBased()
-                ? ShipmentStatus.PLANNED
-                : workflowSettings.defaultStatus();
-
-        final ShipmentId shipmentId = ShipmentId.nextId();
-        final TrackingNumber trackingNumber = requiresTemporaryTrackingNumber(command, shipmentConfiguration)
-                ? this.trackingNumberGenerationService.temporary()
-                : this.trackingNumberGenerationService.generate(workflowSettings,
-                        shipmentConfiguration.trackingNumberRule(), shipmentId);
-
-        final Shipment shipment = new Shipment(
-                shipmentId,
-                sender,
-                recipient,
-                null,
-                paymentsEnabled ? pricedShipment.gross() : null,
-                false,
-                command.getShipmentPriority(),
-                trackingNumber,
-                initialStatus,
-                command.getDimensions(),
-                command.getWeight(),
-                command.getCustomerReference(),
-                command.getContentDescription(),
-                command.getDeclaredValue(),
-                serviceLevel,
-                command.getPackagingType(),
-                command.getSource(),
-                paymentsEnabled ? PaymentState.UNPAID : PaymentState.NOT_REQUIRED,
-                paymentsEnabled ? pricedShipment.quoteId() : null,
-                command.getBillingCustomerId()
-        );
-
-        this.shipmentRepository.createOrUpdate(shipment);
-        this.logger.info("Shipment {} has been created at {} with priority {}",
-                shipment.getShipmentId().getValue(), shipment.getCreatedAt(), shipment.getShipmentPriority());
-
-        final ShipmentDeliveryPlan deliveryPlan = new ShipmentDeliveryPlan(
-                originDepartment.getSuccess(),
-                targetDepartment.getSuccess(),
-                pickupMethod,
-                command.getDeliveryMethod(),
-                pickupMethod.isPickupPointBased() ? command.getPickupPointId() : null,
-                command.getDeliveryMethod().isPickupPointBased() ? command.getDeliveryPickupPointId() : null);
-
-        this.domainEventPublisher.publish(new ShipmentCreated(shipment.snapshot(), deliveryPlan, Instant.now()));
-
-        return Result.success(new ShipmentCreateResponse(shipment.getExternalShipmentId(),
-                shipment.getTrackingNumber().value(), paymentsEnabled));
+        return this.shipmentCreationService.create(new ShipmentCreation(command, sender, recipient,
+                originDepartment.getSuccess(), targetDepartment.getSuccess(), serviceLevel, shipmentConfiguration));
     }
 
     @Override
@@ -307,34 +268,16 @@ public class ShipmentPortImpl implements ShipmentPort {
     }
 
     @Override
-    @Transactional
     public void changePersonTo(final Party party, final PersonType personType, final ShipmentId shipmentId) {
         if (personType == PersonType.SENDER) {
-            changeSenderTo(shipmentId, assignCountryOrThrow(party, ErrorCode.SENDER_POSTAL_CODE_NOT_FOUND));
+            this.shipmentAddressChangeService.changeSender(shipmentId,
+                    assignCountryOrThrow(party, ErrorCode.SENDER_POSTAL_CODE_NOT_FOUND));
         } else if (personType == PersonType.RECIPIENT) {
-            changeRecipientTo(shipmentId, assignCountryOrThrow(party, ErrorCode.RECIPIENT_POSTAL_CODE_NOT_FOUND));
-        }
-    }
-
-    private void changeSenderTo(final ShipmentId shipmentId, final Party sender) {
-        final Shipment shipment = find(shipmentId);
-        final ShipmentSnapshot previousSnapshot = shipment.snapshot();
-        shipment.changeSender(sender);
-        this.shipmentRepository.createOrUpdate(shipment);
-        this.domainEventPublisher.publish(new ShipmentSenderChanged(previousSnapshot, shipment.snapshot(),
-                Instant.now()));
-    }
-
-    private void changeRecipientTo(final ShipmentId shipmentId, final Party recipient) {
-        final Shipment shipment = find(shipmentId);
-        final boolean destinationChanged = !shipment.recipientAddressMatches(recipient);
-        final ShipmentSnapshot previousSnapshot = shipment.snapshot();
-        shipment.changeRecipient(recipient);
-        this.shipmentRepository.createOrUpdate(shipment);
-        this.domainEventPublisher.publish(new ShipmentRecipientChanged(previousSnapshot, shipment.snapshot(),
-                Instant.now()));
-        if (destinationChanged) {
-            this.domainEventPublisher.publish(new ShipmentDestinationChanged(shipment.snapshot(), Instant.now()));
+            final Party recipient = assignCountryOrThrow(party, ErrorCode.RECIPIENT_POSTAL_CODE_NOT_FOUND);
+            final Shipment shipment = find(shipmentId);
+            final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
+                    .resolveChangedDestinationDepartmentId(shipment, recipient).orElse(null);
+            this.shipmentAddressChangeService.changeRecipient(shipment, recipient, destinationDepartmentId);
         }
     }
 
@@ -344,26 +287,28 @@ public class ShipmentPortImpl implements ShipmentPort {
         final Shipment shipment = find(request.shipmentId());
 
         if (shipment.getShipmentType() == request.shipmentType()) {
-            throw new RestException(400, "Shipment type cannot be changed to the same type");
+            throw new ShipmentRequestRejectedException(ErrorCode.SHIPMENT_TYPE_UNCHANGED);
         }
 
         final Result<Void, String> stateValidation = this.shipmentStateValidatorService.validateShipmentState(shipment);
         if (stateValidation.isFailure()) {
-            throw new RestException(400, stateValidation.getFailure());
+            throw new ShipmentRequestRejectedException(ErrorCode.SHIPMENT_STATE_NOT_ALLOWED, stateValidation.getFailure());
         }
 
         if (request.shipmentType() == ShipmentType.CHILD) {
             final ShipmentId parentShipmentId = ShipmentId.nextId();
             final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+            final DepartmentId parentDestinationDepartmentId = this.shipmentDepartmentResolutionService
+                    .resolveSameRouteDestinationDepartmentId(shipment.getShipmentId(),
+                            Address.from(shipment.getRecipient()));
             final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
-                    shipmentConfiguration.trackingNumberRule(), parentShipmentId);
-            final Shipment parentShipment = Shipment.parentShipment(parentShipmentId, shipment.getSender(),
-                    shipment.getRecipient(), shipment.getShipmentId(), shipment.getPrice(),
-                    shipment.getSignatureRequired(), shipment.getShipmentPriority(), trackingNumber,
-                    shipmentConfiguration.workflowSettings().defaultStatus());
+                    shipmentConfiguration.trackingNumberRule(), parentShipmentId, parentDestinationDepartmentId);
+            final Shipment parentShipment = this.shipmentFactory.createSplitParent(shipment, parentShipmentId,
+                    trackingNumber, shipmentConfiguration.workflowSettings().defaultStatus());
             changeShipmentTypeTo(request.shipmentId(), ShipmentType.CHILD, parentShipmentId);
             this.shipmentRepository.createOrUpdate(parentShipment);
-            this.domainEventPublisher.publish(new ShipmentCreated(parentShipment.snapshot(), Instant.now()));
+            this.domainEventPublisher.publish(new ShipmentCreated(parentShipment.snapshot(),
+                    parentDestinationDepartmentId, Instant.now()));
         } else {
             changeShipmentTypeTo(request.shipmentId(), ShipmentType.PARENT, null);
             lockShipment(shipment.getShipmentRelatedId());
@@ -377,10 +322,10 @@ public class ShipmentPortImpl implements ShipmentPort {
                                      final ShipmentId relatedShipmentId) {
         final Shipment shipment = find(shipmentId);
         final ShipmentSnapshot previousSnapshot = shipment.snapshot();
-        if (relatedShipmentId == null) {
-            shipment.changeShipmentType(shipmentType);
+        if (shipmentType == ShipmentType.CHILD) {
+            shipment.changeToChildShipment(relatedShipmentId);
         } else {
-            shipment.changeShipmentTypeWithRelatedId(shipmentType, relatedShipmentId);
+            shipment.changeToParentShipment();
         }
         this.shipmentRepository.createOrUpdate(shipment);
         this.domainEventPublisher.publish(new ShipmentTypeChanged(previousSnapshot, shipment.snapshot(),
@@ -409,6 +354,39 @@ public class ShipmentPortImpl implements ShipmentPort {
     }
 
     @Override
+    public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
+        final Address derivedRecipientAddress = Address.from(find(derivedShipmentId).getRecipient());
+        return this.shipmentRepository.findByShipmentRelatedId(derivedShipmentId)
+                .map(source -> source.getShipmentStatus() == ShipmentStatus.RETURN
+                        ? this.shipmentDepartmentResolutionService.resolveReversedRouteDestinationDepartmentId(
+                                source.getShipmentId(), derivedRecipientAddress)
+                        : this.shipmentDepartmentResolutionService.resolveSameRouteDestinationDepartmentId(
+                                source.getShipmentId(), derivedRecipientAddress));
+    }
+
+    @Override
+    public Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId) {
+        return this.shipmentDepartmentResolutionService.resolveCourierDestinationDepartmentId(
+                Address.from(find(shipmentId).getRecipient()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<ShipmentId, TrackingNumber> loadTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
+        return this.shipmentRepository.findAllByIds(shipmentIds).stream()
+                .collect(Collectors.toMap(Shipment::getShipmentId, Shipment::getTrackingNumber,
+                        (first, second) -> first));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<TrackingNumber, ShipmentId> loadShipmentIds(final Collection<TrackingNumber> trackingNumbers) {
+        return this.shipmentRepository.findAllByTrackingNumbers(trackingNumbers).stream()
+                .collect(Collectors.toMap(Shipment::getTrackingNumber, Shipment::getShipmentId,
+                        (first, second) -> first));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Map<ShipmentId, String> loadRecipientPostalCodes(final Collection<ShipmentId> shipmentIds) {
         return this.shipmentRepository.findAllByIds(shipmentIds).stream()
@@ -418,13 +396,27 @@ public class ShipmentPortImpl implements ShipmentPort {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Set<ShipmentId> loadCanceledShipmentIds(final Collection<ShipmentId> shipmentIds) {
+        return this.shipmentRepository.findAllByIds(shipmentIds).stream()
+                .filter(shipment -> shipment.getShipmentStatus() == ShipmentStatus.CANCELED)
+                .map(Shipment::getShipmentId)
+                .collect(Collectors.toSet());
+    }
+
+    @Override
     public ShipmentResult loadShipment(final ShipmentId shipmentId) {
         return this.shipmentResultFactory.createWithDeliveryDetails(find(shipmentId));
     }
 
     @Override
     public ShipmentResult loadShipment(final TrackingNumber trackingNumber) {
-        return this.shipmentResultFactory.create(find(trackingNumber));
+        return this.shipmentResultFactory.createWithDeliveryDetails(find(trackingNumber));
+    }
+
+    @Override
+    public ShipmentId findShipmentId(final TrackingNumber trackingNumber) {
+        return find(trackingNumber).getShipmentId();
     }
 
     @Override
@@ -463,7 +455,6 @@ public class ShipmentPortImpl implements ShipmentPort {
     }
 
     @Override
-    @Transactional
     public ShipmentRerouteResult reroute(final ShipmentRerouteCommand command) {
         final Party sender = assignCountryOrThrow(command.sender(), ErrorCode.SENDER_POSTAL_CODE_NOT_FOUND);
         final Party recipient = assignCountryOrThrow(command.recipient(), ErrorCode.RECIPIENT_POSTAL_CODE_NOT_FOUND);
@@ -471,26 +462,27 @@ public class ShipmentPortImpl implements ShipmentPort {
         final Result<Void, ErrorCode> addressValidation = this.addressValidationService
                 .validateAddresses(Address.from(sender), Address.from(recipient), null);
         if (addressValidation.isFailure()) {
-            throw new RestException(400, addressValidation.getFailure().getMessage());
+            throw new ShipmentRequestRejectedException(addressValidation.getFailure());
         }
 
         final Result<Void, ErrorCode> countryValidation =
                 validateCountries(sender.getCountryCode(), recipient.getCountryCode());
         if (countryValidation.isFailure()) {
-            throw new RestException(400, countryValidation.getFailure().getMessage());
+            throw new ShipmentRequestRejectedException(countryValidation.getFailure());
+        }
+
+        final Result<Void, ErrorCode> featureValidation = this.shipmentFeatureValidationService.validate(
+                new ShipmentServiceProfile(sender.getCountryCode(), recipient.getCountryCode(), null, null, null,
+                        null, null),
+                currentConfiguration().features());
+        if (featureValidation.isFailure()) {
+            throw new ShipmentRequestRejectedException(featureValidation.getFailure());
         }
 
         final Shipment shipment = find(command.trackingNumber());
-        final boolean destinationChanged = !shipment.recipientAddressMatches(recipient);
-        final ShipmentSnapshot previousSnapshot = shipment.snapshot();
-        shipment.reroute(sender, recipient);
-        this.shipmentRepository.createOrUpdate(shipment);
-
-        if (destinationChanged) {
-            this.domainEventPublisher.publish(new ShipmentDestinationChanged(shipment.snapshot(), Instant.now()));
-        }
-        this.domainEventPublisher.publish(new ShipmentRerouted(previousSnapshot, shipment.snapshot(), Instant.now()));
-        return new ShipmentRerouteResult(shipment.snapshot(), shipment.canBeRerouted());
+        final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
+                .resolveChangedDestinationDepartmentId(shipment, recipient).orElse(null);
+        return this.shipmentAddressChangeService.reroute(shipment, sender, recipient, destinationDepartmentId);
     }
 
     @Override
@@ -511,6 +503,18 @@ public class ShipmentPortImpl implements ShipmentPort {
         shipment.acceptInDepartment();
         this.shipmentRepository.createOrUpdate(shipment);
         publishStatusChanged(previousSnapshot, shipment);
+        return this.shipmentResultFactory.create(shipment);
+    }
+
+    @Override
+    @Transactional
+    public ShipmentResult sendShipmentOutForDelivery(final TrackingNumber trackingNumber) {
+        final Shipment shipment = find(trackingNumber);
+        final ShipmentSnapshot previousSnapshot = shipment.snapshot();
+        shipment.sendOutForDelivery();
+        this.shipmentRepository.createOrUpdate(shipment);
+        this.domainEventPublisher.publish(new ShipmentSentOutForDelivery(previousSnapshot, shipment.snapshot(),
+                Instant.now()));
         return this.shipmentResultFactory.create(shipment);
     }
 
@@ -581,13 +585,17 @@ public class ShipmentPortImpl implements ShipmentPort {
         final Shipment shipment = find(shipmentId);
         final ShipmentId redirectedShipmentId = shipment.getShipmentRelatedId();
         final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+        final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
+                .resolveSameRouteDestinationDepartmentId(shipment.getShipmentId(),
+                        Address.from(shipment.getSender()));
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
-                redirectedShipmentId);
-        final Shipment redirectedShipment = shipment.redirectToSender(redirectedShipmentId, trackingNumber,
-                ExternalId.randomUUID(), shipmentConfiguration.workflowSettings());
+                redirectedShipmentId, destinationDepartmentId);
+        final Shipment redirectedShipment = shipment.redirectToSender(trackingNumber, ExternalId.randomUUID(),
+                shipmentConfiguration.workflowSettings());
         this.shipmentRepository.createOrUpdate(redirectedShipment);
-        this.domainEventPublisher.publish(new ShipmentCreated(redirectedShipment.snapshot(), Instant.now()));
+        this.domainEventPublisher.publish(new ShipmentCreated(redirectedShipment.snapshot(), destinationDepartmentId,
+                Instant.now()));
     }
 
     @Override
@@ -615,13 +623,17 @@ public class ShipmentPortImpl implements ShipmentPort {
         final Shipment shipment = find(shipmentId);
         final ShipmentId returnShipmentId = ShipmentId.nextId();
         final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+        final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
+                .resolveReversedRouteDestinationDepartmentId(shipment.getShipmentId(),
+                        Address.from(shipment.getSender()));
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
-                returnShipmentId);
+                returnShipmentId, destinationDepartmentId);
         final Shipment returnShipment = shipment.prepareReturnShipmentDraft(returnShipmentId, trackingNumber,
                 shipmentConfiguration.workflowSettings(), ExternalId.randomUUID());
         this.shipmentRepository.createOrUpdate(returnShipment);
-        this.domainEventPublisher.publish(new ShipmentCreated(returnShipment.snapshot(), Instant.now()));
+        this.domainEventPublisher.publish(new ShipmentCreated(returnShipment.snapshot(), destinationDepartmentId,
+                Instant.now()));
         return returnShipmentId;
     }
 
@@ -660,13 +672,17 @@ public class ShipmentPortImpl implements ShipmentPort {
         final Shipment shipment = find(shipmentId);
         final ShipmentId returnedShipmentId = shipment.getShipmentRelatedId();
         final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+        final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
+                .resolveReversedRouteDestinationDepartmentId(shipment.getShipmentId(),
+                        Address.from(shipment.getSender()));
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
-                returnedShipmentId);
-        final Shipment returnedShipment = shipment.returnToSender(returnedShipmentId, trackingNumber,
+                returnedShipmentId, destinationDepartmentId);
+        final Shipment returnedShipment = shipment.returnToSender(trackingNumber,
                 shipmentConfiguration.workflowSettings(), ExternalId.randomUUID());
         this.shipmentRepository.createOrUpdate(returnedShipment);
-        this.domainEventPublisher.publish(new ShipmentCreated(returnedShipment.snapshot(), Instant.now()));
+        this.domainEventPublisher.publish(new ShipmentCreated(returnedShipment.snapshot(), destinationDepartmentId,
+                Instant.now()));
     }
 
     @Override
@@ -701,12 +717,6 @@ public class ShipmentPortImpl implements ShipmentPort {
                 Instant.now()));
     }
 
-    private boolean requiresTemporaryTrackingNumber(final ShipmentCreateCommand command,
-                                                    final OperatorShipmentConfiguration shipmentConfiguration) {
-        return command.getSource() == ShipmentSource.EXTERNAL
-                && shipmentConfiguration.trackingNumberRule().prefixMode() == TrackingNumberPrefixMode.DEPARTMENT_CODE;
-    }
-
     private Result<Party, ErrorCode> assignCountry(final Party party, final ErrorCode postalCodeNotFound) {
         return this.postalCodeServicePort.findCountryCode(party.getPostalCode(), party.getCity())
                 .map(countryCode -> Result.<Party, ErrorCode>success(party.withCountryCode(countryCode)))
@@ -716,7 +726,7 @@ public class ShipmentPortImpl implements ShipmentPort {
     private Party assignCountryOrThrow(final Party party, final ErrorCode postalCodeNotFound) {
         final Result<Party, ErrorCode> partyWithCountry = assignCountry(party, postalCodeNotFound);
         if (partyWithCountry.isFailure()) {
-            throw new RestException(400, partyWithCountry.getFailure().getMessage());
+            throw new ShipmentRequestRejectedException(partyWithCountry.getFailure());
         }
         return partyWithCountry.getSuccess();
     }

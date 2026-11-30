@@ -14,14 +14,16 @@ import com.warehouse.organisationstructure.department.domain.vo.Address;
 import com.warehouse.organisationstructure.department.domain.vo.DepartmentStatusChange;
 import com.warehouse.organisationstructure.department.domain.vo.DepartmentStatusPolicy;
 import com.warehouse.organisationstructure.department.domain.vo.TaxId;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
-@Slf4j
 public class DepartmentServiceImpl implements DepartmentService {
+
+    private static final Logger log = LoggerFactory.getLogger(DepartmentServiceImpl.class);
 
     private static final String MISSING_ACTIVATION_REQUIREMENTS_REASON = "Activation requirements not met: ";
 

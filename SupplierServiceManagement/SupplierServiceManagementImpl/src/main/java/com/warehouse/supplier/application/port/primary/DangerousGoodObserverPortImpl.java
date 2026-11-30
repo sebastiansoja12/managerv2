@@ -5,13 +5,15 @@ import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.supplier.application.port.secondary.OperatorServicePort;
 import com.warehouse.supplier.application.port.secondary.SupplierRepository;
 import com.warehouse.supplier.domain.model.Supplier;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
 import java.util.List;
 
-@Slf4j
 public class DangerousGoodObserverPortImpl implements DangerousGoodObserverPort {
+
+    private static final Logger log = LoggerFactory.getLogger(DangerousGoodObserverPortImpl.class);
 
     private final OperatorServicePort operatorServicePort;
 

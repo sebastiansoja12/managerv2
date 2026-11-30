@@ -1,6 +1,5 @@
 package com.warehouse.deliveryreturn.domain.model;
 
-
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ShipmentId;
@@ -9,9 +8,6 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliveryreturn.domain.exception.WrongDeliveryStatusException;
 import com.warehouse.deliveryreturn.domain.vo.ReturnToken;
 
-import lombok.Builder;
-
-@Builder
 public class DeliveryReturnDetails {
     private TrackingNumber trackingNumber;
     private ShipmentId shipmentId;
@@ -93,5 +89,56 @@ public class DeliveryReturnDetails {
                 .departmentCode(departmentCode)
                 .returnToken(returnToken)
                 .build();
+    }
+
+    public static DeliveryReturnDetailsBuilder builder() {
+        return new DeliveryReturnDetailsBuilder();
+    }
+
+    public static class DeliveryReturnDetailsBuilder {
+
+        private TrackingNumber trackingNumber;
+        private ShipmentId shipmentId;
+        private DeliveryStatus deliveryStatus;
+        private DepartmentCode departmentCode;
+        private SupplierCode supplierCode;
+        private ReturnToken returnToken;
+
+        DeliveryReturnDetailsBuilder() {
+        }
+
+        public DeliveryReturnDetailsBuilder trackingNumber(final TrackingNumber trackingNumber) {
+            this.trackingNumber = trackingNumber;
+            return this;
+        }
+
+        public DeliveryReturnDetailsBuilder shipmentId(final ShipmentId shipmentId) {
+            this.shipmentId = shipmentId;
+            return this;
+        }
+
+        public DeliveryReturnDetailsBuilder deliveryStatus(final DeliveryStatus deliveryStatus) {
+            this.deliveryStatus = deliveryStatus;
+            return this;
+        }
+
+        public DeliveryReturnDetailsBuilder departmentCode(final DepartmentCode departmentCode) {
+            this.departmentCode = departmentCode;
+            return this;
+        }
+
+        public DeliveryReturnDetailsBuilder supplierCode(final SupplierCode supplierCode) {
+            this.supplierCode = supplierCode;
+            return this;
+        }
+
+        public DeliveryReturnDetailsBuilder returnToken(final ReturnToken returnToken) {
+            this.returnToken = returnToken;
+            return this;
+        }
+
+        public DeliveryReturnDetails build() {
+            return new DeliveryReturnDetails(trackingNumber, shipmentId, deliveryStatus, departmentCode, supplierCode, returnToken);
+        }
     }
 }

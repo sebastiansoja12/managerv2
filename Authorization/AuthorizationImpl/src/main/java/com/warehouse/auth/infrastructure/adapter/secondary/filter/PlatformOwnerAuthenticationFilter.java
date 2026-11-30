@@ -7,7 +7,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.NonNull;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -19,6 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 
 @Component
 public class PlatformOwnerAuthenticationFilter extends OncePerRequestFilter {
@@ -45,9 +45,12 @@ public class PlatformOwnerAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(@NonNull final HttpServletRequest request,
-                                    @NonNull final HttpServletResponse response,
-                                    @NonNull final FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(final HttpServletRequest request,
+                                    final HttpServletResponse response,
+                                    final FilterChain filterChain) throws ServletException, IOException {
+        Objects.requireNonNull(request, "request is marked non-null but is null");
+        Objects.requireNonNull(response, "response is marked non-null but is null");
+        Objects.requireNonNull(filterChain, "filterChain is marked non-null but is null");
         authCookieService.readPlatformOwnerAccessToken(request)
                 .filter(accessToken -> SecurityContextHolder.getContext().getAuthentication() == null)
                 .ifPresent(accessToken -> authenticate(request, accessToken));
@@ -55,7 +58,8 @@ public class PlatformOwnerAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected boolean shouldNotFilter(@NonNull final HttpServletRequest request) {
+    protected boolean shouldNotFilter(final HttpServletRequest request) {
+        Objects.requireNonNull(request, "request is marked non-null but is null");
         return apiExposureProperties.isExternalPath(request)
                 || !isPlatformOwnerRequest(request) && authCookieService.readAccessToken(request).isPresent();
     }

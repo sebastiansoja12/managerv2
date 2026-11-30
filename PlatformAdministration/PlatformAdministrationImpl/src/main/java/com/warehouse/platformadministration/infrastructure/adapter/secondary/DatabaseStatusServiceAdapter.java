@@ -3,7 +3,8 @@ package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 import com.warehouse.platformadministration.application.port.secondary.DatabaseStatusServicePort;
 import com.warehouse.platformadministration.domain.vo.DatabaseStatus;
 import com.warehouse.platformadministration.domain.vo.MigrationStatus;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -14,8 +15,9 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.List;
 
-@Slf4j
 public class DatabaseStatusServiceAdapter implements DatabaseStatusServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(DatabaseStatusServiceAdapter.class);
 
     private static final int VALIDATION_TIMEOUT_SECONDS = 2;
 

@@ -27,12 +27,14 @@ public class PaymentExceptionHandler {
         final int status = switch (exception.reason()) {
             case INVALID_REQUEST -> 400;
             case NOT_FOUND -> 404;
+            case FORBIDDEN -> 403;
             case ILLEGAL_STATE -> 409;
             case GATEWAY_FAILURE -> 502;
         };
         final String title = switch (exception.reason()) {
             case INVALID_REQUEST -> "Invalid payment request";
             case NOT_FOUND -> "Payment data not found";
+            case FORBIDDEN -> "Payment access denied";
             case ILLEGAL_STATE -> "Payment cannot be changed";
             case GATEWAY_FAILURE -> "Payment gateway failure";
         };

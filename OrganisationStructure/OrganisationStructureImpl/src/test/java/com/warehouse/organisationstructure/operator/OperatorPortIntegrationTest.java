@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.operator;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache.NoOpOperatorConfigurationCache;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -125,8 +126,7 @@ class OperatorPortIntegrationTest {
         assertTrue(operatorConfigurationRepository.findByOperatorId(operatorId).isPresent());
         assertFalse(operatorConfigurationRepository.findByOperatorId(operatorId)
                 .orElseThrow()
-                .getShippingCapabilities()
-                .isSupportsInternationalShipping());
+                .isEnabled(Feature.INTERNATIONAL_SHIPPING));
     }
 
     private void setEventPublisher(final ApplicationEventPublisher publisher) {

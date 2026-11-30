@@ -9,14 +9,15 @@ import com.warehouse.mail.infrastructure.adapter.primary.event.NotificationDto;
 import com.warehouse.mail.infrastructure.adapter.primary.event.NotificationEvent;
 import com.warehouse.mail.infrastructure.adapter.primary.event.NotificationEventPublisher;
 
-import lombok.AllArgsConstructor;
-
-@AllArgsConstructor
 public class MailAdapter implements MailServicePort {
 
     private final MailMapper mapper = getMapper(MailMapper.class);
 
     private final NotificationEventPublisher notificationEventPublisher;
+
+    public MailAdapter(final NotificationEventPublisher notificationEventPublisher) {
+        this.notificationEventPublisher = notificationEventPublisher;
+    }
 
     @Override
     public void sendNotification(final DeliverableShipment deliverableShipment) {

@@ -1,5 +1,8 @@
 package com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper;
 
+import com.warehouse.commonassets.enumeration.Feature;
+import java.math.BigDecimal;
+
 import com.warehouse.organisationstructure.api.dto.CourierAssignmentDateFieldDto;
 import com.warehouse.organisationstructure.api.dto.CourierAssignmentWindowTypeDto;
 import com.warehouse.organisationstructure.api.dto.DepartmentCourierAssignmentPolicyDto;
@@ -115,7 +118,7 @@ class OperatorMapperTest {
         assertNotNull(configuration);
         assertEquals(31.5, configuration.getShipmentLimits().getMaxWeight());
         assertEquals(4, configuration.getDeliveryTimeConfiguration().getMaxDeliveryDays());
-        assertEquals(true, configuration.getShippingCapabilities().isSupportsExpressShipping());
+        assertEquals(true, configuration.isEnabled(Feature.EXPRESS_SHIPPING));
     }
 
     @Test
@@ -176,7 +179,7 @@ class OperatorMapperTest {
     @Test
     void shouldDefaultPaymentDeadlineTo72Hours() {
         final ShipmentPaymentConfiguration configuration = OperatorMapper.toModelShipmentPaymentConfiguration(
-                new ShipmentPaymentConfigurationDto(true, 5000.0, CashOnDeliveryPaymentMethodDto.BOTH, 0.0, null, null));
+                new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000.00"), CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), null, null));
 
         assertEquals(72, configuration.getPaymentDeadlineHours());
         assertEquals(72, ShipmentPaymentConfiguration.defaultConfiguration().getPaymentDeadlineHours());
@@ -185,7 +188,7 @@ class OperatorMapperTest {
     @Test
     void shouldMapPaymentDeadlineHours() {
         final ShipmentPaymentConfiguration configuration = OperatorMapper.toModelShipmentPaymentConfiguration(
-                new ShipmentPaymentConfigurationDto(true, 5000.0, CashOnDeliveryPaymentMethodDto.BOTH, 0.0, 24, null));
+                new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000.00"), CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), 24, null));
 
         assertEquals(24, configuration.getPaymentDeadlineHours());
     }
@@ -193,11 +196,11 @@ class OperatorMapperTest {
     @Test
     void shouldRejectNonPositivePaymentDeadline() {
         assertThrows(InvalidOperatorConfigurationException.class, () ->
-                OperatorMapper.toModelShipmentPaymentConfiguration(new ShipmentPaymentConfigurationDto(true, 5000.0,
-                        CashOnDeliveryPaymentMethodDto.BOTH, 0.0, 0, null)));
+                OperatorMapper.toModelShipmentPaymentConfiguration(new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000.00"),
+                        CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), 0, null)));
         assertThrows(InvalidOperatorConfigurationException.class, () ->
-                OperatorMapper.toModelShipmentPaymentConfiguration(new ShipmentPaymentConfigurationDto(true, 5000.0,
-                        CashOnDeliveryPaymentMethodDto.BOTH, 0.0, -5, null)));
+                OperatorMapper.toModelShipmentPaymentConfiguration(new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000.00"),
+                        CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), -5, null)));
     }
 
     @Test
@@ -209,7 +212,7 @@ class OperatorMapperTest {
     @Test
     void shouldDefaultPaymentsDisabledWhenMissingInCachedConfiguration() {
         final ShipmentPaymentConfiguration configuration = OperatorMapper.toModelShipmentPaymentConfiguration(
-                new ShipmentPaymentConfigurationDto(true, 5000.0, CashOnDeliveryPaymentMethodDto.BOTH, 0.0, 24, null));
+                new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000.00"), CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), 24, null));
 
         assertFalse(configuration.isPaymentsEnabled());
     }
@@ -217,7 +220,7 @@ class OperatorMapperTest {
     @Test
     void shouldRoundTripPaymentsEnabled() {
         final ShipmentPaymentConfigurationDto dto =
-                new ShipmentPaymentConfigurationDto(true, 5000.0, CashOnDeliveryPaymentMethodDto.BOTH, 0.0, 24, true);
+                new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000.00"), CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), 24, true);
 
         final ShipmentPaymentConfiguration model = OperatorMapper.toModelShipmentPaymentConfiguration(dto);
 
@@ -227,8 +230,8 @@ class OperatorMapperTest {
 
     @Test
     void shouldRoundTripSellerBillingSettings() {
-        final ShipmentPaymentConfigurationDto dto = new ShipmentPaymentConfigurationDto(true, 5000.0,
-                CashOnDeliveryPaymentMethodDto.BOTH, 0.0, 24, true, "ul. Żółkiewskiego 5", "00-950", "Łódź", "PL",
+        final ShipmentPaymentConfigurationDto dto = new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000.00"),
+                CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), 24, true, "ul. Żółkiewskiego 5", "00-950", "Łódź", "PL",
                 "PL61109010140000071219812874");
 
         final ShipmentPaymentConfiguration model = OperatorMapper.toModelShipmentPaymentConfiguration(dto);
@@ -238,5 +241,15 @@ class OperatorMapperTest {
         assertEquals(dto, OperatorMapper.toDtoShipmentPaymentConfiguration(model));
         assertEquals(dto, OperatorMapper.toDtoShipmentPaymentConfiguration(
                 ShipmentPaymentConfigurationEmbeddable.from(model).toModel()));
+    }
+
+    @Test
+    void shouldKeepPaymentAmountsAsExactTwoDecimalMoney() {
+        final ShipmentPaymentConfiguration model = OperatorMapper.toModelShipmentPaymentConfiguration(
+                new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000"), CashOnDeliveryPaymentMethodDto.BOTH,
+                        new BigDecimal("0.1").add(new BigDecimal("0.2")), 24, null));
+
+        assertEquals(new BigDecimal("5000.00"), model.getMaxCashOnDeliveryAmount());
+        assertEquals(new BigDecimal("0.30"), model.getRequireInsuranceAboveValue());
     }
 }

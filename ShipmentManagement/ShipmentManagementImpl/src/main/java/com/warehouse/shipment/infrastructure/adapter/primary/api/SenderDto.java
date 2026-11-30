@@ -1,8 +1,5 @@
 package com.warehouse.shipment.infrastructure.adapter.primary.api;
 
-import lombok.Builder;
-
-@Builder
 public class SenderDto {
     private final String firstName;
     private final String lastName;
@@ -49,5 +46,62 @@ public class SenderDto {
 
     public String getStreet() {
         return street;
+    }
+
+    public static SenderDtoBuilder builder() {
+        return new SenderDtoBuilder();
+    }
+
+    public static class SenderDtoBuilder {
+
+        private String firstName;
+        private String lastName;
+        private String email;
+        private String telephoneNumber;
+        private String city;
+        private String postalCode;
+        private String street;
+
+        SenderDtoBuilder() {
+        }
+
+        public SenderDtoBuilder firstName(final String firstName) {
+            this.firstName = firstName;
+            return this;
+        }
+
+        public SenderDtoBuilder lastName(final String lastName) {
+            this.lastName = lastName;
+            return this;
+        }
+
+        public SenderDtoBuilder email(final String email) {
+            this.email = email;
+            return this;
+        }
+
+        public SenderDtoBuilder telephoneNumber(final String telephoneNumber) {
+            this.telephoneNumber = telephoneNumber;
+            return this;
+        }
+
+        public SenderDtoBuilder city(final String city) {
+            this.city = city;
+            return this;
+        }
+
+        public SenderDtoBuilder postalCode(final String postalCode) {
+            this.postalCode = postalCode;
+            return this;
+        }
+
+        public SenderDtoBuilder street(final String street) {
+            this.street = street;
+            return this;
+        }
+
+        public SenderDto build() {
+            return new SenderDto(firstName, lastName, email, telephoneNumber, city, postalCode, street);
+        }
     }
 }

@@ -213,6 +213,9 @@ public class AuthenticationPortImpl implements AuthenticationPort {
     @Override
     public UserId createBusinessCustomerUser(final CreateBusinessCustomerUserCommand command) {
         final OrganizationUser creator = userService.findUserById(authenticationService.currentUserId());
+        if (!creator.canAssignRole(OrganizationUser.Role.BUSINESS_CUSTOMER)) {
+            throw new UserAccessDeniedException("Current user cannot create a business customer");
+        }
         final UserId userId = userService.nextUserId();
         final String password = passwordEncoder.encode(RandomPasswordService.generatePassword(32, true, true, true));
         final OrganizationUser user = OrganizationUser.createWithRole(

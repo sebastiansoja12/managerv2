@@ -4,8 +4,11 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -33,6 +36,10 @@ public interface OutboxEventJpaRepository extends JpaRepository<OutboxEventEntit
 
     List<OutboxEventEntity> findAllByEventIdIn(final Collection<EventId> eventIds);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT outboxEvent FROM OutboxEventEntity outboxEvent WHERE outboxEvent.eventId IN :eventIds")
+    List<OutboxEventEntity> findAllForUpdateByEventIdIn(@Param("eventIds") final Collection<EventId> eventIds);
+
     @Query("""
             SELECT outboxEvent.sequenceNumber FROM OutboxEventEntity outboxEvent
              WHERE outboxEvent.status = :status
@@ -42,6 +49,16 @@ public interface OutboxEventJpaRepository extends JpaRepository<OutboxEventEntit
     List<Long> findSequenceNumbersPublishedBefore(@Param("status") final OutboxEventStatus status,
                                                   @Param("publishedBefore") final Instant publishedBefore,
                                                   final Pageable pageable);
+
+    @Query("""
+            SELECT outboxEvent.sequenceNumber FROM OutboxEventEntity outboxEvent
+             WHERE outboxEvent.status = :status
+               AND outboxEvent.occurredAt < :occurredBefore
+             ORDER BY outboxEvent.sequenceNumber
+            """)
+    List<Long> findSequenceNumbersOccurredBefore(@Param("status") final OutboxEventStatus status,
+                                                 @Param("occurredBefore") final Instant occurredBefore,
+                                                 final Pageable pageable);
 
     long countByStatus(final OutboxEventStatus status);
 

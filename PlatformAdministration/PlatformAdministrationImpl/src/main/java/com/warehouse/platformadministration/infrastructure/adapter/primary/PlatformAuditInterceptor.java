@@ -4,14 +4,16 @@ import com.warehouse.platformadministration.application.port.primary.PlatformAud
 import com.warehouse.platformadministration.application.port.primary.command.RecordAuditedRequestCommand;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import java.util.Objects;
 import java.util.Set;
 
-@Slf4j
 public class PlatformAuditInterceptor implements HandlerInterceptor {
+
+    private static final Logger log = LoggerFactory.getLogger(PlatformAuditInterceptor.class);
 
     private static final Set<String> AUDITED_METHODS = Set.of("POST", "PUT", "PATCH", "DELETE");
 
@@ -26,10 +28,13 @@ public class PlatformAuditInterceptor implements HandlerInterceptor {
     }
 
     @Override
-    public void afterCompletion(@NonNull final HttpServletRequest request,
-                                @NonNull final HttpServletResponse response,
-                                @NonNull final Object handler,
+    public void afterCompletion(final HttpServletRequest request,
+                                final HttpServletResponse response,
+                                final Object handler,
                                 final Exception exception) {
+        Objects.requireNonNull(request, "request is marked non-null but is null");
+        Objects.requireNonNull(response, "response is marked non-null but is null");
+        Objects.requireNonNull(handler, "handler is marked non-null but is null");
         final String path = request.getRequestURI().substring(request.getContextPath().length());
         if (!AUDITED_METHODS.contains(request.getMethod()) || isExcludedAuthPath(path)) {
             return;

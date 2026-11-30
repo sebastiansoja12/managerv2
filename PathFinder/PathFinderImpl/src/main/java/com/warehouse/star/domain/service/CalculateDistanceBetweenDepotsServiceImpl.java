@@ -16,7 +16,6 @@ public class CalculateDistanceBetweenDepotsServiceImpl implements CalculateDista
         final double lat2 = depot2.getCoordinates().getLat();
         final double lon2 = depot2.getCoordinates().getLon();
 
-        // Haversine formula to calculate distance between two points on Earth
         final double dLat = Math.toRadians(lat2 - lat1);
         final double dLon = Math.toRadians(lon2 - lon1);
         final double a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
@@ -33,7 +32,6 @@ public class CalculateDistanceBetweenDepotsServiceImpl implements CalculateDista
         final double lon1 = depot1.getCoordinates().getLon();
         final double lat2 = depot2.getCoordinates().getLat();
         final double lon2 = depot2.getCoordinates().getLon();
-
 
         final double dLat = lat2 - lat1;
         final double dLon = lon2 - lon1;

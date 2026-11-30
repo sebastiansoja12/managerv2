@@ -1,5 +1,8 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary.mapper;
 
+import java.math.BigDecimal;
+
+import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
@@ -61,7 +64,7 @@ class OperatorShipmentConfigurationMapperTest {
                 new ShipmentNotificationConfigurationDto(false, true, false, true, ShipmentNotificationChannelDto.BOTH)
         );
 
-        final OperatorShipmentConfiguration configuration = mapper.map(dto, new DepartmentCode("PO1"));
+        final OperatorShipmentConfiguration configuration = mapper.map(dto, new DepartmentCode("PO1"), Set.of());
 
         assertThat(configuration.validationRules().validateAddressData()).isFalse();
         assertThat(configuration.validationRules().requireRecipientPhone()).isTrue();
@@ -82,23 +85,23 @@ class OperatorShipmentConfigurationMapperTest {
 
     @Test
     void shouldReturnDefaultsWhenDtoIsNull() {
-        final OperatorShipmentConfiguration configuration = mapper.map(null, null);
+        final OperatorShipmentConfiguration configuration = mapper.map(null, null, Set.of());
 
         assertThat(configuration).isEqualTo(OperatorShipmentConfiguration.defaults());
     }
 
     @Test
     void shouldExposePaymentsEnabledFromPaymentConfiguration() {
-        assertThat(mapper.map(configurationWithPayments(true), null).paymentsEnabled()).isTrue();
-        assertThat(mapper.map(configurationWithPayments(false), null).paymentsEnabled()).isFalse();
-        assertThat(mapper.map(configurationWithPayments(null), null).paymentsEnabled()).isFalse();
-        assertThat(mapper.map(new ShipmentConfigurationDto(null, null, null, null, null, null), null)
+        assertThat(mapper.map(configurationWithPayments(true), null, Set.of()).paymentsEnabled()).isTrue();
+        assertThat(mapper.map(configurationWithPayments(false), null, Set.of()).paymentsEnabled()).isFalse();
+        assertThat(mapper.map(configurationWithPayments(null), null, Set.of()).paymentsEnabled()).isFalse();
+        assertThat(mapper.map(new ShipmentConfigurationDto(null, null, null, null, null, null), null, Set.of())
                 .paymentsEnabled()).isFalse();
     }
 
     private ShipmentConfigurationDto configurationWithPayments(final Boolean paymentsEnabled) {
         return new ShipmentConfigurationDto(null, null, null, null, null, null, null, null,
-                new ShipmentPaymentConfigurationDto(true, 5000.0, CashOnDeliveryPaymentMethodDto.BOTH, 0.0, 72,
+                new ShipmentPaymentConfigurationDto(true, new BigDecimal("5000.00"), CashOnDeliveryPaymentMethodDto.BOTH, new BigDecimal("0.00"), 72,
                         paymentsEnabled),
                 null, null);
     }

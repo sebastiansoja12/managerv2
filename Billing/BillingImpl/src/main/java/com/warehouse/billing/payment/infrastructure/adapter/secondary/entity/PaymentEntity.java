@@ -4,6 +4,7 @@ import com.warehouse.billing.payment.domain.enumeration.PaymentChannel;
 import com.warehouse.billing.payment.domain.enumeration.PaymentMethod;
 import com.warehouse.billing.payment.domain.enumeration.PaymentStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.InvoiceId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.TaxId;
@@ -20,13 +21,9 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "billing.PaymentEntity")
 @Table(name = "payments")
 public class PaymentEntity extends BelongsToOperator {
@@ -36,8 +33,12 @@ public class PaymentEntity extends BelongsToOperator {
     private PaymentId paymentId;
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "price_quote_id", nullable = false, unique = true))
+    @AttributeOverride(name = "value", column = @Column(name = "price_quote_id", unique = true))
     private PriceQuoteId priceQuoteId;
+
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "invoice_id", unique = true))
+    private InvoiceId invoiceId;
 
     @Embedded
     @AttributeOverrides({
@@ -109,7 +110,11 @@ public class PaymentEntity extends BelongsToOperator {
     @Column(name = "version", nullable = false)
     private Long version;
 
-    public PaymentEntity(final PaymentId paymentId, final PriceQuoteId priceQuoteId, final Money amount,
+    public PaymentEntity() {
+    }
+
+    public PaymentEntity(final PaymentId paymentId, final PriceQuoteId priceQuoteId, final InvoiceId invoiceId,
+                         final Money amount,
                          final PaymentChannel channel, final PaymentMethod method, final PaymentStatus status,
                          final String gatewayReference, final String checkoutUrl,
                          final Instant checkoutExpiresAt, final int checkoutAttempt, final Instant deadline,
@@ -120,6 +125,7 @@ public class PaymentEntity extends BelongsToOperator {
                          final Long version) {
         this.paymentId = paymentId;
         this.priceQuoteId = priceQuoteId;
+        this.invoiceId = invoiceId;
         this.amount = amount;
         this.channel = channel;
         this.method = method;
@@ -139,5 +145,93 @@ public class PaymentEntity extends BelongsToOperator {
         this.refundedAt = refundedAt;
         this.refundedBy = refundedBy;
         this.version = version;
+    }
+
+    public PaymentId getPaymentId() {
+        return paymentId;
+    }
+
+    public PriceQuoteId getPriceQuoteId() {
+        return priceQuoteId;
+    }
+
+    public InvoiceId getInvoiceId() {
+        return invoiceId;
+    }
+
+    public Money getAmount() {
+        return amount;
+    }
+
+    public PaymentChannel getChannel() {
+        return channel;
+    }
+
+    public PaymentMethod getMethod() {
+        return method;
+    }
+
+    public PaymentStatus getStatus() {
+        return status;
+    }
+
+    public String getGatewayReference() {
+        return gatewayReference;
+    }
+
+    public String getCheckoutUrl() {
+        return checkoutUrl;
+    }
+
+    public Instant getCheckoutExpiresAt() {
+        return checkoutExpiresAt;
+    }
+
+    public int getCheckoutAttempt() {
+        return checkoutAttempt;
+    }
+
+    public Instant getDeadline() {
+        return deadline;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getPaidAt() {
+        return paidAt;
+    }
+
+    public UserId getRecordedBy() {
+        return recordedBy;
+    }
+
+    public DepartmentId getDepartment() {
+        return department;
+    }
+
+    public TaxId getBuyerTaxId() {
+        return buyerTaxId;
+    }
+
+    public String getGatewayPaymentIntent() {
+        return gatewayPaymentIntent;
+    }
+
+    public Instant getRefundRequestedAt() {
+        return refundRequestedAt;
+    }
+
+    public Instant getRefundedAt() {
+        return refundedAt;
+    }
+
+    public UserId getRefundedBy() {
+        return refundedBy;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 }

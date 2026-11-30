@@ -28,7 +28,7 @@ class SupplierArchitectureTest {
         noClasses().that().resideInAPackage(SUPPLIER + ".domain..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         SUPPLIER + ".application..", SUPPLIER + ".infrastructure..", SUPPLIER + ".configuration..",
-                        SUPPLIER + ".api..", "org.springframework..", "org.slf4j..", "lombok..",
+                        SUPPLIER + ".api..", "org.springframework..", "org.slf4j..",
                         "com.google.common..", "jakarta.validation..", "com.warehouse.auth..",
                         "com.warehouse.organisationstructure..", "com.warehouse.mail..")
                 .check(SUPPLIER_CLASSES);

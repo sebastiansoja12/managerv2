@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.configuration.JwtContext;
 import com.warehouse.returning.domain.helper.Result;
 import com.warehouse.returning.domain.model.ChangeReturnStatusRequest;
 import com.warehouse.returning.domain.model.ReturnPackage;
@@ -34,13 +33,14 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import lombok.extern.slf4j.Slf4j;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/returns")
-@Slf4j
 public class ReturnController {
+
+    private static final Logger log = LoggerFactory.getLogger(ReturnController.class);
 
     private final ReturnPort returnPort;
 
@@ -48,12 +48,15 @@ public class ReturnController {
 
     private final ApiKeyService apiKeyService;
 
+    private final AuthenticatedOperator authenticatedOperator;
+
     public ReturnController(final ReturnPort returnPort,
                             final Set<RequestValidator> requestValidators,
                             final ApiKeyService apiKeyService) {
         this.returnPort = returnPort;
         this.requestValidators = requestValidators;
         this.apiKeyService = apiKeyService;
+        this.authenticatedOperator = new AuthenticatedOperator(apiKeyService);
     }
 
     @PostMapping
@@ -113,29 +116,27 @@ public class ReturnController {
         }
 
         final ChangeReasonCodeRequest request = RequestMapper.map(changeReasonCodeRequest);
-        this.returnPort.changeReasonCode(request);
+        this.returnPort.changeReasonCode(request, this.authenticatedOperator.requireOperatorId());
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("/{returnPackageId}/complete")
     public ResponseEntity<Void> completeReturn(@PathVariable final Long returnPackageId) {
-        returnPort.complete(new ReturnPackageId(returnPackageId));
+        returnPort.complete(new ReturnPackageId(returnPackageId), this.authenticatedOperator.requireOperatorId());
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{returnPackageId}/process")
     public ResponseEntity<Void> startProcessingReturn(@PathVariable final Long returnPackageId) {
-        returnPort.startProcessing(new ReturnPackageId(returnPackageId));
+        returnPort.startProcessing(new ReturnPackageId(returnPackageId),
+                this.authenticatedOperator.requireOperatorId());
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/shipment/{shipmentId}")
     public ResponseEntity<ReturnPackageApi> getByShipmentId(@PathVariable final Long shipmentId) {
-        final DecodedApiOperator decodedApiOperator = this.apiKeyService.decodeJwt(JwtContext.getToken());
-        if (decodedApiOperator.operatorId() == null) {
-            throw new IllegalArgumentException("Operator ID is required");
-        }
-        return this.returnPort.findLatestReturn(new ShipmentId(shipmentId), decodedApiOperator.operatorId())
+        final OperatorId operatorId = this.authenticatedOperator.requireOperatorId();
+        return this.returnPort.findLatestReturn(new ShipmentId(shipmentId), operatorId)
                 .map(ResponseMapper::toResponseApi)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
@@ -144,7 +145,7 @@ public class ReturnController {
     @GetMapping("/{returnPackageId}")
     public ResponseEntity<?> get(@PathVariable final Long returnPackageId) {
         final ReturnPackageId returnId = new ReturnPackageId(returnPackageId);
-        final ReturnPackage returnModel = returnPort.getReturn(returnId);
+        final ReturnPackage returnModel = returnPort.getReturn(returnId, this.authenticatedOperator.requireOperatorId());
         return new ResponseEntity<>(ResponseMapper.toResponseApi(returnModel), HttpStatus.OK);
     }
 
@@ -156,13 +157,10 @@ public class ReturnController {
             @RequestParam(defaultValue = "50")
             @Min(value = 1, message = "Size must be between 1 and 100")
             @Max(value = 100, message = "Size must be between 1 and 100") final int size) {
-        final DecodedApiOperator decodedApiOperator = this.apiKeyService.decodeJwt(JwtContext.getToken());
-        if (decodedApiOperator.operatorId() == null) {
-            throw new IllegalArgumentException("Operator ID is required");
-        }
+        final OperatorId operatorId = this.authenticatedOperator.requireOperatorId();
         final ReturnPage returnPage = this.returnPort.getReturns(
                 departmentId,
-                decodedApiOperator.operatorId(), page, size);
+                operatorId, page, size);
         return ResponseEntity.ok(ResponseMapper.toResponseApi(returnPage));
     }
 
@@ -178,7 +176,7 @@ public class ReturnController {
     @DeleteMapping("/{id}")
     public DeleteReturnResponse delete(@PathVariable Long id) {
         final ReturnPackageId returnPackageId = new ReturnPackageId(id);
-        returnPort.delete(returnPackageId);
+        returnPort.delete(returnPackageId, this.authenticatedOperator.requireOperatorId());
         return new DeleteReturnResponse(ResponseStatus.OK);
     }
 

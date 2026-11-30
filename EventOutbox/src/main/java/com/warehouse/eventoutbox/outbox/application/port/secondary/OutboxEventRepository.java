@@ -13,9 +13,13 @@ public interface OutboxEventRepository {
 
     void saveAll(final List<OutboxEvent> outboxEvents);
 
+    List<OutboxEvent> saveClaimed(final List<OutboxEvent> outboxEvents, final Instant leaseUntil);
+
     List<OutboxEvent> findPublishable(final Instant now, final int limit);
 
     int deletePublishedBefore(final Instant publishedBefore, final int limit);
+
+    int deleteCapturedBefore(final Instant occurredBefore, final int limit);
 
     long countByStatus(final OutboxEventStatus status);
 

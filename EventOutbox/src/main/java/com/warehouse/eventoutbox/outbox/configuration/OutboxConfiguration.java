@@ -22,11 +22,17 @@ import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxEventRe
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxPublicationMetrics;
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxTracing;
 import com.warehouse.eventoutbox.outbox.application.service.OutboxCleanup;
+import com.warehouse.eventoutbox.outbox.application.service.OutboxPublicationMode;
 import com.warehouse.eventoutbox.outbox.application.service.OutboxRelay;
+import com.warehouse.eventoutbox.outbox.domain.enumeration.OutboxPublisher;
+import com.warehouse.eventoutbox.system.SystemVariableDefinition;
+import com.warehouse.eventoutbox.system.SystemVariables;
 import com.warehouse.eventoutbox.outbox.domain.service.OutboxRetryPolicy;
+import com.warehouse.eventoutbox.outbox.infrastructure.adapter.primary.OutboxCleanupScheduler;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.primary.OutboxRelayScheduler;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.EventMetadataFactory;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.KafkaOutboxDeadLetterAdapter;
+import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.KafkaOutboxSendFailureClassifier;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.IntegrationEventOutboxAdapter;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.OutboxEventJpaRepository;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.OutboxEventRepositoryImpl;
@@ -58,7 +64,21 @@ public class OutboxConfiguration {
     }
 
     @Bean
+    public SystemVariableDefinition<OutboxPublisher> outboxPublisherSystemVariable(final OutboxProperties properties) {
+        return OutboxSystemVariables.publisher(
+                properties.debezium().enabled() ? OutboxPublisher.DEBEZIUM : OutboxPublisher.RELAY);
+    }
+
+    @Bean
+    public OutboxPublicationMode outboxPublicationMode(
+            final SystemVariables systemVariables,
+            final SystemVariableDefinition<OutboxPublisher> outboxPublisherSystemVariable) {
+        return new OutboxPublicationMode(systemVariables, outboxPublisherSystemVariable);
+    }
+
+    @Bean
     public IntegrationEventPublisher integrationEventPublisher(
+            final OutboxPublicationMode outboxPublicationMode,
             final OutboxProperties properties,
             final IntegrationEventRegistry integrationEventRegistry,
             final OutboxEventRepository outboxEventRepository,
@@ -74,7 +94,7 @@ public class OutboxConfiguration {
                 new EventMetadataFactory(context, OUTBOX_CLOCK, applicationName),
                 new OutboxEventHeadersMapper(properties.legacyEnvelope()),
                 new OutboxEventPayloadMapper(objectMapper, properties.legacyEnvelope(), context),
-                new OutboxEventFactory(),
+                new OutboxEventFactory(outboxPublicationMode::changeDataCapture),
                 outboxTracing.getIfAvailable(() -> OutboxTracing.NOOP),
                 () -> outboxRelayScheduler.ifAvailable(OutboxRelayScheduler::wakeUp));
     }
@@ -116,7 +136,9 @@ public class OutboxConfiguration {
                 new PostgresOutboxRelayLock(jdbcTemplate, relay.lockKey()),
                 new OutboxEventSenderServiceAdapter(kafkaTemplate, outboxTracing.getIfAvailable(() -> OutboxTracing.NOOP)),
                 new KafkaOutboxDeadLetterAdapter(kafkaTemplate, properties.deadLetterTopic()),
-                new OutboxRetryPolicy(retry.initialDelay(), retry.maxDelay(), retry.maxAttempts()),
+                new OutboxRetryPolicy(retry.initialDelay(), retry.maxDelay(), retry.maxAttempts(),
+                        retry.transientDelay()),
+                new KafkaOutboxSendFailureClassifier(),
                 outboxPublicationMetrics,
                 new TransactionTemplate(transactionManager),
                 outboxSendExecutor,
@@ -128,13 +150,17 @@ public class OutboxConfiguration {
     @Bean
     @ConditionalOnProperty(name = "manager.events.outbox.relay.enabled", havingValue = "true")
     public OutboxRelayScheduler outboxRelayScheduler(final OutboxProperties properties,
-                                                     final OutboxRelay outboxRelay,
-                                                     final OutboxEventRepository outboxEventRepository) {
+                                                     final OutboxRelay outboxRelay) {
+        return new OutboxRelayScheduler(outboxRelay, properties.relay().pollInterval());
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "manager.events.outbox.relay.enabled", havingValue = "true")
+    public OutboxCleanupScheduler outboxCleanupScheduler(final OutboxProperties properties,
+                                                         final OutboxEventRepository outboxEventRepository) {
         final OutboxProperties.Cleanup cleanup = properties.cleanup();
-        return new OutboxRelayScheduler(
-                outboxRelay,
+        return new OutboxCleanupScheduler(
                 new OutboxCleanup(outboxEventRepository, OUTBOX_CLOCK, cleanup.retention(), cleanup.batchSize()),
-                properties.relay().pollInterval(),
                 cleanup.interval());
     }
 }

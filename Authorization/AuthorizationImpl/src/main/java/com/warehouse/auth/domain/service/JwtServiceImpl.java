@@ -3,6 +3,7 @@ package com.warehouse.auth.domain.service;
 import com.warehouse.auth.domain.model.Account;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.model.PlatformOwner;
+import com.warehouse.auth.domain.provider.JwtKeys;
 import com.warehouse.auth.domain.provider.JwtProvider;
 import com.warehouse.auth.domain.vo.Impersonation;
 import com.warehouse.commonassets.identificator.DepartmentCode;
@@ -11,19 +12,16 @@ import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
-import lombok.AllArgsConstructor;
-import lombok.NonNull;
 
-import java.security.Key;
+import java.security.PrivateKey;
+import java.security.PublicKey;
 import java.time.Instant;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
-@AllArgsConstructor
 public class JwtServiceImpl implements JwtService {
 
     private static final String TOKEN_TYPE_CLAIM = "tokenType";
@@ -34,8 +32,18 @@ public class JwtServiceImpl implements JwtService {
     private static final String IMPERSONATION_CONSENT_CLAIM = "impersonationConsentId";
     private static final long IMPERSONATION_EXPIRATION_MILLIS = 1_800_000L;
 
-    @NonNull
     private final JwtProvider jwtProvider;
+
+    private final PrivateKey signingKey;
+
+    private final PublicKey verificationKey;
+
+    public JwtServiceImpl(final JwtProvider jwtProvider) {
+        this.jwtProvider = Objects.requireNonNull(jwtProvider, "jwtProvider is marked non-null but is null");
+        this.signingKey = JwtKeys.privateKey(jwtProvider.getPrivateKey());
+        this.verificationKey = JwtKeys.publicKey(jwtProvider.getPublicKey());
+        JwtKeys.requireMatchingPair(this.signingKey, this.verificationKey);
+    }
 
     @Override
     public String extractUsername(final String token) {
@@ -61,7 +69,7 @@ public class JwtServiceImpl implements JwtService {
                 .setAudience(jwtProvider.getAudience())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
-                .signWith(getSigningKey(), SignatureAlgorithm.forSigningKey(getSigningKey()))
+                .signWith(this.signingKey, SignatureAlgorithm.RS256)
                 .compact();
     }
 
@@ -127,7 +135,7 @@ public class JwtServiceImpl implements JwtService {
                 .claim(TOKEN_TYPE_CLAIM, "apiKey")
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
-                .signWith(getSigningKey(), SignatureAlgorithm.forSigningKey(getSigningKey()))
+                .signWith(this.signingKey, SignatureAlgorithm.RS256)
                 .compact();
     }
 
@@ -175,16 +183,11 @@ public class JwtServiceImpl implements JwtService {
     private Claims extractAllClaims(final String token) {
         return Jwts
                 .parserBuilder()
-                .setSigningKey(getSigningKey())
+                .setSigningKey(this.verificationKey)
                 .requireIssuer(jwtProvider.getIssuer())
                 .requireAudience(jwtProvider.getAudience())
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
-    }
-
-    private Key getSigningKey() {
-        final byte[] keyBytes = Decoders.BASE64.decode(jwtProvider.getSecretKey());
-        return Keys.hmacShaKeyFor(keyBytes);
     }
 }

@@ -21,7 +21,6 @@ import com.warehouse.csv.domain.vo.ParcelCsv;
 @ExtendWith(MockitoExtension.class)
 public class CsvPortImplTest {
 
-
     @Mock
     private ShipmentServicePort shipmentServicePort;
 
@@ -30,18 +29,15 @@ public class CsvPortImplTest {
     @BeforeEach
     void setup() {
         final CsvExporterService csvExporterService = new CsvExporterServiceImpl(shipmentServicePort);
-        csvPort = new CsvPortImpl(csvExporterService);
+        csvPort = new CsvPortImpl(csvExporterService, shipmentServicePort);
     }
 
     @Test
     void shouldGenerateCSVFile() throws DocumentException, IOException {
-        // given
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final Long parcelId = 1L;
         when(shipmentServicePort.find(parcelId)).thenReturn(buildParcel());
-        // when
         csvPort.exportToCSV(response, parcelId);
-        // then
         verify(shipmentServicePort, atLeast(1)).find(parcelId);
     }
 

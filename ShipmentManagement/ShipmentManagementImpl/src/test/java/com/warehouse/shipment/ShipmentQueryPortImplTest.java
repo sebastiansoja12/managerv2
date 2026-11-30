@@ -1,7 +1,10 @@
 package com.warehouse.shipment;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.searchobject.SpecificationRepository;
 import com.warehouse.shipment.application.port.primary.ShipmentQueryPort;
 import com.warehouse.shipment.application.port.primary.ShipmentQueryPortImpl;
@@ -17,14 +20,18 @@ import com.warehouse.shipment.domain.vo.ShipmentListEntry;
 import com.warehouse.shipment.domain.vo.ShipmentSearchCriteria;
 import org.junit.jupiter.api.Test;
 import java.util.List;
+import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class ShipmentQueryPortImplTest {
 
     private final SpecificationRepository<ShipmentSearchCriteria, ShipmentListEntry> repository = mock(SpecificationRepository.class);
+    private final ShipmentReadModelRepository readModelRepository = mock(ShipmentReadModelRepository.class);
     private final ShipmentResultFactory factory = new ShipmentResultFactory(mock(DepartmentServicePort.class),
-            mock(RouteLogService.class), mock(ReturningServicePort.class), mock(ShipmentReadModelRepository.class));
+            mock(RouteLogService.class), mock(ReturningServicePort.class), readModelRepository);
     private final ShipmentQueryPort queryPort = new ShipmentQueryPortImpl(repository, factory);
 
     @Test
@@ -34,7 +41,7 @@ class ShipmentQueryPortImplTest {
         final ShipmentDeliveryDetails deliveryDetails = new ShipmentDeliveryDetails(new DepartmentId(3L),
                 new DepartmentId(5L), new DepartmentId(3L), null, null);
         final PalletTrackingNumber palletTrackingNumber = new PalletTrackingNumber("PAL000000000001");
-        when(repository.list(criteria)).thenReturn(List.of(new ShipmentListEntry(shipment, deliveryDetails, false,
+        when(repository.list(criteria)).thenReturn(List.of(new ShipmentListEntry(shipment.snapshot(), deliveryDetails, false,
                 palletTrackingNumber)));
         when(repository.count(criteria)).thenReturn(1L);
 
@@ -73,6 +80,33 @@ class ShipmentQueryPortImplTest {
         assertEquals(50, result.size());
         assertEquals(0L, result.totalElements());
         assertEquals(0, result.totalPages());
+    }
+
+    @Test
+    void shouldLoadRelatedTrackingNumbersWithSingleQuery() {
+        final ShipmentSearchCriteria criteria = criteria(0, 50);
+        final Shipment first = relatedShipment(1L, 11L);
+        final Shipment second = relatedShipment(2L, 12L);
+        final Shipment standalone = relatedShipment(3L, null);
+        when(repository.list(criteria)).thenReturn(List.of(new ShipmentListEntry(first.snapshot(), null, false, null),
+                new ShipmentListEntry(second.snapshot(), null, false, null), new ShipmentListEntry(standalone.snapshot(), null, false, null)));
+        when(readModelRepository.findTrackingNumbers(List.of(new ShipmentId(11L), new ShipmentId(12L))))
+                .thenReturn(Map.of(new ShipmentId(11L), new TrackingNumber("TRK-11"),
+                        new ShipmentId(12L), new TrackingNumber("TRK-12")));
+
+        final ShipmentPageResult result = queryPort.searchShipments(criteria);
+
+        assertEquals(new TrackingNumber("TRK-11"), result.content().get(0).relatedTrackingNumber());
+        assertEquals(new TrackingNumber("TRK-12"), result.content().get(1).relatedTrackingNumber());
+        assertNull(result.content().get(2).relatedTrackingNumber());
+        verify(readModelRepository, times(1)).findTrackingNumbers(any());
+    }
+
+    private Shipment relatedShipment(final Long shipmentId, final Long relatedShipmentId) {
+        return Shipment.rehydrate(new ShipmentId(shipmentId), null, null, ShipmentStatus.CREATED, null,
+                relatedShipmentId == null ? null : new ShipmentId(relatedShipmentId), null, null, null, false, false,
+                null, new TrackingNumber("TRK-" + shipmentId), null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, 0L);
     }
 
     private ShipmentSearchCriteria criteria(final Integer page, final Integer size) {

@@ -46,6 +46,26 @@ public class OutboxEventRepositoryImpl implements OutboxEventRepository {
                 .toList());
     }
 
+    @Override
+    public List<OutboxEvent> saveClaimed(final List<OutboxEvent> outboxEvents, final Instant leaseUntil) {
+        if (outboxEvents.isEmpty()) {
+            return List.of();
+        }
+        final Map<EventId, OutboxEventEntity> stillClaimed = this.jpaRepository
+                .findAllForUpdateByEventIdIn(outboxEvents.stream().map(OutboxEvent::getEventId).toList())
+                .stream()
+                .filter(entity -> entity.getStatus() == OutboxEventStatus.PENDING
+                        && leaseUntil.equals(entity.getNextAttemptAt()))
+                .collect(Collectors.toMap(OutboxEventEntity::getEventId, Function.identity()));
+        final List<OutboxEvent> saved = outboxEvents.stream()
+                .filter(outboxEvent -> stillClaimed.containsKey(outboxEvent.getEventId()))
+                .toList();
+        this.jpaRepository.saveAll(saved.stream()
+                .map(outboxEvent -> this.mapper.withState(stillClaimed.get(outboxEvent.getEventId()), outboxEvent))
+                .toList());
+        return saved;
+    }
+
     private OutboxEventEntity existingEntity(final Map<EventId, OutboxEventEntity> entitiesByEventId,
                                              final OutboxEvent outboxEvent) {
         final OutboxEventEntity entity = entitiesByEventId.get(outboxEvent.getEventId());
@@ -68,6 +88,17 @@ public class OutboxEventRepositoryImpl implements OutboxEventRepository {
     public int deletePublishedBefore(final Instant publishedBefore, final int limit) {
         final List<Long> sequenceNumbers = this.jpaRepository.findSequenceNumbersPublishedBefore(
                 OutboxEventStatus.PUBLISHED, publishedBefore, PageRequest.of(0, limit));
+        if (sequenceNumbers.isEmpty()) {
+            return 0;
+        }
+        this.jpaRepository.deleteAllByIdInBatch(sequenceNumbers);
+        return sequenceNumbers.size();
+    }
+
+    @Override
+    public int deleteCapturedBefore(final Instant occurredBefore, final int limit) {
+        final List<Long> sequenceNumbers = this.jpaRepository.findSequenceNumbersOccurredBefore(
+                OutboxEventStatus.CAPTURED, occurredBefore, PageRequest.of(0, limit));
         if (sequenceNumbers.isEmpty()) {
             return 0;
         }

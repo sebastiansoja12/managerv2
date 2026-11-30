@@ -18,10 +18,12 @@ public abstract class DepartmentCreateApiDepartmentRequestValidator extends Depa
         final List<String> errors = new ArrayList<>();
         if (CollectionUtils.isEmpty(request.departments())) {
             errors.add("Departments list cannot be empty");
+            return Result.failure(errors);
         }
 
         for (final DepartmentCreateApi department : request.departments()) {
-            if (department.departmentCode() == null || department.departmentCode().value().isBlank()) {
+            if (department.departmentCode() == null || department.departmentCode().value() == null
+                    || department.departmentCode().value().isBlank()) {
                 errors.add("Department code cannot be empty");
             }
             if (department.email() == null || department.email().isBlank()) {

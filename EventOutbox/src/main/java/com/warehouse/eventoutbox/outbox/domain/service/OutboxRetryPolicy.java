@@ -11,8 +11,10 @@ public class OutboxRetryPolicy {
     private final Duration initialDelay;
     private final Duration maxDelay;
     private final int maxAttempts;
+    private final Duration transientDelay;
 
-    public OutboxRetryPolicy(final Duration initialDelay, final Duration maxDelay, final int maxAttempts) {
+    public OutboxRetryPolicy(final Duration initialDelay, final Duration maxDelay, final int maxAttempts,
+                             final Duration transientDelay) {
         if (initialDelay.isNegative() || initialDelay.isZero() || maxDelay.compareTo(initialDelay) < 0) {
             throw new IllegalArgumentException(
                     "Outbox retry initial delay must be positive and not greater than maximum delay");
@@ -22,7 +24,15 @@ public class OutboxRetryPolicy {
         }
         this.initialDelay = initialDelay;
         this.maxDelay = maxDelay;
+        if (transientDelay.isNegative() || transientDelay.isZero()) {
+            throw new IllegalArgumentException("Outbox transient retry delay must be positive");
+        }
         this.maxAttempts = maxAttempts;
+        this.transientDelay = transientDelay;
+    }
+
+    public Instant nextTransientAttemptAt(final Instant now) {
+        return now.plus(this.transientDelay);
     }
 
     public Optional<Instant> nextAttemptAt(final int failedAttempts, final Instant now) {

@@ -6,11 +6,13 @@ import com.warehouse.organisationstructure.department.domain.event.DepartmentArc
 import com.warehouse.organisationstructure.department.domain.event.DepartmentChanged;
 import com.warehouse.organisationstructure.department.domain.event.DepartmentDeactivated;
 import com.warehouse.organisationstructure.department.domain.event.DepartmentSuspended;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 
-@Slf4j
 public class DepartmentStatusChangedEventListener {
+
+    private static final Logger log = LoggerFactory.getLogger(DepartmentStatusChangedEventListener.class);
 
     private final DeliveryAreaPort deliveryAreaPort;
 

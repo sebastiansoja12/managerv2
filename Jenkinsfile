@@ -54,6 +54,14 @@ pipeline {
             }
         }
       }
+        stage('Secret scan') {
+            steps {
+                gitlabCommitStatus(name: 'Secret scan', connection: gitLabConnection('GitLab'), builds: [[projectId: '21733589',
+                revisionHash: "${GIT_BRANCH_NAME}"]]) {
+                bat 'gitleaks dir . --config .gitleaks.toml --redact --no-banner'
+            }
+        }
+      }
         stage('Build') {
             steps {
             gitlabCommitStatus(name: 'Build', connection: gitLabConnection('GitLab'), builds: [[projectId: '21733589',

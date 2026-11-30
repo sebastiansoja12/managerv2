@@ -3,7 +3,6 @@ package com.warehouse.commonassets.identificator;
 import jakarta.persistence.Embeddable;
 
 import java.util.Objects;
-import java.util.UUID;
 
 @Embeddable
 public class ShipmentId {
@@ -23,8 +22,7 @@ public class ShipmentId {
 	}
 
 	public static ShipmentId nextId() {
-		final long randomUUIDBits = UUID.randomUUID().getLeastSignificantBits();
-		return new ShipmentId(Math.abs(randomUUIDBits));
+		return new ShipmentId(TimeOrderedIdGenerator.nextValue());
 	}
 
 	@Override

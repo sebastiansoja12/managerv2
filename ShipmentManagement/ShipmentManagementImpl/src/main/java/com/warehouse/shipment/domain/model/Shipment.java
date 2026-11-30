@@ -19,7 +19,7 @@ import java.util.UUID;
 
 public class Shipment {
 
-    private ShipmentId shipmentId;
+    private final ShipmentId shipmentId;
 
     private Party sender;
 
@@ -31,9 +31,9 @@ public class Shipment {
 
     private ShipmentId shipmentRelatedId;
 
-    private Money price;
+    private final Money price;
 
-    private LocalDateTime createdAt;
+    private final LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
 
@@ -53,21 +53,21 @@ public class Shipment {
 
     private PackagingType packagingType;
 
-    private TrackingNumber trackingNumber;
+    private final TrackingNumber trackingNumber;
 
-    private ExternalId<UUID> externalShipmentId;
+    private final ExternalId<UUID> externalShipmentId;
 
     private Dimensions dimensions;
 
     private Weight weight;
 
-    private CustomerReference customerReference;
+    private final CustomerReference customerReference;
 
-    private String contentDescription;
+    private final String contentDescription;
 
-    private Money declaredValue;
+    private final Money declaredValue;
 
-    private ShipmentSource source;
+    private final ShipmentSource source;
 
     private PaymentState paymentState;
 
@@ -75,127 +75,74 @@ public class Shipment {
 
     private BillingCustomerId billingCustomerId;
 
-    private Shipment(final ShipmentId shipmentId,
-                    final Party sender,
-                    final Party recipient,
-                    final ShipmentStatus shipmentStatus,
-                    final ShipmentType shipmentType,
-                    final ShipmentId shipmentRelatedId,
-                    final Money price,
-                    final LocalDateTime createdAt,
-                    final LocalDateTime updatedAt,
-                    final Boolean locked,
-                    final boolean signatureRequired,
-                    final ShipmentPriority shipmentPriority,
-                    final TrackingNumber trackingNumber,
-                    final ExternalId<UUID> externalShipmentId) {
-        this.shipmentId = shipmentId;
-		this.sender = sender;
-		this.recipient = recipient;
-		this.shipmentStatus = shipmentStatus;
-		this.shipmentRelatedId = shipmentRelatedId;
-		this.shipmentType = shipmentType;
-		this.price = price;
-		this.createdAt = createdAt;
-		this.updatedAt = updatedAt;
-		this.locked = locked;
+    private Long version;
+
+    Shipment(final ShipmentId shipmentId,
+             final Party sender,
+             final Party recipient,
+             final ShipmentStatus shipmentStatus,
+             final ShipmentType shipmentType,
+             final ShipmentId shipmentRelatedId,
+             final Money price,
+             final LocalDateTime createdAt,
+             final LocalDateTime updatedAt,
+             final Boolean locked,
+             final boolean signatureRequired,
+             final ShipmentPriority shipmentPriority,
+             final TrackingNumber trackingNumber,
+             final ExternalId<UUID> externalShipmentId,
+             final LocalDateTime acceptedAt,
+             final LocalDateTime cancelledAt,
+             final CancellationReason cancellationReason,
+             final Dimensions dimensions,
+             final Weight weight,
+             final CustomerReference customerReference,
+             final String contentDescription,
+             final Money declaredValue,
+             final ShipmentServiceLevel serviceLevel,
+             final PackagingType packagingType,
+             final ShipmentSource source,
+             final PaymentState paymentState,
+             final PriceQuoteId priceQuoteId,
+             final BillingCustomerId billingCustomerId,
+             final Long version) {
+        this.shipmentId = Objects.requireNonNull(shipmentId, "shipmentId is required");
+        this.shipmentStatus = Objects.requireNonNull(shipmentStatus, "shipmentStatus is required");
+        if (ShipmentType.CHILD.equals(shipmentType) && shipmentRelatedId == null) {
+            throw new IllegalStateException("Child shipment " + shipmentId.getValue()
+                    + " must reference its related shipment");
+        }
+        if (shipmentId.equals(shipmentRelatedId)) {
+            throw new IllegalStateException("Shipment " + shipmentId.getValue() + " cannot be related to itself");
+        }
+        this.sender = sender;
+        this.recipient = recipient;
+        this.shipmentType = shipmentType;
+        this.shipmentRelatedId = shipmentRelatedId;
+        this.price = price;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.locked = locked;
         this.signatureRequired = signatureRequired;
         this.shipmentPriority = shipmentPriority;
-        this.serviceLevel = ShipmentServiceLevel.STANDARD;
         this.trackingNumber = trackingNumber;
         this.externalShipmentId = externalShipmentId;
-        this.source = ShipmentSource.WEB;
-    }
-
-    public Shipment(final ShipmentId shipmentId,
-                    final Party sender,
-                    final Party recipient,
-                    final ShipmentId shipmentRelatedId,
-                    final Money price,
-                    final Boolean locked,
-                    final ShipmentPriority shipmentPriority,
-                    final TrackingNumber trackingNumber,
-                    final ShipmentStatus status) {
-        this.shipmentId = shipmentId;
-        this.sender = sender;
-        this.recipient = recipient;
-        this.shipmentStatus = status;
-        this.shipmentRelatedId = shipmentRelatedId;
-        this.shipmentType = shipmentRelatedId != null ? ShipmentType.CHILD : ShipmentType.PARENT;
-        this.price = price;
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-        this.locked = locked;
-        this.signatureRequired = false;
-        this.shipmentPriority = shipmentPriority;
-        this.serviceLevel = ShipmentServiceLevel.STANDARD;
-        this.trackingNumber = trackingNumber;
-        this.externalShipmentId = ExternalId.randomUUID();
-        this.source = ShipmentSource.WEB;
-        this.paymentState = PaymentState.NOT_REQUIRED;
-    }
-
-    public Shipment(final ShipmentId shipmentId,
-                    final Party sender,
-                    final Party recipient,
-                    final ShipmentId shipmentRelatedId,
-                    final Money price,
-                    final Boolean locked,
-                    final ShipmentPriority shipmentPriority,
-                    final TrackingNumber trackingNumber,
-                    final ShipmentStatus status,
-                    final Dimensions dimensions,
-                    final Weight weight,
-                    final CustomerReference customerReference,
-                    final String contentDescription,
-                    final Money declaredValue,
-                    final ShipmentServiceLevel serviceLevel,
-                    final PackagingType packagingType,
-                    final ShipmentSource source,
-                    final PaymentState paymentState,
-                    final PriceQuoteId priceQuoteId,
-                    final BillingCustomerId billingCustomerId) {
-        this.shipmentId = shipmentId;
-        this.sender = sender;
-        this.recipient = recipient;
-        this.shipmentStatus = status;
-        this.shipmentRelatedId = shipmentRelatedId;
-        this.shipmentType = shipmentRelatedId != null ? ShipmentType.CHILD : ShipmentType.PARENT;
-        this.price = price;
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = this.createdAt;
-        this.locked = locked;
-        this.signatureRequired = false;
-        this.shipmentPriority = shipmentPriority;
-        this.serviceLevel = serviceLevel == null ? ShipmentServiceLevel.STANDARD : serviceLevel;
-        this.packagingType = packagingType;
-        this.trackingNumber = trackingNumber;
-        this.externalShipmentId = ExternalId.randomUUID();
+        this.acceptedAt = acceptedAt;
+        this.cancelledAt = cancelledAt;
+        this.cancellationReason = cancellationReason;
         this.dimensions = dimensions;
         this.weight = weight;
         this.customerReference = customerReference;
         this.contentDescription = contentDescription;
         this.declaredValue = declaredValue;
+        this.serviceLevel = serviceLevel == null ? ShipmentServiceLevel.STANDARD : serviceLevel;
+        this.packagingType = packagingType;
         this.source = source;
         this.paymentState = paymentState;
         this.priceQuoteId = priceQuoteId;
         this.billingCustomerId = billingCustomerId;
+        this.version = version;
     }
-
-    public static Shipment parentShipment(final ShipmentId shipmentId,
-                                          final Party sender,
-                                          final Party recipient,
-                                          final ShipmentId shipmentRelatedId,
-                                          final Money price,
-                                          final boolean signatureRequired,
-                                          final ShipmentPriority shipmentPriority,
-                                          final TrackingNumber trackingNumber,
-                                          final ShipmentStatus status) {
-        final Shipment shipment = new Shipment(shipmentId, sender, recipient, shipmentRelatedId,
-                price, false, shipmentPriority, trackingNumber, status);
-		shipment.signatureRequired = signatureRequired;
-		return shipment;
-	}
 
     public static Shipment rehydrate(final ShipmentId shipmentId,
                                      final Party sender,
@@ -224,25 +171,13 @@ public class Shipment {
                                      final ShipmentSource source,
                                      final PaymentState paymentState,
                                      final PriceQuoteId priceQuoteId,
-                                     final BillingCustomerId billingCustomerId) {
-        final Shipment shipment = new Shipment(shipmentId, sender, recipient, shipmentStatus, shipmentType,
-                shipmentRelatedId, price, createdAt, updatedAt, locked, signatureRequired,
-                shipmentPriority, trackingNumber, externalShipmentId);
-        shipment.acceptedAt = acceptedAt;
-        shipment.cancelledAt = cancelledAt;
-        shipment.cancellationReason = cancellationReason;
-        shipment.dimensions = dimensions;
-        shipment.weight = weight;
-        shipment.customerReference = customerReference;
-        shipment.contentDescription = contentDescription;
-        shipment.declaredValue = declaredValue;
-        shipment.serviceLevel = serviceLevel == null ? ShipmentServiceLevel.STANDARD : serviceLevel;
-        shipment.packagingType = packagingType;
-        shipment.source = source;
-        shipment.paymentState = paymentState;
-        shipment.priceQuoteId = priceQuoteId;
-        shipment.billingCustomerId = billingCustomerId;
-        return shipment;
+                                     final BillingCustomerId billingCustomerId,
+                                     final Long version) {
+        return new Shipment(shipmentId, sender, recipient, shipmentStatus, shipmentType, shipmentRelatedId, price,
+                createdAt, updatedAt, locked, signatureRequired, shipmentPriority, trackingNumber,
+                externalShipmentId, acceptedAt, cancelledAt, cancellationReason, dimensions, weight,
+                customerReference, contentDescription, declaredValue, serviceLevel, packagingType, source,
+                paymentState, priceQuoteId, billingCustomerId, version);
     }
 
 	public ShipmentSnapshot snapshot() {
@@ -365,26 +300,12 @@ public class Shipment {
         return billingCustomerId;
     }
 
-    public void prepareShipmentToCreate() {
-        ensureShipmentIsActive();
-        this.shipmentStatus = ShipmentStatus.CREATED;
-        this.createdAt = LocalDateTime.now();
+    public Long getVersion() {
+        return version;
     }
 
-    public void prepareShipmentToReroute() {
-        ensureShipmentIsActive();
-        this.shipmentStatus = ShipmentStatus.REROUTE;
-        markAsModified();
-    }
-
-    public void prepareShipmentToRedirect(final ShipmentId newRelatedShipmentId) {
-        ensurePaid();
-        ensureShipmentIsActive();
-        this.shipmentStatus = ShipmentStatus.REDIRECT;
-        this.shipmentType = ShipmentType.CHILD;
-        this.shipmentRelatedId = newRelatedShipmentId;
-        markAsModified();
-        lockShipment();
+    public void applyPersistedVersion(final Long persistedVersion) {
+        this.version = persistedVersion;
     }
 
     public void lockShipment() {
@@ -393,113 +314,57 @@ public class Shipment {
         markAsModified();
     }
 
-    public void prepareShipmentToSend() {
-        ensurePaid();
-        ensureShipmentIsActive();
-        this.shipmentStatus = ShipmentStatus.SENT;
-        markAsModified();
-    }
-
-    public void prepareShipmentToDeliver() {
-        ensurePaid();
-        ensureShipmentIsActive();
-        this.shipmentStatus = ShipmentStatus.DELIVERY;
-        markAsModified();
-    }
-
     public void changeSender(final Party sender) {
         ensureCanBeModified();
-        this.sender = sender;
+        this.sender = Objects.requireNonNull(sender, "sender is required");
         markAsModified();
     }
 
     public void changeRecipient(final Party recipient) {
         ensureCanBeModified();
-        this.recipient = recipient;
+        this.recipient = Objects.requireNonNull(recipient, "recipient is required");
         markAsModified();
     }
 
-    public void changePrice(final Money price) {
+    public void markAsPrepared() {
         ensureCanBeModified();
-        this.price = price;
+        this.shipmentStatus = ShipmentStatus.PREPARED;
         markAsModified();
     }
 
-    public void markAsModified() {
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    public void update(final ShipmentUpdate shipmentUpdate) {
-        ensureCanBeModified();
-        this.recipient = shipmentUpdate.getRecipient();
-        this.sender = shipmentUpdate.getSender();
-        markAsModified();
-    }
-
-    public void update(final Party sender, final Party recipient, final ShipmentStatus shipmentStatus,
-                       final ShipmentPriority shipmentPriority, final Money price,
-                       final Boolean signatureRequired, final Dimensions dimensions, final Weight weight,
-                       final CustomerReference customerReference, final String contentDescription,
-                       final Money declaredValue) {
-        update(sender, recipient, shipmentStatus, shipmentPriority, price,
-                signatureRequired, dimensions, weight, customerReference,
-                contentDescription, declaredValue, null, null);
-    }
-
-    public void update(final Party sender, final Party recipient, final ShipmentStatus shipmentStatus,
-                       final ShipmentPriority shipmentPriority,
-                       final Money price,
-                       final Boolean signatureRequired,
-                       final Dimensions dimensions, final Weight weight,
-                       final CustomerReference customerReference, final String contentDescription,
-                       final Money declaredValue, final ShipmentServiceLevel serviceLevel,
-                       final PackagingType packagingType) {
-        ensurePaidFor(shipmentStatus);
-        ensureCanBeModified();
-        this.recipient = recipient;
-        this.sender = sender;
-        this.shipmentStatus = shipmentStatus;
-        this.shipmentPriority = shipmentPriority;
-        this.price = price;
-        this.signatureRequired = signatureRequired;
-        this.dimensions = dimensions;
-        this.weight = weight;
-        this.customerReference = customerReference;
-        this.contentDescription = contentDescription;
-        this.declaredValue = declaredValue;
-        this.serviceLevel = serviceLevel == null ? this.serviceLevel : serviceLevel;
-        this.packagingType = packagingType == null ? this.packagingType : packagingType;
-        markAsModified();
-    }
-
-    public void changeShipmentType(final ShipmentType shipmentType) {
+    public void changeToChildShipment(final ShipmentId parentShipmentId) {
+        ensurePaid();
         ensureShipmentIsActive();
-        this.shipmentType = shipmentType;
+        ensureShipmentIsNotCanceled();
+        ensureValidRelatedShipment(parentShipmentId);
+        this.shipmentType = ShipmentType.CHILD;
+        this.shipmentRelatedId = parentShipmentId;
+        this.locked = true;
+        this.shipmentStatus = ShipmentStatus.REDIRECT;
+        markAsModified();
+    }
+
+    public void changeToParentShipment() {
+        ensureShipmentIsActive();
+        ensureShipmentIsNotCanceled();
+        if (!ShipmentType.CHILD.equals(this.shipmentType)) {
+            return;
+        }
+        this.shipmentType = ShipmentType.PARENT;
         this.shipmentRelatedId = null;
         this.locked = false;
-        markAsModified();
-    }
-
-    public void changeShipmentStatus(final ShipmentStatus shipmentStatus) {
-        ensurePaidFor(shipmentStatus);
-        ensureCanBeModified();
-        this.shipmentStatus = shipmentStatus;
         markAsModified();
     }
 
     public void notifyRelatedShipmentRedirected(final ShipmentId relatedShipmentId) {
         ensurePaid();
         ensureShipmentIsActive();
+        ensureShipmentIsNotCanceled();
+        ensureValidRelatedShipment(relatedShipmentId);
         this.shipmentRelatedId = relatedShipmentId;
         this.shipmentType = ShipmentType.CHILD;
         this.shipmentStatus = ShipmentStatus.REDIRECT;
-        lockShipment();
-        markAsModified();
-    }
-
-    public void changeCurrency(final Currency currency) {
-        ensureCanBeModified();
-        this.price.changeCurrency(currency);
+        this.locked = true;
         markAsModified();
     }
 
@@ -507,19 +372,6 @@ public class Shipment {
         ensureCanBeModified();
         this.signatureRequired = signatureRequired;
         markAsModified();
-    }
-
-    private void ensureCanBeModified() {
-        ensureShipmentIsActive();
-        if (Boolean.TRUE.equals(locked)) {
-            throw new ShipmentModificationException(
-                    "Shipment cannot be changed because it is locked");
-        }
-        if (ShipmentStatus.DELIVERY.equals(shipmentStatus)
-                || ShipmentStatus.RETURN.equals(shipmentStatus)) {
-            throw new ShipmentModificationException(
-                    "Shipment cannot be changed after it has been sent");
-        }
     }
 
     public void changeShipmentPriority(final ShipmentPriority shipmentPriority) {
@@ -544,22 +396,9 @@ public class Shipment {
         }
     }
 
-    public void changeShipmentRelatedId(final ShipmentId relatedShipmentId) {
-        ensureShipmentIsActive();
-        this.shipmentRelatedId = relatedShipmentId;
-        markAsModified();
-    }
-
-    public void notifyRelatedShipmentLocked() {
-        ensureShipmentIsActive();
-        this.shipmentType = ShipmentType.PARENT;
-        this.shipmentRelatedId = null;
-        unlockShipment();
-        markAsModified();
-    }
-
     public void notifyShipmentRerouted() {
         ensureShipmentIsActive();
+        ensureShipmentIsNotCanceled();
         this.shipmentStatus = ShipmentStatus.REROUTE;
         markAsModified();
     }
@@ -567,27 +406,16 @@ public class Shipment {
     public void notifyShipmentSent() {
         ensurePaid();
         ensureShipmentIsActive();
+        ensureShipmentIsNotCanceled();
         this.shipmentStatus = ShipmentStatus.SENT;
         markAsModified();
     }
 
-    private void validateReturnRequest() {
-        if (this.shipmentStatus != ShipmentStatus.DELIVERY
-                && this.shipmentStatus != ShipmentStatus.UNDELIVERABLE) {
-            throw new ShipmentModificationException("Cannot return shipment in current status");
-        }
-    }
-
-    public void notifyShipmentReturned() {
+    public void notifyShipmentReturned(final ShipmentId returnShipmentId) {
         validateReturnRequest();
+        ensureValidRelatedShipment(returnShipmentId);
         this.shipmentStatus = ShipmentStatus.RETURN;
-        markAsModified();
-    }
-
-    public void notifyShipmentReturned(final ShipmentId shipmentRelatedId) {
-        validateReturnRequest();
-        this.shipmentStatus = ShipmentStatus.RETURN;
-        this.shipmentRelatedId = shipmentRelatedId;
+        this.shipmentRelatedId = returnShipmentId;
         markAsModified();
     }
 
@@ -595,6 +423,7 @@ public class Shipment {
         ensureShipmentIsNotLost();
         if (this.shipmentStatus != ShipmentStatus.SENT
                 && this.shipmentStatus != ShipmentStatus.ACCEPTED
+                && this.shipmentStatus != ShipmentStatus.OUT_FOR_DELIVERY
                 && this.shipmentStatus != ShipmentStatus.HANDOVER) {
             throw new ShipmentModificationException("Cannot mark shipment as undeliverable in current status");
         }
@@ -620,6 +449,7 @@ public class Shipment {
         if (!incidentReturnableStatuses().contains(this.shipmentStatus)) {
             throw new ShipmentModificationException("Cannot return shipment in current status");
         }
+        ensureValidRelatedShipment(returnShipmentId);
         this.shipmentStatus = ShipmentStatus.RETURN;
         this.shipmentRelatedId = returnShipmentId;
         markAsModified();
@@ -638,6 +468,7 @@ public class Shipment {
 
     public void repack(final PackagingType packagingType, final Weight weight, final Dimensions dimensions) {
         ensureShipmentIsActive();
+        ensureShipmentIsNotCanceled();
         if (packagingType != null) {
             this.packagingType = packagingType;
         }
@@ -653,6 +484,7 @@ public class Shipment {
     public void markAsDelivered() {
         ensurePaid();
         ensureShipmentIsNotLost();
+        ensureShipmentIsNotCanceled();
         this.shipmentStatus = ShipmentStatus.DELIVERY;
         this.locked = true;
         markAsModified();
@@ -703,8 +535,8 @@ public class Shipment {
         if (!canBeRerouted()) {
             throw new ShipmentModificationException("Shipment cannot be rerouted from status " + shipmentStatus);
         }
-        this.sender = sender;
-        this.recipient = recipient;
+        this.sender = Objects.requireNonNull(sender, "sender is required");
+        this.recipient = Objects.requireNonNull(recipient, "recipient is required");
         this.shipmentStatus = ShipmentStatus.REROUTE;
         markAsModified();
     }
@@ -748,6 +580,17 @@ public class Shipment {
         markAsModified();
     }
 
+    public void sendOutForDelivery() {
+        ensurePaid();
+        ensureShipmentIsNotLost();
+        if (!ShipmentStatus.ACCEPTED.equals(this.shipmentStatus)) {
+            throw new ShipmentModificationException("Shipment cannot be sent out for delivery from status "
+                    + shipmentStatus);
+        }
+        this.shipmentStatus = ShipmentStatus.OUT_FOR_DELIVERY;
+        markAsModified();
+    }
+
     public void handOver() {
         if (ShipmentStatus.HANDOVER.equals(this.shipmentStatus)) {
             return;
@@ -771,14 +614,6 @@ public class Shipment {
         markAsModified();
     }
 
-    private void unlockShipment() {
-        this.locked = false;
-    }
-
-    public boolean validateShipmentPrice() {
-        return this.price == null;
-    }
-
     public void updateCountries(final ShipmentCountryRequest request) {
         ensureCanBeModified();
         this.sender = this.sender.withCountryCode(request.issuerCountry());
@@ -798,24 +633,8 @@ public class Shipment {
         markAsModified();
     }
 
-    public void changeShipmentTypeWithRelatedId(final ShipmentType shipmentType, final ShipmentId relatedShipmentId) {
-        ensurePaid();
-        ensureShipmentIsActive();
-        this.shipmentType = shipmentType;
-        this.shipmentRelatedId = relatedShipmentId;
-        this.locked = true;
-        this.shipmentStatus = ShipmentStatus.REDIRECT;
-        markAsModified();
-    }
-
-    public void lockShipmentWithShipmentType(final ShipmentType shipmentType) {
-        ensureShipmentIsActive();
-        this.shipmentType = shipmentType;
-        lockShipment();
-    }
-
     public boolean isFullyDelivered() {
-        return isLocked() && ShipmentStatus.DELIVERY.equals(this.shipmentStatus);
+        return Boolean.TRUE.equals(this.locked) && ShipmentStatus.DELIVERY.equals(this.shipmentStatus);
     }
 
     public boolean recipientAddressMatches(final Party recipient) {
@@ -832,115 +651,51 @@ public class Shipment {
         markAsModified();
     }
 
-    public Shipment redirectToSender(final ShipmentId shipmentId, final TrackingNumber trackingNumber,
-                                     final ExternalId<UUID> externalShipmentId, final ShipmentWorkflowSettings shipmentWorkflowSettings) {
+    public Shipment redirectToSender(final TrackingNumber trackingNumber, final ExternalId<UUID> externalShipmentId,
+                                     final ShipmentWorkflowSettings shipmentWorkflowSettings) {
         ensurePaid();
         ensureShipmentIsActive();
-        this.shipmentId = shipmentId;
-        this.shipmentType = ShipmentType.PARENT;
-
-        final Party newSender = new Party(
-                recipient.getFirstName(),
-                recipient.getLastName(),
-                recipient.getEmail(),
-                recipient.getTelephoneNumber(),
-                recipient.getCity(),
-                recipient.getPostalCode(),
-                recipient.getStreet(),
-                recipient.getCountryCode()
-        );
-
-        final Party newRecipient = new Party(
-                sender.getFirstName(),
-                sender.getLastName(),
-                sender.getEmail(),
-                sender.getTelephoneNumber(),
-                sender.getCity(),
-                sender.getPostalCode(),
-                sender.getStreet(),
-                sender.getCountryCode()
-        );
-
-        this.sender = newSender;
-        this.recipient = newRecipient;
-
-        this.shipmentStatus = shipmentWorkflowSettings.defaultStatus();
-        this.shipmentPriority = shipmentWorkflowSettings.defaultShipmentPriority();
-        this.externalShipmentId = externalShipmentId;
-        this.trackingNumber = trackingNumber;
-        this.shipmentRelatedId = null;
-        clearPayment();
-
-        markAsModified();
-
-        return this;
+        if (!ShipmentStatus.REDIRECT.equals(this.shipmentStatus) || this.shipmentRelatedId == null) {
+            throw new ShipmentModificationException("Only redirected shipment can be redirected to sender");
+        }
+        return reversedShipment(this.shipmentRelatedId, trackingNumber, shipmentWorkflowSettings.defaultStatus(),
+                shipmentWorkflowSettings.defaultShipmentPriority(), externalShipmentId);
     }
 
-    public Shipment returnToSender(final ShipmentId shipmentId, final TrackingNumber trackingNumber,
+    public Shipment returnToSender(final TrackingNumber trackingNumber,
                                    final ShipmentWorkflowSettings shipmentWorkflowSettings,
                                    final ExternalId<UUID> externalShipmentId) {
         ensureShipmentIsActive();
-        becomeReturnShipment(shipmentId, trackingNumber, shipmentWorkflowSettings.defaultStatus(),
+        if (!ShipmentStatus.RETURN.equals(this.shipmentStatus) || this.shipmentRelatedId == null) {
+            throw new ShipmentModificationException("Only returned shipment can be returned to sender");
+        }
+        return reversedShipment(this.shipmentRelatedId, trackingNumber, shipmentWorkflowSettings.defaultStatus(),
                 shipmentWorkflowSettings.defaultShipmentPriority(), externalShipmentId);
-        return this;
     }
 
-    public Shipment prepareReturnShipmentDraft(final ShipmentId shipmentId, final TrackingNumber trackingNumber,
+    public Shipment prepareReturnShipmentDraft(final ShipmentId returnShipmentId, final TrackingNumber trackingNumber,
                                                final ShipmentWorkflowSettings shipmentWorkflowSettings,
                                                final ExternalId<UUID> externalShipmentId) {
         ensureShipmentIsNotLost();
         validateReturnRequest();
-        becomeReturnShipment(shipmentId, trackingNumber, ShipmentStatus.PLANNED,
+        ensureValidRelatedShipment(returnShipmentId);
+        return reversedShipment(returnShipmentId, trackingNumber, ShipmentStatus.PLANNED,
                 shipmentWorkflowSettings.defaultShipmentPriority(), externalShipmentId);
-        return this;
     }
 
-    private void becomeReturnShipment(final ShipmentId shipmentId, final TrackingNumber trackingNumber,
+    private Shipment reversedShipment(final ShipmentId reversedShipmentId, final TrackingNumber trackingNumber,
                                       final ShipmentStatus shipmentStatus, final ShipmentPriority shipmentPriority,
                                       final ExternalId<UUID> externalShipmentId) {
-        this.shipmentId = shipmentId;
-        this.shipmentType = ShipmentType.PARENT;
-
-        final Party newSender = new Party(
-                recipient.getFirstName(),
-                recipient.getLastName(),
-                recipient.getEmail(),
-                recipient.getTelephoneNumber(),
-                recipient.getCity(),
-                recipient.getPostalCode(),
-                recipient.getStreet(),
-                recipient.getCountryCode()
-        );
-
-        final Party newRecipient = new Party(
-                sender.getFirstName(),
-                sender.getLastName(),
-                sender.getEmail(),
-                sender.getTelephoneNumber(),
-                sender.getCity(),
-                sender.getPostalCode(),
-                sender.getStreet(),
-                sender.getCountryCode()
-        );
-
-        this.sender = newSender;
-        this.recipient = newRecipient;
-
-        this.shipmentStatus = shipmentStatus;
-        this.shipmentPriority = shipmentPriority;
-        this.externalShipmentId = externalShipmentId;
-        this.trackingNumber = trackingNumber;
-        this.shipmentRelatedId = null;
-        this.locked = false;
-        this.createdAt = LocalDateTime.now();
-        this.acceptedAt = null;
-        clearPayment();
-
-        markAsModified();
+        final LocalDateTime now = LocalDateTime.now();
+        return new Shipment(reversedShipmentId, this.recipient, this.sender, shipmentStatus, ShipmentType.PARENT,
+                null, this.price, now, now, false, Boolean.TRUE.equals(this.signatureRequired), shipmentPriority,
+                trackingNumber, externalShipmentId, null, null, null, this.dimensions, this.weight,
+                this.customerReference, this.contentDescription, this.declaredValue, this.serviceLevel,
+                this.packagingType, this.source, PaymentState.NOT_REQUIRED, null, null, null);
     }
 
     public void markAsPaid() {
-        if (PaymentState.PAID.equals(this.paymentState)) {
+        if (PaymentState.PAID.equals(this.paymentState) || ShipmentStatus.CANCELED.equals(this.shipmentStatus)) {
             return;
         }
         if (!PaymentState.UNPAID.equals(this.paymentState)) {
@@ -963,41 +718,6 @@ public class Shipment {
         markAsModified();
     }
 
-    private void ensurePaid() {
-        if (PaymentState.UNPAID.equals(this.paymentState)) {
-            throw new ShipmentModificationException("Shipment must be paid before it leaves draft statuses");
-        }
-    }
-
-    private void ensurePaidFor(final ShipmentStatus targetStatus) {
-        if (paymentRequiredStatuses().contains(targetStatus)) {
-            ensurePaid();
-        }
-    }
-
-    private void clearPayment() {
-        this.paymentState = PaymentState.NOT_REQUIRED;
-        this.priceQuoteId = null;
-        this.billingCustomerId = null;
-    }
-
-    private void ensureShipmentIsActive() {
-        ensureShipmentIsNotDelivered();
-        ensureShipmentIsNotLost();
-    }
-
-    private void ensureShipmentIsNotLost() {
-        if (ShipmentStatus.LOST.equals(this.shipmentStatus)) {
-            throw new ShipmentModificationException("Lost shipment is read-only");
-        }
-    }
-
-    private void ensureShipmentIsNotDelivered() {
-        if (ShipmentStatus.DELIVERY.equals(this.shipmentStatus)) {
-            throw new ShipmentModificationException("Delivered shipment cannot be changed");
-        }
-    }
-
     public void cancel(final ShipmentWorkflowSettings config, final LocalDateTime currentTime) {
         cancel(config, currentTime, null);
     }
@@ -1018,20 +738,78 @@ public class Shipment {
     }
 
     public void markAsCanceledWithoutPolicy() {
-        ensureShipmentIsNotLost();
-        this.locked = true;
-        this.shipmentStatus = ShipmentStatus.CANCELED;
-        recordCancellation(LocalDateTime.now(), null);
-        markAsModified();
+        markAsCanceledWithoutPolicy(null, LocalDateTime.now());
     }
 
     public void markAsCanceledWithoutPolicy(final CancellationReason cancellationReason,
                                             final LocalDateTime currentTime) {
+        if (ShipmentStatus.CANCELED.equals(this.shipmentStatus)) {
+            return;
+        }
         ensureShipmentIsNotLost();
         this.locked = true;
         this.shipmentStatus = ShipmentStatus.CANCELED;
         recordCancellation(currentTime, cancellationReason);
         markAsModified();
+    }
+
+    private void markAsModified() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    private void ensureCanBeModified() {
+        ensureShipmentIsActive();
+        if (Boolean.TRUE.equals(locked)) {
+            throw new ShipmentModificationException(
+                    "Shipment cannot be changed because it is locked");
+        }
+        if (ShipmentStatus.RETURN.equals(shipmentStatus)) {
+            throw new ShipmentModificationException(
+                    "Shipment cannot be changed after it has been sent");
+        }
+    }
+
+    private void ensureValidRelatedShipment(final ShipmentId relatedShipmentId) {
+        Objects.requireNonNull(relatedShipmentId, "relatedShipmentId is required");
+        if (this.shipmentId.equals(relatedShipmentId)) {
+            throw new ShipmentModificationException("Shipment cannot be related to itself");
+        }
+    }
+
+    private void validateReturnRequest() {
+        if (this.shipmentStatus != ShipmentStatus.DELIVERY
+                && this.shipmentStatus != ShipmentStatus.UNDELIVERABLE) {
+            throw new ShipmentModificationException("Cannot return shipment in current status");
+        }
+    }
+
+    private void ensurePaid() {
+        if (PaymentState.UNPAID.equals(this.paymentState)) {
+            throw new ShipmentModificationException("Shipment must be paid before it leaves draft statuses");
+        }
+    }
+
+    private void ensureShipmentIsActive() {
+        ensureShipmentIsNotDelivered();
+        ensureShipmentIsNotLost();
+    }
+
+    private void ensureShipmentIsNotLost() {
+        if (ShipmentStatus.LOST.equals(this.shipmentStatus)) {
+            throw new ShipmentModificationException("Lost shipment is read-only");
+        }
+    }
+
+    private void ensureShipmentIsNotCanceled() {
+        if (ShipmentStatus.CANCELED.equals(this.shipmentStatus)) {
+            throw new ShipmentModificationException("Canceled shipment is read-only");
+        }
+    }
+
+    private void ensureShipmentIsNotDelivered() {
+        if (ShipmentStatus.DELIVERY.equals(this.shipmentStatus)) {
+            throw new ShipmentModificationException("Delivered shipment cannot be changed");
+        }
     }
 
     private void recordCancellation(final LocalDateTime currentTime,
@@ -1050,21 +828,17 @@ public class Shipment {
 
     private List<ShipmentStatus> incidentReturnableStatuses() {
         return List.of(ShipmentStatus.COLLECTED, ShipmentStatus.ACCEPTED, ShipmentStatus.SENT,
-                ShipmentStatus.HANDOVER, ShipmentStatus.UNDELIVERABLE, ShipmentStatus.DELIVERY);
+                ShipmentStatus.OUT_FOR_DELIVERY, ShipmentStatus.HANDOVER, ShipmentStatus.UNDELIVERABLE,
+                ShipmentStatus.DELIVERY);
     }
 
     private List<ShipmentStatus> handoverableStatuses() {
         return List.of(ShipmentStatus.SENT, ShipmentStatus.COLLECTED, ShipmentStatus.ACCEPTED,
-                ShipmentStatus.REROUTE, ShipmentStatus.REDIRECT);
+                ShipmentStatus.OUT_FOR_DELIVERY, ShipmentStatus.REROUTE, ShipmentStatus.REDIRECT);
     }
 
     private List<ShipmentStatus> draftStatuses() {
         return List.of(ShipmentStatus.PLANNED, ShipmentStatus.CREATED, ShipmentStatus.PREPARED);
-    }
-
-    private List<ShipmentStatus> paymentRequiredStatuses() {
-        return List.of(ShipmentStatus.COLLECTED, ShipmentStatus.ACCEPTED, ShipmentStatus.SENT,
-                ShipmentStatus.HANDOVER, ShipmentStatus.DELIVERY);
     }
 
     private List<ShipmentStatus> departmentAcceptableStatuses() {

@@ -57,4 +57,21 @@
             <column name="payment_id"/>
         </createIndex>
     </changeSet>
+
+    <changeSet id="2026-11-26-postgresql-payment-late-refunds-status" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="payment_late_refunds"/>
+                <not>
+                    <columnExists tableName="payment_late_refunds" columnName="status"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="payment_late_refunds">
+            <column name="status" type="VARCHAR(20)" defaultValue="REFUNDED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="failure_reason" type="VARCHAR(100)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

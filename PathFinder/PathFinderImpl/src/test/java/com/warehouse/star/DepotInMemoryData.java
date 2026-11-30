@@ -9,7 +9,6 @@ public class DepotInMemoryData {
 
     public static List<Depot> buildDepots() {
 
-        // WROCŁAW
         final Depot depot = Depot.builder()
                 .depotCode("WRO")
                 .coordinates(Coordinates.builder()
@@ -18,7 +17,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // WARSZAWA
         final Depot depot2 = Depot.builder()
                 .depotCode("WA1")
                 .coordinates(Coordinates.builder()
@@ -27,7 +25,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // LUBLIN
         final Depot depot3 = Depot.builder()
                 .depotCode("LUB")
                 .coordinates(Coordinates.builder()
@@ -36,7 +33,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // GLIWICE
         final Depot depot4 = Depot.builder()
                 .depotCode("KT1")
                 .coordinates(Coordinates.builder()
@@ -45,7 +41,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // POZNAŃ
         final Depot depot5 = Depot.builder()
                 .depotCode("POZ")
                 .coordinates(Coordinates.builder()
@@ -54,7 +49,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // KRAKÓW
         final Depot depot6 = Depot.builder()
                 .depotCode("KR1")
                 .coordinates(Coordinates.builder()
@@ -63,7 +57,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // GDAŃSK
         final Depot depot7 = Depot.builder()
                 .depotCode("GD1")
                 .coordinates(Coordinates.builder()
@@ -72,8 +65,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-
-        // ŁÓDŹ
         final Depot depot8 = Depot.builder()
                 .depotCode("NCS")
                 .coordinates(Coordinates.builder()
@@ -82,7 +73,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // CZĘSTOCHOWA
         final Depot depot9 = Depot.builder()
                 .depotCode("CZW")
                 .coordinates(Coordinates.builder()
@@ -91,7 +81,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // BYDGOSZCZ
         final Depot depot10 = Depot.builder()
                 .depotCode("BYD")
                 .coordinates(Coordinates.builder()
@@ -100,7 +89,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // ZIELONA GÓRA
         final Depot depot11 = Depot.builder()
                 .depotCode("ZGR")
                 .coordinates(Coordinates.builder()
@@ -109,7 +97,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // KIELCE
         final Depot depot12 = Depot.builder()
                 .depotCode("KIE")
                 .coordinates(Coordinates.builder()
@@ -117,7 +104,6 @@ public class DepotInMemoryData {
                         .lat(20.5456019)
                         .build())
                 .build();
-        // RZESZÓW
         final Depot depot13 = Depot.builder()
                 .depotCode("RZE")
                 .coordinates(Coordinates.builder()
@@ -126,7 +112,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // OLSZTYN
         final Depot depot14 = Depot.builder()
                 .depotCode("OLS")
                 .coordinates(Coordinates.builder()
@@ -135,7 +120,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // SZCZECIN
         final Depot depot15 = Depot.builder()
                 .depotCode("SZC")
                 .coordinates(Coordinates.builder()
@@ -144,7 +128,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // CIECHANÓW
         final Depot depot16 = Depot.builder()
                 .depotCode("CIE")
                 .coordinates(Coordinates.builder()
@@ -153,7 +136,6 @@ public class DepotInMemoryData {
                         .build())
                 .build();
 
-        // GRUDZIĄDZ
         final Depot depot17 = Depot.builder()
                 .depotCode("GRU")
                 .coordinates(Coordinates.builder()
@@ -161,7 +143,6 @@ public class DepotInMemoryData {
                         .lat(18.71262)
                         .build())
                 .build();
-
 
         return List.of(depot, depot2, depot3, depot4, depot5, depot6, depot7, depot8, depot9, depot10, depot11,
                 depot12, depot13, depot14, depot15, depot16, depot17);

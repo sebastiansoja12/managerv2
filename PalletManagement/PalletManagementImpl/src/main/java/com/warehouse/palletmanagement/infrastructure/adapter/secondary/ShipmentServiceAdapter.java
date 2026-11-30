@@ -1,5 +1,8 @@
 package com.warehouse.palletmanagement.infrastructure.adapter.secondary;
 
+import java.util.Map;
+import java.util.Collection;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.palletmanagement.domain.vo.PalletDocumentShipment;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.palletmanagement.application.port.secondary.ShipmentServicePort;
@@ -79,5 +82,15 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
             log.warn("Shipment {} could not be read: {}", shipmentId.getValue(), exception.getMessage());
             return Optional.empty();
         }
+    }
+
+    @Override
+    public Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
+        return shipmentIds.isEmpty() ? Map.of() : shipmentApiService.findTrackingNumbers(shipmentIds);
+    }
+
+    @Override
+    public Map<TrackingNumber, ShipmentId> findShipmentIds(final Collection<TrackingNumber> trackingNumbers) {
+        return trackingNumbers.isEmpty() ? Map.of() : shipmentApiService.findShipmentIds(trackingNumbers);
     }
 }

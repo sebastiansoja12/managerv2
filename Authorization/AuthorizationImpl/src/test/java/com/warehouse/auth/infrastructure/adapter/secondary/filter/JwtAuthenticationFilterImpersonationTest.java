@@ -1,5 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.secondary.filter;
 
+import com.warehouse.auth.TestJwtKeys;
 import com.warehouse.auth.configuration.ApiExposureProperties;
 import com.warehouse.auth.configuration.AuthCookieService;
 import com.warehouse.auth.configuration.AuthProperties;
@@ -202,7 +203,8 @@ class JwtAuthenticationFilterImpersonationTest {
 
     private static JwtProvider jwtProvider() {
         final JwtProvider jwtProvider = new JwtProvider();
-        jwtProvider.setSecretKey("404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970");
+        jwtProvider.setPrivateKey(TestJwtKeys.privateKey());
+        jwtProvider.setPublicKey(TestJwtKeys.publicKey());
         jwtProvider.setExpiration(86400000L);
         jwtProvider.setRefreshTokenExpiration(604800000L);
         jwtProvider.setIssuer("manager-v2");

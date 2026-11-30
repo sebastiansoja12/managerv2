@@ -1,9 +1,14 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary;
 
+import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryRelation;
+import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
+import java.util.Objects;
+import java.util.Map;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryHistoryPort;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
@@ -61,23 +66,23 @@ public class DeliveryController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid delivery page");
         }
         if (supplierId != null) {
-            return responseMapper.map(deliveryPort.findDeliveriesBySupplier(new SupplierId(supplierId), offset, limit));
+            return response(deliveryPort.findDeliveriesBySupplier(new SupplierId(supplierId), offset, limit));
         }
         if (departmentId != null) {
-            return responseMapper.map(deliveryPort.findDeliveriesByDepartment(new DepartmentId(departmentId),
+            return response(deliveryPort.findDeliveriesByDepartment(new DepartmentId(departmentId),
                     offset, limit));
         }
-        return responseMapper.map(deliveryPort.findRecentDeliveries(offset, limit));
+        return response(deliveryPort.findRecentDeliveries(offset, limit));
     }
 
     @GetMapping("/{deliveryId}")
     public DeliveryResponseDto findById(@PathVariable final String deliveryId) {
-        return responseMapper.map(deliveryPort.findDelivery(new DeliveryId(deliveryId)));
+        return response(deliveryPort.findDelivery(new DeliveryId(deliveryId)));
     }
 
     @GetMapping("/{deliveryId}/related")
     public List<DeliveryRelationResponseDto> findRelated(@PathVariable final String deliveryId) {
-        return responseMapper.mapRelations(deliveryPort.findRelatedDeliveries(new DeliveryId(deliveryId)));
+        return relations(deliveryPort.findRelatedDeliveries(new DeliveryId(deliveryId)));
     }
 
     @GetMapping("/{deliveryId}/history")
@@ -87,12 +92,17 @@ public class DeliveryController {
 
     @GetMapping("/by-shipment/{shipmentId}")
     public DeliveryResponseDto findByShipmentId(@PathVariable final Long shipmentId) {
-        return responseMapper.map(deliveryPort.findDeliveryByShipmentId(new ShipmentId(shipmentId)));
+        return response(deliveryPort.findDeliveryByShipmentId(new ShipmentId(shipmentId)));
+    }
+
+    @GetMapping("/by-tracking-number/{trackingNumber}")
+    public DeliveryResponseDto findByTrackingNumber(@PathVariable final String trackingNumber) {
+        return response(deliveryPort.findDeliveryByTrackingNumber(new TrackingNumber(trackingNumber)));
     }
 
     @GetMapping("/by-pallet/{palletId}")
     public DeliveryResponseDto findByPalletId(@PathVariable final String palletId) {
-        return responseMapper.map(deliveryPort.findDeliveryByPalletId(palletId));
+        return response(deliveryPort.findDeliveryByPalletId(palletId));
     }
 
     @PutMapping("/{deliveryId}/supplier")
@@ -101,12 +111,12 @@ public class DeliveryController {
         if (request == null || request.supplierId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Supplier is required");
         }
-        return responseMapper.map(deliveryPort.assignSupplier(requestMapper.map(new DeliveryId(deliveryId), request)));
+        return response(deliveryPort.assignSupplier(requestMapper.map(new DeliveryId(deliveryId), request)));
     }
 
     @DeleteMapping("/{deliveryId}/supplier")
     public DeliveryResponseDto unassignSupplier(@PathVariable final String deliveryId) {
-        return responseMapper.map(deliveryPort.unassignSupplier(new DeliveryId(deliveryId)));
+        return response(deliveryPort.unassignSupplier(new DeliveryId(deliveryId)));
     }
 
     @PutMapping("/{deliveryId}/route")
@@ -115,12 +125,12 @@ public class DeliveryController {
         if (request == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Route is required");
         }
-        return responseMapper.map(deliveryPort.changeRoute(requestMapper.map(new DeliveryId(deliveryId), request)));
+        return response(deliveryPort.changeRoute(requestMapper.map(new DeliveryId(deliveryId), request)));
     }
 
     @PostMapping("/{deliveryId}/destination/resolve")
     public DeliveryResponseDto resolveDestinationDepartment(@PathVariable final String deliveryId) {
-        return responseMapper.map(deliveryPort.resolveDestinationDepartment(new DeliveryId(deliveryId)));
+        return response(deliveryPort.resolveDestinationDepartment(new DeliveryId(deliveryId)));
     }
 
     @PutMapping("/{deliveryId}/conditions")
@@ -129,7 +139,7 @@ public class DeliveryController {
         if (request == null || request.method() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Delivery method is required");
         }
-        return responseMapper.map(deliveryPort.changeConditions(requestMapper.map(new DeliveryId(deliveryId), request)));
+        return response(deliveryPort.changeConditions(requestMapper.map(new DeliveryId(deliveryId), request)));
     }
 
     @PostMapping("/{deliveryId}/attempts")
@@ -138,12 +148,12 @@ public class DeliveryController {
         if (request == null || request.deliveryStatus() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Delivery status is required");
         }
-        return responseMapper.map(deliveryPort.registerAttempt(requestMapper.map(new DeliveryId(deliveryId), request)));
+        return response(deliveryPort.registerAttempt(requestMapper.map(new DeliveryId(deliveryId), request)));
     }
 
     @PostMapping("/{deliveryId}/complete")
     public DeliveryResponseDto complete(@PathVariable final String deliveryId) {
-        return responseMapper.map(deliveryPort.finishDelivery(new DeliveryId(deliveryId)));
+        return response(deliveryPort.finishDelivery(new DeliveryId(deliveryId)));
     }
 
     @PutMapping("/{deliveryId}/steps/{stepNumber}/comment")
@@ -153,7 +163,7 @@ public class DeliveryController {
         if (request == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Comment is required");
         }
-        return responseMapper.map(deliveryPort.commentStep(
+        return response(deliveryPort.commentStep(
                 requestMapper.map(new DeliveryId(deliveryId), stepNumber, request)));
     }
 
@@ -164,7 +174,7 @@ public class DeliveryController {
         if (request == null || request.deliveryStatus() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Delivery status is required");
         }
-        return responseMapper.map(deliveryPort.correctStepStatus(
+        return response(deliveryPort.correctStepStatus(
                 requestMapper.map(new DeliveryId(deliveryId), stepNumber, request)));
     }
 
@@ -175,7 +185,7 @@ public class DeliveryController {
         if (request == null || request.signatureId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Signature is required");
         }
-        return responseMapper.map(deliveryPort.attachStepSignature(
+        return response(deliveryPort.attachStepSignature(
                 requestMapper.map(new DeliveryId(deliveryId), stepNumber, request)));
     }
 
@@ -191,7 +201,7 @@ public class DeliveryController {
         if (request == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Carrier is required");
         }
-        return responseMapper.map(deliveryPort.reassignStepCarrier(
+        return response(deliveryPort.reassignStepCarrier(
                 requestMapper.map(new DeliveryId(deliveryId), stepNumber, request)));
     }
 
@@ -215,5 +225,26 @@ public class DeliveryController {
     @ExceptionHandler(DestinationDepartmentNotResolvedException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     public void destinationNotResolved() {
+    }
+
+    private DeliveryResponseDto response(final DeliverySnapshot delivery) {
+        return responseMapper.map(delivery, trackingNumbers(List.of(delivery)));
+    }
+
+    private List<DeliveryResponseDto> response(final List<DeliverySnapshot> deliveries) {
+        return responseMapper.map(deliveries, trackingNumbers(deliveries));
+    }
+
+    private List<DeliveryRelationResponseDto> relations(final List<DeliveryRelation> relations) {
+        return responseMapper.mapRelations(relations,
+                trackingNumbers(relations.stream().map(DeliveryRelation::delivery).toList()));
+    }
+
+    private Map<ShipmentId, TrackingNumber> trackingNumbers(final List<DeliverySnapshot> deliveries) {
+        return deliveryPort.findTrackingNumbers(deliveries.stream()
+                .map(DeliverySnapshot::shipmentId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList());
     }
 }

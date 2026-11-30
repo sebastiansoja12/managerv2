@@ -7,11 +7,12 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.deliverymissed.domain.port.secondary.DeliveryInstructionServicePort;
 import com.warehouse.deliverymissed.domain.vo.DeliveryMissedInstruction;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-// TODO communication with external platform where client requests shipment delivery change etc.
-@Slf4j
 public class DeliveryInstructionServiceAdapter implements DeliveryInstructionServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(DeliveryInstructionServiceAdapter.class);
 
     @Override
     public Map<ShipmentId, DeliveryMissedInstruction> getDeliveryInstruction(final DeliveryId deliveryId) {

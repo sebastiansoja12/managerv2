@@ -6,13 +6,10 @@ import java.util.Set;
 import com.warehouse.process.infrastructure.adapter.secondary.entity.ProcessLogBaseEntity;
 
 import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.experimental.SuperBuilder;
 
 @Entity
 @Table(name = "process_logs_rd")
 @Access(AccessType.FIELD)
-@SuperBuilder
 public class ProcessLogReadEntity extends ProcessLogBaseEntity {
 
     @OneToMany(
@@ -21,11 +18,19 @@ public class ProcessLogReadEntity extends ProcessLogBaseEntity {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    @Builder.Default
     private Set<CommunicationLogReadEntity> communicationLogs = new HashSet<>();
 
     protected ProcessLogReadEntity() {
 
+    }
+
+    private ProcessLogReadEntity(final ProcessLogReadEntityBuilder builder) {
+        super(builder);
+        this.communicationLogs = builder.communicationLogs;
+    }
+
+    public static ProcessLogReadEntityBuilder builder() {
+        return new ProcessLogReadEntityBuilder();
     }
 
     public Set<CommunicationLogReadEntity> getCommunicationLogs() {
@@ -39,4 +44,26 @@ public class ProcessLogReadEntity extends ProcessLogBaseEntity {
         getCommunicationLogs().add(child);
     }
 
+    public static class ProcessLogReadEntityBuilder extends ProcessLogBaseEntity.ProcessLogBaseEntityBuilder<ProcessLogReadEntity, ProcessLogReadEntityBuilder> {
+
+        private Set<CommunicationLogReadEntity> communicationLogs = new HashSet<>();
+
+        ProcessLogReadEntityBuilder() {
+        }
+
+        public ProcessLogReadEntityBuilder communicationLogs(final Set<CommunicationLogReadEntity> communicationLogs) {
+            this.communicationLogs = communicationLogs;
+            return this;
+        }
+
+        @Override
+        protected ProcessLogReadEntityBuilder self() {
+            return this;
+        }
+
+        @Override
+        public ProcessLogReadEntity build() {
+            return new ProcessLogReadEntity(this);
+        }
+    }
 }

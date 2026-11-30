@@ -21,6 +21,12 @@ SELECT 'e2e-courier-delivery-' || n, 930000 + n, 'SHIPMENT', CAST(930000 + n AS 
        'COURIER', false, 1
 FROM generate_series(31, 60) AS n;
 
+UPDATE delivery
+SET current_department_accepted_at = current_department_since
+WHERE id LIKE 'e2e-courier-delivery-%'
+  AND current_department_accepted_at IS NULL
+  AND current_department_id = destination_department_id;
+
 INSERT INTO delivery_step (id, delivery_id, step_number, attempted_at, outcome, delivery_status, department_id, comment)
 SELECT gen_random_uuid(), 'e2e-courier-delivery-' || n, 1, now() - interval '20 hours', 'IN_PROGRESS', 'DEPOT', 1,
        'Accepted in department'

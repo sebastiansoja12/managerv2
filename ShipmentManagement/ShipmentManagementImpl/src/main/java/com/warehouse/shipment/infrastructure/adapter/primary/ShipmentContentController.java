@@ -2,6 +2,8 @@ package com.warehouse.shipment.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.exceptionhandler.exception.RestException;
 import com.warehouse.shipment.application.port.primary.ShipmentContentPort;
@@ -23,47 +25,54 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/shipments/{shipmentId}")
+@RequestMapping("/shipments")
 @AccessUserControl
 public class ShipmentContentController {
 
     private static final long MAX_DOCUMENT_SIZE = 5L * 1024 * 1024;
 
     private final ShipmentContentPort shipmentContentPort;
+    private final ShipmentPort shipmentPort;
     private final ShipmentContentApiMapper mapper;
 
     public ShipmentContentController(final ShipmentContentPort shipmentContentPort,
+                                     final ShipmentPort shipmentPort,
                                      final ShipmentContentApiMapper mapper) {
         this.shipmentContentPort = shipmentContentPort;
+        this.shipmentPort = shipmentPort;
         this.mapper = mapper;
     }
 
-    @PostMapping("/notes")
-    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_CREATE, UserPermission.ROLE_MANAGER_CREATE})
-    public ResponseEntity<ShipmentNoteResponseApi> addNote(@PathVariable final Long shipmentId,
-                                                            @Valid @RequestBody final ShipmentNoteRequestApi request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(
-                shipmentContentPort.addNote(new ShipmentId(shipmentId), request.body(), request.internal())));
-    }
+	@PostMapping({ "/{shipmentId}/notes", "/tracking-numbers/{trackingNumber}/notes" })
+	@AccessUserControl(permissions = { UserPermission.ROLE_ADMIN_CREATE, UserPermission.ROLE_MANAGER_CREATE })
+	public ResponseEntity<ShipmentNoteResponseApi> addNote(@PathVariable(required = false) final Long shipmentId,
+			@PathVariable(required = false) final String trackingNumber,
+			@Valid @RequestBody final ShipmentNoteRequestApi request) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(shipmentContentPort
+				.addNote(shipmentId(shipmentId, trackingNumber), request.body(), request.internal())));
+	}
 
-    @GetMapping("/notes")
+    @GetMapping({"/{shipmentId}/notes", "/tracking-numbers/{trackingNumber}/notes"})
     @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_READ, UserPermission.ROLE_MANAGER_READ})
-    public List<ShipmentNoteResponseApi> listNotes(@PathVariable final Long shipmentId) {
-        return shipmentContentPort.listNotes(new ShipmentId(shipmentId)).stream()
+    public List<ShipmentNoteResponseApi> listNotes(@PathVariable(required = false) final Long shipmentId,
+            @PathVariable(required = false) final String trackingNumber) {
+        return shipmentContentPort.listNotes(shipmentId(shipmentId, trackingNumber)).stream()
                 .map(mapper::toResponse).toList();
     }
 
-    @PostMapping(path = "/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = {"/{shipmentId}/documents", "/tracking-numbers/{trackingNumber}/documents"}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_CREATE, UserPermission.ROLE_MANAGER_CREATE})
-    public ResponseEntity<ShipmentDocumentResponseApi> addDocument(@PathVariable final Long shipmentId,
+    public ResponseEntity<ShipmentDocumentResponseApi> addDocument(@PathVariable(required = false) final Long shipmentId,
+            @PathVariable(required = false) final String trackingNumber,
                                                                     @RequestPart("file") final MultipartFile file) {
-        return storeDocument(new ShipmentId(shipmentId), file, readDocument(file));
+        return storeDocument(shipmentId(shipmentId, trackingNumber), file, readDocument(file));
     }
 
-    @PostMapping(path = "/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = {"/{shipmentId}/photos", "/tracking-numbers/{trackingNumber}/photos"}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_CREATE, UserPermission.ROLE_MANAGER_CREATE,
             UserPermission.ROLE_SUPPLIER_CREATE})
-    public ResponseEntity<ShipmentDocumentResponseApi> addPhoto(@PathVariable final Long shipmentId,
+    public ResponseEntity<ShipmentDocumentResponseApi> addPhoto(@PathVariable(required = false) final Long shipmentId,
+            @PathVariable(required = false) final String trackingNumber,
                                                                @RequestPart("file") final MultipartFile file) {
         if (!MediaType.IMAGE_JPEG_VALUE.equals(file.getContentType())) {
             throw new IllegalArgumentException("Photo must be a JPEG image");
@@ -73,7 +82,12 @@ public class ShipmentContentController {
                 || content[2] != (byte) 0xff) {
             throw new IllegalArgumentException("Photo must contain JPEG image data");
         }
-        return storeDocument(new ShipmentId(shipmentId), file, content);
+        return storeDocument(shipmentId(shipmentId, trackingNumber), file, content);
+    }
+
+    private ShipmentId shipmentId(final Long shipmentId, final String trackingNumber) {
+        return shipmentId != null ? new ShipmentId(shipmentId)
+                : shipmentPort.findShipmentId(new TrackingNumber(trackingNumber));
     }
 
     private byte[] readDocument(final MultipartFile file) {
@@ -94,18 +108,21 @@ public class ShipmentContentController {
                 shipmentContentPort.addDocument(shipmentId, file.getOriginalFilename(), file.getContentType(), content)));
     }
 
-    @GetMapping("/documents")
+    @GetMapping({"/{shipmentId}/documents", "/tracking-numbers/{trackingNumber}/documents"})
     @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_READ, UserPermission.ROLE_MANAGER_READ})
-    public List<ShipmentDocumentResponseApi> listDocuments(@PathVariable final Long shipmentId) {
-        return shipmentContentPort.listDocuments(new ShipmentId(shipmentId)).stream()
+    public List<ShipmentDocumentResponseApi> listDocuments(@PathVariable(required = false) final Long shipmentId,
+            @PathVariable(required = false) final String trackingNumber) {
+        return shipmentContentPort.listDocuments(shipmentId(shipmentId, trackingNumber)).stream()
                 .map(mapper::toResponse).toList();
     }
 
-    @GetMapping("/documents/{documentId}/download")
+    @GetMapping({"/{shipmentId}/documents/{documentId}/download",
+            "/tracking-numbers/{trackingNumber}/documents/{documentId}/download"})
     @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_READ, UserPermission.ROLE_MANAGER_READ})
-    public ResponseEntity<byte[]> downloadDocument(@PathVariable final Long shipmentId,
+    public ResponseEntity<byte[]> downloadDocument(@PathVariable(required = false) final Long shipmentId,
+            @PathVariable(required = false) final String trackingNumber,
                                                    @PathVariable final UUID documentId) {
-        final ShipmentDocumentFile documentFile = shipmentContentPort.getDocument(new ShipmentId(shipmentId), documentId);
+        final ShipmentDocumentFile documentFile = shipmentContentPort.getDocument(shipmentId(shipmentId, trackingNumber), documentId);
         final ContentDisposition disposition = ContentDisposition.attachment()
                 .filename(documentFile.document().filename(), StandardCharsets.UTF_8).build();
         return ResponseEntity.ok()

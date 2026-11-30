@@ -7,7 +7,6 @@ import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
-import com.warehouse.logisticsdelivery.domain.vo.RecipientAddress;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDerivedDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.service.status.ShipmentDeliveredDeliveryStrategy;
@@ -107,7 +106,8 @@ class ShipmentDeliveryEventListenerTest {
                   "payload": {"shipmentId": {"value": 43}, "signatureRequired": true},
                   "operatorId": {"value": 7},
                   "userId": {"value": 42},
-                  "departmentId": {"value": 12}
+                  "departmentId": {"value": 12},
+                  "derivedDestinationDepartmentId": {"value": 4}
                 }
                 """, ShipmentCreatedIntegrationEvent.class);
 
@@ -119,6 +119,7 @@ class ShipmentDeliveryEventListenerTest {
         verify(deliveryPort, never()).createDelivery(any());
         assertEquals(new ShipmentId(43L), command.getValue().shipmentId());
         assertEquals(Boolean.TRUE, command.getValue().signatureRequired());
+        assertEquals(new DepartmentId(4L), command.getValue().destinationDepartmentId());
     }
 
     @Test
@@ -131,14 +132,14 @@ class ShipmentDeliveryEventListenerTest {
                               "postalCode": "60-001", "countryCode": "PL"}},
                   "operatorId": {"value": 7},
                   "userId": {"value": 42},
-                  "departmentId": {"value": 12}
+                  "departmentId": {"value": 12},
+                  "destinationDepartmentId": {"value": 8}
                 }
                 """, ShipmentDestinationChangedIntegrationEvent.class);
 
         listener.handle(event);
 
-        verify(deliveryPort).changeRecipientAddress(new ShipmentId(42L),
-                new RecipientAddress("Poznań", "Długa 1", "60-001", "PL"));
+        verify(deliveryPort).changeDestinationDepartment(new ShipmentId(42L), new DepartmentId(8L));
         verify(deliveryPort, never()).completeDelivery(any());
     }
 

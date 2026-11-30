@@ -17,21 +17,16 @@ public class VoronoiPortImplTest {
 
     @Test
     void shouldFindNearestDepot() {
-        // given
         final String expectedNearestDepot = "KT1";
 
-        // and: build depots
         final List<Department> depotsList = buildDepots();
 
-        // request city to send
         final String requestCity = "Gliwice";
 
-        // when
         final ComputeService computeService = new ComputeServiceImpl();
         final VoronoiPortImpl voronoiPort = new VoronoiPortImpl(computeService);
         final VoronoiResponse nearestDepot = voronoiPort.findFastestRoute(new VoronoiRequest(requestCity,
                 new Coordinates(18.5795769, 50.3013283), depotsList));
-        // then
         assertEquals(expectedNearestDepot, nearestDepot.departmentCode().getValue());
     }
 }

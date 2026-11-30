@@ -18,16 +18,17 @@ import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenV
 import com.warehouse.returntoken.infrastructure.adapter.primary.mapper.ReturnTokenRequestMapper;
 import com.warehouse.returntoken.infrastructure.adapter.primary.mapper.ReturnTokenResponseMapper;
 
-import lombok.RequiredArgsConstructor;
-
 @RestController
 @RequestMapping("/return-tokens")
-@RequiredArgsConstructor
 public class ReturnTokenController {
 
     private final ReturnTokenPort returnTokenPort;
     private final ReturnTokenRequestMapper requestMapper = getMapper(ReturnTokenRequestMapper.class);
     private final ReturnTokenResponseMapper responseMapper = getMapper(ReturnTokenResponseMapper.class);
+
+    public ReturnTokenController(final ReturnTokenPort returnTokenPort) {
+        this.returnTokenPort = returnTokenPort;
+    }
 
     @PostMapping
     public ResponseEntity<?> processReturnToken(@RequestBody final ReturnTokenRequestDto returnTokenRequest) {

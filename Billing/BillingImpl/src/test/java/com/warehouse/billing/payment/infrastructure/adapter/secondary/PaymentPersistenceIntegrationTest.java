@@ -3,6 +3,7 @@ package com.warehouse.billing.payment.infrastructure.adapter.secondary;
 import com.warehouse.billing.payment.application.port.secondary.LateChargeRefundRepository;
 import com.warehouse.billing.payment.application.port.secondary.PaymentRepository;
 import com.warehouse.billing.payment.domain.enumeration.RefundOutcome;
+import com.warehouse.billing.payment.domain.enumeration.LateChargeRefundStatus;
 import com.warehouse.billing.payment.domain.model.LateChargeRefund;
 import com.warehouse.billing.payment.domain.enumeration.PaymentMethod;
 import com.warehouse.billing.payment.domain.enumeration.PaymentStatus;
@@ -16,6 +17,8 @@ import jakarta.persistence.OptimisticLockException;
 import org.hibernate.StaleStateException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import com.warehouse.billing.payment.infrastructure.adapter.secondary.entity.LateChargeRefundEntity;
+import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
@@ -56,6 +59,9 @@ class PaymentPersistenceIntegrationTest {
     @Autowired
     private PlatformTransactionManager transactionManager;
 
+    @Autowired
+    private EntityManager entityManager;
+
     @Test
     void shouldStoreRefundAndResolvePaymentByPaymentIntent() {
         final TransactionTemplate transaction = new TransactionTemplate(this.transactionManager);
@@ -84,15 +90,26 @@ class PaymentPersistenceIntegrationTest {
         final Payment payment = PaymentFixture.newPending(new PaymentId(7L), new PriceQuoteId(27L));
 
         transaction.executeWithoutResult(status -> this.lateChargeRefundRepository.save(
-                new LateChargeRefund("cs_late_persisted", "pi_late_persisted", payment.id(), payment.amount(), NOW)));
+                new LateChargeRefund("cs_late_persisted", "pi_late_persisted", payment.id(), payment.amount(), NOW,
+                        LateChargeRefundStatus.REFUNDED, null)));
+        transaction.executeWithoutResult(status -> this.lateChargeRefundRepository.save(
+                new LateChargeRefund("cs_late_rejected", null, payment.id(), payment.amount(), NOW,
+                        LateChargeRefundStatus.REJECTED, "charge_disputed")));
         final Boolean stored = transaction.execute(status ->
                 this.lateChargeRefundRepository.exists("cs_late_persisted"));
         final Boolean other = transaction.execute(status -> this.lateChargeRefundRepository.exists("cs_other"));
+        final Boolean rejected = transaction.execute(status ->
+                this.lateChargeRefundRepository.exists("cs_late_rejected"));
+        final LateChargeRefundEntity rejectedEntity = transaction.execute(status ->
+                this.entityManager.find(LateChargeRefundEntity.class, "cs_late_rejected"));
         final Boolean byIntent = transaction.execute(status ->
                 this.lateChargeRefundRepository.existsByGatewayPaymentIntent("pi_late_persisted"));
 
         assertThat(stored).isTrue();
         assertThat(other).isFalse();
+        assertThat(rejected).isTrue();
+        assertThat(rejectedEntity.getStatus()).isEqualTo(LateChargeRefundStatus.REJECTED);
+        assertThat(rejectedEntity.getFailureReason()).isEqualTo("charge_disputed");
         assertThat(byIntent).isTrue();
         assertThat(this.lateChargeRefundRepository.findOperatorByGatewayPaymentIntent("pi_late_persisted"))
                 .contains(PaymentPersistenceTestConfiguration.OPERATOR_ID);
@@ -107,9 +124,9 @@ class PaymentPersistenceIntegrationTest {
                 this.paymentRepository.findByPriceQuote(PRICE_QUOTE_ID).orElseThrow());
         final Payment stale = transaction.execute(status ->
                 this.paymentRepository.findByPriceQuote(PRICE_QUOTE_ID).orElseThrow());
-        first.markPaid(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, NOW);
+        first.markPaidAtCounter(PaymentMethod.CASH, USER_ID, DEPARTMENT_ID, null, NOW);
         transaction.executeWithoutResult(status -> this.paymentRepository.save(first));
-        stale.markPaid(PaymentMethod.CARD, USER_ID, DEPARTMENT_ID, NOW);
+        stale.markPaidAtCounter(PaymentMethod.CARD, USER_ID, DEPARTMENT_ID, null, NOW);
 
         assertThatThrownBy(() -> transaction.executeWithoutResult(status -> this.paymentRepository.save(stale)))
                 .isInstanceOfAny(OptimisticLockException.class, OptimisticLockingFailureException.class,

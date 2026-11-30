@@ -6,13 +6,15 @@ import com.warehouse.platformadministration.application.port.secondary.PlatformA
 import com.warehouse.platformadministration.domain.exception.PlatformActorRequiredException;
 import com.warehouse.platformadministration.domain.model.MaintenanceMode;
 import com.warehouse.platformadministration.domain.vo.PlatformActor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Clock;
 import java.time.Instant;
 
-@Slf4j
 public class MaintenanceModePortImpl implements MaintenanceModePort {
+
+    private static final Logger log = LoggerFactory.getLogger(MaintenanceModePortImpl.class);
 
     private final MaintenanceModeRepository maintenanceModeRepository;
 

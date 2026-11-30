@@ -1,16 +1,20 @@
 package com.warehouse.billing.payment.application.port.primary;
 
+import com.warehouse.billing.payment.application.port.primary.command.ChangeManualPaymentCommand;
 import com.warehouse.billing.payment.application.port.primary.command.ConfirmGatewayRefundCommand;
 import com.warehouse.billing.payment.application.port.primary.command.ConfirmOnlinePaymentCommand;
 import com.warehouse.billing.payment.application.port.primary.command.FindPaymentsCommand;
 import com.warehouse.billing.payment.application.port.primary.command.OpenPaymentCommand;
 import com.warehouse.billing.payment.application.port.primary.command.RecordCounterPaymentCommand;
+import com.warehouse.billing.payment.application.port.primary.command.RecordManualPaymentCommand;
 import com.warehouse.billing.payment.application.port.primary.result.CheckoutView;
 import com.warehouse.billing.payment.application.port.primary.result.PaymentPage;
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentRepository;
+import com.warehouse.billing.payment.application.service.CheckoutCloser;
+import com.warehouse.billing.payment.application.service.ManualPaymentService;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentConfirmationService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentFinder;
@@ -63,6 +67,10 @@ public class PaymentPortImpl implements PaymentPort {
 
     private final PaymentRefundService paymentRefundService;
 
+    private final CheckoutCloser checkoutCloser;
+
+    private final ManualPaymentService manualPaymentService;
+
     public PaymentPortImpl(final PaymentRepository paymentRepository,
                            final PaymentOpeningService paymentOpeningService,
                            final PaymentActorServicePort paymentActorServicePort,
@@ -74,7 +82,9 @@ public class PaymentPortImpl implements PaymentPort {
                            final PaymentOperatorContextServicePort paymentOperatorContextServicePort,
                            final OnlinePaymentFinder onlinePaymentFinder,
                            final PaymentExpiryService paymentExpiryService,
-                           final PaymentRefundService paymentRefundService) {
+                           final PaymentRefundService paymentRefundService,
+                           final CheckoutCloser checkoutCloser,
+                           final ManualPaymentService manualPaymentService) {
         this.paymentRepository = paymentRepository;
         this.paymentOpeningService = paymentOpeningService;
         this.paymentActorServicePort = paymentActorServicePort;
@@ -87,6 +97,8 @@ public class PaymentPortImpl implements PaymentPort {
         this.onlinePaymentFinder = onlinePaymentFinder;
         this.paymentExpiryService = paymentExpiryService;
         this.paymentRefundService = paymentRefundService;
+        this.checkoutCloser = checkoutCloser;
+        this.manualPaymentService = manualPaymentService;
     }
 
     @Override
@@ -112,14 +124,17 @@ public class PaymentPortImpl implements PaymentPort {
             return payment;
         }
         this.paymentRepository.save(payment);
+        this.checkoutCloser.close(payment);
         this.domainEventPublisher.publish(new PaymentPaid(payment.snapshot(), this.clock.instant()));
         return payment;
     }
 
     @Override
     @Transactional
-    public CheckoutView openOnlineCheckout(final TrackingNumber trackingNumber,
-                                           final BillingCustomerId billingCustomerId) {
+    public CheckoutView openOnlineCheckout(final TrackingNumber trackingNumber) {
+        final BillingCustomerId billingCustomerId = this.paymentActorServicePort.findCurrentActiveBillingCustomer()
+                .orElseThrow(() -> new PaymentException(PaymentException.Reason.FORBIDDEN,
+                        "Business customer is not active"));
         final PaymentQuoteReference reference = this.paymentQuoteLookupServicePort.find(trackingNumber)
                 .filter(candidate -> candidate.createdBy(billingCustomerId))
                 .orElseThrow(() -> new PaymentException(PaymentException.Reason.NOT_FOUND,
@@ -187,5 +202,17 @@ public class PaymentPortImpl implements PaymentPort {
                 .orElseThrow(() -> new PaymentNotReadyException("Payment of the refunded charge is not known yet"));
         this.paymentOperatorContextServicePort.runAs(operatorId,
                 () -> this.onlinePaymentConfirmationService.confirmRefund(command));
+    }
+
+    @Override
+    @Transactional
+    public Payment recordManualPayment(final RecordManualPaymentCommand command) {
+        return this.manualPaymentService.record(command);
+    }
+
+    @Override
+    @Transactional
+    public Payment changeManualPayment(final ChangeManualPaymentCommand command) {
+        return this.manualPaymentService.change(command);
     }
 }

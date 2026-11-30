@@ -1,6 +1,5 @@
 package com.warehouse.deliveryreturn.domain.model;
 
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -12,10 +11,6 @@ import com.warehouse.deliveryreturn.domain.vo.ReturnPackageRequest;
 import com.warehouse.deliveryreturn.domain.vo.Supplier;
 import com.warehouse.terminal.DeviceInformation;
 
-import lombok.Builder;
-
-
-@Builder
 public class ReturnTokenRequest {
     private List<ReturnPackageRequest> returnPackageRequests;
     private Supplier supplier;
@@ -72,5 +67,32 @@ public class ReturnTokenRequest {
                 .shipmentId(delivery.getShipmentId())
                 .locked(false)
                 .build();
+    }
+
+    public static ReturnTokenRequestBuilder builder() {
+        return new ReturnTokenRequestBuilder();
+    }
+
+    public static class ReturnTokenRequestBuilder {
+
+        private List<ReturnPackageRequest> returnPackageRequests;
+        private Supplier supplier;
+
+        ReturnTokenRequestBuilder() {
+        }
+
+        public ReturnTokenRequestBuilder returnPackageRequests(final List<ReturnPackageRequest> returnPackageRequests) {
+            this.returnPackageRequests = returnPackageRequests;
+            return this;
+        }
+
+        public ReturnTokenRequestBuilder supplier(final Supplier supplier) {
+            this.supplier = supplier;
+            return this;
+        }
+
+        public ReturnTokenRequest build() {
+            return new ReturnTokenRequest(returnPackageRequests, supplier);
+        }
     }
 }

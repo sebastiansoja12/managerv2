@@ -39,6 +39,8 @@ public class DeliveryApiMapper {
                 delivery.deliveryId(),
                 delivery.shipmentId(),
                 delivery.originDepartmentId(),
-                delivery.destinationDepartmentId());
+                delivery.destinationDepartmentId(),
+                delivery.currentDepartmentId(),
+                delivery.supplierId());
     }
 }

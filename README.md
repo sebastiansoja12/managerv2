@@ -2,7 +2,7 @@
 
 **English** | [Polski](README.pl.md) | [Deutsch](README.de.md)
 
-**Development Version 2026.4 - 10th September, 2026**
+**Development Version 1.0.0-RC - 26th November, 2026**
 
 Manager 2.0 is a Java 21 / Spring Boot backend for warehouse and logistics
 operations. The repository is a multi-module Maven project. The main runtime is
@@ -41,13 +41,13 @@ processes, devices, departments, couriers and configuration, and, for managers, 
 
 - Java 21
 - Maven multi-module build
-- Spring Boot 3.5.5
-- Spring Cloud 2025.0.3
+- Spring Boot 4.1.2
+- Spring Cloud 2025.1.4
 - Spring Web, Security, Validation, Actuator and OpenFeign
 - Spring Data JPA/JDBC, Liquibase and PostgreSQL
 - Kafka for domain events and shipment read-model synchronization
 - Eureka service discovery and a lightweight Gateway service
-- Lombok, MapStruct and springdoc OpenAPI
+- MapStruct and springdoc OpenAPI
 
 ## Main Modules
 
@@ -119,7 +119,7 @@ Common environment variables:
 - `PICKUP_POINT_READ_MODEL_SYNC_GROUP_ID`
 - `RETURNING_SERVICE_URL`
 - `RETURNING_SERVICE_ENDPOINT`
-- `JWT_SECRET_KEY`
+- `JWT_PRIVATE_KEY` (Base64 PKCS#8 RSA, Authorization only) and `JWT_PUBLIC_KEY` (Base64 X.509, every service verifying tokens)
 - `AUTH_CORS_ALLOWED_ORIGINS`
 - `CREDENTIALS_ENCRYPTION_KEY`
 - `BILLING_PAYMENT_GATEWAY`, `BILLING_FAKE_GATEWAY_URL`, `BILLING_PAYMENT_SUCCESS_URL`, `BILLING_PAYMENT_CANCEL_URL`
@@ -128,8 +128,9 @@ Common environment variables:
 ### Billing and courier assignment
 
 `Billing` prices shipments from database price lists and tracks their payment state; unpaid shipments cannot
-leave draft statuses. `BILLING_PAYMENT_GATEWAY` selects the payment gateway: `fake` (default, a local fake gateway
-under `/billing/dev/fake-gateway`) or `stripe` (test mode, with `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`).
+leave draft statuses. `BILLING_PAYMENT_GATEWAY` selects the payment gateway: `fake` (set in the `dev` and `test`
+profiles, a local fake gateway under `POST /billing/dev/fake-gateway`) or `stripe` (test mode, with
+`STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`); the application does not start when it is unset.
 
 Courier assignment runs in `LogisticsOrchestrator` assign deliveries awaiting a courier in batches per department.
 They are scheduled by Quartz with a clustered JDBC job store:
@@ -241,6 +242,30 @@ Separate Dockerfiles are available for:
 
 - `Gateway` on port `8088`
 - `EurekaServer` on port `8761`
+
+## Impersonation
+
+A platform owner can work in an operator application on behalf of the operator's superadmin, for example to help
+with configuration. It always requires the operator's consent:
+
+1. The platform owner requests consent with `POST /operators/{operatorId}/impersonation-consents` (optional reason,
+   up to 500 characters, visible to the operator). A request is valid for 24 hours; while one is open, a new request
+   returns the existing one. `GET /operators/{operatorId}/impersonation-consents/latest` returns its status.
+2. The operator's superadmins receive the request over WebSocket (`/user/queue/impersonation-consents`) and decide
+   under `/impersonation-consents` (`/pending`, `/active`, `/{consentId}/approve`, `/reject`, `/revoke`). Access is
+   granted for 30, 60, 120, 240 or 480 minutes and can be revoked at any time. These decisions cannot be made from an
+   impersonation session.
+3. With an approved consent, `POST /platform/auth/impersonations` signs the platform owner in as the operator's active
+   superadmin. Only an access cookie is issued and the refresh cookie is cleared, so the session cannot be refreshed.
+   The JWT carries `impersonatedBy`, `impersonatedByUsername` and `impersonationConsentId` and expires after at most
+   30 minutes, never later than the granted access.
+4. Every request checks the consent and the platform owner account again, so revocation or expiry ends the session
+   immediately. `GET /auth/me/impersonation` returns the impersonating platform owner, or `204` outside impersonation.
+
+Impersonation also works for operators with an inactive status. Maintenance mode cannot be changed from an
+impersonation session. Every write request (`POST`, `PUT`, `PATCH`, `DELETE`) made during impersonation is recorded
+in the platform audit log with the platform owner, the operator and the impersonated user. Consents are stored in
+`impersonation_consents`.
 
 ## MCP Server
 

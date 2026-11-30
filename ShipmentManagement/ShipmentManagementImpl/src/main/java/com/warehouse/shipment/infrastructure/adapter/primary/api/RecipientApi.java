@@ -1,8 +1,5 @@
 package com.warehouse.shipment.infrastructure.adapter.primary.api;
 
-import lombok.Builder;
-
-@Builder
 public class RecipientApi {
     private final String firstName;
     private final String lastName;
@@ -49,5 +46,62 @@ public class RecipientApi {
 
     public String getStreet() {
         return street;
+    }
+
+    public static RecipientApiBuilder builder() {
+        return new RecipientApiBuilder();
+    }
+
+    public static class RecipientApiBuilder {
+
+        private String firstName;
+        private String lastName;
+        private String email;
+        private String telephoneNumber;
+        private String city;
+        private String postalCode;
+        private String street;
+
+        RecipientApiBuilder() {
+        }
+
+        public RecipientApiBuilder firstName(final String firstName) {
+            this.firstName = firstName;
+            return this;
+        }
+
+        public RecipientApiBuilder lastName(final String lastName) {
+            this.lastName = lastName;
+            return this;
+        }
+
+        public RecipientApiBuilder email(final String email) {
+            this.email = email;
+            return this;
+        }
+
+        public RecipientApiBuilder telephoneNumber(final String telephoneNumber) {
+            this.telephoneNumber = telephoneNumber;
+            return this;
+        }
+
+        public RecipientApiBuilder city(final String city) {
+            this.city = city;
+            return this;
+        }
+
+        public RecipientApiBuilder postalCode(final String postalCode) {
+            this.postalCode = postalCode;
+            return this;
+        }
+
+        public RecipientApiBuilder street(final String street) {
+            this.street = street;
+            return this;
+        }
+
+        public RecipientApi build() {
+            return new RecipientApi(firstName, lastName, email, telephoneNumber, city, postalCode, street);
+        }
     }
 }

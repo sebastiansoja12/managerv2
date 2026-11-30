@@ -1,7 +1,7 @@
 package com.warehouse.commonassets.enumeration;
 
 public enum ProcessType {
-    CREATED, RETURN, ROUTE, REJECT, REROUTE, REDIRECT, MISS, CANCELED, COLLECT, PALLET_SCAN, PALLET_UNLOAD, HANDOVER, ACCEPT;
+    CREATED, RETURN, ROUTE, REJECT, REROUTE, REDIRECT, MISS, CANCELED, COLLECT, PALLET_SCAN, PALLET_UNLOAD, HANDOVER, ACCEPT, OUT_FOR_DELIVERY;
 
     public boolean isUpdateProcessType() {
         return this.equals(REROUTE) || this.equals(REDIRECT);

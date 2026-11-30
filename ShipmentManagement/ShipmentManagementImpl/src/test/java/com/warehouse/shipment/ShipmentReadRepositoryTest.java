@@ -1,6 +1,8 @@
 package com.warehouse.shipment;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
@@ -13,6 +15,7 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Bean;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestExecutionListeners;
@@ -21,7 +24,11 @@ import org.springframework.test.context.support.DependencyInjectionTestExecution
 
 import com.github.springtestdbunit.TransactionDbUnitTestExecutionListener;
 import com.github.springtestdbunit.annotation.DatabaseSetup;
+import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.vo.Party;
+import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPersistenceMapper;
 import com.warehouse.mail.infrastructure.adapter.primary.event.NotificationEventPublisher;
 import com.warehouse.shipment.application.listener.ShipmentDomainEventListener;
 import com.warehouse.shipment.application.port.secondary.RouteLogServicePort;
@@ -86,6 +93,8 @@ public class ShipmentReadRepositoryTest {
     @Autowired
     private ShipmentReadRepository repository;
 
+    private final ShipmentPersistenceMapper mapper = new ShipmentPersistenceMapper();
+
     @Test
     void shouldFindById() {
         final ShipmentId shipmentId = new ShipmentId(100001L);
@@ -98,5 +107,34 @@ public class ShipmentReadRepositoryTest {
         final ShipmentId shipmentId = new ShipmentId(1L);
         final Optional<ShipmentEntity> parcel = repository.findById(shipmentId);
         assertFalse(parcel.isPresent());
+    }
+
+    @Test
+    void shouldIncrementVersionWhenShipmentIsUpdated() {
+        final ShipmentId shipmentId = new ShipmentId(100001L);
+        final Shipment shipment = mapper.toDomain(repository.findById(shipmentId).orElseThrow());
+        shipment.changeSender(sender("Nowak"));
+
+        final ShipmentEntity saved = repository.saveAndFlush(mapper.toEntity(shipment));
+
+        assertEquals(1L, saved.getVersion());
+    }
+
+    @Test
+    void shouldRejectUpdateOfStaleShipment() {
+        final ShipmentId shipmentId = new ShipmentId(100001L);
+        final Shipment stale = mapper.toDomain(repository.findById(shipmentId).orElseThrow());
+        final Shipment current = mapper.toDomain(repository.findById(shipmentId).orElseThrow());
+        current.changeSender(sender("Nowak"));
+        repository.saveAndFlush(mapper.toEntity(current));
+        stale.changeSender(sender("Kowalski"));
+
+        assertThrows(OptimisticLockingFailureException.class,
+                () -> repository.saveAndFlush(mapper.toEntity(stale)));
+    }
+
+    private Party sender(final String lastName) {
+        return new Party("Jan", lastName, "jan@example.com", "500600700", "Kraków", "31-147", "Długa 1",
+                CountryCode.PL);
     }
 }

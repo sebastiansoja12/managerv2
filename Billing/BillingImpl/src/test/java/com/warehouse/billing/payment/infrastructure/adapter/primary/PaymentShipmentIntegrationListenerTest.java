@@ -1,15 +1,16 @@
 package com.warehouse.billing.payment.infrastructure.adapter.primary;
 
+import com.warehouse.billing.api.event.InvoiceIssuedIntegrationEvent;
 import com.warehouse.billing.payment.application.port.primary.PaymentPort;
 import com.warehouse.billing.payment.application.port.primary.command.OpenPaymentCommand;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.mapper.PaymentIntegrationEventMapper;
+import com.warehouse.commonassets.identificator.InvoiceId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.billing.payment.domain.exception.PaymentException;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
 import com.warehouse.shipment.api.event.snapshot.ShipmentEventData;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,8 +40,8 @@ class PaymentShipmentIntegrationListenerTest {
     }
 
     @Test
-    void shouldOpenPaymentForUnpaidShipmentQuote() {
-        this.listener.handle(event(PaymentStateDto.UNPAID, new PriceQuoteId(20L)));
+    void shouldOpenPaymentForIssuedInvoice() {
+        this.listener.handle(invoiceIssued("INVOICE", new PriceQuoteId(20L)));
 
         final OpenPaymentCommand command = captureCommand();
         assertThat(command.priceQuoteId()).isEqualTo(new PriceQuoteId(20L));
@@ -48,17 +49,17 @@ class PaymentShipmentIntegrationListenerTest {
     }
 
     @Test
-    void shouldMarkPaymentNotRequiredForShipmentWithoutPayment() {
-        this.listener.handle(event(PaymentStateDto.NOT_REQUIRED, null));
+    void shouldNotOpenPaymentForCorrection() {
+        this.listener.handle(invoiceIssued("CORRECTION", new PriceQuoteId(20L)));
 
-        assertThat(captureCommand().paymentRequired()).isFalse();
+        verifyNoInteractions(this.paymentPort);
     }
 
     @Test
-    void shouldMarkPaymentNotRequiredWhenQuoteIsMissing() {
-        this.listener.handle(event(PaymentStateDto.UNPAID, null));
+    void shouldNotOpenPaymentWhenInvoiceHasNoQuote() {
+        this.listener.handle(invoiceIssued("INVOICE", null));
 
-        assertThat(captureCommand().paymentRequired()).isFalse();
+        verifyNoInteractions(this.paymentPort);
     }
 
     @Test
@@ -105,11 +106,8 @@ class PaymentShipmentIntegrationListenerTest {
         return command.getValue();
     }
 
-    private ShipmentCreatedIntegrationEvent event(final PaymentStateDto paymentState,
-                                                  final PriceQuoteId priceQuoteId) {
-        final LocalDateTime createdAt = LocalDateTime.of(2026, 11, 24, 9, 0);
-        return new ShipmentCreatedIntegrationEvent(new ShipmentEventData(new ShipmentId(10L), null, null, null, null,
-                null, null, createdAt, createdAt, false, false, null, new TrackingNumber("TRK-10"), null, null, null,
-                "INTERNAL", paymentState, priceQuoteId, null), null);
+    private InvoiceIssuedIntegrationEvent invoiceIssued(final String type, final PriceQuoteId priceQuoteId) {
+        return new InvoiceIssuedIntegrationEvent(new InvoiceId(8L), "FV/2026/11/0001", type, priceQuoteId, null,
+                "pl", null);
     }
 }

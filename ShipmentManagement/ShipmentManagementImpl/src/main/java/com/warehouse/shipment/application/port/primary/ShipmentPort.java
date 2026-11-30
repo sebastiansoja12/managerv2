@@ -1,6 +1,9 @@
 package com.warehouse.shipment.application.port.primary;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
+
 import java.util.Map;
+import java.util.Set;
 
 import java.util.Collection;
 
@@ -38,11 +41,23 @@ public interface ShipmentPort {
 
     void markDelivered(final ShipmentId shipmentId);
 
+    Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId);
+
+    Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId);
+
     ShipmentResult loadShipment(final ShipmentId shipmentId);
 
     Map<ShipmentId, String> loadRecipientPostalCodes(final Collection<ShipmentId> shipmentIds);
 
+    Set<ShipmentId> loadCanceledShipmentIds(final Collection<ShipmentId> shipmentIds);
+
+    Map<ShipmentId, TrackingNumber> loadTrackingNumbers(final Collection<ShipmentId> shipmentIds);
+
+    Map<TrackingNumber, ShipmentId> loadShipmentIds(final Collection<TrackingNumber> trackingNumbers);
+
     ShipmentResult loadShipment(final TrackingNumber trackingNumber);
+
+    ShipmentId findShipmentId(final TrackingNumber trackingNumber);
 
     ShipmentRouteLog loadShipmentWithRouteLog(final ShipmentId shipmentId);
 
@@ -51,6 +66,8 @@ public interface ShipmentPort {
     ShipmentResult collectShipment(final TrackingNumber trackingNumber);
 
     ShipmentResult acceptShipmentInDepartment(final TrackingNumber trackingNumber);
+
+    ShipmentResult sendShipmentOutForDelivery(final TrackingNumber trackingNumber);
 
     ShipmentResult handOverShipment(final ShipmentHandoverCommand command);
 

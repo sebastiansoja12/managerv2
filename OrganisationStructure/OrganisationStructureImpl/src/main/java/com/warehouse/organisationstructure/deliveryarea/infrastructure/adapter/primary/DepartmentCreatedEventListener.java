@@ -2,11 +2,13 @@ package com.warehouse.organisationstructure.deliveryarea.infrastructure.adapter.
 
 import com.warehouse.organisationstructure.deliveryarea.application.port.primary.DeliveryAreaPort;
 import com.warehouse.organisationstructure.department.domain.event.DepartmentCreated;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 
-@Slf4j
 public class DepartmentCreatedEventListener {
+
+    private static final Logger log = LoggerFactory.getLogger(DepartmentCreatedEventListener.class);
 
     private final DeliveryAreaPort deliveryAreaPort;
 

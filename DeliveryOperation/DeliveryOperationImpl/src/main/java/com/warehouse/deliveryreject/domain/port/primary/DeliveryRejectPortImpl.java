@@ -20,13 +20,15 @@ import com.warehouse.deliveryreject.domain.vo.RejectReasonId;
 import com.warehouse.deliveryreject.domain.vo.ShipmentRejectResponse;
 import com.warehouse.terminal.DeviceInformation;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.warehouse.deliveryreject.domain.exception.ShipmentNotIdentifiedException;
 import com.warehouse.deliveryreject.domain.port.secondary.ShipmentIdentificationServicePort;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 
-@Slf4j
 public class DeliveryRejectPortImpl implements DeliveryRejectPort {
+
+    private static final Logger log = LoggerFactory.getLogger(DeliveryRejectPortImpl.class);
 
     private final RejectService rejectService;
 

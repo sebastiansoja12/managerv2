@@ -1,6 +1,5 @@
 package com.warehouse.auth;
 
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -38,53 +37,38 @@ public class RefreshTokenReadRepositoryTest {
 
     @Test
     void shouldFindByToken() {
-        // given
         final String token = "12345";
-        // when
         final Optional<RefreshTokenEntity> refreshToken = repository.findByToken(token);
-        // then
         assertTrue(refreshToken.isPresent());
     }
 
     @Test
     void shouldNotFindByToken() {
-        // given
         final String token = "0";
-        // when
         final Optional<RefreshTokenEntity> refreshToken = repository.findByToken(token);
-        // then
         assertTrue(refreshToken.isEmpty());
     }
 
     @Test
     void shouldDeleteByToken() {
-        // given
         final String token = "12345";
-        // when
         repository.deleteByToken(token);
-        // then
         assertFalse(repository.findByToken(token).isPresent());
     }
 
     @Test
     void shouldNotDeleteByToken() {
-        // given
         final String token = "12345";
-        // when
         repository.deleteByToken("0");
-        // then
         assertFalse(repository.findByToken(token).isEmpty());
     }
 
     @Test
     void shouldShortenExpiryOnly() {
-        // given
         final String token = "12345";
         final LocalDateTime shortenedExpiry = LocalDateTime.now().plusSeconds(60);
-        // when
         repository.shortenExpiry(token, shortenedExpiry);
         repository.shortenExpiry(token, shortenedExpiry.plusDays(1));
-        // then
         assertThat(repository.findByToken(token).orElseThrow().getExpiryDate())
                 .isEqualToIgnoringNanos(shortenedExpiry);
     }
@@ -92,13 +76,10 @@ public class RefreshTokenReadRepositoryTest {
     @Test
     @DirtiesContext
     public void testDeleteAllExpiredSince() {
-        // given
         final LocalDateTime expiredDateTime = LocalDateTime.now().minusDays(1);
 
-        // when
         repository.deleteAllExpiredSince(expiredDateTime);
 
-        // then
-        assertThat(repository.count()).isEqualTo(1); // Only the first token should remain
+        assertThat(repository.count()).isEqualTo(1);
     }
 }

@@ -10,4 +10,6 @@ public interface OperatorShipmentSettingsServicePort {
     Optional<OperatorShipmentSettings> find(final OperatorScope operatorScope);
 
     OperatorShipmentSettings update(final OperatorScope operatorScope, final OperatorShipmentSettings settings);
+
+    OperatorShipmentSettings updatePaymentsEnabled(final OperatorScope operatorScope, final boolean paymentsEnabled);
 }

@@ -2,13 +2,9 @@ package com.warehouse.billing.invoice.infrastructure.adapter.secondary.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-@Getter
-@NoArgsConstructor
 @Embeddable
 public class InvoiceLineEmbeddable {
 
@@ -27,6 +23,9 @@ public class InvoiceLineEmbeddable {
     @Column(name = "gross", nullable = false, precision = 19, scale = 2)
     private BigDecimal gross;
 
+    public InvoiceLineEmbeddable() {
+    }
+
     public InvoiceLineEmbeddable(final String description, final BigDecimal vatPercent, final BigDecimal net,
                                  final BigDecimal vat, final BigDecimal gross) {
         this.description = description;
@@ -34,5 +33,25 @@ public class InvoiceLineEmbeddable {
         this.net = net;
         this.vat = vat;
         this.gross = gross;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public BigDecimal getVatPercent() {
+        return vatPercent;
+    }
+
+    public BigDecimal getNet() {
+        return net;
+    }
+
+    public BigDecimal getVat() {
+        return vat;
+    }
+
+    public BigDecimal getGross() {
+        return gross;
     }
 }

@@ -32,11 +32,13 @@ import com.warehouse.terminal.jaxb.PalletUnloadRequest;
 import com.warehouse.terminal.jaxb.PalletUnloadResponse;
 import com.warehouse.xmlconverter.XmlToStringService;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 @Endpoint
 public class PalletScanDispatchAdapter {
+
+    private static final Logger log = LoggerFactory.getLogger(PalletScanDispatchAdapter.class);
 
     private final ProcessInitializerPort processInitializerPort;
 

@@ -15,16 +15,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "auditLog.AuditLogEntryEntity")
 @Table(name = "audit_log_entry")
 public class AuditLogEntryEntity extends BelongsToOperator {
@@ -64,6 +60,9 @@ public class AuditLogEntryEntity extends BelongsToOperator {
     @Column(name = "occurred_at", nullable = false)
     private Instant occurredAt;
 
+    public AuditLogEntryEntity() {
+    }
+
     public AuditLogEntryEntity(final UUID eventId,
                                final AuditLogResourceType resourceType,
                                final String resourceId,
@@ -82,5 +81,45 @@ public class AuditLogEntryEntity extends BelongsToOperator {
         this.userId = userId;
         this.username = username;
         this.occurredAt = occurredAt;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public UUID getEventId() {
+        return eventId;
+    }
+
+    public AuditLogResourceType getResourceType() {
+        return resourceType;
+    }
+
+    public String getResourceId() {
+        return resourceId;
+    }
+
+    public String getAction() {
+        return action;
+    }
+
+    public List<AuditLogChangeEmbeddable> getChanges() {
+        return changes;
+    }
+
+    public Long getDepartmentId() {
+        return departmentId;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public Instant getOccurredAt() {
+        return occurredAt;
     }
 }

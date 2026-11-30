@@ -5,13 +5,15 @@ import com.warehouse.mail.api.event.SupplierDriverLicenseInvalidatedIntegrationE
 import com.warehouse.supplier.domain.model.Supplier;
 import com.warehouse.supplier.infrastructure.adapter.secondary.mapper.OutputRequestMapper;
 import com.warehouse.supplier.application.port.secondary.MailServicePort;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.Instant;
 
-@Slf4j
 public class MailServiceAdapter implements MailServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(MailServiceAdapter.class);
 
     private final IntegrationEventPublisher integrationEventPublisher;
 

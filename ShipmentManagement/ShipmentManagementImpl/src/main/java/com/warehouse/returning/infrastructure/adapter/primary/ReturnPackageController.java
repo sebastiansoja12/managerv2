@@ -30,7 +30,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/returns/packages")
 @AccessUserControl
-@PreAuthorize("@operatorCapabilityPolicy.supportsReturnShipments()")
+@PreAuthorize("@operatorFeaturePolicy.isEnabled('RETURN_SHIPMENTS')")
 public class ReturnPackageController {
 
     private final ReturnPort returnPort;

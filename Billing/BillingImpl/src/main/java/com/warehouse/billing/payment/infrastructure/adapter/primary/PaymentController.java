@@ -7,6 +7,7 @@ import com.warehouse.billing.payment.infrastructure.adapter.primary.api.CounterP
 import com.warehouse.billing.payment.infrastructure.adapter.primary.api.PaymentApiResponse;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.api.PaymentPageApiResponse;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.mapper.PaymentWebMapper;
+import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import jakarta.validation.Valid;
@@ -51,6 +52,7 @@ public class PaymentController {
                 this.paymentWebMapper.toFindCommand(status, priceQuoteId, page, size))));
     }
 
+    @AccessUserControl(minimumLevel = AccountLevel.MANAGER)
     @PostMapping("/payments/{paymentId}/refund")
     public ResponseEntity<PaymentApiResponse> requestRefund(@PathVariable final PaymentId paymentId) {
         return ResponseEntity.ok(this.paymentWebMapper.toResponse(this.paymentPort.requestManualRefund(paymentId)));

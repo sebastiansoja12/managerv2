@@ -4,17 +4,19 @@ import com.warehouse.billing.payment.domain.exception.PaymentException;
 import com.warehouse.billing.payment.domain.exception.PaymentNotReadyException;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.exception.InvalidWebhookPayloadException;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.exception.InvalidWebhookSignatureException;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@Slf4j
 @Order(0)
 @RestControllerAdvice(assignableTypes = StripeWebhookController.class)
 public class StripeWebhookExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(StripeWebhookExceptionHandler.class);
 
     @ExceptionHandler(InvalidWebhookSignatureException.class)
     public ResponseEntity<Void> handleInvalidSignature(final InvalidWebhookSignatureException exception) {

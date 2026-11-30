@@ -1,6 +1,5 @@
 package com.warehouse.routetracker;
 
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,8 +20,6 @@ import org.springframework.test.context.support.DependencyInjectionTestExecution
 import org.springframework.web.client.RestClient;
 
 import com.github.springtestdbunit.TransactionDbUnitTestExecutionListener;
-
-// TODO to be fixed
 
 @SpringBootTest(classes = RouteTrackerIntegrationTest.RouteTrackerIntegrationTestConfiguration.class,
         webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
@@ -48,15 +45,12 @@ public class RouteTrackerIntegrationTest {
 
     @Test
     void shouldFindProcess() {
-        // given
         final Long shipmentId = 1L;
-        // when
         final ResponseEntity<RouteLogRecord> responseEntity = restClient
                 .get()
                 .uri("/v1/api/routes/{shipmentId}", shipmentId)
                 .retrieve()
                 .toEntity(RouteLogRecord.class);
-        // then
         assertTrue(responseEntity.getStatusCode().is2xxSuccessful());
     }
 

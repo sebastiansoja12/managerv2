@@ -5,5 +5,6 @@ public record InvoicePartyApi(String name,
                               String street,
                               String postalCode,
                               String city,
-                              String countryCode) {
+                              String countryCode,
+                              String email) {
 }

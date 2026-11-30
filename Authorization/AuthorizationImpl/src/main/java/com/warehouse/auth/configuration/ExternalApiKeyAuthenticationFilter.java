@@ -10,7 +10,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.lang.NonNull;
@@ -25,8 +26,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
-@Slf4j
 public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(ExternalApiKeyAuthenticationFilter.class);
 
     public static final String EXTERNAL_AUTHORITY = "EXTERNAL_ACCESS";
     public static final String BEARER_REALM = "Bearer realm=\"manager-external\"";
@@ -105,7 +107,6 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
     private void initMdc(final OrganizationUser user, final HttpServletRequest request) {
         MDC.put("operator", user.operatorId() != null ? user.operatorId().toString() : "N/A");
         MDC.put("user", user.getUserId().value().toString());
-        MDC.put("username", user.getUsername());
         MDC.put("uri", request.getRequestURL().toString());
         MDC.put("time", LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
         MDC.put("method", request.getMethod());

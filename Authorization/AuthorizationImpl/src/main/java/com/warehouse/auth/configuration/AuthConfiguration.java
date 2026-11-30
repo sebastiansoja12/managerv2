@@ -47,14 +47,14 @@ import com.warehouse.auth.infrastructure.adapter.primary.mapper.AuthenticationRe
 import com.warehouse.auth.infrastructure.adapter.secondary.*;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 
-import lombok.RequiredArgsConstructor;
-
-
 @Configuration
-@RequiredArgsConstructor
 public class AuthConfiguration  {
 
     private final UserReadRepository repository;
+
+    public AuthConfiguration(final UserReadRepository repository) {
+        this.repository = repository;
+    }
     
 
     @Bean

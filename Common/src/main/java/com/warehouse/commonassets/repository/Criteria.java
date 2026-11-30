@@ -10,6 +10,7 @@ import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.*;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +21,7 @@ public class Criteria<T> {
     private final CriteriaBuilder cb;
     private final CriteriaQuery<T> cq;
     private final Root<T> root;
+    private final List<Order> orders = new ArrayList<>();
     private Integer firstResult;
     private Integer maxResults;
     private boolean skipLockedRows;
@@ -117,12 +119,14 @@ public class Criteria<T> {
     }
 
     public Criteria<T> asc(final String fieldName) {
-        cq.orderBy(cb.asc(path(fieldName)));
+        orders.add(cb.asc(path(fieldName)));
+        cq.orderBy(List.copyOf(orders));
         return this;
     }
 
     public Criteria<T> desc(final String fieldName) {
-        cq.orderBy(cb.desc(path(fieldName)));
+        orders.add(cb.desc(path(fieldName)));
+        cq.orderBy(List.copyOf(orders));
         return this;
     }
 

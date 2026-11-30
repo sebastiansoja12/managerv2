@@ -1,20 +1,21 @@
 package com.warehouse.eventoutbox.outbox.configuration;
 
-import java.time.Duration;
-
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
+
+import java.time.Duration;
 
 @ConfigurationProperties("manager.events.outbox")
 public record OutboxProperties(@DefaultValue("false") boolean enabled,
                                @DefaultValue("true") boolean legacyEnvelope,
                                @DefaultValue("outbox.dead") String deadLetterTopic,
                                @DefaultValue Relay relay,
+                               @DefaultValue Debezium debezium,
                                @DefaultValue Retry retry,
                                @DefaultValue Cleanup cleanup) {
 
     public record Relay(@DefaultValue("false") boolean enabled,
-                        @DefaultValue("500ms") Duration pollInterval,
+                        @DefaultValue("10s") Duration pollInterval,
                         @DefaultValue("200") int batchSize,
                         @DefaultValue("10s") Duration sendTimeout,
                         @DefaultValue("7301202611") long lockKey) {
@@ -26,9 +27,13 @@ public record OutboxProperties(@DefaultValue("false") boolean enabled,
         }
     }
 
+    public record Debezium(@DefaultValue("false") boolean enabled) {
+    }
+
     public record Retry(@DefaultValue("5s") Duration initialDelay,
                         @DefaultValue("5m") Duration maxDelay,
-                        @DefaultValue("10") int maxAttempts) {
+                        @DefaultValue("10") int maxAttempts,
+                        @DefaultValue("30s") Duration transientDelay) {
     }
 
     public record Cleanup(@DefaultValue("7d") Duration retention,

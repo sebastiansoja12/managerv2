@@ -1,0 +1,17 @@
+package com.warehouse.commonassets.enumeration;
+
+public enum Feature {
+    DOMESTIC_SHIPPING,
+    INTERNATIONAL_SHIPPING,
+    EXPRESS_SHIPPING,
+    SAME_DAY_DELIVERY,
+    CASH_ON_DELIVERY,
+    PARCEL_LOCKERS,
+    PICKUP_POINTS,
+    HOME_DELIVERY,
+    SATURDAY_DELIVERY,
+    SUNDAY_DELIVERY,
+    RETURN_SHIPMENTS,
+    TRACKING,
+    INSURANCE
+}

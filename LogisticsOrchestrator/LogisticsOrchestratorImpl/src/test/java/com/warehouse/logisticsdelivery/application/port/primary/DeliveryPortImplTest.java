@@ -1,8 +1,5 @@
 package com.warehouse.logisticsdelivery.application.port.primary;
 
-import com.warehouse.logisticsdelivery.application.service.DestinationCapacityAllocator;
-import com.warehouse.logisticsdelivery.domain.service.DepartmentCapacityBalancer;
-import java.time.Clock;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
@@ -28,13 +25,11 @@ import com.warehouse.logisticsdelivery.application.port.primary.command.UnloadPa
 import com.warehouse.logisticsdelivery.application.port.primary.command.RecordDeliveryAttemptCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryRelation;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
-import com.warehouse.logisticsdelivery.application.port.secondary.DestinationDepartmentResolverPort;
 import com.warehouse.logisticsdelivery.application.port.secondary.ShipmentServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.SignatureRepository;
 import com.warehouse.logisticsdelivery.application.port.secondary.SourceShipment;
 import com.warehouse.logisticsdelivery.application.service.DeliveryChangeService;
 import com.warehouse.logisticsdelivery.application.service.DeliveryCompletionService;
-import com.warehouse.logisticsdelivery.application.service.DeliveryDestinationResolver;
 import com.warehouse.logisticsdelivery.application.service.DeliveryFinder;
 import com.warehouse.logisticsdelivery.application.service.DeliveryRelationResolver;
 import com.warehouse.logisticsdelivery.application.service.PalletDeliveryService;
@@ -57,12 +52,12 @@ import com.warehouse.logisticsdelivery.domain.model.Delivery;
 import com.warehouse.logisticsdelivery.domain.model.Signature;
 import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryTarget;
-import com.warehouse.logisticsdelivery.domain.vo.RecipientAddress;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
 import static com.warehouse.logisticsdelivery.DeliveryFixture.DESTINATION_DEPARTMENT_ID;
@@ -88,7 +83,6 @@ class DeliveryPortImplTest {
     private DomainEventPublisher domainEventPublisher;
     private OperatorContextProvider operatorContextProvider;
     private SignatureRepository signatureRepository;
-    private DestinationDepartmentResolverPort destinationDepartmentResolverPort;
     private DeliveryPortImpl deliveryPort;
 
     @BeforeEach
@@ -98,17 +92,12 @@ class DeliveryPortImplTest {
         this.domainEventPublisher = mock(DomainEventPublisher.class);
         this.operatorContextProvider = mock(OperatorContextProvider.class);
         this.signatureRepository = mock(SignatureRepository.class);
-        this.destinationDepartmentResolverPort = mock(DestinationDepartmentResolverPort.class);
         final DeliveryFinder deliveryFinder = new DeliveryFinder(this.deliveryRepository);
         final DeliveryChangeService deliveryChangeService = new DeliveryChangeService(this.deliveryRepository,
                 this.domainEventPublisher);
-        final DeliveryDestinationResolver deliveryDestinationResolver = new DeliveryDestinationResolver(
-                this.shipmentServicePort, this.destinationDepartmentResolverPort,
-                new DestinationCapacityAllocator(this.deliveryRepository, List::of, new DepartmentCapacityBalancer(),
-                        Clock.systemDefaultZone()));
         this.deliveryPort = new DeliveryPortImpl(this.deliveryRepository, this.shipmentServicePort,
                 this.operatorContextProvider, this.signatureRepository, deliveryFinder, deliveryChangeService,
-                deliveryDestinationResolver, new DeliveryRelationResolver(this.deliveryRepository,
+                new DeliveryRelationResolver(this.deliveryRepository,
                         this.shipmentServicePort),
                 new DeliveryCompletionService(this.operatorContextProvider, this.shipmentServicePort,
                         this.signatureRepository, deliveryChangeService),
@@ -131,45 +120,17 @@ class DeliveryPortImplTest {
     }
 
     @Test
-    void shouldResolveMissingDestinationOfCourierDeliveryFromRecipientAddress() {
+    void shouldCreateCourierDeliveryWithoutDestinationWhenShipmentDidNotResolveIt() {
         final ShipmentId shipmentId = new ShipmentId(10L);
         when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
                 .thenReturn(Optional.empty());
-        when(this.shipmentServicePort.findRecipientAddress(shipmentId)).thenReturn(Optional.of(RECIPIENT_ADDRESS));
-        when(this.destinationDepartmentResolverPort.resolve(RECIPIENT_ADDRESS))
-                .thenReturn(Optional.of(DESTINATION_DEPARTMENT_ID));
-
-        this.deliveryPort.createDelivery(new CreateDeliveryCommand(shipmentId, ORIGIN_DEPARTMENT_ID, null, null,
-                DeliveryMethod.COURIER, null, null, null, false, USER_ID));
-
-        assertThat(savedDelivery().getDestinationDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
-    }
-
-    @Test
-    void shouldCreateDeliveryWithoutDestinationWhenItCannotBeResolved() {
-        final ShipmentId shipmentId = new ShipmentId(10L);
-        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
-                .thenReturn(Optional.empty());
-        when(this.shipmentServicePort.findRecipientAddress(shipmentId)).thenReturn(Optional.of(RECIPIENT_ADDRESS));
-        when(this.destinationDepartmentResolverPort.resolve(RECIPIENT_ADDRESS)).thenReturn(Optional.empty());
 
         this.deliveryPort.createDelivery(new CreateDeliveryCommand(shipmentId, ORIGIN_DEPARTMENT_ID, null, null,
                 DeliveryMethod.COURIER, null, null, null, false, USER_ID));
 
         assertThat(savedDelivery().getDestinationDepartmentId()).isNull();
         assertThat(publishedEvent(DeliveryCreated.class)).isNotNull();
-    }
-
-    @Test
-    void shouldNotResolveDestinationOfPickupPointDelivery() {
-        final ShipmentId shipmentId = new ShipmentId(10L);
-        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
-                .thenReturn(Optional.empty());
-
-        this.deliveryPort.createDelivery(new CreateDeliveryCommand(shipmentId, ORIGIN_DEPARTMENT_ID, null, null,
-                DeliveryMethod.LOCKER, null, null, null, false, USER_ID));
-
-        verifyNoInteractions(this.destinationDepartmentResolverPort);
+        verify(this.shipmentServicePort, never()).resolveDestinationDepartment(any());
     }
 
     @Test
@@ -177,8 +138,7 @@ class DeliveryPortImplTest {
         final ShipmentId shipmentId = new ShipmentId(10L);
         final Delivery delivery = courierShipmentDelivery(shipmentId);
         when(this.deliveryRepository.findById(delivery.getDeliveryId())).thenReturn(Optional.of(delivery));
-        when(this.shipmentServicePort.findRecipientAddress(shipmentId)).thenReturn(Optional.of(RECIPIENT_ADDRESS));
-        when(this.destinationDepartmentResolverPort.resolve(RECIPIENT_ADDRESS))
+        when(this.shipmentServicePort.resolveDestinationDepartment(shipmentId))
                 .thenReturn(Optional.of(DESTINATION_DEPARTMENT_ID));
 
         this.deliveryPort.resolveDestinationDepartment(delivery.getDeliveryId());
@@ -193,8 +153,7 @@ class DeliveryPortImplTest {
         final ShipmentId shipmentId = new ShipmentId(10L);
         final Delivery delivery = courierShipmentDelivery(shipmentId);
         when(this.deliveryRepository.findById(delivery.getDeliveryId())).thenReturn(Optional.of(delivery));
-        when(this.shipmentServicePort.findRecipientAddress(shipmentId)).thenReturn(Optional.of(RECIPIENT_ADDRESS));
-        when(this.destinationDepartmentResolverPort.resolve(RECIPIENT_ADDRESS)).thenReturn(Optional.empty());
+        when(this.shipmentServicePort.resolveDestinationDepartment(shipmentId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> this.deliveryPort.resolveDestinationDepartment(delivery.getDeliveryId()))
                 .isInstanceOf(DestinationDepartmentNotResolvedException.class);
@@ -258,6 +217,47 @@ class DeliveryPortImplTest {
         assertThat(saved.getOriginDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
         assertThat(saved.getDestinationDepartmentId()).isEqualTo(ORIGIN_DEPARTMENT_ID);
         assertThat(publishedEvent(DeliveryCreated.class).getSnapshot().shipmentId()).isEqualTo(shipmentId);
+    }
+
+    @Test
+    void shouldDeliverReturnFromDepartmentEstablishedByShipmentWhenSourceOriginDepartmentWasArchived() {
+        final ShipmentId sourceShipmentId = new ShipmentId(10L);
+        final ShipmentId returnShipmentId = new ShipmentId(11L);
+        final DepartmentId newDeliveringDepartmentId = new DepartmentId(9L);
+        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(returnShipmentId),
+                DeliveryType.OUTBOUND)).thenReturn(Optional.empty());
+        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(sourceShipmentId),
+                DeliveryType.OUTBOUND)).thenReturn(Optional.of(shipmentDelivery(sourceShipmentId)));
+        when(this.shipmentServicePort.findSourceShipment(returnShipmentId))
+                .thenReturn(Optional.of(new SourceShipment(sourceShipmentId, DeliveryDerivationType.RETURN)));
+        when(this.shipmentServicePort.resolveDerivedDestinationDepartment(returnShipmentId))
+                .thenReturn(Optional.of(newDeliveringDepartmentId));
+
+        this.deliveryPort.createDerivedDelivery(new CreateDerivedDeliveryCommand(returnShipmentId, false, USER_ID));
+
+        final Delivery saved = savedDelivery();
+        assertThat(saved.getOriginDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
+        assertThat(saved.getDestinationDepartmentId())
+                .isEqualTo(newDeliveringDepartmentId)
+                .isNotEqualTo(ORIGIN_DEPARTMENT_ID);
+    }
+
+    @Test
+    void shouldPreferDestinationFromEventOverAskingShipmentForDerivedDelivery() {
+        final ShipmentId sourceShipmentId = new ShipmentId(10L);
+        final ShipmentId returnShipmentId = new ShipmentId(11L);
+        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(returnShipmentId),
+                DeliveryType.OUTBOUND)).thenReturn(Optional.empty());
+        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(sourceShipmentId),
+                DeliveryType.OUTBOUND)).thenReturn(Optional.of(shipmentDelivery(sourceShipmentId)));
+        when(this.shipmentServicePort.findSourceShipment(returnShipmentId))
+                .thenReturn(Optional.of(new SourceShipment(sourceShipmentId, DeliveryDerivationType.RETURN)));
+
+        this.deliveryPort.createDerivedDelivery(new CreateDerivedDeliveryCommand(returnShipmentId, false, USER_ID,
+                new DepartmentId(9L)));
+
+        assertThat(savedDelivery().getDestinationDepartmentId()).isEqualTo(new DepartmentId(9L));
+        verify(this.shipmentServicePort, never()).resolveDerivedDestinationDepartment(any());
     }
 
     @Test
@@ -454,8 +454,8 @@ class DeliveryPortImplTest {
         replaced.replaceByPalletDelivery(palletDelivery.getDeliveryId(), USER_ID);
         when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.pallet("pallet-1"), DeliveryType.OUTBOUND))
                 .thenReturn(Optional.of(palletDelivery));
-        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(new ShipmentId(10L)),
-                DeliveryType.OUTBOUND)).thenReturn(Optional.of(shipmentDelivery(new ShipmentId(10L))));
+        when(this.deliveryRepository.findTargetIdsWithCurrentDelivery(DeliveryTargetType.SHIPMENT, List.of("10"),
+                DeliveryType.OUTBOUND)).thenReturn(Set.of("10"));
         when(this.deliveryRepository.findReplacedBy(palletDelivery.getDeliveryId())).thenReturn(List.of(replaced));
 
         this.deliveryPort.unloadPalletDelivery(new UnloadPalletDeliveryCommand(new PalletId("pallet-1"),
@@ -475,7 +475,7 @@ class DeliveryPortImplTest {
         when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(new ShipmentId(10L)),
                 DeliveryType.OUTBOUND)).thenReturn(Optional.of(replaced));
         when(this.deliveryRepository.findReplacedBy(palletDelivery.getDeliveryId())).thenReturn(List.of(replaced));
-        when(this.shipmentServicePort.isCanceled(new ShipmentId(10L))).thenReturn(true);
+        when(this.shipmentServicePort.findCanceled(List.of(new ShipmentId(10L)))).thenReturn(Set.of(new ShipmentId(10L)));
 
         this.deliveryPort.unloadPalletDelivery(new UnloadPalletDeliveryCommand(new PalletId("pallet-1"),
                 List.of(new ShipmentId(10L)), DESTINATION_DEPARTMENT_ID, USER_ID));
@@ -584,15 +584,13 @@ class DeliveryPortImplTest {
     }
 
     @Test
-    void shouldRecalculateDestinationWhenRecipientAddressChanges() {
+    void shouldChangeDestinationWhenShipmentDestinationChanges() {
         final ShipmentId shipmentId = new ShipmentId(10L);
         final Delivery delivery = courierShipmentDelivery(shipmentId);
         when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId),
                 DeliveryType.OUTBOUND)).thenReturn(Optional.of(delivery));
-        when(this.destinationDepartmentResolverPort.resolve(RECIPIENT_ADDRESS))
-                .thenReturn(Optional.of(new DepartmentId(8L)));
 
-        this.deliveryPort.changeRecipientAddress(shipmentId, RECIPIENT_ADDRESS);
+        this.deliveryPort.changeDestinationDepartment(shipmentId, new DepartmentId(8L));
 
         verify(this.deliveryRepository).createOrUpdate(delivery);
         assertThat(publishedEvent(DeliveryModified.class).getSnapshot().destinationDepartmentId())
@@ -600,43 +598,41 @@ class DeliveryPortImplTest {
     }
 
     @Test
-    void shouldNotPublishEventWhenRecalculatedDestinationDidNotChange() {
+    void shouldNotPublishEventWhenDestinationDidNotChange() {
         final ShipmentId shipmentId = new ShipmentId(10L);
         final Delivery delivery = courierShipmentDelivery(shipmentId);
         delivery.assignDestinationDepartment(DESTINATION_DEPARTMENT_ID);
         when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId),
                 DeliveryType.OUTBOUND)).thenReturn(Optional.of(delivery));
-        when(this.destinationDepartmentResolverPort.resolve(RECIPIENT_ADDRESS))
-                .thenReturn(Optional.of(DESTINATION_DEPARTMENT_ID));
 
-        this.deliveryPort.changeRecipientAddress(shipmentId, RECIPIENT_ADDRESS);
+        this.deliveryPort.changeDestinationDepartment(shipmentId, DESTINATION_DEPARTMENT_ID);
 
         verify(this.deliveryRepository, never()).createOrUpdate(any());
         verifyNoInteractions(this.domainEventPublisher);
     }
 
     @Test
-    void shouldNotRecalculateDestinationOfPickupPointDelivery() {
+    void shouldNotChangeDestinationOfPickupPointDelivery() {
         final ShipmentId shipmentId = new ShipmentId(10L);
         when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId),
                 DeliveryType.OUTBOUND)).thenReturn(Optional.of(shipmentDelivery(shipmentId)));
 
-        this.deliveryPort.changeRecipientAddress(shipmentId, RECIPIENT_ADDRESS);
+        this.deliveryPort.changeDestinationDepartment(shipmentId, new DepartmentId(8L));
 
-        verifyNoInteractions(this.destinationDepartmentResolverPort, this.domainEventPublisher);
+        verifyNoInteractions(this.domainEventPublisher);
         verify(this.deliveryRepository, never()).createOrUpdate(any());
     }
 
     @Test
-    void shouldIgnoreRecipientAddressChangeWhenNoActiveShipmentDeliveryExists() {
+    void shouldIgnoreDestinationChangeWhenNoActiveShipmentDeliveryExists() {
         final ShipmentId shipmentId = new ShipmentId(10L);
         when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId),
                 DeliveryType.OUTBOUND)).thenReturn(Optional.empty());
 
-        this.deliveryPort.changeRecipientAddress(shipmentId, RECIPIENT_ADDRESS);
+        this.deliveryPort.changeDestinationDepartment(shipmentId, new DepartmentId(8L));
 
         verify(this.deliveryRepository, never()).createOrUpdate(any());
-        verifyNoInteractions(this.destinationDepartmentResolverPort, this.domainEventPublisher);
+        verifyNoInteractions(this.domainEventPublisher);
     }
 
     @Test
@@ -714,8 +710,6 @@ class DeliveryPortImplTest {
                 .isInstanceOf(DeliveryNotFoundException.class);
     }
 
-    private static final RecipientAddress RECIPIENT_ADDRESS =
-            new RecipientAddress("Warszawa", "Długa 1", "00-001", "PL");
 
     private Delivery savedDelivery() {
         final ArgumentCaptor<Delivery> saved = ArgumentCaptor.forClass(Delivery.class);

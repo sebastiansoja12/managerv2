@@ -1,7 +1,6 @@
 package com.warehouse.billing.customer.infrastructure.adapter.primary;
 
 import com.warehouse.billing.customer.domain.exception.BillingCustomerException;
-import com.warehouse.billing.payment.infrastructure.adapter.primary.ExternalPaymentController;
 import com.warehouse.commonassets.exception.ProblemDetails;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,7 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @Order(0)
-@RestControllerAdvice(assignableTypes = {BillingCustomerController.class, ExternalPaymentController.class})
+@RestControllerAdvice(assignableTypes = BillingCustomerController.class)
 public class BillingCustomerExceptionHandler {
 
     @ExceptionHandler(BillingCustomerException.class)

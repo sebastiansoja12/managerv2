@@ -5,10 +5,12 @@ import java.util.function.Supplier;
 import com.warehouse.mcp.domain.exception.McpInvalidRequestException;
 import com.warehouse.mcp.domain.exception.McpToolAccessException;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class McpToolExecutor {
+
+    private static final Logger log = LoggerFactory.getLogger(McpToolExecutor.class);
 
     private static final String REQUEST_FAILED =
             "The request could not be completed. The resource may not exist or you may not have access to it.";

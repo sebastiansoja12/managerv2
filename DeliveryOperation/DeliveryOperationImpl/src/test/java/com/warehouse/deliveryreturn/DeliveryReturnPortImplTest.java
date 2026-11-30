@@ -86,15 +86,12 @@ public class DeliveryReturnPortImplTest {
 
 	@Test
 	void shouldThrowWhenTrackingNumberIsUnknown() {
-		// given
 		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(2L, DeliveryStatus.RETURN, "KT1",
 				"abc", "12345");
 		final DeliveryReturnRequest deliveryReturnRequest = buildDeliveryReturnRequest(ProcessType.RETURN,
 				deviceInformation, deliveryReturnDetails);
 		when(shipmentIdentificationServicePort.findShipmentId(new TrackingNumber("TN-2"))).thenReturn(Optional.empty());
-		// when
 		final Executable executable = () -> returnPort.deliverReturn(deliveryReturnRequest);
-		// then
 		final ShipmentNotIdentifiedException exception = assertThrows(ShipmentNotIdentifiedException.class, executable);
 		assertEquals("Shipment with tracking number TN-2 not found", exception.getMessage());
 		verify(returnTokenServicePort, never()).validate(any());
@@ -102,62 +99,49 @@ public class DeliveryReturnPortImplTest {
 
 	@Test
 	void shouldThrowEmptyDeliveryReturnRequestException() {
-		// given
 		final String message = "Delivery return request cannot be null";
-		// when
 		final Executable executable = () -> returnPort.deliverReturn(null);
-		// then
 		final DeliveryRequestException exception = assertThrows(DeliveryRequestException.class, executable);
 		assertEquals(message, exception.getMessage());
 	}
 
 	@Test
 	void shouldThrowEmptyDeliveryReturnDetailsException() {
-		// given
 		final String message = "Delivery return details cannot be null";
 
 		final DeliveryReturnRequest deliveryReturnRequest = buildDeliveryReturnRequest(ProcessType.RETURN,
 				deviceInformation, null);
-		// when
 		final Executable executable = () -> returnPort.deliverReturn(deliveryReturnRequest);
-		// then
 		final DeliveryReturnDetailsException exception = assertThrows(DeliveryReturnDetailsException.class, executable);
 		assertEquals(message, exception.getMessage());
 	}
 
 	@Test
 	void shouldThrowProcessTypeException() {
-		// given
 		final String message = "Wrong process type";
 		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(1L, DeliveryStatus.DELIVERY, "KT1",
 				"abc", "token");
 		final DeliveryReturnRequest deliveryReturnRequest = buildDeliveryReturnRequest(ProcessType.REJECT,
 				deviceInformation, deliveryReturnDetails);
-		// when
 		final Executable executable = () -> returnPort.deliverReturn(deliveryReturnRequest);
-		// then
 		final WrongProcessTypeException exception = assertThrows(WrongProcessTypeException.class, executable);
 		assertEquals(message, exception.getMessage());
 	}
 
 	@Test
 	void shouldThrowWrongDeliveryException() {
-		// given
 		final String message = "Wrong delivery status";
 		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(1L, DeliveryStatus.SENDER, "KT1",
 				"abc", "token");
 		final DeliveryReturnRequest deliveryReturnRequest = buildDeliveryReturnRequest(ProcessType.RETURN,
 				deviceInformation, deliveryReturnDetails);
-		// when
 		final Executable executable = () -> returnPort.deliverReturn(deliveryReturnRequest);
-		// then
 		final WrongDeliveryStatusException exception = assertThrows(WrongDeliveryStatusException.class, executable);
 		assertEquals(message, exception.getMessage());
 	}
 
 	@Test
 	void shouldStopProcessAndReturnErrorWhenReturnTokenIsWrong() {
-		// given
 		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(1L, DeliveryStatus.RETURN, "KT1",
 				"abc", "wrong-token");
 		final DeliveryReturnRequest deliveryReturnRequest = buildDeliveryReturnRequest(ProcessType.RETURN,
@@ -165,10 +149,8 @@ public class DeliveryReturnPortImplTest {
 		when(returnTokenServicePort.validate(any()))
 				.thenReturn(ReturnTokenValidationResult.invalid(new ShipmentId(1L)));
 
-		// when
 		final DeliveryReturnResponse response = returnPort.deliverReturn(deliveryReturnRequest);
 
-		// then
 		assertEquals(1, response.getDeliveryReturnResponseDetails().size());
 		assertEquals("Wrong return token", response.getDeliveryReturnResponseDetails().getFirst().getErrorMessage());
 		assertEquals(UpdateStatus.NOT_OK, response.getDeliveryReturnResponseDetails().getFirst().getUpdateStatus());
@@ -179,7 +161,6 @@ public class DeliveryReturnPortImplTest {
 
 	@Test
 	void shouldUpdateShipmentWhenReturnTokenIsValid() {
-		// given
 		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(1L, DeliveryStatus.RETURN, "KT1",
 				"abc", "12345");
 		final DeliveryReturnRequest deliveryReturnRequest = buildDeliveryReturnRequest(ProcessType.RETURN,
@@ -191,10 +172,8 @@ public class DeliveryReturnPortImplTest {
 		when(returnShipmentServicePort.returnShipment(any(), any()))
 				.thenReturn(ShipmentReturnResult.returned(new ShipmentId(77L), new TrackingNumber("FTM-RET-77")));
 
-		// when
 		final DeliveryReturnResponse response = returnPort.deliverReturn(deliveryReturnRequest);
 
-		// then
 		assertEquals(UpdateStatus.OK, response.getDeliveryReturnResponseDetails().getFirst().getUpdateStatus());
 		assertEquals("12345", response.getDeliveryReturnResponseDetails().getFirst().getReturnToken().value());
 		assertEquals(new ShipmentId(77L), response.getDeliveryReturnResponseDetails().getFirst().getNewShipmentId());
@@ -205,7 +184,6 @@ public class DeliveryReturnPortImplTest {
 
 	@Test
 	void shouldReportShipmentThatCouldNotBeReturned() {
-		// given
 		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(1L, DeliveryStatus.RETURN, "KT1",
 				"abc", "12345");
 		final DeliveryReturnRequest deliveryReturnRequest = buildDeliveryReturnRequest(ProcessType.RETURN,
@@ -217,10 +195,8 @@ public class DeliveryReturnPortImplTest {
 		when(returnShipmentServicePort.returnShipment(any(), any()))
 				.thenReturn(ShipmentReturnResult.failed("Cannot return shipment in current status"));
 
-		// when
 		final DeliveryReturnResponse response = returnPort.deliverReturn(deliveryReturnRequest);
 
-		// then
 		assertEquals(UpdateStatus.NOT_OK, response.getDeliveryReturnResponseDetails().getFirst().getUpdateStatus());
 		assertEquals("Cannot return shipment in current status",
 				response.getDeliveryReturnResponseDetails().getFirst().getErrorMessage());

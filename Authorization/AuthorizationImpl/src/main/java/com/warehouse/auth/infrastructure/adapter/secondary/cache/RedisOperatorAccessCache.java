@@ -1,7 +1,8 @@
 package com.warehouse.auth.infrastructure.adapter.secondary.cache;
 
 import com.warehouse.commonassets.identificator.OperatorId;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
@@ -10,8 +11,9 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-@Slf4j
 public class RedisOperatorAccessCache implements OperatorAccessCache {
+
+    private static final Logger log = LoggerFactory.getLogger(RedisOperatorAccessCache.class);
 
     static final Duration SESSION_REVOCATION_TTL = Duration.ofMinutes(1);
 

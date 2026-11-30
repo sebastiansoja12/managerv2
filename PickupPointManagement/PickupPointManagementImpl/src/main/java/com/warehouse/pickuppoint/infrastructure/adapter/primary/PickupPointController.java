@@ -15,6 +15,7 @@ import com.warehouse.pickuppoint.domain.enumeration.PickupPointCapability;
 import com.warehouse.pickuppoint.domain.enumeration.PickupPointShipmentSize;
 import com.warehouse.pickuppoint.domain.enumeration.PickupPointStatus;
 import com.warehouse.pickuppoint.domain.enumeration.PickupPointType;
+import com.warehouse.pickuppoint.domain.exception.PickupPointTypeNotEnabledException;
 import com.warehouse.pickuppoint.domain.exception.InvalidPickupPointConfigurationException;
 import com.warehouse.pickuppoint.domain.exception.InvalidPickupPointStatusTransitionException;
 import com.warehouse.pickuppoint.domain.exception.PickupPointUnavailableException;
@@ -185,6 +186,7 @@ public class PickupPointController {
             InvalidPickupPointStatusTransitionException.class,
             PickupPointDepartmentNotFoundException.class,
             PickupPointUnavailableException.class,
+            PickupPointTypeNotEnabledException.class,
             MethodArgumentNotValidException.class
     })
     public ResponseEntity<PickupPointErrorApi> handleInvalidRequest(final Exception exception) {

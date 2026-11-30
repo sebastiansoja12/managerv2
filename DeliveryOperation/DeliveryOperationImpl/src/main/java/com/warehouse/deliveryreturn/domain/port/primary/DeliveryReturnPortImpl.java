@@ -18,16 +18,17 @@ import com.warehouse.deliveryreturn.domain.service.DeliveryReturnService;
 import com.warehouse.deliveryreturn.domain.vo.*;
 import com.warehouse.terminal.DeviceInformation;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.warehouse.deliveryreturn.domain.exception.ShipmentNotIdentifiedException;
 import com.warehouse.deliveryreturn.domain.port.secondary.ShipmentIdentificationServicePort;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import java.util.Map;
 import com.warehouse.commonassets.identificator.ShipmentId;
 
-
-@Slf4j
 public class DeliveryReturnPortImpl implements DeliveryReturnPort {
+
+    private static final Logger log = LoggerFactory.getLogger(DeliveryReturnPortImpl.class);
 
     private final DeliveryReturnService deliveryReturnService;
 

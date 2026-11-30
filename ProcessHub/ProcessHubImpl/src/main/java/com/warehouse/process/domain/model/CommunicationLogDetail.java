@@ -12,8 +12,6 @@ import com.warehouse.process.domain.vo.CommunicationLogId;
 import com.warehouse.process.domain.vo.DeviceValidation;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
 
-import lombok.Builder;
-
 public class CommunicationLogDetail {
 
     private final CommunicationLogId communicationLogId;
@@ -32,7 +30,6 @@ public class CommunicationLogDetail {
     private Instant updatedAt;
     private String faultDescription;
 
-    @Builder
     private CommunicationLogDetail(final CommunicationLogId communicationLogId,
                                    final DeviceId deviceId,
                                    final ProcessType processType,
@@ -226,5 +223,104 @@ public class CommunicationLogDetail {
 
     public UserId getUpdatedBy() {
         return updatedBy;
+    }
+
+    public static CommunicationLogDetailBuilder builder() {
+        return new CommunicationLogDetailBuilder();
+    }
+
+    public static class CommunicationLogDetailBuilder {
+
+        private CommunicationLogId communicationLogId;
+        private DeviceId deviceId;
+        private ProcessType processType;
+        private ServiceType serviceType;
+        private UserId createdBy;
+        private UserId updatedBy;
+        private DepartmentCode departmentCode;
+        private String sourceService;
+        private String targetService;
+        private String request;
+        private String response;
+        private Instant createdAt;
+        private Instant updatedAt;
+        private String faultDescription;
+
+        CommunicationLogDetailBuilder() {
+        }
+
+        public CommunicationLogDetailBuilder communicationLogId(final CommunicationLogId communicationLogId) {
+            this.communicationLogId = communicationLogId;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder deviceId(final DeviceId deviceId) {
+            this.deviceId = deviceId;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder processType(final ProcessType processType) {
+            this.processType = processType;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder serviceType(final ServiceType serviceType) {
+            this.serviceType = serviceType;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder createdBy(final UserId createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder updatedBy(final UserId updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder departmentCode(final DepartmentCode departmentCode) {
+            this.departmentCode = departmentCode;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder sourceService(final String sourceService) {
+            this.sourceService = sourceService;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder targetService(final String targetService) {
+            this.targetService = targetService;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder request(final String request) {
+            this.request = request;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder response(final String response) {
+            this.response = response;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder createdAt(final Instant createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder updatedAt(final Instant updatedAt) {
+            this.updatedAt = updatedAt;
+            return this;
+        }
+
+        public CommunicationLogDetailBuilder faultDescription(final String faultDescription) {
+            this.faultDescription = faultDescription;
+            return this;
+        }
+
+        public CommunicationLogDetail build() {
+            return new CommunicationLogDetail(communicationLogId, deviceId, processType, serviceType, createdBy, updatedBy, departmentCode, sourceService, targetService, request, response, createdAt, updatedAt, faultDescription);
+        }
     }
 }

@@ -21,13 +21,10 @@ public class SupplierTokenResponseMapperTest {
     
     @Test
     void shouldMapToDeliveryTokenResponseDto() {
-        // given
         final DeliveryTokenResponse response = new DeliveryTokenResponse(
                 createDeliveryPackageResponses(), "abc"
         );
-        // when
         final DeliveryTokenResponseDto responseDto = mapper.map(response);
-        // then
         assertEquals(response.getSupplierCode(), responseDto.getSupplierCode());
     }
 

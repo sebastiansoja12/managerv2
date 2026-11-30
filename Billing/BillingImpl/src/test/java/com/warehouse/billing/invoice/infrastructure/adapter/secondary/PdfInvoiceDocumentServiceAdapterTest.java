@@ -5,7 +5,6 @@ import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import com.warehouse.billing.invoice.domain.model.Invoice;
 import com.warehouse.billing.invoice.domain.model.InvoiceFixture;
 import com.warehouse.billing.invoice.domain.vo.InvoiceDocument;
-import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.document.api.DocumentFile;
 import com.warehouse.document.api.DocumentMetadata;
 import com.warehouse.document.api.DocumentStorageApiService;
@@ -35,7 +34,7 @@ class PdfInvoiceDocumentServiceAdapterTest {
 
     @Test
     void shouldStoreInvoicePdfWithPolishCharacters() throws IOException {
-        final Invoice invoice = InvoiceFixture.invoice(new PaymentId(1L), 1);
+        final Invoice invoice = InvoiceFixture.invoice(InvoiceFixture.PRICE_QUOTE_ID, 1);
 
         final UUID documentId = this.adapter.store(invoice, USER_ID);
 
@@ -49,7 +48,7 @@ class PdfInvoiceDocumentServiceAdapterTest {
         assertThat(metadata.sizeBytes()).isEqualTo(file.getValue().content().length);
         final String text = new PdfTextExtractor(new PdfReader(file.getValue().content())).getTextFromPage(1);
         assertThat(text).contains("FV/2026/11/0001", "Żółkiewskiego", "Kraków", "Przesyłka", "zapłaty",
-                "18,45");
+                "18,45", "27.11.2026");
     }
 
     @Test

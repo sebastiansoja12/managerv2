@@ -1,6 +1,5 @@
 package com.warehouse.routetracker.domain.model;
 
-
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.SupplierId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
@@ -9,22 +8,31 @@ import com.warehouse.routetracker.domain.enumeration.ProcessType;
 import com.warehouse.routetracker.domain.vo.Error;
 import com.warehouse.routetracker.domain.vo.TerminalId;
 import com.warehouse.routetracker.infrastructure.adapter.primary.api.ShipmentId;
-import lombok.*;
 
 import java.util.UUID;
 import java.util.Objects;
 
-@Builder
-@EqualsAndHashCode
-@Getter
-@AllArgsConstructor
-@NoArgsConstructor
 public class RouteLogRecord {
     private UUID id;
     private ShipmentId shipmentId;
     private RouteLogRecordDetails routeLogRecordDetails;
     private String returnCode;
     private String faultDescription;
+
+    public RouteLogRecord() {
+    }
+
+    public RouteLogRecord(final UUID id,
+                          final ShipmentId shipmentId,
+                          final RouteLogRecordDetails routeLogRecordDetails,
+                          final String returnCode,
+                          final String faultDescription) {
+        this.id = id;
+        this.shipmentId = shipmentId;
+        this.routeLogRecordDetails = routeLogRecordDetails;
+        this.returnCode = returnCode;
+        this.faultDescription = faultDescription;
+    }
 
     public RouteLogRecordDetails getRouteLogRecordDetails() {
         if (routeLogRecordDetails == null) {
@@ -137,10 +145,91 @@ public class RouteLogRecord {
         return switch (shipmentStatus) {
             case PLANNED, CREATED, PREPARED, ACCEPTED -> ProcessType.CREATED;
             case REROUTE -> ProcessType.REROUTE;
-            case COLLECTED, SENT, HANDOVER, DELIVERY, LOST -> ProcessType.ROUTE;
+            case COLLECTED, SENT, OUT_FOR_DELIVERY, HANDOVER, DELIVERY, LOST -> ProcessType.ROUTE;
             case RETURN -> ProcessType.RETURN;
             case REDIRECT -> ProcessType.REDIRECT;
             case CANCELED -> ProcessType.CANCELED;
         };
+    }
+
+    public static RouteLogRecordBuilder builder() {
+        return new RouteLogRecordBuilder();
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public ShipmentId getShipmentId() {
+        return shipmentId;
+    }
+
+    public String getReturnCode() {
+        return returnCode;
+    }
+
+    public String getFaultDescription() {
+        return faultDescription;
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof RouteLogRecord other)) {
+            return false;
+        }
+        return Objects.equals(id, other.id)
+                && Objects.equals(shipmentId, other.shipmentId)
+                && Objects.equals(routeLogRecordDetails, other.routeLogRecordDetails)
+                && Objects.equals(returnCode, other.returnCode)
+                && Objects.equals(faultDescription, other.faultDescription);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, shipmentId, routeLogRecordDetails, returnCode, faultDescription);
+    }
+
+    public static class RouteLogRecordBuilder {
+
+        private UUID id;
+        private ShipmentId shipmentId;
+        private RouteLogRecordDetails routeLogRecordDetails;
+        private String returnCode;
+        private String faultDescription;
+
+        RouteLogRecordBuilder() {
+        }
+
+        public RouteLogRecordBuilder id(final UUID id) {
+            this.id = id;
+            return this;
+        }
+
+        public RouteLogRecordBuilder shipmentId(final ShipmentId shipmentId) {
+            this.shipmentId = shipmentId;
+            return this;
+        }
+
+        public RouteLogRecordBuilder routeLogRecordDetails(final RouteLogRecordDetails routeLogRecordDetails) {
+            this.routeLogRecordDetails = routeLogRecordDetails;
+            return this;
+        }
+
+        public RouteLogRecordBuilder returnCode(final String returnCode) {
+            this.returnCode = returnCode;
+            return this;
+        }
+
+        public RouteLogRecordBuilder faultDescription(final String faultDescription) {
+            this.faultDescription = faultDescription;
+            return this;
+        }
+
+        public RouteLogRecord build() {
+            return new RouteLogRecord(id, shipmentId, routeLogRecordDetails, returnCode, faultDescription);
+        }
     }
 }

@@ -8,7 +8,7 @@ import com.warehouse.billing.invoice.domain.model.Invoice;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.entity.InvoiceEntity;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.mapper.InvoicePersistenceMapper;
 import com.warehouse.commonassets.identificator.InvoiceId;
-import com.warehouse.commonassets.identificator.PaymentId;
+import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.repository.Criteria;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 
@@ -38,6 +38,14 @@ public class InvoiceRepositoryImpl implements InvoiceRepository {
     }
 
     @Override
+    public void delete(final Invoice invoice) {
+        this.repository.createCriteria(InvoiceEntity.class)
+                .eq("invoiceId.value", invoice.id().value())
+                .one()
+                .ifPresent(this.repository::delete);
+    }
+
+    @Override
     public Optional<Invoice> findById(final InvoiceId invoiceId) {
         return this.repository.createCriteria(InvoiceEntity.class)
                 .eq("invoiceId.value", invoiceId.value())
@@ -46,9 +54,9 @@ public class InvoiceRepositoryImpl implements InvoiceRepository {
     }
 
     @Override
-    public Optional<Invoice> findByPayment(final PaymentId paymentId, final InvoiceType type) {
+    public Optional<Invoice> findByPriceQuote(final PriceQuoteId priceQuoteId, final InvoiceType type) {
         return this.repository.createCriteria(InvoiceEntity.class)
-                .eq("paymentId.value", paymentId.value())
+                .eq("priceQuoteId.value", priceQuoteId.value())
                 .eq("type", type)
                 .one()
                 .map(this.persistenceMapper::toDomain);

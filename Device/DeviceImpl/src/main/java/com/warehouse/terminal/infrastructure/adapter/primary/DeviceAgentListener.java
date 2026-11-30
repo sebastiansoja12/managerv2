@@ -10,13 +10,15 @@ import com.warehouse.terminal.event.DeviceEvent;
 import com.warehouse.terminal.event.DeviceSettingsEvent;
 import com.warehouse.terminal.event.DeviceUpdateEvent;
 import com.warehouse.terminal.event.DeviceValidationEvent;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @Component
 public class DeviceAgentListener {
+
+    private static final Logger log = LoggerFactory.getLogger(DeviceAgentListener.class);
 
     private final DeviceValidatorService deviceValidatorService;
 
@@ -39,7 +41,6 @@ public class DeviceAgentListener {
     public void handle(final DeviceUpdateEvent event) {
         logEvent(event);
         final DeviceUpdateRequestDto deviceUpdateRequest = event.getDeviceUpdateRequest();
-        //devicePort.changeVersionTo(DeviceVersionRequest.from(deviceUpdateRequest));
     }
 
     @EventListener

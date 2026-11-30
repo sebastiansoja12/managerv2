@@ -5,7 +5,7 @@
     <parent>
         <artifactId>DeliveryOperation</artifactId>
         <groupId>com.warehouse</groupId>
-        <version>2026.4-SNAPSHOT</version>
+        <version>1.0.0-RC-SNAPSHOT</version>
     </parent>
 
     <artifactId>DeliveryOperationApi</artifactId>
@@ -33,10 +33,6 @@
             <groupId>com.warehouse</groupId>
             <artifactId>SupplierServiceManagementApi</artifactId>
             <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>

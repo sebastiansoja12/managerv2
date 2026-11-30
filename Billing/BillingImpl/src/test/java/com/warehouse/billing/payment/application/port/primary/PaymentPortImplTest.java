@@ -5,8 +5,11 @@ import com.warehouse.billing.payment.application.port.primary.command.OpenPaymen
 import com.warehouse.billing.payment.application.port.primary.command.RecordCounterPaymentCommand;
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentDeadlineServicePort;
+import com.warehouse.billing.payment.application.port.secondary.PaymentGatewayServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
+import com.warehouse.billing.payment.application.service.CheckoutCloser;
+import com.warehouse.billing.payment.application.service.ManualPaymentService;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentConfirmationService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentFinder;
@@ -18,6 +21,8 @@ import com.warehouse.billing.payment.domain.enumeration.PaymentStatus;
 import com.warehouse.billing.payment.domain.event.PaymentPaid;
 import com.warehouse.billing.payment.domain.exception.PaymentException;
 import com.warehouse.billing.payment.domain.model.Payment;
+import com.warehouse.billing.payment.domain.vo.CheckoutSession;
+import com.warehouse.billing.payment.domain.model.PaymentFixture;
 import com.warehouse.billing.payment.domain.service.PaymentFactory;
 import com.warehouse.billing.payment.domain.vo.PaymentActor;
 import com.warehouse.billing.pricing.application.port.primary.PricingPort;
@@ -62,6 +67,8 @@ class PaymentPortImplTest {
 
     private DomainEventPublisher domainEventPublisher;
 
+    private PaymentGatewayServicePort paymentGatewayServicePort;
+
     private PaymentPortImpl paymentPort;
 
     @BeforeEach
@@ -69,6 +76,7 @@ class PaymentPortImplTest {
         this.paymentRepository = new InMemoryPaymentRepository();
         this.pricingPort = mock(PricingPort.class);
         this.domainEventPublisher = mock(DomainEventPublisher.class);
+        this.paymentGatewayServicePort = mock(PaymentGatewayServicePort.class);
         final PaymentDeadlineServicePort paymentDeadlineServicePort = mock(PaymentDeadlineServicePort.class);
         final PaymentActorServicePort paymentActorServicePort = mock(PaymentActorServicePort.class);
         final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
@@ -80,7 +88,8 @@ class PaymentPortImplTest {
                 paymentActorServicePort, this.domainEventPublisher, clock, mock(OnlineCheckoutService.class),
                 mock(OnlinePaymentConfirmationService.class), mock(PaymentQuoteLookupServicePort.class),
                 mock(PaymentOperatorContextServicePort.class), mock(OnlinePaymentFinder.class),
-                mock(PaymentExpiryService.class), mock(PaymentRefundService.class));
+                mock(PaymentExpiryService.class), mock(PaymentRefundService.class),
+                new CheckoutCloser(this.paymentGatewayServicePort), mock(ManualPaymentService.class));
     }
 
     @Test
@@ -161,6 +170,21 @@ class PaymentPortImplTest {
     }
 
     @Test
+    void shouldCloseOpenCheckoutWhenPaidAtCounter() {
+        final Payment pending = PaymentFixture.pending();
+        pending.attachCheckout(new CheckoutSession("cs_open", "https://checkout/cs_open", NOW.plusSeconds(3600)),
+                NOW);
+        this.paymentRepository.save(pending);
+
+        this.paymentPort.recordCounterPayment(new RecordCounterPaymentCommand(PRICE_QUOTE_ID, PaymentMethod.CASH,
+                null));
+
+        assertThat(this.paymentPort.findByPriceQuote(PRICE_QUOTE_ID).orElseThrow().status())
+                .isEqualTo(PaymentStatus.PAID);
+        verify(this.paymentGatewayServicePort).expireCheckout("cs_open");
+    }
+
+    @Test
     void shouldRejectStripeMethodForCounterPayment() {
         this.paymentPort.open(new OpenPaymentCommand(PRICE_QUOTE_ID, true));
 
@@ -195,7 +219,7 @@ class PaymentPortImplTest {
         return new PriceQuote(PRICE_QUOTE_ID, new PriceListId(1L), Currency.PLN,
                 List.of(new PriceQuoteLine(PriceQuoteLineType.BASE, "Base", pln("14.00"), pln("3.22"),
                         pln("17.22"))),
-                new BigDecimal("23.000"), QUOTED_AT);
+                new BigDecimal("23.000"), QUOTED_AT, null);
     }
 
     private Money pln(final String amount) {

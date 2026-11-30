@@ -13,5 +13,6 @@ public enum ShipmentStatus {
     RETURN,
     REDIRECT,
     CANCELED,
-    LOST
+    LOST,
+    OUT_FOR_DELIVERY
 }

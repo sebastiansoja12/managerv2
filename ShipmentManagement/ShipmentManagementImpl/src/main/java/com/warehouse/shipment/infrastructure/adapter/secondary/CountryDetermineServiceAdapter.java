@@ -4,11 +4,12 @@ import com.warehouse.shipment.application.port.secondary.CountryDetermineService
 import com.warehouse.shipment.domain.vo.LocationInfo;
 import com.warehouse.shipment.domain.vo.ShipmentCountry;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-
-@Slf4j
 public class CountryDetermineServiceAdapter implements CountryDetermineServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(CountryDetermineServiceAdapter.class);
 
     @Override
     public ShipmentCountry determineCountry(final LocationInfo locationInfo) {

@@ -9,11 +9,7 @@ import jakarta.persistence.Embedded;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "fleettracking.TrackingPositionEntity")
 @Table(name = "tracking_position")
 public class TrackingPositionEntity extends BelongsToOperator {
@@ -29,11 +25,26 @@ public class TrackingPositionEntity extends BelongsToOperator {
     @Embedded
     private PositionEmbeddable position;
 
+    public TrackingPositionEntity() {
+    }
+
     public TrackingPositionEntity(final TrackingPositionId trackingPositionId,
                                   final TrackingSessionId trackingSessionId,
                                   final PositionEmbeddable position) {
         this.trackingPositionId = trackingPositionId;
         this.trackingSessionId = trackingSessionId;
         this.position = position;
+    }
+
+    public TrackingPositionId getTrackingPositionId() {
+        return trackingPositionId;
+    }
+
+    public TrackingSessionId getTrackingSessionId() {
+        return trackingSessionId;
+    }
+
+    public PositionEmbeddable getPosition() {
+        return position;
     }
 }

@@ -19,10 +19,12 @@ import com.warehouse.terminal.DeviceApiService;
 import com.warehouse.terminal.response.DeviceAuthenticationResponseDto;
 
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class DeviceContextAuthenticator {
+
+    private static final Logger log = LoggerFactory.getLogger(DeviceContextAuthenticator.class);
 
     private final DeviceApiService deviceApiService;
 

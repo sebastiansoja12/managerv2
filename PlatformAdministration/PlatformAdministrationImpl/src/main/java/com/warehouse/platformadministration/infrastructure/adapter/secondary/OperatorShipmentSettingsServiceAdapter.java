@@ -45,6 +45,13 @@ public class OperatorShipmentSettingsServiceAdapter implements OperatorShipmentS
                 () -> operatorConfigurationApiService.updateCurrentShipmentConfiguration(configuration)));
     }
 
+    @Override
+    public OperatorShipmentSettings updatePaymentsEnabled(final OperatorScope operatorScope,
+                                                          final boolean paymentsEnabled) {
+        return toSettings(operatorScopeExecutor.execute(operatorScope,
+                () -> operatorConfigurationApiService.updateCurrentPaymentsEnabled(paymentsEnabled)));
+    }
+
     private OperatorShipmentSettings toSettings(final ShipmentConfigurationDto configuration) {
         return new OperatorShipmentSettings(objectMapper.convertValue(configuration, SETTINGS_TYPE));
     }

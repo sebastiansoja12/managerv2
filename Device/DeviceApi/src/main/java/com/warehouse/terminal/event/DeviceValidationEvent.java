@@ -7,8 +7,6 @@ import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.terminal.dto.DeviceValidationRequestDto;
 
-import lombok.Builder;
-
 public class DeviceValidationEvent extends DeviceEvent implements AgentEvent {
 
     private final DeviceValidationRequestDto deviceValidationRequest;
@@ -17,7 +15,6 @@ public class DeviceValidationEvent extends DeviceEvent implements AgentEvent {
     private final ServiceType sourceServiceType;
     private final ServiceType targetServiceType;
 
-    @Builder
     public DeviceValidationEvent(
             final DeviceValidationRequestDto deviceValidationRequest, final Instant timestamp, final ProcessId processId,
             final ProcessType processType,
@@ -48,5 +45,50 @@ public class DeviceValidationEvent extends DeviceEvent implements AgentEvent {
 
     public ServiceType getTargetServiceType() {
         return targetServiceType;
+    }
+
+    public static DeviceValidationEventBuilder builder() {
+        return new DeviceValidationEventBuilder();
+    }
+
+    public static class DeviceValidationEventBuilder {
+
+        private DeviceValidationRequestDto deviceValidationRequest;
+        private Instant timestamp;
+        private ProcessId processId;
+        private ProcessType processType;
+        private ServiceType sourceServiceType;
+
+        DeviceValidationEventBuilder() {
+        }
+
+        public DeviceValidationEventBuilder deviceValidationRequest(final DeviceValidationRequestDto deviceValidationRequest) {
+            this.deviceValidationRequest = deviceValidationRequest;
+            return this;
+        }
+
+        public DeviceValidationEventBuilder timestamp(final Instant timestamp) {
+            this.timestamp = timestamp;
+            return this;
+        }
+
+        public DeviceValidationEventBuilder processId(final ProcessId processId) {
+            this.processId = processId;
+            return this;
+        }
+
+        public DeviceValidationEventBuilder processType(final ProcessType processType) {
+            this.processType = processType;
+            return this;
+        }
+
+        public DeviceValidationEventBuilder sourceServiceType(final ServiceType sourceServiceType) {
+            this.sourceServiceType = sourceServiceType;
+            return this;
+        }
+
+        public DeviceValidationEvent build() {
+            return new DeviceValidationEvent(deviceValidationRequest, timestamp, processId, processType, sourceServiceType);
+        }
     }
 }

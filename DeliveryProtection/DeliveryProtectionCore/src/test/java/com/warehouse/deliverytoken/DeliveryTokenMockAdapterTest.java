@@ -23,25 +23,20 @@ public class DeliveryTokenMockAdapterTest {
 
     @Test
     void shouldProtectDelivery() {
-        // given
         final DeliveryTokenRequest request = new DeliveryTokenRequest(
                 createDeliveryRequests(1L, null, null, null, "1"),
                 new Supplier("dwvscq")
         );
-        // when
         final DeliveryTokenResponse response = deliveryTokenMockAdapter.protect(request);
-        // then
         assertThat(response).isNotNull();
     }
 
     @Test
     void shouldNotProtectDeliveryWhenSupplierHasNoneAccessToDeliveries() {
-        // given
         final DeliveryTokenRequest request = new DeliveryTokenRequest(
                 createDeliveryRequests(1L, null, null, null, "1"),
                 new Supplier("abc")
         );
-        // when && then
         assertThrows(SupplierNotAllowedException.class, ()
                 -> deliveryTokenMockAdapter.protect(request));
     }

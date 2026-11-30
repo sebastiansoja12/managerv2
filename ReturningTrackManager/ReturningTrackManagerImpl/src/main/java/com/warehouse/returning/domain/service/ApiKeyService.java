@@ -1,6 +1,6 @@
 package com.warehouse.returning.domain.service;
 
-import java.security.Key;
+import java.security.PublicKey;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.provider.JwtProvider;
+import com.warehouse.returning.domain.provider.JwtPublicKeys;
 import com.warehouse.returning.domain.vo.DecodedApiOperator;
 import com.warehouse.returning.domain.vo.UserId;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.RestException;
@@ -15,8 +16,6 @@ import com.warehouse.returning.infrastructure.adapter.secondary.exception.RestEx
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
 
 @Service
 public class ApiKeyService {
@@ -27,15 +26,18 @@ public class ApiKeyService {
 
     private final JwtProvider jwtProvider;
 
+    private final PublicKey verificationKey;
+
     public ApiKeyService(final JwtProvider jwtProvider) {
         this.jwtProvider = jwtProvider;
+        this.verificationKey = JwtPublicKeys.parse(jwtProvider.getPublicKey());
     }
 
     public DecodedApiOperator decodeJwt(final String token) {
         try {
             final Claims claims = Jwts
                     .parserBuilder()
-                    .setSigningKey(getSigningKey())
+                    .setSigningKey(this.verificationKey)
                     .requireIssuer(jwtProvider.getIssuer())
                     .requireAudience(jwtProvider.getAudience())
                     .build()
@@ -72,10 +74,5 @@ public class ApiKeyService {
             }
         }
         return null;
-    }
-
-    private Key getSigningKey() {
-        final byte[] keyBytes = Decoders.BASE64.decode(jwtProvider.getSecretKey());
-        return Keys.hmacShaKeyFor(keyBytes);
     }
 }

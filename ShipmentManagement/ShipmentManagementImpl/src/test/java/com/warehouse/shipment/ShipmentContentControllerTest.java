@@ -1,5 +1,7 @@
 package com.warehouse.shipment;
 
+import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.ShipmentId;
@@ -37,11 +39,15 @@ class ShipmentContentControllerTest {
     @Mock
     private ShipmentContentPort shipmentContentPort;
 
+    @Mock
+    private ShipmentPort shipmentPort;
+
     private ShipmentContentController controller;
 
     @BeforeEach
     void setUp() {
-        this.controller = new ShipmentContentController(this.shipmentContentPort, new ShipmentContentApiMapper());
+        this.controller = new ShipmentContentController(this.shipmentContentPort, this.shipmentPort,
+                new ShipmentContentApiMapper());
     }
 
     @Test
@@ -53,7 +59,7 @@ class ShipmentContentControllerTest {
         when(this.shipmentContentPort.addDocument(eq(SHIPMENT_ID), eq("incident-1.jpg"), eq("image/jpeg"),
                 any(byte[].class))).thenReturn(document);
 
-        final ResponseEntity<ShipmentDocumentResponseApi> response = this.controller.addPhoto(42L, file);
+        final ResponseEntity<ShipmentDocumentResponseApi> response = this.controller.addPhoto(42L, null, file);
 
         assertThat(response.getStatusCode().value()).isEqualTo(201);
         verify(this.shipmentContentPort).addDocument(SHIPMENT_ID, "incident-1.jpg", "image/jpeg", content);
@@ -68,7 +74,7 @@ class ShipmentContentControllerTest {
         when(this.shipmentContentPort.addDocument(eq(SHIPMENT_ID), eq("invoice.pdf"), eq("application/pdf"),
                 any(byte[].class))).thenReturn(document);
 
-        final ResponseEntity<ShipmentDocumentResponseApi> response = this.controller.addDocument(42L, file);
+        final ResponseEntity<ShipmentDocumentResponseApi> response = this.controller.addDocument(42L, null, file);
 
         assertThat(response.getStatusCode().value()).isEqualTo(201);
         verify(this.shipmentContentPort).addDocument(SHIPMENT_ID, "invoice.pdf", "application/pdf", content);
@@ -78,7 +84,7 @@ class ShipmentContentControllerTest {
     void shouldRejectOtherDocumentTypesFromPhotoEndpoint() {
         final MockMultipartFile file = new MockMultipartFile("file", "document.pdf", "application/pdf", new byte[]{1});
 
-        assertThatThrownBy(() -> this.controller.addPhoto(42L, file)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> this.controller.addPhoto(42L, null, file)).isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(this.shipmentContentPort);
     }
@@ -87,7 +93,7 @@ class ShipmentContentControllerTest {
     void shouldRejectNonJpegDataEvenWhenMimeTypeIsJpeg() {
         final MockMultipartFile file = new MockMultipartFile("file", "image.jpg", "image/jpeg", new byte[]{1, 2, 3});
 
-        assertThatThrownBy(() -> this.controller.addPhoto(42L, file)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> this.controller.addPhoto(42L, null, file)).isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(this.shipmentContentPort);
     }
@@ -98,20 +104,36 @@ class ShipmentContentControllerTest {
         final MockMultipartFile oversized = new MockMultipartFile("file", "large.jpg", "image/jpeg",
                 new byte[5 * 1024 * 1024 + 1]);
 
-        assertThatThrownBy(() -> this.controller.addPhoto(42L, empty)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> this.controller.addPhoto(42L, oversized)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> this.controller.addPhoto(42L, null, empty)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> this.controller.addPhoto(42L, null, oversized)).isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(this.shipmentContentPort);
     }
 
     @Test
     void shouldAllowSupplierPhotoUploadsWithoutAllowingGeneralDocumentUploads() throws NoSuchMethodException {
-        final AccessUserControl photos = ShipmentContentController.class.getMethod("addPhoto", Long.class,
+        final AccessUserControl photos = ShipmentContentController.class.getMethod("addPhoto", Long.class, String.class,
                 MultipartFile.class).getAnnotation(AccessUserControl.class);
-        final AccessUserControl documents = ShipmentContentController.class.getMethod("addDocument", Long.class,
+        final AccessUserControl documents = ShipmentContentController.class.getMethod("addDocument", Long.class, String.class,
                 MultipartFile.class).getAnnotation(AccessUserControl.class);
 
         assertThat(photos.permissions()).contains(UserPermission.ROLE_SUPPLIER_CREATE);
         assertThat(documents.permissions()).doesNotContain(UserPermission.ROLE_SUPPLIER_CREATE);
+    }
+
+    @Test
+    void shouldStoreDocumentForShipmentFoundByTrackingNumber() {
+        final byte[] content = {1, 2, 3};
+        final MockMultipartFile file = new MockMultipartFile("file", "invoice.pdf", "application/pdf", content);
+        final ShipmentDocument document = new ShipmentDocument(UUID.randomUUID(), SHIPMENT_ID, "invoice.pdf",
+                "application/pdf", content.length, new UserId(7L), Instant.parse("2026-11-24T10:00:00Z"));
+        when(this.shipmentPort.findShipmentId(new TrackingNumber("MGR-42"))).thenReturn(SHIPMENT_ID);
+        when(this.shipmentContentPort.addDocument(eq(SHIPMENT_ID), eq("invoice.pdf"), eq("application/pdf"),
+                any(byte[].class))).thenReturn(document);
+
+        final ResponseEntity<ShipmentDocumentResponseApi> response = this.controller.addDocument(null, "MGR-42", file);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(201);
+        verify(this.shipmentContentPort).addDocument(SHIPMENT_ID, "invoice.pdf", "application/pdf", content);
     }
 }

@@ -6,7 +6,7 @@
     <parent>
         <artifactId>ShipmentManagement</artifactId>
         <groupId>com.warehouse</groupId>
-        <version>2026.4-SNAPSHOT</version>
+        <version>1.0.0-RC-SNAPSHOT</version>
     </parent>
     <packaging>jar</packaging>
 
@@ -31,6 +31,16 @@
         <dependency>
             <groupId>com.warehouse</groupId>
             <artifactId>OrganisationStructureImpl</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.warehouse</groupId>
+            <artifactId>GeocodingServiceApi</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.warehouse</groupId>
+            <artifactId>PathFinderApi</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
@@ -82,10 +92,6 @@
         <dependency>
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
         </dependency>
         <dependency>
             <groupId>org.mapstruct</groupId>

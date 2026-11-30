@@ -24,15 +24,11 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-@Getter
-@NoArgsConstructor
 @Entity(name = "incident.IncidentEntity")
 @Table(name = "incident")
 public class IncidentEntity extends BelongsToOperator {
@@ -102,6 +98,9 @@ public class IncidentEntity extends BelongsToOperator {
     @OrderColumn(name = "position")
     private List<IncidentEntryEmbeddable> entries = new ArrayList<>();
 
+    public IncidentEntity() {
+    }
+
     public IncidentEntity(final IncidentId incidentId,
                           final ShipmentId shipmentId,
                           final TrackingNumber trackingNumber,
@@ -136,5 +135,73 @@ public class IncidentEntity extends BelongsToOperator {
         this.resolvedAt = resolvedAt;
         this.updatedAt = updatedAt;
         this.entries = new ArrayList<>(entries);
+    }
+
+    public IncidentId getIncidentId() {
+        return incidentId;
+    }
+
+    public ShipmentId getShipmentId() {
+        return shipmentId;
+    }
+
+    public TrackingNumber getTrackingNumber() {
+        return trackingNumber;
+    }
+
+    public DepartmentCode getDepartmentCode() {
+        return departmentCode;
+    }
+
+    public IncidentCategory getCategory() {
+        return category;
+    }
+
+    public IncidentSeverity getSeverity() {
+        return severity;
+    }
+
+    public IncidentStatus getStatus() {
+        return status;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public UserId getReporterUserId() {
+        return reporterUserId;
+    }
+
+    public Username getReporterUsername() {
+        return reporterUsername;
+    }
+
+    public UserId getAssigneeUserId() {
+        return assigneeUserId;
+    }
+
+    public Username getAssigneeUsername() {
+        return assigneeUsername;
+    }
+
+    public IncidentResolution getResolution() {
+        return resolution;
+    }
+
+    public Instant getReportedAt() {
+        return reportedAt;
+    }
+
+    public Instant getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public List<IncidentEntryEmbeddable> getEntries() {
+        return entries;
     }
 }

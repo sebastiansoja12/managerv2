@@ -12,12 +12,12 @@ import com.warehouse.deliveryreturn.domain.vo.ReturnTokenValidationRequest;
 import com.warehouse.deliveryreturn.domain.vo.ReturnTokenValidationResult;
 import com.warehouse.deliveryreturn.domain.vo.ReturnTokenResponse;
 
-import lombok.AllArgsConstructor;
-
-@AllArgsConstructor
 public class ReturnTokenServiceMockAdapter implements ReturnTokenServicePort {
 
     private final static String TOKEN = "12345";
+
+    public ReturnTokenServiceMockAdapter() {
+    }
 
     @Override
     public ReturnTokenResponse sign(final ReturnTokenRequest returnTokenRequest) {

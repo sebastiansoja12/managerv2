@@ -1,6 +1,5 @@
 package com.warehouse.logistics.application.port.primary.command;
 
-
 import com.warehouse.logistics.domain.enumeration.DeliveryTargetType;
 import com.warehouse.logistics.domain.vo.DeliveryTarget;
 import com.warehouse.logistics.domain.vo.DeliveryToken;
@@ -13,9 +12,6 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.VehicleId;
-
-import lombok.Builder;
-
 
 public class LogisticsRequest {
     private ShipmentId shipmentId;
@@ -31,7 +27,6 @@ public class LogisticsRequest {
     private DeliveryToken deliveryToken;
     private RejectReason rejectReason;
 
-    @Builder
     public LogisticsRequest(final ShipmentId shipmentId,
                             final DeliveryTarget target,
                             final ShipmentId newShipmentId,
@@ -176,4 +171,90 @@ public class LogisticsRequest {
         this.deliveryStatus = DeliveryStatus.DELIVERY;
     }
 
+    public static LogisticsRequestBuilder builder() {
+        return new LogisticsRequestBuilder();
+    }
+
+    public static class LogisticsRequestBuilder {
+
+        private ShipmentId shipmentId;
+        private DeliveryTarget target;
+        private ShipmentId newShipmentId;
+        private DepartmentCode departmentCode;
+        private SupplierCode supplierCode;
+        private SupplierId supplierId;
+        private VehicleId vehicleId;
+        private DeliveryStatus deliveryStatus;
+        private ProcessType processType;
+        private ReturnToken returnToken;
+        private DeliveryToken deliveryToken;
+        private RejectReason rejectReason;
+
+        LogisticsRequestBuilder() {
+        }
+
+        public LogisticsRequestBuilder shipmentId(final ShipmentId shipmentId) {
+            this.shipmentId = shipmentId;
+            return this;
+        }
+
+        public LogisticsRequestBuilder target(final DeliveryTarget target) {
+            this.target = target;
+            return this;
+        }
+
+        public LogisticsRequestBuilder newShipmentId(final ShipmentId newShipmentId) {
+            this.newShipmentId = newShipmentId;
+            return this;
+        }
+
+        public LogisticsRequestBuilder departmentCode(final DepartmentCode departmentCode) {
+            this.departmentCode = departmentCode;
+            return this;
+        }
+
+        public LogisticsRequestBuilder supplierCode(final SupplierCode supplierCode) {
+            this.supplierCode = supplierCode;
+            return this;
+        }
+
+        public LogisticsRequestBuilder supplierId(final SupplierId supplierId) {
+            this.supplierId = supplierId;
+            return this;
+        }
+
+        public LogisticsRequestBuilder vehicleId(final VehicleId vehicleId) {
+            this.vehicleId = vehicleId;
+            return this;
+        }
+
+        public LogisticsRequestBuilder deliveryStatus(final DeliveryStatus deliveryStatus) {
+            this.deliveryStatus = deliveryStatus;
+            return this;
+        }
+
+        public LogisticsRequestBuilder processType(final ProcessType processType) {
+            this.processType = processType;
+            return this;
+        }
+
+        public LogisticsRequestBuilder returnToken(final ReturnToken returnToken) {
+            this.returnToken = returnToken;
+            return this;
+        }
+
+        public LogisticsRequestBuilder deliveryToken(final DeliveryToken deliveryToken) {
+            this.deliveryToken = deliveryToken;
+            return this;
+        }
+
+        public LogisticsRequestBuilder rejectReason(final RejectReason rejectReason) {
+            this.rejectReason = rejectReason;
+            return this;
+        }
+
+        public LogisticsRequest build() {
+            return new LogisticsRequest(shipmentId, target, newShipmentId, departmentCode, supplierCode, supplierId, vehicleId, deliveryStatus, processType, returnToken, deliveryToken, rejectReason);
+        }
+    }
 }

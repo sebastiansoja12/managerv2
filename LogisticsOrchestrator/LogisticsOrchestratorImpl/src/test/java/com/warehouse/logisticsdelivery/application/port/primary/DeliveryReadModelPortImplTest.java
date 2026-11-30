@@ -6,10 +6,12 @@ import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryReadMo
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.logisticsdelivery.domain.event.DeliveryReadModelRebuilt;
 import com.warehouse.logisticsdelivery.domain.model.Delivery;
+import com.warehouse.logisticsdelivery.domain.vo.DeliveryReadModelSnapshot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class DeliveryReadModelPortImplTest {
@@ -48,12 +51,26 @@ class DeliveryReadModelPortImplTest {
                 LocalDate.of(2026, 10, 20));
 
         assertThat(rebuilt).isEqualTo(2);
-        verify(this.deliveryReadModelRepository).sync(firstDelivery.snapshot());
-        verify(this.deliveryReadModelRepository).sync(secondDelivery.snapshot());
+        final ArgumentCaptor<DeliveryReadModelSnapshot> synced =
+                ArgumentCaptor.forClass(DeliveryReadModelSnapshot.class);
+        verify(this.deliveryReadModelRepository, times(2)).sync(synced.capture());
+        assertThat(synced.getAllValues()).extracting(DeliveryReadModelSnapshot::deliveryId)
+                .containsExactly(firstDelivery.getDeliveryId(), secondDelivery.getDeliveryId());
         final ArgumentCaptor<DeliveryReadModelRebuilt> rebuiltEvents =
                 ArgumentCaptor.forClass(DeliveryReadModelRebuilt.class);
         verify(this.domainEventPublisher, times(2)).publish(rebuiltEvents.capture());
         assertThat(rebuiltEvents.getAllValues()).extracting(DeliveryReadModelRebuilt::getSnapshot)
                 .containsExactly(firstDelivery.snapshot(), secondDelivery.snapshot());
+    }
+
+    @Test
+    void shouldSyncReadModelFromEventSnapshot() {
+        final DeliveryReadModelSnapshot snapshot = new DeliveryReadModelSnapshot(
+                shipmentDelivery(new ShipmentId(10L)).snapshot(), Instant.now());
+
+        this.deliveryReadModelPort.sync(snapshot);
+
+        verify(this.deliveryReadModelRepository).sync(snapshot);
+        verifyNoInteractions(this.deliveryRepository);
     }
 }

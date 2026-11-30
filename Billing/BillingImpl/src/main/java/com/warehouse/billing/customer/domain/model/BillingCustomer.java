@@ -3,6 +3,7 @@ package com.warehouse.billing.customer.domain.model;
 import com.warehouse.billing.customer.domain.enumeration.BillingCustomerStatus;
 import com.warehouse.billing.customer.domain.exception.BillingCustomerException;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerDetails;
+import com.warehouse.billing.customer.domain.vo.BillingCustomerSnapshot;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.TaxId;
@@ -67,6 +68,10 @@ public class BillingCustomer {
             throw new BillingCustomerException(BillingCustomerException.Reason.NOT_ACTIVE,
                     "Business customer is not active");
         }
+    }
+
+    public BillingCustomerSnapshot snapshot() {
+        return new BillingCustomerSnapshot(this.id, this.userId, this.status);
     }
 
     public BillingCustomerId id() {

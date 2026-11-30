@@ -13,14 +13,11 @@ import com.warehouse.logisticsdelivery.domain.exception.DeliveryModificationExce
 import com.warehouse.logisticsdelivery.domain.exception.DeliveryStepNotFoundException;
 import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryTarget;
-import com.warehouse.logisticsdelivery.domain.vo.RecipientAddress;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Function;
 
 public class Delivery {
     private final DeliveryId deliveryId;
@@ -36,6 +33,7 @@ public class Delivery {
     private DepartmentId originDepartmentId;
     private DepartmentId destinationDepartmentId;
     private DepartmentId currentDepartmentId;
+    private LocalDateTime currentDepartmentAcceptedAt;
     private PickupMethod pickupMethod;
     private DeliveryMethod method;
     private PickupPointId pickupPointId;
@@ -93,6 +91,7 @@ public class Delivery {
                     final DepartmentId originDepartmentId,
                     final DepartmentId destinationDepartmentId,
                     final DepartmentId currentDepartmentId,
+                    final LocalDateTime currentDepartmentAcceptedAt,
                     final PickupMethod pickupMethod,
                     final DeliveryMethod method,
                     final PickupPointId pickupPointId,
@@ -117,6 +116,7 @@ public class Delivery {
         this.originDepartmentId = originDepartmentId;
         this.destinationDepartmentId = destinationDepartmentId;
         this.currentDepartmentId = currentDepartmentId;
+        this.currentDepartmentAcceptedAt = currentDepartmentAcceptedAt;
         this.pickupMethod = pickupMethod;
         this.method = method;
         this.pickupPointId = pickupPointId;
@@ -140,16 +140,18 @@ public class Delivery {
     }
 
     public static Delivery derivedFrom(final Delivery source, final ShipmentId shipmentId,
-                                       final DeliveryDerivationType derivationType, final Boolean signatureRequired,
-                                       final UserId userId) {
+                                       final DeliveryDerivationType derivationType,
+                                       final DepartmentId destinationDepartmentId,
+                                       final Boolean signatureRequired, final UserId userId) {
         final DeliveryTarget target = DeliveryTarget.shipment(shipmentId);
         if (derivationType.reversesRoute()) {
             return new Delivery(target, shipmentId, DeliveryType.OUTBOUND, source.destinationDepartmentId,
-                    source.originDepartmentId, PickupMethod.DEPARTMENT, DeliveryMethod.COURIER, null, null, null,
-                    signatureRequired, userId);
+                    Objects.requireNonNullElse(destinationDepartmentId, source.originDepartmentId),
+                    PickupMethod.DEPARTMENT, DeliveryMethod.COURIER, null, null, null, signatureRequired, userId);
         }
         return new Delivery(target, shipmentId, DeliveryType.OUTBOUND, source.originDepartmentId,
-                source.destinationDepartmentId, source.pickupMethod, source.method, source.pickupPointId,
+                Objects.requireNonNullElse(destinationDepartmentId, source.destinationDepartmentId),
+                source.pickupMethod, source.method, source.pickupPointId,
                 source.deliveryPickupPointId, null, signatureRequired, userId);
     }
 
@@ -186,10 +188,14 @@ public class Delivery {
                 && this.deliveryStatus == DeliveryStatus.DEPOT
                 && this.destinationDepartmentId != null
                 && this.destinationDepartmentId.equals(this.currentDepartmentId)
+                && this.currentDepartmentAcceptedAt != null
                 && lastStepStatus() == DeliveryStatus.DEPOT;
     }
 
     public LocalDateTime getCurrentDepartmentSince() {
+        if (this.currentDepartmentAcceptedAt != null) {
+            return this.currentDepartmentAcceptedAt;
+        }
         DepartmentId department = null;
         LocalDateTime since = this.createdAt;
         for (final DeliveryStep step : this.deliverySteps) {
@@ -223,7 +229,7 @@ public class Delivery {
         this.pickupMethod = pickupMethod;
         this.pickupPointId = pickupPointId;
         this.deliveryPickupPointId = deliveryPickupPointId;
-        this.currentDepartmentId = resolveCurrentDepartmentId();
+        relocateTo(resolveCurrentDepartmentId());
         markAsModified();
     }
 
@@ -233,18 +239,14 @@ public class Delivery {
                 this.deliveryPickupPointId);
     }
 
-    public void changeRecipientAddress(final RecipientAddress recipientAddress,
-                                       final Function<RecipientAddress, Optional<DepartmentId>> destinationResolver) {
-        if (this.target.type() != DeliveryTargetType.SHIPMENT || this.method != DeliveryMethod.COURIER) {
+    public void changeDestinationDepartment(final DepartmentId destinationDepartmentId) {
+        if (this.target.type() != DeliveryTargetType.SHIPMENT || this.method != DeliveryMethod.COURIER
+                || destinationDepartmentId == null || destinationDepartmentId.equals(this.destinationDepartmentId)) {
             return;
         }
         ensureCanBeModified();
-        destinationResolver.apply(recipientAddress)
-                .filter(departmentId -> !departmentId.equals(this.destinationDepartmentId))
-                .ifPresent(departmentId -> {
-                    this.destinationDepartmentId = departmentId;
-                    markAsModified();
-                });
+        this.destinationDepartmentId = destinationDepartmentId;
+        markAsModified();
     }
 
     public void assignDestinationDepartment(final DepartmentId destinationDepartmentId) {
@@ -323,6 +325,19 @@ public class Delivery {
                 token, deliverySteps.size()));
     }
 
+    public void sendOut(final UserId userId) {
+        if (lastStepStatus() == DeliveryStatus.DELIVERY) {
+            return;
+        }
+        if (this.supplierId == null) {
+            throw new DeliveryModificationException("Delivery " + deliveryId.getId()
+                    + " cannot be sent out without an assigned courier");
+        }
+        addStep(DeliveryStep.attempt(deliveryId, DeliveryStatus.DELIVERY, userId, supplierId, currentDepartmentId,
+                vehicleId, null, null, deliverySteps.size()));
+        markAsModified();
+    }
+
     public void complete(final SupplierId supplierId, final UserId userId, final DepartmentId departmentId) {
         complete(supplierId, userId, departmentId, null);
     }
@@ -355,7 +370,7 @@ public class Delivery {
         markAsModified();
         this.originDepartmentId = originDepartmentId;
         this.destinationDepartmentId = destinationDepartmentId;
-        this.currentDepartmentId = resolveCurrentDepartmentId();
+        relocateTo(resolveCurrentDepartmentId());
     }
 
     public static Delivery continuedAfterPalletUnloading(final Delivery replaced, final DepartmentId unloadDepartmentId,
@@ -477,6 +492,10 @@ public class Delivery {
         return currentDepartmentId;
     }
 
+    public LocalDateTime getCurrentDepartmentAcceptedAt() {
+        return currentDepartmentAcceptedAt;
+    }
+
     public PickupMethod getPickupMethod() {
         return pickupMethod;
     }
@@ -524,7 +543,7 @@ public class Delivery {
     private void addStep(final DeliveryStep deliveryStep) {
         ensureCanBeModified();
         deliverySteps.add(deliveryStep);
-        this.currentDepartmentId = resolveCurrentDepartmentId();
+        relocateTo(resolveCurrentDepartmentId());
     }
 
     private DeliveryStatus lastStepStatus() {
@@ -554,5 +573,21 @@ public class Delivery {
         if (!isActive()) {
             throw new DeliveryModificationException("Delivery cannot be modified when its status is " + status);
         }
+    }
+
+    public void acceptAtDepartment(final DepartmentId departmentId) {
+        ensureCanBeModified();
+        relocateTo(departmentId);
+        if (this.currentDepartmentAcceptedAt == null) {
+            this.currentDepartmentAcceptedAt = LocalDateTime.now();
+        }
+        markAsModified();
+    }
+
+    private void relocateTo(final DepartmentId departmentId) {
+        if (!Objects.equals(this.currentDepartmentId, departmentId)) {
+            this.currentDepartmentAcceptedAt = null;
+        }
+        this.currentDepartmentId = departmentId;
     }
 }

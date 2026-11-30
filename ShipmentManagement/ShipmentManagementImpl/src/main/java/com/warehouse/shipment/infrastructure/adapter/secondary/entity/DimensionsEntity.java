@@ -8,11 +8,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
-@Getter
-@NoArgsConstructor
 @Embeddable
 public class DimensionsEntity {
 
@@ -28,6 +24,9 @@ public class DimensionsEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "length_unit")
     private LengthUnit unit;
+
+    public DimensionsEntity() {
+    }
 
     public static DimensionsEntity from(final Dimensions dimensions) {
         if (dimensions == null) {
@@ -46,5 +45,21 @@ public class DimensionsEntity {
             return null;
         }
         return new Dimensions(length, width, height, unit);
+    }
+
+    public BigDecimal getLength() {
+        return length;
+    }
+
+    public BigDecimal getWidth() {
+        return width;
+    }
+
+    public BigDecimal getHeight() {
+        return height;
+    }
+
+    public LengthUnit getUnit() {
+        return unit;
     }
 }

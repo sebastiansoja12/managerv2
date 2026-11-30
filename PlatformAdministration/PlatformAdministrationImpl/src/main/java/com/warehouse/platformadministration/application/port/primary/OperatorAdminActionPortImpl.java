@@ -9,12 +9,14 @@ import com.warehouse.platformadministration.domain.exception.OperatorNotFoundExc
 import com.warehouse.platformadministration.domain.vo.DepartmentAssignmentRunView;
 import com.warehouse.platformadministration.domain.vo.OperatorJobRun;
 import com.warehouse.platformadministration.domain.vo.OperatorProfile;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-@Slf4j
 public class OperatorAdminActionPortImpl implements OperatorAdminActionPort {
+
+    private static final Logger log = LoggerFactory.getLogger(OperatorAdminActionPortImpl.class);
 
     static final int COURIER_ASSIGNMENT_RUNS_LIMIT = 50;
 

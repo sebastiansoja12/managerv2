@@ -1,6 +1,7 @@
 package com.warehouse.pallet.infrastructure.adapter.primary;
 
 import com.warehouse.pallet.configuration.JwtProperties;
+import com.warehouse.pallet.configuration.JwtPublicKeys;
 import com.warehouse.pallet.configuration.identificator.DepartmentId;
 import com.warehouse.pallet.configuration.identificator.OperatorId;
 import com.warehouse.pallet.domain.vo.UserContext;
@@ -8,12 +9,7 @@ import com.warehouse.pallet.domain.vo.UserId;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.DecodingException;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.WeakKeyException;
-import io.jsonwebtoken.security.Keys;
 
-import java.security.Key;
 
 public class JwtDecodeService {
 
@@ -22,22 +18,12 @@ public class JwtDecodeService {
     private final JwtParser jwtParser;
 
     public JwtDecodeService(final JwtProperties jwtProperties) {
-        final Key signingKey = signingKey(jwtProperties.secretKey());
         this.jwtParser = Jwts.parserBuilder()
-                .setSigningKey(signingKey)
+                .setSigningKey(JwtPublicKeys.parse(jwtProperties.publicKey()))
                 .requireIssuer(jwtProperties.issuer())
                 .requireAudience(jwtProperties.audience())
                 .require("tokenType", ACCESS_TOKEN_TYPE)
                 .build();
-    }
-
-    private static Key signingKey(final String secretKey) {
-        try {
-            return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey));
-        } catch (final DecodingException | WeakKeyException exception) {
-            throw new IllegalStateException(
-                    "jwt.secret-key must be the same Base64 encoded key as used by the manager application", exception);
-        }
     }
 
     public UserContext decode(final String token) {

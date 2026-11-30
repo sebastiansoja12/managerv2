@@ -1,6 +1,5 @@
 package com.warehouse.returntoken.domain.service;
 
-
 import java.time.Instant;
 import java.util.UUID;
 
@@ -13,12 +12,13 @@ import com.warehouse.returntoken.domain.vo.ReturnPackageResponse;
 import com.warehouse.returntoken.domain.vo.ReturnToken;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.entity.ReturnTokenId;
 
-import lombok.AllArgsConstructor;
-
-@AllArgsConstructor
 public class ReturnTokenServiceImpl implements ReturnTokenService {
 
     private final ReturnTokenRepository returnTokenRepository;
+
+    public ReturnTokenServiceImpl(final ReturnTokenRepository returnTokenRepository) {
+        this.returnTokenRepository = returnTokenRepository;
+    }
 
     @Override
     public ReturnPackageResponse sign(final ReturnPackageRequest returnPackageRequest) {

@@ -1,7 +1,10 @@
 package com.warehouse.shipment.infrastructure;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
+
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 
 import com.warehouse.commonassets.identificator.PriceQuoteId;
@@ -24,6 +27,12 @@ public interface ShipmentApiService {
 
     Map<ShipmentId, String> findRecipientPostalCodes(final Collection<ShipmentId> shipmentIds);
 
+    Set<ShipmentId> findCanceledShipmentIds(final Collection<ShipmentId> shipmentIds);
+
+    Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds);
+
+    Map<TrackingNumber, ShipmentId> findShipmentIds(final Collection<TrackingNumber> trackingNumbers);
+
     ShipmentDetailsDto getShipment(final TrackingNumber trackingNumber);
 
     ShipmentDocumentDto getShipmentDocument(final ShipmentId shipmentId);
@@ -33,6 +42,8 @@ public interface ShipmentApiService {
     ShipmentDetailsDto collectShipment(final TrackingNumber trackingNumber);
 
     ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber);
+
+    ShipmentDetailsDto sendShipmentOutForDelivery(final TrackingNumber trackingNumber);
 
     ShipmentDetailsDto handOverShipment(final ShipmentHandoverRequestDto shipmentHandoverRequest);
 
@@ -58,10 +69,13 @@ public interface ShipmentApiService {
 
     ShipmentId createReturnShipmentDraft(final ShipmentId shipmentId);
 
-    // Ends the shipment's lifecycle as returned and creates the return shipment (recipient -> sender).
     ShipmentReturnResponseDto returnShipment(final ShipmentId shipmentId);
 
     void markDelivered(final ShipmentId shipmentId);
+
+    Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId);
+
+    Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId);
 
     void restoreAfterReturnCancellation(final ShipmentId shipmentId);
 

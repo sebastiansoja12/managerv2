@@ -168,6 +168,16 @@ public class ShipmentConfiguration {
                 returnConfiguration, paymentConfiguration, slaConfiguration, dataRetentionConfiguration);
     }
 
+    public boolean isPaymentsEnabled() {
+        return paymentConfiguration != null && paymentConfiguration.isPaymentsEnabled();
+    }
+
+    public ShipmentConfiguration withPaymentsEnabled(final boolean enabled) {
+        final ShipmentPaymentConfiguration currentPaymentConfiguration = paymentConfiguration != null
+                ? paymentConfiguration : ShipmentPaymentConfiguration.defaultConfiguration();
+        return withPaymentConfiguration(currentPaymentConfiguration.withPaymentsEnabled(enabled));
+    }
+
     public ShipmentConfiguration withSlaConfiguration(final ShipmentSlaConfiguration slaConfiguration) {
         return new ShipmentConfiguration(validationConfiguration, labelConfiguration, shipmentLimits,
                 workflowConfiguration, trackingNumberRule, notificationConfiguration, deliveryConfiguration,

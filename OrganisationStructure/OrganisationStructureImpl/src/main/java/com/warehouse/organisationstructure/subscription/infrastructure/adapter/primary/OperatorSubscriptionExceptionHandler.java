@@ -7,7 +7,8 @@ import com.warehouse.organisationstructure.subscription.domain.exception.Operato
 import com.warehouse.organisationstructure.subscription.domain.exception.PlatformOwnerRequiredException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,10 +19,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-@Slf4j
 @Order(0)
 @RestControllerAdvice(assignableTypes = {OperatorSubscriptionController.class, CurrentSubscriptionController.class})
 public class OperatorSubscriptionExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(OperatorSubscriptionExceptionHandler.class);
 
     @ExceptionHandler(InvalidSubscriptionException.class)
     public ResponseEntity<ProblemDetails> handleInvalidSubscription(final InvalidSubscriptionException exception,

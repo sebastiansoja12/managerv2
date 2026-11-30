@@ -2,11 +2,14 @@ package com.warehouse.billing.payment.application.port.primary;
 
 import com.warehouse.billing.payment.application.port.primary.command.ConfirmGatewayRefundCommand;
 import com.warehouse.billing.payment.application.port.primary.command.ConfirmOnlinePaymentCommand;
+import com.warehouse.billing.payment.application.port.primary.command.OpenPaymentCommand;
+import com.warehouse.billing.payment.application.port.primary.command.RecordCounterPaymentCommand;
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentGatewayServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
+import com.warehouse.billing.payment.application.service.ManualPaymentService;
 import com.warehouse.billing.payment.application.service.LateChargeRefundService;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentCompletion;
@@ -15,13 +18,18 @@ import com.warehouse.billing.payment.application.service.OnlinePaymentFinder;
 import com.warehouse.billing.payment.application.service.PaymentExpiryService;
 import com.warehouse.billing.payment.application.service.PaymentOpeningService;
 import com.warehouse.billing.payment.application.service.PaymentRefundService;
+import com.warehouse.billing.payment.domain.enumeration.LateChargeRefundStatus;
 import com.warehouse.billing.payment.domain.enumeration.PaymentMethod;
 import com.warehouse.billing.payment.domain.enumeration.PaymentStatus;
 import com.warehouse.billing.payment.domain.enumeration.RefundOutcome;
+import com.warehouse.billing.payment.domain.event.LateChargeRefundRejected;
 import com.warehouse.billing.payment.domain.event.PaymentPaid;
+import com.warehouse.billing.payment.domain.event.PaymentRefundRejected;
+import com.warehouse.billing.payment.domain.event.PaymentRefundRequested;
 import com.warehouse.billing.payment.domain.event.PaymentRefunded;
 import com.warehouse.billing.payment.domain.exception.PaymentException;
 import com.warehouse.billing.payment.domain.exception.PaymentNotReadyException;
+import com.warehouse.billing.payment.domain.exception.PaymentRefundRejectedException;
 import com.warehouse.billing.payment.domain.model.LateChargeRefund;
 import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.billing.payment.domain.model.PaymentFixture;
@@ -34,12 +42,15 @@ import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.WebhookEventId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.time.Clock;
 import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import static com.warehouse.billing.payment.domain.model.PaymentFixture.DEPARTMENT_ID;
@@ -51,6 +62,8 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.isA;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -68,6 +81,8 @@ class PaymentRefundTest {
 
     private PaymentGatewayServicePort paymentGatewayServicePort;
 
+    private PaymentOpeningService paymentOpeningService;
+
     private PaymentPortImpl paymentPort;
 
     @BeforeEach
@@ -80,20 +95,24 @@ class PaymentRefundTest {
         final PaymentActorServicePort paymentActorServicePort = mock(PaymentActorServicePort.class);
         when(paymentActorServicePort.currentActor()).thenReturn(new PaymentActor(USER_ID, DEPARTMENT_ID));
         final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
+        this.paymentOpeningService = mock(PaymentOpeningService.class);
+        final CheckoutCloser checkoutCloser = new CheckoutCloser(this.paymentGatewayServicePort);
         final PaymentRefundService paymentRefundService = new PaymentRefundService(this.paymentRepository,
-                this.paymentGatewayServicePort, this.domainEventPublisher,
-                new CheckoutCloser(this.paymentGatewayServicePort), clock);
+                this.paymentGatewayServicePort, this.domainEventPublisher, checkoutCloser,
+                this.paymentOpeningService, clock);
         final OnlinePaymentCompletion onlinePaymentCompletion = new OnlinePaymentCompletion(this.paymentRepository,
                 this.domainEventPublisher, new LateChargeRefundService(this.lateChargeRefundRepository,
-                this.paymentGatewayServicePort, new LateChargeRefundFactory(clock)), clock);
+                this.paymentGatewayServicePort, new LateChargeRefundFactory(clock), this.domainEventPublisher, clock),
+                clock);
         final OnlinePaymentFinder onlinePaymentFinder = new OnlinePaymentFinder(this.paymentRepository,
                 this.lateChargeRefundRepository);
-        this.paymentPort = new PaymentPortImpl(this.paymentRepository, mock(PaymentOpeningService.class),
+        this.paymentPort = new PaymentPortImpl(this.paymentRepository, this.paymentOpeningService,
                 paymentActorServicePort, this.domainEventPublisher, clock, mock(OnlineCheckoutService.class),
                 new OnlinePaymentConfirmationService(onlinePaymentFinder, new InMemoryProcessedWebhookRepository(),
                         onlinePaymentCompletion, paymentRefundService, clock),
                 mock(PaymentQuoteLookupServicePort.class), new DirectOperatorContext(), onlinePaymentFinder,
-                mock(PaymentExpiryService.class), paymentRefundService);
+                mock(PaymentExpiryService.class), paymentRefundService, checkoutCloser,
+                mock(ManualPaymentService.class));
     }
 
     @Test
@@ -134,7 +153,8 @@ class PaymentRefundTest {
 
         assertThat(payment().status()).isEqualTo(PaymentStatus.REFUND_PENDING);
         verifyNoInteractions(this.paymentGatewayServicePort);
-        verify(this.domainEventPublisher, never()).publish(any());
+        verify(this.domainEventPublisher).publish(isA(PaymentRefundRequested.class));
+        verify(this.domainEventPublisher, never()).publish(isA(PaymentRefunded.class));
 
         this.paymentPort.confirmCounterRefund(payment().id());
 
@@ -164,6 +184,9 @@ class PaymentRefundTest {
 
         assertThat(refunded.status()).isEqualTo(PaymentStatus.REFUND_PENDING);
         verify(this.paymentGatewayServicePort).refund(refunded);
+        final ArgumentCaptor<PaymentRefundRequested> event = ArgumentCaptor.forClass(PaymentRefundRequested.class);
+        verify(this.domainEventPublisher).publish(event.capture());
+        assertThat(event.getValue().getSnapshot().status()).isEqualTo(PaymentStatus.REFUND_PENDING);
     }
 
     @Test
@@ -181,8 +204,51 @@ class PaymentRefundTest {
         assertThat(refund.gatewayReference()).isEqualTo("cs_late");
         assertThat(refund.amount().getAmount()).isEqualByComparingTo("17.22");
         assertThat(refund.refundedAt()).isEqualTo(NOW);
+        assertThat(refund.status()).isEqualTo(LateChargeRefundStatus.REFUNDED);
         verify(this.domainEventPublisher, never()).publish(isA(PaymentPaid.class));
         verify(this.domainEventPublisher, never()).publish(isA(PaymentRefunded.class));
+    }
+
+    @Test
+    void shouldRecordRejectedLateChargeRefundAndAcknowledgeWebhook() {
+        this.paymentRepository.save(PaymentFixture.withStatus(PaymentStatus.EXPIRED));
+        doThrow(new PaymentRefundRejectedException("charge_disputed")).when(this.paymentGatewayServicePort)
+                .refundLateCharge("cs_late", payment().id());
+        final ConfirmOnlinePaymentCommand command = new ConfirmOnlinePaymentCommand(payment().id(), "cs_late",
+                "pi_late", new WebhookEventId("evt_late"));
+
+        assertThatCode(() -> this.paymentPort.confirmOnlinePayment(command)).doesNotThrowAnyException();
+        this.paymentPort.confirmOnlinePayment(command);
+
+        assertThat(this.lateChargeRefundRepository.all()).hasSize(1);
+        final LateChargeRefund refund = this.lateChargeRefundRepository.all().get(0);
+        assertThat(refund.status()).isEqualTo(LateChargeRefundStatus.REJECTED);
+        assertThat(refund.failureReason()).isEqualTo("charge_disputed");
+        assertThat(refund.amount().getAmount()).isEqualByComparingTo("17.22");
+        verify(this.paymentGatewayServicePort, times(1)).refundLateCharge("cs_late", payment().id());
+        final ArgumentCaptor<LateChargeRefundRejected> event = ArgumentCaptor.forClass(LateChargeRefundRejected.class);
+        verify(this.domainEventPublisher).publish(event.capture());
+        assertThat(event.getValue().getFailureReason()).isEqualTo("charge_disputed");
+        assertThat(event.getValue().getSnapshot().paymentId()).isEqualTo(payment().id());
+        assertThat(payment().status()).isEqualTo(PaymentStatus.EXPIRED);
+    }
+
+    @Test
+    void shouldKeepPaymentPaidWhenGatewayRejectsRefundOfCanceledShipment() {
+        this.paymentRepository.save(paidOnline());
+        final int saves = this.paymentRepository.saves();
+        when(this.paymentGatewayServicePort.refund(any())).thenThrow(
+                new PaymentRefundRejectedException("charge_disputed"));
+
+        assertThatCode(() -> this.paymentPort.handleShipmentCanceled(PRICE_QUOTE_ID, ShipmentStatus.CREATED))
+                .doesNotThrowAnyException();
+
+        assertThat(payment().status()).isEqualTo(PaymentStatus.PAID);
+        assertThat(this.paymentRepository.saves()).isEqualTo(saves);
+        final ArgumentCaptor<PaymentRefundRejected> event = ArgumentCaptor.forClass(PaymentRefundRejected.class);
+        verify(this.domainEventPublisher).publish(event.capture());
+        assertThat(event.getValue().getFailureReason()).isEqualTo("charge_disputed");
+        assertThat(event.getValue().getSnapshot().status()).isEqualTo(PaymentStatus.PAID);
     }
 
     @Test
@@ -264,6 +330,23 @@ class PaymentRefundTest {
         assertThatCode(() -> this.paymentPort.handleShipmentCanceled(new PriceQuoteId(999L), ShipmentStatus.CREATED))
                 .doesNotThrowAnyException();
         assertThat(this.paymentRepository.all()).isEmpty();
+    }
+
+    @Test
+    void shouldTombstonePaymentWhenCancelArrivesBeforeCreate() {
+        when(this.paymentOpeningService.open(PRICE_QUOTE_ID)).thenReturn(Optional.of(PaymentFixture.newPending()));
+
+        this.paymentPort.handleShipmentCanceled(PRICE_QUOTE_ID, ShipmentStatus.CREATED);
+        this.paymentPort.open(new OpenPaymentCommand(PRICE_QUOTE_ID, true));
+
+        assertThat(this.paymentRepository.all()).extracting(Payment::status)
+                .containsExactly(PaymentStatus.CANCELED);
+        assertThatThrownBy(() -> this.paymentPort.recordCounterPayment(
+                new RecordCounterPaymentCommand(PRICE_QUOTE_ID, PaymentMethod.CASH, null)))
+                .isInstanceOfSatisfying(PaymentException.class, exception ->
+                        assertThat(exception.reason()).isEqualTo(PaymentException.Reason.ILLEGAL_STATE));
+        assertThat(payment().status()).isEqualTo(PaymentStatus.CANCELED);
+        verify(this.domainEventPublisher, never()).publish(isA(PaymentPaid.class));
     }
 
     @Test
@@ -448,9 +531,14 @@ class PaymentRefundTest {
     }
 
     private PaymentRefunded publishedRefund() {
-        final ArgumentCaptor<PaymentRefunded> event = ArgumentCaptor.forClass(PaymentRefunded.class);
-        verify(this.domainEventPublisher).publish(event.capture());
-        return event.getValue();
+        final ArgumentCaptor<DomainEvent> event = ArgumentCaptor.forClass(DomainEvent.class);
+        verify(this.domainEventPublisher, atLeastOnce()).publish(event.capture());
+        final List<PaymentRefunded> refunds = event.getAllValues().stream()
+                .filter(PaymentRefunded.class::isInstance)
+                .map(PaymentRefunded.class::cast)
+                .toList();
+        assertThat(refunds).hasSize(1);
+        return refunds.getFirst();
     }
 
     private Payment paidOnline() {

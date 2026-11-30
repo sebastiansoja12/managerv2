@@ -99,7 +99,6 @@ public class DevicePairServiceImpl implements DevicePairService {
     public void recordHeartbeat(final DevicePair devicePair) {
         final Instant now = Instant.now();
         devicePair.markSeen(now);
-        // A device in use keeps its operator signed in; the session ends after this long without heartbeats.
         devicePair.extendOperatorSession(now, now.plus(operatorSessionValidity));
         this.devicePairRepository.update(devicePair);
     }

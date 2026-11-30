@@ -4,11 +4,12 @@ import com.warehouse.billing.invoice.application.port.primary.command.FindInvoic
 import com.warehouse.billing.invoice.application.port.primary.result.InvoicePage;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceNumberSequenceRepository;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceRepository;
+import com.warehouse.billing.invoice.domain.enumeration.InvoiceStatus;
 import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
 import com.warehouse.billing.invoice.domain.model.Invoice;
 import com.warehouse.billing.invoice.domain.model.InvoiceFixture;
 import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.PaymentId;
+import com.warehouse.commonassets.identificator.PriceQuoteId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.YearMonth;
+import java.util.Optional;
 
 import static com.warehouse.billing.invoice.domain.model.InvoiceFixture.DOCUMENT_ID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -56,16 +58,16 @@ class InvoicePersistenceIntegrationTest {
     }
 
     @Test
-    void shouldStoreInvoiceWithLinesAndFindItByPayment() {
+    void shouldStoreInvoiceWithLinesAndFindItByPriceQuote() {
         final TransactionTemplate transaction = new TransactionTemplate(this.transactionManager);
-        final Invoice invoice = InvoiceFixture.invoice(new PaymentId(31L), 1);
+        final Invoice invoice = InvoiceFixture.invoice(new PriceQuoteId(31L), 1);
         invoice.attachDocument(DOCUMENT_ID);
         transaction.executeWithoutResult(status -> this.invoiceRepository.save(invoice));
 
         final Invoice stored = transaction.execute(status ->
-                this.invoiceRepository.findByPayment(new PaymentId(31L), InvoiceType.INVOICE).orElseThrow());
+                this.invoiceRepository.findByPriceQuote(new PriceQuoteId(31L), InvoiceType.INVOICE).orElseThrow());
         final InvoicePage page = transaction.execute(status ->
-                this.invoiceRepository.find(new FindInvoicesCommand(InvoiceFixture.PRICE_QUOTE_ID, 0, 10)));
+                this.invoiceRepository.find(new FindInvoicesCommand(new PriceQuoteId(31L), 0, 10)));
 
         assertThat(stored.number()).isEqualTo("FV/2026/11/0001");
         assertThat(stored.lines()).hasSize(1);
@@ -73,18 +75,45 @@ class InvoicePersistenceIntegrationTest {
         assertThat(stored.buyer()).isEqualTo(invoice.buyer());
         assertThat(stored.seller()).isEqualTo(invoice.seller());
         assertThat(stored.documentId()).contains(DOCUMENT_ID);
+        assertThat(stored.status()).isEqualTo(InvoiceStatus.UNPAID);
+        assertThat(stored.paymentDeadline()).isEqualTo(invoice.paymentDeadline());
+        assertThat(stored.paymentId()).isNull();
         assertThat(this.invoiceRepository.findById(invoice.id())).isPresent();
         assertThat(page.invoices()).extracting(Invoice::id).contains(invoice.id());
     }
 
     @Test
-    void shouldRejectSecondInvoiceOfSameTypeForPayment() {
+    void shouldStoreDraftWithoutNumberAndPriceQuote() {
+        final TransactionTemplate transaction = new TransactionTemplate(this.transactionManager);
+        final Invoice firstDraft = InvoiceFixture.draft();
+        final Invoice secondDraft = InvoiceFixture.draft();
+        transaction.executeWithoutResult(status -> this.invoiceRepository.save(firstDraft));
+        transaction.executeWithoutResult(status -> this.invoiceRepository.save(secondDraft));
+
+        final Invoice stored = transaction.execute(status ->
+                this.invoiceRepository.findById(firstDraft.id()).orElseThrow());
+        transaction.executeWithoutResult(status -> this.invoiceRepository.delete(stored));
+        final Optional<Invoice> discarded = transaction.execute(status ->
+                this.invoiceRepository.findById(firstDraft.id()));
+        final Optional<Invoice> remaining = transaction.execute(status ->
+                this.invoiceRepository.findById(secondDraft.id()));
+
+        assertThat(stored.status()).isEqualTo(InvoiceStatus.DRAFT);
+        assertThat(stored.number()).isNull();
+        assertThat(stored.priceQuoteId()).isNull();
+        assertThat(stored.gross().getAmount()).isEqualByComparingTo("123.00");
+        assertThat(discarded).isEmpty();
+        assertThat(remaining).isPresent();
+    }
+
+    @Test
+    void shouldRejectSecondInvoiceOfSameTypeForPriceQuote() {
         final TransactionTemplate transaction = new TransactionTemplate(this.transactionManager);
         transaction.executeWithoutResult(status ->
-                this.invoiceRepository.save(InvoiceFixture.invoice(new PaymentId(32L), 2)));
+                this.invoiceRepository.save(InvoiceFixture.invoice(new PriceQuoteId(32L), 2)));
 
         assertThatThrownBy(() -> transaction.executeWithoutResult(status ->
-                this.invoiceRepository.save(InvoiceFixture.invoice(new PaymentId(32L), 3))))
+                this.invoiceRepository.save(InvoiceFixture.invoice(new PriceQuoteId(32L), 3))))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

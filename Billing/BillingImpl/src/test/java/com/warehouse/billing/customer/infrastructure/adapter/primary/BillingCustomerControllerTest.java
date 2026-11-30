@@ -86,6 +86,23 @@ class BillingCustomerControllerTest {
     }
 
     @Test
+    void shouldNormaliseTaxIdToUpperCaseBeforeCreatingCustomer() throws Exception {
+        when(this.billingCustomerPort.create(any())).thenReturn(customer());
+
+        this.mockMvc.perform(post("/billing/customers").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"companyName":"Sklep ABC","taxId":"pl5260250995","street":"Długa 1",
+                                 "postalCode":"31-147","city":"Kraków","countryCode":"PL",
+                                 "invoiceEmail":"faktury@sklep.pl"}"""))
+                .andExpect(status().isOk());
+
+        final ArgumentCaptor<CreateBillingCustomerCommand> command =
+                ArgumentCaptor.forClass(CreateBillingCustomerCommand.class);
+        verify(this.billingCustomerPort).create(command.capture());
+        assertThat(command.getValue().taxId()).isEqualTo(new TaxId("PL5260250995"));
+    }
+
+    @Test
     void shouldRejectInvalidTaxId() throws Exception {
         this.mockMvc.perform(post("/billing/customers").contentType(MediaType.APPLICATION_JSON)
                         .content("""

@@ -11,11 +11,17 @@ import java.util.Optional;
 
 public interface ReturnRepository {
 
-    ReturnPackage findForProcessing(final ReturnPackageId returnPackageId);
+    ReturnPackage findForProcessing(final ReturnPackageId returnPackageId, final OperatorId operatorId);
 
-    ReturnPackage findById(final ReturnPackageId returnPackageId);
+    ReturnPackage findById(final ReturnPackageId returnPackageId, final OperatorId operatorId);
 
+    /**
+     * Unscoped lookup for internal flows only (read-model sync). Anything reachable from a request must use
+     * {@link #findDetailsById(ReturnPackageId, OperatorId)}.
+     */
     ReturnPackage findDetailsById(final ReturnPackageId returnPackageId);
+
+    ReturnPackage findDetailsById(final ReturnPackageId returnPackageId, final OperatorId operatorId);
 
     ReturnPackage findByShipmentId(final ShipmentId shipmentId);
 

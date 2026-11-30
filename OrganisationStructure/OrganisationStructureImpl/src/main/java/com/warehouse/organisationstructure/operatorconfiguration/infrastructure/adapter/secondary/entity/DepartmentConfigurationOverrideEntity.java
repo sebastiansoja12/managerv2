@@ -14,9 +14,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-import lombok.Getter;
 
-@Getter
 @Entity(name = "operatorconfiguration.DepartmentConfigurationOverrideEntity")
 @Table(name = "department_configuration_override")
 public class DepartmentConfigurationOverrideEntity extends BelongsToOperator {
@@ -143,5 +141,97 @@ public class DepartmentConfigurationOverrideEntity extends BelongsToOperator {
         this.redirectOverflowToNeighbour = redirectOverflowToNeighbour;
         this.maxCouriersPerDepartment = maxCouriersPerDepartment;
         this.courierAssignmentPolicy = courierAssignmentPolicy;
+    }
+
+    public DepartmentId getDepartmentId() {
+        return departmentId;
+    }
+
+    public Boolean getAutoAssignDeliveryAreas() {
+        return autoAssignDeliveryAreas;
+    }
+
+    public Boolean getAutoConnectDepartments() {
+        return autoConnectDepartments;
+    }
+
+    public Boolean getPreventDepartmentDeletion() {
+        return preventDepartmentDeletion;
+    }
+
+    public Boolean getPreventDepartmentArchiving() {
+        return preventDepartmentArchiving;
+    }
+
+    public DeliveryAreaMode getDeliveryAreaMode() {
+        return deliveryAreaMode;
+    }
+
+    public Integer getMaxDeliveryRadiusKm() {
+        return maxDeliveryRadiusKm;
+    }
+
+    public Boolean getAllowManualDeliveryAreaEdit() {
+        return allowManualDeliveryAreaEdit;
+    }
+
+    public Boolean getRecalculateAreasOnStatusChange() {
+        return recalculateAreasOnStatusChange;
+    }
+
+    public UncoveredPostalCodePolicy getUncoveredPostalCodePolicy() {
+        return uncoveredPostalCodePolicy;
+    }
+
+    public Integer getSortingCenterConnectionCount() {
+        return sortingCenterConnectionCount;
+    }
+
+    public Integer getMaxAutoConnectionDistanceKm() {
+        return maxAutoConnectionDistanceKm;
+    }
+
+    public Boolean getRequireSortingConnectionForActivation() {
+        return requireSortingConnectionForActivation;
+    }
+
+    public Boolean getBidirectionalConnectionsByDefault() {
+        return bidirectionalConnectionsByDefault;
+    }
+
+    public Boolean getRequireStatusChangeReason() {
+        return requireStatusChangeReason;
+    }
+
+    public Boolean getBlockDeactivationWithActiveWork() {
+        return blockDeactivationWithActiveWork;
+    }
+
+    public DepartmentWorkTransferMode getWorkTransferOnDeactivation() {
+        return workTransferOnDeactivation;
+    }
+
+    public Integer getAutoArchiveInactiveAfterDays() {
+        return autoArchiveInactiveAfterDays;
+    }
+
+    public Integer getDailyCapacity() {
+        return dailyCapacity;
+    }
+
+    public Integer getCapacityWarningThresholdPercent() {
+        return capacityWarningThresholdPercent;
+    }
+
+    public Boolean getRedirectOverflowToNeighbour() {
+        return redirectOverflowToNeighbour;
+    }
+
+    public Integer getMaxCouriersPerDepartment() {
+        return maxCouriersPerDepartment;
+    }
+
+    public DepartmentCourierAssignmentPolicyEmbeddable getCourierAssignmentPolicy() {
+        return courierAssignmentPolicy;
     }
 }

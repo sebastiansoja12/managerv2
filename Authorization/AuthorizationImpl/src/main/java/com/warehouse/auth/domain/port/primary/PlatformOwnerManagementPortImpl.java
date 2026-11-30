@@ -5,15 +5,17 @@ import com.warehouse.auth.domain.model.PlatformOwner;
 import com.warehouse.auth.domain.port.secondary.PlatformOwnerRefreshTokenRepository;
 import com.warehouse.auth.domain.port.secondary.PlatformOwnerRepository;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Comparator;
 import java.util.List;
 
-@Slf4j
 public class PlatformOwnerManagementPortImpl implements PlatformOwnerManagementPort {
+
+    private static final Logger log = LoggerFactory.getLogger(PlatformOwnerManagementPortImpl.class);
 
     private final PlatformOwnerRepository platformOwnerRepository;
 

@@ -11,6 +11,7 @@ import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 import com.warehouse.shipment.domain.vo.CustomerReference;
+import com.warehouse.shipment.domain.vo.conf.ShipmentServiceLevel;
 import com.warehouse.shipment.infrastructure.adapter.secondary.entity.DimensionsEntity;
 import com.warehouse.shipment.infrastructure.adapter.secondary.entity.PartyEntity;
 import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentEntity;
@@ -48,12 +49,13 @@ public class ShipmentPersistenceMapper {
                 entity.getSource(),
                 entity.getPaymentState(),
                 entity.getPriceQuoteId(),
-                entity.getBillingCustomerId()
+                entity.getBillingCustomerId(),
+                entity.getVersion()
         );
     }
 
-    public Shipment toDomain(final ShipmentReadEntity entity) {
-        return Shipment.rehydrate(
+    public ShipmentSnapshot toSnapshot(final ShipmentReadEntity entity) {
+        return new ShipmentSnapshot(
                 entity.getShipmentId(),
                 party(entity.getSender()),
                 party(entity.getRecipient()),
@@ -76,7 +78,7 @@ public class ShipmentPersistenceMapper {
                 customerReference(entity.getCustomerReference()),
                 entity.getContentDescription(),
                 entity.getDeclaredValue(),
-                entity.getServiceLevel(),
+                entity.getServiceLevel() == null ? ShipmentServiceLevel.STANDARD : entity.getServiceLevel(),
                 entity.getPackagingType(),
                 entity.getSource(),
                 entity.getPaymentState(),
@@ -115,6 +117,7 @@ public class ShipmentPersistenceMapper {
                 .signatureRequired(shipment.getSignatureRequired())
                 .externalId(new ExternalId<>(shipment.getExternalShipmentId().value().toString()))
                 .trackingNumber(shipment.getTrackingNumber())
+                .version(shipment.getVersion())
                 .build();
         return entity;
     }

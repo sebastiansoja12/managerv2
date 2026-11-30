@@ -8,12 +8,14 @@ import com.warehouse.voronoi.domain.model.Department;
 import com.warehouse.voronoi.domain.model.VoronoiRequest;
 import com.warehouse.voronoi.domain.service.ComputeService;
 import com.warehouse.voronoi.domain.vo.VoronoiResponse;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-@Slf4j
 public class VoronoiPortImpl implements VoronoiPort {
+
+    private static final Logger log = LoggerFactory.getLogger(VoronoiPortImpl.class);
 
     private final ComputeService computeService;
 

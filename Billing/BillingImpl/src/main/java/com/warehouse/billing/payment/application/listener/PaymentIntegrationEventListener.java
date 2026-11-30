@@ -1,5 +1,6 @@
 package com.warehouse.billing.payment.application.listener;
 
+import com.warehouse.billing.api.dto.MoneyDto;
 import com.warehouse.billing.api.event.PaymentExpiredIntegrationEvent;
 import com.warehouse.billing.api.event.PaymentRefundedIntegrationEvent;
 import com.warehouse.billing.api.event.PriceQuotePaidIntegrationEvent;
@@ -31,7 +32,7 @@ public class PaymentIntegrationEventListener {
     @IntegrationEventTranslation
     public PaymentRefundedIntegrationEvent translate(final PaymentRefunded event) {
         final PaymentSnapshot snapshot = event.getSnapshot();
-        return new PaymentRefundedIntegrationEvent(snapshot.priceQuoteId(), snapshot.paymentId(), snapshot.amount(),
-                snapshot.refundedAt());
+        return new PaymentRefundedIntegrationEvent(snapshot.priceQuoteId(), snapshot.paymentId(),
+                new MoneyDto(snapshot.amount().getAmount(), snapshot.amount().getCurrency()), snapshot.refundedAt());
     }
 }

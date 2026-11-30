@@ -28,7 +28,9 @@ import com.warehouse.shipment.application.port.primary.command.ShipmentStatusReq
 import com.warehouse.shipment.application.service.ShipmentReadModelSyncServiceImpl;
 import com.warehouse.shipment.infrastructure.adapter.primary.kafka.ShipmentIntegrationListener;
 import com.warehouse.shipment.domain.event.ShipmentChanged;
+import com.warehouse.shipment.application.port.secondary.ShipmentReadModelRepository;
 import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.vo.ShipmentListEntry;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.transaction.annotation.Propagation;
@@ -81,6 +83,88 @@ class ShipmentArchitectureTest {
                 .toArray(String[]::new);
 
         assertThat(publicSetters).isEmpty();
+    }
+
+    @Test
+    void shipmentShouldNotExposePublicConstructors() {
+        assertThat(Shipment.class.getConstructors()).isEmpty();
+    }
+
+    @Test
+    void shipmentStateShouldBePrivateAndChangedOnlyThroughIntentionRevealingMethods() {
+        final List<String> nonPrivateFields = Arrays.stream(Shipment.class.getDeclaredFields())
+                .filter(field -> !field.isSynthetic())
+                .filter(field -> !java.lang.reflect.Modifier.isPrivate(field.getModifiers()))
+                .map(java.lang.reflect.Field::getName)
+                .toList();
+        final List<String> publicMethodNames = Arrays.stream(Shipment.class.getDeclaredMethods())
+                .filter(method -> java.lang.reflect.Modifier.isPublic(method.getModifiers()))
+                .map(Method::getName)
+                .toList();
+
+        assertThat(nonPrivateFields).isEmpty();
+        assertThat(publicMethodNames).doesNotContain("markAsModified", "update", "changeShipmentStatus",
+                "changeShipmentType", "changeShipmentTypeWithRelatedId", "changeShipmentRelatedId", "changePrice",
+                "parentShipment");
+    }
+
+    @Test
+    void shipmentDomainShouldNotDependOnOuterLayersOrFrameworks() throws IOException {
+        final Path domainRoot = Path.of("src/main/java/com/warehouse/shipment/domain");
+
+        try (java.util.stream.Stream<Path> sourceFiles = Files.walk(domainRoot)) {
+            final List<String> forbiddenImports = sourceFiles
+                    .filter(path -> path.toString().endsWith(".java"))
+                    .flatMap(this::lines)
+                    .filter(line -> line.startsWith("import "))
+                    .filter(line -> line.contains("com.warehouse.shipment.application")
+                            || line.contains("com.warehouse.shipment.infrastructure")
+                            || line.contains("com.warehouse.shipment.configuration")
+                            || line.contains("org.springframework")
+                            || line.contains("jakarta.persistence")
+                            || line.contains("jakarta.validation")
+                            || line.contains("org.hibernate")
+                            || line.contains("org.apache.kafka"))
+                    .toList();
+
+            assertThat(forbiddenImports).isEmpty();
+        }
+    }
+
+    @Test
+    void readModelShouldNotRebuildShipmentAggregate() {
+        final List<String> methodsExposingAggregate = Arrays.stream(ShipmentReadModelRepository.class.getMethods())
+                .filter(method -> method.getGenericReturnType().getTypeName()
+                        .matches(".*\\bcom\\.warehouse\\.shipment\\.domain\\.model\\.Shipment\\b(?!\\w).*"))
+                .map(Method::getName)
+                .toList();
+        final List<Class<?>> listEntryComponentTypes = Arrays.stream(ShipmentListEntry.class.getRecordComponents())
+                .<Class<?>>map(java.lang.reflect.RecordComponent::getType)
+                .toList();
+
+        assertThat(methodsExposingAggregate).isEmpty();
+        assertThat(listEntryComponentTypes).doesNotContain(Shipment.class);
+    }
+
+    @Test
+    void primaryPortResultsShouldNotExposeShipmentAggregate() throws IOException {
+        final Path resultRoot = Path.of("src/main/java/com/warehouse/shipment/application/port/primary/result");
+
+        try (java.util.stream.Stream<Path> sourceFiles = Files.walk(resultRoot)) {
+            final List<String> aggregateImports = sourceFiles
+                    .filter(path -> path.toString().endsWith(".java"))
+                    .flatMap(this::lines)
+                    .filter(line -> line.equals("import com.warehouse.shipment.domain.model.Shipment;"))
+                    .toList();
+
+            assertThat(aggregateImports).isEmpty();
+        }
+        final List<String> portMethodsReturningAggregate = Arrays.stream(ShipmentPort.class.getMethods())
+                .filter(method -> method.getReturnType().equals(Shipment.class)
+                        || method.getGenericReturnType().getTypeName().contains("<" + Shipment.class.getName() + ">"))
+                .map(Method::getName)
+                .toList();
+        assertThat(portMethodsReturningAggregate).isEmpty();
     }
 
     @Test

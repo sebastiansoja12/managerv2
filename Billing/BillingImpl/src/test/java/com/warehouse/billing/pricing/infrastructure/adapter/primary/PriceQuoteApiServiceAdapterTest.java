@@ -31,7 +31,7 @@ class PriceQuoteApiServiceAdapterTest {
 
         assertThatThrownBy(() -> adapter.quote(new PriceQuoteRequestDto(new BigDecimal("500"),
                 new BigDecimal("500"), new BigDecimal("500"), BigDecimal.ONE, ServiceLevelDto.STANDARD,
-                DeliveryOptionDto.COURIER, null, null)))
+                DeliveryOptionDto.COURIER, null, null, null)))
                 .isInstanceOf(ShipmentNotPriceableApiException.class)
                 .hasMessage("Shipment exceeds every size class");
     }
@@ -46,7 +46,8 @@ class PriceQuoteApiServiceAdapterTest {
                 new PricingWebMapper());
 
         assertThatThrownBy(() -> adapter.quote(new PriceQuoteRequestDto(BigDecimal.TEN, BigDecimal.TEN,
-                BigDecimal.TEN, BigDecimal.ONE, ServiceLevelDto.STANDARD, DeliveryOptionDto.COURIER, null, null)))
+                BigDecimal.TEN, BigDecimal.ONE, ServiceLevelDto.STANDARD, DeliveryOptionDto.COURIER, null, null,
+                null)))
                 .isInstanceOf(PriceListNotFoundApiException.class)
                 .hasMessage("Price list not found for the current operator");
     }

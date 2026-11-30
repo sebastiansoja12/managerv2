@@ -12,7 +12,7 @@ import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryR
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryReadModelRepository;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryTargetType;
-import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
+import com.warehouse.logisticsdelivery.domain.vo.DeliveryReadModelSnapshot;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper.DeliveryReadModelMapper;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -22,6 +22,7 @@ import jakarta.persistence.criteria.Root;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelRepository {
 
@@ -35,9 +36,13 @@ public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelReposit
     }
 
     @Override
-    public void sync(final DeliverySnapshot delivery) {
+    public void sync(final DeliveryReadModelSnapshot delivery) {
+        final Optional<DeliveryReadEntity> current = find(delivery.deliveryId());
+        if (current.isPresent() && current.get().isNewerThan(delivery.occurredAt())) {
+            return;
+        }
         final DeliveryReadEntity entity = this.mapper.toEntity(delivery);
-        if (exists(delivery.deliveryId())) {
+        if (current.isPresent()) {
             this.repository.update(entity);
         } else {
             this.repository.create(entity);
@@ -137,11 +142,10 @@ public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelReposit
         };
     }
 
-    private boolean exists(final DeliveryId deliveryId) {
+    private Optional<DeliveryReadEntity> find(final DeliveryId deliveryId) {
         return this.repository.createCriteria(DeliveryReadEntity.class)
                 .eq("id.id", deliveryId.getId())
                 .maxResults(1)
-                .one()
-                .isPresent();
+                .one();
     }
 }

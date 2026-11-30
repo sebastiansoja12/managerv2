@@ -1,9 +1,5 @@
 package com.warehouse.terminal.infrastructure.adapter.secondary.enumeration;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
-@RequiredArgsConstructor
 public enum Permission {
 
     ADMIN_READ("admin:read"),
@@ -20,6 +16,13 @@ public enum Permission {
     SUPPLIER_CREATE("supplier:create"),
     SUPPLIER_DELETE("supplier:delete");
 
-    @Getter
     private final String permission;
+
+    Permission(final String permission) {
+        this.permission = permission;
+    }
+
+    public String getPermission() {
+        return permission;
+    }
 }

@@ -11,6 +11,7 @@ import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.api.CounterPaymentApiRequest;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.api.DepartmentIdDto;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.api.ExternalPaymentApiResponse;
+import com.warehouse.billing.payment.infrastructure.adapter.primary.api.InvoiceIdDto;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.api.PaymentApiResponse;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.api.PaymentIdDto;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.api.PaymentPageApiResponse;
@@ -40,7 +41,8 @@ public class PaymentWebMapper {
     public PaymentApiResponse toResponse(final Payment payment) {
         return new PaymentApiResponse(
                 new PaymentIdDto(payment.id().value()),
-                new PriceQuoteIdDto(payment.priceQuoteId().value()),
+                payment.priceQuoteId() == null ? null : new PriceQuoteIdDto(payment.priceQuoteId().value()),
+                payment.invoiceId() == null ? null : new InvoiceIdDto(payment.invoiceId().value()),
                 payment.amount().getAmount(),
                 payment.amount().getCurrency(),
                 payment.channel(),

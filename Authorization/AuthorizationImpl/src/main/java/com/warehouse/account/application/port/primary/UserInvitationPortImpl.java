@@ -6,15 +6,17 @@ import com.warehouse.account.domain.model.UserInvitation;
 import com.warehouse.account.domain.vo.InvitationToken;
 import com.warehouse.auth.api.event.UserInvitationIssuedIntegrationEvent;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 
-@Slf4j
 public class UserInvitationPortImpl implements UserInvitationPort {
+
+    private static final Logger log = LoggerFactory.getLogger(UserInvitationPortImpl.class);
 
     private final UserInvitationRepository userInvitationRepository;
     private final IntegrationEventPublisher integrationEventPublisher;

@@ -5,6 +5,8 @@ import com.warehouse.billing.payment.application.port.secondary.PaymentGatewaySe
 import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
+import com.warehouse.billing.payment.application.service.CheckoutCloser;
+import com.warehouse.billing.payment.application.service.ManualPaymentService;
 import com.warehouse.billing.payment.application.service.LateChargeRefundService;
 import com.warehouse.billing.payment.application.service.OnlinePaymentCompletion;
 import com.warehouse.billing.payment.application.service.OnlinePaymentConfirmationService;
@@ -77,7 +79,8 @@ class PaymentExpiryTest {
                 mock(PaymentActorServicePort.class), this.domainEventPublisher, clock,
                 mock(OnlineCheckoutService.class), mock(OnlinePaymentConfirmationService.class),
                 mock(PaymentQuoteLookupServicePort.class), mock(PaymentOperatorContextServicePort.class),
-                mock(OnlinePaymentFinder.class), paymentExpiryService, mock(PaymentRefundService.class));
+                mock(OnlinePaymentFinder.class), paymentExpiryService, mock(PaymentRefundService.class),
+                new CheckoutCloser(this.paymentGatewayServicePort), mock(ManualPaymentService.class));
     }
 
     @Test
@@ -100,7 +103,8 @@ class PaymentExpiryTest {
     @Test
     void shouldNotExpirePaidPayment() {
         final Payment paid = PaymentFixture.pendingDue(new PaymentId(1L), new PriceQuoteId(20L), DEADLINE);
-        paid.markPaid(PaymentMethod.CASH, PaymentFixture.USER_ID, PaymentFixture.DEPARTMENT_ID, QUOTED_AT);
+        paid.markPaidAtCounter(PaymentMethod.CASH, PaymentFixture.USER_ID, PaymentFixture.DEPARTMENT_ID, null,
+                QUOTED_AT);
         this.paymentRepository.save(paid);
 
         this.paymentPort.expireOverdue(EXPIRY_TIME);

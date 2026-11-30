@@ -2,7 +2,7 @@
 
 [English](README.md) | [Polski](README.pl.md) | **Deutsch**
 
-**Entwicklungsversion 2026.4 - 10. September 2026**
+**Entwicklungsversion 1.0.0-RC - 26. November 2026**
 
 Manager 2.0 ist ein Java-21-/Spring-Boot-Backend für Lager- und Logistikprozesse.
 Das Repository ist ein Maven-Projekt mit mehreren Modulen. Die Hauptanwendung ist
@@ -43,13 +43,13 @@ Kuriere und Konfiguration abfragen und, mit Managerrechten, ändern.
 
 - Java 21
 - Maven-Build mit mehreren Modulen
-- Spring Boot 3.5.5
-- Spring Cloud 2025.0.3
+- Spring Boot 4.1.2
+- Spring Cloud 2025.1.4
 - Spring Web, Security, Validation, Actuator und OpenFeign
 - Spring Data JPA/JDBC, Liquibase und PostgreSQL
 - Kafka für Domänenereignisse und die Synchronisierung des Sendungs-Lesemodells
 - Service Discovery mit Eureka und ein schlanker Gateway-Dienst
-- Lombok, MapStruct und springdoc OpenAPI
+- MapStruct und springdoc OpenAPI
 
 ## Hauptmodule
 
@@ -121,7 +121,7 @@ Häufig genutzte Umgebungsvariablen:
 - `PICKUP_POINT_READ_MODEL_SYNC_GROUP_ID`
 - `RETURNING_SERVICE_URL`
 - `RETURNING_SERVICE_ENDPOINT`
-- `JWT_SECRET_KEY`
+- `JWT_PRIVATE_KEY` (RSA PKCS#8 in Base64, nur Authorization) und `JWT_PUBLIC_KEY` (X.509 in Base64, jeder Dienst, der Tokens prüft)
 - `AUTH_CORS_ALLOWED_ORIGINS`
 - `CREDENTIALS_ENCRYPTION_KEY`
 - `BILLING_PAYMENT_GATEWAY`, `BILLING_FAKE_GATEWAY_URL`, `BILLING_PAYMENT_SUCCESS_URL`, `BILLING_PAYMENT_CANCEL_URL`
@@ -131,8 +131,8 @@ Häufig genutzte Umgebungsvariablen:
 
 `Billing` bepreist Sendungen anhand von Preislisten aus der Datenbank und verfolgt ihren Zahlungsstatus; unbezahlte
 Sendungen können die Entwurfsstatus nicht verlassen. `BILLING_PAYMENT_GATEWAY` wählt das Zahlungsgateway: `fake`
-(Standard, ein lokales Test-Gateway unter `/billing/dev/fake-gateway`) oder `stripe` (Testmodus, mit
-`STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET`).
+(in den Profilen `dev` und `test` gesetzt, ein lokales Test-Gateway unter `POST /billing/dev/fake-gateway`) oder
+`stripe` (Testmodus, mit `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET`); ohne Wert startet die Anwendung nicht.
 
 Kurierzuweisungsläufe in `LogisticsOrchestrator` weisen Zustellungen, die auf einen Kurier warten, je Niederlassung
 in Stapeln zu. Geplant werden sie von Quartz mit einem geclusterten JDBC-Jobspeicher:
@@ -244,6 +244,32 @@ Separate Dockerfiles gibt es für:
 
 - `Gateway` auf Port `8088`
 - `EurekaServer` auf Port `8761`
+
+## Impersonation
+
+Ein Plattformbetreiber kann im Namen des Superadmins eines Betreibers in dessen Anwendung arbeiten, z. B. um bei der
+Konfiguration zu helfen. Dafür ist immer die Einwilligung des Betreibers nötig:
+
+1. Der Plattformbetreiber fordert die Einwilligung mit `POST /operators/{operatorId}/impersonation-consents` an
+   (optionaler Grund, bis zu 500 Zeichen, für den Betreiber sichtbar). Eine Anfrage gilt 24 Stunden; solange sie offen
+   ist, liefert eine neue Anfrage die bestehende zurück. `GET /operators/{operatorId}/impersonation-consents/latest`
+   liefert ihren Status.
+2. Die Superadmins des Betreibers erhalten die Anfrage per WebSocket (`/user/queue/impersonation-consents`) und
+   entscheiden unter `/impersonation-consents` (`/pending`, `/active`, `/{consentId}/approve`, `/reject`, `/revoke`).
+   Der Zugriff wird für 30, 60, 120, 240 oder 480 Minuten gewährt und kann jederzeit widerrufen werden. Diese
+   Entscheidungen sind aus einer Impersonationssitzung heraus nicht möglich.
+3. Mit einer erteilten Einwilligung meldet `POST /platform/auth/impersonations` den Plattformbetreiber als aktiven
+   Superadmin des Betreibers an. Es wird nur ein Zugriffs-Cookie ausgegeben und das Refresh-Cookie gelöscht, daher kann
+   die Sitzung nicht verlängert werden. Das JWT enthält `impersonatedBy`, `impersonatedByUsername` und
+   `impersonationConsentId` und läuft nach höchstens 30 Minuten ab, nie später als der gewährte Zugriff.
+4. Jede Anfrage prüft die Einwilligung und das Konto des Plattformbetreibers erneut, ein Widerruf oder Ablauf beendet
+   die Sitzung also sofort. `GET /auth/me/impersonation` liefert den impersonierenden Plattformbetreiber oder `204`
+   außerhalb einer Impersonation.
+
+Impersonation funktioniert auch für Betreiber mit inaktivem Status. Der Wartungsmodus kann aus einer
+Impersonationssitzung nicht geändert werden. Jede schreibende Anfrage (`POST`, `PUT`, `PATCH`, `DELETE`) während der
+Impersonation wird mit Plattformbetreiber, Betreiber und impersoniertem Benutzer im Plattform-Auditprotokoll
+gespeichert. Einwilligungen werden in `impersonation_consents` gespeichert.
 
 ## MCP-Server
 

@@ -23,10 +23,12 @@ import com.warehouse.terminal.domain.service.DeviceGenericService;
 import com.warehouse.terminal.domain.service.UserService;
 import com.warehouse.terminal.domain.vo.*;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class DevicePortImpl implements DevicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(DevicePortImpl.class);
 
     private final DeviceGenericService deviceGenericService;
 

@@ -155,4 +155,16 @@
     <include file="changes/2026-11-25-shipment-read-model-courier.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-11-24-billing-invoices.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-11-24-billing-customers.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-27-billing-payments-department-id.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-28-billing-invoice-first.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-28-billing-manual-invoices.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-27-delivery-rd-last-event-at.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-27-delivery-current-department-accepted-at.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-28-shipment-version.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-28-scheduled-job-lock.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-28-operator-payment-amounts-numeric.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-29-platform-system-variable.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-29-integration-dead-letter.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-30-integration-dead-letter-version.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-11-30-operator-configuration-features.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

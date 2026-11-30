@@ -27,7 +27,6 @@ public class StarPortImplTest {
 
     @Test
     void shouldCompute() {
-        // given
         final String expectedPath = """
                 KR1\s
                 ↓\s
@@ -46,38 +45,29 @@ public class StarPortImplTest {
                 GD1""";
 
         final List<Depot> depotsList = buildDepots();
-        // coordinatesOfGivenLocation for Gdańsk
         final Coordinates coordinates = Coordinates.builder()
                 .lon(54.3612063)
                 .lat(18.5499457)
                 .build();
-        // when
         final String compute = starPort.starPathFinder("KR1", depotsList, coordinates);
-        // then
         assertEquals(compute, expectedPath);
     }
 
     @Test
     void shouldThrowMissingDepotsException() {
-        // given empty arraylist
         final List<Depot> depotsList = new ArrayList<>();
-        // coordinatesOfGivenLocation for Gdańsk
         final Coordinates coordinates = Coordinates.builder()
                 .lon(54.3612063)
                 .lat(18.5499457)
                 .build();
 
-        // when && then
         assertThrows(MissingDepotsException.class, () -> starPort.starPathFinder("KR1", depotsList, coordinates));
     }
 
     @Test
     void shouldThrowMissingCoordinatesException() {
-        // given empty arraylist
         final List<Depot> depotsList = buildDepots();
-        // empty coordinatesOfGivenLocation
         final Coordinates coordinates = null;
-        // when && then
         assertThrows(MissingCoordinatesException.class, () -> starPort.starPathFinder("KR1", depotsList, coordinates));
     }
 }

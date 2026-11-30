@@ -64,7 +64,6 @@ import com.warehouse.organisationstructure.api.dto.ShipmentNotificationConfigura
 import com.warehouse.organisationstructure.api.dto.ShipmentServiceLevelDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentValidationConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentWorkflowConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShippingCapabilitiesDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberDateFormatDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberPrefixModeDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
@@ -125,7 +124,6 @@ import com.warehouse.organisationstructure.operatorconfiguration.domain.model.Sh
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentNotificationConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentValidationConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentWorkflowConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShippingCapabilities;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberDateFormat;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberPrefixMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberRule;
@@ -213,7 +211,7 @@ public final class OperatorMapper {
             return null;
         }
         return new OperatorConfiguration(
-                toModelShippingCapabilities(dto.shippingCapabilities()),
+                dto.features(),
                 toModelShipmentConfiguration(dto.shipmentConfiguration()),
                 toModelDeliveryTimeConfiguration(dto.deliveryTimeConfiguration())
         );
@@ -757,31 +755,9 @@ public final class OperatorMapper {
             return null;
         }
         return new OperatorConfigurationDto(
-                toDtoShippingCapabilities(configuration.getShippingCapabilities()),
+                configuration.getFeatures(),
                 toDtoShipmentConfiguration(configuration.getShipmentConfiguration()),
                 toDtoDeliveryTimeConfiguration(configuration.getDeliveryTimeConfiguration())
-        );
-    }
-
-    private static ShippingCapabilities toModelShippingCapabilities(
-            final ShippingCapabilitiesDto shippingCapabilities) {
-        if (shippingCapabilities == null) {
-            return null;
-        }
-        return new ShippingCapabilities(
-                shippingCapabilities.supportsDomesticShipping(),
-                shippingCapabilities.supportsInternationalShipping(),
-                shippingCapabilities.supportsExpressShipping(),
-                shippingCapabilities.supportsSameDayDelivery(),
-                shippingCapabilities.supportsCashOnDelivery(),
-                shippingCapabilities.supportsParcelLockers(),
-                shippingCapabilities.supportsPickupPoints(),
-                shippingCapabilities.supportsHomeDelivery(),
-                shippingCapabilities.supportsSaturdayDelivery(),
-                shippingCapabilities.supportsSundayDelivery(),
-                shippingCapabilities.supportsReturnShipments(),
-                shippingCapabilities.providesTracking(),
-                shippingCapabilities.providesInsurance()
         );
     }
 
@@ -921,28 +897,6 @@ public final class OperatorMapper {
                 deliveryTimeConfiguration.expressDeliveryDays(),
                 deliveryTimeConfiguration.sameDayDeliveryHours(),
                 deliveryTimeConfiguration.internationalDeliveryDays()
-        );
-    }
-
-    private static ShippingCapabilitiesDto toDtoShippingCapabilities(
-            final ShippingCapabilities capabilities) {
-        if (capabilities == null) {
-            return null;
-        }
-        return new ShippingCapabilitiesDto(
-                capabilities.isSupportsDomesticShipping(),
-                capabilities.isSupportsInternationalShipping(),
-                capabilities.isSupportsExpressShipping(),
-                capabilities.isSupportsSameDayDelivery(),
-                capabilities.isSupportsCashOnDelivery(),
-                capabilities.isSupportsParcelLockers(),
-                capabilities.isSupportsPickupPoints(),
-                capabilities.isSupportsHomeDelivery(),
-                capabilities.isSupportsSaturdayDelivery(),
-                capabilities.isSupportsSundayDelivery(),
-                capabilities.isSupportsReturnShipments(),
-                capabilities.isProvidesTracking(),
-                capabilities.isProvidesInsurance()
         );
     }
 

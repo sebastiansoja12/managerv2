@@ -15,6 +15,5 @@ public class DepartmentNotifierServiceAdapter implements DepartmentNotifierServi
 
     @Override
     public void notifyDepartmentWithAdminUser(final DepartmentCode departmentCode, final UserId userId) {
-        //this.eventPublisher.publishEvent(new DepartmentAdminEvent(departmentCode, userId));
     }
 }

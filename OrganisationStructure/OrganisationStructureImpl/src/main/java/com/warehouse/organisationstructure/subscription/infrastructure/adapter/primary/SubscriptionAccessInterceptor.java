@@ -6,8 +6,8 @@ import com.warehouse.organisationstructure.subscription.infrastructure.adapter.p
 import com.warehouse.organisationstructure.subscription.infrastructure.adapter.primary.mapper.OperatorSubscriptionApiMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -16,10 +16,12 @@ import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
-@Slf4j
 public class SubscriptionAccessInterceptor implements HandlerInterceptor {
+
+    private static final Logger log = LoggerFactory.getLogger(SubscriptionAccessInterceptor.class);
 
     public static final String INACTIVE_SUBSCRIPTION_MESSAGE =
             "The operator subscription is not active. Contact support to renew the plan.";
@@ -54,9 +56,12 @@ public class SubscriptionAccessInterceptor implements HandlerInterceptor {
     }
 
     @Override
-    public boolean preHandle(@NonNull final HttpServletRequest request,
-                             @NonNull final HttpServletResponse response,
-                             @NonNull final Object handler) throws IOException {
+    public boolean preHandle(final HttpServletRequest request,
+                             final HttpServletResponse response,
+                             final Object handler) throws IOException {
+        Objects.requireNonNull(request, "request is marked non-null but is null");
+        Objects.requireNonNull(response, "response is marked non-null but is null");
+        Objects.requireNonNull(handler, "handler is marked non-null but is null");
         if (HttpMethod.OPTIONS.matches(request.getMethod())) {
             return true;
         }

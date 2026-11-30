@@ -1,17 +1,19 @@
 package com.warehouse.billing.payment.infrastructure.adapter.primary;
 
+import com.warehouse.billing.api.event.InvoiceIssuedIntegrationEvent;
 import com.warehouse.billing.payment.application.port.primary.PaymentPort;
 import com.warehouse.billing.payment.domain.exception.PaymentException;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.mapper.PaymentIntegrationEventMapper;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @Component
 public class PaymentShipmentIntegrationListener {
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentShipmentIntegrationListener.class);
 
     private final PaymentPort paymentPort;
 
@@ -24,8 +26,8 @@ public class PaymentShipmentIntegrationListener {
     }
 
     @IntegrationEventListener(group = "manager-billing-payment")
-    public void handle(final ShipmentCreatedIntegrationEvent event) {
-        this.paymentPort.open(this.paymentIntegrationEventMapper.toCommand(event));
+    public void handle(final InvoiceIssuedIntegrationEvent event) {
+        this.paymentIntegrationEventMapper.toCommand(event).ifPresent(this.paymentPort::open);
     }
 
     @IntegrationEventListener(group = "manager-billing-payment")

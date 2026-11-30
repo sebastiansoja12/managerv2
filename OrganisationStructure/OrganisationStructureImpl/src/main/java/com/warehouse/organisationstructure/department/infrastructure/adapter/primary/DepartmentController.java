@@ -26,13 +26,15 @@ import com.warehouse.organisationstructure.department.infrastructure.adapter.pri
 import com.warehouse.organisationstructure.department.infrastructure.adapter.primary.mapper.ResponseMapper;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.primary.validator.DepartmentRequestValidator;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/departments")
-@Slf4j
 @AccessUserControl
 public class DepartmentController {
+
+    private static final Logger log = LoggerFactory.getLogger(DepartmentController.class);
 
     private final DepartmentPort departmentPort;
 
@@ -167,6 +169,9 @@ public class DepartmentController {
     public ResponseEntity<?> viewByDepartmentCode(@PathVariable final String value) {
         final DepartmentCode departmentCode = new DepartmentCode(value);
         final Department department = departmentPort.findByDepartmentCode(departmentCode);
+        if (department == null) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ResponseMapper.map(department));
@@ -175,6 +180,9 @@ public class DepartmentController {
     @GetMapping("/id/{value}")
     public ResponseEntity<?> viewByDepartmentId(@PathVariable final Long value) {
         final Department department = departmentPort.findByDepartmentId(new DepartmentId(value));
+        if (department == null) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ResponseMapper.map(department));

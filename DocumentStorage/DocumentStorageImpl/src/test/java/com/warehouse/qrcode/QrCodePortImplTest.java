@@ -55,16 +55,13 @@ public class QrCodePortImplTest {
 
     @Test
     void shouldExportLabelWithOperationalData() throws Exception {
-        // given
         final ShipmentId shipmentId = new ShipmentId(1L);
         final MockHttpServletResponse response = new MockHttpServletResponse();
         doReturn(LabelFormat.PDF_A6).when(labelConfigurationServicePort).currentLabelFormat();
         doReturn(buildShipment()).when(shipmentServicePort).find(shipmentId);
 
-        // when
         qrCodePort.exportShipment(response, shipmentId);
 
-        // then
         final String text = labelText(response);
         assertThat(response.getContentType()).isEqualTo("application/pdf");
         assertThat(response.getHeader("Content-Disposition")).endsWith(".pdf");
@@ -75,7 +72,6 @@ public class QrCodePortImplTest {
 
     @Test
     void shouldExportLabelWithoutOptionalData() throws Exception {
-        // given
         final ShipmentId shipmentId = new ShipmentId(2L);
         final MockHttpServletResponse response = new MockHttpServletResponse();
         doReturn(LabelFormat.PDF_A4).when(labelConfigurationServicePort).currentLabelFormat();
@@ -83,25 +79,20 @@ public class QrCodePortImplTest {
                 .when(shipmentServicePort)
                 .find(shipmentId);
 
-        // when
         qrCodePort.exportShipment(response, shipmentId);
 
-        // then
         assertThat(labelText(response)).contains("NUMER PRZESY", "MANAGER PACZKA", "—");
     }
 
     @Test
     void shouldExportZplLabelWhenOperatorConfiguredZpl() throws Exception {
-        // given
         final ShipmentId shipmentId = new ShipmentId(1L);
         final MockHttpServletResponse response = new MockHttpServletResponse();
         doReturn(LabelFormat.ZPL).when(labelConfigurationServicePort).currentLabelFormat();
         doReturn(buildShipment()).when(shipmentServicePort).find(shipmentId);
 
-        // when
         qrCodePort.exportShipment(response, shipmentId);
 
-        // then
         final String zpl = response.getContentAsString(StandardCharsets.UTF_8);
         assertThat(response.getHeader("Content-Disposition")).endsWith(".zpl");
         assertThat(zpl).startsWith("^XA").endsWith("^XZ\n")
@@ -110,10 +101,8 @@ public class QrCodePortImplTest {
 
     @Test
     void shouldMaskPartyToInitials() {
-        // when
         final LabelParty party = LabelParty.of(" jan ", "Kowalski", "Katowice", "40-000");
 
-        // then
         assertThat(party.initials()).isEqualTo("J. K.");
         assertThat(LabelParty.of(null, " ", "Katowice", "40-000").initials()).isNull();
     }

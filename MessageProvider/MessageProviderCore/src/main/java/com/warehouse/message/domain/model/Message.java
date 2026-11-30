@@ -45,6 +45,10 @@ public class Message {
         return new Message();
     }
 
+    public boolean isEmpty() {
+        return messageId == null;
+    }
+
     public MessageId getMessageId() {
         return messageId;
     }

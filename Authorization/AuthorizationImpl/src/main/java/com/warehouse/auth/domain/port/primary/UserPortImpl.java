@@ -14,17 +14,19 @@ import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.UserId;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 
-
-@Slf4j
 public class UserPortImpl implements UserPort {
+
+    private static final Logger log = LoggerFactory.getLogger(UserPortImpl.class);
 
     private static final int API_KEY_SIZE_BYTES = 32;
 
@@ -119,6 +121,18 @@ public class UserPortImpl implements UserPort {
         final String apiKey = generateApiKey();
         this.userService.issueApiKey(userId, this.apiKeyEncoder.encode(userId, apiKey).key(), apiKey, Instant.now());
         return apiKey;
+    }
+
+    @Override
+    public String regenerateBusinessCustomerApiKey(final UserId userId) {
+        final OrganizationUser user = userService.findUserById(userId);
+        final OrganizationUser currentUser = currentUser();
+        if (user == null || !user.isBusinessCustomer()
+                || !Objects.equals(currentUser.operatorId(), user.operatorId())
+                || !currentUser.canAssignRole(OrganizationUser.Role.BUSINESS_CUSTOMER)) {
+            throw new UserAccessDeniedException("Current user cannot regenerate the API key of this business customer");
+        }
+        return regenerateApiKey(userId);
     }
 
     @Override

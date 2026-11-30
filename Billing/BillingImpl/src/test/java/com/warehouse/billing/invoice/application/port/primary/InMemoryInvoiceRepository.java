@@ -6,7 +6,7 @@ import com.warehouse.billing.invoice.application.port.secondary.InvoiceRepositor
 import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
 import com.warehouse.billing.invoice.domain.model.Invoice;
 import com.warehouse.commonassets.identificator.InvoiceId;
-import com.warehouse.commonassets.identificator.PaymentId;
+import com.warehouse.commonassets.identificator.PriceQuoteId;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,14 +23,19 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
     }
 
     @Override
+    public void delete(final Invoice invoice) {
+        this.invoices.remove(invoice.id());
+    }
+
+    @Override
     public Optional<Invoice> findById(final InvoiceId invoiceId) {
         return Optional.ofNullable(this.invoices.get(invoiceId));
     }
 
     @Override
-    public Optional<Invoice> findByPayment(final PaymentId paymentId, final InvoiceType type) {
+    public Optional<Invoice> findByPriceQuote(final PriceQuoteId priceQuoteId, final InvoiceType type) {
         return this.invoices.values().stream()
-                .filter(invoice -> invoice.paymentId().equals(paymentId) && invoice.type() == type)
+                .filter(invoice -> priceQuoteId.equals(invoice.priceQuoteId()) && invoice.type() == type)
                 .findFirst();
     }
 

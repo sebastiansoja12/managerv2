@@ -53,7 +53,9 @@ public class IncidentPortImpl implements IncidentPort {
     @Transactional
     public IncidentId report(final ReportIncidentCommand command) {
         final IncidentActor actor = currentActor();
-        final IncidentShipment shipment = this.incidentShipmentServicePort.getShipment(command.shipmentId());
+        final IncidentShipment shipment = command.shipmentId() != null
+                ? this.incidentShipmentServicePort.getShipment(command.shipmentId())
+                : this.incidentShipmentServicePort.getShipment(command.trackingNumber());
         if (this.incidentRepository.existsUnresolvedForShipment(shipment.shipmentId())) {
             throw new IncidentException(IncidentException.Reason.CONFLICT,
                     "Shipment already has an unresolved incident");
@@ -105,7 +107,7 @@ public class IncidentPortImpl implements IncidentPort {
     @Override
     public IncidentPage find(final FindIncidentsCommand command) {
         return this.incidentRepository.find(new FindIncidentsCommand(command.status(), command.severity(),
-                command.category(), command.shipmentId(), command.assignedToMe(),
+                command.category(), command.shipmentId(), command.trackingNumber(), command.assignedToMe(),
                 command.assignedToMe() ? currentActor().userId() : null,
                 Math.max(command.page(), 0), Math.clamp(command.size(), 1, MAX_PAGE_SIZE)));
     }

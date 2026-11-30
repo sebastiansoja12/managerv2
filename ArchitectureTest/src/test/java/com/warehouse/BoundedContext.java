@@ -15,10 +15,6 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.library.Architectures;
 
-import lombok.Builder;
-import lombok.Getter;
-
-@Getter
 class BoundedContext {
     private static final String API_PACKAGE = ".api";
     private static final String DOMAIN_PACKAGE = ".domain";
@@ -53,7 +49,6 @@ class BoundedContext {
     private JavaClasses domainClasses;
     private JavaClasses allClasses;
     private JavaClasses domainModelClasses;
-    private JavaClasses valueObjectClasses;
     private JavaClasses portClasses;
     private JavaClasses adapterClasses;
 
@@ -62,9 +57,7 @@ class BoundedContext {
     private ArchRule adapterRepositoryInterfacesRule;
     private ArchRule repositoryClassesAsInterfacesRule;
     private ArchRule enumsInProperPackageRule;
-    private ArchRule valueObjectsInProperPackageRule;
 
-    @Builder
     BoundedContext(final String name, final String rootPackage) {
         this.rootPackage = rootPackage;
         this.name = name;
@@ -112,18 +105,12 @@ class BoundedContext {
                 classes().that().areEnums()
                         .and().resideInAPackage(pack(DOMAIN_PACKAGE + ".."))
                         .should().beAssignableTo(pack(DOMAIN_ENUM_PACKAGE) + ".EnumValue");
-
-        valueObjectsInProperPackageRule =
-                classes().that().areAnnotatedWith("lombok.Value")
-                        .and().resideInAPackage(pack(DOMAIN_PACKAGE + ".."))
-                        .should().beAssignableTo(pack(DOMAIN_VO_PACKAGE) + ".vo");
     }
 
     private void setUpClasses() {
         this.allClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PACKAGE), pack(INFRASTRUCTURE_PACKAGE));
         this.domainClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PACKAGE));
         this.domainModelClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_MODEL_PACKAGE));
-        this.valueObjectClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_VO_PACKAGE));
         this.portClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PERSISTENCE_PORT_PACKAGE));
         this.adapterClasses = GenericDynamicTestUtils.importClasses(pack(INFRASTRUCTURE_PERSISTENCE_ADAPTER_PACKAGE));
     }
@@ -166,14 +153,6 @@ class BoundedContext {
                                 .classShouldNotHaveDependenciesToPackage(javaClass, "configuration")));
     }
 
-    @BoundedContextTest
-    private DynamicNode valueObjectWithAnnotation() {
-        return dynamicContainer(name + " value object classes should have configuration annotations",
-                valueObjectClasses.stream()
-                        .map(javaClass -> GenericDynamicTestUtils
-                                .classShouldHaveDependenciesToPackage(javaClass, "lombok.Value")));
-    }
-    
 	@BoundedContextTest
 	private DynamicNode portsShouldHaveAdapters() {
 		return dynamicContainer(name + " defined ports should have adapter implementations",
@@ -200,7 +179,31 @@ class BoundedContext {
     }
 
 
+    static BoundedContextBuilder builder() {
+        return new BoundedContextBuilder();
+    }
+
     public static class BoundedContextBuilder {
+
+        private String name;
+        private String rootPackage;
+
+        BoundedContextBuilder() {
+        }
+
+        public BoundedContextBuilder name(final String name) {
+            this.name = name;
+            return this;
+        }
+
+        public BoundedContextBuilder rootPackage(final String rootPackage) {
+            this.rootPackage = rootPackage;
+            return this;
+        }
+
+        public BoundedContext build() {
+            return new BoundedContext(name, rootPackage);
+        }
 
         @Override
         public boolean equals(final Object o) {
@@ -212,6 +215,11 @@ class BoundedContext {
             }
             final BoundedContextBuilder that = (BoundedContextBuilder) o;
             return Objects.equals(name, that.name) && Objects.equals(rootPackage, that.rootPackage);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name, rootPackage);
         }
     }
 

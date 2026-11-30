@@ -18,6 +18,7 @@ import com.warehouse.organisationstructure.operatorconfiguration.domain.model.Un
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.WeightUnit;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentLimits;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentPaymentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.NotificationChannel;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentNotificationConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
@@ -184,7 +185,7 @@ class OperatorConfigurationPortImplTest {
     void shouldUpdateShipmentConfigurationForCurrentOperator() {
         final OperatorConfiguration currentConfiguration = OperatorTestFixtures.configuration();
         final OperatorConfiguration updatedConfiguration = new OperatorConfiguration(
-                currentConfiguration.getShippingCapabilities(),
+                currentConfiguration.getFeatures(),
                 OperatorTestFixtures.updatedShipmentConfiguration(),
                 currentConfiguration.getDeliveryTimeConfiguration()
         );
@@ -212,8 +213,8 @@ class OperatorConfigurationPortImplTest {
         );
         assertEquals(result, configurationCaptor.getValue());
         assertEquals(
-                updatedConfiguration.getShippingCapabilities(),
-                configurationCaptor.getValue().getShippingCapabilities()
+                updatedConfiguration.getFeatures(),
+                configurationCaptor.getValue().getFeatures()
         );
         assertEquals(
                 updatedConfiguration.getShipmentLimits().getMaxWeight(),
@@ -223,6 +224,57 @@ class OperatorConfigurationPortImplTest {
                 updatedConfiguration.getDeliveryTimeConfiguration(),
                 configurationCaptor.getValue().getDeliveryTimeConfiguration()
         );
+    }
+
+    @Test
+    void shouldKeepPaymentsEnabledWhenOperatorReplacesShipmentConfiguration() {
+        final OperatorConfiguration currentConfiguration = OperatorTestFixtures.configuration().withShipmentConfiguration(
+                OperatorTestFixtures.configuration().getShipmentConfiguration().withPaymentsEnabled(true));
+        when(currentOperatorService.getCurrentOperatorId()).thenReturn(OperatorTestFixtures.OPERATOR_ID);
+        when(operatorConfigurationService.getByOperatorId(OperatorTestFixtures.OPERATOR_ID))
+                .thenReturn(Optional.of(currentConfiguration));
+        when(operatorConfigurationService.create(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
+        final OperatorConfigurationPort operatorConfigurationPort =
+                new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
+                        departmentConfigurationOverrideRepository, currentUserApiService);
+
+        final OperatorConfiguration result = operatorConfigurationPort.updateCurrentShipmentConfiguration(
+                OperatorTestFixtures.updatedShipmentConfiguration().withPaymentsEnabled(false));
+
+        assertTrue(result.getShipmentConfiguration().isPaymentsEnabled());
+    }
+
+    @Test
+    void shouldKeepPaymentsEnabledWhenOperatorUpdatesPaymentSection() {
+        final OperatorConfiguration currentConfiguration = OperatorTestFixtures.configuration().withShipmentConfiguration(
+                OperatorTestFixtures.configuration().getShipmentConfiguration().withPaymentsEnabled(true));
+        when(currentOperatorService.getCurrentOperatorId()).thenReturn(OperatorTestFixtures.OPERATOR_ID);
+        when(operatorConfigurationService.getByOperatorId(OperatorTestFixtures.OPERATOR_ID))
+                .thenReturn(Optional.of(currentConfiguration));
+        when(operatorConfigurationService.create(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
+        final OperatorConfigurationPort operatorConfigurationPort =
+                new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
+                        departmentConfigurationOverrideRepository, currentUserApiService);
+
+        final ShipmentConfiguration result = operatorConfigurationPort.updateCurrentShipmentPaymentConfiguration(
+                ShipmentPaymentConfiguration.defaultConfiguration());
+
+        assertTrue(result.isPaymentsEnabled());
+    }
+
+    @Test
+    void shouldSwitchPaymentsOfCurrentOperator() {
+        when(currentOperatorService.getCurrentOperatorId()).thenReturn(OperatorTestFixtures.OPERATOR_ID);
+        when(operatorConfigurationService.getByOperatorId(OperatorTestFixtures.OPERATOR_ID))
+                .thenReturn(Optional.of(OperatorTestFixtures.configuration()));
+        when(operatorConfigurationService.create(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
+        final OperatorConfigurationPort operatorConfigurationPort =
+                new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
+                        departmentConfigurationOverrideRepository, currentUserApiService);
+
+        final ShipmentConfiguration result = operatorConfigurationPort.updateCurrentPaymentsEnabled(true);
+
+        assertTrue(result.isPaymentsEnabled());
     }
 
     @Test

@@ -7,6 +7,9 @@ spring:
   application:
     name: pallet-handling-manager
 
+  config:
+    import: optional:file:./application-local.properties,optional:file:../application-local.properties,optional:file:../../application-local.properties
+
   modulith:
     packages: com.warehouse.pallet
 
@@ -30,7 +33,7 @@ spring:
       auto-offset-reset: earliest
 
 jwt:
-  secret-key: ${JWT_SECRET_KEY:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  public-key: ${JWT_PUBLIC_KEY}
   issuer: ${JWT_ISSUER:manager-v2}
   audience: ${JWT_AUDIENCE:manager-v2-gui}
 

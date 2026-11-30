@@ -8,13 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
-@NoArgsConstructor
 @Table(name = "reroute_token")
 @Entity(name = "reroute.RerouteTokenEntity")
 public class RerouteTokenEntity {
@@ -44,4 +38,71 @@ public class RerouteTokenEntity {
 
     @Column(name = "used_at")
     private Instant usedAt;
+
+    public RerouteTokenEntity() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Integer getToken() {
+        return token;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
+
+    public Long getShipmentId() {
+        return shipmentId;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public Integer getFailedAttempts() {
+        return failedAttempts;
+    }
+
+    public Instant getUsedAt() {
+        return usedAt;
+    }
+
+    public void setId(final Long id) {
+        this.id = id;
+    }
+
+    public void setToken(final Integer token) {
+        this.token = token;
+    }
+
+    public void setCreatedAt(final Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public void setExpiresAt(final Instant expiresAt) {
+        this.expiresAt = expiresAt;
+    }
+
+    public void setShipmentId(final Long shipmentId) {
+        this.shipmentId = shipmentId;
+    }
+
+    public void setEmail(final String email) {
+        this.email = email;
+    }
+
+    public void setFailedAttempts(final Integer failedAttempts) {
+        this.failedAttempts = failedAttempts;
+    }
+
+    public void setUsedAt(final Instant usedAt) {
+        this.usedAt = usedAt;
+    }
 }

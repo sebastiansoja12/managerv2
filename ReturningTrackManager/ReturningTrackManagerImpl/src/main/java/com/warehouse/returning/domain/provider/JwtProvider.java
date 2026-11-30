@@ -10,7 +10,7 @@ import jakarta.validation.constraints.NotNull;
 public class JwtProvider {
 
     @NotNull
-    private String secretKey;
+    private String publicKey;
 
     @NotNull
     private Long expiration;
@@ -46,12 +46,12 @@ public class JwtProvider {
         return refreshTokenExpiration;
     }
 
-    public String getSecretKey() {
-        return secretKey;
+    public String getPublicKey() {
+        return publicKey;
     }
 
-    public void setSecretKey(String secretKey) {
-        this.secretKey = secretKey;
+    public void setPublicKey(final String publicKey) {
+        this.publicKey = publicKey;
     }
 
     public void setExpiration(Long expiration) {

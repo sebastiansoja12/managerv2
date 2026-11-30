@@ -10,14 +10,15 @@ import com.warehouse.returntoken.domain.vo.ReturnToken;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.entity.ReturnTokenEntity;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.mapper.ReturnTokenToEntityMapper;
 
-import lombok.AllArgsConstructor;
-
-@AllArgsConstructor
 public class ReturnTokenRepositoryImpl implements ReturnTokenRepository {
 
     private final ReturnTokenReadRepository repository;
 
     private final ReturnTokenToEntityMapper toEntityMapper = getMapper(ReturnTokenToEntityMapper.class);
+
+    public ReturnTokenRepositoryImpl(final ReturnTokenReadRepository repository) {
+        this.repository = repository;
+    }
 
     @Override
     public Optional<ReturnTokenEntity> findByShipmentId(final ShipmentId shipmentId) {

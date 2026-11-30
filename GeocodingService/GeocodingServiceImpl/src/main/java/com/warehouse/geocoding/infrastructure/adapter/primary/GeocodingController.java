@@ -39,6 +39,7 @@ public class GeocodingController {
         return ResponseEntity.ok().build();
     }
 
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_READ, UserPermission.ROLE_MANAGER_READ})
     @GetMapping
     public ResponseEntity<List<GeocodingConfigurationApiResponse>> getAll() {
         return ResponseEntity.ok(geocodingPort.getAll()
@@ -47,6 +48,7 @@ public class GeocodingController {
                 .toList());
     }
 
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_READ, UserPermission.ROLE_MANAGER_READ})
     @GetMapping("/providers")
     public ResponseEntity<List<GeocodingProviderApiResponse>> getProviders() {
         return ResponseEntity.ok(Arrays.stream(GeocodingProvider.values())
@@ -54,6 +56,7 @@ public class GeocodingController {
                 .toList());
     }
 
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_READ, UserPermission.ROLE_MANAGER_READ})
     @GetMapping("/{geocodingConfigurationId}")
     public ResponseEntity<GeocodingConfigurationApiResponse> get(
             @PathVariable final UUID geocodingConfigurationId) {
@@ -62,6 +65,7 @@ public class GeocodingController {
         return ResponseEntity.ok(GeocodingConfigurationApiMapper.toResponse(configuration));
     }
 
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
     @PutMapping("/{geocodingConfigurationId}")
     public ResponseEntity<Void> update(
             @PathVariable final UUID geocodingConfigurationId,
@@ -71,6 +75,7 @@ public class GeocodingController {
         return ResponseEntity.ok().build();
     }
 
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_DELETE, UserPermission.ROLE_MANAGER_DELETE})
     @DeleteMapping("/{geocodingConfigurationId}")
     public ResponseEntity<Void> delete(@PathVariable final UUID geocodingConfigurationId) {
         geocodingPort.delete(new GeocodingConfigurationId(geocodingConfigurationId));

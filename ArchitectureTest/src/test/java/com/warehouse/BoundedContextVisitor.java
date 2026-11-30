@@ -1,6 +1,5 @@
 package com.warehouse;
 
-import lombok.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -9,6 +8,7 @@ import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -83,7 +83,9 @@ public class BoundedContextVisitor extends SimpleFileVisitor<Path> implements Fi
         return FileVisitResult.CONTINUE;
     }
 
-    private void validateModuleInDependencies(@NonNull final String domain, @NonNull final String module) {
+    private void validateModuleInDependencies(final String domain, final String module) {
+        Objects.requireNonNull(domain, "domain is marked non-null but is null");
+        Objects.requireNonNull(module, "module is marked non-null but is null");
         final boolean moduleInPom = dependencies
                 .stream()
                 .anyMatch(line -> line.contains(module));

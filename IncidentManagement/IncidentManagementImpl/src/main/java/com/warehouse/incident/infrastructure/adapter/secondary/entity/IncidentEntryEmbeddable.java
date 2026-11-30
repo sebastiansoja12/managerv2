@@ -9,13 +9,9 @@ import jakarta.persistence.Embeddable;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
-@Getter
-@NoArgsConstructor
 @Embeddable
 public class IncidentEntryEmbeddable {
 
@@ -37,6 +33,9 @@ public class IncidentEntryEmbeddable {
     @Column(name = "occurred_at", nullable = false)
     private Instant occurredAt;
 
+    public IncidentEntryEmbeddable() {
+    }
+
     public IncidentEntryEmbeddable(final IncidentEntryType type,
                                    final UserId userId,
                                    final Username username,
@@ -47,5 +46,25 @@ public class IncidentEntryEmbeddable {
         this.username = username;
         this.text = text;
         this.occurredAt = occurredAt;
+    }
+
+    public IncidentEntryType getType() {
+        return type;
+    }
+
+    public UserId getUserId() {
+        return userId;
+    }
+
+    public Username getUsername() {
+        return username;
+    }
+
+    public String getText() {
+        return text;
+    }
+
+    public Instant getOccurredAt() {
+        return occurredAt;
     }
 }

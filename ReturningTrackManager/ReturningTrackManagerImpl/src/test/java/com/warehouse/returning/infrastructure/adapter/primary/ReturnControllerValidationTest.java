@@ -91,15 +91,33 @@ class ReturnControllerValidationTest {
     @Test
     void shouldProcessAndCompleteByReturnPackageId() {
         final ReturnPort port = mock(ReturnPort.class);
-        final ReturnController controller = new ReturnController(port, Set.of(), mock(ApiKeyService.class));
+        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
+        final ReturnController controller = new ReturnController(port, Set.of(), apiKeyService);
+        when(apiKeyService.decodeJwt(null)).thenReturn(
+                new DecodedApiOperator(new UserId(1L), new DepartmentId(1L), new OperatorId(7L), "operator"));
 
         assertThat(controller.startProcessingReturn(123L).getStatusCode().value()).isEqualTo(204);
         assertThat(controller.completeReturn(123L).getStatusCode().value()).isEqualTo(204);
         controller.delete(123L);
 
-        verify(port).startProcessing(new com.warehouse.returning.domain.vo.ReturnPackageId(123L));
-        verify(port).complete(new com.warehouse.returning.domain.vo.ReturnPackageId(123L));
-        verify(port).delete(new com.warehouse.returning.domain.vo.ReturnPackageId(123L));
+        verify(port).startProcessing(new com.warehouse.returning.domain.vo.ReturnPackageId(123L), new OperatorId(7L));
+        verify(port).complete(new com.warehouse.returning.domain.vo.ReturnPackageId(123L), new OperatorId(7L));
+        verify(port).delete(new com.warehouse.returning.domain.vo.ReturnPackageId(123L), new OperatorId(7L));
         verifyNoMoreInteractions(port);
+    }
+
+    @Test
+    void shouldRejectChangingReturnWithoutOperatorContext() {
+        final ReturnPort port = mock(ReturnPort.class);
+        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
+        final ReturnController controller = new ReturnController(port, Set.of(), apiKeyService);
+        when(apiKeyService.decodeJwt(null)).thenReturn(
+                new DecodedApiOperator(new UserId(1L), new DepartmentId(1L), null, "operator"));
+
+        assertThatThrownBy(() -> controller.completeReturn(123L))
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Operator ID is required");
+        assertThatThrownBy(() -> controller.get(123L))
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Operator ID is required");
+        verifyNoInteractions(port);
     }
 }

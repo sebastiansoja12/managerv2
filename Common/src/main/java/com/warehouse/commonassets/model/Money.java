@@ -2,6 +2,7 @@ package com.warehouse.commonassets.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Objects;
 
 import com.warehouse.commonassets.enumeration.Currency;
 
@@ -20,8 +21,7 @@ public class Money implements Comparable<Money> {
     @Enumerated(EnumType.STRING)
     private Currency currency;
 
-    public Money() {
-
+    protected Money() {
     }
 
     public Money(final BigDecimal amount, final Currency currency) {
@@ -37,16 +37,8 @@ public class Money implements Comparable<Money> {
         return amount;
     }
 
-    public void setAmount(final BigDecimal amount) {
-        this.amount = amount;
-    }
-
     public Currency getCurrency() {
         return currency;
-    }
-
-    public void changeCurrency(final Currency currency) {
-        this.currency = currency;
     }
 
     public boolean isDefined() {
@@ -87,6 +79,29 @@ public class Money implements Comparable<Money> {
     public int compareTo(final Money other) {
         requireSameCurrency(other);
         return this.amount.compareTo(other.amount);
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof final Money money)) {
+            return false;
+        }
+        return this.currency == money.currency && (this.amount == null
+                ? money.amount == null
+                : money.amount != null && this.amount.compareTo(money.amount) == 0);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.amount == null ? null : this.amount.stripTrailingZeros(), this.currency);
+    }
+
+    @Override
+    public String toString() {
+        return this.amount + " " + this.currency;
     }
 
     private Money monetary(final BigDecimal value) {

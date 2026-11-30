@@ -1,5 +1,6 @@
 package com.warehouse.auth.domain.port.primary;
 
+import com.warehouse.auth.TestJwtKeys;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -22,6 +23,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.warehouse.auth.domain.exception.AuthenticationErrorException;
+import com.warehouse.auth.domain.exception.UserAccessDeniedException;
 import com.warehouse.auth.domain.model.CreateBusinessCustomerUserCommand;
 import com.warehouse.auth.domain.model.CreateOperatorUserCommand;
 import com.warehouse.auth.domain.model.CreateUserCommand;
@@ -34,7 +36,6 @@ import com.warehouse.auth.domain.port.secondary.RefreshTokenRepository;
 import com.warehouse.auth.domain.port.secondary.UserRepository;
 import com.warehouse.auth.domain.provider.JwtProvider;
 import com.warehouse.auth.domain.provider.ApiKeyProvider;
-import com.warehouse.auth.domain.provider.RefreshTokenProvider;
 import com.warehouse.auth.domain.registry.DomainRegistry;
 import com.warehouse.auth.domain.service.ApiEncoderImpl;
 import com.warehouse.auth.domain.service.ApiKeyEncoder;
@@ -79,18 +80,17 @@ class AuthenticationPortImplTest {
         departmentServicePort = new FakeDepartmentServicePort();
 
         final JwtProvider jwtProvider = new JwtProvider();
-        jwtProvider.setSecretKey("404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970");
+        jwtProvider.setPrivateKey(TestJwtKeys.privateKey());
+        jwtProvider.setPublicKey(TestJwtKeys.publicKey());
         jwtProvider.setExpiration(86400000L);
         jwtProvider.setIssuer("manager-v2");
         jwtProvider.setAudience("manager-v2-gui");
 
-        final RefreshTokenProvider refreshTokenProvider = new RefreshTokenProvider();
-        refreshTokenProvider.setKey("test-refresh-token-key");
         final ApiKeyProvider apiKeyProvider = new ApiKeyProvider();
         apiKeyProvider.setKey("test-api-key-secret");
 
         final UserService userService = new UserServiceImpl(userRepository, departmentServicePort);
-        final RefreshTokenGenerator refreshTokenGenerator = new RefreshTokenGeneratorImpl(refreshTokenProvider);
+        final RefreshTokenGenerator refreshTokenGenerator = new RefreshTokenGeneratorImpl();
         final AuthenticationService authenticationService = new AuthenticationServiceImpl(
                 refreshTokenRepository,
                 refreshTokenGenerator,
@@ -163,6 +163,18 @@ class AuthenticationPortImplTest {
         assertThat(passwordEncoder.matches("", createdUser.getPassword())).isFalse();
         assertThat(createdUser.canAuthenticateWithApiKey()).isFalse();
         assertThat(createdUser.getPermissions()).isEmpty();
+    }
+
+    @Test
+    void shouldRejectBusinessCustomerCreationByUserLevel() {
+        givenUser("clerk", "raw-password", OrganizationUser.Role.USER, OperatorId.of(100L));
+        SecurityContextHolder.getContext().setAuthentication(new UsernameTenantPasswordAuthenticationToken(
+                new UserId(1L), OperatorId.of(100L), new DepartmentId(10L), null, List.of()));
+
+        assertThrows(UserAccessDeniedException.class, () -> port.createBusinessCustomerUser(
+                new CreateBusinessCustomerUserCommand("shop-1234567890", "Sklep ABC", "faktury@sklep.pl", "pl")));
+
+        assertThat(userRepository.findByUsername("shop-1234567890")).isNull();
     }
 
     @Test

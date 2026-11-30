@@ -1,5 +1,6 @@
 package com.warehouse.billing.payment.domain.service;
 
+import com.warehouse.billing.payment.domain.enumeration.LateChargeRefundStatus;
 import com.warehouse.billing.payment.domain.model.LateChargeRefund;
 import com.warehouse.billing.payment.domain.model.Payment;
 
@@ -16,6 +17,12 @@ public class LateChargeRefundFactory {
     public LateChargeRefund create(final Payment payment, final String gatewayReference,
                                    final String gatewayPaymentIntent) {
         return new LateChargeRefund(gatewayReference, gatewayPaymentIntent, payment.id(), payment.amount(),
-                this.clock.instant());
+                this.clock.instant(), LateChargeRefundStatus.REFUNDED, null);
+    }
+
+    public LateChargeRefund createRejected(final Payment payment, final String gatewayReference,
+                                           final String gatewayPaymentIntent, final String failureReason) {
+        return new LateChargeRefund(gatewayReference, gatewayPaymentIntent, payment.id(), payment.amount(),
+                this.clock.instant(), LateChargeRefundStatus.REJECTED, failureReason);
     }
 }

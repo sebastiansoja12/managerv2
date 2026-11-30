@@ -9,7 +9,7 @@ public class PaymentPersistenceMapper {
 
     public PaymentEntity toEntity(final Payment payment) {
         final CheckoutSession checkoutSession = payment.checkoutSession().orElse(null);
-        return new PaymentEntity(payment.id(), payment.priceQuoteId(),
+        return new PaymentEntity(payment.id(), payment.priceQuoteId(), payment.invoiceId(),
                 Money.from(payment.amount().getAmount(), payment.amount().getCurrency()), payment.channel(),
                 payment.method(), payment.status(),
                 checkoutSession == null ? null : checkoutSession.gatewayReference(),
@@ -21,7 +21,7 @@ public class PaymentPersistenceMapper {
     }
 
     public Payment toDomain(final PaymentEntity entity) {
-        return new Payment(entity.getPaymentId(), entity.getPriceQuoteId(),
+        return new Payment(entity.getPaymentId(), entity.getPriceQuoteId(), entity.getInvoiceId(),
                 Money.from(entity.getAmount().getAmount(), entity.getAmount().getCurrency()), entity.getChannel(),
                 entity.getMethod(), entity.getStatus(),
                 entity.getGatewayReference() == null ? null : new CheckoutSession(entity.getGatewayReference(),

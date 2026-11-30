@@ -8,14 +8,15 @@ import com.warehouse.deliveryreturn.domain.vo.DeliveryReturn;
 import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.entity.DeliveryReturnEntity;
 import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.mapper.DeliveryReturnMapper;
 
-import lombok.AllArgsConstructor;
-
-@AllArgsConstructor
 public class DeliveryReturnRepositoryImpl implements DeliveryReturnRepository {
 
     private final DeliveryReturnReadRepository deliveryReturnReadRepository;
 
     private final DeliveryReturnMapper deliveryReturnMapper = getMapper(DeliveryReturnMapper.class);
+
+    public DeliveryReturnRepositoryImpl(final DeliveryReturnReadRepository deliveryReturnReadRepository) {
+        this.deliveryReturnReadRepository = deliveryReturnReadRepository;
+    }
 
     @Override
     public DeliveryReturn saveDeliveryReturn(final DeliveryReturnDetails deliveryReturnRequest) {

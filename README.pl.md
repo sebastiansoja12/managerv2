@@ -2,7 +2,7 @@
 
 [English](README.md) | **Polski** | [Deutsch](README.de.md)
 
-**Wersja rozwojowa 2026.4 - 10 września 2026**
+**Wersja rozwojowa 1.0.0-RC - 26 listopada 2026**
 
 Manager 2.0 to backend w Java 21 / Spring Boot do obsługi operacji magazynowych
 i logistycznych. Repozytorium jest wielomodułowym projektem Maven. Główną aplikacją
@@ -41,13 +41,13 @@ procesy, urządzenia, oddziały, kurierów i konfigurację, a kierownikom także
 
 - Java 21
 - Wielomodułowy build Maven
-- Spring Boot 3.5.5
-- Spring Cloud 2025.0.3
+- Spring Boot 4.1.2
+- Spring Cloud 2025.1.4
 - Spring Web, Security, Validation, Actuator i OpenFeign
 - Spring Data JPA/JDBC, Liquibase i PostgreSQL
 - Kafka do zdarzeń domenowych i synchronizacji modelu odczytu przesyłek
 - Wykrywanie serwisów Eureka i lekki serwis Gateway
-- Lombok, MapStruct i springdoc OpenAPI
+- MapStruct i springdoc OpenAPI
 
 ## Główne moduły
 
@@ -119,7 +119,7 @@ Często używane zmienne środowiskowe:
 - `PICKUP_POINT_READ_MODEL_SYNC_GROUP_ID`
 - `RETURNING_SERVICE_URL`
 - `RETURNING_SERVICE_ENDPOINT`
-- `JWT_SECRET_KEY`
+- `JWT_PRIVATE_KEY` (RSA PKCS#8 w Base64, tylko Authorization) i `JWT_PUBLIC_KEY` (X.509 w Base64, każda usługa weryfikująca tokeny)
 - `AUTH_CORS_ALLOWED_ORIGINS`
 - `CREDENTIALS_ENCRYPTION_KEY`
 - `BILLING_PAYMENT_GATEWAY`, `BILLING_FAKE_GATEWAY_URL`, `BILLING_PAYMENT_SUCCESS_URL`, `BILLING_PAYMENT_CANCEL_URL`
@@ -128,8 +128,9 @@ Często używane zmienne środowiskowe:
 ### Rozliczenia i przydział kurierów
 
 `Billing` wycenia przesyłki według cenników z bazy danych i śledzi stan ich płatności; nieopłacone przesyłki nie
-mogą opuścić statusów roboczych. `BILLING_PAYMENT_GATEWAY` wybiera bramkę płatności: `fake` (domyślnie, lokalna
-atrapa bramki pod `/billing/dev/fake-gateway`) albo `stripe` (tryb testowy, z `STRIPE_SECRET_KEY` i `STRIPE_WEBHOOK_SECRET`).
+mogą opuścić statusów roboczych. `BILLING_PAYMENT_GATEWAY` wybiera bramkę płatności: `fake` (ustawiona w profilach `dev`
+i `test`, lokalna atrapa bramki pod `POST /billing/dev/fake-gateway`) albo `stripe` (tryb testowy, z
+`STRIPE_SECRET_KEY` i `STRIPE_WEBHOOK_SECRET`); bez tej wartości aplikacja się nie uruchomi.
 
 Przebiegi przydziału kurierów w `LogisticsOrchestrator` przypisują dostawy oczekujące na kuriera partiami w każdym
 oddziale. Harmonogram obsługuje Quartz z klastrowym magazynem zadań JDBC:
@@ -241,6 +242,30 @@ Osobne pliki Dockerfile są dostępne dla:
 
 - `Gateway` na porcie `8088`
 - `EurekaServer` na porcie `8761`
+
+## Impersonacja
+
+Właściciel platformy może pracować w aplikacji operatora w imieniu jego superadministratora, np. żeby pomóc
+w konfiguracji. Zawsze wymaga to zgody operatora:
+
+1. Właściciel platformy prosi o zgodę przez `POST /operators/{operatorId}/impersonation-consents` (opcjonalny powód,
+   do 500 znaków, widoczny dla operatora). Prośba jest ważna 24 godziny; dopóki jest otwarta, kolejna prośba zwraca
+   tę samą. `GET /operators/{operatorId}/impersonation-consents/latest` zwraca jej status.
+2. Superadministratorzy operatora dostają prośbę przez WebSocket (`/user/queue/impersonation-consents`) i decydują
+   pod `/impersonation-consents` (`/pending`, `/active`, `/{consentId}/approve`, `/reject`, `/revoke`). Dostęp jest
+   przyznawany na 30, 60, 120, 240 lub 480 minut i można go w każdej chwili cofnąć. Tych decyzji nie da się podjąć
+   z sesji impersonacji.
+3. Po zatwierdzeniu zgody `POST /platform/auth/impersonations` loguje właściciela platformy jako aktywnego
+   superadministratora operatora. Wydawane jest tylko ciasteczko dostępowe, a ciasteczko odświeżania jest czyszczone,
+   więc sesji nie da się odświeżyć. JWT zawiera `impersonatedBy`, `impersonatedByUsername` i `impersonationConsentId`
+   i wygasa najpóźniej po 30 minutach, nigdy później niż przyznany dostęp.
+4. Każde żądanie ponownie sprawdza zgodę i konto właściciela platformy, więc cofnięcie lub wygaśnięcie zgody od razu
+   kończy sesję. `GET /auth/me/impersonation` zwraca impersonującego właściciela platformy albo `204` poza impersonacją.
+
+Impersonacja działa także dla operatorów z nieaktywnym statusem. Z sesji impersonacji nie można zmienić trybu
+serwisowego. Każde żądanie zapisujące (`POST`, `PUT`, `PATCH`, `DELETE`) wykonane podczas impersonacji trafia do
+dziennika audytu platformy z właścicielem platformy, operatorem i impersonowanym użytkownikiem. Zgody są zapisywane
+w `impersonation_consents`.
 
 ## Serwer MCP
 

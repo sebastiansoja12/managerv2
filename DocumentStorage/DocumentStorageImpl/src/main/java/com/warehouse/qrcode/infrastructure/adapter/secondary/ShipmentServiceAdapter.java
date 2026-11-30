@@ -20,6 +20,11 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
     }
 
     @Override
+    public ShipmentId findShipmentId(final TrackingNumber trackingNumber) {
+        return new ShipmentId(shipmentApiService.getShipment(trackingNumber).shipmentId().getValue());
+    }
+
+    @Override
     public Shipment find(final ShipmentId shipmentId) {
         final ShipmentDocumentDto document = shipmentApiService.getShipmentDocument(
                 new com.warehouse.commonassets.identificator.ShipmentId(shipmentId.getValue()));

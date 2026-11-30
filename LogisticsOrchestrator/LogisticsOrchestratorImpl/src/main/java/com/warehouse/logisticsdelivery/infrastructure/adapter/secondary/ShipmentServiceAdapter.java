@@ -2,15 +2,17 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.logisticsdelivery.application.port.secondary.ShipmentServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.SourceShipment;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryDerivationType;
-import com.warehouse.logisticsdelivery.domain.vo.RecipientAddress;
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 
 public class ShipmentServiceAdapter implements ShipmentServicePort {
@@ -19,6 +21,11 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
 
     public ShipmentServiceAdapter(final ShipmentApiService shipmentApiService) {
         this.shipmentApiService = shipmentApiService;
+    }
+
+    @Override
+    public ShipmentId getShipmentId(final TrackingNumber trackingNumber) {
+        return this.shipmentApiService.getShipment(trackingNumber).shipmentId();
     }
 
     @Override
@@ -35,10 +42,13 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
     }
 
     @Override
-    public Optional<RecipientAddress> findRecipientAddress(final ShipmentId shipmentId) {
-        return Optional.ofNullable(this.shipmentApiService.getShipment(shipmentId))
-                .map(shipment -> new RecipientAddress(shipment.recipientCity(), shipment.recipientStreet(),
-                        shipment.recipientPostalCode(), shipment.recipientCountryCode()));
+    public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
+        return this.shipmentApiService.resolveDerivedDestinationDepartment(derivedShipmentId);
+    }
+
+    @Override
+    public Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId) {
+        return this.shipmentApiService.resolveDestinationDepartment(shipmentId);
     }
 
     @Override
@@ -47,11 +57,8 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
     }
 
     @Override
-    public boolean isCanceled(final ShipmentId shipmentId) {
-        return Optional.ofNullable(this.shipmentApiService.getShipment(shipmentId))
-                .map(ShipmentDetailsDto::status)
-                .filter(ShipmentStatus.CANCELED::equals)
-                .isPresent();
+    public Set<ShipmentId> findCanceled(final Collection<ShipmentId> shipmentIds) {
+        return shipmentIds.isEmpty() ? Set.of() : this.shipmentApiService.findCanceledShipmentIds(shipmentIds);
     }
 
     @Override
@@ -65,5 +72,10 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
             case REDIRECT -> DeliveryDerivationType.REDIRECT;
             default -> DeliveryDerivationType.SPLIT;
         };
+    }
+
+    @Override
+    public Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
+        return shipmentIds.isEmpty() ? Map.of() : this.shipmentApiService.findTrackingNumbers(shipmentIds);
     }
 }

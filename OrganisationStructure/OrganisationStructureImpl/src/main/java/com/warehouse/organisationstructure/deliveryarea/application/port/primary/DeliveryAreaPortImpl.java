@@ -21,7 +21,8 @@ import com.warehouse.organisationstructure.deliveryarea.domain.vo.DeliveryAreaPo
 import com.warehouse.organisationstructure.deliveryarea.domain.vo.DeliveryAreaDraft;
 import com.warehouse.organisationstructure.deliveryarea.domain.vo.GeoPoint;
 import com.warehouse.commonassets.identificator.DeliveryAreaId;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -36,8 +37,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-@Slf4j
 public class DeliveryAreaPortImpl implements DeliveryAreaPort {
+
+    private static final Logger log = LoggerFactory.getLogger(DeliveryAreaPortImpl.class);
 
     private final DeliveryAreaRepository deliveryAreaRepository;
 

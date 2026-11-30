@@ -9,9 +9,6 @@ import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.model.device.Scanner;
 import com.warehouse.terminal.domain.vo.*;
 
-import lombok.Builder;
-
-@Builder
 public class DeviceCreateCommand {
     private UserId userId;
     private SupplierCode supplierCode;
@@ -140,5 +137,110 @@ public class DeviceCreateCommand {
 
     public DeviceSoftware getSoftware() {
         return software;
+    }
+
+    public static DeviceCreateCommandBuilder builder() {
+        return new DeviceCreateCommandBuilder();
+    }
+
+    public static class DeviceCreateCommandBuilder {
+
+        private UserId userId;
+        private SupplierCode supplierCode;
+        private String version;
+        private DeviceUserType deviceUserType;
+        private DepartmentCode departmentCode;
+        private DeviceType deviceType;
+        private Scanner.ScanType scanType;
+        private Scanner.ScannerType scannerType;
+        private DeviceIdentity identity;
+        private DeviceHardware hardware;
+        private DeviceSoftware software;
+        private DeviceNetwork network;
+        private SecurityProfile security;
+        private DeviceLocation location;
+        private OwnershipProfile ownership;
+
+        DeviceCreateCommandBuilder() {
+        }
+
+        public DeviceCreateCommandBuilder userId(final UserId userId) {
+            this.userId = userId;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder supplierCode(final SupplierCode supplierCode) {
+            this.supplierCode = supplierCode;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder version(final String version) {
+            this.version = version;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder deviceUserType(final DeviceUserType deviceUserType) {
+            this.deviceUserType = deviceUserType;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder departmentCode(final DepartmentCode departmentCode) {
+            this.departmentCode = departmentCode;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder deviceType(final DeviceType deviceType) {
+            this.deviceType = deviceType;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder scanType(final Scanner.ScanType scanType) {
+            this.scanType = scanType;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder scannerType(final Scanner.ScannerType scannerType) {
+            this.scannerType = scannerType;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder identity(final DeviceIdentity identity) {
+            this.identity = identity;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder hardware(final DeviceHardware hardware) {
+            this.hardware = hardware;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder software(final DeviceSoftware software) {
+            this.software = software;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder network(final DeviceNetwork network) {
+            this.network = network;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder security(final SecurityProfile security) {
+            this.security = security;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder location(final DeviceLocation location) {
+            this.location = location;
+            return this;
+        }
+
+        public DeviceCreateCommandBuilder ownership(final OwnershipProfile ownership) {
+            this.ownership = ownership;
+            return this;
+        }
+
+        public DeviceCreateCommand build() {
+            return new DeviceCreateCommand(userId, supplierCode, version, deviceUserType, departmentCode, deviceType, scanType, scannerType, identity, hardware, software, network, security, location, ownership);
+        }
     }
 }

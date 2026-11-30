@@ -9,17 +9,17 @@ import com.warehouse.deliverytoken.domain.vo.DeliveryPackageRequest;
 import com.warehouse.deliverytoken.domain.vo.Parcel;
 import com.warehouse.deliverytoken.domain.vo.ParcelId;
 import com.warehouse.deliverytoken.domain.vo.Supplier;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 
-
-@AllArgsConstructor
-@Getter
 public class DeliveryTokenRequest {
 
     private List<DeliveryPackageRequest> deliveryPackageRequests;
 
     private Supplier supplier;
+
+    public DeliveryTokenRequest(final List<DeliveryPackageRequest> deliveryPackageRequests, final Supplier supplier) {
+        this.deliveryPackageRequests = deliveryPackageRequests;
+        this.supplier = supplier;
+    }
 
 
     public String extractSupplierCode() {
@@ -51,5 +51,13 @@ public class DeliveryTokenRequest {
 
     private boolean parcelExists(DeliveryPackageRequest deliveryPackageRequest, Parcel parcel) {
         return parcel.getId().equals(deliveryPackageRequest.getParcel().getId());
+    }
+
+    public List<DeliveryPackageRequest> getDeliveryPackageRequests() {
+        return deliveryPackageRequests;
+    }
+
+    public Supplier getSupplier() {
+        return supplier;
     }
 }

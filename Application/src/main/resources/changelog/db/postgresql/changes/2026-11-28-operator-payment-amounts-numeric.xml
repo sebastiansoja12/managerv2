@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!-- Money must not be stored as DOUBLE PRECISION: binary floating point cannot represent most cents exactly. -->
+    <changeSet id="2026-11-28-operator-payment-amounts-numeric" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="operator_configurations" columnName="shipment_max_cash_on_delivery_amount"/>
+        </preConditions>
+        <sql>
+            ALTER TABLE operator_configurations
+                ALTER COLUMN shipment_max_cash_on_delivery_amount TYPE NUMERIC(19, 2)
+                    USING round(shipment_max_cash_on_delivery_amount::numeric, 2),
+                ALTER COLUMN shipment_require_insurance_above_value TYPE NUMERIC(19, 2)
+                    USING round(shipment_require_insurance_above_value::numeric, 2);
+        </sql>
+    </changeSet>
+
+    <changeSet id="2026-11-28-operator-payment-amounts-numeric-aud" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="operator_configurations_aud" columnName="shipment_max_cash_on_delivery_amount"/>
+        </preConditions>
+        <sql>
+            ALTER TABLE operator_configurations_aud
+                ALTER COLUMN shipment_max_cash_on_delivery_amount TYPE NUMERIC(19, 2)
+                    USING round(shipment_max_cash_on_delivery_amount::numeric, 2),
+                ALTER COLUMN shipment_require_insurance_above_value TYPE NUMERIC(19, 2)
+                    USING round(shipment_require_insurance_above_value::numeric, 2);
+        </sql>
+    </changeSet>
+</databaseChangeLog>

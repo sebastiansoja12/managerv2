@@ -22,7 +22,7 @@ class AsyncJobArchitectureTest {
         noClasses().that().resideInAPackage(ASYNC_JOB + ".domain..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         ASYNC_JOB + ".application..", ASYNC_JOB + ".infrastructure..", ASYNC_JOB + ".configuration..",
-                        ASYNC_JOB + ".api..", "org.springframework..", "jakarta.persistence..", "lombok..",
+                        ASYNC_JOB + ".api..", "org.springframework..", "jakarta.persistence..",
                         "org.slf4j..")
                 .check(ASYNC_JOB_CLASSES);
     }

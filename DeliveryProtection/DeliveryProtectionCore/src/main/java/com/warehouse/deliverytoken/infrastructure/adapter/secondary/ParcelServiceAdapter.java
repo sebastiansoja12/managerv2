@@ -19,19 +19,22 @@ import com.warehouse.deliverytoken.infrastructure.adapter.secondary.api.dto.Parc
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.exception.CommunicationException;
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.mapper.ParcelResponseMapper;
 
-import lombok.AllArgsConstructor;
-import lombok.Value;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@AllArgsConstructor
-@Slf4j
 public class ParcelServiceAdapter extends RestGatewaySupport implements ParcelServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(ParcelServiceAdapter.class);
 
     private final ShipmentProperties shipmentProperties;
 
     private final ParcelResponseMapper responseMapper = getMapper(ParcelResponseMapper.class);
     
     private final String url = "/v1/api/%s/%s";
+
+    public ParcelServiceAdapter(final ShipmentProperties shipmentProperties) {
+        this.shipmentProperties = shipmentProperties;
+    }
 
     @Override
     public Parcel downloadParcel(ParcelId parcelId) {
@@ -56,10 +59,13 @@ public class ParcelServiceAdapter extends RestGatewaySupport implements ParcelSe
 		return responseMapper.map(Objects.requireNonNull(responseEntity.getBody()));
 	}
 
-    @Value
-    private static class ShipmentConfiguration {
+    private static final class ShipmentConfiguration {
 
-        ShipmentProperties shipmentProperties;
+        private final ShipmentProperties shipmentProperties;
+
+        public ShipmentConfiguration(final ShipmentProperties shipmentProperties) {
+            this.shipmentProperties = shipmentProperties;
+        }
 
         public String getUrl() {
             return shipmentProperties.getUrl();
@@ -67,6 +73,31 @@ public class ParcelServiceAdapter extends RestGatewaySupport implements ParcelSe
 
         public String getName() {
             return shipmentProperties.getName();
+        }
+
+        public ShipmentProperties getShipmentProperties() {
+            return shipmentProperties;
+        }
+
+        @Override
+        public boolean equals(final Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (!(o instanceof ShipmentConfiguration other)) {
+                return false;
+            }
+            return Objects.equals(shipmentProperties, other.shipmentProperties);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(shipmentProperties);
+        }
+
+        @Override
+        public String toString() {
+            return "ParcelServiceAdapter.ShipmentConfiguration(shipmentProperties=" + shipmentProperties + ")";
         }
     }
 }

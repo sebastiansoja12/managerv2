@@ -11,10 +11,12 @@ import com.warehouse.process.infrastructure.dto.InitializeProcessRequestDto;
 import com.warehouse.process.infrastructure.dto.ProcessDetailsDto;
 import com.warehouse.process.infrastructure.dto.ProcessIdDto;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class ProcessResourceAdapter implements ProcessHubApiService {
+
+    private static final Logger log = LoggerFactory.getLogger(ProcessResourceAdapter.class);
 
     private final ProcessPort processPort;
 

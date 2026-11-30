@@ -23,23 +23,33 @@ import org.springframework.kafka.annotation.KafkaListenerConfigurer;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistrar;
 import org.springframework.kafka.config.MethodKafkaListenerEndpoint;
 import org.springframework.kafka.config.MultiMethodKafkaListenerEndpoint;
+import org.springframework.kafka.retrytopic.RetryTopicConfigurer;
 import org.springframework.messaging.handler.annotation.support.DefaultMessageHandlerMethodFactory;
 
+import com.warehouse.eventoutbox.configuration.IntegrationEventTopicProperties;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.eventoutbox.integration.registry.IntegrationEventRegistry;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class IntegrationEventListenerRegistrar implements BeanPostProcessor, KafkaListenerConfigurer, BeanFactoryAware {
 
+    private static final Logger log = LoggerFactory.getLogger(IntegrationEventListenerRegistrar.class);
+
     private final ObjectProvider<IntegrationEventRegistry> registry;
+    private final ObjectProvider<IntegrationEventTopicProperties> topicProperties;
+    private final ObjectProvider<IntegrationEventRetryTopics> retryTopics;
     private final List<ListenerMethod> listenerMethods = new ArrayList<>();
 
     private BeanFactory beanFactory;
 
-    public IntegrationEventListenerRegistrar(final ObjectProvider<IntegrationEventRegistry> registry) {
+    public IntegrationEventListenerRegistrar(final ObjectProvider<IntegrationEventRegistry> registry,
+                                             final ObjectProvider<IntegrationEventTopicProperties> topicProperties,
+                                             final ObjectProvider<IntegrationEventRetryTopics> retryTopics) {
         this.registry = registry;
+        this.topicProperties = topicProperties;
+        this.retryTopics = retryTopics;
     }
 
     @Override
@@ -64,6 +74,7 @@ public class IntegrationEventListenerRegistrar implements BeanPostProcessor, Kaf
             return;
         }
         final IntegrationEventRegistry eventRegistry = this.registry.getObject();
+        final IntegrationEventTopicProperties eventTopicProperties = this.topicProperties.getIfAvailable();
         final IntegrationEventTypeResolver typeResolver = new IntegrationEventTypeResolver(() -> eventRegistry);
         final DefaultMessageHandlerMethodFactory messageHandlerMethodFactory = messageHandlerMethodFactory();
         final Map<String, String> endpointsByGroupAndTopic = new HashMap<>();
@@ -82,17 +93,31 @@ public class IntegrationEventListenerRegistrar implements BeanPostProcessor, Kaf
 
             final MethodKafkaListenerEndpoint<String, String> endpoint = listenerGroup.endpoint();
             endpoint.setId("integration-event-listener." + listenerGroup.beanName() + "." + listenerGroup.group());
-            endpoint.setBean(listenerGroup.bean());
-            endpoint.setBeanFactory(this.beanFactory);
-            endpoint.setMessageHandlerMethodFactory(messageHandlerMethodFactory);
-            endpoint.setGroupId(listenerGroup.group());
-            endpoint.setTopics(listenerGroup.topics().toArray(String[]::new));
-            endpoint.setRecordFilterStrategy(record -> !listenerGroup.accepts(typeResolver, record.headers()));
-            endpoint.setAckDiscarded(true);
-            registrar.registerEndpoint(endpoint);
-            listenerGroup.members().forEach(member -> log.info("[listeners] {} group={} topics={} types={}",
+            final RetryTopicConfigurer.EndpointProcessor configureEndpoint = anyEndpoint -> {
+                anyEndpoint.setBean(listenerGroup.bean());
+                anyEndpoint.setBeanFactory(this.beanFactory);
+                anyEndpoint.setMessageHandlerMethodFactory(messageHandlerMethodFactory);
+                anyEndpoint.setGroupId(listenerGroup.group());
+                anyEndpoint.setTopics(listenerGroup.topics().toArray(String[]::new));
+                ((MethodKafkaListenerEndpoint<String, String>) anyEndpoint).setRecordFilterStrategy(
+                        record -> !listenerGroup.accepts(typeResolver, record.headers()));
+                anyEndpoint.setAckDiscarded(true);
+                if (eventTopicProperties != null) {
+                    anyEndpoint.setConcurrency(listenerGroup.concurrency(eventTopicProperties));
+                }
+            };
+            configureEndpoint.accept(endpoint);
+            final IntegrationEventRetryTopics groupRetryTopics = this.retryTopics.getIfAvailable();
+            if (groupRetryTopics == null) {
+                registrar.registerEndpoint(endpoint);
+            } else {
+                groupRetryTopics.register(endpoint, configureEndpoint, registrar, listenerGroup.group(),
+                        eventTopicProperties == null ? 1 : listenerGroup.concurrency(eventTopicProperties));
+            }
+            listenerGroup.members().forEach(member -> log.info(
+                    "[listeners] {} group={} topics={} types={} concurrency={}",
                     member.method().name(), listenerGroup.group(), member.subscription().topics(),
-                    member.subscription().types()));
+                    member.subscription().types(), endpoint.getConcurrency()));
         });
     }
 
@@ -154,6 +179,10 @@ public class IntegrationEventListenerRegistrar implements BeanPostProcessor, Kaf
             final Set<String> topics = new TreeSet<>();
             this.members.forEach(member -> topics.addAll(member.subscription().topics()));
             return topics;
+        }
+
+        private int concurrency(final IntegrationEventTopicProperties topicProperties) {
+            return topics().stream().mapToInt(topicProperties::partitionsOf).max().orElse(1);
         }
 
         private boolean accepts(final IntegrationEventTypeResolver typeResolver,

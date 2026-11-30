@@ -2,13 +2,9 @@ package com.warehouse.fleettracking.infrastructure.adapter.secondary.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
-@Getter
-@NoArgsConstructor
 @Embeddable
 public class PositionEmbeddable {
 
@@ -33,6 +29,9 @@ public class PositionEmbeddable {
     @Column(name = "recorded_at")
     private Instant recordedAt;
 
+    public PositionEmbeddable() {
+    }
+
     public PositionEmbeddable(final Long sequence,
                               final Double latitude,
                               final Double longitude,
@@ -47,5 +46,33 @@ public class PositionEmbeddable {
         this.speedMetersPerSecond = speedMetersPerSecond;
         this.headingDegrees = headingDegrees;
         this.recordedAt = recordedAt;
+    }
+
+    public Long getSequence() {
+        return sequence;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public Double getAccuracyMeters() {
+        return accuracyMeters;
+    }
+
+    public Double getSpeedMetersPerSecond() {
+        return speedMetersPerSecond;
+    }
+
+    public Double getHeadingDegrees() {
+        return headingDegrees;
+    }
+
+    public Instant getRecordedAt() {
+        return recordedAt;
     }
 }

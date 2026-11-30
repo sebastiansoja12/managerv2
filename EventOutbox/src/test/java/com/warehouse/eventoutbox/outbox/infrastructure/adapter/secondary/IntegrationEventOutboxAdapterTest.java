@@ -177,7 +177,7 @@ class IntegrationEventOutboxAdapterTest {
                 new EventMetadataFactory(context, Clock.fixed(NOW, ZoneOffset.UTC), "manager-application"),
                 new OutboxEventHeadersMapper(legacyEnvelope),
                 new OutboxEventPayloadMapper(this.jsonMapper, legacyEnvelope, context),
-                new OutboxEventFactory(),
+                new OutboxEventFactory(() -> false),
                 this.tracing,
                 this.relayWakeUps::incrementAndGet);
     }

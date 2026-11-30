@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 
 @Validated
 @ConfigurationProperties("jwt")
-public record JwtProperties(@NotBlank String secretKey,
+public record JwtProperties(@NotBlank String publicKey,
                             @NotBlank String issuer,
                             @NotBlank String audience) {
 }

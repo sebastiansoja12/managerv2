@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-11-29-postgresql-table-integration-dead-letter" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="integration_dead_letter"/>
+            </not>
+        </preConditions>
+        <createTable tableName="integration_dead_letter">
+            <column name="id" type="VARCHAR(36)">
+                <constraints nullable="false" primaryKey="true" />
+            </column>
+            <column name="dlt_topic" type="VARCHAR(255)"><constraints nullable="false" /></column>
+            <column name="dlt_partition" type="INT"><constraints nullable="false" /></column>
+            <column name="dlt_offset" type="BIGINT"><constraints nullable="false" /></column>
+            <column name="original_topic" type="VARCHAR(255)"><constraints nullable="false" /></column>
+            <column name="consumer_group" type="VARCHAR(255)"><constraints nullable="false" /></column>
+            <column name="event_type" type="VARCHAR(255)" />
+            <column name="message_key" type="VARCHAR(255)" />
+            <column name="payload" type="TEXT" />
+            <column name="headers" type="TEXT"><constraints nullable="false" /></column>
+            <column name="error_class" type="VARCHAR(255)" />
+            <column name="error_message" type="TEXT" />
+            <column name="attempts" type="INT"><constraints nullable="false" /></column>
+            <column name="failed_at" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false" /></column>
+            <column name="status" type="VARCHAR(16)"><constraints nullable="false" /></column>
+            <column name="resolved_by" type="VARCHAR(255)" />
+            <column name="resolved_at" type="TIMESTAMP WITH TIME ZONE" />
+        </createTable>
+        <addUniqueConstraint tableName="integration_dead_letter" columnNames="dlt_topic, dlt_partition, dlt_offset"
+                             constraintName="uk_integration_dead_letter_source"/>
+        <createIndex tableName="integration_dead_letter" indexName="idx_integration_dead_letter_status">
+            <column name="status"/>
+            <column name="failed_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

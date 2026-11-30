@@ -2,7 +2,10 @@ package com.warehouse.pickuppoint.application.service;
 
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.pickuppoint.application.port.primary.command.PickupPointConfigurationCommand;
+import com.warehouse.pickuppoint.application.port.secondary.OperatorFeatureServicePort;
 import com.warehouse.pickuppoint.application.port.secondary.PickupPointCoordinatesServicePort;
+import com.warehouse.pickuppoint.domain.enumeration.PickupPointType;
+import com.warehouse.pickuppoint.domain.exception.PickupPointTypeNotEnabledException;
 import com.warehouse.pickuppoint.domain.model.PickupPoint;
 import com.warehouse.pickuppoint.domain.vo.GeoCoordinates;
 import com.warehouse.pickuppoint.domain.vo.PickupPointCode;
@@ -14,14 +17,19 @@ public class PickupPointConfigurationService {
 
     private final PickupPointCoordinatesServicePort pickupPointCoordinatesServicePort;
 
-    public PickupPointConfigurationService(final PickupPointCoordinatesServicePort pickupPointCoordinatesServicePort) {
+    private final OperatorFeatureServicePort operatorFeatureServicePort;
+
+    public PickupPointConfigurationService(final PickupPointCoordinatesServicePort pickupPointCoordinatesServicePort,
+                                           final OperatorFeatureServicePort operatorFeatureServicePort) {
         this.pickupPointCoordinatesServicePort = pickupPointCoordinatesServicePort;
+        this.operatorFeatureServicePort = operatorFeatureServicePort;
     }
 
     public PickupPoint create(
             final PickupPointCode code,
             final PickupPointConfigurationCommand configuration,
             final Instant timestamp) {
+        ensureTypeEnabled(configuration.type());
         return PickupPoint.create(
                 PickupPointId.generate(),
                 code,
@@ -43,6 +51,7 @@ public class PickupPointConfigurationService {
             final PickupPoint pickupPoint,
             final PickupPointConfigurationCommand configuration,
             final Instant timestamp) {
+        ensureTypeEnabled(configuration.type());
         pickupPoint.changeType(configuration.type(), timestamp);
         pickupPoint.changeCapabilities(configuration.capabilities(), timestamp);
         pickupPoint.updateDetails(
@@ -56,6 +65,12 @@ public class PickupPointConfigurationService {
                 timestamp);
         pickupPoint.changeOpeningSchedule(configuration.openingSchedule(), timestamp);
         pickupPoint.changeServicePolicy(configuration.servicePolicy(), timestamp);
+    }
+
+    private void ensureTypeEnabled(final PickupPointType type) {
+        if (type != null && !this.operatorFeatureServicePort.currentFeatures().contains(type.requiredFeature())) {
+            throw new PickupPointTypeNotEnabledException(type, type.requiredFeature());
+        }
     }
 
     private GeoCoordinates coordinates(

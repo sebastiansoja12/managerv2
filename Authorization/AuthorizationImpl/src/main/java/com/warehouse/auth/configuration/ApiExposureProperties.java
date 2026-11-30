@@ -37,8 +37,11 @@ public class ApiExposureProperties {
             new PublicEndpoint("POST", "/device-activations")
     ));
 
+    private List<String> exactPublicPaths = new ArrayList<>(List.of(
+            "/billing/webhooks/stripe"
+    ));
+
     private List<String> publicPaths = new ArrayList<>(List.of(
-            "/billing/webhooks",
             "/auth/invitations"
     ));
 
@@ -134,17 +137,29 @@ public class ApiExposureProperties {
         this.publicPaths = publicPaths;
     }
 
+    public List<String> getExactPublicPaths() {
+        return exactPublicPaths;
+    }
+
+    public void setExactPublicPaths(final List<String> exactPublicPaths) {
+        this.exactPublicPaths = exactPublicPaths;
+    }
+
     public boolean isPublicPath(final HttpServletRequest request) {
         final String normalizedPath = requestPathWithoutContext(request);
-        return publicPaths.stream()
+        return exactPublicPaths.stream()
+                .map(this::normalizePath)
+                .anyMatch(normalizedPath::equals)
+                || publicPaths.stream()
                 .map(this::normalizePath)
                 .anyMatch(path -> normalizedPath.equals(path) || normalizedPath.startsWith(path + "/"));
     }
 
     public String[] publicSecurityMatchers() {
-        return publicPaths.stream()
-                .map(this::normalizePath)
-                .flatMap(path -> Stream.of(path, path + "/**"))
+        return Stream.concat(exactPublicPaths.stream().map(this::normalizePath),
+                        publicPaths.stream()
+                                .map(this::normalizePath)
+                                .flatMap(path -> Stream.of(path, path + "/**")))
                 .toArray(String[]::new);
     }
 

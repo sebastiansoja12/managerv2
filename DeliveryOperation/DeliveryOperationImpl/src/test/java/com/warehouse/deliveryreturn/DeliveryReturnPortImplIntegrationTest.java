@@ -100,7 +100,6 @@ public class DeliveryReturnPortImplIntegrationTest {
 
 	@Test
 	void shouldBreakProcessWhenBusinessExceptionIsThrown() {
-		// given
 		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(1L, DeliveryStatus.RETURN, "KT1",
 				"abc", null);
 		final DeliveryReturnRequest request = buildDeliveryReturnRequest(ProcessType.RETURN, deviceInformation,
@@ -110,16 +109,13 @@ public class DeliveryReturnPortImplIntegrationTest {
 				.thenReturn(ReturnTokenValidationResult.valid(new ShipmentId(1L)));
 		doThrow(new BusinessException(404, "Parcel 1 was not found")).when(shipmentRepositoryServicePort)
 				.downloadShipment(new ShipmentId(1L));
-		// when
 		final Executable executable = () -> deliveryReturnPort.deliverReturn(request);
-		// then
 		final BusinessException exception = assertThrows(BusinessException.class, executable);
 		assertEquals("Parcel 1 was not found", exception.getMessage());
 	}
 
 	@Test
 	void shouldBreakProcessWhenTechnicalExceptionIsThrown() {
-		// given
 		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(1L, DeliveryStatus.RETURN, "KT1",
 				"abc", null);
 		final DeliveryReturnRequest request = buildDeliveryReturnRequest(ProcessType.RETURN, deviceInformation,
@@ -129,9 +125,7 @@ public class DeliveryReturnPortImplIntegrationTest {
 				.thenReturn(ReturnTokenValidationResult.valid(new ShipmentId(1L)));
 		doThrow(new TechnicalException(500, "Could not establish connection")).when(shipmentRepositoryServicePort)
 				.downloadShipment(new ShipmentId(1L));
-		// when
 		final Executable executable = () -> deliveryReturnPort.deliverReturn(request);
-		// then
 		final TechnicalException exception = assertThrows(TechnicalException.class, executable);
 		assertEquals("Could not establish connection", exception.getMessage());
 	}

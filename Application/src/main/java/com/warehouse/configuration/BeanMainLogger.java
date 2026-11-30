@@ -6,11 +6,13 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
-@Slf4j
 public class BeanMainLogger implements CommandLineRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(BeanMainLogger.class);
 
     private final ApplicationContext applicationContext;
 

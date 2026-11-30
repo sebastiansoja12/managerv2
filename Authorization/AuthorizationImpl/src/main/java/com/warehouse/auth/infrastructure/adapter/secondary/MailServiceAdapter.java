@@ -6,10 +6,12 @@ import com.warehouse.auth.domain.port.secondary.MailServicePort;
 import com.warehouse.auth.domain.vo.EmailNotification;
 import com.warehouse.mail.infrastructure.adapter.primary.event.NotificationEvent;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class MailServiceAdapter implements MailServicePort {
+
+    private static final Logger log = LoggerFactory.getLogger(MailServiceAdapter.class);
 
     private final ApplicationEventPublisher eventPublisher;
 

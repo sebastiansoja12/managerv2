@@ -4,6 +4,7 @@ import com.warehouse.auth.domain.service.LoginThrottle;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -25,7 +26,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.NonNull;
 
 @Component
 public class DepartmentReadSyncBasicAuthenticationFilter extends OncePerRequestFilter {
@@ -48,9 +48,12 @@ public class DepartmentReadSyncBasicAuthenticationFilter extends OncePerRequestF
     }
 
     @Override
-    protected void doFilterInternal(@NonNull final HttpServletRequest request,
-                                    @NonNull final HttpServletResponse response,
-                                    @NonNull final FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(final HttpServletRequest request,
+                                    final HttpServletResponse response,
+                                    final FilterChain filterChain) throws ServletException, IOException {
+        Objects.requireNonNull(request, "request is marked non-null but is null");
+        Objects.requireNonNull(response, "response is marked non-null but is null");
+        Objects.requireNonNull(filterChain, "filterChain is marked non-null but is null");
         final String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (authorization == null || !authorization.startsWith(BASIC_PREFIX)) {
             unauthorized(response);
@@ -94,7 +97,8 @@ public class DepartmentReadSyncBasicAuthenticationFilter extends OncePerRequestF
     }
 
     @Override
-    protected boolean shouldNotFilter(@NonNull final HttpServletRequest request) {
+    protected boolean shouldNotFilter(final HttpServletRequest request) {
+        Objects.requireNonNull(request, "request is marked non-null but is null");
         final String uri = request.getRequestURI();
         final String contextPath = request.getContextPath();
         if (uri.startsWith(contextPath + ENDPOINT_PREFIX)) {

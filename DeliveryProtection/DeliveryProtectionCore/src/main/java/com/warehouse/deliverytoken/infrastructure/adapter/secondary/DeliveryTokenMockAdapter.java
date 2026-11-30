@@ -8,13 +8,11 @@ import com.warehouse.deliverytoken.domain.vo.DeliveryTokenResponse;
 import com.warehouse.deliverytoken.domain.vo.ProtectedDelivery;
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.model.SupplierToken;
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.exception.SupplierNotAllowedException;
-import lombok.AllArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-@AllArgsConstructor
 public class DeliveryTokenMockAdapter implements DeliveryTokenServicePort {
 
     private final String supplierTokenServiceApplicationId = "1";
@@ -22,6 +20,10 @@ public class DeliveryTokenMockAdapter implements DeliveryTokenServicePort {
     private final String tokenProtection = "abcdefghjklk";
 
 	private final Map<String, SupplierToken> supplierTokenMap;
+
+    public DeliveryTokenMockAdapter(final Map<String, SupplierToken> supplierTokenMap) {
+        this.supplierTokenMap = supplierTokenMap;
+    }
 
 	@Override
 	public DeliveryTokenResponse protect(DeliveryTokenRequest request) {

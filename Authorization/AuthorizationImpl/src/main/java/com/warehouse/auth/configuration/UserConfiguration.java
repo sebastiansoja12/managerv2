@@ -1,5 +1,6 @@
 package com.warehouse.auth.configuration;
 
+import com.warehouse.commonassets.scheduling.ScheduledJobLock;
 import org.mapstruct.factory.Mappers;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,7 +12,6 @@ import com.warehouse.auth.domain.port.secondary.RefreshTokenRepository;
 import com.warehouse.auth.domain.port.secondary.RolePermissionRepository;
 import com.warehouse.auth.domain.port.secondary.UserRepository;
 import com.warehouse.auth.domain.provider.ApiKeyProvider;
-import com.warehouse.auth.domain.provider.RefreshTokenProvider;
 import com.warehouse.auth.domain.provider.JwtProvider;
 import com.warehouse.auth.domain.service.*;
 import com.warehouse.auth.infrastructure.adapter.primary.CurrentUserApiServiceAdapter;
@@ -41,8 +41,8 @@ public class UserConfiguration {
     }
 
     @Bean
-    public RefreshTokenGenerator refreshTokenGenerator(RefreshTokenProvider refreshTokenProvider) {
-        return new RefreshTokenGeneratorImpl(refreshTokenProvider);
+    public RefreshTokenGenerator refreshTokenGenerator() {
+        return new RefreshTokenGeneratorImpl();
     }
 
     @Bean
@@ -70,8 +70,9 @@ public class UserConfiguration {
     }
 
     @Bean
-    public RefreshTokenPortObserverPort refreshTokenPortObserverPort(final RefreshTokenService refreshTokenService) {
-        return new RefreshTokenPortObserverPortImpl(refreshTokenService);
+    public RefreshTokenPortObserverPort refreshTokenPortObserverPort(final RefreshTokenService refreshTokenService,
+                                                                     final ScheduledJobLock scheduledJobLock) {
+        return new RefreshTokenPortObserverPortImpl(refreshTokenService, scheduledJobLock);
     }
 
     @Bean

@@ -1,12 +1,62 @@
 package com.warehouse.returning.infrastructure.adapter.primary.api.dto;
 
-import lombok.*;
-import lombok.experimental.SuperBuilder;
-import lombok.extern.jackson.Jacksonized;
+import java.util.Objects;
 
-@Value
-@SuperBuilder
-@Jacksonized
-public class UsernameApi {
-    String value;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+
+@JsonDeserialize(builder = UsernameApi.UsernameApiBuilder.class)
+public final class UsernameApi {
+    private final String value;
+
+    UsernameApi(final String value) {
+        this.value = value;
+    }
+
+    public static UsernameApiBuilder builder() {
+        return new UsernameApiBuilder();
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof UsernameApi other)) {
+            return false;
+        }
+        return Objects.equals(value, other.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(value);
+    }
+
+    @Override
+    public String toString() {
+        return "UsernameApi(value=" + value + ")";
+    }
+
+    @JsonPOJOBuilder(withPrefix = "")
+    public static class UsernameApiBuilder {
+
+        private String value;
+
+        UsernameApiBuilder() {
+        }
+
+        public UsernameApiBuilder value(final String value) {
+            this.value = value;
+            return this;
+        }
+
+        public UsernameApi build() {
+            return new UsernameApi(value);
+        }
+    }
 }

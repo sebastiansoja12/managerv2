@@ -1,6 +1,5 @@
 package com.warehouse.deliveryreturn.infrastructure.adapter.primary;
 
-
 import static org.mapstruct.factory.Mappers.getMapper;
 
 import org.springframework.stereotype.Component;
@@ -14,11 +13,13 @@ import com.warehouse.deliveryreturn.infrastructure.api.DeliveryReturnService;
 import com.warehouse.deliveryreturn.infrastructure.api.dto.DeliveryReturnRequestDto;
 import com.warehouse.deliveryreturn.infrastructure.api.dto.DeliveryReturnResponseDto;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
-@Slf4j
 public class DeliveryReturnAdapter implements DeliveryReturnService {
+
+    private static final Logger log = LoggerFactory.getLogger(DeliveryReturnAdapter.class);
 
     private final DeliveryReturnPort deliveryReturnPort;
 

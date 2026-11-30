@@ -8,6 +8,8 @@ public interface DepartmentServicePort {
 
     boolean exists(final DepartmentId departmentId);
 
+    boolean isActive(final DepartmentId departmentId);
+
 	DepartmentCode getDepartmentCode(final DepartmentId departmentId);
 
 	DepartmentId getDepartmentId(final DepartmentCode departmentCode);

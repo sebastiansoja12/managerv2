@@ -18,14 +18,16 @@ import com.warehouse.reroute.domain.service.RerouteTokenValueGenerator;
 import com.warehouse.reroute.domain.vo.ReroutableShipment;
 import com.warehouse.reroute.domain.vo.RerouteTokenPolicy;
 import com.warehouse.reroute.domain.vo.RerouteTokenValue;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
 
-@Slf4j
 public class RerouteTokenPortImpl implements RerouteTokenPort {
+
+    private static final Logger log = LoggerFactory.getLogger(RerouteTokenPortImpl.class);
 
     private final RerouteTokenRepository rerouteTokenRepository;
 

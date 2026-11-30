@@ -16,7 +16,8 @@ public class InvoicePersistenceMapper {
                 invoice.correctedInvoiceNumber(), invoice.paymentId(), invoice.priceQuoteId(),
                 invoice.paymentMethod(), invoice.issueDate(), invoice.saleDate(), toEmbeddable(invoice.seller()),
                 invoice.sellerBankAccount(), toEmbeddable(invoice.buyer()), invoice.buyerLanguage(),
-                invoice.currency(), invoice.issuedAt(), invoice.documentId().orElse(null),
+                invoice.currency(), invoice.issuedAt(), invoice.status(), invoice.paymentDeadline(),
+                invoice.paidAt(), invoice.documentId().orElse(null),
                 invoice.lines().stream().map(this::toEmbeddable).toList(), invoice.version());
     }
 
@@ -27,7 +28,8 @@ public class InvoicePersistenceMapper {
                 toDomain(entity.getSeller()), entity.getSellerBankAccount(), toDomain(entity.getBuyer()),
                 entity.getBuyerLanguage(), entity.getCurrency(),
                 entity.getLines().stream().map(line -> toDomain(line, entity.getCurrency())).toList(),
-                entity.getIssuedAt(), entity.getDocumentId(), entity.getVersion());
+                entity.getIssuedAt(), entity.getStatus(), entity.getPaymentDeadline(), entity.getPaidAt(),
+                entity.getDocumentId(), entity.getVersion());
     }
 
     private InvoicePartyEmbeddable toEmbeddable(final InvoiceParty party) {

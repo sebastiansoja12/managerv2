@@ -12,11 +12,8 @@ public class JsonToStringServiceImplTest {
 
     @Test
     void shouldMapToString() {
-        // given
         final ReturnTrackRequest request = new ReturnTrackRequest();
-        // when
         final String mappedJsonString = jsonToStringService.convertToString(request);
-        // then
         assertNotNull(mappedJsonString);
     }
 }

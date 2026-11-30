@@ -1,5 +1,8 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
+import jakarta.persistence.OptimisticLockException;
+import org.hibernate.StaleStateException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
@@ -12,6 +15,7 @@ import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
+import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.Party;
@@ -153,6 +157,19 @@ public class ShipmentInternalController {
         return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
     }
 
+    @PutMapping("/tracking-numbers/{trackingNumber}/status")
+    @Counted(value = "controller.shipment.trackingnumber.status.update")
+    @Timed(value = "controller.shipment.trackingnumber.status.update")
+    public ResponseEntity<?> updateStatusByTrackingNumber(@PathVariable final String trackingNumber,
+                                                          @RequestBody final ShipmentStatusChangeRequestApi statusRequest) {
+        final ShipmentStatusRequestApi shipmentStatusRequest = new ShipmentStatusRequestApi(
+                ShipmentIdDto.from(shipmentPort.findShipmentId(new TrackingNumber(trackingNumber))),
+                statusRequest == null ? null : statusRequest.shipmentStatus());
+        shipmentRequestValidator.validateBody(shipmentStatusRequest);
+        shipmentPort.changeShipmentStatusTo(requestMapper.map(shipmentStatusRequest));
+        return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
+    }
+
     @GetMapping("/exists/{shipmentId}")
     @Counted(value = "controller.shipment.exist")
     @Timed(value = "controller.shipment.exist")
@@ -174,6 +191,29 @@ public class ShipmentInternalController {
         return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
     }
     
+    @PutMapping("/tracking-numbers/{trackingNumber}/cancel")
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
+    @Counted(value = "controller.shipment.trackingnumber.cancel")
+    @Timed(value = "controller.shipment.trackingnumber.cancel")
+    public ResponseEntity<?> cancelByTrackingNumber(@PathVariable final String trackingNumber) {
+        this.shipmentPort.cancel(this.shipmentPort.findShipmentId(new TrackingNumber(trackingNumber)));
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/tracking-numbers/{trackingNumber}/person")
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
+    @Counted(value = "controller.shipment.trackingnumber.person.update")
+    @Timed(value = "controller.shipment.trackingnumber.person.update")
+    public ResponseEntity<?> updatePersonByTrackingNumber(@RequestBody final PersonApi personRequest,
+                                                          @PathVariable final String trackingNumber,
+                                                          @RequestParam("personType") final PersonType personType) {
+        final Party party = this.requestMapper.mapToParty(personRequest);
+        this.shipmentPort.changePersonTo(party,
+                com.warehouse.shipment.domain.enumeration.PersonType.valueOf(personType.name()),
+                this.shipmentPort.findShipmentId(new TrackingNumber(trackingNumber)));
+        return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
+    }
+
     @PutMapping("/shipment-type")
     @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
     @Counted(value = "controller.shipment.type.update")
@@ -208,6 +248,18 @@ public class ShipmentInternalController {
     @ExceptionHandler(ShipmentModificationException.class)
     public ResponseEntity<?> handleException(final ShipmentModificationException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
+
+    @ExceptionHandler(ShipmentRequestRejectedException.class)
+    public ResponseEntity<?> handleException(final ShipmentRequestRejectedException exception) {
+        return ResponseEntity.status(exception.getErrorCode().getCode()).body(exception.getMessage());
+    }
+
+    @ExceptionHandler({OptimisticLockingFailureException.class, OptimisticLockException.class,
+            StaleStateException.class})
+    public ResponseEntity<?> handleConcurrentModification(final RuntimeException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body("Shipment was changed by another request, reload it and retry");
     }
 
 

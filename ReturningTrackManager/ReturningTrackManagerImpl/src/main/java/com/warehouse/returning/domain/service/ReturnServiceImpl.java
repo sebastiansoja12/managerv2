@@ -26,8 +26,8 @@ public class ReturnServiceImpl implements ReturnService {
     }
 
     @Override
-    public ReturnPackage getReturn(final ReturnPackageId returnId) {
-        return this.returnRepository.findDetailsById(returnId);
+    public ReturnPackage getReturn(final ReturnPackageId returnId, final OperatorId operatorId) {
+        return this.returnRepository.findDetailsById(returnId, operatorId);
     }
 
     @Override

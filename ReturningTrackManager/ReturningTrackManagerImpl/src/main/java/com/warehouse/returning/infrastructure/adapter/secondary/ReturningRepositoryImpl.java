@@ -27,8 +27,9 @@ public class ReturningRepositoryImpl implements ReturnRepository {
     }
 
     @Override
-    public ReturnPackage findForProcessing(final ReturnPackageId returnPackageId) {
-        return this.repository.findForProcessing(ReturnId.of(returnPackageId))
+    public ReturnPackage findForProcessing(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
+        return this.repository.findForProcessing(ReturnId.of(returnPackageId),
+                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId.value()))
                 .map(ReturnPackageToModelMapper::map)
                 .orElseThrow(ReturnPackageNotFoundException::new);
     }
@@ -41,9 +42,18 @@ public class ReturningRepositoryImpl implements ReturnRepository {
     }
 
     @Override
-    public ReturnPackage findById(final ReturnPackageId returnPackageId) {
+    public ReturnPackage findDetailsById(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
+        return this.repository.findDetailsByIdAndOperatorId(ReturnId.of(returnPackageId),
+                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId.value()))
+                .map(ReturnPackageToModelMapper::map)
+                .orElseThrow(ReturnPackageNotFoundException::new);
+    }
+
+    @Override
+    public ReturnPackage findById(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
 		return this.repository
-				.findById(ReturnId.of(returnPackageId))
+				.findActiveByIdAndOperatorId(ReturnId.of(returnPackageId),
+                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId.value()))
 				.map(ReturnPackageToModelMapper::map)
                 .orElseThrow(ReturnPackageNotFoundException::new);
     }

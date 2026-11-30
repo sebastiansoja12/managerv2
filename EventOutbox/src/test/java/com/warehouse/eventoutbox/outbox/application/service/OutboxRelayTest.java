@@ -7,11 +7,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeoutException;
+
+import org.apache.kafka.common.KafkaException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +33,7 @@ import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxRelayLo
 import com.warehouse.eventoutbox.outbox.domain.enumeration.OutboxEventStatus;
 import com.warehouse.eventoutbox.outbox.domain.model.OutboxEvent;
 import com.warehouse.eventoutbox.outbox.domain.service.OutboxRetryPolicy;
+import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.KafkaOutboxSendFailureClassifier;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.MicrometerOutboxPublicationMetrics;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.OutboxEventJpaRepository;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.entity.OutboxEventEntity;
@@ -112,7 +117,7 @@ class OutboxRelayTest {
         this.repository.save(failing);
         final RecordingSender sender = new RecordingSender(Set.of(failing.getEventId()));
 
-        relay(sender, () -> true, 10, new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1),
+        relay(sender, () -> true, 10, new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1, Duration.ofSeconds(30)),
                 Duration.ofSeconds(1)).publishPending();
 
         assertThat(stored(failing).getStatus()).isEqualTo(OutboxEventStatus.DEAD);
@@ -131,8 +136,60 @@ class OutboxRelayTest {
         relay(neverAcknowledging, () -> true, 10, retryPolicy(), Duration.ofMillis(50)).publishPending();
 
         assertThat(stored(unacknowledged).getStatus()).isEqualTo(OutboxEventStatus.PENDING);
-        assertThat(stored(unacknowledged).getAttemptCount()).isEqualTo(1);
+        assertThat(stored(unacknowledged).getAttemptCount()).isZero();
+        assertThat(stored(unacknowledged).getNextAttemptAt()).isEqualTo(NOW.plusSeconds(30));
         assertThat(stored(unacknowledged).getLastError()).contains("TimeoutException");
+    }
+
+    @Test
+    void shouldNotConsumeAttemptsWhenBrokerIsUnavailable() {
+        final OutboxEvent pending = pendingEvent("shipment-1");
+        this.repository.save(pending);
+        final OutboxEventSenderServicePort brokerDown = outboxEvent -> CompletableFuture.failedFuture(
+                new KafkaException("send failed", new TimeoutException("Topic not present in metadata")));
+        final OutboxRetryPolicy singleAttempt = new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1,
+                Duration.ofSeconds(30));
+
+        relay(brokerDown, () -> true, 10, singleAttempt, Duration.ofSeconds(1)).publishPending();
+
+        assertThat(stored(pending).getStatus()).isEqualTo(OutboxEventStatus.PENDING);
+        assertThat(stored(pending).getAttemptCount()).isZero();
+        assertThat(stored(pending).getNextAttemptAt()).isEqualTo(NOW.plusSeconds(30));
+        assertThat(this.deadLetters).isEmpty();
+    }
+
+    @Test
+    void shouldHideClaimedEventsFromOtherRelaysWhileSending() {
+        final OutboxEvent pending = pendingEvent("shipment-1");
+        this.repository.save(pending);
+        final List<OutboxEvent> visibleDuringSend = new ArrayList<>();
+        final OutboxEventSenderServicePort inspectingSender = outboxEvent -> {
+            visibleDuringSend.addAll(this.repository.findPublishable(NOW, 10));
+            return CompletableFuture.completedFuture(null);
+        };
+
+        relay(inspectingSender, () -> true, 10).publishPending();
+
+        assertThat(visibleDuringSend).isEmpty();
+        assertThat(stored(pending).getStatus()).isEqualTo(OutboxEventStatus.PUBLISHED);
+    }
+
+    @Test
+    void shouldNotOverwriteEventWhoseClaimWasTakenOverByAnotherRelay() {
+        final OutboxEvent pending = pendingEvent("shipment-1");
+        this.repository.save(pending);
+        final Instant otherLease = NOW.plusSeconds(120);
+        final OutboxEventSenderServicePort slowSender = outboxEvent -> {
+            final OutboxEvent takenOver = this.repository.findPublishable(NOW.plusSeconds(3600), 10).getFirst();
+            takenOver.claim(otherLease);
+            this.repository.saveAll(List.of(takenOver));
+            return CompletableFuture.completedFuture(null);
+        };
+
+        relay(slowSender, () -> true, 10).publishPending();
+
+        assertThat(stored(pending).getStatus()).isEqualTo(OutboxEventStatus.PENDING);
+        assertThat(stored(pending).getNextAttemptAt()).isEqualTo(otherLease);
     }
 
     @Test
@@ -184,6 +241,7 @@ class OutboxRelayTest {
                 sender,
                 this.deadLetters::add,
                 retryPolicy,
+                new KafkaOutboxSendFailureClassifier(),
                 new MicrometerOutboxPublicationMetrics(this.meterRegistry, this.repository, CLOCK),
                 new TransactionTemplate(this.transactionManager),
                 Runnable::run,

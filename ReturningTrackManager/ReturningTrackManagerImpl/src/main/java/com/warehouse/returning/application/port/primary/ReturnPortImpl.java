@@ -65,18 +65,18 @@ public class ReturnPortImpl implements ReturnPort {
     }
 
     @Override
-    public void changeReasonCode(final ChangeReasonCodeRequest request) {
-        this.returnProcessingService.changeReasonCode(request.returnPackageId(), request.reasonCode());
+    public void changeReasonCode(final ChangeReasonCodeRequest request, final OperatorId operatorId) {
+        this.returnProcessingService.changeReasonCode(request.returnPackageId(), request.reasonCode(), operatorId);
     }
 
     @Override
-    public void startProcessing(final ReturnPackageId returnPackageId) {
-        this.returnProcessingService.startProcessing(returnPackageId);
+    public void startProcessing(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
+        this.returnProcessingService.startProcessing(returnPackageId, operatorId);
     }
 
     @Override
-    public void complete(final ReturnPackageId returnPackageId) {
-        this.returnProcessingService.complete(returnPackageId);
+    public void complete(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
+        this.returnProcessingService.complete(returnPackageId, operatorId);
     }
 
     @Override
@@ -85,8 +85,8 @@ public class ReturnPortImpl implements ReturnPort {
     }
 
     @Override
-    public ReturnPackage getReturn(final ReturnPackageId returnId) {
-        return this.returnService.getReturn(returnId);
+    public ReturnPackage getReturn(final ReturnPackageId returnId, final OperatorId operatorId) {
+        return this.returnService.getReturn(returnId, operatorId);
     }
 
     @Override
@@ -108,7 +108,7 @@ public class ReturnPortImpl implements ReturnPort {
     }
 
     @Override
-    public void delete(final ReturnPackageId returnPackageId) {
-        returnProcessingService.cancel(returnPackageId);
+    public void delete(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
+        returnProcessingService.cancel(returnPackageId, operatorId);
     }
 }

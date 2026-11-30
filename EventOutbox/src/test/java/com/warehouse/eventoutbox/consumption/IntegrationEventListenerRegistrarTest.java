@@ -27,6 +27,7 @@ import com.warehouse.eventoutbox.consumption.IntegrationEventConsumptionFixture.
 import com.warehouse.eventoutbox.consumption.IntegrationEventConsumptionFixture.OtherStatusChangedListener;
 import com.warehouse.eventoutbox.consumption.IntegrationEventConsumptionFixture.StatusChangedListener;
 import com.warehouse.eventoutbox.consumption.IntegrationEventConsumptionFixture.TestListeners;
+import com.warehouse.eventoutbox.configuration.IntegrationEventTopicProperties;
 import com.warehouse.eventoutbox.integration.registry.IntegrationEventRegistry;
 
 class IntegrationEventListenerRegistrarTest {
@@ -86,6 +87,37 @@ class IntegrationEventListenerRegistrarTest {
     }
 
     @Test
+    void shouldSetEndpointConcurrencyToLargestPartitionCountOfItsTopics() {
+        final IntegrationEventListenerRegistrar listenerRegistrar = listenerRegistrar(
+                new IntegrationEventTopicProperties(false, 1, (short) 1, Map.of(CREATED_TOPIC, 3)));
+        listenerRegistrar.postProcessAfterInitialization(new TestListeners(), "testListeners");
+        final KafkaListenerEndpointRegistrar endpointRegistrar = mock(KafkaListenerEndpointRegistrar.class);
+
+        listenerRegistrar.configureKafkaListeners(endpointRegistrar);
+
+        final ArgumentCaptor<KafkaListenerEndpoint> endpoints = ArgumentCaptor.forClass(KafkaListenerEndpoint.class);
+        verify(endpointRegistrar, times(3)).registerEndpoint(endpoints.capture());
+        final Map<String, Integer> concurrencyById = endpoints.getAllValues().stream()
+                .collect(Collectors.toMap(KafkaListenerEndpoint::getId, KafkaListenerEndpoint::getConcurrency));
+        assertThat(concurrencyById).containsEntry("integration-event-listener.testListeners.test-delivery", 3)
+                .containsEntry("integration-event-listener.testListeners.test-mail", 3)
+                .containsEntry("integration-event-listener.testListeners.test-tracker", 1);
+    }
+
+    @Test
+    void shouldLeaveEndpointConcurrencyUnsetWhenTopicPropertiesAreNotAvailable() {
+        final IntegrationEventListenerRegistrar listenerRegistrar = listenerRegistrar();
+        listenerRegistrar.postProcessAfterInitialization(new TestListeners(), "testListeners");
+        final KafkaListenerEndpointRegistrar endpointRegistrar = mock(KafkaListenerEndpointRegistrar.class);
+
+        listenerRegistrar.configureKafkaListeners(endpointRegistrar);
+
+        final ArgumentCaptor<KafkaListenerEndpoint> endpoints = ArgumentCaptor.forClass(KafkaListenerEndpoint.class);
+        verify(endpointRegistrar, times(3)).registerEndpoint(endpoints.capture());
+        assertThat(endpoints.getAllValues()).extracting(KafkaListenerEndpoint::getConcurrency).containsOnlyNulls();
+    }
+
+    @Test
     void shouldRegisterNothingWhenThereAreNoListenerMethods() {
         final IntegrationEventListenerRegistrar listenerRegistrar = listenerRegistrar();
         listenerRegistrar.postProcessAfterInitialization(List.of(), "unrelatedBean");
@@ -97,10 +129,19 @@ class IntegrationEventListenerRegistrarTest {
     }
 
     private IntegrationEventListenerRegistrar listenerRegistrar() {
+        return listenerRegistrar(null);
+    }
+
+    private IntegrationEventListenerRegistrar listenerRegistrar(final IntegrationEventTopicProperties topicProperties) {
         final DefaultListableBeanFactory beanFactory = new DefaultListableBeanFactory();
         beanFactory.registerSingleton("integrationEventRegistry", IntegrationEventConsumptionFixture.registry());
+        if (topicProperties != null) {
+            beanFactory.registerSingleton("integrationEventTopicProperties", topicProperties);
+        }
         final ObjectProvider<IntegrationEventRegistry> registry = beanFactory.getBeanProvider(IntegrationEventRegistry.class);
-        final IntegrationEventListenerRegistrar listenerRegistrar = new IntegrationEventListenerRegistrar(registry);
+        final IntegrationEventListenerRegistrar listenerRegistrar = new IntegrationEventListenerRegistrar(registry,
+                beanFactory.getBeanProvider(IntegrationEventTopicProperties.class),
+                beanFactory.getBeanProvider(IntegrationEventRetryTopics.class));
         listenerRegistrar.setBeanFactory(beanFactory);
         return listenerRegistrar;
     }

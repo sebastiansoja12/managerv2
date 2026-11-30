@@ -12,7 +12,8 @@ import com.warehouse.account.domain.vo.InvitationToken;
 import com.warehouse.auth.api.event.UserInvitationIssuedIntegrationEvent;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.commonassets.identificator.UserId;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -20,8 +21,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
-@Slf4j
 public class SupplierAccountPortImpl implements SupplierAccountPort {
+
+    private static final Logger log = LoggerFactory.getLogger(SupplierAccountPortImpl.class);
 
     private final UserAccountServicePort userAccountServicePort;
     private final UserInvitationRepository userInvitationRepository;

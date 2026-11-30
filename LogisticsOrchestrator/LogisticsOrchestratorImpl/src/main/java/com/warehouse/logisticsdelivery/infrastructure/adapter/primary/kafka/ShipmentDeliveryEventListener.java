@@ -8,13 +8,11 @@ import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDe
 import com.warehouse.logisticsdelivery.application.service.status.ShipmentStatusDeliveryStrategyResolver;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.PickupMethod;
-import com.warehouse.logisticsdelivery.domain.vo.RecipientAddress;
 import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentStatusChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.snapshot.ShipmentDeliveryData;
-import com.warehouse.shipment.api.event.snapshot.PartySnapshot;
 import com.warehouse.shipment.api.event.snapshot.ShipmentEventData;
 import org.springframework.stereotype.Component;
 
@@ -36,7 +34,7 @@ public class ShipmentDeliveryEventListener {
         final ShipmentEventData payload = event.payload();
         if (delivery == null) {
             final CreateDerivedDeliveryCommand command = new CreateDerivedDeliveryCommand(payload.shipmentId(),
-                    payload.signatureRequired(), event.userId());
+                    payload.signatureRequired(), event.userId(), event.derivedDestinationDepartmentId());
             deliveryPort.createDerivedDelivery(command);
             return;
         }
@@ -61,10 +59,8 @@ public class ShipmentDeliveryEventListener {
 
     @IntegrationEventListener(group = "logistics-orchestrator")
     public void handle(final ShipmentDestinationChangedIntegrationEvent event) {
-        final PartySnapshot recipient = event.payload().recipient();
-        if (recipient != null) {
-            deliveryPort.changeRecipientAddress(event.payload().shipmentId(), new RecipientAddress(
-                    recipient.city(), recipient.street(), recipient.postalCode(), recipient.countryCode()));
+        if (event.destinationDepartmentId() != null) {
+            deliveryPort.changeDestinationDepartment(event.payload().shipmentId(), event.destinationDepartmentId());
         }
     }
 

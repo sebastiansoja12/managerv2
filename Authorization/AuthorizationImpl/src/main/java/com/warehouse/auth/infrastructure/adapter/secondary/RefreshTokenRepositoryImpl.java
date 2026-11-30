@@ -6,7 +6,6 @@ import com.warehouse.auth.domain.provider.JwtProvider;
 import com.warehouse.auth.domain.vo.Token;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.RefreshTokenEntity;
 import com.warehouse.auth.infrastructure.adapter.secondary.mapper.RefreshTokenMapper;
-import lombok.AllArgsConstructor;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -16,8 +15,6 @@ import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Optional;
 
-
-@AllArgsConstructor
 public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
 
     private final RefreshTokenReadRepository repository;
@@ -25,6 +22,14 @@ public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
     private final RefreshTokenMapper refreshTokenMapper;
 
     private final JwtProvider jwtProvider;
+
+    public RefreshTokenRepositoryImpl(final RefreshTokenReadRepository repository,
+                                      final RefreshTokenMapper refreshTokenMapper,
+                                      final JwtProvider jwtProvider) {
+        this.repository = repository;
+        this.refreshTokenMapper = refreshTokenMapper;
+        this.jwtProvider = jwtProvider;
+    }
 
     @Override
     public Token save(final RefreshToken refreshToken) {

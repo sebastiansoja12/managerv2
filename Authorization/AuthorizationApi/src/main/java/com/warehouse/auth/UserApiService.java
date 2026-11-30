@@ -17,7 +17,7 @@ public interface UserApiService {
     List<UserDto> findAll();
     UserIdDto createOperatorUser(final OperatorId operatorId, final CreateOperatorUserApiRequest request);
     UserDto createBusinessCustomerUser(final CreateBusinessCustomerUserApiRequest request);
-    String regenerateApiKey(final UserId userId);
+    String regenerateBusinessCustomerApiKey(final UserId userId);
 
     List<UserApiKeyDto> findApiKeys();
 

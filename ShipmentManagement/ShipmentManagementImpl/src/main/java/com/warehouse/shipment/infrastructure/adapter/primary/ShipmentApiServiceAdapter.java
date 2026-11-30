@@ -1,5 +1,7 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
+
 import com.warehouse.commonassets.context.OperatorContext;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
@@ -17,6 +19,7 @@ import com.warehouse.shipment.infrastructure.dto.*;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 
 public class ShipmentApiServiceAdapter implements ShipmentApiService {
@@ -44,6 +47,21 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
+    public Set<ShipmentId> findCanceledShipmentIds(final Collection<ShipmentId> shipmentIds) {
+        return shipmentPort.loadCanceledShipmentIds(shipmentIds);
+    }
+
+    @Override
+    public Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
+        return shipmentPort.loadTrackingNumbers(shipmentIds);
+    }
+
+    @Override
+    public Map<TrackingNumber, ShipmentId> findShipmentIds(final Collection<TrackingNumber> trackingNumbers) {
+        return shipmentPort.loadShipmentIds(trackingNumbers);
+    }
+
+    @Override
     public ShipmentDetailsDto getShipment(final TrackingNumber trackingNumber) {
         return mapper.map(shipmentPort.loadShipment(trackingNumber));
     }
@@ -66,6 +84,11 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber) {
         return mapper.map(shipmentPort.acceptShipmentInDepartment(trackingNumber));
+    }
+
+    @Override
+    public ShipmentDetailsDto sendShipmentOutForDelivery(final TrackingNumber trackingNumber) {
+        return mapper.map(shipmentPort.sendShipmentOutForDelivery(trackingNumber));
     }
 
     @Override
@@ -144,7 +167,6 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
                     e.getMessage(), null);
         }
     }
-    // The rejection already happened; a missing related shipment must not turn it into a failure.
     private ShipmentResult loadRelatedShipment(final ShipmentId relatedShipmentId) {
         try {
             return this.shipmentPort.loadShipment(relatedShipmentId);
@@ -185,6 +207,16 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public void markDelivered(final ShipmentId shipmentId) {
         shipmentPort.markDelivered(shipmentId);
+    }
+
+    @Override
+    public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
+        return shipmentPort.resolveDerivedDestinationDepartment(derivedShipmentId);
+    }
+
+    @Override
+    public Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId) {
+        return shipmentPort.resolveDestinationDepartment(shipmentId);
     }
 
     @Override

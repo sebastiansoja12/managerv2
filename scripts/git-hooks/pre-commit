@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Blocks commits that contain secrets. Enable once per clone:
+#   git config core.hooksPath scripts/git-hooks
+set -eu
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "gitleaks is not installed (brew install gitleaks); secret scan skipped" >&2
+    exit 0
+fi
+
+exec gitleaks git --pre-commit --staged --redact --no-banner --config "$(git rev-parse --show-toplevel)/.gitleaks.toml"

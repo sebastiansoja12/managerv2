@@ -12,7 +12,7 @@ public class InvoiceIntegrationEventListener {
     @IntegrationEventTranslation
     public InvoiceIssuedIntegrationEvent translate(final InvoiceIssued event) {
         final InvoiceSnapshot snapshot = event.getSnapshot();
-        return new InvoiceIssuedIntegrationEvent(snapshot.invoiceId(), snapshot.number(), snapshot.buyerEmail(),
-                snapshot.buyerLanguage(), snapshot.documentId());
+        return new InvoiceIssuedIntegrationEvent(snapshot.invoiceId(), snapshot.number(), snapshot.type().name(),
+                snapshot.priceQuoteId(), snapshot.buyerEmail(), snapshot.buyerLanguage(), snapshot.documentId());
     }
 }

@@ -45,8 +45,11 @@ class ApiExposurePropertiesTest {
     }
 
     @Test
-    void shouldExposeBillingWebhooksWithoutMatchingSimilarPrefixes() {
+    void shouldExposeOnlyStripeWebhookPath() {
         assertTrue(properties.isPublicPath(request("/v1/api/billing/webhooks/stripe")));
+        assertFalse(properties.isPublicPath(request("/v1/api/billing/webhooks/stripe/replay")));
+        assertFalse(properties.isPublicPath(request("/v1/api/billing/webhooks")));
+        assertFalse(properties.isPublicPath(request("/v1/api/billing/webhooks/other")));
         assertFalse(properties.isPublicPath(request("/v1/api/billing/webhooks-admin")));
         assertFalse(properties.isPublicPath(request("/v1/api/billing/payments")));
     }
@@ -60,8 +63,7 @@ class ApiExposurePropertiesTest {
 
     @Test
     void shouldProvideSecurityMatchersForPublicPaths() {
-        assertArrayEquals(new String[]{"/billing/webhooks", "/billing/webhooks/**", "/auth/invitations",
-                        "/auth/invitations/**"},
+        assertArrayEquals(new String[]{"/billing/webhooks/stripe", "/auth/invitations", "/auth/invitations/**"},
                 properties.publicSecurityMatchers());
     }
 

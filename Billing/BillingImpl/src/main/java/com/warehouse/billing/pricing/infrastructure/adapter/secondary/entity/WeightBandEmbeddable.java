@@ -2,13 +2,9 @@ package com.warehouse.billing.pricing.infrastructure.adapter.secondary.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-@Getter
-@NoArgsConstructor
 @Embeddable
 public class WeightBandEmbeddable {
 
@@ -21,10 +17,25 @@ public class WeightBandEmbeddable {
     @Column(name = "net_surcharge", nullable = false, precision = 19, scale = 2)
     private BigDecimal netSurcharge;
 
+    public WeightBandEmbeddable() {
+    }
+
     public WeightBandEmbeddable(final BigDecimal fromKgInclusive, final BigDecimal toKgExclusive,
                                 final BigDecimal netSurcharge) {
         this.fromKgInclusive = fromKgInclusive;
         this.toKgExclusive = toKgExclusive;
         this.netSurcharge = netSurcharge;
+    }
+
+    public BigDecimal getFromKgInclusive() {
+        return fromKgInclusive;
+    }
+
+    public BigDecimal getToKgExclusive() {
+        return toKgExclusive;
+    }
+
+    public BigDecimal getNetSurcharge() {
+        return netSurcharge;
     }
 }

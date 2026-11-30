@@ -19,7 +19,6 @@ import com.warehouse.star.application.port.primary.StarPort;
 import com.warehouse.star.infrastructure.adapter.primary.StarServiceAdapter;
 import com.warehouse.star.infrastructure.adapter.primary.mapper.StarRequestMapper;
 
-
 @ExtendWith(MockitoExtension.class)
 public class StarServiceAdapterTest {
 
@@ -38,16 +37,13 @@ public class StarServiceAdapterTest {
 
     @Test
     void shouldFindPath() {
-        // given
         final List<DepotDto> depotsList = buildDepots();
         final List<Depot> depotMappedList = buildMappedDepots();
 
-        // create coordinatesOfGivenLocation DTO
         final CoordinatesDto coordinates = CoordinatesDto.builder()
                 .lon(54.3612063)
                 .lat(18.5499457)
                 .build();
-        // create coordinatesOfGivenLocation after mapping
         final Coordinates mappedCoordinates = Coordinates.builder()
                 .lon(54.3612063)
                 .lat(18.5499457)
@@ -56,9 +52,7 @@ public class StarServiceAdapterTest {
         when(starRequestMapper.map(depotsList)).thenReturn(depotMappedList);
         when(starRequestMapper.map(coordinates)).thenReturn(mappedCoordinates);
         when(starPort.starPathFinder("KR1", depotMappedList, mappedCoordinates)).thenReturn("KR1 -> KT1");
-        // when
         final String compute = starServiceAdapter.starPathFinder("KR1", depotsList, coordinates);
-        // then
         assertThat(compute).isEqualTo("KR1 -> KT1");
     }
 
@@ -85,7 +79,6 @@ public class StarServiceAdapterTest {
     private List<DepotDto> buildDepots() {
         final DepotDto depot1 = new DepotDto();
         depot1.setDepotCode("KR1");
-
 
         final DepotDto depot2 = new DepotDto();
         depot2.setDepotCode("KT1");

@@ -25,7 +25,7 @@ class DeliveryArchitectureTest {
         noClasses().that().resideInAPackage(DELIVERY + ".domain..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         DELIVERY + ".application..", DELIVERY + ".infrastructure..", DELIVERY + ".configuration..",
-                        DELIVERY + ".api..", "org.springframework..", "jakarta.persistence..", "lombok..",
+                        DELIVERY + ".api..", "org.springframework..", "jakarta.persistence..",
                         "com.fasterxml.jackson..", "org.slf4j..")
                 .check(DELIVERY_CLASSES);
     }

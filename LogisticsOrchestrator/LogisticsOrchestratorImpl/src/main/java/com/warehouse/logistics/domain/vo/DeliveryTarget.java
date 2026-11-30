@@ -5,7 +5,6 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 
 import java.util.Objects;
 
-/** A reference to the cargo unit that a delivery concerns. */
 public record DeliveryTarget(DeliveryTargetType type, String id) {
 
     public DeliveryTarget {

@@ -8,11 +8,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
-@Getter
-@NoArgsConstructor
 @Embeddable
 public class WeightEntity {
 
@@ -22,6 +18,9 @@ public class WeightEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "weight_unit")
     private WeightUnit unit;
+
+    public WeightEntity() {
+    }
 
     public static WeightEntity from(final Weight weight) {
         if (weight == null) {
@@ -38,5 +37,13 @@ public class WeightEntity {
             return null;
         }
         return new Weight(value, unit);
+    }
+
+    public BigDecimal getValue() {
+        return value;
+    }
+
+    public WeightUnit getUnit() {
+        return unit;
     }
 }

@@ -22,7 +22,8 @@ public abstract class RequestMapper {
     }
 
     public static DriverLicenseCommand map(final DriverLicenseApiRequest request) {
-        return new DriverLicenseCommand(request.supplierCode(), map(request.driverLicense()));
+        return new DriverLicenseCommand(required(request.supplierCode(), "supplierCode"),
+                map(required(request.driverLicense(), "driverLicense")));
     }
 
     public static DriverLicense map(final DriverLicenseApi driverLicense) {
@@ -30,44 +31,44 @@ public abstract class RequestMapper {
     }
 
     public static ChangeSupportedPackageTypeCommand map(final ChangeSupportedPackageTypesApiRequest request) {
-        return new ChangeSupportedPackageTypeCommand(new SupplierCode(request.supplierCode().value()),
-                request.supportedPackageTypes().stream()
+        return new ChangeSupportedPackageTypeCommand(map(request.supplierCode()),
+                required(request.supportedPackageTypes(), "supportedPackageTypes").stream()
                         .map(packageTypeApi -> PackageType.valueOf(packageTypeApi.name()))
                         .collect(Collectors.toSet()));
     }
 
     public static ChangeSupplierDeviceCommand map(final ChangeSupplierDeviceApiRequest request) {
-        return new ChangeSupplierDeviceCommand(new SupplierCode(request.supplierCode().value()),
-                new DeviceId(request.deviceId().value()));
+        return new ChangeSupplierDeviceCommand(map(request.supplierCode()),
+                new DeviceId(required(request.deviceId(), "deviceId").value()));
     }
 
     public static ChangeSupplierVehicleCommand map(final ChangeSupplierVehicleApiRequest request) {
-        return new ChangeSupplierVehicleCommand(new SupplierCode(request.supplierCode().value()),
-                new VehicleId(request.vehicleId().value()));
+        return new ChangeSupplierVehicleCommand(map(request.supplierCode()),
+                new VehicleId(required(request.vehicleId(), "vehicleId").value()));
     }
 
     public static ChangeSupplierDeliveryAreaCommand map(final ChangeSupplierDeliveryAreaApiRequest request) {
-        return new ChangeSupplierDeliveryAreaCommand(new SupplierCode(request.supplierCode().value()),
-                map(request.deliveryArea()));
+        return new ChangeSupplierDeliveryAreaCommand(map(request.supplierCode()),
+                map(required(request.deliveryArea(), "deliveryArea")));
     }
 
     public static SupplierBasicDataUpdateCommand map(final SupplierBasicDataUpdateApiRequest request) {
-        return new SupplierBasicDataUpdateCommand(new SupplierCode(request.supplierCode().value()),
+        return new SupplierBasicDataUpdateCommand(map(request.supplierCode()),
                 request.firstName(), request.lastName(), request.telephoneNumber());
     }
 
     public static SupplierUpdateCommand map(final SupplierUpdateApiRequest request) {
-        final SupplierCode supplierCode = new SupplierCode(request.supplierCode().value());
+        final SupplierCode supplierCode = map(request.supplierCode());
         final String firstName = request.firstName();
         final String lastName = request.lastName();
         final String telephoneNumber = request.telephoneNumber();
-        final DepartmentCode departmentCode = new DepartmentCode(request.departmentCode().value());
-        final VehicleId vehicleId = new VehicleId(request.vehicleId().value());
-        final DeviceId deviceId = new DeviceId(request.deviceId().value());
-        final DangerousGoodCertification dangerousGoodCertification = map(request.dangerousGoodCertification());
-        final DriverLicense driverLicense = map(request.driverLicense());
-        final DeliveryArea deliveryArea = map(request.deliveryArea());
-        final Set<PackageType> supportedPackageTypes = request.supportedPackageTypes().stream()
+        final DepartmentCode departmentCode = new DepartmentCode(required(request.departmentCode(), "departmentCode").value());
+        final VehicleId vehicleId = new VehicleId(required(request.vehicleId(), "vehicleId").value());
+        final DeviceId deviceId = new DeviceId(required(request.deviceId(), "deviceId").value());
+        final DangerousGoodCertification dangerousGoodCertification = map(required(request.dangerousGoodCertification(), "dangerousGoodCertification"));
+        final DriverLicense driverLicense = map(required(request.driverLicense(), "driverLicense"));
+        final DeliveryArea deliveryArea = map(required(request.deliveryArea(), "deliveryArea"));
+        final Set<PackageType> supportedPackageTypes = required(request.supportedPackageTypes(), "supportedPackageTypes").stream()
                 .map(packageTypeApi -> PackageType.valueOf(packageTypeApi.name()))
                 .collect(Collectors.toSet());
 
@@ -89,15 +90,23 @@ public abstract class RequestMapper {
 
     public static CertificationUpdateCommand map(final CertificationUpdateApiRequest certificationUpdateRequest) {
         return new CertificationUpdateCommand(map(certificationUpdateRequest.supplierCode()),
-                map(certificationUpdateRequest.dangerousGoodCertification()));
+                map(required(certificationUpdateRequest.dangerousGoodCertification(),
+                        "dangerousGoodCertification")));
     }
 
     private static SupplierCode map(final SupplierCodeApi supplierCode) {
-        return new SupplierCode(supplierCode.value());
+        return new SupplierCode(required(supplierCode, "supplierCode").value());
+    }
+
+    private static <T> T required(final T value, final String fieldName) {
+        if (value == null) {
+            throw new IllegalArgumentException(fieldName + " is required");
+        }
+        return value;
     }
 
     public static ChangeSupplierDepartmentCodeCommand map(final ChangeSupplierDepartmentCodeApiRequest departmentCodeApiRequest) {
         return new ChangeSupplierDepartmentCodeCommand(map(departmentCodeApiRequest.supplierCode()),
-                new DepartmentCode(departmentCodeApiRequest.departmentCode().value()));
+                new DepartmentCode(required(departmentCodeApiRequest.departmentCode(), "departmentCode").value()));
     }
 }

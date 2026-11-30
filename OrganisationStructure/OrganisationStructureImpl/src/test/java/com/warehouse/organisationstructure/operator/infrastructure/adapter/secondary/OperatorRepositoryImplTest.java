@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache.NoOpOperatorConfigurationCache;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -77,7 +78,7 @@ class OperatorRepositoryImplTest {
 
         final OperatorConfiguration saved = repository.findByOperatorId(OperatorTestFixtures.OPERATOR_ID)
                 .orElseThrow();
-        assertTrue(saved.getShippingCapabilities().isSupportsInternationalShipping());
+        assertTrue(saved.isEnabled(Feature.INTERNATIONAL_SHIPPING));
         assertEquals(31.5, saved.getShipmentLimits().getMaxWeight());
         assertEquals(7, saved.getDeliveryTimeConfiguration().getInternationalDeliveryDays());
     }

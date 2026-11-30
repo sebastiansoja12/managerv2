@@ -2,9 +2,6 @@ package com.warehouse.deliveryreturn.domain.vo;
 
 import java.util.UUID;
 
-import lombok.Builder;
-
-@Builder
 public class DeliveryReturnInformation {
 	private final UUID id;
 	private final Long shipmentId;
@@ -45,5 +42,56 @@ public class DeliveryReturnInformation {
 
 	public Boolean getLocked() {
 		return locked;
+	}
+
+	public static DeliveryReturnInformationBuilder builder() {
+		return new DeliveryReturnInformationBuilder();
+	}
+
+	public static class DeliveryReturnInformationBuilder {
+
+		private UUID id;
+		private Long shipmentId;
+		private String departmentCode;
+		private String deliveryStatus;
+		private String token;
+		private Boolean locked;
+
+		DeliveryReturnInformationBuilder() {
+		}
+
+		public DeliveryReturnInformationBuilder id(final UUID id) {
+			this.id = id;
+			return this;
+		}
+
+		public DeliveryReturnInformationBuilder shipmentId(final Long shipmentId) {
+			this.shipmentId = shipmentId;
+			return this;
+		}
+
+		public DeliveryReturnInformationBuilder departmentCode(final String departmentCode) {
+			this.departmentCode = departmentCode;
+			return this;
+		}
+
+		public DeliveryReturnInformationBuilder deliveryStatus(final String deliveryStatus) {
+			this.deliveryStatus = deliveryStatus;
+			return this;
+		}
+
+		public DeliveryReturnInformationBuilder token(final String token) {
+			this.token = token;
+			return this;
+		}
+
+		public DeliveryReturnInformationBuilder locked(final Boolean locked) {
+			this.locked = locked;
+			return this;
+		}
+
+		public DeliveryReturnInformation build() {
+			return new DeliveryReturnInformation(id, shipmentId, departmentCode, deliveryStatus, token, locked);
+		}
 	}
 }

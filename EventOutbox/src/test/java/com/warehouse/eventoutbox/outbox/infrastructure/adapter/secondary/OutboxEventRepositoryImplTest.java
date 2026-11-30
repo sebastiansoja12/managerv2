@@ -1,6 +1,7 @@
 package com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary;
 
 import static com.warehouse.eventoutbox.outbox.OutboxFixture.NOW;
+import static com.warehouse.eventoutbox.outbox.OutboxFixture.capturedEvent;
 import static com.warehouse.eventoutbox.outbox.OutboxFixture.pendingEvent;
 import static com.warehouse.eventoutbox.outbox.OutboxFixture.retryPolicy;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -68,7 +69,7 @@ class OutboxEventRepositoryImplTest {
         this.repository.save(dead);
         this.repository.save(blocked);
         this.repository.save(unkeyed);
-        dead.registerFailedAttempt(new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1),
+        dead.registerFailedAttempt(new OutboxRetryPolicy(Duration.ofSeconds(5), Duration.ofSeconds(5), 1, Duration.ofSeconds(30)),
                 "serialization failed", NOW);
         this.repository.saveAll(List.of(dead));
 
@@ -119,6 +120,26 @@ class OutboxEventRepositoryImplTest {
 
         assertThat(deleted).isEqualTo(1);
         assertThat(this.repository.countByStatus(OutboxEventStatus.PUBLISHED)).isEqualTo(1);
+        assertThat(this.repository.countByStatus(OutboxEventStatus.PENDING)).isEqualTo(1);
+    }
+
+    @Test
+    void shouldNeverReturnCapturedEventsAsPublishable() {
+        this.repository.save(capturedEvent("shipment-1", NOW));
+
+        assertThat(this.repository.findPublishable(NOW, 10)).isEmpty();
+    }
+
+    @Test
+    void shouldDeleteOnlyCapturedEventsOlderThanThreshold() {
+        this.repository.save(capturedEvent("shipment-1", NOW.minus(Duration.ofDays(8))));
+        this.repository.save(capturedEvent("shipment-2", NOW));
+        this.repository.save(pendingEvent("shipment-3", NOW.minus(Duration.ofDays(8))));
+
+        final int deleted = this.repository.deleteCapturedBefore(NOW.minus(Duration.ofDays(7)), 100);
+
+        assertThat(deleted).isEqualTo(1);
+        assertThat(this.repository.countByStatus(OutboxEventStatus.CAPTURED)).isEqualTo(1);
         assertThat(this.repository.countByStatus(OutboxEventStatus.PENDING)).isEqualTo(1);
     }
 

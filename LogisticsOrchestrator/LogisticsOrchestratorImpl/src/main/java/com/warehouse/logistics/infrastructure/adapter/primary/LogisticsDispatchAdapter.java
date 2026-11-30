@@ -34,11 +34,13 @@ import com.warehouse.terminal.jaxb.TerminalRequest;
 import com.warehouse.terminal.response.TerminalResponse;
 import com.warehouse.xmlconverter.XmlToStringService;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 @Endpoint
 public class LogisticsDispatchAdapter extends ProcessDispatcher {
+
+    private static final Logger log = LoggerFactory.getLogger(LogisticsDispatchAdapter.class);
 
     private final LogisticsPort logisticsPort;
 

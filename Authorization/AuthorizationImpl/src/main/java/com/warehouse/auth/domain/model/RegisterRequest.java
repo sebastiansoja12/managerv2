@@ -1,13 +1,12 @@
 package com.warehouse.auth.domain.model;
 
+import java.util.Objects;
+
 import org.apache.commons.lang3.StringUtils;
 
 import com.warehouse.auth.domain.exception.AuthenticationErrorException;
 import com.warehouse.auth.infrastructure.dto.RegisterRequestDto;
 import com.warehouse.commonassets.identificator.DepartmentCode;
-
-import lombok.NonNull;
-
 
 public class RegisterRequest {
 
@@ -47,11 +46,12 @@ public class RegisterRequest {
         this.departmentCode = departmentCode;
     }
 
-    public @NonNull String getEmail() {
+    public String getEmail() {
         return email;
     }
 
-    public void setEmail(@NonNull final String email) {
+    public void setEmail(final String email) {
+        Objects.requireNonNull(email, "email is marked non-null but is null");
         this.email = email;
     }
 
@@ -71,11 +71,12 @@ public class RegisterRequest {
         this.lastName = lastName;
     }
 
-    public @NonNull String getPassword() {
+    public String getPassword() {
         return password;
     }
 
-    public void setPassword(@NonNull final String password) {
+    public void setPassword(final String password) {
+        Objects.requireNonNull(password, "password is marked non-null but is null");
         this.password = password;
     }
 
@@ -100,6 +101,9 @@ public class RegisterRequest {
     }
 
     public static RegisterRequest from(final RegisterRequestDto req) {
+        if (StringUtils.isEmpty(req.username())) {
+            throw new IllegalArgumentException("Username cannot be empty");
+        }
 		return new RegisterRequest(new DepartmentCode(req.departmentCode()), req.email(), req.firstName(),
 				req.lastName(), req.password(), req.role(), req.username(), req.language());
     }

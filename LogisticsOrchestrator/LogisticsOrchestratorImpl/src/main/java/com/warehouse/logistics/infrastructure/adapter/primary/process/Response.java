@@ -66,29 +66,6 @@ public class Response {
 
     public void updateLogisticsResponse(final Set<LogisticsResponse> logisticsRespons) {
         this.logisticsRespons = logisticsRespons;
-//        final List<DeliveryReturnResponseDetails> deliveryReturnResponseDetails = deliveryReturnResponse.getDeliveryReturnResponseDetails()
-//                .stream()
-//                .map(deliveryReturnResponseDetail -> logisticsRespons.stream()
-//                        .filter(deliveryResponse -> deliveryResponse.getShipmentId().equals(deliveryReturnResponseDetail.getShipmentId()))
-//                        .findFirst()
-//                        .map(deliveryResponse -> new DeliveryReturnResponseDetails(
-//                                deliveryReturnResponseDetail.getProcessId(),
-//                                deliveryResponse.getDeliveryId(),
-//                                deliveryReturnResponseDetail.getDepartmentCode(),
-//                                deliveryReturnResponseDetail.getSupplierCode(),
-//                                deliveryReturnResponseDetail.getShipmentId(),
-//                                deliveryReturnResponseDetail.getDeliveryStatus(),
-//                                deliveryReturnResponseDetail.getReturnToken(),
-//                                deliveryReturnResponseDetail.getUpdateStatus()
-//                        ))
-//                        .orElse(deliveryReturnResponseDetail))
-//                .collect(Collectors.toList());
-//
-//        this.deliveryReturnResponse = DeliveryReturnResponse
-//                .builder()
-//                .deviceInformation(this.deviceInformation)
-//                .deliveryReturnResponseDetails(deliveryReturnResponseDetails)
-//                .build();
     }
 
 }

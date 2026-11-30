@@ -4,9 +4,6 @@ import java.util.Locale;
 
 import com.warehouse.commonassets.security.AttemptLimiter;
 
-/**
- * Slows down password guessing: failed logins are counted per account and per client address.
- */
 public class LoginThrottle {
 
     private final AttemptLimiter accountLimiter;

@@ -98,7 +98,7 @@ class StripeCheckoutSessionParamsFactoryTest {
     }
 
     private Payment payment(final Currency currency, final Instant deadline) {
-        return new Payment(new PaymentId(42L), new PriceQuoteId(20L), Money.from(new BigDecimal("17.22"), currency),
+        return new Payment(new PaymentId(42L), new PriceQuoteId(20L), null, Money.from(new BigDecimal("17.22"), currency),
                 null, null, PaymentStatus.PENDING, null, 0, deadline, NOW, null, null, null, null, null, null,
                 null, null, 0L);
     }

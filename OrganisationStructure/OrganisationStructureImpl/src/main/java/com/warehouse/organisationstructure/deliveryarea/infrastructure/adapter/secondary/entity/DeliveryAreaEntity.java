@@ -17,14 +17,12 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-import lombok.Getter;
 import org.hibernate.annotations.BatchSize;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-@Getter
 @Table(name = "delivery_area")
 @Entity(name = "deliveryarea.DeliveryAreaEntity")
 public class DeliveryAreaEntity extends BelongsToOperator {
@@ -73,5 +71,33 @@ public class DeliveryAreaEntity extends BelongsToOperator {
         this.points = new ArrayList<>(points);
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+    }
+
+    public DeliveryAreaId getDeliveryAreaId() {
+        return deliveryAreaId;
+    }
+
+    public DepartmentId getDepartmentId() {
+        return departmentId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public DeliveryAreaSource getSource() {
+        return source;
+    }
+
+    public List<DeliveryAreaPointEmbeddable> getPoints() {
+        return points;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 }

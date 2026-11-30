@@ -12,7 +12,6 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.Builder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -88,7 +87,6 @@ public class DeliveryHistoryEntity extends BelongsToOperator {
     protected DeliveryHistoryEntity() {
     }
 
-    @Builder
     private DeliveryHistoryEntity(final String deliveryId,
                                   final DeliveryHistoryEventType eventType,
                                   final Instant occurredAt,
@@ -147,4 +145,127 @@ public class DeliveryHistoryEntity extends BelongsToOperator {
     public String getInstructions() { return instructions; }
     public LocalDateTime getPlannedAt() { return plannedAt; }
     public Integer getStepCount() { return stepCount; }
+
+    public static DeliveryHistoryEntityBuilder builder() {
+        return new DeliveryHistoryEntityBuilder();
+    }
+
+    public static class DeliveryHistoryEntityBuilder {
+
+        private String deliveryId;
+        private DeliveryHistoryEventType eventType;
+        private Instant occurredAt;
+        private Long userId;
+        private DeliveryStatus deliveryStatus;
+        private DeliveryLifecycleStatus status;
+        private Long originDepartmentId;
+        private Long destinationDepartmentId;
+        private PickupMethod pickupMethod;
+        private DeliveryMethod method;
+        private UUID pickupPointId;
+        private UUID deliveryPickupPointId;
+        private Long supplierId;
+        private Long vehicleId;
+        private Boolean signatureRequired;
+        private String instructions;
+        private LocalDateTime plannedAt;
+        private Integer stepCount;
+
+        DeliveryHistoryEntityBuilder() {
+        }
+
+        public DeliveryHistoryEntityBuilder deliveryId(final String deliveryId) {
+            this.deliveryId = deliveryId;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder eventType(final DeliveryHistoryEventType eventType) {
+            this.eventType = eventType;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder occurredAt(final Instant occurredAt) {
+            this.occurredAt = occurredAt;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder userId(final Long userId) {
+            this.userId = userId;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder deliveryStatus(final DeliveryStatus deliveryStatus) {
+            this.deliveryStatus = deliveryStatus;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder status(final DeliveryLifecycleStatus status) {
+            this.status = status;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder originDepartmentId(final Long originDepartmentId) {
+            this.originDepartmentId = originDepartmentId;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder destinationDepartmentId(final Long destinationDepartmentId) {
+            this.destinationDepartmentId = destinationDepartmentId;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder pickupMethod(final PickupMethod pickupMethod) {
+            this.pickupMethod = pickupMethod;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder method(final DeliveryMethod method) {
+            this.method = method;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder pickupPointId(final UUID pickupPointId) {
+            this.pickupPointId = pickupPointId;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder deliveryPickupPointId(final UUID deliveryPickupPointId) {
+            this.deliveryPickupPointId = deliveryPickupPointId;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder supplierId(final Long supplierId) {
+            this.supplierId = supplierId;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder vehicleId(final Long vehicleId) {
+            this.vehicleId = vehicleId;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder signatureRequired(final Boolean signatureRequired) {
+            this.signatureRequired = signatureRequired;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder instructions(final String instructions) {
+            this.instructions = instructions;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder plannedAt(final LocalDateTime plannedAt) {
+            this.plannedAt = plannedAt;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder stepCount(final Integer stepCount) {
+            this.stepCount = stepCount;
+            return this;
+        }
+
+        public DeliveryHistoryEntity build() {
+            return new DeliveryHistoryEntity(deliveryId, eventType, occurredAt, userId, deliveryStatus, status, originDepartmentId, destinationDepartmentId, pickupMethod, method, pickupPointId, deliveryPickupPointId, supplierId, vehicleId, signatureRequired, instructions, plannedAt, stepCount);
+        }
+    }
 }

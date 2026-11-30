@@ -83,7 +83,8 @@ public class ShipmentExternalController {
 
         if (result.isSuccess()) {
             final ShipmentCreateResponse response = result.getSuccess();
-            return ResponseEntity.ok().body(new ExternalShipmentCreateResponseApi(response.trackingNumber(),
+            return ResponseEntity.ok().body(new ExternalShipmentCreateResponseApi(
+                    response.shipmentId().value().toString(), response.trackingNumber(),
                     response.paymentRequired() ? PAYMENT_PATH + response.trackingNumber() : null));
         }
         return ResponseEntity.badRequest().body(result.getFailure().getMessage());

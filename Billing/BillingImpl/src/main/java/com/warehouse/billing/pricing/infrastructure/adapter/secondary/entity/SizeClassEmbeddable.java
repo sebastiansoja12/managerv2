@@ -2,13 +2,9 @@ package com.warehouse.billing.pricing.infrastructure.adapter.secondary.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-@Getter
-@NoArgsConstructor
 @Embeddable
 public class SizeClassEmbeddable {
 
@@ -27,6 +23,9 @@ public class SizeClassEmbeddable {
     @Column(name = "net_price", nullable = false, precision = 19, scale = 2)
     private BigDecimal netPrice;
 
+    public SizeClassEmbeddable() {
+    }
+
     public SizeClassEmbeddable(final String code, final BigDecimal maxLengthCm, final BigDecimal maxWidthCm,
                                final BigDecimal maxHeightCm, final BigDecimal netPrice) {
         this.code = code;
@@ -34,5 +33,25 @@ public class SizeClassEmbeddable {
         this.maxWidthCm = maxWidthCm;
         this.maxHeightCm = maxHeightCm;
         this.netPrice = netPrice;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public BigDecimal getMaxLengthCm() {
+        return maxLengthCm;
+    }
+
+    public BigDecimal getMaxWidthCm() {
+        return maxWidthCm;
+    }
+
+    public BigDecimal getMaxHeightCm() {
+        return maxHeightCm;
+    }
+
+    public BigDecimal getNetPrice() {
+        return netPrice;
     }
 }

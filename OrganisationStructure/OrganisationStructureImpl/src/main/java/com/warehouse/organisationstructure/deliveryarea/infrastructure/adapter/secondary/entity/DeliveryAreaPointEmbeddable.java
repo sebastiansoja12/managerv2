@@ -2,9 +2,7 @@ package com.warehouse.organisationstructure.deliveryarea.infrastructure.adapter.
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import lombok.Getter;
 
-@Getter
 @Embeddable
 public class DeliveryAreaPointEmbeddable {
 
@@ -20,5 +18,13 @@ public class DeliveryAreaPointEmbeddable {
     public DeliveryAreaPointEmbeddable(final Double latitude, final Double longitude) {
         this.latitude = latitude;
         this.longitude = longitude;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
     }
 }

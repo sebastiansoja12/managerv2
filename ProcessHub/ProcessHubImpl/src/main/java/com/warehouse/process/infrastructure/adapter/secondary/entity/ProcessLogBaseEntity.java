@@ -7,11 +7,9 @@ import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.process.domain.enumeration.ProcessStatus;
 
 import jakarta.persistence.*;
-import lombok.experimental.SuperBuilder;
 
 @MappedSuperclass
 @Access(AccessType.FIELD)
-@SuperBuilder
 public abstract class ProcessLogBaseEntity {
 
     @EmbeddedId
@@ -48,6 +46,18 @@ public abstract class ProcessLogBaseEntity {
     private Instant modifiedAt;
 
     protected ProcessLogBaseEntity() {
+    }
+
+    protected ProcessLogBaseEntity(final ProcessLogBaseEntityBuilder<?, ?> builder) {
+        this.processId = builder.processId;
+        this.operatorId = builder.operatorId;
+        this.request = builder.request;
+        this.response = builder.response;
+        this.status = builder.status;
+        this.faultDescription = builder.faultDescription;
+        this.deviceInformation = builder.deviceInformation;
+        this.createdAt = builder.createdAt;
+        this.modifiedAt = builder.modifiedAt;
     }
 
     public ProcessId getProcessId() {
@@ -101,5 +111,67 @@ public abstract class ProcessLogBaseEntity {
     @Override
     public int hashCode() {
         return 31;
+    }
+
+    public abstract static class ProcessLogBaseEntityBuilder<T extends ProcessLogBaseEntity, B extends ProcessLogBaseEntityBuilder<T, B>> {
+
+        private ProcessId processId;
+        private OperatorId operatorId;
+        private String request;
+        private String response;
+        private ProcessStatus status;
+        private String faultDescription;
+        private DeviceInformationEmbeddable deviceInformation;
+        private Instant createdAt;
+        private Instant modifiedAt;
+
+        public B processId(final ProcessId processId) {
+            this.processId = processId;
+            return self();
+        }
+
+        public B operatorId(final OperatorId operatorId) {
+            this.operatorId = operatorId;
+            return self();
+        }
+
+        public B request(final String request) {
+            this.request = request;
+            return self();
+        }
+
+        public B response(final String response) {
+            this.response = response;
+            return self();
+        }
+
+        public B status(final ProcessStatus status) {
+            this.status = status;
+            return self();
+        }
+
+        public B faultDescription(final String faultDescription) {
+            this.faultDescription = faultDescription;
+            return self();
+        }
+
+        public B deviceInformation(final DeviceInformationEmbeddable deviceInformation) {
+            this.deviceInformation = deviceInformation;
+            return self();
+        }
+
+        public B createdAt(final Instant createdAt) {
+            this.createdAt = createdAt;
+            return self();
+        }
+
+        public B modifiedAt(final Instant modifiedAt) {
+            this.modifiedAt = modifiedAt;
+            return self();
+        }
+
+        protected abstract B self();
+
+        public abstract T build();
     }
 }

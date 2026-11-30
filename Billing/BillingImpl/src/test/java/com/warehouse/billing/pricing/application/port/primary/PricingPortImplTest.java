@@ -1,10 +1,12 @@
 package com.warehouse.billing.pricing.application.port.primary;
 
+import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.billing.pricing.application.port.primary.command.QuoteShipmentCommand;
 import com.warehouse.billing.pricing.application.port.primary.command.ReplacePriceListCommand;
 import com.warehouse.billing.pricing.application.port.secondary.PriceListRepository;
 import com.warehouse.billing.pricing.application.port.secondary.PriceQuoteRepository;
 import com.warehouse.billing.pricing.domain.enumeration.DeliveryOption;
+import com.warehouse.billing.pricing.domain.event.PriceListReplaced;
 import com.warehouse.billing.pricing.domain.enumeration.ServiceLevel;
 import com.warehouse.billing.pricing.domain.exception.PriceListException;
 import com.warehouse.billing.pricing.domain.model.PriceList;
@@ -14,8 +16,11 @@ import com.warehouse.billing.pricing.domain.service.PriceListFactory;
 import com.warehouse.billing.pricing.domain.service.PriceListFixture;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.model.Money;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -28,9 +33,11 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class PricingPortImplTest {
@@ -45,12 +52,16 @@ class PricingPortImplTest {
 
     private PricingPortImpl pricingPort;
 
+    private DomainEventPublisher domainEventPublisher;
+
     @BeforeEach
     void setUp() {
         this.priceListRepository = mock(PriceListRepository.class);
         this.priceQuoteRepository = mock(PriceQuoteRepository.class);
+        this.domainEventPublisher = mock(DomainEventPublisher.class);
         this.pricingPort = new PricingPortImpl(this.priceListRepository, this.priceQuoteRepository,
-                new PriceCalculator(), new PriceListFactory(), Clock.fixed(NOW, ZoneOffset.UTC));
+                new PriceCalculator(), new PriceListFactory(), this.domainEventPublisher,
+                Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -84,7 +95,11 @@ class PricingPortImplTest {
 
         assertThat(replaced.insurancePercent()).isEqualByComparingTo("2.5");
         assertThat(replaced.updatedAt()).isEqualTo(NOW);
-        verify(this.priceListRepository).update(current);
+        final InOrder order = inOrder(this.priceListRepository, this.domainEventPublisher);
+        order.verify(this.priceListRepository).update(current);
+        final ArgumentCaptor<PriceListReplaced> event = ArgumentCaptor.forClass(PriceListReplaced.class);
+        order.verify(this.domainEventPublisher).publish(event.capture());
+        assertThat(event.getValue().getSnapshot().priceListId()).isEqualTo(current.id());
     }
 
     @Test
@@ -97,6 +112,7 @@ class PricingPortImplTest {
         assertThatThrownBy(() -> this.pricingPort.replacePriceList(replaceCommand(current, BigDecimal.ONE,
                 incomplete))).isInstanceOf(PriceListException.class);
         verify(this.priceListRepository, never()).update(any());
+        verifyNoInteractions(this.domainEventPublisher);
     }
 
     @Test
@@ -123,7 +139,7 @@ class PricingPortImplTest {
 
     private QuoteShipmentCommand command() {
         return new QuoteShipmentCommand(PriceListFixture.input(30, 20, 10, 2, ServiceLevel.STANDARD,
-                DeliveryOption.PICKUP_POINT, (Money) null));
+                DeliveryOption.PICKUP_POINT, (Money) null), new TaxId("5250000000"));
     }
 
     private ReplacePriceListCommand replaceCommand(final PriceList source, final BigDecimal insurancePercent,

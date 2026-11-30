@@ -5,14 +5,16 @@ import com.warehouse.billing.payment.application.port.secondary.PaymentRepositor
 import com.warehouse.billing.payment.domain.enumeration.CheckoutClosure;
 import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.billing.payment.domain.vo.CheckoutSession;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.util.Optional;
 
-@Slf4j
 public class PaymentExpiryService {
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentExpiryService.class);
 
     private static final int BATCH_SIZE = 200;
 

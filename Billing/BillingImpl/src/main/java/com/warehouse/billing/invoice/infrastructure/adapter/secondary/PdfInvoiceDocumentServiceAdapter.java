@@ -158,8 +158,9 @@ public class PdfInvoiceDocumentServiceAdapter implements InvoiceDocumentServiceP
                 font(boldFont, 12));
         total.setSpacingBefore(12);
         document.add(total);
-        document.add(new Paragraph("Sposób płatności: " + paymentLabel(invoice.paymentMethod())
-                + (correction ? "" : " · zapłacono"), font(baseFont, 9)));
+        document.add(new Paragraph(correction
+                ? "Sposób płatności: " + paymentLabel(invoice.paymentMethod())
+                : "Termin płatności: " + dateTime(invoice.paymentDeadline()), font(baseFont, 9)));
         document.add(new Paragraph("Rachunek bankowy: " + text(invoice.sellerBankAccount()), font(baseFont, 9)));
 
         final Paragraph footer = new Paragraph("Wygenerowano " + dateTime(invoice.issuedAt()),

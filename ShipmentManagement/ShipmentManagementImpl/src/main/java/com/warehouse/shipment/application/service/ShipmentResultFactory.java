@@ -1,5 +1,11 @@
 package com.warehouse.shipment.application.service;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.domain.vo.ShipmentListEntry;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
@@ -32,19 +38,38 @@ public class ShipmentResultFactory {
     }
 
     public ShipmentResult create(final Shipment shipment) {
-        return new ShipmentResult(shipment.snapshot());
+        return new ShipmentResult(shipment.snapshot(), null, false, null, relatedTrackingNumber(shipment));
     }
 
     public ShipmentResult createWithDeliveryDetails(final Shipment shipment) {
         return new ShipmentResult(shipment.snapshot(), this.shipmentReadModelRepository
                 .findDeliveryDetails(shipment.getShipmentId())
                 .orElse(null), this.shipmentReadModelRepository.isIncidentReported(shipment.getShipmentId()),
-                this.shipmentReadModelRepository.findPalletTrackingNumber(shipment.getShipmentId()).orElse(null));
+                this.shipmentReadModelRepository.findPalletTrackingNumber(shipment.getShipmentId()).orElse(null),
+                relatedTrackingNumber(shipment));
     }
 
-    public ShipmentResult create(final ShipmentListEntry entry) {
-        return new ShipmentResult(entry.shipment().snapshot(), entry.deliveryDetails(), entry.incidentReported(),
-                entry.palletTrackingNumber());
+    private TrackingNumber relatedTrackingNumber(final Shipment shipment) {
+        return Optional.ofNullable(shipment.getShipmentRelatedId())
+                .map(relatedShipmentId -> this.shipmentReadModelRepository
+                        .findTrackingNumbers(List.of(relatedShipmentId))
+                        .get(relatedShipmentId))
+                .orElse(null);
+    }
+
+    public List<ShipmentResult> createAll(final List<ShipmentListEntry> entries) {
+        final Map<ShipmentId, TrackingNumber> relatedTrackingNumbers = this.shipmentReadModelRepository
+                .findTrackingNumbers(entries.stream()
+                        .map(entry -> entry.snapshot().shipmentRelatedId())
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .toList());
+        return entries.stream()
+                .map(entry -> new ShipmentResult(entry.snapshot(), entry.deliveryDetails(),
+                        entry.incidentReported(), entry.palletTrackingNumber(),
+                        entry.snapshot().shipmentRelatedId() == null ? null
+                                : relatedTrackingNumbers.get(entry.snapshot().shipmentRelatedId())))
+                .toList();
     }
 
     public ShipmentRouteLog createControlCenter(final Shipment shipment) {

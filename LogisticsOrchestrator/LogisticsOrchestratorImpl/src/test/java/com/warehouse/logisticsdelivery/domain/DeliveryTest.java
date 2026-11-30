@@ -19,10 +19,8 @@ import com.warehouse.logisticsdelivery.domain.model.Delivery;
 import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryStepSnapshot;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryTarget;
-import com.warehouse.logisticsdelivery.domain.vo.RecipientAddress;
 import org.junit.jupiter.api.Test;
 
-import java.util.Optional;
 
 import static com.warehouse.logisticsdelivery.DeliveryFixture.DELIVERY_PICKUP_POINT_ID;
 import static com.warehouse.logisticsdelivery.DeliveryFixture.DESTINATION_DEPARTMENT_ID;
@@ -36,7 +34,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DeliveryTest {
 
-    private static final RecipientAddress RECIPIENT_ADDRESS = new RecipientAddress("Poznań", "Długa 1", "60-001", "PL");
 
     @Test
     void shouldAssignResolvedDestinationToCourierDelivery() {
@@ -82,44 +79,41 @@ class DeliveryTest {
     }
 
     @Test
-    void shouldRecalculateDestinationOfCourierDeliveryWhenRecipientAddressChanges() {
+    void shouldChangeDestinationOfCourierDelivery() {
         final Delivery delivery = courierShipmentDelivery(new ShipmentId(10L));
 
-        delivery.changeRecipientAddress(RECIPIENT_ADDRESS, address -> Optional.of(new DepartmentId(8L)));
+        delivery.changeDestinationDepartment(new DepartmentId(8L));
 
         assertThat(delivery.getDestinationDepartmentId()).isEqualTo(new DepartmentId(8L));
         assertThat(delivery.getStatus()).isEqualTo(DeliveryLifecycleStatus.MODIFIED);
     }
 
     @Test
-    void shouldKeepDestinationWhenItCannotBeRecalculated() {
+    void shouldKeepDestinationWhenNoneIsGiven() {
         final Delivery delivery = courierShipmentDelivery(new ShipmentId(10L));
         delivery.assignDestinationDepartment(DESTINATION_DEPARTMENT_ID);
 
-        delivery.changeRecipientAddress(RECIPIENT_ADDRESS, address -> Optional.empty());
+        delivery.changeDestinationDepartment(null);
 
         assertThat(delivery.getDestinationDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
     }
 
     @Test
-    void shouldIgnoreRecipientAddressChangeOfPickupPointDelivery() {
+    void shouldIgnoreDestinationChangeOfPickupPointDelivery() {
         final Delivery delivery = shipmentDelivery(new ShipmentId(10L));
 
-        delivery.changeRecipientAddress(RECIPIENT_ADDRESS, address -> {
-            throw new AssertionError("Destination of pickup point delivery must not be recalculated");
-        });
+        delivery.changeDestinationDepartment(new DepartmentId(8L));
 
         assertThat(delivery.getDestinationDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
         assertThat(delivery.getStatus()).isEqualTo(DeliveryLifecycleStatus.CREATED);
     }
 
     @Test
-    void shouldRejectRecipientAddressChangeOfCompletedCourierDelivery() {
+    void shouldRejectDestinationChangeOfCompletedCourierDelivery() {
         final Delivery delivery = courierShipmentDelivery(new ShipmentId(10L));
         delivery.complete(null, USER_ID, null);
 
-        assertThatThrownBy(() -> delivery.changeRecipientAddress(RECIPIENT_ADDRESS,
-                address -> Optional.of(new DepartmentId(8L))))
+        assertThatThrownBy(() -> delivery.changeDestinationDepartment(new DepartmentId(8L)))
                 .isInstanceOf(DeliveryModificationException.class);
     }
 
@@ -193,7 +187,7 @@ class DeliveryTest {
         final Delivery source = shipmentDelivery(new ShipmentId(10L));
 
         final DeliverySnapshot derived = Delivery.derivedFrom(source, new ShipmentId(11L),
-                DeliveryDerivationType.REDIRECT, false, USER_ID).snapshot();
+                DeliveryDerivationType.REDIRECT, null, false, USER_ID).snapshot();
 
         assertThat(derived.target()).isEqualTo(DeliveryTarget.shipment(new ShipmentId(11L)));
         assertThat(derived.originDepartmentId()).isEqualTo(ORIGIN_DEPARTMENT_ID);
@@ -205,11 +199,26 @@ class DeliveryTest {
     }
 
     @Test
+    void shouldUseDestinationEstablishedByShipmentForDerivedDelivery() {
+        final Delivery source = shipmentDelivery(new ShipmentId(10L));
+
+        final DeliverySnapshot returned = Delivery.derivedFrom(source, new ShipmentId(11L),
+                DeliveryDerivationType.RETURN, new DepartmentId(77L), false, USER_ID).snapshot();
+        final DeliverySnapshot split = Delivery.derivedFrom(source, new ShipmentId(12L),
+                DeliveryDerivationType.SPLIT, new DepartmentId(78L), false, USER_ID).snapshot();
+
+        assertThat(returned.originDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
+        assertThat(returned.destinationDepartmentId()).isEqualTo(new DepartmentId(77L));
+        assertThat(split.originDepartmentId()).isEqualTo(ORIGIN_DEPARTMENT_ID);
+        assertThat(split.destinationDepartmentId()).isEqualTo(new DepartmentId(78L));
+    }
+
+    @Test
     void shouldReverseRouteForReturnedDelivery() {
         final Delivery source = shipmentDelivery(new ShipmentId(10L));
 
         final DeliverySnapshot derived = Delivery.derivedFrom(source, new ShipmentId(11L),
-                DeliveryDerivationType.RETURN, false, USER_ID).snapshot();
+                DeliveryDerivationType.RETURN, null, false, USER_ID).snapshot();
 
         assertThat(derived.originDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
         assertThat(derived.destinationDepartmentId()).isEqualTo(ORIGIN_DEPARTMENT_ID);

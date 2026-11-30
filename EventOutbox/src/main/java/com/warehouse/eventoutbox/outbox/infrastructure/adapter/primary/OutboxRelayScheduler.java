@@ -7,32 +7,26 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
-import com.warehouse.eventoutbox.outbox.application.service.OutboxCleanup;
 import com.warehouse.eventoutbox.outbox.application.service.OutboxRelay;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class OutboxRelayScheduler implements SmartLifecycle {
 
+    private static final Logger log = LoggerFactory.getLogger(OutboxRelayScheduler.class);
+
     private final OutboxRelay relay;
-    private final OutboxCleanup cleanup;
     private final Duration pollInterval;
-    private final Duration cleanupInterval;
     private final ThreadPoolTaskScheduler taskScheduler;
 
     private final AtomicBoolean wakeUpScheduled = new AtomicBoolean();
 
     private volatile boolean running;
 
-    public OutboxRelayScheduler(final OutboxRelay relay,
-                                final OutboxCleanup cleanup,
-                                final Duration pollInterval,
-                                final Duration cleanupInterval) {
+    public OutboxRelayScheduler(final OutboxRelay relay, final Duration pollInterval) {
         this.relay = relay;
-        this.cleanup = cleanup;
         this.pollInterval = pollInterval;
-        this.cleanupInterval = cleanupInterval;
         this.taskScheduler = new ThreadPoolTaskScheduler();
         this.taskScheduler.setPoolSize(1);
         this.taskScheduler.setThreadNamePrefix("outbox-relay-");
@@ -42,10 +36,8 @@ public class OutboxRelayScheduler implements SmartLifecycle {
     public void start() {
         this.taskScheduler.initialize();
         this.taskScheduler.scheduleWithFixedDelay(this.relay::publishPending, this.pollInterval);
-        this.taskScheduler.scheduleWithFixedDelay(this.cleanup::deletePublished, this.cleanupInterval);
         this.running = true;
-        log.info("[outbox] relay started with poll interval {} and cleanup interval {}",
-                this.pollInterval, this.cleanupInterval);
+        log.info("[outbox] relay started with poll interval {}", this.pollInterval);
     }
 
     public void wakeUp() {

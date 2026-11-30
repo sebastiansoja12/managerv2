@@ -15,13 +15,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.warehouse.auth.infrastructure.adapter.secondary.UserReadRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.UserEntity;
 
-import lombok.AllArgsConstructor;
-
-
-@AllArgsConstructor
 public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final UserReadRepository userReadRepository;
+
+    public UserDetailsServiceImpl(final UserReadRepository userReadRepository) {
+        this.userReadRepository = userReadRepository;
+    }
 
     @Override
     @Transactional(readOnly = true)

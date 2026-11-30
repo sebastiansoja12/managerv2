@@ -96,6 +96,16 @@ class AccessUserControlEvaluatorTest {
     }
 
     @Test
+    void shouldRejectBusinessCustomerOnOrganizationEndpoint() {
+        when(userService.findUserById(USER_ID)).thenReturn(user(OrganizationUser.Role.BUSINESS_CUSTOMER));
+
+        final ProblemDetailsException exception = assertThrows(ProblemDetailsException.class,
+                () -> evaluator.validate(userAuthentication(), annotation("organizationUser")));
+
+        assertThat(exception.getStatus()).isEqualTo(403);
+    }
+
+    @Test
     void shouldRejectDeletedUser() {
         final OrganizationUser user = user(OrganizationUser.Role.ADMIN);
         user.setDeleted(true);

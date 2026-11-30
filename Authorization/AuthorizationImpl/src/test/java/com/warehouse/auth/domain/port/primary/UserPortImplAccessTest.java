@@ -188,6 +188,43 @@ class UserPortImplAccessTest {
                 () -> userPort.removePermission(target.getUserId(), "ROLE_MANAGER_READ"));
     }
 
+    @Test
+    void shouldRejectBusinessCustomerApiKeyRegenerationByUserLevel() {
+        givenCurrentUser(OrganizationUser.Role.USER, OWN_DEPARTMENT);
+        final OrganizationUser shop = user(2L, OrganizationUser.Role.BUSINESS_CUSTOMER, OWN_DEPARTMENT);
+        when(userService.findUserById(shop.getUserId())).thenReturn(shop);
+
+        assertThrows(UserAccessDeniedException.class,
+                () -> userPort.regenerateBusinessCustomerApiKey(shop.getUserId()));
+
+        verify(userService, never()).issueApiKey(any(), any(), any(), any());
+    }
+
+    @Test
+    void shouldRejectApiKeyRegenerationOfOtherOperatorsBusinessCustomer() {
+        givenCurrentUser(OrganizationUser.Role.MANAGER, OWN_DEPARTMENT);
+        final OrganizationUser otherOperatorsShop = user(2L, OrganizationUser.Role.BUSINESS_CUSTOMER, OWN_DEPARTMENT);
+        otherOperatorsShop.assignOperator(OperatorId.of(2L));
+        when(userService.findUserById(otherOperatorsShop.getUserId())).thenReturn(otherOperatorsShop);
+
+        assertThrows(UserAccessDeniedException.class,
+                () -> userPort.regenerateBusinessCustomerApiKey(otherOperatorsShop.getUserId()));
+
+        verify(userService, never()).issueApiKey(any(), any(), any(), any());
+    }
+
+    @Test
+    void shouldRejectApiKeyRegenerationOfOfficeUserThroughBusinessCustomerPath() {
+        givenCurrentUser(OrganizationUser.Role.MANAGER, OWN_DEPARTMENT);
+        final OrganizationUser clerk = user(2L, OrganizationUser.Role.USER, OWN_DEPARTMENT);
+        when(userService.findUserById(clerk.getUserId())).thenReturn(clerk);
+
+        assertThrows(UserAccessDeniedException.class,
+                () -> userPort.regenerateBusinessCustomerApiKey(clerk.getUserId()));
+
+        verify(userService, never()).issueApiKey(any(), any(), any(), any());
+    }
+
     private OrganizationUser givenCurrentUser(final OrganizationUser.Role role, final DepartmentId departmentId) {
         final OrganizationUser currentUser = user(1L, role, departmentId);
         when(authenticationService.currentUserId()).thenReturn(currentUser.getUserId());

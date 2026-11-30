@@ -6,14 +6,16 @@ import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.organisationstructure.department.api.dto.DepartmentStatusDto;
 import com.warehouse.organisationstructure.department.api.event.DepartmentStatusChangedIntegrationEvent;
 import com.warehouse.organisationstructure.department.api.event.DepartmentUserChangedIntegrationEvent;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 
-@Slf4j
 @Component
 public class DepartmentUserEventKafkaListener {
+
+    private static final Logger log = LoggerFactory.getLogger(DepartmentUserEventKafkaListener.class);
 
     private final UserPort userPort;
 

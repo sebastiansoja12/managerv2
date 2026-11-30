@@ -14,17 +14,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
 @Entity(name = "analytics.DepartmentCostEntity")
 @Table(name = "department_cost")
 public class DepartmentCostEntity extends BelongsToOperator {
@@ -60,4 +54,63 @@ public class DepartmentCostEntity extends BelongsToOperator {
 
     @Column(name = "recorded_at", nullable = false)
     private Instant recordedAt;
+
+    public DepartmentCostEntity() {
+    }
+
+    public DepartmentCostEntity(final DepartmentCostId costId,
+                                final DepartmentCode departmentCode,
+                                final DepartmentCostCategory category,
+                                final BigDecimal amount,
+                                final Currency currency,
+                                final LocalDate incurredOn,
+                                final String description,
+                                final UserId recordedBy,
+                                final Instant recordedAt) {
+        this.costId = costId;
+        this.departmentCode = departmentCode;
+        this.category = category;
+        this.amount = amount;
+        this.currency = currency;
+        this.incurredOn = incurredOn;
+        this.description = description;
+        this.recordedBy = recordedBy;
+        this.recordedAt = recordedAt;
+    }
+
+    public DepartmentCostId getCostId() {
+        return costId;
+    }
+
+    public DepartmentCode getDepartmentCode() {
+        return departmentCode;
+    }
+
+    public DepartmentCostCategory getCategory() {
+        return category;
+    }
+
+    public BigDecimal getAmount() {
+        return amount;
+    }
+
+    public Currency getCurrency() {
+        return currency;
+    }
+
+    public LocalDate getIncurredOn() {
+        return incurredOn;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public UserId getRecordedBy() {
+        return recordedBy;
+    }
+
+    public Instant getRecordedAt() {
+        return recordedAt;
+    }
 }
