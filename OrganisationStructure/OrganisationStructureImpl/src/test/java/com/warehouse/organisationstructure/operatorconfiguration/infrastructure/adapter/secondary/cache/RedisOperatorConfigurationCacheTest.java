@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CommunicationConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CurrencyCode;
@@ -99,8 +100,8 @@ class RedisOperatorConfigurationCacheTest {
                 .isEqualTo(1500);
         assertThat(cached.get().getDepartmentConfiguration().getConnectionPolicy().getSortingCenterConnectionCount())
                 .isEqualTo(1);
-        assertThat(cached.get().getShippingCapabilities().isSupportsInternationalShipping())
-                .isEqualTo(configuration.getShippingCapabilities().isSupportsInternationalShipping());
+        assertThat(cached.get().isEnabled(Feature.INTERNATIONAL_SHIPPING))
+                .isEqualTo(configuration.isEnabled(Feature.INTERNATIONAL_SHIPPING));
         assertThat(cached.get().getShipmentConfiguration().getTrackingNumberRule().getPrefixMode())
                 .isEqualTo(configuration.getShipmentConfiguration().getTrackingNumberRule().getPrefixMode());        assertThat(cached.get().getFleetConfiguration().getDefaultVehiclePalletCapacity()).isEqualTo(33);
         assertThat(cached.get().getCommunicationConfiguration().getDefaultCustomerLanguage())
@@ -141,7 +142,7 @@ class RedisOperatorConfigurationCacheTest {
     @Test
     void shouldUseDedicatedKeyWithTtl() {
         assertThat(KEY).isEqualTo("organisation:operator:" + OperatorTestFixtures.OPERATOR_ID.value()
-                + ":configuration:v1");
+                + ":configuration:v2");
         assertThat(RedisOperatorConfigurationCache.CONFIGURATION_TTL).isEqualTo(Duration.ofMinutes(10));
     }
 

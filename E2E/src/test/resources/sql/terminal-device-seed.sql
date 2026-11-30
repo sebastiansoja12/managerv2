@@ -1,12 +1,19 @@
-INSERT INTO operator_configurations (operator_id, supports_domestic_shipping, supports_international_shipping,
-                                     supports_express_shipping, supports_same_day_delivery, supports_cash_on_delivery,
-                                     supports_parcel_lockers, supports_pickup_points, supports_home_delivery,
-                                     supports_saturday_delivery, supports_sunday_delivery, supports_return_shipments,
-                                     provides_tracking, provides_insurance, max_weight, min_weight, max_length,
-                                     max_width, max_height, max_shipment_value, min_delivery_days, max_delivery_days,
-                                     express_delivery_days, same_day_delivery_hours, international_delivery_days)
-VALUES (1, true, true, true, false, true, true, true, true, false, false, true, true, false, 30.0, 0.1, 200.0, 200.0,
-        200.0, 10000.0, 1, 3, 1, 0, 7)
+INSERT INTO operator_configurations (operator_id, max_weight, min_weight, max_length, max_width, max_height,
+                                     max_shipment_value, min_delivery_days, max_delivery_days, express_delivery_days,
+                                     same_day_delivery_hours, international_delivery_days)
+VALUES (1, 30.0, 0.1, 200.0, 200.0, 200.0, 10000.0, 1, 3, 1, 0, 7)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO operator_configuration_features (operator_id, feature)
+VALUES (1, 'DOMESTIC_SHIPPING'),
+       (1, 'INTERNATIONAL_SHIPPING'),
+       (1, 'EXPRESS_SHIPPING'),
+       (1, 'CASH_ON_DELIVERY'),
+       (1, 'PARCEL_LOCKERS'),
+       (1, 'PICKUP_POINTS'),
+       (1, 'HOME_DELIVERY'),
+       (1, 'RETURN_SHIPMENTS'),
+       (1, 'TRACKING')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO users (user_id, username, password, first_name, last_name, email, role, department_id, deleted,

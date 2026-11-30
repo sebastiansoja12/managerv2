@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import java.math.BigDecimal;
 
 import com.warehouse.organisationstructure.api.dto.CourierAssignmentDateFieldDto;
@@ -117,7 +118,7 @@ class OperatorMapperTest {
         assertNotNull(configuration);
         assertEquals(31.5, configuration.getShipmentLimits().getMaxWeight());
         assertEquals(4, configuration.getDeliveryTimeConfiguration().getMaxDeliveryDays());
-        assertEquals(true, configuration.getShippingCapabilities().isSupportsExpressShipping());
+        assertEquals(true, configuration.isEnabled(Feature.EXPRESS_SHIPPING));
     }
 
     @Test

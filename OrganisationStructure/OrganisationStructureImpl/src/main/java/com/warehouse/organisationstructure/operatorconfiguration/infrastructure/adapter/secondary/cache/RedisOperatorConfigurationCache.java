@@ -80,7 +80,7 @@ public class RedisOperatorConfigurationCache implements OperatorConfigurationCac
     }
 
     static String key(final OperatorId operatorId) {
-        return "organisation:operator:" + operatorId.value() + ":configuration:v1";
+        return "organisation:operator:" + operatorId.value() + ":configuration:v2";
     }
 
     private void delete(final OperatorId operatorId) {

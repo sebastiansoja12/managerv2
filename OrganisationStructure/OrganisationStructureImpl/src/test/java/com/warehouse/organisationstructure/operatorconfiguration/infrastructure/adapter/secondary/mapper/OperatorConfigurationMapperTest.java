@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.mapper;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -27,8 +28,8 @@ class OperatorConfigurationMapperTest {
         final OperatorConfiguration configuration = OperatorConfigurationMapper.toModel(entity);
 
         assertNotNull(configuration);
-        assertTrue(configuration.getShippingCapabilities().isSupportsInternationalShipping());
-        assertTrue(configuration.getShippingCapabilities().isProvidesInsurance());
+        assertTrue(configuration.isEnabled(Feature.INTERNATIONAL_SHIPPING));
+        assertTrue(configuration.isEnabled(Feature.INSURANCE));
         assertEquals(31.5, configuration.getShipmentLimits().getMaxWeight());
         assertFalse(configuration.getShipmentLimits().isAllowOversized());
         assertTrue(configuration.getShipmentConfiguration().getValidationConfiguration().isRequireRecipientPhone());
@@ -48,9 +49,9 @@ class OperatorConfigurationMapperTest {
 
         final OperatorConfiguration configuration = OperatorConfigurationMapper.toModel(entity);
 
-        assertTrue(configuration.getShippingCapabilities().isSupportsDomesticShipping());
-        assertFalse(configuration.getShippingCapabilities().isSupportsInternationalShipping());
-        assertFalse(configuration.getShippingCapabilities().isSupportsCashOnDelivery());
+        assertTrue(configuration.isEnabled(Feature.DOMESTIC_SHIPPING));
+        assertFalse(configuration.isEnabled(Feature.INTERNATIONAL_SHIPPING));
+        assertFalse(configuration.isEnabled(Feature.CASH_ON_DELIVERY));
         assertEquals(TrackingNumberDateFormat.YYYYMMDD,
                 configuration.getShipmentConfiguration().getTrackingNumberRule().getDateFormat());
     }

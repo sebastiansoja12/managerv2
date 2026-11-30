@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-11-30-postgresql-operator-configuration-features" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="operator_configuration_features"/>
+            </not>
+        </preConditions>
+        <createTable tableName="operator_configuration_features">
+            <column name="operator_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_operator_configuration_features"/>
+            </column>
+            <column name="feature" type="VARCHAR(50)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_operator_configuration_features"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="operator_configuration_features" baseColumnNames="operator_id"
+                                 constraintName="fk_operator_configuration_features_configuration"
+                                 referencedTableName="operator_configurations" referencedColumnNames="operator_id"
+                                 onDelete="CASCADE"/>
+        <createTable tableName="operator_configuration_features_aud">
+            <column name="rev" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_operator_configuration_features_aud"/>
+            </column>
+            <column name="revtype" type="SMALLINT"/>
+            <column name="operator_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_operator_configuration_features_aud"/>
+            </column>
+            <column name="feature" type="VARCHAR(50)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_operator_configuration_features_aud"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="operator_configuration_features_aud" baseColumnNames="rev"
+                                 constraintName="fk_operator_configuration_features_aud_revinfo"
+                                 referencedTableName="revinfo" referencedColumnNames="rev"/>
+    </changeSet>
+
+    <changeSet id="2026-11-30-postgresql-operator-configuration-features-migrate" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="operator_configurations" columnName="supports_domestic_shipping"/>
+        </preConditions>
+        <sql>
+            INSERT INTO operator_configuration_features (operator_id, feature)
+            SELECT operator_id, 'DOMESTIC_SHIPPING' FROM operator_configurations WHERE supports_domestic_shipping IS TRUE
+            UNION ALL
+            SELECT operator_id, 'INTERNATIONAL_SHIPPING' FROM operator_configurations WHERE supports_international_shipping IS TRUE
+            UNION ALL
+            SELECT operator_id, 'EXPRESS_SHIPPING' FROM operator_configurations WHERE supports_express_shipping IS TRUE
+            UNION ALL
+            SELECT operator_id, 'SAME_DAY_DELIVERY' FROM operator_configurations WHERE supports_same_day_delivery IS TRUE
+            UNION ALL
+            SELECT operator_id, 'CASH_ON_DELIVERY' FROM operator_configurations WHERE supports_cash_on_delivery IS TRUE
+            UNION ALL
+            SELECT operator_id, 'PARCEL_LOCKERS' FROM operator_configurations WHERE supports_parcel_lockers IS TRUE
+            UNION ALL
+            SELECT operator_id, 'PICKUP_POINTS' FROM operator_configurations WHERE supports_pickup_points IS TRUE
+            UNION ALL
+            SELECT operator_id, 'HOME_DELIVERY' FROM operator_configurations WHERE supports_home_delivery IS TRUE
+            UNION ALL
+            SELECT operator_id, 'SATURDAY_DELIVERY' FROM operator_configurations WHERE supports_saturday_delivery IS TRUE
+            UNION ALL
+            SELECT operator_id, 'SUNDAY_DELIVERY' FROM operator_configurations WHERE supports_sunday_delivery IS TRUE
+            UNION ALL
+            SELECT operator_id, 'RETURN_SHIPMENTS' FROM operator_configurations WHERE supports_return_shipments IS TRUE
+            UNION ALL
+            SELECT operator_id, 'TRACKING' FROM operator_configurations WHERE provides_tracking IS TRUE
+            UNION ALL
+            SELECT operator_id, 'INSURANCE' FROM operator_configurations WHERE provides_insurance IS TRUE
+        </sql>
+        <dropColumn tableName="operator_configurations">
+            <column name="supports_domestic_shipping"/>
+            <column name="supports_international_shipping"/>
+            <column name="supports_express_shipping"/>
+            <column name="supports_same_day_delivery"/>
+            <column name="supports_cash_on_delivery"/>
+            <column name="supports_parcel_lockers"/>
+            <column name="supports_pickup_points"/>
+            <column name="supports_home_delivery"/>
+            <column name="supports_saturday_delivery"/>
+            <column name="supports_sunday_delivery"/>
+            <column name="supports_return_shipments"/>
+            <column name="provides_tracking"/>
+            <column name="provides_insurance"/>
+        </dropColumn>
+    </changeSet>
+
+    <changeSet id="2026-11-30-postgresql-operator-configuration-features-aud-columns" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="operator_configurations_aud" columnName="supports_domestic_shipping"/>
+        </preConditions>
+        <dropColumn tableName="operator_configurations_aud">
+            <column name="supports_domestic_shipping"/>
+            <column name="supports_international_shipping"/>
+            <column name="supports_express_shipping"/>
+            <column name="supports_same_day_delivery"/>
+            <column name="supports_cash_on_delivery"/>
+            <column name="supports_parcel_lockers"/>
+            <column name="supports_pickup_points"/>
+            <column name="supports_home_delivery"/>
+            <column name="supports_saturday_delivery"/>
+            <column name="supports_sunday_delivery"/>
+            <column name="supports_return_shipments"/>
+            <column name="provides_tracking"/>
+            <column name="provides_insurance"/>
+        </dropColumn>
+    </changeSet>
+</databaseChangeLog>

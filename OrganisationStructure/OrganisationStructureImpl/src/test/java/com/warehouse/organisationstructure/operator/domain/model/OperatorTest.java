@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.operator.domain.model;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -14,7 +15,6 @@ import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShippingCapabilities;
 
 class OperatorTest {
 
@@ -39,13 +39,12 @@ class OperatorTest {
                 OperatorTestFixtures.UPDATED_AT
         );
 
-        final ShippingCapabilities capabilities =
-                operator.getConfiguration().getShippingCapabilities();
+        final OperatorConfiguration capabilities = operator.getConfiguration();
 
-        assertTrue(capabilities.isSupportsDomesticShipping());
-        assertTrue(capabilities.isSupportsInternationalShipping());
-        assertTrue(capabilities.isSupportsCashOnDelivery());
-        assertTrue(capabilities.isSupportsParcelLockers());
+        assertTrue(capabilities.isEnabled(Feature.DOMESTIC_SHIPPING));
+        assertTrue(capabilities.isEnabled(Feature.INTERNATIONAL_SHIPPING));
+        assertTrue(capabilities.isEnabled(Feature.CASH_ON_DELIVERY));
+        assertTrue(capabilities.isEnabled(Feature.PARCEL_LOCKERS));
     }
 
     @Test

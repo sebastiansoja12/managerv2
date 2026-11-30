@@ -185,7 +185,7 @@ class OperatorConfigurationPortImplTest {
     void shouldUpdateShipmentConfigurationForCurrentOperator() {
         final OperatorConfiguration currentConfiguration = OperatorTestFixtures.configuration();
         final OperatorConfiguration updatedConfiguration = new OperatorConfiguration(
-                currentConfiguration.getShippingCapabilities(),
+                currentConfiguration.getFeatures(),
                 OperatorTestFixtures.updatedShipmentConfiguration(),
                 currentConfiguration.getDeliveryTimeConfiguration()
         );
@@ -213,8 +213,8 @@ class OperatorConfigurationPortImplTest {
         );
         assertEquals(result, configurationCaptor.getValue());
         assertEquals(
-                updatedConfiguration.getShippingCapabilities(),
-                configurationCaptor.getValue().getShippingCapabilities()
+                updatedConfiguration.getFeatures(),
+                configurationCaptor.getValue().getFeatures()
         );
         assertEquals(
                 updatedConfiguration.getShipmentLimits().getMaxWeight(),

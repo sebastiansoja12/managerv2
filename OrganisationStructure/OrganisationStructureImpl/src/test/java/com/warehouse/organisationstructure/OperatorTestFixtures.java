@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure;
 
+import com.warehouse.commonassets.enumeration.Feature;
+import java.util.EnumSet;
 import java.math.BigDecimal;
 
 import java.time.Instant;
@@ -32,7 +34,6 @@ import com.warehouse.organisationstructure.api.dto.ShipmentNotificationConfigura
 import com.warehouse.organisationstructure.api.dto.ShipmentServiceLevelDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentValidationConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentWorkflowConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShippingCapabilitiesDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberDateFormatDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
@@ -55,7 +56,6 @@ import com.warehouse.organisationstructure.operatorconfiguration.domain.model.Sh
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentNotificationConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentValidationConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentWorkflowConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShippingCapabilities;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberDateFormat;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberRule;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberSource;
@@ -102,20 +102,17 @@ public final class OperatorTestFixtures {
 
     public static OperatorConfiguration configuration() {
         return new OperatorConfiguration(
-                new ShippingCapabilities(
-                        true,
-                        true,
-                        true,
-                        false,
-                        true,
-                        true,
-                        false,
-                        true,
-                        true,
-                        false,
-                        true,
-                        true,
-                        true
+                EnumSet.of(
+                        Feature.DOMESTIC_SHIPPING,
+                        Feature.INTERNATIONAL_SHIPPING,
+                        Feature.EXPRESS_SHIPPING,
+                        Feature.CASH_ON_DELIVERY,
+                        Feature.PARCEL_LOCKERS,
+                        Feature.HOME_DELIVERY,
+                        Feature.SATURDAY_DELIVERY,
+                        Feature.RETURN_SHIPMENTS,
+                        Feature.TRACKING,
+                        Feature.INSURANCE
                 ),
                 shipmentConfiguration(),
                 new DeliveryTimeConfiguration(
@@ -130,20 +127,12 @@ public final class OperatorTestFixtures {
 
     public static OperatorConfiguration updatedConfiguration() {
         return new OperatorConfiguration(
-                new ShippingCapabilities(
-                        true,
-                        false,
-                        false,
-                        false,
-                        false,
-                        false,
-                        true,
-                        true,
-                        false,
-                        false,
-                        true,
-                        true,
-                        false
+                EnumSet.of(
+                        Feature.DOMESTIC_SHIPPING,
+                        Feature.PICKUP_POINTS,
+                        Feature.HOME_DELIVERY,
+                        Feature.RETURN_SHIPMENTS,
+                        Feature.TRACKING
                 ),
                 updatedShipmentConfiguration(),
                 new DeliveryTimeConfiguration(
@@ -349,20 +338,17 @@ public final class OperatorTestFixtures {
 
     public static OperatorConfigurationDto configurationDto() {
         return new OperatorConfigurationDto(
-                new ShippingCapabilitiesDto(
-                        true,
-                        true,
-                        true,
-                        false,
-                        true,
-                        true,
-                        false,
-                        true,
-                        true,
-                        false,
-                        true,
-                        true,
-                        true
+                EnumSet.of(
+                        Feature.DOMESTIC_SHIPPING,
+                        Feature.INTERNATIONAL_SHIPPING,
+                        Feature.EXPRESS_SHIPPING,
+                        Feature.CASH_ON_DELIVERY,
+                        Feature.PARCEL_LOCKERS,
+                        Feature.HOME_DELIVERY,
+                        Feature.SATURDAY_DELIVERY,
+                        Feature.RETURN_SHIPMENTS,
+                        Feature.TRACKING,
+                        Feature.INSURANCE
                 ),
                 shipmentConfigurationDto(),
                 new DeliveryTimeConfigurationDto(

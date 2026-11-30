@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.commonassets.enumeration.Feature;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -15,15 +17,14 @@ class OperatorConfigurationTest {
     void shouldBuildDefaultConfigurationFromOperatorFlags() {
         final OperatorConfiguration configuration = OperatorConfiguration.defaultFor(true, false, true);
 
-        final ShippingCapabilities capabilities =
-                configuration.getShippingCapabilities();
+        final OperatorConfiguration capabilities = configuration;
 
-        assertTrue(capabilities.isSupportsDomesticShipping());
-        assertTrue(capabilities.isSupportsInternationalShipping());
-        assertFalse(capabilities.isSupportsCashOnDelivery());
-        assertTrue(capabilities.isSupportsParcelLockers());
-        assertTrue(capabilities.isSupportsHomeDelivery());
-        assertTrue(capabilities.isProvidesTracking());
+        assertTrue(capabilities.isEnabled(Feature.DOMESTIC_SHIPPING));
+        assertTrue(capabilities.isEnabled(Feature.INTERNATIONAL_SHIPPING));
+        assertFalse(capabilities.isEnabled(Feature.CASH_ON_DELIVERY));
+        assertTrue(capabilities.isEnabled(Feature.PARCEL_LOCKERS));
+        assertTrue(capabilities.isEnabled(Feature.HOME_DELIVERY));
+        assertTrue(capabilities.isEnabled(Feature.TRACKING));
         assertNotNull(configuration.getShipmentConfiguration());
         assertTrue(configuration.getShipmentConfiguration().getValidationConfiguration().isValidateAddressData());
         assertEquals(LabelFormat.PDF_A6,

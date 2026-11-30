@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
@@ -45,6 +46,6 @@ class OperatorConfigurationKafkaEventListenerTest {
         final OperatorConfiguration configuration = configurationCaptor.getValue();
         assertEquals(31.5, configuration.getShipmentLimits().getMaxWeight());
         assertEquals(4, configuration.getDeliveryTimeConfiguration().getMaxDeliveryDays());
-        assertTrue(configuration.getShippingCapabilities().isSupportsInternationalShipping());
+        assertTrue(configuration.isEnabled(Feature.INTERNATIONAL_SHIPPING));
     }
 }
