@@ -11,6 +11,7 @@ import com.warehouse.organisationstructure.department.domain.vo.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.ToLongFunction;
 
 public interface DepartmentPort {
 
@@ -45,4 +46,7 @@ public interface DepartmentPort {
     Boolean checkExists(final DepartmentCode departmentCode);
 
     boolean checkExistsAnyWithCountryCode(final CountryCode countryCode);
+
+    DepartmentId allocateCapacity(final DepartmentId resolvedDepartmentId,
+                                  final ToLongFunction<DepartmentId> departmentLoad);
 }

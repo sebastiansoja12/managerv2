@@ -9,10 +9,12 @@ import com.warehouse.organisationstructure.department.domain.exception.Departmen
 import com.warehouse.organisationstructure.department.domain.model.Department;
 import com.warehouse.organisationstructure.department.domain.model.DepartmentCreate;
 import com.warehouse.organisationstructure.department.domain.model.DepartmentCreateCommand;
+import com.warehouse.organisationstructure.department.application.port.secondary.DepartmentCapacityServicePort;
 import com.warehouse.organisationstructure.department.application.port.secondary.DepartmentCoordinatesServicePort;
 import com.warehouse.organisationstructure.department.application.port.secondary.DepartmentRepository;
 import com.warehouse.organisationstructure.department.application.port.secondary.TenantAdminProvisioningPort;
 import com.warehouse.organisationstructure.department.domain.registry.DomainRegistry;
+import com.warehouse.organisationstructure.department.domain.service.DepartmentCapacityBalancer;
 import com.warehouse.organisationstructure.department.domain.service.DepartmentService;
 import com.warehouse.organisationstructure.department.domain.validator.Validator;
 import com.warehouse.organisationstructure.department.domain.vo.*;
@@ -24,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.ToLongFunction;
 
 public class DepartmentPortImpl implements DepartmentPort {
 
@@ -39,16 +42,24 @@ public class DepartmentPortImpl implements DepartmentPort {
 
     private final DepartmentCoordinatesServicePort departmentCoordinatesServicePort;
 
+    private final DepartmentCapacityServicePort departmentCapacityServicePort;
+
+    private final DepartmentCapacityBalancer departmentCapacityBalancer;
+
     public DepartmentPortImpl(final DepartmentRepository departmentRepository,
                               final DepartmentService departmentService,
                               final TenantAdminProvisioningPort tenantAdminProvisioningPort,
                               final Validator validator,
-                              final DepartmentCoordinatesServicePort departmentCoordinatesServicePort) {
+                              final DepartmentCoordinatesServicePort departmentCoordinatesServicePort,
+                              final DepartmentCapacityServicePort departmentCapacityServicePort,
+                              final DepartmentCapacityBalancer departmentCapacityBalancer) {
         this.departmentRepository = departmentRepository;
         this.departmentService = departmentService;
         this.tenantAdminProvisioningPort = tenantAdminProvisioningPort;
         this.validator = validator;
         this.departmentCoordinatesServicePort = departmentCoordinatesServicePort;
+        this.departmentCapacityServicePort = departmentCapacityServicePort;
+        this.departmentCapacityBalancer = departmentCapacityBalancer;
     }
 
     @Override
@@ -186,6 +197,21 @@ public class DepartmentPortImpl implements DepartmentPort {
     @Override
     public boolean checkExistsAnyWithCountryCode(final CountryCode countryCode) {
         return this.departmentRepository.checkExistsAnyWithCountryCode(countryCode);
+    }
+
+    @Override
+    public DepartmentId allocateCapacity(final DepartmentId resolvedDepartmentId,
+                                         final ToLongFunction<DepartmentId> departmentLoad) {
+        final DepartmentId allocatedDepartmentId = this.departmentCapacityBalancer.allocate(resolvedDepartmentId,
+                this.departmentCapacityServicePort.findDepartments(), departmentLoad);
+        if (!allocatedDepartmentId.equals(resolvedDepartmentId)) {
+            log.warn("Department {} reached its daily capacity, overflow redirected to neighbour department {}",
+                    this.departmentRepository.findDepartmentCode(resolvedDepartmentId).map(DepartmentCode::value)
+                            .orElse(null),
+                    this.departmentRepository.findDepartmentCode(allocatedDepartmentId).map(DepartmentCode::value)
+                            .orElse(null));
+        }
+        return allocatedDepartmentId;
     }
 
     private void validateAddress(final Address address) {

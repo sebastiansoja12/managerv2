@@ -1,7 +1,7 @@
-package com.warehouse.shipment.domain.service;
+package com.warehouse.organisationstructure.department.domain.service;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.shipment.domain.vo.DepartmentCapacity;
+import com.warehouse.organisationstructure.department.domain.vo.DepartmentCapacity;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

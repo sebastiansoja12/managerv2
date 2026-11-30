@@ -23,6 +23,7 @@ import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.commonassets.searchobject.SpecificationRepository;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
+import com.warehouse.organisationstructure.department.api.DepartmentCapacityApiService;
 import com.warehouse.mail.infrastructure.adapter.primary.event.NotificationEventPublisher;
 import com.warehouse.billing.api.BillingCustomerApiService;
 import com.warehouse.billing.api.PriceQuoteApiService;
@@ -74,7 +75,6 @@ import java.time.Clock;
 import java.util.List;
 import com.warehouse.geocoding.api.GeocodingCoordinatesService;
 import com.warehouse.organisationstructure.deliveryarea.api.DeliveryAreaApiService;
-import com.warehouse.shipment.domain.service.DepartmentCapacityBalancer;
 import com.warehouse.shipment.infrastructure.adapter.secondary.DepartmentCapacityServiceAdapter;
 import com.warehouse.shipment.infrastructure.adapter.secondary.DestinationDepartmentResolverAdapter;
 import com.warehouse.voronoi.VoronoiService;
@@ -223,9 +223,8 @@ public class ShipmentConfiguration {
 
     @Bean
     public DepartmentCapacityServicePort shipmentDepartmentCapacityServicePort(
-            final OperatorConfigurationApiService operatorConfigurationApiService,
-            final DepartmentApiService departmentApiService) {
-        return new DepartmentCapacityServiceAdapter(operatorConfigurationApiService, departmentApiService);
+            final DepartmentCapacityApiService departmentCapacityApiService) {
+        return new DepartmentCapacityServiceAdapter(departmentCapacityApiService);
     }
 
     @Bean
@@ -233,8 +232,7 @@ public class ShipmentConfiguration {
             final ShipmentReadModelRepository shipmentReadModelRepository,
             final DepartmentCapacityServicePort shipmentDepartmentCapacityServicePort) {
         return new DestinationCapacityAllocator(shipmentReadModelRepository, shipmentDepartmentCapacityServicePort,
-                new DepartmentCapacityBalancer(), Clock.systemDefaultZone(),
-                LOGGER_FACTORY.getLogger(DestinationCapacityAllocator.class));
+                Clock.systemDefaultZone());
     }
 
     @Bean

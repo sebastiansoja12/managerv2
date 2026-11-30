@@ -1,4 +1,4 @@
-package com.warehouse.shipment.domain.vo;
+package com.warehouse.organisationstructure.department.domain.vo;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 

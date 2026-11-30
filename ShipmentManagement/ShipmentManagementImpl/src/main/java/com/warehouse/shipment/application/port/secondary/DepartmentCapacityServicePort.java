@@ -1,10 +1,9 @@
 package com.warehouse.shipment.application.port.secondary;
 
-import com.warehouse.shipment.domain.vo.DepartmentCapacity;
+import com.warehouse.commonassets.identificator.DepartmentId;
 
-import java.util.List;
+import java.util.function.ToLongFunction;
 
 public interface DepartmentCapacityServicePort {
-
-    List<DepartmentCapacity> findDepartments();
+    DepartmentId allocate(final DepartmentId resolvedDepartmentId, final ToLongFunction<DepartmentId> departmentLoad);
 }
