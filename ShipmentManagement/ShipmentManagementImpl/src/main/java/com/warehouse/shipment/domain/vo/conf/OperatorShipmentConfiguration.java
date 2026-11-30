@@ -1,6 +1,10 @@
 package com.warehouse.shipment.domain.vo.conf;
 
+import com.warehouse.commonassets.enumeration.Feature;
+
+import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Set;
 
 public record OperatorShipmentConfiguration(
         ShipmentValidationRules validationRules,
@@ -9,7 +13,8 @@ public record OperatorShipmentConfiguration(
         ShipmentWorkflowSettings workflowSettings,
         TrackingNumberRule trackingNumberRule,
         ShipmentNotificationSettings notificationSettings,
-        boolean paymentsEnabled
+        boolean paymentsEnabled,
+        Set<Feature> features
 ) {
 
     private static final OperatorShipmentConfiguration DEFAULT = new OperatorShipmentConfiguration(
@@ -19,7 +24,8 @@ public record OperatorShipmentConfiguration(
             ShipmentWorkflowSettings.defaults(),
             TrackingNumberRule.defaults(),
             ShipmentNotificationSettings.defaults(),
-            false
+            false,
+            EnumSet.allOf(Feature.class)
     );
 
     public OperatorShipmentConfiguration {
@@ -29,6 +35,18 @@ public record OperatorShipmentConfiguration(
         workflowSettings = Objects.requireNonNullElse(workflowSettings, ShipmentWorkflowSettings.defaults());
         trackingNumberRule = Objects.requireNonNullElse(trackingNumberRule, TrackingNumberRule.defaults());
         notificationSettings = Objects.requireNonNullElse(notificationSettings, ShipmentNotificationSettings.defaults());
+        features = features == null ? Set.copyOf(EnumSet.allOf(Feature.class)) : Set.copyOf(features);
+    }
+
+    public OperatorShipmentConfiguration(final ShipmentValidationRules validationRules,
+                                         final ShipmentLabelSettings labelSettings,
+                                         final ShipmentLimits limits,
+                                         final ShipmentWorkflowSettings workflowSettings,
+                                         final TrackingNumberRule trackingNumberRule,
+                                         final ShipmentNotificationSettings notificationSettings,
+                                         final boolean paymentsEnabled) {
+        this(validationRules, labelSettings, limits, workflowSettings, trackingNumberRule, notificationSettings,
+                paymentsEnabled, null);
     }
 
     public OperatorShipmentConfiguration(final ShipmentValidationRules validationRules,

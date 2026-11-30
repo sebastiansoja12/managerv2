@@ -17,7 +17,14 @@ public enum ErrorCode {
     SHIPMENT_NOT_PRICEABLE(400, "Shipment cannot be priced"),
     BILLING_CUSTOMER_NOT_ACTIVE(403, "Business customer is not active"),
     SHIPMENT_TYPE_UNCHANGED(400, "Shipment type cannot be changed to the same type"),
-    SHIPMENT_STATE_NOT_ALLOWED(400, "Shipment state does not allow this operation");
+    SHIPMENT_STATE_NOT_ALLOWED(400, "Shipment state does not allow this operation"),
+    DOMESTIC_SHIPPING_NOT_ENABLED(400, "Operator does not offer domestic shipping"),
+    INTERNATIONAL_SHIPPING_NOT_ENABLED(400, "Operator does not offer international shipping"),
+    EXPRESS_SHIPPING_NOT_ENABLED(400, "Operator does not offer express shipping"),
+    PARCEL_LOCKERS_NOT_ENABLED(400, "Operator does not offer parcel locker shipping"),
+    PICKUP_POINTS_NOT_ENABLED(400, "Operator does not offer pickup point shipping"),
+    HOME_DELIVERY_NOT_ENABLED(400, "Operator does not offer home delivery"),
+    INSURANCE_NOT_ENABLED(400, "Operator does not offer shipment insurance");
 
     private final int code;
 

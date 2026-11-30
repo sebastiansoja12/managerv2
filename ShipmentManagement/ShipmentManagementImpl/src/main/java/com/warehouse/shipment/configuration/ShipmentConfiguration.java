@@ -27,6 +27,7 @@ import com.warehouse.organisationstructure.department.api.DepartmentCapacityApiS
 import com.warehouse.mail.infrastructure.adapter.primary.event.NotificationEventPublisher;
 import com.warehouse.billing.api.BillingCustomerApiService;
 import com.warehouse.billing.api.PriceQuoteApiService;
+import com.warehouse.shipment.domain.service.ShipmentFeatureValidationService;
 import com.warehouse.shipment.application.port.primary.ShipmentCustomerPort;
 import com.warehouse.shipment.application.port.primary.ShipmentCustomerPortImpl;
 import com.warehouse.shipment.application.port.secondary.BillingCustomerServicePort;
@@ -174,7 +175,7 @@ public class ShipmentConfiguration {
                 postalCodeServicePort, shipmentOperatorServicePort, shipmentCreationService,
                 shipmentAddressChangeService,
                 new ShipmentPaymentService(shipmentRepository, domainEventPublisher, shipmentPortLogger),
-                shipmentFactory);
+                shipmentFactory, new ShipmentFeatureValidationService());
 	}
 
     @Bean

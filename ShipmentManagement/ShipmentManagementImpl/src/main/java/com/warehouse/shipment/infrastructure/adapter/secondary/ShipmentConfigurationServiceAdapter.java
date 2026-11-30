@@ -31,7 +31,8 @@ public class ShipmentConfigurationServiceAdapter implements ShipmentConfiguratio
     public OperatorShipmentConfiguration getCurrentOperatorShipmentConfiguration() {
         final ShipmentConfigurationDto shipmentConfiguration =
                 operatorConfigurationApiService.getCurrentShipmentConfiguration();
-        return mapper.map(shipmentConfiguration, currentDepartmentCode(shipmentConfiguration));
+        return mapper.map(shipmentConfiguration, currentDepartmentCode(shipmentConfiguration),
+                operatorConfigurationApiService.getCurrentFeatures());
     }
 
     private DepartmentCode currentDepartmentCode(final ShipmentConfigurationDto configuration) {

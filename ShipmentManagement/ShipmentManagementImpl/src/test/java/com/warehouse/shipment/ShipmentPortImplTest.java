@@ -8,6 +8,7 @@ import com.warehouse.exceptionhandler.exception.RestException;
 import com.warehouse.returning.api.dto.LongValueDto;
 import com.warehouse.returning.api.dto.ReturnDetailsDto;
 import com.warehouse.returning.api.dto.StringValueDto;
+import com.warehouse.shipment.domain.service.ShipmentFeatureValidationService;
 import com.warehouse.shipment.application.port.primary.ShipmentPortImpl;
 import com.warehouse.shipment.application.port.primary.command.ChangeShipmentTypeRequest;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
@@ -168,7 +169,7 @@ class ShipmentPortImplTest {
                         this.domainEventPublisher, this.logger),
                 new ShipmentAddressChangeService(shipmentRepository, this.domainEventPublisher),
                 new ShipmentPaymentService(shipmentRepository, this.domainEventPublisher, this.logger),
-                new ShipmentFactory());
+                new ShipmentFactory(), new ShipmentFeatureValidationService());
         lenient().when(this.shipmentPricingServicePort.quote(any(ShipmentCreateCommand.class),
                         any(ShipmentServiceLevel.class)))
                 .thenReturn(Result.success(PRICED_SHIPMENT));

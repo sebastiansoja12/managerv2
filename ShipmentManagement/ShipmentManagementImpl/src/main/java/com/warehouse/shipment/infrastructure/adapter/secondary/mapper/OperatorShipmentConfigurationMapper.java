@@ -1,5 +1,6 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary.mapper;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.organisationstructure.api.dto.DefaultShipmentStatusDto;
@@ -30,10 +31,13 @@ import com.warehouse.shipment.domain.vo.conf.TrackingNumberPrefixMode;
 import com.warehouse.shipment.domain.vo.conf.TrackingNumberRule;
 import com.warehouse.shipment.domain.vo.conf.TrackingNumberSource;
 
+import java.util.Set;
+
 public class OperatorShipmentConfigurationMapper {
 
     public OperatorShipmentConfiguration map(final ShipmentConfigurationDto configuration,
-                                             final DepartmentCode currentDepartmentCode) {
+                                             final DepartmentCode currentDepartmentCode,
+                                             final Set<Feature> features) {
         if (configuration == null) {
             return OperatorShipmentConfiguration.defaults();
         }
@@ -46,7 +50,8 @@ public class OperatorShipmentConfigurationMapper {
                 map(configuration.trackingNumberRule(), currentDepartmentCode),
                 map(configuration.notificationConfiguration()),
                 configuration.paymentConfiguration() != null
-                        && Boolean.TRUE.equals(configuration.paymentConfiguration().paymentsEnabled())
+                        && Boolean.TRUE.equals(configuration.paymentConfiguration().paymentsEnabled()),
+                features
         );
     }
 

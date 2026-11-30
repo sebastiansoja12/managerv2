@@ -8,6 +8,8 @@ import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.*;
+import com.warehouse.shipment.domain.service.ShipmentFeatureValidationService;
+import com.warehouse.shipment.domain.vo.ShipmentServiceProfile;
 import com.warehouse.shipment.application.service.ShipmentAddressChangeService;
 import com.warehouse.shipment.application.service.ShipmentCreation;
 import com.warehouse.shipment.application.service.ShipmentCreationService;
@@ -77,6 +79,8 @@ public class ShipmentPortImpl implements ShipmentPort {
     private final ShipmentFactory shipmentFactory;
     private final ShipmentStateValidatorService shipmentStateValidatorService = new ShipmentStateValidatorServiceImpl();
 
+    private final ShipmentFeatureValidationService shipmentFeatureValidationService;
+
     public ShipmentPortImpl(final ShipmentRepository shipmentRepository,
                             final Logger logger,
                             final DepartmentCountryAvailabilityService departmentCountryAvailabilityService,
@@ -93,8 +97,10 @@ public class ShipmentPortImpl implements ShipmentPort {
                             final ShipmentCreationService shipmentCreationService,
                             final ShipmentAddressChangeService shipmentAddressChangeService,
                             final ShipmentPaymentService shipmentPaymentService,
-                            final ShipmentFactory shipmentFactory) {
+                            final ShipmentFactory shipmentFactory,
+                            final ShipmentFeatureValidationService shipmentFeatureValidationService) {
         this.shipmentRepository = shipmentRepository;
+        this.shipmentFeatureValidationService = shipmentFeatureValidationService;
         this.logger = logger;
         this.departmentCountryAvailabilityService = departmentCountryAvailabilityService;
         this.shipmentResultFactory = shipmentResultFactory;
@@ -144,6 +150,19 @@ public class ShipmentPortImpl implements ShipmentPort {
             return Result.failure(countryValidation.getFailure());
         }
 
+        final ShipmentServiceLevel serviceLevel = command.getServiceLevel() == null
+                ? shipmentConfiguration.workflowSettings().defaultServiceLevel()
+                : command.getServiceLevel();
+
+        final Result<Void, ErrorCode> featureValidation = this.shipmentFeatureValidationService.validate(
+                new ShipmentServiceProfile(sender.getCountryCode(), recipient.getCountryCode(), serviceLevel,
+                        command.getShipmentPriority(), command.getPickupMethod(), command.getDeliveryMethod(),
+                        command.getDeclaredValue()),
+                shipmentConfiguration.features());
+        if (featureValidation.isFailure()) {
+            return Result.failure(featureValidation.getFailure());
+        }
+
         final ShipmentMetrics shipmentMetrics = ShipmentMetrics.from(
                 command.getDimensions(), command.getWeight(), command.getDeclaredValue());
         final Result<Void, String> limitationValidation = this.shipmentStateValidatorService
@@ -163,10 +182,6 @@ public class ShipmentPortImpl implements ShipmentPort {
         if (originDepartment.isFailure()) {
             return Result.failure(originDepartment.getFailure());
         }
-
-        final ShipmentServiceLevel serviceLevel = command.getServiceLevel() == null
-                ? shipmentConfiguration.workflowSettings().defaultServiceLevel()
-                : command.getServiceLevel();
 
         return this.shipmentCreationService.create(new ShipmentCreation(command, sender, recipient,
                 originDepartment.getSuccess(), targetDepartment.getSuccess(), serviceLevel, shipmentConfiguration));
@@ -454,6 +469,14 @@ public class ShipmentPortImpl implements ShipmentPort {
                 validateCountries(sender.getCountryCode(), recipient.getCountryCode());
         if (countryValidation.isFailure()) {
             throw new ShipmentRequestRejectedException(countryValidation.getFailure());
+        }
+
+        final Result<Void, ErrorCode> featureValidation = this.shipmentFeatureValidationService.validate(
+                new ShipmentServiceProfile(sender.getCountryCode(), recipient.getCountryCode(), null, null, null,
+                        null, null),
+                currentConfiguration().features());
+        if (featureValidation.isFailure()) {
+            throw new ShipmentRequestRejectedException(featureValidation.getFailure());
         }
 
         final Shipment shipment = find(command.trackingNumber());
