@@ -15,7 +15,75 @@ public class AuthProperties {
 
     private Login login = new Login();
 
+    private RateLimit rateLimit = new RateLimit();
+
     public AuthProperties() {
+    }
+
+    public static class RateLimit {
+        private boolean enabled = true;
+        private Duration window = Duration.ofSeconds(10);
+        private int maxAuthenticatedRequests = 300;
+        private int maxAnonymousRequests = 60;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public Duration getWindow() {
+            return window;
+        }
+
+        public int getMaxAuthenticatedRequests() {
+            return maxAuthenticatedRequests;
+        }
+
+        public int getMaxAnonymousRequests() {
+            return maxAnonymousRequests;
+        }
+
+        public void setEnabled(final boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public void setWindow(final Duration window) {
+            this.window = window;
+        }
+
+        public void setMaxAuthenticatedRequests(final int maxAuthenticatedRequests) {
+            this.maxAuthenticatedRequests = maxAuthenticatedRequests;
+        }
+
+        public void setMaxAnonymousRequests(final int maxAnonymousRequests) {
+            this.maxAnonymousRequests = maxAnonymousRequests;
+        }
+
+        @Override
+        public boolean equals(final Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (!(o instanceof RateLimit other)) {
+                return false;
+            }
+            return enabled == other.enabled
+                    && maxAuthenticatedRequests == other.maxAuthenticatedRequests
+                    && maxAnonymousRequests == other.maxAnonymousRequests
+                    && Objects.equals(window, other.window);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(enabled, window, maxAuthenticatedRequests, maxAnonymousRequests);
+        }
+
+        @Override
+        public String toString() {
+            return "AuthProperties.RateLimit(enabled=" + enabled
+                    + ", window=" + window
+                    + ", maxAuthenticatedRequests=" + maxAuthenticatedRequests
+                    + ", maxAnonymousRequests=" + maxAnonymousRequests + ")";
+        }
     }
 
     public static class Login {
@@ -305,6 +373,14 @@ public class AuthProperties {
         return login;
     }
 
+    public RateLimit getRateLimit() {
+        return rateLimit;
+    }
+
+    public void setRateLimit(final RateLimit rateLimit) {
+        this.rateLimit = rateLimit;
+    }
+
     public void setCookie(final Cookie cookie) {
         this.cookie = cookie;
     }
@@ -327,18 +403,20 @@ public class AuthProperties {
         }
         return Objects.equals(cookie, other.cookie)
                 && Objects.equals(cors, other.cors)
-                && Objects.equals(login, other.login);
+                && Objects.equals(login, other.login)
+                && Objects.equals(rateLimit, other.rateLimit);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(cookie, cors, login);
+        return Objects.hash(cookie, cors, login, rateLimit);
     }
 
     @Override
     public String toString() {
         return "AuthProperties(cookie=" + cookie
                 + ", cors=" + cors
-                + ", login=" + login + ")";
+                + ", login=" + login
+                + ", rateLimit=" + rateLimit + ")";
     }
 }
