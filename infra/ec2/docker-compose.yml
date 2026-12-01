@@ -27,7 +27,7 @@ services:
       SPRING_PROFILES_ACTIVE: dev
       REDIS_HOST: redis
       REDIS_PORT: "6379"
-      AUTH_COOKIE_SECURE: "false"
+      AUTH_COOKIE_SECURE: "true"
       AUTH_CORS_ALLOWED_ORIGINS: ${PUBLIC_URL}
       AUTH_INVITATION_URL: ${PUBLIC_URL}/set-password
       REROUTE_SHIPMENT_EDIT_URL: ${PUBLIC_URL}/shipment-edit
@@ -88,6 +88,9 @@ services:
     restart: unless-stopped
     ports:
       - "80:80"
+      - "443:443"
+    volumes:
+      - ./tls:/etc/nginx/tls:ro
     depends_on:
       - application
       - returning-manager

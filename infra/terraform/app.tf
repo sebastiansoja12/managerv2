@@ -65,12 +65,48 @@ resource "aws_secretsmanager_secret_version" "app" {
       SPRING_DATASOURCE_USERNAME = var.db_username
       SPRING_DATASOURCE_PASSWORD = ""
       DB_ENDPOINT                = data.aws_rds_cluster.db.endpoint
+      PUBLIC_URL                 = "https://${var.domain}"
       REDIS_PASSWORD             = random_password.redis.result
       # Same format as scripts/generate-dev-secrets.sh: base64 body without PEM header and newlines
       JWT_PRIVATE_KEY = replace(replace(tls_private_key.jwt.private_key_pem_pkcs8, "/-----[A-Z ]+-----/", ""), "\n", "")
       JWT_PUBLIC_KEY  = replace(replace(tls_private_key.jwt.public_key_pem, "/-----[A-Z ]+-----/", ""), "\n", "")
     }
   ))
+}
+
+# ---------- TLS (Cloudflare Origin CA; the key never leaves AWS, Cloudflare signs the CSR) ----------
+
+resource "tls_private_key" "origin" {
+  algorithm = "RSA"
+  rsa_bits  = 2048
+}
+
+resource "tls_cert_request" "origin" {
+  private_key_pem = tls_private_key.origin.private_key_pem
+  dns_names       = [var.domain]
+
+  subject {
+    common_name = var.domain
+  }
+}
+
+locals {
+  origin_certificate_file = "${path.module}/certs/${var.domain}.pem"
+  origin_certificate      = fileexists(local.origin_certificate_file) ? file(local.origin_certificate_file) : ""
+}
+
+resource "aws_secretsmanager_secret" "tls" {
+  name                    = "${var.project}/tls"
+  recovery_window_in_days = 0
+}
+
+resource "aws_secretsmanager_secret_version" "tls" {
+  count     = local.origin_certificate == "" ? 0 : 1
+  secret_id = aws_secretsmanager_secret.tls.id
+  secret_string = jsonencode({
+    certificate = local.origin_certificate
+    private_key = tls_private_key.origin.private_key_pem
+  })
 }
 
 # ---------- IAM ----------
@@ -97,7 +133,7 @@ resource "aws_iam_role_policy" "app_secret" {
   role = aws_iam_role.app.id
   policy = jsonencode({
     Version   = "2012-10-17"
-    Statement = [{ Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = aws_secretsmanager_secret.app.arn }]
+    Statement = [{ Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = [aws_secretsmanager_secret.app.arn, aws_secretsmanager_secret.tls.arn] }]
   })
 }
 
@@ -123,17 +159,33 @@ resource "aws_iam_instance_profile" "app" {
 
 # ---------- Network ----------
 
+data "http" "cloudflare_ipv4" {
+  url = "https://www.cloudflare.com/ips-v4"
+}
+
+locals {
+  cloudflare_ipv4 = split("\n", trimspace(data.http.cloudflare_ipv4.response_body))
+}
+
 resource "aws_security_group" "app" {
   name        = "${var.project}-app"
   description = "Manager app host (HTTP in, all out; shell via SSM, no SSH)"
   vpc_id      = module.network.vpc_id
 
   ingress {
-    description = "HTTP"
+    description = "HTTP from Cloudflare"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = var.http_allowed_cidrs
+    cidr_blocks = local.cloudflare_ipv4
+  }
+
+  ingress {
+    description = "HTTPS from Cloudflare"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = local.cloudflare_ipv4
   }
 
   egress {

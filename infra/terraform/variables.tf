@@ -16,10 +16,10 @@ variable "instance_type" {
   default     = "m7i-flex.large"
 }
 
-variable "http_allowed_cidrs" {
-  description = "Adresy, z których GUI jest dostępne na porcie 80"
-  type        = list(string)
-  default     = ["0.0.0.0/0"]
+variable "domain" {
+  description = "Domena aplikacji (rekord proxowany przez Cloudflare)"
+  type        = string
+  default     = "app.managerv2.net"
 }
 
 variable "db_cluster_identifier" {

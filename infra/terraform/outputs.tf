@@ -7,7 +7,16 @@ output "public_subnet_id" {
 }
 
 output "app_url" {
-  value = "http://${aws_eip.app.public_ip}"
+  value = "https://${var.domain}"
+}
+
+output "public_ip" {
+  value = aws_eip.app.public_ip
+}
+
+output "origin_csr" {
+  description = "CSR do wklejenia w Cloudflare (SSL/TLS > Origin Server > Create Certificate > Use my private key and CSR)"
+  value       = tls_cert_request.origin.cert_request_pem
 }
 
 output "instance_id" {

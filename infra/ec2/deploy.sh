@@ -14,8 +14,12 @@ aws secretsmanager get-secret-value --region "$REGION" --secret-id "$SECRET_ID" 
   echo "APP_IMAGE=$APP_IMAGE"
   echo "GUI_IMAGE=$GUI_IMAGE"
   echo "IMAGE_TAG=${1:-latest}"
-  echo "PUBLIC_URL=http://$(curl -s -H "X-aws-ec2-metadata-token: $(curl -s -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')" http://169.254.169.254/latest/meta-data/public-ipv4)"
 } >> .env
+
+TLS_SECRET="$(aws secretsmanager get-secret-value --region "$REGION" --secret-id "${SECRET_ID%/app}/tls" --query SecretString --output text)"
+mkdir -p tls
+jq -r .certificate <<< "$TLS_SECRET" > tls/cert.pem
+jq -r .private_key <<< "$TLS_SECRET" > tls/key.pem
 
 aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$REGISTRY"
 docker compose pull
