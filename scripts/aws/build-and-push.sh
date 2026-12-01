@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the application jar + GUI, pushes linux/amd64 images to ECR and redeploys the EC2 host via SSM.
+# Builds the service jars + GUI, pushes linux/amd64 images to ECR and redeploys the EC2 host via SSM.
 # Usage: scripts/aws/build-and-push.sh [tag]
 set -euo pipefail
 
@@ -9,19 +9,35 @@ REGION="${AWS_REGION:-eu-north-1}"
 TAG="${1:-$(date +%Y%m%d%H%M%S)}"
 
 APP_REPO="$($TF output -raw ecr_application_url)"
-GUI_REPO="$($TF output -raw ecr_gui_url)"
 INSTANCE_ID="$($TF output -raw instance_id)"
 REGISTRY="${APP_REPO%%/*}"
+JAVA_HOME="${JAVA_HOME:-/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home}"
+export JAVA_HOME
 
-echo "==> building jar"
-(cd "$ROOT" && JAVA_HOME="${JAVA_HOME:-/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home}" \
-  mvn -s ~/.m2/manager_settings.xml -q -pl Application -am package -DskipTests)
+mvn_in() {
+  local dir="$1"
+  shift
+  (cd "$dir" && mvn -s ~/.m2/manager_settings.xml -q -DskipTests "$@")
+}
+
+echo "==> building jars"
+mvn_in "$ROOT" -pl Application,ReturningTrackManager/ReturningTrackManagerImpl,Common -am install
+mvn_in "$ROOT/RouteTrackerFlow" -pl RouteTrackerFlowImpl -am package
+mvn_in "$ROOT/PalletHandlingManager" -pl PalletHandlingManagerCore -am package spring-boot:repackage
 
 aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$REGISTRY"
 
-echo "==> application image $TAG"
-docker buildx build --platform linux/amd64 -f "$ROOT/infra/ec2/Dockerfile.app" \
-  -t "$APP_REPO:$TAG" -t "$APP_REPO:latest" --push "$ROOT/Application/target"
+push_service() {
+  local name="$1" target="$2" jar="$3"
+  echo "==> $name image $TAG"
+  docker buildx build --platform linux/amd64 -f "$ROOT/infra/ec2/Dockerfile.app" --build-arg JAR="$jar" \
+    -t "$REGISTRY/manager-$name:$TAG" -t "$REGISTRY/manager-$name:latest" --push "$target"
+}
+
+push_service application "$ROOT/Application/target" Application-1.0.0-RC-SNAPSHOT.jar
+push_service returning-manager "$ROOT/ReturningTrackManager/ReturningTrackManagerImpl/target" ReturningTrackManagerImpl-1.0.0-RC-SNAPSHOT.jar
+push_service route-tracker "$ROOT/RouteTrackerFlow/RouteTrackerFlowImpl/target" RouteTrackerFlowImpl-1.0.0-RC-SNAPSHOT.jar
+push_service pallet-handling-manager "$ROOT/PalletHandlingManager/PalletHandlingManagerCore/target" PalletHandlingManagerCore-1.0.0-RC-SNAPSHOT.jar
 
 echo "==> gui image $TAG"
 GUI_DIR="$ROOT/../managerv2gui"
@@ -29,12 +45,12 @@ GUI_CTX="$(mktemp -d)"
 trap 'rm -rf "$GUI_CTX"' EXIT
 (cd "$GUI_DIR" && GENERATE_SOURCEMAP=false \
   REACT_APP_SERVER_URL=/v1/api \
-  REACT_APP_GATEWAY_URL=/v1/api \
+  REACT_APP_GATEWAY_URL=/gateway \
   REACT_APP_ENVIRONMENT=production \
   BUILD_PATH="$GUI_CTX/build" npm run build)
-cp "$GUI_DIR/docker/nginx/default.conf" "$GUI_CTX/default.conf"
+cp "$ROOT/infra/ec2/nginx.conf" "$GUI_CTX/default.conf"
 docker buildx build --platform linux/amd64 -f "$ROOT/infra/ec2/Dockerfile.gui" \
-  -t "$GUI_REPO:$TAG" -t "$GUI_REPO:latest" --push "$GUI_CTX"
+  -t "$REGISTRY/manager-gui:$TAG" -t "$REGISTRY/manager-gui:latest" --push "$GUI_CTX"
 
 echo "==> deploying $TAG to $INSTANCE_ID"
 COMPOSE_B64="$(base64 < "$ROOT/infra/ec2/docker-compose.yml" | tr -d '\n')"

@@ -10,6 +10,7 @@ aws secretsmanager get-secret-value --region "$REGION" --secret-id "$SECRET_ID" 
   | jq -r 'to_entries[] | "\(.key)=\(.value)"' > .env
 {
   echo "AWS_REGION=$REGION"
+  echo "REGISTRY=$REGISTRY"
   echo "APP_IMAGE=$APP_IMAGE"
   echo "GUI_IMAGE=$GUI_IMAGE"
   echo "IMAGE_TAG=${1:-latest}"

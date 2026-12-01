@@ -7,7 +7,7 @@ locals {
 # ---------- ECR ----------
 
 resource "aws_ecr_repository" "app" {
-  for_each = toset(["application", "gui"])
+  for_each = toset(["application", "gui", "returning-manager", "route-tracker", "pallet-handling-manager"])
 
   name                 = "${var.project}-${each.key}"
   image_tag_mutability = "MUTABLE"
@@ -64,6 +64,7 @@ resource "aws_secretsmanager_secret_version" "app" {
       SPRING_DATASOURCE_URL      = "jdbc:aws-wrapper:postgresql://${data.aws_rds_cluster.db.endpoint}:5432/${var.db_name}?wrapperPlugins=iam&sslmode=require"
       SPRING_DATASOURCE_USERNAME = var.db_username
       SPRING_DATASOURCE_PASSWORD = ""
+      DB_ENDPOINT                = data.aws_rds_cluster.db.endpoint
       REDIS_PASSWORD             = random_password.redis.result
       # Same format as scripts/generate-dev-secrets.sh: base64 body without PEM header and newlines
       JWT_PRIVATE_KEY = replace(replace(tls_private_key.jwt.private_key_pem_pkcs8, "/-----[A-Z ]+-----/", ""), "\n", "")

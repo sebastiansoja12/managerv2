@@ -1,48 +1,98 @@
 # Production stack on the EC2 host. Secrets come from .env, written by deploy.sh from Secrets Manager.
 name: manager
 
+x-service-env: &service-env
+  AWS_REGION: ${AWS_REGION}
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+  EUREKA_CLIENT_ENABLED: "false"
+  MAIL_ENABLED: "false"
+  MANAGEMENT_TRACING_ENABLED: "false"
+  OTEL_SDK_DISABLED: "true"
+  OTEL_TRACES_EXPORTER: none
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+
+x-iam-datasource: &iam-datasource
+  SPRING_DATASOURCE_DRIVER_CLASS_NAME: software.amazon.jdbc.Driver
+  SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+  SPRING_DATASOURCE_PASSWORD: ""
+
 services:
   application:
-    image: ${APP_IMAGE}:${IMAGE_TAG:-latest}
+    image: ${REGISTRY}/manager-application:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file: .env
     environment:
+      <<: [*service-env, *iam-datasource]
       SPRING_PROFILES_ACTIVE: dev
-      SPRING_DATASOURCE_DRIVER_CLASS_NAME: software.amazon.jdbc.Driver
-      AWS_REGION: ${AWS_REGION}
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       REDIS_HOST: redis
       REDIS_PORT: "6379"
-      EUREKA_CLIENT_ENABLED: "false"
-      MAIL_ENABLED: "false"
       AUTH_COOKIE_SECURE: "false"
-      MANAGEMENT_TRACING_ENABLED: "false"
-      OTEL_SDK_DISABLED: "true"
-      OTEL_TRACES_EXPORTER: none
       AUTH_CORS_ALLOWED_ORIGINS: ${PUBLIC_URL}
       AUTH_INVITATION_URL: ${PUBLIC_URL}/set-password
       REROUTE_SHIPMENT_EDIT_URL: ${PUBLIC_URL}/shipment-edit
       BILLING_PAYMENT_SUCCESS_URL: ${PUBLIC_URL}/payment/success
       BILLING_PAYMENT_CANCEL_URL: ${PUBLIC_URL}/payment/cancel
-      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
-    mem_limit: 4g
+      ROUTELOG_URL: http://route-tracker:8082/v1/api/routes
+      RETURNING_SERVICE_URL: http://returning-manager:8070
+      PALLET_HANDLING_MANAGER_URL: http://pallet-handling-manager:8071
+    mem_limit: 3g
     depends_on:
       redis:
         condition: service_healthy
       kafka:
         condition: service_healthy
-    networks:
-      default:
-        # The GUI nginx config proxies to host.docker.internal:8080; this alias points it at this container.
-        aliases: [host.docker.internal]
+
+  returning-manager:
+    image: ${REGISTRY}/manager-returning-manager:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      <<: [*service-env, *iam-datasource]
+      SPRING_DATASOURCE_URL: jdbc:aws-wrapper:postgresql://${DB_ENDPOINT}:5432/rm?wrapperPlugins=iam&sslmode=require
+      ROUTELOG_URL: http://route-tracker:8082
+      SHIPMENT_URL: http://application:8080
+      RETURNTOKEN_URL: http://application:8080
+    mem_limit: 768m
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  route-tracker:
+    image: ${REGISTRY}/manager-route-tracker:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      <<: [*service-env, *iam-datasource]
+      SPRING_DATASOURCE_URL: jdbc:aws-wrapper:postgresql://${DB_ENDPOINT}:5432/rt?wrapperPlugins=iam&sslmode=require
+    mem_limit: 768m
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  pallet-handling-manager:
+    image: ${REGISTRY}/manager-pallet-handling-manager:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      <<: *service-env
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/warehouse
+      SPRING_MONGODB_URI: mongodb://mongo:27017/warehouse
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_DATA_MONGODB_CORE_MONGOTEMPLATE: INFO
+    mem_limit: 768m
+    depends_on:
+      kafka:
+        condition: service_healthy
+      mongo:
+        condition: service_started
 
   gui:
-    image: ${GUI_IMAGE}:${IMAGE_TAG:-latest}
+    image: ${REGISTRY}/manager-gui:${IMAGE_TAG:-latest}
     restart: unless-stopped
     ports:
       - "80:80"
     depends_on:
       - application
+      - returning-manager
+      - route-tracker
+      - pallet-handling-manager
 
   redis:
     image: redis:7.4-alpine
@@ -54,6 +104,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    mem_limit: 512m
+    volumes:
+      - mongo_data:/data/db
 
   kafka:
     image: apache/kafka:3.9.1
@@ -82,3 +140,4 @@ services:
 
 volumes:
   kafka_data:
+  mongo_data:
