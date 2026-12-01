@@ -1,0 +1,4 @@
+region  = "eu-north-1"
+project = "manager"
+
+db_cluster_identifier = "database-1"
