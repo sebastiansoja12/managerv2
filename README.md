@@ -9,6 +9,21 @@ operations. The repository is a multi-module Maven project. The main runtime is
 the `Application` module, which assembles the domain modules into one API served
 under `/v1/api`.
 
+## Production Environment
+
+The production environment runs at **https://app.managerv2.net**.
+
+- AWS `eu-north-1`: one EC2 host runs `Application`, `ReturningTrackManager`, `RouteTrackerFlow`,
+  `PalletHandlingManager`, the GUI (nginx), Redis, Kafka and MongoDB with Docker Compose.
+- PostgreSQL is Aurora Serverless v2 (databases `manager`, `rm`, `rt`). Services log in with IAM tokens through the
+  AWS Advanced JDBC Wrapper, without passwords.
+- Cloudflare proxies the domain and serves the public certificate. The host accepts traffic only from Cloudflare and
+  nginx uses a Cloudflare Origin certificate.
+- Infrastructure is Terraform in `infra/terraform`, the runtime stack is in `infra/ec2`. Deploy with
+  `scripts/aws/build-and-push.sh`: it builds the jars and the GUI, pushes the images to ECR and restarts the host
+  through SSM.
+- Not deployed: Eureka, Gateway (nginx routes `/gateway/<service>/` instead) and DeliveryProtection.
+
 ## About the Backend
 
 Manager 2.0 runs the day-to-day work of a parcel logistics operator. The backend

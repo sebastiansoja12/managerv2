@@ -9,6 +9,21 @@ Das Repository ist ein Maven-Projekt mit mehreren Modulen. Die Hauptanwendung is
 das Modul `Application`, das die Domänenmodule zu einer API unter `/v1/api`
 zusammenführt.
 
+## Produktionsumgebung
+
+Die Produktionsumgebung läuft unter **https://app.managerv2.net**.
+
+- AWS `eu-north-1`: Ein EC2-Host betreibt mit Docker Compose `Application`, `ReturningTrackManager`,
+  `RouteTrackerFlow`, `PalletHandlingManager`, die GUI (nginx), Redis, Kafka und MongoDB.
+- PostgreSQL ist Aurora Serverless v2 (Datenbanken `manager`, `rm`, `rt`). Die Dienste melden sich mit IAM-Tokens
+  über den AWS Advanced JDBC Wrapper an, ohne Passwörter.
+- Cloudflare leitet die Domain weiter und stellt das öffentliche Zertifikat bereit. Der Host nimmt nur Verkehr von
+  Cloudflare an, nginx nutzt ein Cloudflare-Origin-Zertifikat.
+- Die Infrastruktur ist Terraform in `infra/terraform`, der Container-Stack liegt in `infra/ec2`. Deployment mit
+  `scripts/aws/build-and-push.sh`: Es baut die JARs und die GUI, lädt die Images in ECR hoch und startet den Host
+  über SSM neu.
+- Nicht bereitgestellt: Eureka, Gateway (stattdessen leitet nginx `/gateway/<dienst>/` weiter) und DeliveryProtection.
+
 ## Über das Backend
 
 Manager 2.0 steuert die tägliche Arbeit eines Paketlogistik-Betreibers. Das
