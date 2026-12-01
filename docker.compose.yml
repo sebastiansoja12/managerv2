@@ -2,7 +2,7 @@ name: managerv2
 
 services:
   postgresql:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     container_name: manager-postgresql
     restart: unless-stopped
     # logical: lets Debezium read the outbox from the WAL; the slot limit stops a stopped connector from filling the disk
@@ -22,6 +22,17 @@ services:
       interval: 10s
       timeout: 5s
       retries: 20
+    networks:
+      - manager_network
+
+  ollama:
+    image: ollama/ollama:0.12.6
+    container_name: manager-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
     networks:
       - manager_network
 
@@ -353,3 +364,4 @@ volumes:
   postgresql_data:
   mongo_data:
   elasticsearch_data:
+  ollama_data:
