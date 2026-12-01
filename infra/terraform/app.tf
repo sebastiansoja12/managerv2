@@ -145,12 +145,12 @@ resource "aws_security_group" "app" {
 
 # ---------- EC2 ----------
 
-data "aws_ssm_parameter" "al2023_arm" {
-  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
+data "aws_ssm_parameter" "al2023" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
 resource "aws_instance" "app" {
-  ami                    = data.aws_ssm_parameter.al2023_arm.value
+  ami                    = data.aws_ssm_parameter.al2023.value
   instance_type          = var.instance_type
   subnet_id              = module.network.public_subnet_id
   vpc_security_group_ids = [aws_security_group.app.id]
@@ -178,12 +178,12 @@ resource "aws_instance" "app" {
     compose_file  = file("${path.module}/../ec2/docker-compose.yml")
     deploy_script = file("${path.module}/../ec2/deploy.sh")
   })
-  user_data_replace_on_change = true
 
   tags = { Name = "${var.project}-app" }
 
   lifecycle {
-    ignore_changes = [ami]
+    # user-data only bootstraps the host; build-and-push.sh uploads docker-compose.yml and deploy.sh on every deploy
+    ignore_changes = [ami, user_data]
   }
 }
 

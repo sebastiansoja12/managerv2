@@ -11,9 +11,9 @@ variable "project" {
 }
 
 variable "instance_type" {
-  description = "Typ instancji EC2 (ARM/Graviton - obrazy budowane jako linux/arm64)"
+  description = "Typ instancji EC2 (x86_64 - obrazy budowane jako linux/amd64; konto na free planie dopuszcza tylko typy free-tier)"
   type        = string
-  default     = "t4g.large"
+  default     = "m7i-flex.large"
 }
 
 variable "http_allowed_cidrs" {

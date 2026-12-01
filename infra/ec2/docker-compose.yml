@@ -16,6 +16,9 @@ services:
       EUREKA_CLIENT_ENABLED: "false"
       MAIL_ENABLED: "false"
       AUTH_COOKIE_SECURE: "false"
+      MANAGEMENT_TRACING_ENABLED: "false"
+      OTEL_SDK_DISABLED: "true"
+      OTEL_TRACES_EXPORTER: none
       AUTH_CORS_ALLOWED_ORIGINS: ${PUBLIC_URL}
       AUTH_INVITATION_URL: ${PUBLIC_URL}/set-password
       REROUTE_SHIPMENT_EDIT_URL: ${PUBLIC_URL}/shipment-edit

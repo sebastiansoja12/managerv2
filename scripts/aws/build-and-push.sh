@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the application jar + GUI, pushes linux/arm64 images to ECR and redeploys the EC2 host via SSM.
+# Builds the application jar + GUI, pushes linux/amd64 images to ECR and redeploys the EC2 host via SSM.
 # Usage: scripts/aws/build-and-push.sh [tag]
 set -euo pipefail
 
@@ -20,20 +20,28 @@ echo "==> building jar"
 aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$REGISTRY"
 
 echo "==> application image $TAG"
-docker buildx build --platform linux/arm64 -f "$ROOT/infra/ec2/Dockerfile.app" \
-  -t "$APP_REPO:$TAG" -t "$APP_REPO:latest" --push "$ROOT"
+docker buildx build --platform linux/amd64 -f "$ROOT/infra/ec2/Dockerfile.app" \
+  -t "$APP_REPO:$TAG" -t "$APP_REPO:latest" --push "$ROOT/Application/target"
 
 echo "==> gui image $TAG"
-docker buildx build --platform linux/arm64 \
-  --build-arg REACT_APP_SERVER_URL=/v1/api \
-  --build-arg REACT_APP_GATEWAY_URL=/v1/api \
-  --build-arg REACT_APP_ENVIRONMENT=production \
-  -t "$GUI_REPO:$TAG" -t "$GUI_REPO:latest" --push "$ROOT/../managerv2gui"
+GUI_DIR="$ROOT/../managerv2gui"
+GUI_CTX="$(mktemp -d)"
+trap 'rm -rf "$GUI_CTX"' EXIT
+(cd "$GUI_DIR" && GENERATE_SOURCEMAP=false \
+  REACT_APP_SERVER_URL=/v1/api \
+  REACT_APP_GATEWAY_URL=/v1/api \
+  REACT_APP_ENVIRONMENT=production \
+  BUILD_PATH="$GUI_CTX/build" npm run build)
+cp "$GUI_DIR/docker/nginx/default.conf" "$GUI_CTX/default.conf"
+docker buildx build --platform linux/amd64 -f "$ROOT/infra/ec2/Dockerfile.gui" \
+  -t "$GUI_REPO:$TAG" -t "$GUI_REPO:latest" --push "$GUI_CTX"
 
 echo "==> deploying $TAG to $INSTANCE_ID"
+COMPOSE_B64="$(base64 < "$ROOT/infra/ec2/docker-compose.yml" | tr -d '\n')"
+DEPLOY_B64="$(base64 < "$ROOT/infra/ec2/deploy.sh" | tr -d '\n')"
 CMD_ID="$(aws ssm send-command --region "$REGION" --instance-ids "$INSTANCE_ID" \
   --document-name AWS-RunShellScript \
-  --parameters "commands=[\"/opt/manager/deploy.sh $TAG\"]" \
+  --parameters "commands=[\"echo $COMPOSE_B64 | base64 -d > /opt/manager/docker-compose.yml\",\"echo $DEPLOY_B64 | base64 -d > /opt/manager/deploy.sh\",\"chmod +x /opt/manager/deploy.sh\",\"/opt/manager/deploy.sh $TAG\"]" \
   --query Command.CommandId --output text)"
 aws ssm wait command-executed --region "$REGION" --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" || true
 aws ssm get-command-invocation --region "$REGION" --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
