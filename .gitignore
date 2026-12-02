@@ -108,3 +108,13 @@ application-local.properties
 
 # graphify knowledge-graph output/cache
 graphify-out/
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+*.tfplan
+tfplan

@@ -1,0 +1,31 @@
+#!/bin/bash
+set -euxo pipefail
+
+dnf install -y docker jq
+systemctl enable --now docker
+
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64 \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+mkdir -p ${app_dir}
+cat > ${app_dir}/host.env <<'HOSTENV'
+REGION=${region}
+SECRET_ID=${secret_id}
+REGISTRY=${registry}
+APP_IMAGE=${app_image}
+GUI_IMAGE=${gui_image}
+HOSTENV
+
+cat > ${app_dir}/docker-compose.yml <<'COMPOSE'
+${compose_file}
+COMPOSE
+
+cat > ${app_dir}/deploy.sh <<'DEPLOY'
+${deploy_script}
+DEPLOY
+chmod +x ${app_dir}/deploy.sh
+
+# First boot: images may not be pushed yet, so a failure here is expected and not fatal.
+${app_dir}/deploy.sh || true

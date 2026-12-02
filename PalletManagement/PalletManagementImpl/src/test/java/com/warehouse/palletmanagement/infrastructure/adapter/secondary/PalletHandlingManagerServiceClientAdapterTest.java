@@ -58,6 +58,7 @@ class PalletHandlingManagerServiceClientAdapterTest {
               "grossWeight": {"value": 120.5, "unit": "KG"},
               "maxGrossWeight": null,
               "refrigerated": false,
+              "mixedDestinationsAllowed": false,
               "created": "2026-10-17T10:00:00Z",
               "modified": "2026-10-17T10:05:00Z"
             }

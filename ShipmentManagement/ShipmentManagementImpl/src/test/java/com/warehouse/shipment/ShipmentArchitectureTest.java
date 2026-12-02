@@ -557,7 +557,8 @@ class ShipmentArchitectureTest {
         assertThat(OutboxEventStatus.values()).containsExactly(
                 OutboxEventStatus.PENDING,
                 OutboxEventStatus.PUBLISHED,
-                OutboxEventStatus.DEAD);
+                OutboxEventStatus.DEAD,
+                OutboxEventStatus.CAPTURED);
         final String outboxMigration = Files.readString(Path.of(
                 "../../Application/src/main/resources/changelog/db/postgresql/changes/2026-11-18-integration-event-outbox.xml"));
         assertThat(outboxMigration)

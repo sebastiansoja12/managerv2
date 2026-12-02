@@ -9,6 +9,20 @@ i logistycznych. Repozytorium jest wielomodułowym projektem Maven. Główną ap
 jest moduł `Application`, który łączy moduły domenowe w jedno API dostępne pod
 `/v1/api`.
 
+## Środowisko produkcyjne
+
+Środowisko produkcyjne działa pod adresem **https://app.managerv2.net**.
+
+- AWS `eu-north-1`: jedna maszyna EC2 uruchamia przez Docker Compose `Application`, `ReturningTrackManager`,
+  `RouteTrackerFlow`, `PalletHandlingManager`, GUI (nginx), Redis, Kafkę i MongoDB.
+- PostgreSQL to Aurora Serverless v2 (bazy `manager`, `rm`, `rt`). Serwisy logują się tokenami IAM przez
+  AWS Advanced JDBC Wrapper, bez haseł.
+- Cloudflare przekazuje ruch do domeny i wystawia publiczny certyfikat. Serwer przyjmuje ruch tylko z Cloudflare,
+  a nginx używa certyfikatu Cloudflare Origin.
+- Infrastruktura to Terraform w `infra/terraform`, konfiguracja kontenerów jest w `infra/ec2`. Deploy robi
+  `scripts/aws/build-and-push.sh`: buduje jary i GUI, wysyła obrazy do ECR i restartuje serwer przez SSM.
+- Niewdrożone: Eureka, Gateway (zamiast niego nginx kieruje `/gateway/<serwis>/`) i DeliveryProtection.
+
 ## O backendzie
 
 Manager 2.0 obsługuje codzienną pracę operatora logistyki paczkowej. Backend
