@@ -160,7 +160,7 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
             final ShipmentId relatedShipmentId = shipment.snapshot().shipmentRelatedId();
             final ShipmentId newShipmentId = relatedShipmentId == null ? shipmentId : relatedShipmentId;
 
-            return new ShipmentRejectResponseItemDto(shipmentId.getValue(), newShipmentId.getValue(), shipment.getExternalRouteId() != null, true, null,
+            return new ShipmentRejectResponseItemDto(shipmentId.getValue(), newShipmentId.getValue(), true, true, null,
                     trackingNumber(relatedShipmentId == null ? shipment : loadRelatedShipment(relatedShipmentId)));
         } catch (final RuntimeException e) {
             return new ShipmentRejectResponseItemDto(shipmentId.getValue(), shipmentId.getValue(), false, false,
