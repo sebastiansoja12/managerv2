@@ -52,6 +52,21 @@ procesy, urządzenia, oddziały, kurierów i konfigurację, a kierownikom także
 
 **Kafka UI**: tematy zdarzeń integracyjnych (przesyłki, doręczenia, palety, zwroty, dziennik audytu) wraz z tematami DLT, dostępne na porcie `8090` w stosie Docker.
 
+## Architektura heksagonalna
+
+Moduły biznesowe są zbudowane według architektury heksagonalnej (porty i adaptery). Przykład: moduł przesyłek
+(`ShipmentManagementImpl`).
+
+[![Architektura heksagonalna modułu przesyłek](docs/architecture/hexagonal-shipment.pl.png)](docs/architecture/hexagonal-shipment.pl.png)
+
+1. Adapter primary (kontroler REST, listener Kafki, `ShipmentApiServiceAdapter`) przyjmuje żądanie i woła port primary (`ShipmentPort`).
+2. Serwis aplikacyjny (`ShipmentCreationService`) wykonuje operację na agregacie `Shipment`.
+3. Zapis, wycena i publikacja zdarzeń idą przez porty secondary (`ShipmentRepository`, `ShipmentPricingServicePort`, `DomainEventPublisher`).
+4. Adaptery secondary (JPA, Billing, outbox Kafki) implementują te porty.
+5. Zdarzenia domenowe (`ShipmentCreated`) przechodzą przez proces translacji na zdarzenia integracyjne (`ShipmentIntegrationEventTranslator` → `ShipmentCreatedIntegrationEvent`) i dopiero te trafiają przez outbox na Kafkę, zob. [Zdarzenia domenowe i integracyjne](#zdarzenia-domenowe-i-integracyjne).
+
+Zasady: `AGENTS.md`. Granice sprawdza `ArchitectureTest`.
+
 ## Zdarzenia domenowe i integracyjne
 
 **Zdarzenie domenowe** (`DomainEvent`) to wewnętrzny fakt jednego kontekstu, na przykład
