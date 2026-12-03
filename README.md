@@ -53,6 +53,21 @@ processes, devices, departments, couriers and configuration, and, for managers, 
 
 **Kafka UI**: integration event topics (shipments, deliveries, pallets, returns, audit log) with their dead-letter topics, available on port `8090` in the Docker stack.
 
+## Hexagonal Architecture
+
+Business modules follow the hexagonal architecture (ports and adapters). Example: the shipment module
+(`ShipmentManagementImpl`).
+
+[![Hexagonal architecture of the shipment module](docs/architecture/hexagonal-shipment.en.png)](docs/architecture/hexagonal-shipment.en.png)
+
+1. A primary adapter (REST controller, Kafka listener, `ShipmentApiServiceAdapter`) receives the request and calls a primary port (`ShipmentPort`).
+2. An application service (`ShipmentCreationService`) performs the operation on the `Shipment` aggregate.
+3. Saving, pricing and event publishing go through secondary ports (`ShipmentRepository`, `ShipmentPricingServicePort`, `DomainEventPublisher`).
+4. Secondary adapters implement the secondary ports (JPA, Billing, Kafka outbox).
+5. Domain events (`ShipmentCreated`) are translated into integration events (`ShipmentIntegrationEventTranslator` → `ShipmentCreatedIntegrationEvent`), and only those go through the outbox to Kafka, see [Domain Events and Integration Events](#domain-events-and-integration-events).
+
+Rules: `AGENTS.md`. `ArchitectureTest` checks the boundaries.
+
 ## Domain Events and Integration Events
 
 A **domain event** (`DomainEvent`) is an internal fact of one bounded context, for example
