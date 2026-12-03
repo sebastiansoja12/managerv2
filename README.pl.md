@@ -2,7 +2,7 @@
 
 [English](README.md) | **Polski** | [Deutsch](README.de.md)
 
-**Wersja rozwojowa 1.0.0-RC - 26 listopada 2026**
+**Wersja przed wydaniem 1.0.0-RC - 26 listopada 2026**
 
 Manager 2.0 to backend w Java 21 / Spring Boot do obsługi operacji magazynowych
 i logistycznych. Repozytorium jest wielomodułowym projektem Maven. Główną aplikacją
@@ -19,8 +19,8 @@ jest moduł `Application`, który łączy moduły domenowe w jedno API dostępne
   AWS Advanced JDBC Wrapper, bez haseł.
 - Cloudflare przekazuje ruch do domeny i wystawia publiczny certyfikat. Serwer przyjmuje ruch tylko z Cloudflare,
   a nginx używa certyfikatu Cloudflare Origin.
-- Infrastruktura to Terraform w `infra/terraform`, konfiguracja kontenerów jest w `infra/ec2`. Deploy robi
-  `scripts/aws/build-and-push.sh`: buduje jary i GUI, wysyła obrazy do ECR i restartuje serwer przez SSM.
+- Infrastruktura to Terraform w `infra/terraform`, konfiguracja kontenerów jest w `infra/ec2`. Deploy odbywa się przez
+  `scripts/aws/build-and-push.sh`, który buduje jary i GUI, wysyła obrazy do ECR i restartuje serwer przez SSM.
 - Niewdrożone: Eureka, Gateway (zamiast niego nginx kieruje `/gateway/<serwis>/`) i DeliveryProtection.
 
 ## O backendzie
@@ -34,7 +34,8 @@ punktami odbioru i paczkomatami, użytkownikami, rolami i sparowanymi terminalam
 Kurierzy i magazynierzy skanują paczki na terminalach mobilnych przez endpoint
 SOAP, a pracownicy biura korzystają z GUI w React przez REST.
 
-Moduły domenowe komunikują się zdarzeniami Kafka, więc modele odczytu, dziennik
+Moduły domenowe komunikują się zdarzeniami integracyjnymi na Kafce, tłumaczonymi z ich
+wewnętrznych zdarzeń domenowych, więc modele odczytu, dziennik
 audytu, logi procesów i powiadomienia e-mail są aktualne bez ścisłego powiązania
 modułów. Każde żądanie działa w kontekście jednego operatora, co oddziela dane
 różnych firm. Serwer MCP pozwala asystentom AI wyszukiwać przesyłki, trasy, dostawy,
@@ -49,7 +50,52 @@ procesy, urządzenia, oddziały, kurierów i konfigurację, a kierownikom także
 
 [![Tematy Kafka w Kafka UI](docs/screenshots/kafka-topics.png)](docs/screenshots/kafka-topics.png)
 
-**Kafka UI**: tematy zdarzeń domenowych (przesyłki, doręczenia, palety, zwroty, dziennik audytu) wraz z tematami DLT, dostępne na porcie `8090` w stosie Docker.
+**Kafka UI**: tematy zdarzeń integracyjnych (przesyłki, doręczenia, palety, zwroty, dziennik audytu) wraz z tematami DLT, dostępne na porcie `8090` w stosie Docker.
+
+## Zdarzenia domenowe i integracyjne
+
+**Zdarzenie domenowe** (`DomainEvent`) to wewnętrzny fakt jednego kontekstu, na przykład
+`DeliveryCreated`. Znajduje się w `*.domain.event`, jest publikowane w procesie i nigdy nie opuszcza
+modułu. **Zdarzenie integracyjne** (`IntegrationEvent`) to publiczny, wersjonowany kontrakt między
+modułami, na przykład `DeliveryCreatedIntegrationEvent` w `LogisticsOrchestratorApi`. Na Kafkę
+trafiają wyłącznie zdarzenia integracyjne; każdy temat w Kafka UI zawiera zdarzenia integracyjne.
+
+Translacja przebiega tak:
+
+1. Serwis aplikacyjny zmienia i zapisuje agregat, a następnie publikuje zdarzenie domenowe przez
+   `DomainEventPublisher`. `SpringDomainEventPublisher` przekazuje je do Springowego
+   `ApplicationEventPublisher`, synchronicznie i w transakcji biznesowej.
+2. `DomainEventTranslationBridge` odbiera każde `DomainEvent` i pyta
+   `IntegrationEventTranslationRegistry` o jego translacje. Translatory to beany w
+   `*.application.listener` (na przykład `DeliveryIntegrationEventTranslator`,
+   `DeliveryAuditLogTranslator`, `SupplierIntegrationEventTranslator`) z metodami oznaczonymi
+   `@IntegrationEventTranslation`: jeden parametr `DomainEvent`, wynik `IntegrationEvent` lub ich
+   kolekcja, `null`, gdy nic nie ma być publikowane. Rejestr sprawdza sygnatury przy starcie. To samo
+   zdarzenie domenowe może obsłużyć kilka translatorów, więc jedna zmiana może dać zdarzenie modułu
+   i `AuditLogEntryIntegrationEvent`.
+3. Każde zdarzenie integracyjne deklaruje typ, wersję i temat przez
+   `@IntegrationEventType(value = "delivery.created", version = 1, topic = DeliveryTopics.EVENTS)`.
+4. `IntegrationEventPublisher` (`IntegrationEventOutboxAdapter`) wymaga trwającej transakcji
+   (`Propagation.MANDATORY`) i zapisuje zdarzenie z metadanymi i nagłówkami śledzenia w tabeli
+   outboxa. Wycofana operacja biznesowa nigdy więc nie publikuje swoich zdarzeń.
+5. Po commicie `OutboxRelay` wysyła zapisane zdarzenia na Kafkę: partiami, pod blokadą PostgreSQL
+   (`PostgresOutboxRelayLock`), w kolejności per klucz, z ograniczonym wykładniczym opóźnieniem
+   (`OutboxRetryPolicy`). Zdarzenia, którym skończyły się ponowienia, trafiają do `outbox.dead`
+   (`KafkaOutboxDeadLetterAdapter`). Zmienna systemowa `outbox.publisher` przełącza między relayem
+   (`RELAY`) a change data capture (`DEBEZIUM`).
+6. Konsumenci w innych modułach odbierają typowane zdarzenie przez
+   `@IntegrationEventListener(group = "...")`, na przykład `MailKafkaListener` lub
+   `AuditLogKafkaEventListener`. Każda grupa ma własne tematy ponowień i DLT
+   (`<topic>.<group>.retry-<n>`, `<topic>.<group>.dlt`, zob. `IntegrationEventRetryTopics`).
+
+**Gwarancja spójności:** zapis zasobu i zapis zdarzenia w outboxie to jedna transakcja bazodanowa.
+Nie ma stanu, w którym zasób się zmienił, a zdarzenie zginęło, ani zdarzenia o zmianie, która się
+nie zapisała. Kafka nie bierze udziału w tej transakcji; relay dostarcza zdarzenia później
+(at-least-once), więc konsument może otrzymać to samo zdarzenie więcej niż raz.
+
+Zdarzenie integracyjne składa się z klasy w module `Api` modułu-właściciela (`*.api.event`) oznaczonej
+`@IntegrationEventType`, metody `@IntegrationEventTranslation` w translatorze modułu i metody
+`@IntegrationEventListener` w każdym module odbiorcy.
 
 ## Technologie
 
@@ -59,7 +105,7 @@ procesy, urządzenia, oddziały, kurierów i konfigurację, a kierownikom także
 - Spring Cloud 2025.1.4
 - Spring Web, Security, Validation, Actuator i OpenFeign
 - Spring Data JPA/JDBC, Liquibase i PostgreSQL
-- Kafka do zdarzeń domenowych i synchronizacji modelu odczytu przesyłek
+- Kafka do zdarzeń integracyjnych (transakcyjny outbox) i synchronizacji modelu odczytu przesyłek
 - Wykrywanie serwisów Eureka i lekki serwis Gateway
 - MapStruct i springdoc OpenAPI
 
@@ -167,11 +213,11 @@ Szablony używają znaczników `{{variable}}` i opcjonalnych sekcji `{{#variable
 (np. `shipment.status.prepared.recipient`). Język odbiorcy ustalany jest na podstawie kodu kraju
 strony (`MAIL_COUNTRY_LOCALES`), z przejściem na język, a potem na `MAIL_DEFAULT_LOCALE`.
 
-Praca lokalna: `docker compose -f docker.compose.yml up -d mailhog` uruchamia MailHog (SMTP `localhost:1025`,
-interfejs WWW http://localhost:8025), a profil `dev` wysyła tam każdego maila, więc nic nie opuszcza Twojego komputera.
-Aby użyć prawdziwego serwera SMTP, skopiuj `application-local.properties.example` do `application-local.properties`
-(ignorowany przez git, importowany przez profil `dev` z katalogu roboczego lub nadrzędnego) i uzupełnij dane
-skrzynki. Zmienne środowiskowe nadpisują oba pliki.
+Lokalnie profil `dev` wysyła każdego maila do MailHoga (SMTP `localhost:1025`, interfejs WWW
+http://localhost:8025, serwis `mailhog` w `docker.compose.yml`), więc żaden mail nie opuszcza komputera.
+Prawdziwy serwer SMTP konfiguruje się w `application-local.properties` (wzór:
+`application-local.properties.example`; ignorowany przez git, importowany przez profil `dev` z katalogu
+roboczego lub nadrzędnego). Zmienne środowiskowe nadpisują oba pliki.
 
 - `MAIL_ENABLED` (domyślnie `false`, `true` w profilu `dev`; przy `false` maile są tylko logowane)
 - `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_SMTP_SSL`
@@ -231,19 +277,15 @@ Zatrzymanie wszystkich serwisów z zachowaniem kontenerów i wolumenów baz dany
 docker compose -f docker.compose.yml stop
 ```
 
-Istniejące kontenery uruchomisz ponownie przez `docker compose -f docker.compose.yml start`. Aby zatrzymać
-i usunąć kontenery oraz sieć stosu, użyj `docker compose -f docker.compose.yml down`; nazwane wolumeny
-baz danych zostają, chyba że jawnie podasz `--volumes`.
+`docker compose -f docker.compose.yml start` ponownie uruchamia istniejące kontenery.
+`docker compose -f docker.compose.yml down` usuwa kontenery i sieć stosu; nazwane wolumeny baz danych
+zostają, o ile nie podano `--volumes`.
 
-Stos jest zdefiniowany w `docker.compose.yml`. Nazwa projektu pozostaje
-`managerv2`, zgodnie z istniejącymi kontenerami i konfiguracją Docker Desktop.
-
-Stos zawiera PostgreSQL, MongoDB, ZooKeeper, Kafkę, Kafka UI, MailHog (http://localhost:8025), Eureka,
-Gateway, Software Configuration, Returning Manager i Route Tracker. Główną
-aplikację `Application` uruchamia się osobno według powyższych instrukcji.
-
-Starsze kontenery Elasticsearch i Kibana mogą nadal być widoczne w Docker Desktop
-w tym projekcie, ale nie są już zdefiniowane w tej konfiguracji Compose.
+Stos jest zdefiniowany w `docker.compose.yml` pod nazwą projektu `managerv2`. Zawiera PostgreSQL,
+MongoDB, Redis, ZooKeeper, Kafkę, Kafka UI, Debezium Connect, MailHog (http://localhost:8025), Jaeger,
+Elasticsearch, Kibanę, `event-journal` (Logstash indeksujący każdy temat Kafki wraz z nagłówkami do
+indeksów Elasticsearch `manager-events-*`, przeglądanych w Kibanie), Ollamę, Eureka, Gateway, Returning
+Manager i Route Tracker. Główna aplikacja `Application` działa poza stosem (zob. Budowanie i uruchamianie).
 
 Główny `Dockerfile` i `Application/Dockerfile` budują jar głównej aplikacji
 `Application` i wystawiają port `8080`.
@@ -303,13 +345,13 @@ Przykład: `{"enabled":true,"modules":{"SHIPMENTS":"READ"}}`; pominięte obszary
 Obszary: `PROFILE`, `SHIPMENTS`, `PROCESSES`, `DEVICES`, `DEPARTMENTS`, `DELIVERIES`, `COURIERS`, `CONFIGURATION`.
 Liquibase tworzy `mcp_access_policies` i `mcp_module_permissions`. Brak polityki zachowuje dotychczasowy dostęp.
 Rola i `MCP_WRITE_ENABLED` nadal obowiązują. `tools/list` ukrywa niedozwolone narzędzia, a wykonanie ponownie
-sprawdza aktualne prawa. Po zmianie uprawnień odśwież listę narzędzi w kliencie MCP.
+sprawdza aktualne prawa. Klient MCP widzi zmienione uprawnienia po odświeżeniu listy narzędzi.
 
 `POST /auth/me/mcp-keys/{mcpKeyId}/reveal` odsłania wyłącznie własny aktywny klucz MCP.
 `POST /auth/me/api-key/reveal` zapewnia ten sam mechanizm dla klucza API. Odpowiedzi mają `Cache-Control: no-store`.
 Kopie szyfruje istniejący `CREDENTIALS_ENCRYPTION_KEY`; migracje dodają `mcp_keys.encrypted_secret` i
 `users.encrypted_api_key`. Listy i profil nie zawierają sekretów. Unieważnienie usuwa zaszyfrowaną kopię.
-Starszych kluczy zapisanych wyłącznie jako skrót nie można odtworzyć; aby je odsłaniać i kopiować, trzeba wygenerować nowe.
+Starszych kluczy zapisanych wyłącznie jako skrót nie można odtworzyć; odsłaniać i kopiować można tylko klucze wygenerowane po tej zmianie.
 
 | Narzędzie | Parametry | Uwagi |
 | --- | --- | --- |
@@ -342,8 +384,8 @@ pola opcjonalne zachowują obecne wartości.
 | `update_courier` / `set_courier_active` | `courierCode` i pola do zmiany / `active` | Edycja, aktywacja lub dezaktywacja kuriera. |
 | `update_configuration` | `section`, `changes` (obiekt JSON) | Zmienia tylko podane pola sekcji konfiguracji; nieznane pola są odrzucane. |
 
-Wszystkie narzędzia działają w kontekście operatora właściciela klucza MCP. Endpoint wyłączysz
-przez `MCP_SERVER_ENABLED=false`, a same narzędzia zmieniające dane przez `MCP_WRITE_ENABLED=false`. Przykład dla Claude Code:
+Wszystkie narzędzia działają w kontekście operatora właściciela klucza MCP. `MCP_SERVER_ENABLED=false`
+wyłącza endpoint, a `MCP_WRITE_ENABLED=false` tylko narzędzia zmieniające dane. Przykład dla Claude Code:
 
 ```bash
 claude mcp add --transport http manager https://manager.example.com/v1/api/mcp --header "Authorization: Bearer <mcp-key>"
@@ -365,8 +407,8 @@ lub opóźnione zdarzenia przetwarzania nie cofną anulowania. Zmiana schematu R
 
 Wyszukiwanie przesyłek korzysta z `ShipmentQueryPort` przez istniejący endpoint `/v1/api/shipments/read-model/search`.
 
-`ReturnConsumedEventTransactionTest` wymaga odizolowanej bazy PostgreSQL. Włączysz go przez
-`RETURN_TEST_POSTGRES=true` i ustawienie `RETURN_TEST_JDBC_URL`, `RETURN_TEST_JDBC_USER` oraz
+`ReturnConsumedEventTransactionTest` wymaga odizolowanej bazy PostgreSQL. Działa tylko przy
+`RETURN_TEST_POSTGRES=true` i pobiera połączenie z `RETURN_TEST_JDBC_URL`, `RETURN_TEST_JDBC_USER` oraz
 `RETURN_TEST_JDBC_PASSWORD`. Test tworzy i usuwa własny schemat testowy.
 
 - Prefiks API w runtime: `/v1/api`

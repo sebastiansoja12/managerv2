@@ -2,7 +2,7 @@
 
 **English** | [Polski](README.pl.md) | [Deutsch](README.de.md)
 
-**Development Version 1.0.0-RC - 26th November, 2026**
+**Pre-release Version 1.0.0-RC - 26th November, 2026**
 
 Manager 2.0 is a Java 21 / Spring Boot backend for warehouse and logistics
 operations. The repository is a multi-module Maven project. The main runtime is
@@ -19,8 +19,8 @@ The production environment runs at **https://app.managerv2.net**.
   AWS Advanced JDBC Wrapper, without passwords.
 - Cloudflare proxies the domain and serves the public certificate. The host accepts traffic only from Cloudflare and
   nginx uses a Cloudflare Origin certificate.
-- Infrastructure is Terraform in `infra/terraform`, the runtime stack is in `infra/ec2`. Deploy with
-  `scripts/aws/build-and-push.sh`: it builds the jars and the GUI, pushes the images to ECR and restarts the host
+- Infrastructure is Terraform in `infra/terraform`, the runtime stack is in `infra/ec2`. Deployment runs through
+  `scripts/aws/build-and-push.sh`, which builds the jars and the GUI, pushes the images to ECR and restarts the host
   through SSM.
 - Not deployed: Eureka, Gateway (nginx routes `/gateway/<service>/` instead) and DeliveryProtection.
 
@@ -35,7 +35,8 @@ warehouse floor plans, pickup points and lockers, users, roles and paired
 terminals. Couriers and warehouse staff scan parcels on mobile terminals through
 a SOAP endpoint, while office staff use the React GUI over REST.
 
-Domain modules communicate through Kafka events, so read models, the audit log,
+Domain modules communicate through integration events on Kafka, translated from their internal
+domain events, so read models, the audit log,
 process logs and e-mail notifications stay up to date without tight coupling.
 Every request runs in the context of one operator, which keeps data of different
 companies apart. An MCP server lets AI assistants look up shipments, routes, deliveries,
@@ -50,7 +51,52 @@ processes, devices, departments, couriers and configuration, and, for managers, 
 
 [![Kafka topics in Kafka UI](docs/screenshots/kafka-topics.png)](docs/screenshots/kafka-topics.png)
 
-**Kafka UI**: domain event topics (shipments, deliveries, pallets, returns, audit log) with their dead-letter topics, available on port `8090` in the Docker stack.
+**Kafka UI**: integration event topics (shipments, deliveries, pallets, returns, audit log) with their dead-letter topics, available on port `8090` in the Docker stack.
+
+## Domain Events and Integration Events
+
+A **domain event** (`DomainEvent`) is an internal fact of one bounded context, for example
+`DeliveryCreated`. It lives in `*.domain.event`, is published in-process and never leaves the module.
+An **integration event** (`IntegrationEvent`) is the public, versioned contract between modules,
+for example `DeliveryCreatedIntegrationEvent` in `LogisticsOrchestratorApi`. Only integration
+events are sent to Kafka; every topic in Kafka UI carries integration events.
+
+The translation runs as follows:
+
+1. An application service changes and persists an aggregate, then publishes a domain event through
+   `DomainEventPublisher`. `SpringDomainEventPublisher` passes it to Spring's
+   `ApplicationEventPublisher`, synchronously and inside the business transaction.
+2. `DomainEventTranslationBridge` receives every `DomainEvent` and asks
+   `IntegrationEventTranslationRegistry` for its translations. Translators are beans in
+   `*.application.listener` (for example `DeliveryIntegrationEventTranslator`,
+   `DeliveryAuditLogTranslator`, `SupplierIntegrationEventTranslator`) with methods annotated with
+   `@IntegrationEventTranslation`: one `DomainEvent` parameter, an `IntegrationEvent` or a
+   collection of them as the result, `null` when nothing should be published. The registry validates
+   the signatures at startup. Several translators may handle the same domain event, so one change can
+   produce a module event and an `AuditLogEntryIntegrationEvent`.
+3. Each integration event declares its type, version and topic with
+   `@IntegrationEventType(value = "delivery.created", version = 1, topic = DeliveryTopics.EVENTS)`.
+4. `IntegrationEventPublisher` (`IntegrationEventOutboxAdapter`) requires the running transaction
+   (`Propagation.MANDATORY`) and stores the event with its metadata and tracing headers in the outbox
+   table. A rolled back business operation therefore never publishes its events.
+5. After commit, `OutboxRelay` sends the stored events to Kafka: in batches, under a PostgreSQL lock
+   (`PostgresOutboxRelayLock`), in order per key, with capped exponential backoff
+   (`OutboxRetryPolicy`). Events that exhaust their retries go to `outbox.dead`
+   (`KafkaOutboxDeadLetterAdapter`). The system variable `outbox.publisher` switches between the
+   relay (`RELAY`) and change data capture (`DEBEZIUM`).
+6. Consumers in other modules receive the typed event through
+   `@IntegrationEventListener(group = "...")`, for example `MailKafkaListener` or
+   `AuditLogKafkaEventListener`. Every group has its own retry and dead-letter topics
+   (`<topic>.<group>.retry-<n>`, `<topic>.<group>.dlt`, see `IntegrationEventRetryTopics`).
+
+**Consistency guarantee:** writing the resource and writing its event to the outbox is one database
+transaction. There is no state in which the resource changed but its event was lost, nor an event
+about a change that was never saved. Kafka is not part of this transaction; the relay delivers the
+events afterwards (at-least-once), so a consumer may receive the same event more than once.
+
+An integration event consists of a class in the owning module's `Api` module (`*.api.event`) annotated
+with `@IntegrationEventType`, an `@IntegrationEventTranslation` method in the module's translator and an
+`@IntegrationEventListener` method in each receiving module.
 
 ## Technology
 
@@ -60,7 +106,7 @@ processes, devices, departments, couriers and configuration, and, for managers, 
 - Spring Cloud 2025.1.4
 - Spring Web, Security, Validation, Actuator and OpenFeign
 - Spring Data JPA/JDBC, Liquibase and PostgreSQL
-- Kafka for domain events and shipment read-model synchronization
+- Kafka for integration events (transactional outbox) and shipment read-model synchronization
 - Eureka service discovery and a lightweight Gateway service
 - MapStruct and springdoc OpenAPI
 
@@ -168,11 +214,11 @@ A request without a template is skipped, so adding a template row enables a new 
 (for example `shipment.status.prepared.recipient`). The recipient language is resolved from the
 party country code (`MAIL_COUNTRY_LOCALES`) with fallback to the language and then to `MAIL_DEFAULT_LOCALE`.
 
-Local development: `docker compose -f docker.compose.yml up -d mailhog` starts MailHog (SMTP `localhost:1025`,
-web UI http://localhost:8025) and the `dev` profile sends every e-mail there, so nothing leaves your machine.
-To use a real SMTP server instead, copy `application-local.properties.example` to `application-local.properties`
-(ignored by git, imported by the `dev` profile from the working directory or its parent) and fill in the mailbox
-credentials. Environment variables override both files.
+In local development the `dev` profile sends every e-mail to MailHog (SMTP `localhost:1025`, web UI
+http://localhost:8025, service `mailhog` in `docker.compose.yml`), so no e-mail leaves the machine.
+A real SMTP server is configured in `application-local.properties` (template:
+`application-local.properties.example`; ignored by git, imported by the `dev` profile from the working
+directory or its parent). Environment variables override both files.
 
 - `MAIL_ENABLED` (`false` by default, `true` in the `dev` profile; when `false` e-mails are only logged)
 - `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_SMTP_SSL`
@@ -182,37 +228,37 @@ credentials. Environment variables override both files.
 
 ## Build and Run
 
-Build all active Maven modules:
+All active Maven modules:
 
 ```bash
 mvn clean package
 ```
 
-Run the main backend API:
+Main backend API:
 
 ```bash
 mvn -pl Application -am spring-boot:run
 ```
 
-Run Eureka:
+Eureka:
 
 ```bash
 mvn -pl EurekaServer -am spring-boot:run
 ```
 
-Run the Gateway:
+Gateway:
 
 ```bash
 mvn -pl Gateway -am spring-boot:run
 ```
 
-Run tests:
+Tests:
 
 ```bash
 mvn test
 ```
 
-Run tests for a single module:
+Tests of a single module:
 
 ```bash
 mvn -pl ShipmentManagement/ShipmentManagementImpl -am test
@@ -220,31 +266,27 @@ mvn -pl ShipmentManagement/ShipmentManagementImpl -am test
 
 ## Docker
 
-Run the Compose stack from the repository root:
+Compose stack, started from the repository root:
 
 ```bash
 docker compose -f docker.compose.yml up -d
 ```
 
-Stop all services together, keeping their containers and database volumes:
+Stopping all services while keeping their containers and database volumes:
 
 ```bash
 docker compose -f docker.compose.yml stop
 ```
 
-Start the existing containers again with `docker compose -f docker.compose.yml start`. To stop and
-remove the stack's containers and network, use `docker compose -f docker.compose.yml down`; named
-database volumes are retained unless `--volumes` is explicitly supplied.
+`docker compose -f docker.compose.yml start` starts the existing containers again.
+`docker compose -f docker.compose.yml down` removes the stack's containers and network; named database
+volumes are kept unless `--volumes` is given.
 
-The stack is defined in `docker.compose.yml`. The project name remains
-`managerv2`, matching the existing containers and Docker Desktop configuration.
-
-The stack contains PostgreSQL, MongoDB, ZooKeeper, Kafka, Kafka UI, MailHog (http://localhost:8025), Eureka,
-Gateway, Software Configuration, Returning Manager and Route Tracker. Run the
-main `Application` separately using the instructions above.
-
-Older Elasticsearch and Kibana containers may still appear in Docker Desktop
-under this project, but they are no longer defined in this Compose configuration.
+The stack is defined in `docker.compose.yml` under the project name `managerv2`. It contains PostgreSQL,
+MongoDB, Redis, ZooKeeper, Kafka, Kafka UI, Debezium Connect, MailHog (http://localhost:8025), Jaeger,
+Elasticsearch, Kibana, the `event-journal` (Logstash indexing every Kafka topic with its headers into
+Elasticsearch `manager-events-*`, browsable in Kibana), Ollama, Eureka, Gateway, Returning Manager and
+Route Tracker. The main `Application` runs outside the stack (see Build and Run).
 
 The root `Dockerfile` and `Application/Dockerfile` both build the main
 `Application` jar and expose port `8080`.
@@ -311,17 +353,17 @@ Areas are `PROFILE`, `SHIPMENTS`, `PROCESSES`, `DEVICES`, `DEPARTMENTS`, `DELIVE
 `CONFIGURATION`. Policies are stored in `mcp_access_policies` and `mcp_module_permissions` by Liquibase.
 Users without a saved policy retain their existing MCP access. Role requirements and `MCP_WRITE_ENABLED`
 remain upper limits. Each `tools/list` request returns only allowed tools; execution checks the current policy again.
-Refresh the tool list in connected MCP clients after changing permissions.
+Connected MCP clients see changed permissions after refreshing their tool list.
 
 The API key field uses the same five-second reveal mechanism via `POST /auth/me/api-key/reveal`.
 Encrypted copies use the existing `CREDENTIALS_ENCRYPTION_KEY`; migrations add `mcp_keys.encrypted_secret` and
 `users.encrypted_api_key`. Normal metadata responses never include secrets. Revocation removes the encrypted copy.
-Older hash-only keys cannot be recovered and must be regenerated once to enable revealing/copying.
+Older hash-only keys cannot be recovered; only keys generated after this change can be revealed or copied.
 
 Missing, unknown, revoked or expired keys return `401`; a principal without MCP access returns `403`. Operator
 blocking and session revocation also invalidate MCP keys issued earlier.
 
-Migration from API keys: generate an MCP key and replace the API key in the MCP client configuration. During a
+Migration from API keys: an MCP key replaces the API key in the MCP client configuration. During a
 transition period, `API_EXPOSURE_MCP_LEGACY_API_KEY_ENABLED=true` (`api.exposure.mcp-legacy-api-key-enabled`)
 still accepts API keys on the MCP endpoint and logs a warning on each use; it is `false` by default.
 
@@ -339,7 +381,7 @@ still accepts API keys on the MCP endpoint and logs a warning on each use; it is
 | `list_couriers` | none | Couriers of the caller's department; requires MANAGER or higher. |
 | `get_configuration` | `section` | One operator configuration section: `SHIPMENT`, `DEPARTMENTS`, `FLEET`, `COMMUNICATION`, `REGIONAL`, `SORTING` or `PICKUP_POINTS`. |
 
-Tools that change data require MANAGER or higher (`change_department_status` requires ADMIN). Every tool method must be annotated
+Tools that change data require MANAGER or higher (`change_department_status` requires ADMIN). Every tool method is annotated
 with `@Mcp(minimumLevel = ...)` (enforced by `McpServerArchitectureTest`); `McpAccessAspect` rejects calls that were not
 authenticated with an MCP key or whose user role is below the required level. Optional fields that are
 left out keep their current values.
@@ -358,8 +400,8 @@ left out keep their current values.
 | `update_courier` / `set_courier_active` | `courierCode` and the fields to change / `active` | Edit, activate or deactivate a courier. |
 | `update_configuration` | `section`, `changes` (JSON object) | Changes only the given fields of a configuration section; unknown fields are rejected. |
 
-All tools run in the operator context of the MCP key owner. Disable the endpoint with
-`MCP_SERVER_ENABLED=false`, or only the tools that change data with `MCP_WRITE_ENABLED=false`. Example for Claude Code:
+All tools run in the operator context of the MCP key owner. `MCP_SERVER_ENABLED=false` disables the endpoint
+and `MCP_WRITE_ENABLED=false` disables only the tools that change data. Example for Claude Code:
 
 ```bash
 claude mcp add --transport http manager https://manager.example.com/v1/api/mcp --header "Authorization: Bearer <mcp-key>"
@@ -381,8 +423,8 @@ so duplicate or delayed processing events cannot undo cancellation. No RTM schem
 
 Shipment search uses `ShipmentQueryPort` through the existing `/v1/api/shipments/read-model/search` endpoint.
 
-`ReturnConsumedEventTransactionTest` requires an isolated PostgreSQL database. Enable it with
-`RETURN_TEST_POSTGRES=true` and set `RETURN_TEST_JDBC_URL`, `RETURN_TEST_JDBC_USER` and
+`ReturnConsumedEventTransactionTest` requires an isolated PostgreSQL database. It runs only with
+`RETURN_TEST_POSTGRES=true` and reads the connection from `RETURN_TEST_JDBC_URL`, `RETURN_TEST_JDBC_USER` and
 `RETURN_TEST_JDBC_PASSWORD`. It creates and removes its own test schema.
 
 - Runtime API prefix: `/v1/api`
