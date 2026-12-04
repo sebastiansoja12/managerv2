@@ -9,6 +9,7 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.enumeration.RevocationReason;
+import com.warehouse.returntoken.domain.model.ReturnToken;
 
 import jakarta.persistence.*;
 
@@ -77,113 +78,30 @@ public class ReturnTokenEntity {
     protected ReturnTokenEntity() {
     }
 
-    public ReturnTokenEntity(final ReturnTokenId returnTokenId,
-                             final String tokenDigest,
-                             final ShipmentId shipmentId,
-                             final DepartmentId departmentId,
-                             final OperatorId operatorId,
-                             final ReturnTokenStatus status,
-                             final int failedAttempts,
-                             final Instant expiresAt,
-                             final Instant createdAt,
-                             final Instant updatedAt,
-                             final Instant consumedAt,
-                             final Instant revokedAt,
-                             final Instant lockedAt,
-                             final RevocationReason revocationReason,
-                             final UserId issuedBy,
-                             final UserId redeemedBy,
-                             final UserId revokedBy,
-                             final Long version) {
-        this.returnTokenId = returnTokenId;
-        this.tokenDigest = tokenDigest;
-        this.shipmentId = shipmentId;
-        this.departmentId = departmentId;
-        this.operatorId = operatorId;
-        this.status = status;
-        this.failedAttempts = failedAttempts;
-        this.expiresAt = expiresAt;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.consumedAt = consumedAt;
-        this.revokedAt = revokedAt;
-        this.lockedAt = lockedAt;
-        this.revocationReason = revocationReason;
-        this.issuedBy = issuedBy;
-        this.redeemedBy = redeemedBy;
-        this.revokedBy = revokedBy;
-        this.version = version;
+    public ReturnTokenEntity(final ReturnToken returnToken) {
+        this.returnTokenId = returnToken.getReturnTokenId();
+        this.tokenDigest = returnToken.getTokenDigest();
+        this.shipmentId = returnToken.getShipmentId();
+        this.departmentId = returnToken.getDepartmentId();
+        this.operatorId = returnToken.getOperatorId();
+        this.status = returnToken.getStatus();
+        this.failedAttempts = returnToken.getFailedAttempts();
+        this.expiresAt = returnToken.getExpiresAt();
+        this.createdAt = returnToken.getCreatedAt();
+        this.updatedAt = returnToken.getUpdatedAt();
+        this.consumedAt = returnToken.getConsumedAt();
+        this.revokedAt = returnToken.getRevokedAt();
+        this.lockedAt = returnToken.getLockedAt();
+        this.revocationReason = returnToken.getRevocationReason();
+        this.issuedBy = returnToken.getIssuedBy();
+        this.redeemedBy = returnToken.getRedeemedBy();
+        this.revokedBy = returnToken.getRevokedBy();
+        this.version = returnToken.getVersion();
     }
 
-    public ReturnTokenId getReturnTokenId() {
-        return returnTokenId;
-    }
-
-    public String getTokenDigest() {
-        return tokenDigest;
-    }
-
-    public ShipmentId getShipmentId() {
-        return shipmentId;
-    }
-
-    public DepartmentId getDepartmentId() {
-        return departmentId;
-    }
-
-    public OperatorId getOperatorId() {
-        return operatorId;
-    }
-
-    public ReturnTokenStatus getStatus() {
-        return status;
-    }
-
-    public int getFailedAttempts() {
-        return failedAttempts;
-    }
-
-    public Instant getExpiresAt() {
-        return expiresAt;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public Instant getConsumedAt() {
-        return consumedAt;
-    }
-
-    public Instant getRevokedAt() {
-        return revokedAt;
-    }
-
-    public Instant getLockedAt() {
-        return lockedAt;
-    }
-
-    public RevocationReason getRevocationReason() {
-        return revocationReason;
-    }
-
-    public UserId getIssuedBy() {
-        return issuedBy;
-    }
-
-    public UserId getRedeemedBy() {
-        return redeemedBy;
-    }
-
-    public UserId getRevokedBy() {
-        return revokedBy;
-    }
-
-    public Long getVersion() {
-        return version;
+    public ReturnToken toDomain() {
+        return new ReturnToken(returnTokenId, tokenDigest, shipmentId, departmentId, operatorId, status,
+                failedAttempts, expiresAt, createdAt, updatedAt, consumedAt, revokedAt, lockedAt, revocationReason,
+                issuedBy, redeemedBy, revokedBy, version);
     }
 }

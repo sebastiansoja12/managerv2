@@ -24,8 +24,8 @@ public class ReturnTokenRequestMapper {
 
     public ReturnTokenRequest map(final ReturnTokenRequestDto returnTokenRequest, final OperatorId operatorId,
                                   final UserId userId) {
-        final Supplier supplier = map(returnTokenRequest.getSupplier());
-        final List<ReturnPackageRequest> returnPackageRequests = returnTokenRequest.getReturnPackageRequests()
+        final Supplier supplier = map(returnTokenRequest.supplier());
+        final List<ReturnPackageRequest> returnPackageRequests = returnTokenRequest.returnPackageRequests()
                 .stream()
                 .map(this::map)
                 .toList();
@@ -33,10 +33,10 @@ public class ReturnTokenRequestMapper {
     }
 
     public ReturnPackageRequest map(final ReturnPackageRequestDto returnPackageRequest) {
-        return new ReturnPackageRequest(map(returnPackageRequest.getShipmentId()),
-                map(returnPackageRequest.getDepartmentId()),
-                DeliveryStatus.valueOf(returnPackageRequest.getDeliveryStatus()),
-                returnPackageRequest.getLocked());
+        return new ReturnPackageRequest(map(returnPackageRequest.shipmentId()),
+                map(returnPackageRequest.departmentId()),
+                DeliveryStatus.valueOf(returnPackageRequest.deliveryStatus()),
+                returnPackageRequest.locked());
     }
 
     public ReturnTokenCodeCommand map(final ReturnTokenVerifyRequestDto codeRequest, final OperatorId operatorId,
@@ -49,11 +49,11 @@ public class ReturnTokenRequestMapper {
     }
 
     public ShipmentId map(final ShipmentIdDto shipmentId) {
-        return new ShipmentId(shipmentId.getValue());
+        return new ShipmentId(shipmentId.value());
     }
 
     public Supplier map(final SupplierDto supplier) {
-        return new Supplier(new SupplierId(supplier.getSupplierId().value()),
-                new SupplierCode(supplier.getSupplierCode().value()));
+        return new Supplier(new SupplierId(supplier.supplierId().value()),
+                new SupplierCode(supplier.supplierCode().value()));
     }
 }

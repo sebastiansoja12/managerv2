@@ -13,17 +13,17 @@ import java.util.List;
 public class ReturnTokenResponseMapper {
 
     public ReturnTokenResponseDto map(final ReturnTokenResponse returnTokenResponse) {
-        final List<ReturnPackageResponseDto> returnPackageResponses = returnTokenResponse.getReturnPackageResponses()
+        final List<ReturnPackageResponseDto> returnPackageResponses = returnTokenResponse.returnPackageResponses()
                 .stream()
                 .map(this::map)
                 .toList();
-        final SupplierDto supplierDto = map(returnTokenResponse.getSupplier());
+        final SupplierDto supplierDto = map(returnTokenResponse.supplier());
         return new ReturnTokenResponseDto(returnPackageResponses, supplierDto);
     }
 
     public SupplierDto map(final Supplier supplier) {
-        return new SupplierDto(new SupplierIdDto(supplier.getSupplierId().value()),
-                new SupplierCodeDto(supplier.getSupplierCode().value()));
+        return new SupplierDto(new SupplierIdDto(supplier.supplierId().value()),
+                new SupplierCodeDto(supplier.supplierCode().value()));
     }
 
     public ReturnPackageResponseDto map(final ReturnPackageResponse returnPackageResponse) {

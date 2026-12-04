@@ -32,10 +32,10 @@ public class ReturnTokenPortImpl implements ReturnTokenPort {
         request.checkAllShipmentsHaveCorrectDeliveryStatus();
         final List<ReturnPackageResponse> returnPackageResponses = new ArrayList<>();
         for (final ReturnPackageRequest returnPackageRequest : request.filterOutAllLockedShipments()) {
-            returnPackageResponses.add(returnTokenService.sign(returnPackageRequest, request.getOperatorId(), request.getUserId()));
+            returnPackageResponses.add(returnTokenService.sign(returnPackageRequest, request.operatorId(), request.userId()));
         }
         log.info("Generated return tokens for {} shipments", returnPackageResponses.size());
-        return new ReturnTokenResponse(returnPackageResponses, request.getSupplier());
+        return new ReturnTokenResponse(returnPackageResponses, request.supplier());
     }
 
     @Override

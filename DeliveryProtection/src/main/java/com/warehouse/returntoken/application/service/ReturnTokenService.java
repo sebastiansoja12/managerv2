@@ -54,7 +54,7 @@ public class ReturnTokenService {
     public ReturnPackageResponse sign(final ReturnPackageRequest returnPackageRequest,
                                       final OperatorId operatorId,
                                       final UserId userId) {
-        final ShipmentId shipmentId = returnPackageRequest.getShipmentId();
+        final ShipmentId shipmentId = returnPackageRequest.shipmentId();
         final Instant now = clock.instant();
         returnTokenRepository.findActiveByShipmentId(shipmentId, operatorId)
                 .ifPresent(previousToken -> {
@@ -63,7 +63,7 @@ public class ReturnTokenService {
                     domainEventPublisher.publish(new ReturnTokenRevoked(previousToken.snapshot(), now));
                 });
         final IssuedReturnToken issuedReturnToken = returnTokenFactory.create(shipmentId,
-                returnPackageRequest.getDepartmentId(), operatorId, userId);
+                returnPackageRequest.departmentId(), operatorId, userId);
         final ReturnToken returnToken = issuedReturnToken.returnToken();
         returnTokenRepository.createOrUpdate(returnToken);
         domainEventPublisher.publish(new ReturnTokenIssued(returnToken.snapshot(), returnToken.getCreatedAt()));
