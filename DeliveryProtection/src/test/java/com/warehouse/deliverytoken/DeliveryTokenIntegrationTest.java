@@ -68,9 +68,9 @@ public class DeliveryTokenIntegrationTest {
         when(parcelServicePort.downloadParcel(new ParcelId(1L)))
                 .thenReturn(parcel);
         final DeliveryTokenResponse response = deliveryTokenPort.protect(request);
-        final String token = response.getPackageResponses().stream()
-                        .map(DeliveryPackageResponse::getProtectedDelivery)
-                        .map(ProtectedDelivery::getProtectionToken)
+        final String token = response.packageResponses().stream()
+                        .map(DeliveryPackageResponse::protectedDelivery)
+                        .map(ProtectedDelivery::protectionToken)
                         .collect(Collectors.joining());
         assertEquals("abcdefghjklk", token);
     }

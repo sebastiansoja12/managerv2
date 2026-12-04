@@ -19,8 +19,8 @@ public class SupplierTokenRequestMapperTest {
     void shouldMap() {
         final DeliveryPackageRequestDto request = createDeliveryPackageRequestDto();
         final DeliveryPackageRequest deliveryPackageRequest = mapper.map(request);
-        assertEquals(request.getDelivery().getId(), deliveryPackageRequest.getDelivery().getId());
-        assertEquals(request.getParcelId().getValue(), deliveryPackageRequest.getParcel().getId());
+        assertEquals(request.delivery().id(), deliveryPackageRequest.delivery().id());
+        assertEquals(request.parcelId().value(), deliveryPackageRequest.parcel().id());
     }
 
     @Test
@@ -28,8 +28,8 @@ public class SupplierTokenRequestMapperTest {
         final DeliveryTokenRequestDto request = new DeliveryTokenRequestDto(
                 List.of(createDeliveryPackageRequestDto()), new SupplierDto("abc"));
         final DeliveryTokenRequest deliveryTokenRequest = mapper.map(request);
-        assertEquals(request.getDeliveryPackageRequests().get(0).getDelivery().getId(),
-                deliveryTokenRequest.getDeliveryPackageRequests().get(0).getDelivery().getId());
+        assertEquals(request.deliveryPackageRequests().get(0).delivery().id(),
+                deliveryTokenRequest.getDeliveryPackageRequests().get(0).delivery().id());
     }
 
     private DeliveryPackageRequestDto createDeliveryPackageRequestDto() {

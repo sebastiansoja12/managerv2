@@ -12,18 +12,18 @@ import com.warehouse.deliverytoken.infrastructure.adapter.primary.api.dto.Suppli
 public class SupplierTokenRequestMapper {
 
     public DeliveryPackageRequest map(final DeliveryPackageRequestDto request) {
-        return new DeliveryPackageRequest(new Parcel(request.getParcelId().getValue(), null, null, null),
-                new Delivery(request.getDelivery().getId()));
+        return new DeliveryPackageRequest(new Parcel(request.parcelId().value(), null, null, null),
+                new Delivery(request.delivery().id()));
     }
 
     public DeliveryTokenRequest map(final DeliveryTokenRequestDto supplierTokenRequest) {
-        return new DeliveryTokenRequest(supplierTokenRequest.getDeliveryPackageRequests()
+        return new DeliveryTokenRequest(supplierTokenRequest.deliveryPackageRequests()
                 .stream()
                 .map(this::map)
-                .toList(), map(supplierTokenRequest.getSupplier()));
+                .toList(), map(supplierTokenRequest.supplier()));
     }
 
     public Supplier map(final SupplierDto supplier) {
-        return new Supplier(supplier.getSupplierCode());
+        return new Supplier(supplier.supplierCode());
     }
 }

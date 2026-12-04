@@ -24,7 +24,7 @@ public class SupplierTokenResponseMapperTest {
                 createDeliveryPackageResponses(), "abc"
         );
         final DeliveryTokenResponseDto responseDto = mapper.map(response);
-        assertEquals(response.getSupplierCode(), responseDto.getSupplierCode());
+        assertEquals(response.supplierCode(), responseDto.supplierCode());
     }
 
 	private List<DeliveryPackageResponse> createDeliveryPackageResponses() {

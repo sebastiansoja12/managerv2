@@ -22,12 +22,12 @@ public class ParcelResponseMapperTest {
         final Parcel parcel = mapper.map(parcelDto);
         assertThat(parcel)
                 .extracting(
-                        Parcel::getParcelRelatedId,
-                        Parcel::getDestination
+                        Parcel::parcelRelatedId,
+                        Parcel::destination
                 )
                 .containsExactly(
-                        parcelDto.getParcelRelatedId(),
-                        parcelDto.getDestination()
+                        parcelDto.parcelRelatedId(),
+                        parcelDto.destination()
                 );
 	}
 

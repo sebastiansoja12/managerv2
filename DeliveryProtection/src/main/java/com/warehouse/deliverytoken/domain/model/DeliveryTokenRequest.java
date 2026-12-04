@@ -23,21 +23,21 @@ public class DeliveryTokenRequest {
 
 
     public String extractSupplierCode() {
-        return supplier.getSupplierCode();
+        return supplier.supplierCode();
     }
 
     public List<ParcelId> extractParcelIds() {
         return deliveryPackageRequests.stream()
-                .map(DeliveryPackageRequest::getParcel)
-                .map(Parcel::getId)
+                .map(DeliveryPackageRequest::parcel)
+                .map(Parcel::id)
                 .map(ParcelId::new)
                 .toList();
     }
 
     public boolean validateDeliveryPackage() {
         return deliveryPackageRequests.stream()
-                .map(DeliveryPackageRequest::getParcel)
-                .anyMatch(parcel -> Objects.isNull(parcel.getId()));
+                .map(DeliveryPackageRequest::parcel)
+                .anyMatch(parcel -> Objects.isNull(parcel.id()));
     }
     
 	public void assignParcelValuesToDeliveryPackages(List<Parcel> parcels) {
@@ -45,12 +45,12 @@ public class DeliveryTokenRequest {
 			final Parcel matchingParcel = parcels.stream()
 					.filter(parcel -> parcelExists(deliveryPackageRequest, parcel))
                     .collect(onlyElement());
-			return new DeliveryPackageRequest(matchingParcel, deliveryPackageRequest.getDelivery());
+			return new DeliveryPackageRequest(matchingParcel, deliveryPackageRequest.delivery());
 		}).toList();
 	}
 
     private boolean parcelExists(DeliveryPackageRequest deliveryPackageRequest, Parcel parcel) {
-        return parcel.getId().equals(deliveryPackageRequest.getParcel().getId());
+        return parcel.id().equals(deliveryPackageRequest.parcel().id());
     }
 
     public List<DeliveryPackageRequest> getDeliveryPackageRequests() {

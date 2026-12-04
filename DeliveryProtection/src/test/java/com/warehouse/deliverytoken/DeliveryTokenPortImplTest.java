@@ -68,7 +68,7 @@ public class DeliveryTokenPortImplTest {
                 .when(deliveryTokenServicePort)
                 .protect(request);
 		final DeliveryTokenResponse response = deliveryTokenPort.protect(request);
-		assertEquals(expectedResponse.getPackageResponses(), response.getPackageResponses());
+		assertEquals(expectedResponse.packageResponses(), response.packageResponses());
     }
 
     @Test

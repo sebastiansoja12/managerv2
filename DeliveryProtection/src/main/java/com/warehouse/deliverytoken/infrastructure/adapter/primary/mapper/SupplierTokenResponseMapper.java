@@ -11,7 +11,7 @@ import com.warehouse.deliverytoken.infrastructure.adapter.primary.api.dto.Suppli
 public class SupplierTokenResponseMapper {
 
     public DeliveryTokenResponseDto map(final DeliveryTokenResponse response) {
-        return new DeliveryTokenResponseDto(map(response.getPackageResponses()), response.getSupplierCode());
+        return new DeliveryTokenResponseDto(map(response.packageResponses()), response.supplierCode());
     }
 
     public List<SupplierSignatureDto> map(final List<DeliveryPackageResponse> deliveryPackageResponses) {
@@ -22,8 +22,8 @@ public class SupplierTokenResponseMapper {
 
     public SupplierSignatureDto map(final DeliveryPackageResponse deliveryPackageResponse) {
         return new SupplierSignatureDto(
-                UUID.fromString(deliveryPackageResponse.getProtectedDelivery().getDeliveryId()),
-                deliveryPackageResponse.getParcel().getId(),
-                deliveryPackageResponse.getProtectedDelivery().getProtectionToken());
+                UUID.fromString(deliveryPackageResponse.protectedDelivery().deliveryId()),
+                deliveryPackageResponse.parcel().id(),
+                deliveryPackageResponse.protectedDelivery().protectionToken());
     }
 }

@@ -9,10 +9,10 @@ public class ParcelResponseMapper {
 
     public Parcel map(final ParcelDto parcel) {
         return new Parcel(
-                parcel.getParcelId().getValue(),
-                parcel.getParcelRelatedId(),
-                mapToParcelType(parcel.getParcelType()),
-                parcel.getDestination()
+                parcel.parcelId().value(),
+                parcel.parcelRelatedId(),
+                mapToParcelType(parcel.parcelType()),
+                parcel.destination()
         );
     }
 

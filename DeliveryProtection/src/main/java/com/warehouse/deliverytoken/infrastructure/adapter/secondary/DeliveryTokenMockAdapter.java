@@ -44,8 +44,8 @@ public class DeliveryTokenMockAdapter implements DeliveryTokenServicePort {
 	private List<DeliveryPackageResponse> deliveryPackageRequests(List<DeliveryPackageRequest> requests) {
 		return requests.stream()
 				.map(deliveryPackageRequest -> new DeliveryPackageResponse(
-						deliveryPackageRequest.getParcel(), supplierTokenServiceApplicationId,
-						createProtectedDelivery(deliveryPackageRequest.getDelivery().getId())))
+						deliveryPackageRequest.parcel(), supplierTokenServiceApplicationId,
+						createProtectedDelivery(deliveryPackageRequest.delivery().id())))
 				.toList();
 	}
 
