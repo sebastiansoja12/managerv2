@@ -76,8 +76,7 @@ class ReturnTokenTest {
 
         assertThatThrownBy(() -> returnToken.redeem(SHIPMENT_ID, digest(CODE), NOW, USER_ID))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
-                .extracting("verification")
-                .isEqualTo(ReturnTokenVerification.CONSUMED);
+                .hasFieldOrPropertyWithValue("verification", ReturnTokenVerification.CONSUMED);
     }
 
     @Test
@@ -86,8 +85,7 @@ class ReturnTokenTest {
 
         assertThatThrownBy(() -> returnToken.redeem(SHIPMENT_ID, digest(CODE), NOW, USER_ID))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
-                .extracting("verification")
-                .isEqualTo(ReturnTokenVerification.EXPIRED);
+                .hasFieldOrPropertyWithValue("verification", ReturnTokenVerification.EXPIRED);
         assertThat(returnToken.getStatus()).isEqualTo(ReturnTokenStatus.ISSUED);
     }
 

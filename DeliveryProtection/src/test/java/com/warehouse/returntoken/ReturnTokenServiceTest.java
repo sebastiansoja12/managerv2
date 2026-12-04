@@ -54,7 +54,7 @@ class ReturnTokenServiceTest {
 
         assertThat(response.code()).matches("\\d{6}");
         assertThat(response.returnToken().getTokenDigest()).isEqualTo(CODE_HASHER.hash(response.code()));
-        assertThat(publishedEvents).singleElement().isInstanceOf(ReturnTokenIssued.class);
+        assertThat(publishedEventTypes()).containsExactly(ReturnTokenIssued.class);
     }
 
     @Test
@@ -70,7 +70,7 @@ class ReturnTokenServiceTest {
         assertThat(returnTokenRepository.all())
                 .filteredOn(returnToken -> ReturnTokenStatus.ISSUED.equals(returnToken.getStatus()))
                 .hasSize(1);
-        assertThat(publishedEvents).extracting(Object::getClass)
+        assertThat(publishedEventTypes())
                 .containsExactly(ReturnTokenIssued.class, ReturnTokenRevoked.class, ReturnTokenIssued.class);
     }
 
@@ -132,7 +132,7 @@ class ReturnTokenServiceTest {
 
         assertThat(returnToken.getStatus()).isEqualTo(ReturnTokenStatus.LOCKED);
         assertThat(returnTokenService.verify(command(CODE, OPERATOR_ID))).isEqualTo(ReturnTokenVerification.LOCKED);
-        assertThat(publishedEvents).singleElement().isInstanceOf(ReturnTokenLocked.class);
+        assertThat(publishedEventTypes()).containsExactly(ReturnTokenLocked.class);
     }
 
     @Test
@@ -145,7 +145,7 @@ class ReturnTokenServiceTest {
         assertThat(returnToken.getStatus()).isEqualTo(ReturnTokenStatus.CONSUMED);
         assertThat(returnToken.getRedeemedBy()).isEqualTo(USER_ID);
         assertThat(returnTokenService.verify(command(CODE, OPERATOR_ID))).isEqualTo(ReturnTokenVerification.CONSUMED);
-        assertThat(publishedEvents).singleElement().isInstanceOf(ReturnTokenRedeemed.class);
+        assertThat(publishedEventTypes()).containsExactly(ReturnTokenRedeemed.class);
     }
 
     @Test
@@ -155,8 +155,7 @@ class ReturnTokenServiceTest {
 
         assertThatThrownBy(() -> returnTokenService.redeem(command(OTHER_CODE, OPERATOR_ID)))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
-                .extracting("verification")
-                .isEqualTo(ReturnTokenVerification.INVALID);
+                .hasFieldOrPropertyWithValue("verification", ReturnTokenVerification.INVALID);
         assertThat(returnToken.getFailedAttempts()).isEqualTo(1);
     }
 
@@ -164,14 +163,19 @@ class ReturnTokenServiceTest {
     void shouldRejectRedemptionWhenShipmentHasNoToken() {
         assertThatThrownBy(() -> returnTokenService.redeem(command(CODE, OPERATOR_ID)))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
-                .extracting("verification")
-                .isEqualTo(ReturnTokenVerification.INVALID);
+                .hasFieldOrPropertyWithValue("verification", ReturnTokenVerification.INVALID);
         assertThat(publishedEvents).isEmpty();
     }
 
     private ReturnPackageResponse sign() {
         return returnTokenService.sign(new ReturnPackageRequest(SHIPMENT_ID, DEPARTMENT_ID, null, false),
                 OPERATOR_ID, USER_ID);
+    }
+
+    private List<Class<?>> publishedEventTypes() {
+        return publishedEvents.stream()
+                .<Class<?>>map(Object::getClass)
+                .toList();
     }
 
     private ReturnTokenCodeCommand command(final String code, final OperatorId operatorId) {
