@@ -49,6 +49,7 @@ add_missing CREDENTIALS_ENCRYPTION_KEY "$(openssl rand -hex 32)" "$PROPERTIES_FI
 add_missing REFRESH_TOKEN_KEY "$(openssl rand -hex 32)" "$PROPERTIES_FILE"
 add_missing API_KEY_SECRET "$(openssl rand -hex 32)" "$PROPERTIES_FILE"
 add_missing DEVICE_PAIR_KEY "$(openssl rand -hex 32)" "$PROPERTIES_FILE"
+add_missing RETURN_TOKEN_CODE_SECRET "$(openssl rand -hex 32)" "$PROPERTIES_FILE"
 add_missing SPRING_DATASOURCE_PASSWORD "$(value_of POSTGRES_PASSWORD "$ENV_FILE")" "$PROPERTIES_FILE"
 add_missing REDIS_PASSWORD "$(value_of REDIS_PASSWORD "$ENV_FILE")" "$PROPERTIES_FILE"
 
