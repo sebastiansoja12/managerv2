@@ -26,11 +26,11 @@ public interface DeliveryReturnTokenRequestMapper {
     }
 
     default ReturnPackageRequestDto map(final ReturnPackageRequest returnPackageRequest) {
-        final UUID id = returnPackageRequest.getId();
-        final ShipmentIdDto shipmentId = map(returnPackageRequest.getShipmentId());
-        final DepartmentIdDto departmentId = map(returnPackageRequest.getDepartmentId());
-        final String deliveryStatus = returnPackageRequest.getDeliveryStatus().name();
-        return new ReturnPackageRequestDto(id, shipmentId, departmentId, deliveryStatus, returnPackageRequest.isLocked());
+        final UUID id = returnPackageRequest.id();
+        final ShipmentIdDto shipmentId = map(returnPackageRequest.shipmentId());
+        final DepartmentIdDto departmentId = map(returnPackageRequest.departmentId());
+        final String deliveryStatus = returnPackageRequest.deliveryStatus().name();
+        return new ReturnPackageRequestDto(id, shipmentId, departmentId, deliveryStatus, returnPackageRequest.locked());
     }
 
     default SupplierCodeDto map(final SupplierCode supplierCode) {

@@ -36,7 +36,7 @@ public class ReturnTokenServiceMockAdapter implements ReturnTokenServicePort {
     private List<ReturnPackageResponse> map(final List<ReturnPackageRequest> packageRequests) {
         return packageRequests.stream()
                 .map(packageRequest -> ReturnPackageResponse.builder()
-                        .shipmentId(packageRequest.getShipmentId())
+                        .shipmentId(packageRequest.shipmentId())
                         .returnToken(new ReturnToken(TOKEN))
                         .build())
                 .collect(Collectors.toList());
