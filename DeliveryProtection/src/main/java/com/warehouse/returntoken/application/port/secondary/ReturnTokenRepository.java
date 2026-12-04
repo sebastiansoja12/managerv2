@@ -1,0 +1,15 @@
+package com.warehouse.returntoken.application.port.secondary;
+
+import java.util.Optional;
+
+import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.returntoken.domain.model.ReturnToken;
+
+public interface ReturnTokenRepository {
+    Optional<ReturnToken> findActiveByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId);
+
+    Optional<ReturnToken> findLatestByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId);
+
+    void createOrUpdate(final ReturnToken returnToken);
+}

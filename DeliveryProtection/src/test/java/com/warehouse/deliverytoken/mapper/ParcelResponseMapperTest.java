@@ -1,0 +1,40 @@
+package com.warehouse.deliverytoken.mapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.warehouse.commonassets.enumeration.ShipmentType;
+import org.junit.jupiter.api.Test;
+
+import com.warehouse.deliverytoken.domain.vo.Parcel;
+import com.warehouse.deliverytoken.infrastructure.adapter.secondary.api.dto.ParcelDto;
+import com.warehouse.deliverytoken.infrastructure.adapter.secondary.api.dto.ParcelIdDto;
+import com.warehouse.deliverytoken.infrastructure.adapter.secondary.api.enumeration.ParcelTypeDto;
+import com.warehouse.deliverytoken.infrastructure.adapter.secondary.mapper.ParcelResponseMapper;
+
+public class ParcelResponseMapperTest {
+
+	private final ParcelResponseMapper mapper = new ParcelResponseMapper();
+
+	@Test
+	void shouldMap() {
+        final ParcelDto parcelDto = new ParcelDto(new ParcelIdDto(1L), ParcelTypeDto.PARENT, null, "KT1");
+        final Parcel parcel = mapper.map(parcelDto);
+        assertThat(parcel)
+                .extracting(
+                        Parcel::getParcelRelatedId,
+                        Parcel::getDestination
+                )
+                .containsExactly(
+                        parcelDto.getParcelRelatedId(),
+                        parcelDto.getDestination()
+                );
+	}
+
+    @Test
+    void shouldMapToParcelType() {
+        final ParcelTypeDto parcelTypeDto = ParcelTypeDto.CHILD;
+        final ShipmentType shipmentType = mapper.mapToParcelType(parcelTypeDto);
+        assertEquals(parcelTypeDto.name(), shipmentType.name());
+    }
+}

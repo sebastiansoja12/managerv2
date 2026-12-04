@@ -1,0 +1,120 @@
+package com.warehouse.returntoken.application.service;
+
+import java.time.Clock;
+import java.time.Instant;
+
+import org.springframework.transaction.annotation.Transactional;
+
+import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
+import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
+import com.warehouse.returntoken.application.port.primary.result.ReturnPackageResponse;
+import com.warehouse.returntoken.application.port.secondary.ReturnTokenRepository;
+import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
+import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
+import com.warehouse.returntoken.domain.enumeration.RevocationReason;
+import com.warehouse.returntoken.domain.event.ReturnTokenIssued;
+import com.warehouse.returntoken.domain.event.ReturnTokenLocked;
+import com.warehouse.returntoken.domain.event.ReturnTokenRedeemed;
+import com.warehouse.returntoken.domain.event.ReturnTokenRevoked;
+import com.warehouse.returntoken.domain.exception.ReturnTokenNotFoundException;
+import com.warehouse.returntoken.domain.exception.ReturnTokenRedemptionException;
+import com.warehouse.returntoken.domain.model.ReturnToken;
+import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
+import com.warehouse.returntoken.domain.service.ReturnTokenFactory;
+import com.warehouse.returntoken.domain.vo.IssuedReturnToken;
+
+public class ReturnTokenService {
+
+    private final ReturnTokenRepository returnTokenRepository;
+    private final ReturnTokenFactory returnTokenFactory;
+    private final ReturnTokenCodeHasher codeHasher;
+    private final DomainEventPublisher domainEventPublisher;
+    private final Clock clock;
+    private final int maxFailedAttempts;
+
+    public ReturnTokenService(final ReturnTokenRepository returnTokenRepository,
+                              final ReturnTokenFactory returnTokenFactory,
+                              final ReturnTokenCodeHasher codeHasher,
+                              final DomainEventPublisher domainEventPublisher,
+                              final Clock clock,
+                              final int maxFailedAttempts) {
+        this.returnTokenRepository = returnTokenRepository;
+        this.returnTokenFactory = returnTokenFactory;
+        this.codeHasher = codeHasher;
+        this.domainEventPublisher = domainEventPublisher;
+        this.clock = clock;
+        this.maxFailedAttempts = maxFailedAttempts;
+    }
+
+    @Transactional
+    public ReturnPackageResponse sign(final ReturnPackageRequest returnPackageRequest,
+                                      final OperatorId operatorId,
+                                      final UserId userId) {
+        final ShipmentId shipmentId = returnPackageRequest.getShipmentId();
+        final Instant now = clock.instant();
+        returnTokenRepository.findActiveByShipmentId(shipmentId, operatorId)
+                .ifPresent(previousToken -> {
+                    previousToken.revoke(now, RevocationReason.REISSUED, userId);
+                    returnTokenRepository.createOrUpdate(previousToken);
+                    domainEventPublisher.publish(new ReturnTokenRevoked(previousToken.snapshot(), now));
+                });
+        final IssuedReturnToken issuedReturnToken = returnTokenFactory.create(shipmentId,
+                returnPackageRequest.getDepartmentId(), operatorId, userId);
+        final ReturnToken returnToken = issuedReturnToken.returnToken();
+        returnTokenRepository.createOrUpdate(returnToken);
+        domainEventPublisher.publish(new ReturnTokenIssued(returnToken.snapshot(), returnToken.getCreatedAt()));
+        return new ReturnPackageResponse(shipmentId, returnToken, issuedReturnToken.code());
+    }
+
+    @Transactional(readOnly = true)
+    public ReturnToken findByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId) {
+        return returnTokenRepository.findActiveByShipmentId(shipmentId, operatorId)
+                .orElseThrow(() -> new ReturnTokenNotFoundException("Return token not found"));
+    }
+
+    @Transactional
+    public ReturnTokenVerification verify(final ReturnTokenCodeCommand command) {
+        final Instant now = clock.instant();
+        final String codeDigest = codeHasher.hash(command.token());
+        return returnTokenRepository.findLatestByShipmentId(command.shipmentId(), command.operatorId())
+                .map(returnToken -> verifyAndRegisterAttempt(returnToken, command.shipmentId(), codeDigest, now))
+                .orElse(ReturnTokenVerification.INVALID);
+    }
+
+    @Transactional(noRollbackFor = ReturnTokenRedemptionException.class)
+    public void redeem(final ReturnTokenCodeCommand command) {
+        final Instant now = clock.instant();
+        final String codeDigest = codeHasher.hash(command.token());
+        final ReturnToken returnToken = returnTokenRepository
+                .findLatestByShipmentId(command.shipmentId(), command.operatorId())
+                .orElseThrow(() -> new ReturnTokenRedemptionException(ReturnTokenVerification.INVALID));
+        final ReturnTokenVerification verification = verifyAndRegisterAttempt(returnToken, command.shipmentId(),
+                codeDigest, now);
+        if (!ReturnTokenVerification.VALID.equals(verification)) {
+            throw new ReturnTokenRedemptionException(verification);
+        }
+        returnToken.redeem(command.shipmentId(), codeDigest, now, command.userId());
+        returnTokenRepository.createOrUpdate(returnToken);
+        domainEventPublisher.publish(new ReturnTokenRedeemed(returnToken.snapshot(), now));
+    }
+
+    private ReturnTokenVerification verifyAndRegisterAttempt(final ReturnToken returnToken,
+                                                             final ShipmentId shipmentId,
+                                                             final String codeDigest,
+                                                             final Instant now) {
+        final ReturnTokenVerification verification = returnToken.verify(shipmentId, codeDigest, now);
+        if (!ReturnTokenVerification.INVALID.equals(verification)) {
+            return verification;
+        }
+        returnToken.registerFailedAttempt(now, maxFailedAttempts);
+        returnTokenRepository.createOrUpdate(returnToken);
+        if (ReturnTokenStatus.LOCKED.equals(returnToken.getStatus())) {
+            domainEventPublisher.publish(new ReturnTokenLocked(returnToken.snapshot(), now));
+        }
+        return verification;
+    }
+}
