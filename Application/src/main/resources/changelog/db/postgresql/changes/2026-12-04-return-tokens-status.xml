@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-04-return-tokens-status" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="return_tokens" columnName="status"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="return_tokens">
+            <column name="status" type="VARCHAR(32)" defaultValue="ISSUED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="consumed_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="revoked_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="2026-12-04-return-tokens-revoke-duplicates" author="s-soja">
+        <sql>
+            UPDATE return_tokens previous_token
+            SET status = 'REVOKED', revoked_at = now(), updated_at = now()
+            WHERE previous_token.status = 'ISSUED'
+              AND EXISTS (
+                  SELECT 1
+                  FROM return_tokens newer_token
+                  WHERE newer_token.shipment_id = previous_token.shipment_id
+                    AND newer_token.status = 'ISSUED'
+                    AND (newer_token.created_at &gt; previous_token.created_at
+                        OR (newer_token.created_at = previous_token.created_at
+                            AND newer_token.return_token_id &gt; previous_token.return_token_id))
+              )
+        </sql>
+    </changeSet>
+    <changeSet id="2026-12-04-return-tokens-active-shipment-index" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="return_tokens" indexName="ux_return_tokens_active_shipment"/>
+            </not>
+        </preConditions>
+        <sql>
+            CREATE UNIQUE INDEX ux_return_tokens_active_shipment ON return_tokens (shipment_id) WHERE status = 'ISSUED'
+        </sql>
+    </changeSet>
+    <changeSet id="2026-12-04-return-tokens-department" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="return_tokens" columnName="department_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="return_tokens">
+            <column name="department_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="2026-12-04-return-tokens-operator" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="return_tokens" columnName="operator_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="return_tokens">
+            <column name="operator_id" type="BIGINT"/>
+        </addColumn>
+        <createIndex indexName="idx_return_tokens_operator" tableName="return_tokens">
+            <column name="operator_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="2026-12-04-return-tokens-digest-lockout-audit" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="return_tokens" columnName="token_digest"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="return_tokens">
+            <column name="token_digest" type="VARCHAR(128)"/>
+            <column name="failed_attempts" type="INTEGER" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locked_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="revocation_reason" type="VARCHAR(32)"/>
+            <column name="issued_by" type="BIGINT"/>
+            <column name="redeemed_by" type="BIGINT"/>
+            <column name="revoked_by" type="BIGINT"/>
+        </addColumn>
+        <dropNotNullConstraint tableName="return_tokens" columnName="token" columnDataType="VARCHAR(255)"/>
+    </changeSet>
+    <changeSet id="2026-12-04-return-tokens-revoke-legacy" author="s-soja">
+        <sql>
+            UPDATE return_tokens
+            SET status = 'REVOKED', revocation_reason = 'LEGACY_MIGRATION', revoked_at = now(), updated_at = now()
+            WHERE status = 'ISSUED' AND token_digest IS NULL
+        </sql>
+    </changeSet>
+    <changeSet id="2026-12-04-return-tokens-legacy-digest" author="s-soja">
+        <sql>
+            UPDATE return_tokens SET token = NULL, token_digest = 'LEGACY' WHERE token_digest IS NULL
+        </sql>
+        <addNotNullConstraint tableName="return_tokens" columnName="token_digest" columnDataType="VARCHAR(128)"/>
+    </changeSet>
+</databaseChangeLog>
