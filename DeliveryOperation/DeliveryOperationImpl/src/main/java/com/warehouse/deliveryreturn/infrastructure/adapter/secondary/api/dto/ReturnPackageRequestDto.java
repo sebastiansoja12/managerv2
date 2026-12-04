@@ -5,8 +5,7 @@ import java.util.UUID;
 public class ReturnPackageRequestDto {
     private UUID id;
     private ShipmentIdDto shipmentId;
-    private DepartmentCodeDto departmentCode;
-    private SupplierCodeDto supplierCode;
+    private DepartmentIdDto departmentId;
     private String deliveryStatus;
     private Boolean locked;
 
@@ -15,14 +14,12 @@ public class ReturnPackageRequestDto {
 
     public ReturnPackageRequestDto(final UUID id,
                                    final ShipmentIdDto shipmentId,
-                                   final DepartmentCodeDto departmentCode,
-                                   final SupplierCodeDto supplierCode,
+                                   final DepartmentIdDto departmentId,
                                    final String deliveryStatus,
                                    final Boolean locked) {
         this.id = id;
         this.shipmentId = shipmentId;
-        this.departmentCode = departmentCode;
-        this.supplierCode = supplierCode;
+        this.departmentId = departmentId;
         this.deliveryStatus = deliveryStatus;
         this.locked = locked;
     }
@@ -35,12 +32,8 @@ public class ReturnPackageRequestDto {
         return shipmentId;
     }
 
-    public DepartmentCodeDto getDepartmentCode() {
-        return departmentCode;
-    }
-
-    public SupplierCodeDto getSupplierCode() {
-        return supplierCode;
+    public DepartmentIdDto getDepartmentId() {
+        return departmentId;
     }
 
     public String getDeliveryStatus() {

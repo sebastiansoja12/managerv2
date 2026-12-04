@@ -7,6 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.commonassets.identificator.SupplierCode;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.deliveryreturn.domain.model.ReturnTokenRequest;
 import com.warehouse.deliveryreturn.domain.vo.*;
@@ -19,7 +20,7 @@ public class ReturnTokenServiceMockAdapterTest {
     @Test
     void shouldSignDeliveryReturn() {
         final List<ReturnPackageRequest> requests = List.of(ReturnPackageRequest.builder().build());
-        final ReturnTokenRequest request = new ReturnTokenRequest(requests, new Supplier(new SupplierCode("abc")));
+        final ReturnTokenRequest request = new ReturnTokenRequest(requests, new Supplier(new SupplierId(1L), new SupplierCode("abc")));
         final ReturnTokenResponse response = adapter.sign(request);
         assertThat(response.getDeliveryReturnSignatures())
                 .extracting(ReturnPackageResponse::getReturnToken)

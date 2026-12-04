@@ -1,7 +1,6 @@
 package com.warehouse.deliveryreturn.infrastructure.adapter.secondary.mapper;
 
-
-import com.warehouse.commonassets.identificator.DepartmentCode;
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.deliveryreturn.domain.model.ReturnTokenRequest;
@@ -29,10 +28,9 @@ public interface DeliveryReturnTokenRequestMapper {
     default ReturnPackageRequestDto map(final ReturnPackageRequest returnPackageRequest) {
         final UUID id = returnPackageRequest.getId();
         final ShipmentIdDto shipmentId = map(returnPackageRequest.getShipmentId());
-        final DepartmentCodeDto departmentCode = map(returnPackageRequest.getDepartmentCode());
-        final SupplierCodeDto supplierCode = map(returnPackageRequest.getSupplierCode());
+        final DepartmentIdDto departmentId = map(returnPackageRequest.getDepartmentId());
         final String deliveryStatus = returnPackageRequest.getDeliveryStatus().name();
-        return new ReturnPackageRequestDto(id, shipmentId, departmentCode, supplierCode, deliveryStatus, returnPackageRequest.isLocked());
+        return new ReturnPackageRequestDto(id, shipmentId, departmentId, deliveryStatus, returnPackageRequest.isLocked());
     }
 
     default SupplierCodeDto map(final SupplierCode supplierCode) {
@@ -41,15 +39,15 @@ public interface DeliveryReturnTokenRequestMapper {
 
     default SupplierDto map(final Supplier supplier) {
         final SupplierCodeDto supplierCode = map(supplier.getSupplierCode());
-        return new SupplierDto(supplierCode);
+        return new SupplierDto(new SupplierIdDto(supplier.getSupplierId().value()), supplierCode);
     }
 
     default ShipmentIdDto map(final ShipmentId shipmentId) {
         return new ShipmentIdDto(shipmentId.getValue());
     }
 
-    default DepartmentCodeDto map(final DepartmentCode departmentCode) {
-        return new DepartmentCodeDto(departmentCode.getValue());
+    default DepartmentIdDto map(final DepartmentId departmentId) {
+        return new DepartmentIdDto(departmentId.getValue());
     }
 
 }

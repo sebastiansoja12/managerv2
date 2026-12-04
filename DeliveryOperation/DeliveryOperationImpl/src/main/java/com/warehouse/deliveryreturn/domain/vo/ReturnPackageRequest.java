@@ -3,28 +3,24 @@ package com.warehouse.deliveryreturn.domain.vo;
 import java.util.UUID;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
-import com.warehouse.commonassets.identificator.DepartmentCode;
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.SupplierCode;
 
 public class ReturnPackageRequest {
     private final UUID id;
     private final ShipmentId shipmentId;
-    private final DepartmentCode departmentCode;
-    private final SupplierCode supplierCode;
+    private final DepartmentId departmentId;
     private final DeliveryStatus deliveryStatus;
     private final Boolean locked;
 
     public ReturnPackageRequest(final UUID id,
                                 final ShipmentId shipmentId,
-                                final DepartmentCode departmentCode,
-                                final SupplierCode supplierCode,
+                                final DepartmentId departmentId,
                                 final DeliveryStatus deliveryStatus,
                                 final Boolean locked) {
         this.id = id;
         this.shipmentId = shipmentId;
-        this.departmentCode = departmentCode;
-        this.supplierCode = supplierCode;
+        this.departmentId = departmentId;
         this.deliveryStatus = deliveryStatus;
         this.locked = locked;
     }
@@ -37,8 +33,8 @@ public class ReturnPackageRequest {
         return shipmentId;
     }
 
-    public DepartmentCode getDepartmentCode() {
-        return departmentCode;
+    public DepartmentId getDepartmentId() {
+        return departmentId;
     }
 
     public DeliveryStatus getDeliveryStatus() {
@@ -49,10 +45,6 @@ public class ReturnPackageRequest {
         return locked;
     }
 
-    public SupplierCode getSupplierCode() {
-        return supplierCode;
-    }
-
     public static ReturnPackageRequestBuilder builder() {
         return new ReturnPackageRequestBuilder();
     }
@@ -61,8 +53,7 @@ public class ReturnPackageRequest {
 
         private UUID id;
         private ShipmentId shipmentId;
-        private DepartmentCode departmentCode;
-        private SupplierCode supplierCode;
+        private DepartmentId departmentId;
         private DeliveryStatus deliveryStatus;
         private Boolean locked;
 
@@ -79,13 +70,8 @@ public class ReturnPackageRequest {
             return this;
         }
 
-        public ReturnPackageRequestBuilder departmentCode(final DepartmentCode departmentCode) {
-            this.departmentCode = departmentCode;
-            return this;
-        }
-
-        public ReturnPackageRequestBuilder supplierCode(final SupplierCode supplierCode) {
-            this.supplierCode = supplierCode;
+        public ReturnPackageRequestBuilder departmentId(final DepartmentId departmentId) {
+            this.departmentId = departmentId;
             return this;
         }
 
@@ -100,7 +86,7 @@ public class ReturnPackageRequest {
         }
 
         public ReturnPackageRequest build() {
-            return new ReturnPackageRequest(id, shipmentId, departmentCode, supplierCode, deliveryStatus, locked);
+            return new ReturnPackageRequest(id, shipmentId, departmentId, deliveryStatus, locked);
         }
     }
 }
