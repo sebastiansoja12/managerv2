@@ -22,7 +22,7 @@ public class ReturnTokenServiceMockAdapter implements ReturnTokenServicePort {
     @Override
     public ReturnTokenResponse sign(final ReturnTokenRequest returnTokenRequest) {
 		return new ReturnTokenResponse(map(returnTokenRequest.getReturnPackageRequests()),
-                returnTokenRequest.getSupplier());
+                returnTokenRequest.getSupplierId());
 	}
 
     @Override

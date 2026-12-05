@@ -2,16 +2,16 @@ package com.warehouse.deliveryreturn.domain.model;
 
 import java.util.List;
 
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.deliveryreturn.domain.vo.ReturnPackageRequest;
-import com.warehouse.deliveryreturn.domain.vo.Supplier;
 
 public class ReturnTokenRequest {
     private List<ReturnPackageRequest> returnPackageRequests;
-    private Supplier supplier;
+    private SupplierId supplierId;
 
-    public ReturnTokenRequest(final List<ReturnPackageRequest> returnPackageRequests, final Supplier supplier) {
+    public ReturnTokenRequest(final List<ReturnPackageRequest> returnPackageRequests, final SupplierId supplierId) {
         this.returnPackageRequests = returnPackageRequests;
-        this.supplier = supplier;
+        this.supplierId = supplierId;
     }
 
     public List<ReturnPackageRequest> getReturnPackageRequests() {
@@ -22,12 +22,12 @@ public class ReturnTokenRequest {
         this.returnPackageRequests = returnPackageRequests;
     }
 
-    public Supplier getSupplier() {
-        return supplier;
+    public SupplierId getSupplierId() {
+        return supplierId;
     }
 
-    public void setSupplier(final Supplier supplier) {
-        this.supplier = supplier;
+    public void setSupplierId(final SupplierId supplierId) {
+        this.supplierId = supplierId;
     }
 
     public static ReturnTokenRequestBuilder builder() {
@@ -37,7 +37,7 @@ public class ReturnTokenRequest {
     public static class ReturnTokenRequestBuilder {
 
         private List<ReturnPackageRequest> returnPackageRequests;
-        private Supplier supplier;
+        private SupplierId supplierId;
 
         ReturnTokenRequestBuilder() {
         }
@@ -47,13 +47,13 @@ public class ReturnTokenRequest {
             return this;
         }
 
-        public ReturnTokenRequestBuilder supplier(final Supplier supplier) {
-            this.supplier = supplier;
+        public ReturnTokenRequestBuilder supplierId(final SupplierId supplierId) {
+            this.supplierId = supplierId;
             return this;
         }
 
         public ReturnTokenRequest build() {
-            return new ReturnTokenRequest(returnPackageRequests, supplier);
+            return new ReturnTokenRequest(returnPackageRequests, supplierId);
         }
     }
 }
