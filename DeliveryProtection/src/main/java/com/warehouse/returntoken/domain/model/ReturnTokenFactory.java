@@ -1,4 +1,4 @@
-package com.warehouse.returntoken.domain.service;
+package com.warehouse.returntoken.domain.model;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -6,11 +6,10 @@ import java.time.Instant;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.ReturnTokenId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
-import com.warehouse.returntoken.domain.model.ReturnToken;
+import com.warehouse.returntoken.domain.service.ReturnTokenCodeGenerator;
+import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
 import com.warehouse.returntoken.domain.vo.IssuedReturnToken;
 
 public class ReturnTokenFactory {
@@ -36,9 +35,8 @@ public class ReturnTokenFactory {
                                     final UserId issuedBy) {
         final Instant now = clock.instant();
         final String code = codeGenerator.generate();
-        final ReturnToken returnToken = new ReturnToken(ReturnTokenId.nextId(), codeHasher.hash(code), shipmentId,
-                departmentId, operatorId, ReturnTokenStatus.ISSUED, 0, now.plus(lifetime), now, now, null, null,
-                null, null, issuedBy, null, null, null);
+        final ReturnToken returnToken = ReturnToken.issue(codeHasher.hash(code), shipmentId, departmentId,
+                operatorId, issuedBy, now, now.plus(lifetime));
         return new IssuedReturnToken(returnToken, code);
     }
 }

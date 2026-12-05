@@ -9,6 +9,7 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.enumeration.RevocationReason;
+import com.warehouse.returntoken.domain.vo.ReturnTokenState;
 
 import jakarta.persistence.*;
 
@@ -77,42 +78,25 @@ public class ReturnTokenEntity {
     protected ReturnTokenEntity() {
     }
 
-    public ReturnTokenEntity(final ReturnTokenId returnTokenId,
-                             final String tokenDigest,
-                             final ShipmentId shipmentId,
-                             final DepartmentId departmentId,
-                             final OperatorId operatorId,
-                             final ReturnTokenStatus status,
-                             final int failedAttempts,
-                             final Instant expiresAt,
-                             final Instant createdAt,
-                             final Instant updatedAt,
-                             final Instant consumedAt,
-                             final Instant revokedAt,
-                             final Instant lockedAt,
-                             final RevocationReason revocationReason,
-                             final UserId issuedBy,
-                             final UserId redeemedBy,
-                             final UserId revokedBy,
-                             final Long version) {
-        this.returnTokenId = returnTokenId;
-        this.tokenDigest = tokenDigest;
-        this.shipmentId = shipmentId;
-        this.departmentId = departmentId;
-        this.operatorId = operatorId;
-        this.status = status;
-        this.failedAttempts = failedAttempts;
-        this.expiresAt = expiresAt;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.consumedAt = consumedAt;
-        this.revokedAt = revokedAt;
-        this.lockedAt = lockedAt;
-        this.revocationReason = revocationReason;
-        this.issuedBy = issuedBy;
-        this.redeemedBy = redeemedBy;
-        this.revokedBy = revokedBy;
-        this.version = version;
+    public ReturnTokenEntity(final ReturnTokenState state) {
+        this.returnTokenId = state.returnTokenId();
+        this.tokenDigest = state.tokenDigest();
+        this.shipmentId = state.shipmentId();
+        this.departmentId = state.departmentId();
+        this.operatorId = state.operatorId();
+        this.status = state.status();
+        this.failedAttempts = state.failedAttempts();
+        this.expiresAt = state.expiresAt();
+        this.createdAt = state.createdAt();
+        this.updatedAt = state.updatedAt();
+        this.consumedAt = state.consumedAt();
+        this.revokedAt = state.revokedAt();
+        this.lockedAt = state.lockedAt();
+        this.revocationReason = state.revocationReason();
+        this.issuedBy = state.issuedBy();
+        this.redeemedBy = state.redeemedBy();
+        this.revokedBy = state.revokedBy();
+        this.version = state.version();
     }
 
     public ReturnTokenId getReturnTokenId() {

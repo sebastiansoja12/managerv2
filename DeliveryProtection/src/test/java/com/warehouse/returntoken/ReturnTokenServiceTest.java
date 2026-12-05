@@ -37,7 +37,7 @@ import com.warehouse.returntoken.domain.exception.ReturnTokenNotFoundException;
 import com.warehouse.returntoken.domain.exception.ReturnTokenRedemptionException;
 import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeGenerator;
-import com.warehouse.returntoken.domain.service.ReturnTokenFactory;
+import com.warehouse.returntoken.domain.model.ReturnTokenFactory;
 
 class ReturnTokenServiceTest {
 
@@ -153,7 +153,9 @@ class ReturnTokenServiceTest {
         final ReturnToken returnToken = ReturnTokenFixture.issued();
         returnTokenRepository.createOrUpdate(returnToken);
 
-        assertThatThrownBy(() -> returnTokenService.redeem(command(OTHER_CODE, OPERATOR_ID)))
+        final ReturnTokenCodeCommand wrongCodeCommand = command(OTHER_CODE, OPERATOR_ID);
+
+        assertThatThrownBy(() -> returnTokenService.redeem(wrongCodeCommand))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
                 .hasFieldOrPropertyWithValue("verification", ReturnTokenVerification.INVALID);
         assertThat(returnToken.getFailedAttempts()).isEqualTo(1);
@@ -161,7 +163,9 @@ class ReturnTokenServiceTest {
 
     @Test
     void shouldRejectRedemptionWhenShipmentHasNoToken() {
-        assertThatThrownBy(() -> returnTokenService.redeem(command(CODE, OPERATOR_ID)))
+        final ReturnTokenCodeCommand command = command(CODE, OPERATOR_ID);
+
+        assertThatThrownBy(() -> returnTokenService.redeem(command))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
                 .hasFieldOrPropertyWithValue("verification", ReturnTokenVerification.INVALID);
         assertThat(publishedEvents).isEmpty();

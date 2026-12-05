@@ -22,6 +22,7 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.enumeration.RevocationReason;
 import com.warehouse.returntoken.domain.model.ReturnToken;
+import com.warehouse.returntoken.domain.vo.ReturnTokenState;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenReadRepository;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.entity.ReturnTokenEntity;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.mapper.ReturnTokenPersistenceMapper;
@@ -71,9 +72,9 @@ class ReturnTokenSchemaTest {
 
     private ReturnToken returnToken(final Long id, final ReturnTokenStatus status, final Instant createdAt) {
         final boolean revoked = ReturnTokenStatus.REVOKED.equals(status);
-        return new ReturnToken(new ReturnTokenId(id), "digest-" + id, SHIPMENT_ID, new DepartmentId(1L), OPERATOR_ID,
-                status, 0, createdAt.plus(200, ChronoUnit.HOURS), createdAt, createdAt, null,
+        return ReturnToken.rehydrate(new ReturnTokenState(new ReturnTokenId(id), "digest-" + id, SHIPMENT_ID,
+                new DepartmentId(1L), OPERATOR_ID, status, 0, createdAt.plus(200, ChronoUnit.HOURS), createdAt, createdAt, null,
                 revoked ? createdAt : null, null, revoked ? RevocationReason.REISSUED : null, new UserId(5L), null,
-                revoked ? new UserId(5L) : null, null);
+                revoked ? new UserId(5L) : null, null));
     }
 }

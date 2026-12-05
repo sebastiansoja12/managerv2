@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeGenerator;
-import com.warehouse.returntoken.domain.service.ReturnTokenFactory;
+import com.warehouse.returntoken.domain.model.ReturnTokenFactory;
 import com.warehouse.returntoken.domain.vo.IssuedReturnToken;
 
 class ReturnTokenFactoryTest {

@@ -24,7 +24,7 @@ import com.warehouse.returntoken.domain.exception.ReturnTokenNotFoundException;
 import com.warehouse.returntoken.domain.exception.ReturnTokenRedemptionException;
 import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
-import com.warehouse.returntoken.domain.service.ReturnTokenFactory;
+import com.warehouse.returntoken.domain.model.ReturnTokenFactory;
 import com.warehouse.returntoken.domain.vo.IssuedReturnToken;
 
 public class ReturnTokenService {

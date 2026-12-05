@@ -15,7 +15,7 @@ import com.warehouse.returntoken.application.port.secondary.ReturnTokenRepositor
 import com.warehouse.returntoken.application.service.ReturnTokenService;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeGenerator;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
-import com.warehouse.returntoken.domain.service.ReturnTokenFactory;
+import com.warehouse.returntoken.domain.model.ReturnTokenFactory;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenReadRepository;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenRepositoryImpl;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.mapper.ReturnTokenPersistenceMapper;

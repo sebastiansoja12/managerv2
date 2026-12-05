@@ -11,6 +11,7 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
+import com.warehouse.returntoken.domain.vo.ReturnTokenState;
 
 public final class ReturnTokenFixture {
 
@@ -39,8 +40,8 @@ public final class ReturnTokenFixture {
 
     public static ReturnToken issued(final ShipmentId shipmentId, final String code, final Instant expiresAt) {
         final Instant createdAt = NOW.minusSeconds(60);
-        return new ReturnToken(new ReturnTokenId(10L), digest(code), shipmentId, DEPARTMENT_ID, OPERATOR_ID,
-                ReturnTokenStatus.ISSUED, 0, expiresAt, createdAt, createdAt, null, null, null, null, USER_ID, null,
-                null, 0L);
+        return ReturnToken.rehydrate(new ReturnTokenState(new ReturnTokenId(10L), digest(code), shipmentId,
+                DEPARTMENT_ID, OPERATOR_ID, ReturnTokenStatus.ISSUED, 0, expiresAt, createdAt, createdAt, null, null, null, null, USER_ID, null,
+                null, 0L));
     }
 }

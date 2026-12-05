@@ -1,20 +1,17 @@
 package com.warehouse.returntoken.domain.model;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.time.Instant;
-import java.util.Objects;
-
-import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.ReturnTokenId;
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.commonassets.identificator.*;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
 import com.warehouse.returntoken.domain.enumeration.RevocationReason;
 import com.warehouse.returntoken.domain.exception.ReturnTokenRedemptionException;
 import com.warehouse.returntoken.domain.vo.ReturnTokenSnapshot;
+import com.warehouse.returntoken.domain.vo.ReturnTokenState;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.util.Objects;
 
 public class ReturnToken {
 
@@ -37,44 +34,41 @@ public class ReturnToken {
     private UserId revokedBy;
     private final Long version;
 
-    public ReturnToken(
-            final ReturnTokenId returnTokenId,
-            final String tokenDigest,
-            final ShipmentId shipmentId,
-            final DepartmentId departmentId,
-            final OperatorId operatorId,
-            final ReturnTokenStatus status,
-            final int failedAttempts,
-            final Instant expiresAt,
-            final Instant createdAt,
-            final Instant updatedAt,
-            final Instant consumedAt,
-            final Instant revokedAt,
-            final Instant lockedAt,
-            final RevocationReason revocationReason,
-            final UserId issuedBy,
-            final UserId redeemedBy,
-            final UserId revokedBy,
-            final Long version
-    ) {
-        this.returnTokenId = returnTokenId;
-        this.tokenDigest = tokenDigest;
-        this.shipmentId = shipmentId;
-        this.departmentId = departmentId;
-        this.operatorId = operatorId;
-        this.status = status;
-        this.failedAttempts = failedAttempts;
-        this.expiresAt = expiresAt;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.consumedAt = consumedAt;
-        this.revokedAt = revokedAt;
-        this.lockedAt = lockedAt;
-        this.revocationReason = revocationReason;
-        this.issuedBy = issuedBy;
-        this.redeemedBy = redeemedBy;
-        this.revokedBy = revokedBy;
-        this.version = version;
+    private ReturnToken(final ReturnTokenState state) {
+        this.returnTokenId = state.returnTokenId();
+        this.tokenDigest = state.tokenDigest();
+        this.shipmentId = state.shipmentId();
+        this.departmentId = state.departmentId();
+        this.operatorId = state.operatorId();
+        this.status = state.status();
+        this.failedAttempts = state.failedAttempts();
+        this.expiresAt = state.expiresAt();
+        this.createdAt = state.createdAt();
+        this.updatedAt = state.updatedAt();
+        this.consumedAt = state.consumedAt();
+        this.revokedAt = state.revokedAt();
+        this.lockedAt = state.lockedAt();
+        this.revocationReason = state.revocationReason();
+        this.issuedBy = state.issuedBy();
+        this.redeemedBy = state.redeemedBy();
+        this.revokedBy = state.revokedBy();
+        this.version = state.version();
+    }
+
+    static ReturnToken issue(final String tokenDigest,
+                             final ShipmentId shipmentId,
+                             final DepartmentId departmentId,
+                             final OperatorId operatorId,
+                             final UserId issuedBy,
+                             final Instant issuedAt,
+                             final Instant expiresAt) {
+        return new ReturnToken(new ReturnTokenState(ReturnTokenId.nextId(), tokenDigest, shipmentId, departmentId,
+                operatorId, ReturnTokenStatus.ISSUED, 0, expiresAt, issuedAt, issuedAt, null, null, null, null,
+                issuedBy, null, null, null));
+    }
+
+    public static ReturnToken rehydrate(final ReturnTokenState state) {
+        return new ReturnToken(state);
     }
 
     public ReturnTokenVerification verify(final ShipmentId shipmentId, final String codeDigest, final Instant now) {
@@ -132,6 +126,12 @@ public class ReturnToken {
         this.revocationReason = revocationReason;
         this.revokedBy = revokedBy;
         this.updatedAt = now;
+    }
+
+    public ReturnTokenState state() {
+        return new ReturnTokenState(returnTokenId, tokenDigest, shipmentId, departmentId, operatorId, status,
+                failedAttempts, expiresAt, createdAt, updatedAt, consumedAt, revokedAt, lockedAt, revocationReason,
+                issuedBy, redeemedBy, revokedBy, version);
     }
 
     public ReturnTokenSnapshot snapshot() {
