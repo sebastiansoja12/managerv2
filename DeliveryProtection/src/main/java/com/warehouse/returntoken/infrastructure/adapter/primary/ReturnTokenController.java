@@ -15,6 +15,7 @@ import com.warehouse.returntoken.application.port.primary.ReturnTokenPort;
 import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenRequest;
 import com.warehouse.returntoken.application.port.primary.result.ReturnTokenResponse;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenResponseDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenStatusDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenVerifyDto;
@@ -35,8 +36,8 @@ public class ReturnTokenController {
     }
 
     @PostMapping
-    public ResponseEntity<?> processReturnToken(@AuthenticationPrincipal final UserContext userContext,
-                                                @RequestBody final ReturnTokenRequestDto returnTokenRequest) {
+    public ResponseEntity<ReturnTokenResponseDto> processReturnToken(@AuthenticationPrincipal final UserContext userContext,
+                                                                    @RequestBody final ReturnTokenRequestDto returnTokenRequest) {
         final ReturnTokenRequest request = requestMapper.map(returnTokenRequest, userContext.operatorId(), userContext.userId());
         final ReturnTokenResponse response = returnTokenPort.signWith(request);
         return ResponseEntity.ok(responseMapper.map(response));

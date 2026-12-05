@@ -72,9 +72,10 @@ class ReturnTokenTest {
     @Test
     void shouldRejectSecondRedemption() {
         final ReturnToken returnToken = ReturnTokenFixture.issued();
-        returnToken.redeem(SHIPMENT_ID, digest(CODE), NOW, USER_ID);
+        final String codeDigest = digest(CODE);
+        returnToken.redeem(SHIPMENT_ID, codeDigest, NOW, USER_ID);
 
-        assertThatThrownBy(() -> returnToken.redeem(SHIPMENT_ID, digest(CODE), NOW, USER_ID))
+        assertThatThrownBy(() -> returnToken.redeem(SHIPMENT_ID, codeDigest, NOW, USER_ID))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
                 .hasFieldOrPropertyWithValue("verification", ReturnTokenVerification.CONSUMED);
     }
@@ -82,8 +83,9 @@ class ReturnTokenTest {
     @Test
     void shouldRejectRedemptionOfExpiredToken() {
         final ReturnToken returnToken = ReturnTokenFixture.issued(SHIPMENT_ID, CODE, NOW);
+        final String codeDigest = digest(CODE);
 
-        assertThatThrownBy(() -> returnToken.redeem(SHIPMENT_ID, digest(CODE), NOW, USER_ID))
+        assertThatThrownBy(() -> returnToken.redeem(SHIPMENT_ID, codeDigest, NOW, USER_ID))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
                 .hasFieldOrPropertyWithValue("verification", ReturnTokenVerification.EXPIRED);
         assertThat(returnToken.getStatus()).isEqualTo(ReturnTokenStatus.ISSUED);
