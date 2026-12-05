@@ -24,6 +24,7 @@ import com.warehouse.returntoken.domain.enumeration.RevocationReason;
 import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenReadRepository;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.entity.ReturnTokenEntity;
+import com.warehouse.returntoken.infrastructure.adapter.secondary.mapper.ReturnTokenPersistenceMapper;
 
 @DataJpaTest
 @ContextConfiguration(classes = ReturnTokenSchemaTest.ReturnTokenSchemaTestConfiguration.class)
@@ -46,19 +47,21 @@ class ReturnTokenSchemaTest {
     @Autowired
     private ReturnTokenReadRepository repository;
 
+    private final ReturnTokenPersistenceMapper mapper = new ReturnTokenPersistenceMapper();
+
     @Test
     void shouldKeepTokenHistoryAndFindLatestTokenForShipment() {
-        repository.save(new ReturnTokenEntity(returnToken(1L, ReturnTokenStatus.REVOKED, NOW.minus(1, ChronoUnit.HOURS))));
-        repository.save(new ReturnTokenEntity(returnToken(2L, ReturnTokenStatus.ISSUED, NOW)));
+        repository.save(mapper.toEntity(returnToken(1L, ReturnTokenStatus.REVOKED, NOW.minus(1, ChronoUnit.HOURS))));
+        repository.save(mapper.toEntity(returnToken(2L, ReturnTokenStatus.ISSUED, NOW)));
 
         final List<ReturnTokenEntity> tokens = repository.findAll();
         final ReturnToken latest = repository
                 .findFirstByShipmentIdAndOperatorIdOrderByCreatedAtDesc(SHIPMENT_ID, OPERATOR_ID)
-                .map(ReturnTokenEntity::toDomain)
+                .map(mapper::toDomain)
                 .orElseThrow();
         final ReturnToken active = repository
                 .findByShipmentIdAndStatusAndOperatorId(SHIPMENT_ID, ReturnTokenStatus.ISSUED, OPERATOR_ID)
-                .map(ReturnTokenEntity::toDomain)
+                .map(mapper::toDomain)
                 .orElseThrow();
 
         assertThat(tokens).hasSize(2);

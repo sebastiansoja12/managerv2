@@ -18,6 +18,7 @@ import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
 import com.warehouse.returntoken.domain.service.ReturnTokenFactory;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenReadRepository;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenRepositoryImpl;
+import com.warehouse.returntoken.infrastructure.adapter.secondary.mapper.ReturnTokenPersistenceMapper;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.security.HmacReturnTokenCodeHasher;
 
 @Configuration
@@ -48,7 +49,13 @@ public class ReturnTokenConfiguration {
     }
 
     @Bean
-    public ReturnTokenRepository returnTokenRepository(final ReturnTokenReadRepository repository) {
-        return new ReturnTokenRepositoryImpl(repository);
+    public ReturnTokenPersistenceMapper returnTokenPersistenceMapper() {
+        return new ReturnTokenPersistenceMapper();
+    }
+
+    @Bean
+    public ReturnTokenRepository returnTokenRepository(final ReturnTokenReadRepository repository,
+                                                       final ReturnTokenPersistenceMapper returnTokenPersistenceMapper) {
+        return new ReturnTokenRepositoryImpl(repository, returnTokenPersistenceMapper);
     }
 }
