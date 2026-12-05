@@ -2,21 +2,22 @@ package com.warehouse.deliveryreturn.domain.vo;
 
 import java.util.List;
 
+import com.warehouse.commonassets.identificator.SupplierId;
 
 public class ReturnTokenResponse {
     private final List<ReturnPackageResponse> returnPackageResponses;
-    private final Supplier supplier;
+    private final SupplierId supplierId;
 
-    public ReturnTokenResponse(final List<ReturnPackageResponse> returnPackageResponses, final Supplier supplier) {
+    public ReturnTokenResponse(final List<ReturnPackageResponse> returnPackageResponses, final SupplierId supplierId) {
         this.returnPackageResponses = returnPackageResponses;
-        this.supplier = supplier;
+        this.supplierId = supplierId;
     }
 
     public List<ReturnPackageResponse> getDeliveryReturnSignatures() {
         return returnPackageResponses;
     }
 
-    public Supplier getSupplier() {
-        return supplier;
+    public SupplierId getSupplierId() {
+        return supplierId;
     }
 }

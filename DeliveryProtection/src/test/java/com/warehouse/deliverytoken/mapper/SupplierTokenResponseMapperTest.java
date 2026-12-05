@@ -1,0 +1,37 @@
+package com.warehouse.deliverytoken.mapper;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
+
+import com.warehouse.commonassets.enumeration.ShipmentType;
+import org.junit.jupiter.api.Test;
+
+import com.warehouse.deliverytoken.domain.vo.DeliveryPackageResponse;
+import com.warehouse.deliverytoken.domain.vo.DeliveryTokenResponse;
+import com.warehouse.deliverytoken.domain.vo.Parcel;
+import com.warehouse.deliverytoken.domain.vo.ProtectedDelivery;
+import com.warehouse.deliverytoken.infrastructure.adapter.primary.api.dto.DeliveryTokenResponseDto;
+import com.warehouse.deliverytoken.infrastructure.adapter.primary.mapper.SupplierTokenResponseMapper;
+
+public class SupplierTokenResponseMapperTest {
+    
+    private final SupplierTokenResponseMapper mapper = new SupplierTokenResponseMapper();
+    
+    @Test
+    void shouldMapToDeliveryTokenResponseDto() {
+        final DeliveryTokenResponse response = new DeliveryTokenResponse(
+                createDeliveryPackageResponses(), "abc"
+        );
+        final DeliveryTokenResponseDto responseDto = mapper.map(response);
+        assertEquals(response.supplierCode(), responseDto.supplierCode());
+    }
+
+	private List<DeliveryPackageResponse> createDeliveryPackageResponses() {
+		final DeliveryPackageResponse response = new DeliveryPackageResponse(
+				new Parcel(1L, null, ShipmentType.PARENT, "KT1"),"1",
+				new ProtectedDelivery("protectionToken", "9d51d7c2-6784-4a2c-b319-c406579c96f4"));
+		return List.of(response);
+	}
+
+}

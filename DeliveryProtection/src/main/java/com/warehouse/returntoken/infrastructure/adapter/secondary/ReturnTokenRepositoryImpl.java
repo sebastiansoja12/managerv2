@@ -1,0 +1,40 @@
+package com.warehouse.returntoken.infrastructure.adapter.secondary;
+
+import java.util.Optional;
+
+import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.returntoken.application.port.secondary.ReturnTokenRepository;
+import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
+import com.warehouse.returntoken.domain.model.ReturnToken;
+import com.warehouse.returntoken.infrastructure.adapter.secondary.mapper.ReturnTokenPersistenceMapper;
+
+public class ReturnTokenRepositoryImpl implements ReturnTokenRepository {
+
+    private final ReturnTokenReadRepository repository;
+
+    private final ReturnTokenPersistenceMapper mapper;
+
+    public ReturnTokenRepositoryImpl(final ReturnTokenReadRepository repository,
+                                     final ReturnTokenPersistenceMapper mapper) {
+        this.repository = repository;
+        this.mapper = mapper;
+    }
+
+    @Override
+    public Optional<ReturnToken> findActiveByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId) {
+        return repository.findByShipmentIdAndStatusAndOperatorId(shipmentId, ReturnTokenStatus.ISSUED, operatorId)
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public Optional<ReturnToken> findLatestByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId) {
+        return repository.findFirstByShipmentIdAndOperatorIdOrderByCreatedAtDesc(shipmentId, operatorId)
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public void createOrUpdate(final ReturnToken returnToken) {
+        repository.save(mapper.toEntity(returnToken));
+    }
+}

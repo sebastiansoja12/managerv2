@@ -1,0 +1,56 @@
+package com.warehouse.returntoken.infrastructure.adapter.primary.mapper;
+
+import java.util.List;
+
+import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
+import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
+import com.warehouse.returntoken.application.port.primary.command.ReturnTokenRequest;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.DepartmentIdDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnPackageRequestDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenVerifyRequestDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenRequestDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ShipmentIdDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.SupplierIdDto;
+
+public class ReturnTokenRequestMapper {
+
+    public ReturnTokenRequest map(final ReturnTokenRequestDto returnTokenRequest, final OperatorId operatorId,
+                                  final UserId userId) {
+        final SupplierId supplierId = map(returnTokenRequest.supplierId());
+        final List<ReturnPackageRequest> returnPackageRequests = returnTokenRequest.returnPackageRequests()
+                .stream()
+                .map(this::map)
+                .toList();
+        return new ReturnTokenRequest(returnPackageRequests, supplierId, operatorId, userId);
+    }
+
+    public ReturnPackageRequest map(final ReturnPackageRequestDto returnPackageRequest) {
+        return new ReturnPackageRequest(map(returnPackageRequest.shipmentId()),
+                map(returnPackageRequest.departmentId()),
+                DeliveryStatus.valueOf(returnPackageRequest.deliveryStatus()),
+                returnPackageRequest.locked());
+    }
+
+    public ReturnTokenCodeCommand map(final ReturnTokenVerifyRequestDto codeRequest, final OperatorId operatorId,
+                                      final UserId userId) {
+        return new ReturnTokenCodeCommand(map(codeRequest.shipmentId()), codeRequest.token(), operatorId, userId);
+    }
+
+    public DepartmentId map(final DepartmentIdDto departmentId) {
+        return new DepartmentId(departmentId.value());
+    }
+
+    public ShipmentId map(final ShipmentIdDto shipmentId) {
+        return new ShipmentId(shipmentId.value());
+    }
+
+    public SupplierId map(final SupplierIdDto supplierId) {
+        return new SupplierId(supplierId.value());
+    }
+}

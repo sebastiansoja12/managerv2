@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-05-dp-table-return-tokens" author="s-soja">
+        <createTable tableName="return_tokens">
+            <column name="return_token_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_return_tokens"/>
+            </column>
+            <column name="token_digest" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="shipment_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="department_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="operator_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="failed_attempts" type="INTEGER" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="consumed_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="revoked_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="locked_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="revocation_reason" type="VARCHAR(32)"/>
+            <column name="issued_by" type="BIGINT"/>
+            <column name="redeemed_by" type="BIGINT"/>
+            <column name="revoked_by" type="BIGINT"/>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="return_tokens" indexName="idx_return_tokens_shipment_operator_created">
+            <column name="shipment_id"/>
+            <column name="operator_id"/>
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="2026-12-05-dp-return-tokens-active-shipment" author="s-soja" dbms="postgresql">
+        <comment>Many tokens per shipment are kept as history; only one may be ISSUED at a time.</comment>
+        <sql>
+            CREATE UNIQUE INDEX ux_return_tokens_active_shipment ON return_tokens (shipment_id) WHERE status = 'ISSUED'
+        </sql>
+    </changeSet>
+</databaseChangeLog>
