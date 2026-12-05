@@ -3,7 +3,6 @@
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <!-- One table per token domain (handover_tokens, delivery_tokens, return_tokens, pickup_tokens); never a shared token table. -->
     <include file="tables/integration_event_outbox.xml" relativeToChangelogFile="true"/>
     <include file="tables/return_tokens.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>
