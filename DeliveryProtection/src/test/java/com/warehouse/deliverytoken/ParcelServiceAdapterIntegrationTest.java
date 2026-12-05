@@ -19,12 +19,9 @@ import org.springframework.core.io.Resource;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.context.support.DependencyInjectionTestExecutionListener;
 import org.springframework.test.web.client.MockRestServiceServer;
 
-import com.github.springtestdbunit.TransactionDbUnitTestExecutionListener;
 import com.warehouse.deliverytoken.domain.vo.Parcel;
 import com.warehouse.deliverytoken.domain.vo.ParcelId;
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.ParcelServiceAdapter;
@@ -34,7 +31,6 @@ import com.warehouse.deliverytoken.infrastructure.adapter.secondary.exception.Te
 @ExtendWith(SpringExtension.class)
 @DataJpaTest
 @ContextConfiguration(classes = ParcelServiceAdapterIntegrationTest.ParcelServiceAdapterIntegrationTestConfiguration.class)
-@TestExecutionListeners({DependencyInjectionTestExecutionListener.class, TransactionDbUnitTestExecutionListener.class})
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class ParcelServiceAdapterIntegrationTest {
 

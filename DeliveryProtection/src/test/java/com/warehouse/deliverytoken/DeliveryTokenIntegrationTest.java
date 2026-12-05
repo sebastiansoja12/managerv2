@@ -17,11 +17,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.context.support.DependencyInjectionTestExecutionListener;
 
-import com.github.springtestdbunit.TransactionDbUnitTestExecutionListener;
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.deliverytoken.configuration.DeliveryTokenTestConfiguration;
 import com.warehouse.deliverytoken.domain.model.DeliveryTokenRequest;
@@ -37,7 +34,6 @@ import com.warehouse.tools.shipment.ShipmentProperties;
 @ExtendWith(SpringExtension.class)
 @DataJpaTest
 @ContextConfiguration(classes = DeliveryTokenTestConfiguration.class)
-@TestExecutionListeners({DependencyInjectionTestExecutionListener.class, TransactionDbUnitTestExecutionListener.class})
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class DeliveryTokenIntegrationTest {
 
