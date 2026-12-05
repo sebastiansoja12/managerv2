@@ -35,7 +35,7 @@ public class ReturnTokenPortImpl implements ReturnTokenPort {
             returnPackageResponses.add(returnTokenService.sign(returnPackageRequest, request.operatorId(), request.userId()));
         }
         log.info("Generated return tokens for {} shipments", returnPackageResponses.size());
-        return new ReturnTokenResponse(returnPackageResponses, request.supplier());
+        return new ReturnTokenResponse(returnPackageResponses, request.supplierId());
     }
 
     @Override
