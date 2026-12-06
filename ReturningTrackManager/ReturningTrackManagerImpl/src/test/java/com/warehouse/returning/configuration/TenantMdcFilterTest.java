@@ -13,7 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import com.warehouse.returning.domain.service.ApiKeyService;
+import com.warehouse.returning.infrastructure.adapter.primary.security.ApiKeyService;
 import com.warehouse.returning.domain.vo.DecodedApiOperator;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.UserId;

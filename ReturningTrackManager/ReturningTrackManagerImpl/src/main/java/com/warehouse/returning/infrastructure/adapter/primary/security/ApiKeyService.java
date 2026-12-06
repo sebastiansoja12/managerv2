@@ -1,4 +1,4 @@
-package com.warehouse.returning.domain.service;
+package com.warehouse.returning.infrastructure.adapter.primary.security;
 
 import java.security.PublicKey;
 import java.util.Optional;
@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.OperatorId;
-import com.warehouse.returning.domain.provider.JwtProvider;
 import com.warehouse.jwtsecurity.JwtPublicKeys;
 import com.warehouse.returning.domain.vo.DecodedApiOperator;
 import com.warehouse.returning.domain.vo.UserId;

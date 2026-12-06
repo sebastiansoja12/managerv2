@@ -1,4 +1,4 @@
-package com.warehouse.returning.domain.port.primary;
+package com.warehouse.returning.application.port.primary;
 
 import java.util.Optional;
 
@@ -24,6 +24,8 @@ public interface ReturnPort {
     ReturnPage getReturns(final DepartmentId departmentId, final OperatorId operatorId, final int page, final int size);
 
     ReturnTokenValidation validateReturnToken(final ShipmentId shipmentId, final ReturnToken returnToken);
+
+    void authorize(final ShipmentId shipmentId, final OperatorId operatorId);
 
     void delete(final ReturnPackageId returnPackageId, final OperatorId operatorId);
 }

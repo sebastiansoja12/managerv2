@@ -2,7 +2,7 @@ package com.warehouse.returning.infrastructure.adapter.primary;
 
 import com.warehouse.returning.application.port.primary.ReturnReadModelQueryPort;
 import com.warehouse.returning.configuration.JwtContext;
-import com.warehouse.returning.domain.service.ApiKeyService;
+import com.warehouse.returning.infrastructure.adapter.primary.security.ApiKeyService;
 import com.warehouse.returning.domain.vo.DecodedApiOperator;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnPageApi;

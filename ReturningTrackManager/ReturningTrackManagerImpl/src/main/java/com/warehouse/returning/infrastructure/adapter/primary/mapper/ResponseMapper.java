@@ -20,7 +20,9 @@ public abstract class ResponseMapper {
 				.map(processReturn -> new ProcessReturnDto(new ShipmentIdDto(processReturn.shipmentId().value()),
 						processReturn.returnShipmentId() == null ? null
 								: new ShipmentIdDto(processReturn.returnShipmentId().value()),
-						new ReturnIdDto(processReturn.returnId().getValue()), processReturn.processStatus().name()))
+						new ReturnIdDto(processReturn.returnId().getValue()), processReturn.processStatus().name(),
+						processReturn.returnToken() == null ? null
+								: new ReturnTokenApi(processReturn.returnToken().value())))
                 .toList());
 	}
 
@@ -31,7 +33,8 @@ public abstract class ResponseMapper {
 				: new ShipmentIdApi(returnPackage.getReturnShipmentId().value());
 		final String reason = returnPackage.getReason();
 		final ReturnStatusApi returnStatus = ReturnStatusApi.valueOf(returnPackage.getReturnStatus().name());
-		final ReturnTokenApi returnToken = new ReturnTokenApi(returnPackage.getReturnToken().value());
+		final ReturnTokenApi returnToken = returnPackage.getReturnToken() == null ? null
+				: new ReturnTokenApi(returnPackage.getReturnToken().value());
 		final DepartmentId assignedDepartmentId = returnPackage.getAssignedDepartmentId();
 		final DepartmentId returnedDepartmentId = returnPackage.getReturnedDepartmentId();
 		final UserIdApi assignedTo = new UserIdApi(returnPackage.getAssignedTo().value());

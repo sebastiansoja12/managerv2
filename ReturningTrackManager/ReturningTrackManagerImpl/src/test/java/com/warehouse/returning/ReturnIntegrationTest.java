@@ -8,7 +8,7 @@ import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnPackageRequest;
 import com.warehouse.returning.domain.model.ReturnRequest;
 import com.warehouse.returning.domain.model.ReturnStatus;
-import com.warehouse.returning.domain.port.primary.ReturnPort;
+import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
 import com.warehouse.returning.domain.vo.*;
 import com.warehouse.returning.infrastructure.adapter.secondary.ReturnReadRepository;

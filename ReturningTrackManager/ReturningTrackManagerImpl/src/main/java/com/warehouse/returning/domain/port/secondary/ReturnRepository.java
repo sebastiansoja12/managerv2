@@ -15,10 +15,6 @@ public interface ReturnRepository {
 
     ReturnPackage findById(final ReturnPackageId returnPackageId, final OperatorId operatorId);
 
-    /**
-     * Unscoped lookup for internal flows only (read-model sync). Anything reachable from a request must use
-     * {@link #findDetailsById(ReturnPackageId, OperatorId)}.
-     */
     ReturnPackage findDetailsById(final ReturnPackageId returnPackageId);
 
     ReturnPackage findDetailsById(final ReturnPackageId returnPackageId, final OperatorId operatorId);

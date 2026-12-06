@@ -1,4 +1,4 @@
-package com.warehouse.returning.domain.provider;
+package com.warehouse.returning.infrastructure.adapter.primary.security;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

@@ -1,13 +1,6 @@
 package com.warehouse.returning.domain.vo;
 
-import com.warehouse.returning.infrastructure.adapter.primary.api.dto.UserIdApi;
-
 public record UserId(Long value) {
-    public static UserId of(final UserIdApi userId) {
-        return new UserId(userId.value());
-    }
-
-
     public boolean isSupplier() {
         try {
             final int firstThreeDigits = Integer.parseInt(

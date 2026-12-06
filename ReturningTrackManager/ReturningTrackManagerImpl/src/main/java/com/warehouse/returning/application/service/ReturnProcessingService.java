@@ -7,28 +7,40 @@ import com.warehouse.returning.domain.event.ReturnPackageCompleted;
 import com.warehouse.returning.domain.event.ReturnPackageProcessingStarted;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
+import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
 import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
+import com.warehouse.returning.domain.vo.ShipmentId;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class ReturnProcessingService {
 
     private final ReturnRepository returnRepository;
     private final ApplicationEventPublisher domainEventPublisher;
+    private final ReturnTokenServicePort returnTokenServicePort;
 
     public ReturnProcessingService(final ReturnRepository returnRepository,
-                                   final ApplicationEventPublisher domainEventPublisher) {
+                                   final ApplicationEventPublisher domainEventPublisher,
+                                   final ReturnTokenServicePort returnTokenServicePort) {
         this.returnRepository = returnRepository;
         this.domainEventPublisher = domainEventPublisher;
+        this.returnTokenServicePort = returnTokenServicePort;
     }
 
     @Transactional
     public void register(final ReturnPackage returnPackage) {
         returnRepository.createOrUpdate(returnPackage);
         domainEventPublisher.publishEvent(new ReturnPackageCreated(returnPackage.toSnapshot(), returnPackage.getUpdatedAt()));
+    }
+
+    @Transactional
+    public void registerAll(final List<ReturnPackage> returnPackages) {
+        returnPackages.forEach(this::register);
     }
 
     @Transactional
@@ -63,5 +75,14 @@ public class ReturnProcessingService {
             returnRepository.createOrUpdate(returnPackage);
             domainEventPublisher.publishEvent(event);
         });
+    }
+
+    @Transactional
+    public void authorize(final ShipmentId shipmentId, final OperatorId operatorId) {
+        returnRepository.findLatestByShipmentIdAndOperatorId(shipmentId, operatorId)
+                .ifPresent(returnPackage -> returnPackage.authorize().ifPresent(event -> {
+                    returnRepository.createOrUpdate(returnPackage);
+                    domainEventPublisher.publishEvent(event);
+                }));
     }
 }

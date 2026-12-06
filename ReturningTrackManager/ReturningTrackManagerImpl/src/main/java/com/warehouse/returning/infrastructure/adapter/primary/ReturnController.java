@@ -8,13 +8,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.warehouse.returning.domain.vo.DepartmentId;
+import com.warehouse.returning.domain.exception.ReturnTokenIssuanceException;
+import com.warehouse.returning.domain.exception.StatusChangeException;
 import com.warehouse.returning.domain.helper.Result;
 import com.warehouse.returning.domain.model.ChangeReturnStatusRequest;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnRequest;
 import com.warehouse.returning.domain.model.ReturnStatus;
-import com.warehouse.returning.domain.port.primary.ReturnPort;
-import com.warehouse.returning.domain.service.ApiKeyService;
+import com.warehouse.returning.application.port.primary.ReturnPort;
+import com.warehouse.returning.infrastructure.adapter.primary.security.ApiKeyService;
 import com.warehouse.returning.domain.vo.*;
 import com.warehouse.returning.infrastructure.adapter.primary.api.*;
 import com.warehouse.returning.infrastructure.adapter.primary.api.ResponseStatus;
@@ -93,6 +95,10 @@ public class ReturnController {
             log.error("Invalid JWT token: {}", e.getMessage());
             responseEntity = ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Invalid or expired token"));
+        } catch (final ReturnTokenIssuanceException e) {
+            log.error("Return request rolled back, return tokens could not be issued: {}", e.getMessage());
+            responseEntity = ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("error", "Return tokens could not be issued"));
         } catch (final BusinessException e) {
             log.error("Business error while processing return request: {}", e.getMessage());
             responseEntity = ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
@@ -105,7 +111,6 @@ public class ReturnController {
 
         return responseEntity;
     }
-
 
     @PutMapping("/reason-code")
     public ResponseEntity<?> updateReasonCode(@RequestBody final ChangeReasonCodeRequestApi changeReasonCodeRequest) {
@@ -188,6 +193,11 @@ public class ReturnController {
                 .body(ex.getMessage());
     }
 
+    @ExceptionHandler(StatusChangeException.class)
+    public ResponseEntity<String> handleStatusChangeException(final StatusChangeException exception) {
+        return ResponseEntity.badRequest().body(exception.getMessage());
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> handleIllegalArgumentException(final IllegalArgumentException exception) {
         return ResponseEntity.badRequest().body(exception.getMessage());
@@ -199,5 +209,4 @@ public class ReturnController {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Validator not found: " + validatorName));
     }
-
 }

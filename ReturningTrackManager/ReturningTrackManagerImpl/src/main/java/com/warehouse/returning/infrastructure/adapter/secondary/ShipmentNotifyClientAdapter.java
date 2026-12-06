@@ -12,6 +12,7 @@ import com.warehouse.returning.domain.helper.Result;
 import com.warehouse.returning.domain.port.secondary.ShipmentNotifyClientPort;
 import com.warehouse.returning.domain.vo.ReturnPackageSnapshot;
 import com.warehouse.returning.infrastructure.adapter.secondary.api.ShipmentReturnRequestApi;
+import com.warehouse.returning.infrastructure.adapter.secondary.mapper.ErrorCodeMapper;
 import com.warehouse.returning.infrastructure.adapter.secondary.mapper.RequestMapper;
 
 import org.slf4j.Logger;
@@ -41,7 +42,7 @@ public class ShipmentNotifyClientAdapter implements ShipmentNotifyClientPort {
         if (responseEntity.getStatusCode().is2xxSuccessful()) {
             return Result.success(ResponseStatus.OK);
         } else {
-            return Result.failure(ErrorCode.of(responseEntity.getStatusCode()));
+            return Result.failure(ErrorCodeMapper.map(responseEntity.getStatusCode()));
         }
     }
 }

@@ -10,8 +10,8 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.warehouse.returning.domain.model.ReturnPackage;
-import com.warehouse.returning.domain.port.primary.ReturnPort;
-import com.warehouse.returning.domain.service.ApiKeyService;
+import com.warehouse.returning.application.port.primary.ReturnPort;
+import com.warehouse.returning.infrastructure.adapter.primary.security.ApiKeyService;
 import com.warehouse.returning.domain.vo.DecodedApiOperator;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.OperatorId;
