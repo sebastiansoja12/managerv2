@@ -13,7 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import com.warehouse.returning.infrastructure.adapter.primary.security.ApiKeyService;
+import com.warehouse.returning.infrastructure.adapter.primary.security.JwtService;
 import com.warehouse.returning.domain.vo.DecodedApiOperator;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.UserId;
@@ -25,13 +25,13 @@ class TenantMdcFilterTest {
 
     @Test
     void shouldAuthenticateRequestWithManagerAccessTokenCookie() throws Exception {
-        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
-        final TenantMdcFilter filter = new TenantMdcFilter(apiKeyService, "AUTH-TOKEN");
+        final JwtService jwtService = mock(JwtService.class);
+        final TenantMdcFilter filter = new TenantMdcFilter(jwtService, "AUTH-TOKEN");
         final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v1/api/returns/123");
         request.setCookies(new Cookie("AUTH-TOKEN", "access-token"));
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean filterChainInvoked = new AtomicBoolean(false);
-        when(apiKeyService.decodeJwt("access-token")).thenReturn(new DecodedApiOperator(
+        when(jwtService.decodeJwt("access-token")).thenReturn(new DecodedApiOperator(
                 new UserId(11L), new DepartmentId(1L), new com.warehouse.returning.domain.vo.OperatorId(10001L), "operator"));
 
         filter.doFilter(request, response, (servletRequest, servletResponse) -> filterChainInvoked.set(true));
@@ -42,13 +42,13 @@ class TenantMdcFilterTest {
 
     @Test
     void shouldReturnUnauthorizedWhenAccessTokenCookieIsExpired() throws Exception {
-        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
-        final TenantMdcFilter filter = new TenantMdcFilter(apiKeyService, "AUTH-TOKEN");
+        final JwtService jwtService = mock(JwtService.class);
+        final TenantMdcFilter filter = new TenantMdcFilter(jwtService, "AUTH-TOKEN");
         final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v1/api/returns/123");
         request.setCookies(new Cookie("AUTH-TOKEN", "expired-token"));
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean filterChainInvoked = new AtomicBoolean(false);
-        when(apiKeyService.decodeJwt("expired-token")).thenThrow(new RestException(401, "Invalid or expired JWT token"));
+        when(jwtService.decodeJwt("expired-token")).thenThrow(new RestException(401, "Invalid or expired JWT token"));
 
         filter.doFilter(request, response, (servletRequest, servletResponse) -> filterChainInvoked.set(true));
 
@@ -58,8 +58,8 @@ class TenantMdcFilterTest {
 
     @Test
     void shouldRejectCookieAuthenticatedChangeWithoutCsrfToken() throws Exception {
-        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
-        final TenantMdcFilter filter = new TenantMdcFilter(apiKeyService, "AUTH-TOKEN");
+        final JwtService jwtService = mock(JwtService.class);
+        final TenantMdcFilter filter = new TenantMdcFilter(jwtService, "AUTH-TOKEN");
         final MockHttpServletRequest request = new MockHttpServletRequest("POST", "/v1/api/returns");
         request.setCookies(new Cookie("AUTH-TOKEN", "access-token"), new Cookie("XSRF-TOKEN", "csrf"));
         final MockHttpServletResponse response = new MockHttpServletResponse();
@@ -73,14 +73,14 @@ class TenantMdcFilterTest {
 
     @Test
     void shouldAcceptCookieAuthenticatedChangeWithMatchingCsrfToken() throws Exception {
-        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
-        final TenantMdcFilter filter = new TenantMdcFilter(apiKeyService, "AUTH-TOKEN");
+        final JwtService jwtService = mock(JwtService.class);
+        final TenantMdcFilter filter = new TenantMdcFilter(jwtService, "AUTH-TOKEN");
         final MockHttpServletRequest request = new MockHttpServletRequest("POST", "/v1/api/returns");
         request.setCookies(new Cookie("AUTH-TOKEN", "access-token"), new Cookie("XSRF-TOKEN", "csrf"));
         request.addHeader("X-XSRF-TOKEN", "csrf");
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean filterChainInvoked = new AtomicBoolean(false);
-        when(apiKeyService.decodeJwt("access-token")).thenReturn(new DecodedApiOperator(
+        when(jwtService.decodeJwt("access-token")).thenReturn(new DecodedApiOperator(
                 new UserId(11L), new DepartmentId(1L), new com.warehouse.returning.domain.vo.OperatorId(10001L), "operator"));
 
         filter.doFilter(request, response, (servletRequest, servletResponse) -> filterChainInvoked.set(true));
@@ -90,20 +90,21 @@ class TenantMdcFilterTest {
 
     @Test
     void shouldExposeAuthenticatedOperatorToSpringSecurityOnlyDuringRequest() throws Exception {
-        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
-        final TenantMdcFilter filter = new TenantMdcFilter(apiKeyService, "AUTH-TOKEN");
+        final JwtService jwtService = mock(JwtService.class);
+        final TenantMdcFilter filter = new TenantMdcFilter(jwtService, "AUTH-TOKEN");
         final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v1/api/returns/123");
         request.addHeader("Authorization", "Bearer access-token");
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final DecodedApiOperator operator = new DecodedApiOperator(new UserId(11L), new DepartmentId(1L),
                 new com.warehouse.returning.domain.vo.OperatorId(10001L), "operator");
         final AtomicBoolean authenticatedInChain = new AtomicBoolean(false);
-        when(apiKeyService.decodeJwt("access-token")).thenReturn(operator);
+        when(jwtService.decodeJwt("access-token")).thenReturn(operator);
 
         filter.doFilter(request, response, (servletRequest, servletResponse) -> authenticatedInChain.set(
                 SecurityContextHolder.getContext().getAuthentication() != null
                         && SecurityContextHolder.getContext().getAuthentication().isAuthenticated()
-                        && operator.equals(SecurityContextHolder.getContext().getAuthentication().getPrincipal())));
+                        && operator.equals(SecurityContextHolder.getContext().getAuthentication().getPrincipal())
+                        && "access-token".equals(SecurityContextHolder.getContext().getAuthentication().getCredentials())));
 
         assertTrue(authenticatedInChain.get(), "operator should be authenticated inside the filter chain");
         assertEquals(null, SecurityContextHolder.getContext().getAuthentication(),
@@ -112,7 +113,7 @@ class TenantMdcFilterTest {
 
     @Test
     void shouldLetHealthCheckThroughWithoutToken() throws Exception {
-        final TenantMdcFilter filter = new TenantMdcFilter(mock(ApiKeyService.class), "AUTH-TOKEN");
+        final TenantMdcFilter filter = new TenantMdcFilter(mock(JwtService.class), "AUTH-TOKEN");
         final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v1/api/actuator/health");
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean filterChainInvoked = new AtomicBoolean(false);

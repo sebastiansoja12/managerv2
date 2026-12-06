@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.warehouse.returning.application.port.primary.ReturnPort;
-import com.warehouse.returning.infrastructure.adapter.primary.security.ApiKeyService;
+import com.warehouse.returning.infrastructure.security.CurrentUserService;
 import com.warehouse.returning.domain.vo.ReturnToken;
 import com.warehouse.returning.domain.vo.ReturnTokenValidation;
 import com.warehouse.returning.domain.vo.ShipmentId;
@@ -28,7 +28,7 @@ class ReturnTokenValidationContractTest {
 
     private final ReturnPort returnPort = mock(ReturnPort.class);
     private final MockMvc mockMvc = MockMvcBuilders
-            .standaloneSetup(new ReturnController(returnPort, Set.of(), mock(ApiKeyService.class)))
+            .standaloneSetup(new ReturnController(returnPort, Set.of(), mock(CurrentUserService.class)))
             .build();
 
     @Test

@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 
 import com.warehouse.returning.infrastructure.adapter.primary.security.JwtProvider;
-import com.warehouse.returning.infrastructure.adapter.primary.security.ApiKeyService;
+import com.warehouse.returning.infrastructure.adapter.primary.security.JwtService;
 
 @TestConfiguration
 public class ReturningTestConfiguration {
@@ -18,8 +18,8 @@ public class ReturningTestConfiguration {
     }
 
     @Bean
-    public ApiKeyService apiKeyService() {
-        return Mockito.mock(ApiKeyService.class);
+    public JwtService apiKeyService() {
+        return Mockito.mock(JwtService.class);
     }
 
     @Bean

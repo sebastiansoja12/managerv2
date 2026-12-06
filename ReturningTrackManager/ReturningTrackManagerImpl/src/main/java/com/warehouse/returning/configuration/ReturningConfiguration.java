@@ -25,6 +25,7 @@ import com.warehouse.returning.infrastructure.adapter.secondary.ShipmentNotifyCl
 import com.warehouse.returning.infrastructure.adapter.secondary.ShipmentNotifyClientMockAdapter;
 import com.warehouse.returning.infrastructure.adapter.secondary.resilience.ResilientCallExecutor;
 import com.warehouse.returning.infrastructure.adapter.secondary.resilience.TransientFailure;
+import com.warehouse.returning.infrastructure.security.CurrentUserService;
 
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
@@ -48,13 +49,19 @@ public class ReturningConfiguration {
     @Bean
     public ReturnTokenServicePort returnTokenServicePort(
             @Value("${deliveryprotection.url}") final String deliveryProtectionUrl,
-            final ResilientCallExecutor resilientCallExecutor) {
+            final ResilientCallExecutor resilientCallExecutor,
+            final CurrentUserService currentUserService) {
         return new ReturnTokenServiceAdapter(RestClient.builder()
                 .baseUrl(deliveryProtectionUrl)
                 .requestFactory(new JdkClientHttpRequestFactory(HttpClient.newBuilder()
                         .version(HttpClient.Version.HTTP_1_1)
                         .build()))
-                .build(), resilientCallExecutor);
+                .build(), resilientCallExecutor, currentUserService);
+    }
+
+    @Bean
+    public CurrentUserService currentUserService() {
+        return new CurrentUserService();
     }
 
     @Bean
@@ -101,8 +108,9 @@ public class ReturningConfiguration {
 
     @Bean
     @ConditionalOnProperty(name = "returning.notify.mock", havingValue = "false")
-    public ShipmentNotifyClientPort shipmentNotifyClientPort(final ShipmentProperties shipmentProperties) {
-        return new ShipmentNotifyClientAdapter(shipmentProperties);
+    public ShipmentNotifyClientPort shipmentNotifyClientPort(final ShipmentProperties shipmentProperties,
+                                                             final CurrentUserService currentUserService) {
+        return new ShipmentNotifyClientAdapter(shipmentProperties, currentUserService);
     }
 
     @Bean

@@ -4,8 +4,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 
-import com.warehouse.returning.configuration.JwtContext;
 import com.warehouse.returning.configuration.ShipmentProperties;
+import com.warehouse.returning.infrastructure.security.CurrentUserService;
 import com.warehouse.returning.domain.enumeration.ErrorCode;
 import com.warehouse.returning.domain.enumeration.ResponseStatus;
 import com.warehouse.returning.domain.helper.Result;
@@ -24,8 +24,12 @@ public class ShipmentNotifyClientAdapter implements ShipmentNotifyClientPort {
 
     private final RestClient restClient;
 
-    public ShipmentNotifyClientAdapter(final ShipmentProperties properties) {
+    private final CurrentUserService currentUserService;
+
+    public ShipmentNotifyClientAdapter(final ShipmentProperties properties,
+                                       final CurrentUserService currentUserService) {
         this.restClient = RestClient.builder().baseUrl(properties.getUrl()).build();
+        this.currentUserService = currentUserService;
     }
 
     @Override
@@ -35,7 +39,7 @@ public class ShipmentNotifyClientAdapter implements ShipmentNotifyClientPort {
                 .uri("/v1/api/shipments/returns")
                 .body(request)
                 .contentType(MediaType.APPLICATION_JSON)
-                .headers(httpHeaders -> httpHeaders.set("Authorization", "Bearer " + JwtContext.getToken()))
+                .headers(httpHeaders -> currentUserService.accessToken().ifPresent(httpHeaders::setBearerAuth))
                 .retrieve()
                 .toBodilessEntity();
 

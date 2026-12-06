@@ -1,23 +1,21 @@
 package com.warehouse.returning.infrastructure.adapter.primary.security;
 
-import java.security.PublicKey;
-import java.util.Optional;
-
-import org.springframework.stereotype.Service;
-
-import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.jwtsecurity.JwtPublicKeys;
 import com.warehouse.returning.domain.vo.DecodedApiOperator;
+import com.warehouse.returning.domain.vo.DepartmentId;
+import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.vo.UserId;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.RestException;
-
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import org.springframework.stereotype.Service;
+
+import java.security.PublicKey;
+import java.util.Optional;
 
 @Service
-public class ApiKeyService {
+public class JwtService {
 
     private static final String TOKEN_TYPE_CLAIM = "tokenType";
 
@@ -27,7 +25,7 @@ public class ApiKeyService {
 
     private final PublicKey verificationKey;
 
-    public ApiKeyService(final JwtProvider jwtProvider) {
+    public JwtService(final JwtProvider jwtProvider) {
         this.jwtProvider = jwtProvider;
         this.verificationKey = JwtPublicKeys.parse(jwtProvider.getPublicKey());
     }

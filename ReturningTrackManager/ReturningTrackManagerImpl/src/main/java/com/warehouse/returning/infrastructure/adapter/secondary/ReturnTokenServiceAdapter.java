@@ -4,13 +4,11 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import com.warehouse.returning.configuration.JwtContext;
 import com.warehouse.returning.domain.exception.ReturnTokenIssuanceException;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
@@ -22,6 +20,7 @@ import com.warehouse.returning.infrastructure.adapter.secondary.api.ReturnTokenI
 import com.warehouse.returning.infrastructure.adapter.secondary.mapper.ReturnTokenRequestMapper;
 import com.warehouse.returning.infrastructure.adapter.secondary.mapper.ReturnTokenResponseMapper;
 import com.warehouse.returning.infrastructure.adapter.secondary.resilience.ResilientCallExecutor;
+import com.warehouse.returning.infrastructure.security.CurrentUserService;
 
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 
@@ -29,16 +28,18 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
 
     public static final String DELIVERY_PROTECTION = "delivery-protection";
 
-    private static final String BEARER_PREFIX = "Bearer ";
-
     private static final Logger log = LoggerFactory.getLogger(ReturnTokenServiceAdapter.class);
 
     private final RestClient restClient;
     private final ResilientCallExecutor resilientCallExecutor;
+    private final CurrentUserService currentUserService;
 
-    public ReturnTokenServiceAdapter(final RestClient restClient, final ResilientCallExecutor resilientCallExecutor) {
+    public ReturnTokenServiceAdapter(final RestClient restClient,
+                                     final ResilientCallExecutor resilientCallExecutor,
+                                     final CurrentUserService currentUserService) {
         this.restClient = restClient;
         this.resilientCallExecutor = resilientCallExecutor;
+        this.currentUserService = currentUserService;
     }
 
     @Override
@@ -48,7 +49,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
                     DELIVERY_PROTECTION, () -> restClient.post()
                             .uri("/v1/api/return-tokens/issuances")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + JwtContext.getToken())
+                            .headers(headers -> currentUserService.accessToken().ifPresent(headers::setBearerAuth))
                             .body(ReturnTokenRequestMapper.toIssuanceRequest(returnPackages))
                             .retrieve()
                             .body(ReturnTokenIssuanceResponseApi.class));
@@ -66,7 +67,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
         resilientCallExecutor.executeWithRetry(DELIVERY_PROTECTION, () -> restClient.post()
                 .uri("/v1/api/return-tokens/revocations")
                 .contentType(MediaType.APPLICATION_JSON)
-                .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + JwtContext.getToken())
+                .headers(headers -> currentUserService.accessToken().ifPresent(headers::setBearerAuth))
                 .body(ReturnTokenRequestMapper.toRevocationRequest(shipmentIds))
                 .retrieve()
                 .toBodilessEntity());
@@ -78,7 +79,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
             resilientCallExecutor.execute(DELIVERY_PROTECTION, () -> restClient.post()
                     .uri("/v1/api/return-tokens/redeem")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + JwtContext.getToken())
+                    .headers(headers -> currentUserService.accessToken().ifPresent(headers::setBearerAuth))
                     .body(ReturnTokenRequestMapper.toRedeemRequest(shipmentId, returnToken))
                     .retrieve()
                     .toBodilessEntity());

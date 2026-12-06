@@ -22,7 +22,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.OutboxEventJpaRepository;
 import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.application.service.ReturnProcessingFixture;
-import com.warehouse.returning.configuration.JwtContext;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
 import com.warehouse.returning.domain.exception.ReturnTokenIssuanceException;
 import com.warehouse.returning.domain.model.ReturnPackageRequest;
@@ -92,12 +91,12 @@ class ReturnTokenIssuanceIntegrationTest {
         DELIVERY_PROTECTION.reset();
         returnEntities.deleteAll();
         outbox.deleteAll();
-        JwtContext.setToken("caller-token");
+        AuthenticatedCaller.authenticate(new OperatorId(7L));
     }
 
     @AfterEach
     void tearDown() {
-        JwtContext.clear();
+        AuthenticatedCaller.clear();
     }
 
     @Test

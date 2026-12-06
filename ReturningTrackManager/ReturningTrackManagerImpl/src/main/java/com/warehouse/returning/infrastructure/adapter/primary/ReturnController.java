@@ -16,7 +16,6 @@ import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnRequest;
 import com.warehouse.returning.domain.model.ReturnStatus;
 import com.warehouse.returning.application.port.primary.ReturnPort;
-import com.warehouse.returning.infrastructure.adapter.primary.security.ApiKeyService;
 import com.warehouse.returning.domain.vo.*;
 import com.warehouse.returning.infrastructure.adapter.primary.api.*;
 import com.warehouse.returning.infrastructure.adapter.primary.api.ResponseStatus;
@@ -29,8 +28,8 @@ import com.warehouse.returning.infrastructure.adapter.primary.mapper.ResponseMap
 import com.warehouse.returning.infrastructure.adapter.primary.validator.RequestValidator;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.BusinessException;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.RestException;
+import com.warehouse.returning.infrastructure.security.CurrentUserService;
 
-import io.jsonwebtoken.security.SignatureException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -48,23 +47,18 @@ public class ReturnController {
 
     private final Set<RequestValidator> requestValidators;
 
-    private final ApiKeyService apiKeyService;
-
-    private final AuthenticatedOperator authenticatedOperator;
+    private final CurrentUserService currentUserService;
 
     public ReturnController(final ReturnPort returnPort,
                             final Set<RequestValidator> requestValidators,
-                            final ApiKeyService apiKeyService) {
+                            final CurrentUserService currentUserService) {
         this.returnPort = returnPort;
         this.requestValidators = requestValidators;
-        this.apiKeyService = apiKeyService;
-        this.authenticatedOperator = new AuthenticatedOperator(apiKeyService);
+        this.currentUserService = currentUserService;
     }
 
     @PostMapping
-    public ResponseEntity<?> process(
-            @RequestHeader(value = "Authorization") final String authorizationHeader,
-            @RequestBody @Valid final ReturnRequestApi returnApiRequest) {
+    public ResponseEntity<?> process(@RequestBody @Valid final ReturnRequestApi returnApiRequest) {
 
         log.info("Received return request: {}", returnApiRequest.toString());
 
@@ -74,8 +68,7 @@ public class ReturnController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(validationResult.getFailure());
         }
 
-        final String token = authorizationHeader.substring(7);
-        final DecodedApiOperator decodedApiOperator = this.apiKeyService.decodeJwt(token);
+        final DecodedApiOperator decodedApiOperator = this.currentUserService.currentOperator();
         
         ResponseEntity<?> responseEntity;
 
@@ -91,10 +84,6 @@ public class ReturnController {
 			log.info("Return request processed successfully for user: {}", decodedApiOperator.userId().value());
 			responseEntity = ResponseEntity.ok(responseApi);
 
-        } catch (final SignatureException e) {
-            log.error("Invalid JWT token: {}", e.getMessage());
-            responseEntity = ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Invalid or expired token"));
         } catch (final ReturnTokenIssuanceException e) {
             log.error("Return request rolled back, return tokens could not be issued: {}", e.getMessage());
             responseEntity = ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
@@ -121,26 +110,26 @@ public class ReturnController {
         }
 
         final ChangeReasonCodeRequest request = RequestMapper.map(changeReasonCodeRequest);
-        this.returnPort.changeReasonCode(request, this.authenticatedOperator.requireOperatorId());
+        this.returnPort.changeReasonCode(request, this.currentUserService.currentOperatorId());
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("/{returnPackageId}/complete")
     public ResponseEntity<Void> completeReturn(@PathVariable final Long returnPackageId) {
-        returnPort.complete(new ReturnPackageId(returnPackageId), this.authenticatedOperator.requireOperatorId());
+        returnPort.complete(new ReturnPackageId(returnPackageId), this.currentUserService.currentOperatorId());
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{returnPackageId}/process")
     public ResponseEntity<Void> startProcessingReturn(@PathVariable final Long returnPackageId) {
         returnPort.startProcessing(new ReturnPackageId(returnPackageId),
-                this.authenticatedOperator.requireOperatorId());
+                this.currentUserService.currentOperatorId());
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/shipment/{shipmentId}")
     public ResponseEntity<ReturnPackageApi> getByShipmentId(@PathVariable final Long shipmentId) {
-        final OperatorId operatorId = this.authenticatedOperator.requireOperatorId();
+        final OperatorId operatorId = this.currentUserService.currentOperatorId();
         return this.returnPort.findLatestReturn(new ShipmentId(shipmentId), operatorId)
                 .map(ResponseMapper::toResponseApi)
                 .map(ResponseEntity::ok)
@@ -150,7 +139,7 @@ public class ReturnController {
     @GetMapping("/{returnPackageId}")
     public ResponseEntity<?> get(@PathVariable final Long returnPackageId) {
         final ReturnPackageId returnId = new ReturnPackageId(returnPackageId);
-        final ReturnPackage returnModel = returnPort.getReturn(returnId, this.authenticatedOperator.requireOperatorId());
+        final ReturnPackage returnModel = returnPort.getReturn(returnId, this.currentUserService.currentOperatorId());
         return new ResponseEntity<>(ResponseMapper.toResponseApi(returnModel), HttpStatus.OK);
     }
 
@@ -162,7 +151,7 @@ public class ReturnController {
             @RequestParam(defaultValue = "50")
             @Min(value = 1, message = "Size must be between 1 and 100")
             @Max(value = 100, message = "Size must be between 1 and 100") final int size) {
-        final OperatorId operatorId = this.authenticatedOperator.requireOperatorId();
+        final OperatorId operatorId = this.currentUserService.currentOperatorId();
         final ReturnPage returnPage = this.returnPort.getReturns(
                 departmentId,
                 operatorId, page, size);
@@ -181,7 +170,7 @@ public class ReturnController {
     @DeleteMapping("/{id}")
     public DeleteReturnResponse delete(@PathVariable Long id) {
         final ReturnPackageId returnPackageId = new ReturnPackageId(id);
-        returnPort.delete(returnPackageId, this.authenticatedOperator.requireOperatorId());
+        returnPort.delete(returnPackageId, this.currentUserService.currentOperatorId());
         return new DeleteReturnResponse(ResponseStatus.OK);
     }
 
