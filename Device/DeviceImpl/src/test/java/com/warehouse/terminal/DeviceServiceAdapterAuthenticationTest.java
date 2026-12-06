@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -25,6 +26,7 @@ import com.warehouse.terminal.domain.port.secondary.DepartmentRepository;
 import com.warehouse.terminal.domain.service.DeviceGenericService;
 import com.warehouse.terminal.domain.service.DevicePairService;
 import com.warehouse.terminal.domain.service.UserService;
+import com.warehouse.terminal.infrastructure.adapter.primary.DeviceOwnerLookup;
 import com.warehouse.terminal.infrastructure.adapter.primary.DeviceServiceAdapter;
 import com.warehouse.terminal.dto.DeviceAccessDto;
 import com.warehouse.terminal.response.DeviceAuthenticationResponseDto;
@@ -51,8 +53,8 @@ class DeviceServiceAdapterAuthenticationTest {
 
     @BeforeEach
     void setUp() {
-        this.deviceServiceAdapter = new DeviceServiceAdapter(devicePairService, deviceGenericService, userService,
-                departmentRepository, operatorContext);
+        this.deviceServiceAdapter = new DeviceServiceAdapter(devicePairService, deviceGenericService,
+                new DeviceOwnerLookup(userService, departmentRepository, operatorContext), Clock.systemUTC());
     }
 
     @Test

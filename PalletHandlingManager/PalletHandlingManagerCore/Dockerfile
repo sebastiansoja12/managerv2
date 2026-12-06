@@ -3,7 +3,7 @@ FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 
 COPY . .
-RUN mvn -pl Common -am install -DskipTests
+RUN mvn -pl Common,JwtSecurity -am install -DskipTests
 RUN cd PalletHandlingManager && mvn -pl PalletHandlingManagerCore -am package spring-boot:repackage -DskipTests
 
 FROM eclipse-temurin:21-jre

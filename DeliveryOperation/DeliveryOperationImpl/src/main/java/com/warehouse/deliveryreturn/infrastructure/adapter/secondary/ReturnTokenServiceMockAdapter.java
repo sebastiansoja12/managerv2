@@ -22,7 +22,7 @@ public class ReturnTokenServiceMockAdapter implements ReturnTokenServicePort {
     @Override
     public ReturnTokenResponse sign(final ReturnTokenRequest returnTokenRequest) {
 		return new ReturnTokenResponse(map(returnTokenRequest.getReturnPackageRequests()),
-                returnTokenRequest.getSupplier());
+                returnTokenRequest.getSupplierId());
 	}
 
     @Override
@@ -36,7 +36,7 @@ public class ReturnTokenServiceMockAdapter implements ReturnTokenServicePort {
     private List<ReturnPackageResponse> map(final List<ReturnPackageRequest> packageRequests) {
         return packageRequests.stream()
                 .map(packageRequest -> ReturnPackageResponse.builder()
-                        .shipmentId(packageRequest.getShipmentId())
+                        .shipmentId(packageRequest.shipmentId())
                         .returnToken(new ReturnToken(TOKEN))
                         .build())
                 .collect(Collectors.toList());

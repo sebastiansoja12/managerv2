@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import java.time.Duration;
 import java.time.Instant;
 
+import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.OperatorId;
@@ -34,10 +35,13 @@ final class DeviceAccessFixture {
         final OwnershipProfile ownership = new OwnershipProfile(Instant.now(), "COURIER", DEPARTMENT_CODE, null,
                 null, null, OWNER_ID, null, OPERATOR_ID, assignmentMode);
         lenient().when(device.getDeviceId()).thenReturn(DEVICE_ID);
+        lenient().when(device.getDeviceType()).thenReturn(DeviceType.TERMINAL);
         lenient().when(device.getStatus()).thenReturn(status);
         lenient().when(device.getOwnership()).thenReturn(ownership);
         lenient().when(device.getUserId()).thenReturn(OWNER_ID);
         lenient().when(device.getDepartmentCode()).thenReturn(DEPARTMENT_CODE);
+        lenient().when(device.getOperatorId()).thenReturn(OPERATOR_ID);
+        lenient().when(device.isShared()).thenReturn(DeviceAssignmentMode.SHARED.equals(assignmentMode));
         lenient().when(device.getVersion()).thenReturn("1.0.0");
         return device;
     }

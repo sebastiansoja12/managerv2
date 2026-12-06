@@ -4,6 +4,7 @@ WORKDIR /workspace
 
 COPY . .
 RUN mvn -f EventOutbox/pom.xml install -DskipTests \
+    && mvn -f JwtSecurity/pom.xml install -DskipTests \
     && cd ReturningTrackManager && mvn -pl ReturningTrackManagerImpl -am package -DskipTests
 
 FROM eclipse-temurin:21-jre

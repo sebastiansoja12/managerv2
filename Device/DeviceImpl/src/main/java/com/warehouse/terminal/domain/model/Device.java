@@ -1,12 +1,14 @@
 package com.warehouse.terminal.domain.model;
 
 import java.time.Instant;
+import java.util.Optional;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.enumeration.ExecutionSourceType;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.ExternalId;
+import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.model.command.DeviceUpdateCommand;
@@ -45,6 +47,14 @@ public interface Device {
     UserId getUserId();
 
     DepartmentCode getDepartmentCode();
+
+    default OperatorId getOperatorId() {
+        return Optional.ofNullable(getOwnership()).map(OwnershipProfile::getOperatorId).orElse(null);
+    }
+
+    default boolean isShared() {
+        return Optional.ofNullable(getOwnership()).map(OwnershipProfile::isShared).orElse(false);
+    }
 
     String getVersion();
 

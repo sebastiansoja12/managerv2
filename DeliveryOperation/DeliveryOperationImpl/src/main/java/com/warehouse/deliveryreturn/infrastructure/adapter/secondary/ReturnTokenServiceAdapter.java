@@ -64,6 +64,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
                 .post()
 				.uri("/v1/api/{endpoint}", configuration.getEndpoint())
                 .body(request)
+                .header("Authorization", "Bearer " + currentUserApiService.getCurrentUserAuthentication().jwtToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .toEntity(ReturnTokenResponseDto.class);

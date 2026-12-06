@@ -183,7 +183,7 @@ public class Scanner implements Device, DeviceHandler, ExecutionSourceResolver {
 
     @Override
     public String getVersion() {
-        throw new UnsupportedOperationException();
+        return null;
     }
 
     @Override
