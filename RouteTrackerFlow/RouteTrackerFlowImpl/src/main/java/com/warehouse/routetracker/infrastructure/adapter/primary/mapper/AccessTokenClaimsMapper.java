@@ -11,7 +11,8 @@ public class AccessTokenClaimsMapper implements AccessTokenPrincipalMapper {
 
     @Override
     public UserContext map(final AccessTokenClaims accessTokenClaims) {
-        return new UserContext(new UserId(accessTokenClaims.userId()), new OperatorId(accessTokenClaims.operatorId()),
-                new DepartmentId(accessTokenClaims.departmentId()));
+        return new UserContext(new UserId(accessTokenClaims.userId().value()),
+                new OperatorId(accessTokenClaims.operatorId().value()),
+                new DepartmentId(accessTokenClaims.departmentId().value()));
     }
 }
