@@ -109,6 +109,7 @@ class ReturnTokenIssuanceIntegrationTest {
                 .extracting(ProcessReturn::shipmentId, ProcessReturn::returnToken)
                 .containsExactly(tuple(FIRST_SHIPMENT, new ReturnToken("654321")));
         assertThat(returnEntities.count()).isEqualTo(1L);
+        assertThat(returns.findByShipmentId(FIRST_SHIPMENT).getReturnToken()).isEqualTo(new ReturnToken("654321"));
         assertThat(outboxCount("return.read-model.changed")).isEqualTo(1L);
         assertThat(DELIVERY_PROTECTION.requests(ISSUANCES)).hasSize(1);
         final FakeDeliveryProtection.RecordedRequest issuance = DELIVERY_PROTECTION.requests(ISSUANCES).getFirst();

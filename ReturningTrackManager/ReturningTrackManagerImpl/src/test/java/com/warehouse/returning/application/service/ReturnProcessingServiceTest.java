@@ -11,6 +11,7 @@ import com.warehouse.returning.domain.event.ReturnPackageChanged;
 import com.warehouse.returning.domain.vo.ShipmentId;
 import java.util.Optional;
 import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.UserId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -29,6 +30,48 @@ class ReturnProcessingServiceTest {
     private final ReturnTokenServicePort returnTokenServicePort = mock(ReturnTokenServicePort.class);
     private final ReturnProcessingService service = new ReturnProcessingService(repository, events,
             returnTokenServicePort);
+
+    @ParameterizedTest
+    @EnumSource(value = ReturnStatus.class, names = {"CREATED", "PROCESSING"})
+    void shouldAssignReturnToAnotherUserAndPublishChange(final ReturnStatus status) {
+        final ReturnPackage returning = ReturnProcessingFixture.returning(status);
+        when(repository.findById(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+
+        service.assign(returning.getReturnPackageId(), new UserId(42L), OPERATOR);
+
+        final InOrder order = inOrder(repository, events);
+        order.verify(repository).createOrUpdate(returning);
+        final ArgumentCaptor<ReturnPackageChanged> event = ArgumentCaptor.forClass(ReturnPackageChanged.class);
+        order.verify(events).publishEvent(event.capture());
+        assertEquals(new UserId(42L), returning.getAssignedTo());
+        assertEquals(new UserId(42L), event.getValue().getSnapshot().assignedTo());
+        assertEquals(status, event.getValue().getSnapshot().returnStatus());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ReturnStatus.class, names = {"COMPLETED", "CANCELLED"})
+    void shouldRejectAssigningFinishedReturn(final ReturnStatus status) {
+        final ReturnPackage returning = ReturnProcessingFixture.returning(status);
+        when(repository.findById(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+
+        assertThrows(StatusChangeException.class,
+                () -> service.assign(returning.getReturnPackageId(), new UserId(42L), OPERATOR));
+
+        assertEquals(new UserId(11L), returning.getAssignedTo());
+        verify(repository, never()).createOrUpdate(any());
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void shouldRejectAssigningWithoutAssignee() {
+        final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
+        when(repository.findById(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+
+        assertThrows(StatusChangeException.class, () -> service.assign(returning.getReturnPackageId(), null, OPERATOR));
+
+        verify(repository, never()).createOrUpdate(any());
+        verifyNoInteractions(events);
+    }
 
     @Test
     void shouldPersistProcessingBeforePublishingEvent() {

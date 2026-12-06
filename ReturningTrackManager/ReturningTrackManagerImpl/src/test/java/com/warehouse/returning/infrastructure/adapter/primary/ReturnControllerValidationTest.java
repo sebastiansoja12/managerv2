@@ -15,7 +15,10 @@ import com.warehouse.returning.infrastructure.adapter.secondary.security.Current
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.vo.ShipmentId;
+import com.warehouse.returning.domain.vo.UserId;
+import com.warehouse.returning.infrastructure.adapter.primary.api.dto.AssignReturnRequestApi;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnPackageApi;
+import com.warehouse.returning.infrastructure.adapter.primary.api.dto.UserIdApi;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnStatusApi;
 import org.springframework.http.ResponseEntity;
 
@@ -99,6 +102,21 @@ class ReturnControllerValidationTest {
         verify(port).complete(new com.warehouse.returning.domain.vo.ReturnPackageId(123L), new OperatorId(7L));
         verify(port).delete(new com.warehouse.returning.domain.vo.ReturnPackageId(123L), new OperatorId(7L));
         verifyNoMoreInteractions(port);
+    }
+
+    @Test
+    void shouldAssignReturnToUserWithinAuthenticatedOperator() {
+        final ReturnPort port = mock(ReturnPort.class);
+        final CurrentUserService currentUserService = mock(CurrentUserService.class);
+        final ReturnController controller = new ReturnController(port, Set.of(), currentUserService);
+        when(currentUserService.currentOperatorId()).thenReturn(new OperatorId(7L));
+
+        final ResponseEntity<Void> response = controller.assign(123L,
+                new AssignReturnRequestApi(new UserIdApi(42L)));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(204);
+        verify(port).assign(new com.warehouse.returning.domain.vo.ReturnPackageId(123L), new UserId(42L),
+                new OperatorId(7L));
     }
 
     @Test
