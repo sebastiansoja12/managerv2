@@ -49,8 +49,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             final SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
             securityContext.setAuthentication(authentication);
             SecurityContextHolder.setContext(securityContext);
-            MDC.put("operator", String.valueOf(claims.operatorId()));
-            MDC.put("user", String.valueOf(claims.userId()));
+            MDC.put("operator", String.valueOf(claims.operatorId().value()));
+            MDC.put("user", String.valueOf(claims.userId().value()));
         } catch (final JwtException | IllegalArgumentException exception) {
             SecurityContextHolder.clearContext();
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired JWT token");
