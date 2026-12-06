@@ -1,12 +1,10 @@
 package com.warehouse.returning.infrastructure.adapter.primary;
 
 import com.warehouse.returning.application.port.primary.ReturnReadModelQueryPort;
-import com.warehouse.returning.configuration.JwtContext;
-import com.warehouse.returning.domain.service.ApiKeyService;
-import com.warehouse.returning.domain.vo.DecodedApiOperator;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnPageApi;
 import com.warehouse.returning.infrastructure.adapter.primary.mapper.ResponseMapper;
+import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -23,12 +21,12 @@ public class ReturnReadModelController {
 
     private final ReturnReadModelQueryPort returnReadModelQueryPort;
 
-    private final ApiKeyService apiKeyService;
+    private final CurrentUserService currentUserService;
 
     public ReturnReadModelController(final ReturnReadModelQueryPort returnReadModelQueryPort,
-                                     final ApiKeyService apiKeyService) {
+                                     final CurrentUserService currentUserService) {
         this.returnReadModelQueryPort = returnReadModelQueryPort;
-        this.apiKeyService = apiKeyService;
+        this.currentUserService = currentUserService;
     }
 
     @GetMapping
@@ -39,12 +37,8 @@ public class ReturnReadModelController {
             @RequestParam(defaultValue = "50")
             @Min(value = 1, message = "Size must be between 1 and 100")
             @Max(value = 100, message = "Size must be between 1 and 100") final int size) {
-        final DecodedApiOperator decodedApiOperator = this.apiKeyService.decodeJwt(JwtContext.getToken());
-        if (decodedApiOperator.operatorId() == null) {
-            throw new IllegalArgumentException("Operator ID is required");
-        }
-        return ResponseEntity.ok(ResponseMapper.toResponseApi(
-                returnReadModelQueryPort.getReturns(departmentId, decodedApiOperator.operatorId(), page, size)));
+        return ResponseEntity.ok(ResponseMapper.toResponseApi(returnReadModelQueryPort.getReturns(departmentId,
+                currentUserService.currentOperatorId(), page, size)));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

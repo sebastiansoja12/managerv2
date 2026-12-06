@@ -7,11 +7,13 @@ import static com.warehouse.returntoken.ReturnTokenFixture.USER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenIssuanceResponseDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenVerifyRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ShipmentIdDto;
 
@@ -38,5 +40,13 @@ class ReturnTokenCodeMaskingTest {
                 Instant.parse("2026-12-04T10:00:00Z"));
 
         assertThat(returnToken.toString()).doesNotContain(CODE.value());
+    }
+
+    @Test
+    void shouldNotExposeCodeInIssuanceResponse() {
+        final ReturnTokenIssuanceResponseDto response = new ReturnTokenIssuanceResponseDto(List.of(
+                new ReturnTokenDto(CODE.value(), new ShipmentIdDto(1L), Instant.parse("2026-12-04T10:00:00Z"))));
+
+        assertThat(response.toString()).doesNotContain(CODE.value());
     }
 }

@@ -1,7 +1,5 @@
 package com.warehouse.returning.domain.model;
 
-
-
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
@@ -153,7 +151,6 @@ public class ReturnPackage {
         return returnShipmentId;
     }
 
-
     public Optional<ReturnPackageCanceled> markAsCanceled() {
         if (this.returnStatus == ReturnStatus.CANCELLED) {
             return Optional.empty();
@@ -173,6 +170,13 @@ public class ReturnPackage {
         changeReturnStatus(ReturnStatus.PROCESSING);
         markAsModified();
         return new ReturnPackageProcessingStarted(toSnapshot(), updatedAt);
+    }
+
+    public Optional<ReturnPackageProcessingStarted> authorize() {
+        if (this.returnStatus != ReturnStatus.CREATED) {
+            return Optional.empty();
+        }
+        return Optional.of(markAsProcessing());
     }
 
     public void markAsCompleted() {

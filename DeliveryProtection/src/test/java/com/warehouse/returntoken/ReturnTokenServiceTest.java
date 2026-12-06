@@ -8,6 +8,7 @@ import static com.warehouse.returntoken.ReturnTokenFixture.MAX_FAILED_ATTEMPTS;
 import static com.warehouse.returntoken.ReturnTokenFixture.NOW;
 import static com.warehouse.returntoken.ReturnTokenFixture.OPERATOR_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.OTHER_CODE;
+import static com.warehouse.returntoken.ReturnTokenFixture.OTHER_SHIPMENT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.SHIPMENT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.USER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,6 +23,9 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.deliveryprotection.identificator.OperatorId;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
+import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokenCommand;
+import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokensCommand;
+import com.warehouse.returntoken.application.port.primary.command.RevokeReturnTokensCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
 import com.warehouse.returntoken.application.port.primary.result.ReturnPackageResponse;
@@ -29,6 +33,7 @@ import com.warehouse.returntoken.application.service.ReturnTokenService;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
 import com.warehouse.returntoken.domain.enumeration.RevocationReason;
+import com.warehouse.returntoken.domain.event.ReturnAuthorized;
 import com.warehouse.returntoken.domain.event.ReturnTokenIssued;
 import com.warehouse.returntoken.domain.event.ReturnTokenLocked;
 import com.warehouse.returntoken.domain.event.ReturnTokenRedeemed;
@@ -146,7 +151,7 @@ class ReturnTokenServiceTest {
         assertThat(returnToken.getStatus()).isEqualTo(ReturnTokenStatus.CONSUMED);
         assertThat(returnToken.getRedeemedBy()).isEqualTo(USER_ID);
         assertThat(returnTokenService.verify(command(CODE, OPERATOR_ID))).isEqualTo(ReturnTokenVerification.CONSUMED);
-        assertThat(publishedEventTypes()).containsExactly(ReturnTokenRedeemed.class);
+        assertThat(publishedEventTypes()).containsExactly(ReturnTokenRedeemed.class, ReturnAuthorized.class);
     }
 
     @Test
@@ -169,6 +174,45 @@ class ReturnTokenServiceTest {
         assertThatThrownBy(() -> returnTokenService.redeem(command))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
                 .hasFieldOrPropertyWithValue("verification", ReturnTokenVerification.INVALID);
+        assertThat(publishedEvents).isEmpty();
+    }
+
+    @Test
+    void shouldIssueCodeForEveryRequestedReturn() {
+        final List<ReturnPackageResponse> responses = returnTokenService.issueAll(new IssueReturnTokensCommand(List.of(
+                new IssueReturnTokenCommand(SHIPMENT_ID, DEPARTMENT_ID),
+                new IssueReturnTokenCommand(OTHER_SHIPMENT_ID, DEPARTMENT_ID)), OPERATOR_ID, USER_ID));
+
+        assertThat(responses).extracting(ReturnPackageResponse::shipmentId)
+                .containsExactly(SHIPMENT_ID, OTHER_SHIPMENT_ID);
+        assertThat(responses).extracting(response -> response.code().value())
+                .allMatch(code -> code.matches("\\d{6}"));
+        assertThat(publishedEventTypes()).containsExactly(ReturnTokenIssued.class, ReturnTokenIssued.class);
+    }
+
+    @Test
+    void shouldRevokeActiveTokensAsCompensation() {
+        final ReturnPackageResponse signed = sign();
+        publishedEvents.clear();
+
+        returnTokenService.revokeAll(new RevokeReturnTokensCommand(List.of(SHIPMENT_ID, OTHER_SHIPMENT_ID),
+                OPERATOR_ID, USER_ID));
+
+        assertThat(signed.returnToken().getStatus()).isEqualTo(ReturnTokenStatus.REVOKED);
+        assertThat(signed.returnToken().getRevocationReason()).isEqualTo(RevocationReason.COMPENSATED);
+        assertThat(publishedEventTypes()).containsExactly(ReturnTokenRevoked.class);
+    }
+
+    @Test
+    void shouldIgnoreRepeatedCompensation() {
+        sign();
+        final RevokeReturnTokensCommand command = new RevokeReturnTokensCommand(List.of(SHIPMENT_ID), OPERATOR_ID,
+                USER_ID);
+        returnTokenService.revokeAll(command);
+        publishedEvents.clear();
+
+        returnTokenService.revokeAll(command);
+
         assertThat(publishedEvents).isEmpty();
     }
 

@@ -13,6 +13,7 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
+import com.warehouse.returntoken.application.event.ReturnAuthorizedIntegrationEvent;
 import com.warehouse.returntoken.application.event.ReturnTokenIntegrationEvent;
 import com.warehouse.returntoken.application.event.ReturnTokenIssuedIntegrationEvent;
 import com.warehouse.returntoken.application.event.ReturnTokenLockedIntegrationEvent;
@@ -20,6 +21,7 @@ import com.warehouse.returntoken.application.event.ReturnTokenRedeemedIntegratio
 import com.warehouse.returntoken.application.event.ReturnTokenRevokedIntegrationEvent;
 import com.warehouse.returntoken.application.event.ReturnTokenTopics;
 import com.warehouse.returntoken.application.listener.ReturnTokenIntegrationEventTranslator;
+import com.warehouse.returntoken.domain.event.ReturnAuthorized;
 import com.warehouse.returntoken.domain.event.ReturnTokenIssued;
 import com.warehouse.returntoken.domain.event.ReturnTokenLocked;
 import com.warehouse.returntoken.domain.event.ReturnTokenRedeemed;
@@ -62,6 +64,24 @@ class ReturnTokenIntegrationEventTranslatorTest {
         assertThat(integrationEvent.shipmentId()).isEqualTo(SHIPMENT_ID);
         assertThat(integrationEvent.departmentId()).isEqualTo(DEPARTMENT_ID);
         assertThat(integrationEvent.operatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(integrationEvent.occurredAt()).isEqualTo(NOW);
+        assertThat(integrationEvent.eventKey()).isEqualTo(String.valueOf(SHIPMENT_ID.value()));
+        assertDoesNotExposeCode(integrationEvent, returnToken);
+    }
+
+    @Test
+    void shouldTranslateReturnAuthorizedEventWithRedeemingUser() {
+        final ReturnToken returnToken = ReturnTokenFixture.issued();
+        returnToken.redeem(SHIPMENT_ID, ReturnTokenFixture.digest(ReturnTokenFixture.CODE), NOW, USER_ID);
+
+        final ReturnAuthorizedIntegrationEvent integrationEvent = translator.translate(
+                new ReturnAuthorized(returnToken.snapshot(), NOW));
+
+        assertThat(integrationEvent.returnTokenId()).isEqualTo(returnToken.getReturnTokenId());
+        assertThat(integrationEvent.shipmentId()).isEqualTo(SHIPMENT_ID);
+        assertThat(integrationEvent.departmentId()).isEqualTo(DEPARTMENT_ID);
+        assertThat(integrationEvent.operatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(integrationEvent.authorizedBy()).isEqualTo(USER_ID);
         assertThat(integrationEvent.occurredAt()).isEqualTo(NOW);
         assertThat(integrationEvent.eventKey()).isEqualTo(String.valueOf(SHIPMENT_ID.value()));
         assertDoesNotExposeCode(integrationEvent, returnToken);
@@ -153,6 +173,8 @@ class ReturnTokenIntegrationEventTranslatorTest {
         assertEventType(ReturnTokenRedeemedIntegrationEvent.class, "return-token.redeemed",
                 ReturnTokenTopics.REDEEMED);
         assertEventType(ReturnTokenLockedIntegrationEvent.class, "return-token.locked", ReturnTokenTopics.LOCKED);
+        assertEventType(ReturnAuthorizedIntegrationEvent.class, "return.authorized",
+                ReturnTokenTopics.RETURN_AUTHORIZED);
     }
 
     private ReturnToken lockedReturnToken() {

@@ -6,6 +6,10 @@ import com.warehouse.returning.domain.event.ReturnPackageProcessingStarted;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnStatus;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
+import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
+import com.warehouse.returning.domain.event.ReturnPackageChanged;
+import com.warehouse.returning.domain.vo.ShipmentId;
+import java.util.Optional;
 import com.warehouse.returning.domain.vo.OperatorId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,7 +26,9 @@ class ReturnProcessingServiceTest {
     private static final OperatorId OPERATOR = new OperatorId(7L);
     private final ReturnRepository repository = mock(ReturnRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
-    private final ReturnProcessingService service = new ReturnProcessingService(repository, events);
+    private final ReturnTokenServicePort returnTokenServicePort = mock(ReturnTokenServicePort.class);
+    private final ReturnProcessingService service = new ReturnProcessingService(repository, events,
+            returnTokenServicePort);
 
     @Test
     void shouldPersistProcessingBeforePublishingEvent() {
@@ -60,7 +66,6 @@ class ReturnProcessingServiceTest {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
         when(repository.findForProcessing(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
         doThrow(new IllegalStateException("Database unavailable")).when(repository).createOrUpdate(returning);
-
 
         assertThrows(IllegalStateException.class, () -> service.startProcessing(returning.getReturnPackageId(), OPERATOR));
         verifyNoInteractions(events);
@@ -165,6 +170,45 @@ class ReturnProcessingServiceTest {
 
         assertThrows(com.warehouse.returning.infrastructure.adapter.secondary.exception.ReturnPackageNotFoundException.class,
                 () -> service.complete(returning.getReturnPackageId(), otherOperator));
+
+        verify(repository, never()).createOrUpdate(any());
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void shouldStartProcessingWhenReturnIsAuthorized() {
+        final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
+        when(repository.findLatestByShipmentIdAndOperatorId(returning.getShipmentId(), OPERATOR))
+                .thenReturn(Optional.of(returning));
+
+        service.authorize(returning.getShipmentId(), OPERATOR);
+
+        assertEquals(ReturnStatus.PROCESSING, returning.getReturnStatus());
+        final InOrder order = inOrder(repository, events);
+        order.verify(repository).createOrUpdate(returning);
+        order.verify(events).publishEvent(any(ReturnPackageProcessingStarted.class));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ReturnStatus.class, names = {"PROCESSING", "COMPLETED", "CANCELLED"})
+    void shouldIgnoreAuthorizationWhenReturnAlreadyLeftCreatedState(final ReturnStatus status) {
+        final ReturnPackage returning = ReturnProcessingFixture.returning(status);
+        when(repository.findLatestByShipmentIdAndOperatorId(returning.getShipmentId(), OPERATOR))
+                .thenReturn(Optional.of(returning));
+
+        service.authorize(returning.getShipmentId(), OPERATOR);
+
+        assertEquals(status, returning.getReturnStatus());
+        verify(repository, never()).createOrUpdate(any());
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void shouldIgnoreAuthorizationForShipmentWithoutReturn() {
+        when(repository.findLatestByShipmentIdAndOperatorId(new ShipmentId(1L), OPERATOR))
+                .thenReturn(Optional.empty());
+
+        service.authorize(new ShipmentId(1L), OPERATOR);
 
         verify(repository, never()).createOrUpdate(any());
         verifyNoInteractions(events);

@@ -5,10 +5,12 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
+import com.warehouse.returntoken.application.event.ReturnAuthorizedIntegrationEvent;
 import com.warehouse.returntoken.application.event.ReturnTokenIssuedIntegrationEvent;
 import com.warehouse.returntoken.application.event.ReturnTokenLockedIntegrationEvent;
 import com.warehouse.returntoken.application.event.ReturnTokenRedeemedIntegrationEvent;
 import com.warehouse.returntoken.application.event.ReturnTokenRevokedIntegrationEvent;
+import com.warehouse.returntoken.domain.event.ReturnAuthorized;
 import com.warehouse.returntoken.domain.event.ReturnTokenIssued;
 import com.warehouse.returntoken.domain.event.ReturnTokenLocked;
 import com.warehouse.returntoken.domain.event.ReturnTokenRedeemed;
@@ -45,5 +47,13 @@ public class ReturnTokenIntegrationEventTranslator {
         final ReturnTokenSnapshot snapshot = event.getSnapshot();
         return new ReturnTokenRedeemedIntegrationEvent(UUID.randomUUID(), snapshot.returnTokenId(),
                 snapshot.shipmentId(), snapshot.departmentId(), snapshot.operatorId(), event.getTimestamp());
+    }
+
+    @IntegrationEventTranslation
+    public ReturnAuthorizedIntegrationEvent translate(final ReturnAuthorized event) {
+        final ReturnTokenSnapshot snapshot = event.getSnapshot();
+        return new ReturnAuthorizedIntegrationEvent(UUID.randomUUID(), snapshot.returnTokenId(),
+                snapshot.shipmentId(), snapshot.departmentId(), snapshot.operatorId(), snapshot.redeemedBy(),
+                event.getTimestamp());
     }
 }

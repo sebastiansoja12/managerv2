@@ -18,7 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.warehouse.returning.domain.service.ApiKeyService;
+import com.warehouse.returning.infrastructure.adapter.primary.security.JwtService;
 import com.warehouse.returning.domain.vo.DecodedApiOperator;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.RestException;
 
@@ -41,13 +41,13 @@ public class TenantMdcFilter extends OncePerRequestFilter {
 
     private static final String CSRF_HEADER_NAME = "X-XSRF-TOKEN";
 
-    private final ApiKeyService apiKeyService;
+    private final JwtService jwtService;
 
     private final String accessTokenCookieName;
 
-    public TenantMdcFilter(final ApiKeyService apiKeyService,
+    public TenantMdcFilter(final JwtService jwtService,
                            @Value("${auth.cookie.access-name:AUTH-TOKEN}") final String accessTokenCookieName) {
-        this.apiKeyService = apiKeyService;
+        this.jwtService = jwtService;
         this.accessTokenCookieName = accessTokenCookieName;
     }
 
@@ -91,10 +91,8 @@ public class TenantMdcFilter extends OncePerRequestFilter {
                 return;
             }
 
-            JwtContext.setToken(token);
-
             try {
-                final DecodedApiOperator decodedApiOperator = this.apiKeyService.decodeJwt(token);
+                final DecodedApiOperator decodedApiOperator = this.jwtService.decodeJwt(token);
                 final String operator = decodedApiOperator.operatorId() != null
                         ? decodedApiOperator.operatorId().toString()
                         : "N/A";
@@ -108,7 +106,7 @@ public class TenantMdcFilter extends OncePerRequestFilter {
 
                 final SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
                 securityContext.setAuthentication(
-                        UsernamePasswordAuthenticationToken.authenticated(decodedApiOperator, null, List.of()));
+                        UsernamePasswordAuthenticationToken.authenticated(decodedApiOperator, token, List.of()));
                 SecurityContextHolder.setContext(securityContext);
 
                 log.info("Incoming {} request", requestMethod);
@@ -140,7 +138,6 @@ public class TenantMdcFilter extends OncePerRequestFilter {
 
         } finally {
             MDC.clear();
-            JwtContext.clear();
             SecurityContextHolder.clearContext();
         }
     }

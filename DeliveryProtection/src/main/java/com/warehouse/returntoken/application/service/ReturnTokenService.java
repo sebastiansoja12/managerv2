@@ -2,6 +2,7 @@ package com.warehouse.returntoken.application.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,13 +10,17 @@ import com.warehouse.deliveryprotection.identificator.OperatorId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokensCommand;
+import com.warehouse.returntoken.application.port.primary.command.RevokeReturnTokensCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
 import com.warehouse.returntoken.application.port.primary.result.ReturnPackageResponse;
 import com.warehouse.returntoken.application.port.secondary.ReturnTokenRepository;
+import com.warehouse.returntoken.domain.enumeration.DeliveryStatus;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
 import com.warehouse.returntoken.domain.enumeration.RevocationReason;
+import com.warehouse.returntoken.domain.event.ReturnAuthorized;
 import com.warehouse.returntoken.domain.event.ReturnTokenIssued;
 import com.warehouse.returntoken.domain.event.ReturnTokenLocked;
 import com.warehouse.returntoken.domain.event.ReturnTokenRedeemed;
@@ -54,6 +59,22 @@ public class ReturnTokenService {
     public ReturnPackageResponse sign(final ReturnPackageRequest returnPackageRequest,
                                       final OperatorId operatorId,
                                       final UserId userId) {
+        return issue(returnPackageRequest, operatorId, userId);
+    }
+
+    @Transactional
+    public List<ReturnPackageResponse> issueAll(final IssueReturnTokensCommand command) {
+        return command.returns()
+                .stream()
+                .map(returnTokenIssue -> issue(new ReturnPackageRequest(returnTokenIssue.shipmentId(),
+                        returnTokenIssue.departmentId(), DeliveryStatus.RETURN, false), command.operatorId(),
+                        command.issuedBy()))
+                .toList();
+    }
+
+    private ReturnPackageResponse issue(final ReturnPackageRequest returnPackageRequest,
+                                        final OperatorId operatorId,
+                                        final UserId userId) {
         final ShipmentId shipmentId = returnPackageRequest.shipmentId();
         final Instant now = clock.instant();
         returnTokenRepository.findActiveByShipmentId(shipmentId, operatorId)
@@ -68,6 +89,18 @@ public class ReturnTokenService {
         returnTokenRepository.createOrUpdate(returnToken);
         domainEventPublisher.publish(new ReturnTokenIssued(returnToken.snapshot(), returnToken.getCreatedAt()));
         return new ReturnPackageResponse(shipmentId, returnToken, issuedReturnToken.code());
+    }
+
+    @Transactional
+    public void revokeAll(final RevokeReturnTokensCommand command) {
+        final Instant now = clock.instant();
+        command.shipmentIds().forEach(shipmentId -> returnTokenRepository
+                .findActiveByShipmentId(shipmentId, command.operatorId())
+                .ifPresent(returnToken -> {
+                    returnToken.revoke(now, RevocationReason.COMPENSATED, command.revokedBy());
+                    returnTokenRepository.createOrUpdate(returnToken);
+                    domainEventPublisher.publish(new ReturnTokenRevoked(returnToken.snapshot(), now));
+                }));
     }
 
     @Transactional(readOnly = true)
@@ -100,6 +133,7 @@ public class ReturnTokenService {
         returnToken.redeem(command.shipmentId(), codeDigest, now, command.userId());
         returnTokenRepository.createOrUpdate(returnToken);
         domainEventPublisher.publish(new ReturnTokenRedeemed(returnToken.snapshot(), now));
+        domainEventPublisher.publish(new ReturnAuthorized(returnToken.snapshot(), now));
     }
 
     private ReturnTokenVerification verifyAndRegisterAttempt(final ReturnToken returnToken,

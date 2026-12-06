@@ -25,10 +25,19 @@ public class ReturnTokenResponseMapper {
     }
 
     public ReturnPackageResponseDto map(final ReturnPackageResponse returnPackageResponse) {
-        final ShipmentIdDto shipmentId = map(returnPackageResponse.shipmentId());
-        final ReturnTokenDto returnToken = new ReturnTokenDto(returnPackageResponse.code().value(), shipmentId,
+        final ReturnTokenDto returnToken = toReturnTokenDto(returnPackageResponse);
+        return new ReturnPackageResponseDto(returnToken, returnToken.shipmentId());
+    }
+
+    public ReturnTokenIssuanceResponseDto map(final List<ReturnPackageResponse> returnPackageResponses) {
+        return new ReturnTokenIssuanceResponseDto(returnPackageResponses.stream()
+                .map(this::toReturnTokenDto)
+                .toList());
+    }
+
+    public ReturnTokenDto toReturnTokenDto(final ReturnPackageResponse returnPackageResponse) {
+        return new ReturnTokenDto(returnPackageResponse.code().value(), map(returnPackageResponse.shipmentId()),
                 returnPackageResponse.returnToken().getExpiresAt());
-        return new ReturnPackageResponseDto(returnToken, shipmentId);
     }
 
     public ReturnTokenStatusDto map(final ReturnToken returnToken) {

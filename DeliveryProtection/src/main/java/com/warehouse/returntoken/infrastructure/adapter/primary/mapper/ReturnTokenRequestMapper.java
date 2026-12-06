@@ -8,12 +8,17 @@ import com.warehouse.deliveryprotection.identificator.OperatorId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.SupplierId;
 import com.warehouse.deliveryprotection.identificator.UserId;
+import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokenCommand;
+import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokensCommand;
+import com.warehouse.returntoken.application.port.primary.command.RevokeReturnTokensCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenRequest;
 import com.warehouse.returntoken.domain.vo.ReturnTokenCode;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.DepartmentIdDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnPackageRequestDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenIssuanceRequestDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenRevocationRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenVerifyRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ShipmentIdDto;
@@ -41,6 +46,20 @@ public class ReturnTokenRequestMapper {
     public ReturnTokenCodeCommand map(final ReturnTokenVerifyRequestDto codeRequest, final OperatorId operatorId,
                                       final UserId userId) {
         return new ReturnTokenCodeCommand(map(codeRequest.shipmentId()), new ReturnTokenCode(codeRequest.token()), operatorId, userId);
+    }
+
+    public IssueReturnTokensCommand map(final ReturnTokenIssuanceRequestDto issuanceRequest,
+                                        final OperatorId operatorId, final UserId userId) {
+        return new IssueReturnTokensCommand(issuanceRequest.returns()
+                .stream()
+                .map(issue -> new IssueReturnTokenCommand(map(issue.shipmentId()), map(issue.departmentId())))
+                .toList(), operatorId, userId);
+    }
+
+    public RevokeReturnTokensCommand map(final ReturnTokenRevocationRequestDto revocationRequest,
+                                         final OperatorId operatorId, final UserId userId) {
+        return new RevokeReturnTokensCommand(revocationRequest.shipmentIds().stream().map(this::map).toList(),
+                operatorId, userId);
     }
 
     public DepartmentId map(final DepartmentIdDto departmentId) {

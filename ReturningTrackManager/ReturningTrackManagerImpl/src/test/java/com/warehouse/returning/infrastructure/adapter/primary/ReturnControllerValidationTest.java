@@ -10,13 +10,11 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.warehouse.returning.domain.model.ReturnPackage;
-import com.warehouse.returning.domain.port.primary.ReturnPort;
-import com.warehouse.returning.domain.service.ApiKeyService;
-import com.warehouse.returning.domain.vo.DecodedApiOperator;
+import com.warehouse.returning.application.port.primary.ReturnPort;
+import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.vo.ShipmentId;
-import com.warehouse.returning.domain.vo.UserId;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnPackageApi;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnStatusApi;
 import org.springframework.http.ResponseEntity;
@@ -32,11 +30,10 @@ class ReturnControllerValidationTest {
     @Test
     void shouldReadLatestReturnForShipmentAndAuthenticatedOperator() {
         final ReturnPort returnPort = mock(ReturnPort.class);
-        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
-        final ReturnController controller = new ReturnController(returnPort, Set.of(), apiKeyService);
+        final CurrentUserService currentUserService = mock(CurrentUserService.class);
+        final ReturnController controller = new ReturnController(returnPort, Set.of(), currentUserService);
         final ReturnPackage returnPackage = ReturnLookupFixture.cancelledReturn();
-        when(apiKeyService.decodeJwt(null)).thenReturn(
-                new DecodedApiOperator(new UserId(1L), new DepartmentId(1L), new OperatorId(7L), "operator"));
+        when(currentUserService.currentOperatorId()).thenReturn(new OperatorId(7L));
         when(returnPort.findLatestReturn(returnPackage.getShipmentId(), new OperatorId(7L))).thenReturn(Optional.of(returnPackage));
 
         final ResponseEntity<ReturnPackageApi> response = controller.getByShipmentId(returnPackage.getShipmentId().value());
@@ -51,10 +48,9 @@ class ReturnControllerValidationTest {
     @Test
     void shouldReturnNoContentWhenShipmentHasNoReturn() {
         final ReturnPort returnPort = mock(ReturnPort.class);
-        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
-        final ReturnController controller = new ReturnController(returnPort, Set.of(), apiKeyService);
-        when(apiKeyService.decodeJwt(null)).thenReturn(
-                new DecodedApiOperator(new UserId(1L), new DepartmentId(1L), new OperatorId(7L), "operator"));
+        final CurrentUserService currentUserService = mock(CurrentUserService.class);
+        final ReturnController controller = new ReturnController(returnPort, Set.of(), currentUserService);
+        when(currentUserService.currentOperatorId()).thenReturn(new OperatorId(7L));
         when(returnPort.findLatestReturn(new ShipmentId(42L), new OperatorId(7L))).thenReturn(Optional.empty());
 
         final ResponseEntity<ReturnPackageApi> response = controller.getByShipmentId(42L);
@@ -66,10 +62,10 @@ class ReturnControllerValidationTest {
     @Test
     void shouldRejectLookupWithoutOperatorContext() {
         final ReturnPort returnPort = mock(ReturnPort.class);
-        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
-        final ReturnController controller = new ReturnController(returnPort, Set.of(), apiKeyService);
-        when(apiKeyService.decodeJwt(null)).thenReturn(
-                new DecodedApiOperator(new UserId(1L), new DepartmentId(1L), null, "operator"));
+        final CurrentUserService currentUserService = mock(CurrentUserService.class);
+        final ReturnController controller = new ReturnController(returnPort, Set.of(), currentUserService);
+        when(currentUserService.currentOperatorId())
+                .thenThrow(new IllegalArgumentException("Operator ID is required"));
 
         assertThatThrownBy(() -> controller.getByShipmentId(42L))
                 .isInstanceOf(IllegalArgumentException.class).hasMessage("Operator ID is required");
@@ -91,10 +87,9 @@ class ReturnControllerValidationTest {
     @Test
     void shouldProcessAndCompleteByReturnPackageId() {
         final ReturnPort port = mock(ReturnPort.class);
-        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
-        final ReturnController controller = new ReturnController(port, Set.of(), apiKeyService);
-        when(apiKeyService.decodeJwt(null)).thenReturn(
-                new DecodedApiOperator(new UserId(1L), new DepartmentId(1L), new OperatorId(7L), "operator"));
+        final CurrentUserService currentUserService = mock(CurrentUserService.class);
+        final ReturnController controller = new ReturnController(port, Set.of(), currentUserService);
+        when(currentUserService.currentOperatorId()).thenReturn(new OperatorId(7L));
 
         assertThat(controller.startProcessingReturn(123L).getStatusCode().value()).isEqualTo(204);
         assertThat(controller.completeReturn(123L).getStatusCode().value()).isEqualTo(204);
@@ -109,10 +104,10 @@ class ReturnControllerValidationTest {
     @Test
     void shouldRejectChangingReturnWithoutOperatorContext() {
         final ReturnPort port = mock(ReturnPort.class);
-        final ApiKeyService apiKeyService = mock(ApiKeyService.class);
-        final ReturnController controller = new ReturnController(port, Set.of(), apiKeyService);
-        when(apiKeyService.decodeJwt(null)).thenReturn(
-                new DecodedApiOperator(new UserId(1L), new DepartmentId(1L), null, "operator"));
+        final CurrentUserService currentUserService = mock(CurrentUserService.class);
+        final ReturnController controller = new ReturnController(port, Set.of(), currentUserService);
+        when(currentUserService.currentOperatorId())
+                .thenThrow(new IllegalArgumentException("Operator ID is required"));
 
         assertThatThrownBy(() -> controller.completeReturn(123L))
                 .isInstanceOf(IllegalArgumentException.class).hasMessage("Operator ID is required");

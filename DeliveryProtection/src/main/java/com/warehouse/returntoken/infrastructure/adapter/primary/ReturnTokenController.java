@@ -15,6 +15,9 @@ import com.warehouse.returntoken.application.port.primary.ReturnTokenPort;
 import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenRequest;
 import com.warehouse.returntoken.application.port.primary.result.ReturnTokenResponse;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenIssuanceRequestDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenIssuanceResponseDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenRevocationRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenResponseDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenStatusDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenRequestDto;
@@ -64,6 +67,21 @@ public class ReturnTokenController {
     public ResponseEntity<Void> redeemReturnToken(@AuthenticationPrincipal final UserContext userContext,
                                                   @RequestBody final ReturnTokenVerifyRequestDto redeemRequest) {
         returnTokenPort.redeem(requestMapper.map(redeemRequest, userContext.operatorId(), userContext.userId()));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/issuances")
+    public ResponseEntity<ReturnTokenIssuanceResponseDto> issueReturnTokens(
+            @AuthenticationPrincipal final UserContext userContext,
+            @RequestBody final ReturnTokenIssuanceRequestDto issuanceRequest) {
+        return ResponseEntity.ok(responseMapper.map(returnTokenPort.issue(
+                requestMapper.map(issuanceRequest, userContext.operatorId(), userContext.userId()))));
+    }
+
+    @PostMapping("/revocations")
+    public ResponseEntity<Void> revokeReturnTokens(@AuthenticationPrincipal final UserContext userContext,
+                                                   @RequestBody final ReturnTokenRevocationRequestDto revocationRequest) {
+        returnTokenPort.revoke(requestMapper.map(revocationRequest, userContext.operatorId(), userContext.userId()));
         return ResponseEntity.noContent().build();
     }
 
