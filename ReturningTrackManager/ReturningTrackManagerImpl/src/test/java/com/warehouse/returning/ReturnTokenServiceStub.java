@@ -2,6 +2,7 @@ package com.warehouse.returning;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
@@ -15,6 +16,8 @@ public class ReturnTokenServiceStub implements ReturnTokenServicePort {
     public static final ReturnToken RETURN_TOKEN = new ReturnToken("123456");
     public static final Instant EXPIRES_AT = Instant.parse("2026-12-10T10:00:00Z");
 
+    private final List<ShipmentId> revokedShipmentIds = new CopyOnWriteArrayList<>();
+
     @Override
     public List<IssuedReturnToken> issue(final List<ReturnPackage> returnPackages) {
         return returnPackages.stream()
@@ -24,6 +27,11 @@ public class ReturnTokenServiceStub implements ReturnTokenServicePort {
 
     @Override
     public void revoke(final List<ShipmentId> shipmentIds) {
+        revokedShipmentIds.addAll(shipmentIds);
+    }
+
+    public List<ShipmentId> revokedShipmentIds() {
+        return List.copyOf(revokedShipmentIds);
     }
 
     @Override

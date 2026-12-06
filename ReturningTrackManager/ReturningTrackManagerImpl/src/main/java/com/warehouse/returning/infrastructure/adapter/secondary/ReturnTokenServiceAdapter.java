@@ -29,6 +29,8 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
 
     public static final String DELIVERY_PROTECTION = "delivery-protection";
 
+    private static final String BEARER_PREFIX = "Bearer ";
+
     private static final Logger log = LoggerFactory.getLogger(ReturnTokenServiceAdapter.class);
 
     private final RestClient restClient;
@@ -46,7 +48,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
                     DELIVERY_PROTECTION, () -> restClient.post()
                             .uri("/v1/api/return-tokens/issuances")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + JwtContext.getToken())
+                            .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + JwtContext.getToken())
                             .body(ReturnTokenRequestMapper.toIssuanceRequest(returnPackages))
                             .retrieve()
                             .body(ReturnTokenIssuanceResponseApi.class));
@@ -64,7 +66,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
         resilientCallExecutor.executeWithRetry(DELIVERY_PROTECTION, () -> restClient.post()
                 .uri("/v1/api/return-tokens/revocations")
                 .contentType(MediaType.APPLICATION_JSON)
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + JwtContext.getToken())
+                .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + JwtContext.getToken())
                 .body(ReturnTokenRequestMapper.toRevocationRequest(shipmentIds))
                 .retrieve()
                 .toBodilessEntity());
@@ -76,7 +78,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
             resilientCallExecutor.execute(DELIVERY_PROTECTION, () -> restClient.post()
                     .uri("/v1/api/return-tokens/redeem")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + JwtContext.getToken())
+                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + JwtContext.getToken())
                     .body(ReturnTokenRequestMapper.toRedeemRequest(shipmentId, returnToken))
                     .retrieve()
                     .toBodilessEntity());
