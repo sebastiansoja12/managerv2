@@ -19,7 +19,7 @@ import org.springframework.web.client.ResourceAccessException;
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
 import com.warehouse.commonassets.resilience.CircuitBreakerExecutor;
 import com.warehouse.geocoding.application.port.secondary.GeocodingProviderServicePort;
-import com.warehouse.geocoding.configuration.GeocodingCircuitBreakerFailurePredicate;
+import com.warehouse.geocoding.configuration.GeocodingTransientFailurePredicate;
 import com.warehouse.geocoding.domain.vo.Coordinates;
 import com.warehouse.geocoding.infrastructure.adapter.secondary.exception.CoordinatesTechnicalException;
 
@@ -46,7 +46,7 @@ class CircuitBreakerGeocodingProviderAdapterTest {
                 .minimumNumberOfCalls(MINIMUM_CALLS)
                 .failureRateThreshold(50)
                 .waitDurationInOpenState(Duration.ofMinutes(1))
-                .recordException(new GeocodingCircuitBreakerFailurePredicate())
+                .recordException(new GeocodingTransientFailurePredicate())
                 .build());
         this.adapter = new CircuitBreakerGeocodingProviderAdapter(this.delegate, NAME,
                 new CircuitBreakerExecutor(this.registry));
