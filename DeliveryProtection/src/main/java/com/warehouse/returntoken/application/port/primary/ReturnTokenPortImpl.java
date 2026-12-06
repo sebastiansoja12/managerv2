@@ -1,6 +1,5 @@
 package com.warehouse.returntoken.application.port.primary;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -8,7 +7,8 @@ import org.slf4j.LoggerFactory;
 
 import com.warehouse.deliveryprotection.identificator.OperatorId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
-import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
+import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokensCommand;
+import com.warehouse.returntoken.application.port.primary.command.RevokeReturnTokensCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenRequest;
 import com.warehouse.returntoken.application.port.primary.result.ReturnPackageResponse;
@@ -30,10 +30,11 @@ public class ReturnTokenPortImpl implements ReturnTokenPort {
     @Override
     public ReturnTokenResponse signWith(final ReturnTokenRequest request) {
         request.checkAllShipmentsHaveCorrectDeliveryStatus();
-        final List<ReturnPackageResponse> returnPackageResponses = new ArrayList<>();
-        for (final ReturnPackageRequest returnPackageRequest : request.filterOutAllLockedShipments()) {
-            returnPackageResponses.add(returnTokenService.sign(returnPackageRequest, request.operatorId(), request.userId()));
-        }
+        final List<ReturnPackageResponse> returnPackageResponses = request.filterOutAllLockedShipments()
+                .stream()
+                .map(returnPackageRequest -> returnTokenService.sign(returnPackageRequest, request.operatorId(),
+                        request.userId()))
+                .toList();
         log.info("Generated return tokens for {} shipments", returnPackageResponses.size());
         return new ReturnTokenResponse(returnPackageResponses, request.supplierId());
     }
@@ -51,5 +52,18 @@ public class ReturnTokenPortImpl implements ReturnTokenPort {
     @Override
     public ReturnToken getReturnToken(final ShipmentId shipmentId, final OperatorId operatorId) {
         return returnTokenService.findByShipmentId(shipmentId, operatorId);
+    }
+
+    @Override
+    public List<ReturnPackageResponse> issue(final IssueReturnTokensCommand command) {
+        final List<ReturnPackageResponse> returnPackageResponses = returnTokenService.issueAll(command);
+        log.info("Issued return tokens for {} returns", returnPackageResponses.size());
+        return returnPackageResponses;
+    }
+
+    @Override
+    public void revoke(final RevokeReturnTokensCommand command) {
+        returnTokenService.revokeAll(command);
+        log.info("Revoked return tokens of {} shipments", command.shipmentIds().size());
     }
 }
