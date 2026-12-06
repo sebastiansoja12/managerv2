@@ -2,8 +2,8 @@ package com.warehouse.returntoken.application.port.secondary;
 
 import java.util.Optional;
 
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.returntoken.domain.model.ReturnToken;
 
 public interface ReturnTokenRepository {

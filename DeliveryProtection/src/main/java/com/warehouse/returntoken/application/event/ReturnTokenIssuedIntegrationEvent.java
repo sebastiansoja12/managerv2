@@ -3,10 +3,10 @@ package com.warehouse.returntoken.application.event;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.ReturnTokenId;
-import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.deliveryprotection.identificator.DepartmentId;
+import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.ReturnTokenId;
+import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 
 @IntegrationEventType(value = "return-token.issued", topic = ReturnTokenTopics.ISSUED)

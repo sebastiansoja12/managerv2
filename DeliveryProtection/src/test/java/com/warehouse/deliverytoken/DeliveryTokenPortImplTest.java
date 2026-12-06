@@ -15,7 +15,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.warehouse.commonassets.enumeration.ShipmentType;
+import com.warehouse.deliverytoken.domain.enumeration.ShipmentType;
 import com.warehouse.deliverytoken.domain.exception.MissingParcelIdException;
 import com.warehouse.deliverytoken.domain.model.DeliveryTokenRequest;
 import com.warehouse.deliverytoken.domain.port.primary.DeliveryTokenPortImpl;

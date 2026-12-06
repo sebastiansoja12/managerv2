@@ -6,7 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.security.domain.vo.UserContext;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
 import com.warehouse.returntoken.domain.exception.ReturnTokenNotFoundException;

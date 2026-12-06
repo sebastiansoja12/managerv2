@@ -2,12 +2,12 @@ package com.warehouse.returntoken.infrastructure.adapter.primary.mapper;
 
 import java.util.List;
 
-import com.warehouse.commonassets.enumeration.DeliveryStatus;
-import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.returntoken.domain.enumeration.DeliveryStatus;
+import com.warehouse.deliveryprotection.identificator.DepartmentId;
+import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.ShipmentId;
+import com.warehouse.deliveryprotection.identificator.SupplierId;
+import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenRequest;

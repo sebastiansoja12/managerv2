@@ -46,7 +46,7 @@ class ReturnTokenIntegrationEventTranslatorTest {
         assertThat(integrationEvent.operatorId()).isEqualTo(OPERATOR_ID);
         assertThat(integrationEvent.expiresAt()).isEqualTo(returnToken.getExpiresAt());
         assertThat(integrationEvent.occurredAt()).isEqualTo(NOW);
-        assertThat(integrationEvent.eventKey()).isEqualTo(String.valueOf(SHIPMENT_ID.getValue()));
+        assertThat(integrationEvent.eventKey()).isEqualTo(String.valueOf(SHIPMENT_ID.value()));
         assertDoesNotExposeCode(integrationEvent, returnToken);
     }
 
@@ -63,7 +63,7 @@ class ReturnTokenIntegrationEventTranslatorTest {
         assertThat(integrationEvent.departmentId()).isEqualTo(DEPARTMENT_ID);
         assertThat(integrationEvent.operatorId()).isEqualTo(OPERATOR_ID);
         assertThat(integrationEvent.occurredAt()).isEqualTo(NOW);
-        assertThat(integrationEvent.eventKey()).isEqualTo(String.valueOf(SHIPMENT_ID.getValue()));
+        assertThat(integrationEvent.eventKey()).isEqualTo(String.valueOf(SHIPMENT_ID.value()));
         assertDoesNotExposeCode(integrationEvent, returnToken);
     }
 
@@ -81,7 +81,7 @@ class ReturnTokenIntegrationEventTranslatorTest {
         assertThat(integrationEvent.operatorId()).isEqualTo(OPERATOR_ID);
         assertThat(integrationEvent.revocationReason()).isEqualTo(RevocationReason.REISSUED.name());
         assertThat(integrationEvent.occurredAt()).isEqualTo(NOW);
-        assertThat(integrationEvent.eventKey()).isEqualTo(String.valueOf(SHIPMENT_ID.getValue()));
+        assertThat(integrationEvent.eventKey()).isEqualTo(String.valueOf(SHIPMENT_ID.value()));
         assertDoesNotExposeCode(integrationEvent, returnToken);
     }
 
@@ -97,7 +97,7 @@ class ReturnTokenIntegrationEventTranslatorTest {
         assertThat(integrationEvent.departmentId()).isEqualTo(DEPARTMENT_ID);
         assertThat(integrationEvent.operatorId()).isEqualTo(OPERATOR_ID);
         assertThat(integrationEvent.occurredAt()).isEqualTo(NOW);
-        assertThat(integrationEvent.eventKey()).isEqualTo(String.valueOf(SHIPMENT_ID.getValue()));
+        assertThat(integrationEvent.eventKey()).isEqualTo(String.valueOf(SHIPMENT_ID.value()));
         assertDoesNotExposeCode(integrationEvent, returnToken);
     }
 
@@ -134,7 +134,7 @@ class ReturnTokenIntegrationEventTranslatorTest {
         final ReturnToken returnToken = lockedReturnToken();
         final ReturnToken revokedToken = ReturnTokenFixture.issued();
         revokedToken.revoke(NOW, RevocationReason.REISSUED, USER_ID);
-        final String expectedKey = String.valueOf(SHIPMENT_ID.getValue());
+        final String expectedKey = String.valueOf(SHIPMENT_ID.value());
 
         assertThat(translator.translate(new ReturnTokenIssued(returnToken.snapshot(), NOW)).eventKey())
                 .isEqualTo(expectedKey);

@@ -4,10 +4,10 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 
-import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.deliveryprotection.identificator.DepartmentId;
+import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.ShipmentId;
+import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeGenerator;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
 import com.warehouse.returntoken.domain.vo.IssuedReturnToken;

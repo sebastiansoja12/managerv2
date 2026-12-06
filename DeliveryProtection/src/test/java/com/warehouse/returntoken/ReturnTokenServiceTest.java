@@ -20,7 +20,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.OperatorId;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;

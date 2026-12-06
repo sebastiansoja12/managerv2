@@ -3,11 +3,11 @@ package com.warehouse.returntoken;
 import java.time.Duration;
 import java.time.Instant;
 
-import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.ReturnTokenId;
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.deliveryprotection.identificator.DepartmentId;
+import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.ReturnTokenId;
+import com.warehouse.deliveryprotection.identificator.ShipmentId;
+import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;

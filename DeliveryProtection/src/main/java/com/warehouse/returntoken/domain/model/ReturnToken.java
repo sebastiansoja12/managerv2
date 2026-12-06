@@ -1,6 +1,6 @@
 package com.warehouse.returntoken.domain.model;
 
-import com.warehouse.commonassets.identificator.*;
+import com.warehouse.deliveryprotection.identificator.*;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
 import com.warehouse.returntoken.domain.enumeration.RevocationReason;

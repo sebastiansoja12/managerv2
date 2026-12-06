@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
-import com.warehouse.commonassets.enumeration.ShipmentType;
+import com.warehouse.deliverytoken.domain.enumeration.ShipmentType;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.deliverytoken.domain.vo.DeliveryPackageResponse;

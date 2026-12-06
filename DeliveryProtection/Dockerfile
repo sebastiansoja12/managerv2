@@ -3,7 +3,7 @@ FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 
 COPY . .
-RUN mvn -pl EventOutbox,Common,ExceptionHandler,ManagerTools/Properties -am install -DskipTests
+RUN mvn -pl EventOutbox,JwtSecurity -am install -DskipTests
 RUN cd DeliveryProtection && mvn package spring-boot:repackage -DskipTests
 
 FROM eclipse-temurin:21-jre

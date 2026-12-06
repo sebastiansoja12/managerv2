@@ -1,11 +1,11 @@
 package com.warehouse.returntoken.infrastructure.adapter.primary.mapper;
 
-import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
 import com.warehouse.returntoken.application.port.primary.result.ReturnPackageResponse;
 import com.warehouse.returntoken.application.port.primary.result.ReturnTokenResponse;
 import com.warehouse.returntoken.domain.model.ReturnToken;
-import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.deliveryprotection.identificator.SupplierId;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.*;
 
 import java.util.List;
@@ -37,7 +37,7 @@ public class ReturnTokenResponseMapper {
     }
 
     public ShipmentIdDto map(final ShipmentId shipmentId) {
-        return new ShipmentIdDto(shipmentId.getValue());
+        return new ShipmentIdDto(shipmentId.value());
     }
 
     public ReturnTokenVerifyDto map(final ReturnTokenVerification verification) {

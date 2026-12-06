@@ -3,7 +3,7 @@ package com.warehouse.deliverytoken.mapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.warehouse.commonassets.enumeration.ShipmentType;
+import com.warehouse.deliverytoken.domain.enumeration.ShipmentType;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.deliverytoken.domain.vo.Parcel;

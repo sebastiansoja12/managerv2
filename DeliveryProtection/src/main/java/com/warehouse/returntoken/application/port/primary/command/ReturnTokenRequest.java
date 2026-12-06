@@ -4,10 +4,10 @@ import java.util.List;
 
 import org.springframework.web.client.RestClientException;
 
-import com.warehouse.commonassets.enumeration.DeliveryStatus;
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.returntoken.domain.enumeration.DeliveryStatus;
+import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.SupplierId;
+import com.warehouse.deliveryprotection.identificator.UserId;
 
 public record ReturnTokenRequest(List<ReturnPackageRequest> returnPackageRequests, SupplierId supplierId,
                                  OperatorId operatorId, UserId userId) {

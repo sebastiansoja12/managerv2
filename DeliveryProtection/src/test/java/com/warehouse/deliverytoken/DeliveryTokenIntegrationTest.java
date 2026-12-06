@@ -19,7 +19,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import com.warehouse.commonassets.enumeration.ShipmentType;
+import com.warehouse.deliverytoken.domain.enumeration.ShipmentType;
 import com.warehouse.deliverytoken.configuration.DeliveryTokenTestConfiguration;
 import com.warehouse.deliverytoken.domain.model.DeliveryTokenRequest;
 import com.warehouse.deliverytoken.domain.port.primary.DeliveryTokenPort;
@@ -29,7 +29,6 @@ import com.warehouse.deliverytoken.domain.vo.*;
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.exception.CommunicationException;
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.exception.SupplierNotAllowedException;
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.exception.TechnicalException;
-import com.warehouse.tools.shipment.ShipmentProperties;
 
 @ExtendWith(SpringExtension.class)
 @DataJpaTest
@@ -45,9 +44,6 @@ public class DeliveryTokenIntegrationTest {
 
     @Autowired
     private DeliveryTokenServicePort deliveryTokenServicePort;
-
-    @Autowired
-    private ShipmentProperties shipmentProperties;
 
     @BeforeEach
     void setup() {

@@ -4,6 +4,7 @@ package com.warehouse.deliverytoken.configuration;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,9 +18,9 @@ import com.warehouse.deliverytoken.infrastructure.adapter.primary.api.DeliveryTo
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.DeliveryTokenMockAdapter;
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.ParcelServiceAdapter;
 import com.warehouse.deliverytoken.infrastructure.adapter.secondary.model.SupplierToken;
-import com.warehouse.tools.shipment.ShipmentProperties;
 
 @Configuration
+@EnableConfigurationProperties(ShipmentProperties.class)
 public class DeliveryTokenSignatureConfiguration {
 
 
@@ -39,11 +40,6 @@ public class DeliveryTokenSignatureConfiguration {
 	public DeliveryTokenMockAdapter deliveryTokenMockAdapter(@Value("${allowed.supplier}") String supplier) {
 		final Map<String, SupplierToken> supplierTokenMap = Map.of(supplier, new SupplierToken("tokenProtection"));
 		return new DeliveryTokenMockAdapter(supplierTokenMap);
-	}
-
-	@Bean(name = "delivery.shipmentProperties")
-	public ShipmentProperties shipmentProperties() {
-		return new ShipmentProperties();
 	}
 
 	@Bean
