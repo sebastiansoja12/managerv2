@@ -282,12 +282,15 @@ services:
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:-true}
       RETURNING_TRACK_MANAGER_URL: ${RETURNING_TRACK_MANAGER_URL:-http://returning-manager:8070/v1/api}
       ROUTE_TRACKER_FLOW_URL: ${ROUTE_TRACKER_FLOW_URL:-http://route-tracker:8082/v1/api}
+      DELIVERY_PROTECTION_URL: ${GATEWAY_DELIVERY_PROTECTION_URL:-http://delivery-protection:8060/v1/api}
     depends_on:
       eureka-server:
         condition: service_started
       returning-manager:
         condition: service_started
       route-tracker:
+        condition: service_started
+      delivery-protection:
         condition: service_started
     networks:
       - manager_network
@@ -320,6 +323,38 @@ services:
         condition: service_healthy
       mongodb:
         condition: service_started
+      kafka:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      delivery-protection:
+        condition: service_started
+    networks:
+      - manager_network
+
+  delivery-protection:
+    build:
+      context: .
+      dockerfile: DeliveryProtection/Dockerfile
+    image: managerv2/delivery-protection:local
+    container_name: delivery-protection
+    restart: unless-stopped
+    ports:
+      - "${DELIVERY_PROTECTION_PORT:-8060}:8060"
+    environment:
+      CONSOLE_LOG_CHARSET: UTF-8
+      SPRING_DATASOURCE_URL: ${DELIVERY_PROTECTION_DATASOURCE_URL:-jdbc:postgresql://postgresql:5432/dp}
+      SPRING_DATASOURCE_USERNAME: ${DELIVERY_PROTECTION_DATASOURCE_USERNAME:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${DELIVERY_PROTECTION_DATASOURCE_PASSWORD:-${POSTGRES_PASSWORD}}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:-kafka:29092}
+      MANAGER_EVENTS_OUTBOX_DEBEZIUM_ENABLED: ${MANAGER_EVENTS_OUTBOX_DEBEZIUM_ENABLED:-false}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?set JWT_PUBLIC_KEY in .env, see scripts/generate-dev-secrets.sh}
+      RETURN_TOKEN_CODE_SECRET: ${RETURN_TOKEN_CODE_SECRET:?set RETURN_TOKEN_CODE_SECRET in .env, see scripts/generate-dev-secrets.sh}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:-http://eureka-server:8761/eureka/}
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:-true}
+    depends_on:
+      postgresql:
+        condition: service_healthy
       kafka:
         condition: service_healthy
       eureka-server:
