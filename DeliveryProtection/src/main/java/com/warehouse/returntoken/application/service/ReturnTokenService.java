@@ -59,6 +59,22 @@ public class ReturnTokenService {
     public ReturnPackageResponse sign(final ReturnPackageRequest returnPackageRequest,
                                       final OperatorId operatorId,
                                       final UserId userId) {
+        return issue(returnPackageRequest, operatorId, userId);
+    }
+
+    @Transactional
+    public List<ReturnPackageResponse> issueAll(final IssueReturnTokensCommand command) {
+        return command.returns()
+                .stream()
+                .map(returnTokenIssue -> issue(new ReturnPackageRequest(returnTokenIssue.shipmentId(),
+                        returnTokenIssue.departmentId(), DeliveryStatus.RETURN, false), command.operatorId(),
+                        command.issuedBy()))
+                .toList();
+    }
+
+    private ReturnPackageResponse issue(final ReturnPackageRequest returnPackageRequest,
+                                        final OperatorId operatorId,
+                                        final UserId userId) {
         final ShipmentId shipmentId = returnPackageRequest.shipmentId();
         final Instant now = clock.instant();
         returnTokenRepository.findActiveByShipmentId(shipmentId, operatorId)
@@ -73,15 +89,6 @@ public class ReturnTokenService {
         returnTokenRepository.createOrUpdate(returnToken);
         domainEventPublisher.publish(new ReturnTokenIssued(returnToken.snapshot(), returnToken.getCreatedAt()));
         return new ReturnPackageResponse(shipmentId, returnToken, issuedReturnToken.code());
-    }
-
-    @Transactional
-    public List<ReturnPackageResponse> issueAll(final IssueReturnTokensCommand command) {
-        return command.returns()
-                .stream()
-                .map(issue -> sign(new ReturnPackageRequest(issue.shipmentId(), issue.departmentId(),
-                        DeliveryStatus.RETURN, false), command.operatorId(), command.issuedBy()))
-                .toList();
     }
 
     @Transactional
