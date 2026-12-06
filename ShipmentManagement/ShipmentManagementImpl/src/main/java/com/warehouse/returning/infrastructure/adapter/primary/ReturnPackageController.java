@@ -4,6 +4,7 @@ import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returning.api.dto.ReturnDetailsDto;
 import com.warehouse.returning.api.dto.ReturnPageDto;
 import com.warehouse.returning.application.port.primary.ReturnPort;
@@ -11,6 +12,7 @@ import com.warehouse.returning.application.port.primary.ReturnQueryPort;
 import com.warehouse.returning.application.port.primary.command.ChangeReturnPackageStatusCommand;
 import com.warehouse.returning.application.port.primary.command.CreateReturnPackageCommand;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
+import com.warehouse.returning.domain.exception.ReturnAssigneeRejectedException;
 import com.warehouse.returning.domain.exception.ReturnDepartmentAccessDeniedException;
 import com.warehouse.returning.domain.vo.CreatedReturn;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
@@ -94,12 +96,22 @@ public class ReturnPackageController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/{returnId}/assignee")
+    public ResponseEntity<Void> assign(@PathVariable final ReturnPackageId returnId,
+                                       @RequestBody @Valid final AssignReturnRequest request) {
+        returnPort.assign(returnId, request.assignedTo());
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/token/validate")
     public TokenValidationResponse validateToken(@RequestBody @Valid final TokenValidationRequest request) {
         return new TokenValidationResponse(returnPort.validateToken(request.shipmentId(), request.returnToken()));
     }
 
     public record ChangeReasonCodeRequest(@NotNull ReturnPackageId returnPackageId, @NotNull ReasonCode reasonCode) {
+    }
+
+    public record AssignReturnRequest(@NotNull UserId assignedTo) {
     }
 
     public record TokenValidationRequest(@NotNull ShipmentId shipmentId, @NotNull ReturnToken returnToken) {
@@ -122,6 +134,11 @@ public class ReturnPackageController {
     @ExceptionHandler(ReturnDepartmentAccessDeniedException.class)
     public ResponseEntity<String> handleDepartmentAccessDenied(final ReturnDepartmentAccessDeniedException exception) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(exception.getMessage());
+    }
+
+    @ExceptionHandler(ReturnAssigneeRejectedException.class)
+    public ResponseEntity<String> handleAssigneeRejected(final ReturnAssigneeRejectedException exception) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(exception.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

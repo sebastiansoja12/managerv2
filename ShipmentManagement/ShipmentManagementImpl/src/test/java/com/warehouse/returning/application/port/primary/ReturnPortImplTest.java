@@ -11,6 +11,9 @@ import com.warehouse.returning.application.port.secondary.CurrentUserServicePort
 import com.warehouse.returning.application.port.secondary.DepartmentServicePort;
 import com.warehouse.returning.application.port.secondary.ReturningTrackManagerServicePort;
 import com.warehouse.returning.application.port.secondary.ShipmentServicePort;
+import com.warehouse.returning.application.port.secondary.UserServicePort;
+import com.warehouse.returning.domain.exception.ReturnAssigneeRejectedException;
+import com.warehouse.returning.domain.vo.ReturnAssignee;
 import com.warehouse.returning.application.service.ReturnDepartmentAccessService;
 import com.warehouse.returning.domain.exception.ReturnDepartmentAccessDeniedException;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
@@ -26,6 +29,7 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -38,8 +42,9 @@ class ReturnPortImplTest {
     private final PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
     private final TransactionStatus transaction = mock(TransactionStatus.class);
     private final CurrentUserServicePort currentUser = mock(CurrentUserServicePort.class);
+    private final UserServicePort users = mock(UserServicePort.class);
     private final ReturnPortImpl port = new ReturnPortImpl(returns, shipments, departments,
-            new TransactionTemplate(transactions), new ReturnDepartmentAccessService(currentUser));
+            new TransactionTemplate(transactions), new ReturnDepartmentAccessService(currentUser), users);
     private final ShipmentId shipmentId = new ShipmentId(456L);
     private final ShipmentId draftShipmentId = new ShipmentId(789L);
     private final TrackingNumber trackingNumber = new TrackingNumber("TRK456");
@@ -126,6 +131,87 @@ class ReturnPortImplTest {
         port.complete(returnId);
 
         verify(returns).complete(returnId);
+    }
+
+    @Test
+    void shouldAssignReturnToUserOfItsDepartment() {
+        final ReturnPackageId returnId = givenReturnOfAccessibleDepartment();
+        when(users.findById(new UserId(42L)))
+                .thenReturn(Optional.of(new ReturnAssignee(new UserId(42L), "jkowalski", "KT1", false)));
+
+        port.assign(returnId, new UserId(42L));
+
+        verify(returns).assign(returnId, new UserId(42L));
+    }
+
+    @Test
+    void shouldAcceptAssigneeOfReturnedDepartment() {
+        final ReturnPackageId returnId = new ReturnPackageId(10L);
+        when(returns.get(returnId)).thenReturn(new ReturnState(returnId, shipmentId, ReturnStatus.CREATED, null,
+                draftShipmentId, null, 1L, new DepartmentId(3L), new DepartmentId(4L)));
+        when(currentUser.canAccessDepartment(new DepartmentId(3L))).thenReturn(true);
+        when(departments.getCode(new DepartmentId(3L))).thenReturn("KT1");
+        when(departments.getCode(new DepartmentId(4L))).thenReturn("WAW1");
+        when(users.findById(new UserId(42L)))
+                .thenReturn(Optional.of(new ReturnAssignee(new UserId(42L), "anowak", "WAW1", false)));
+
+        port.assign(returnId, new UserId(42L));
+
+        verify(returns).assign(returnId, new UserId(42L));
+    }
+
+    @Test
+    void shouldRejectAssigneeFromAnotherDepartment() {
+        final ReturnPackageId returnId = givenReturnOfAccessibleDepartment();
+        when(users.findById(new UserId(42L)))
+                .thenReturn(Optional.of(new ReturnAssignee(new UserId(42L), "jkowalski", "WAW1", false)));
+
+        assertThrows(ReturnAssigneeRejectedException.class, () -> port.assign(returnId, new UserId(42L)));
+
+        verify(returns, never()).assign(any(), any());
+    }
+
+    @Test
+    void shouldRejectDeletedAssignee() {
+        final ReturnPackageId returnId = givenReturnOfAccessibleDepartment();
+        when(users.findById(new UserId(42L)))
+                .thenReturn(Optional.of(new ReturnAssignee(new UserId(42L), "jkowalski", "KT1", true)));
+
+        assertThrows(ReturnAssigneeRejectedException.class, () -> port.assign(returnId, new UserId(42L)));
+
+        verify(returns, never()).assign(any(), any());
+    }
+
+    @Test
+    void shouldRejectAssigneeOutsideOperator() {
+        final ReturnPackageId returnId = givenReturnOfAccessibleDepartment();
+        when(users.findById(new UserId(42L))).thenReturn(Optional.empty());
+
+        assertThrows(ReturnAssigneeRejectedException.class, () -> port.assign(returnId, new UserId(42L)));
+
+        verify(returns, never()).assign(any(), any());
+    }
+
+    @Test
+    void shouldNotAssignReturnOfDepartmentCallerCannotAccess() {
+        final ReturnPackageId returnId = new ReturnPackageId(10L);
+        when(returns.get(returnId)).thenReturn(new ReturnState(returnId, shipmentId, ReturnStatus.CREATED, null,
+                draftShipmentId, null, 1L, new DepartmentId(5L), null));
+
+        assertThrows(ReturnDepartmentAccessDeniedException.class, () -> port.assign(returnId, new UserId(42L)));
+
+        verifyNoInteractions(users);
+        verify(returns, never()).assign(any(), any());
+    }
+
+    private ReturnPackageId givenReturnOfAccessibleDepartment() {
+        final ReturnPackageId returnId = new ReturnPackageId(10L);
+        final DepartmentId departmentId = new DepartmentId(3L);
+        when(returns.get(returnId)).thenReturn(new ReturnState(returnId, shipmentId, ReturnStatus.CREATED, null,
+                draftShipmentId, null, 1L, departmentId, null));
+        when(currentUser.canAccessDepartment(departmentId)).thenReturn(true);
+        when(departments.getCode(departmentId)).thenReturn("KT1");
+        return returnId;
     }
 
     private void givenDeliveredShipment() {

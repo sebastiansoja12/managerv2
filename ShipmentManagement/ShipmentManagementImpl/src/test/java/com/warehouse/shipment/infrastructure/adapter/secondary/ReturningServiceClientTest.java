@@ -22,7 +22,7 @@ class ReturningServiceClientTest {
                 new com.warehouse.returning.api.dto.LongValueDto(123L),
                 new com.warehouse.returning.api.dto.LongValueDto(456L), null, null, null, "Damaged",
                 com.warehouse.commonassets.enumeration.ReturnStatus.CREATED,
-                null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null));
         when(api.findByShipmentId(shipmentId)).thenReturn(response);
 
         assertSame(response, client.findReturnByShipmentId(shipmentId));
