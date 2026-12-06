@@ -38,6 +38,7 @@ import com.warehouse.returntoken.domain.exception.ReturnTokenRedemptionException
 import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeGenerator;
 import com.warehouse.returntoken.domain.model.ReturnTokenFactory;
+import com.warehouse.returntoken.domain.vo.ReturnTokenCode;
 
 class ReturnTokenServiceTest {
 
@@ -52,7 +53,7 @@ class ReturnTokenServiceTest {
     void shouldReturnCodeAndStoreOnlyDigestWhenSigning() {
         final ReturnPackageResponse response = sign();
 
-        assertThat(response.code()).matches("\\d{6}");
+        assertThat(response.code().value()).matches("\\d{6}");
         assertThat(response.returnToken().getTokenDigest()).isEqualTo(CODE_HASHER.hash(response.code()));
         assertThat(publishedEventTypes()).containsExactly(ReturnTokenIssued.class);
     }
@@ -182,7 +183,7 @@ class ReturnTokenServiceTest {
                 .toList();
     }
 
-    private ReturnTokenCodeCommand command(final String code, final OperatorId operatorId) {
+    private ReturnTokenCodeCommand command(final ReturnTokenCode code, final OperatorId operatorId) {
         return new ReturnTokenCodeCommand(SHIPMENT_ID, code, operatorId, USER_ID);
     }
 }

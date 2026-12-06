@@ -26,7 +26,7 @@ public class ReturnTokenResponseMapper {
 
     public ReturnPackageResponseDto map(final ReturnPackageResponse returnPackageResponse) {
         final ShipmentIdDto shipmentId = map(returnPackageResponse.shipmentId());
-        final ReturnTokenDto returnToken = new ReturnTokenDto(returnPackageResponse.code(), shipmentId,
+        final ReturnTokenDto returnToken = new ReturnTokenDto(returnPackageResponse.code().value(), shipmentId,
                 returnPackageResponse.returnToken().getExpiresAt());
         return new ReturnPackageResponseDto(returnToken, shipmentId);
     }

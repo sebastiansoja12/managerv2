@@ -11,6 +11,7 @@ import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeGenerator;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
 import com.warehouse.returntoken.domain.vo.IssuedReturnToken;
+import com.warehouse.returntoken.domain.vo.ReturnTokenCode;
 
 public class ReturnTokenFactory {
 
@@ -34,7 +35,7 @@ public class ReturnTokenFactory {
                                     final OperatorId operatorId,
                                     final UserId issuedBy) {
         final Instant now = clock.instant();
-        final String code = codeGenerator.generate();
+        final ReturnTokenCode code = codeGenerator.generate();
         final ReturnToken returnToken = ReturnToken.issue(codeHasher.hash(code), shipmentId, departmentId,
                 operatorId, issuedBy, now, now.plus(lifetime));
         return new IssuedReturnToken(returnToken, code);

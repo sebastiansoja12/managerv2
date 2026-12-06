@@ -8,6 +8,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
+import com.warehouse.returntoken.domain.vo.ReturnTokenCode;
 
 public class HmacReturnTokenCodeHasher implements ReturnTokenCodeHasher {
 
@@ -23,11 +24,11 @@ public class HmacReturnTokenCodeHasher implements ReturnTokenCodeHasher {
     }
 
     @Override
-    public String hash(final String code) {
+    public String hash(final ReturnTokenCode code) {
         try {
             final Mac mac = Mac.getInstance(ALGORITHM);
             mac.init(secretKey);
-            return HexFormat.of().formatHex(mac.doFinal(code.getBytes(StandardCharsets.UTF_8)));
+            return HexFormat.of().formatHex(mac.doFinal(code.value().getBytes(StandardCharsets.UTF_8)));
         } catch (final GeneralSecurityException exception) {
             throw new IllegalStateException("Return token code could not be hashed", exception);
         }

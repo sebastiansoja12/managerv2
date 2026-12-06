@@ -79,7 +79,7 @@ public class ReturnTokenService {
     @Transactional
     public ReturnTokenVerification verify(final ReturnTokenCodeCommand command) {
         final Instant now = clock.instant();
-        final String codeDigest = codeHasher.hash(command.token());
+        final String codeDigest = codeHasher.hash(command.code());
         return returnTokenRepository.findLatestByShipmentId(command.shipmentId(), command.operatorId())
                 .map(returnToken -> verifyAndRegisterAttempt(returnToken, command.shipmentId(), codeDigest, now))
                 .orElse(ReturnTokenVerification.INVALID);
@@ -88,7 +88,7 @@ public class ReturnTokenService {
     @Transactional(noRollbackFor = ReturnTokenRedemptionException.class)
     public void redeem(final ReturnTokenCodeCommand command) {
         final Instant now = clock.instant();
-        final String codeDigest = codeHasher.hash(command.token());
+        final String codeDigest = codeHasher.hash(command.code());
         final ReturnToken returnToken = returnTokenRepository
                 .findLatestByShipmentId(command.shipmentId(), command.operatorId())
                 .orElseThrow(() -> new ReturnTokenRedemptionException(ReturnTokenVerification.INVALID));
