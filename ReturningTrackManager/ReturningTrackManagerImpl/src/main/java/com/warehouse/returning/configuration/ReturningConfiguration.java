@@ -25,7 +25,7 @@ import com.warehouse.returning.infrastructure.adapter.secondary.ShipmentNotifyCl
 import com.warehouse.returning.infrastructure.adapter.secondary.ShipmentNotifyClientMockAdapter;
 import com.warehouse.returning.infrastructure.adapter.secondary.resilience.ResilientCallExecutor;
 import com.warehouse.returning.infrastructure.adapter.secondary.resilience.TransientFailure;
-import com.warehouse.returning.infrastructure.security.CurrentUserService;
+import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;

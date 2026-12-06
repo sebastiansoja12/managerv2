@@ -3,6 +3,7 @@ package com.warehouse.returning.infrastructure.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

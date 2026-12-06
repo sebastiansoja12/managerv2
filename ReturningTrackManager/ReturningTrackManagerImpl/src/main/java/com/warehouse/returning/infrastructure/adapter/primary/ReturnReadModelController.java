@@ -4,7 +4,7 @@ import com.warehouse.returning.application.port.primary.ReturnReadModelQueryPort
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnPageApi;
 import com.warehouse.returning.infrastructure.adapter.primary.mapper.ResponseMapper;
-import com.warehouse.returning.infrastructure.security.CurrentUserService;
+import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;

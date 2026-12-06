@@ -11,7 +11,7 @@ import java.util.Set;
 
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.application.port.primary.ReturnPort;
-import com.warehouse.returning.infrastructure.security.CurrentUserService;
+import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.vo.ShipmentId;

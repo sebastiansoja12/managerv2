@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.warehouse.returning.application.port.primary.ReturnPort;
-import com.warehouse.returning.infrastructure.security.CurrentUserService;
+import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import com.warehouse.returning.domain.vo.ReturnToken;
 import com.warehouse.returning.domain.vo.ReturnTokenValidation;
 import com.warehouse.returning.domain.vo.ShipmentId;

@@ -1,26 +1,16 @@
 package com.warehouse.returning.infrastructure.adapter.primary;
 
-import java.util.Map;
-import java.util.Set;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import com.warehouse.returning.domain.vo.DepartmentId;
+import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.domain.exception.ReturnTokenIssuanceException;
 import com.warehouse.returning.domain.exception.StatusChangeException;
 import com.warehouse.returning.domain.helper.Result;
-import com.warehouse.returning.domain.model.ChangeReturnStatusRequest;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnRequest;
-import com.warehouse.returning.domain.model.ReturnStatus;
-import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.domain.vo.*;
 import com.warehouse.returning.infrastructure.adapter.primary.api.*;
 import com.warehouse.returning.infrastructure.adapter.primary.api.ResponseStatus;
-import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnPageApi;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnPackageApi;
+import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnPageApi;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestApi;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnResponseApi;
 import com.warehouse.returning.infrastructure.adapter.primary.mapper.RequestMapper;
@@ -28,14 +18,19 @@ import com.warehouse.returning.infrastructure.adapter.primary.mapper.ResponseMap
 import com.warehouse.returning.infrastructure.adapter.primary.validator.RequestValidator;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.BusinessException;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.RestException;
-import com.warehouse.returning.infrastructure.security.CurrentUserService;
-
+import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/returns")

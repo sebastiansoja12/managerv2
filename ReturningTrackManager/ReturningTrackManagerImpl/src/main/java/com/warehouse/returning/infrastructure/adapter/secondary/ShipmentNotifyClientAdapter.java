@@ -5,7 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 
 import com.warehouse.returning.configuration.ShipmentProperties;
-import com.warehouse.returning.infrastructure.security.CurrentUserService;
+import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import com.warehouse.returning.domain.enumeration.ErrorCode;
 import com.warehouse.returning.domain.enumeration.ResponseStatus;
 import com.warehouse.returning.domain.helper.Result;

@@ -1,14 +1,5 @@
 package com.warehouse.returning.infrastructure.adapter.secondary;
 
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.http.MediaType;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
-
 import com.warehouse.returning.domain.exception.ReturnTokenIssuanceException;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
@@ -20,9 +11,16 @@ import com.warehouse.returning.infrastructure.adapter.secondary.api.ReturnTokenI
 import com.warehouse.returning.infrastructure.adapter.secondary.mapper.ReturnTokenRequestMapper;
 import com.warehouse.returning.infrastructure.adapter.secondary.mapper.ReturnTokenResponseMapper;
 import com.warehouse.returning.infrastructure.adapter.secondary.resilience.ResilientCallExecutor;
-import com.warehouse.returning.infrastructure.security.CurrentUserService;
-
+import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
+import java.util.List;
 
 public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
 

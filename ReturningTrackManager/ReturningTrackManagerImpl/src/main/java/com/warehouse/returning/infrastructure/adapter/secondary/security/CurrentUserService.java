@@ -1,12 +1,11 @@
-package com.warehouse.returning.infrastructure.security;
-
-import java.util.Optional;
-
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+package com.warehouse.returning.infrastructure.adapter.secondary.security;
 
 import com.warehouse.returning.domain.vo.DecodedApiOperator;
 import com.warehouse.returning.domain.vo.OperatorId;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import java.util.Optional;
 
 public class CurrentUserService {
 
