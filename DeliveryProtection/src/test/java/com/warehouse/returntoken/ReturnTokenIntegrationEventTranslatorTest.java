@@ -166,7 +166,7 @@ class ReturnTokenIntegrationEventTranslatorTest {
     private void assertDoesNotExposeCode(final ReturnTokenIntegrationEvent integrationEvent,
                                          final ReturnToken returnToken) {
         assertThat(integrationEvent.toString())
-                .doesNotContain(ReturnTokenFixture.CODE)
+                .doesNotContain(ReturnTokenFixture.CODE.value())
                 .doesNotContain(returnToken.getTokenDigest());
     }
 

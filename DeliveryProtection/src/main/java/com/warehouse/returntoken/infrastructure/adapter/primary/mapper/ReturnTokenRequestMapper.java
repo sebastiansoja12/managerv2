@@ -11,6 +11,7 @@ import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenRequest;
+import com.warehouse.returntoken.domain.vo.ReturnTokenCode;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.DepartmentIdDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnPackageRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenVerifyRequestDto;
@@ -39,7 +40,7 @@ public class ReturnTokenRequestMapper {
 
     public ReturnTokenCodeCommand map(final ReturnTokenVerifyRequestDto codeRequest, final OperatorId operatorId,
                                       final UserId userId) {
-        return new ReturnTokenCodeCommand(map(codeRequest.shipmentId()), codeRequest.token(), operatorId, userId);
+        return new ReturnTokenCodeCommand(map(codeRequest.shipmentId()), new ReturnTokenCode(codeRequest.token()), operatorId, userId);
     }
 
     public DepartmentId map(final DepartmentIdDto departmentId) {

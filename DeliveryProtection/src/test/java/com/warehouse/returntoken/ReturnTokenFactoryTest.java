@@ -31,7 +31,7 @@ class ReturnTokenFactoryTest {
                 OPERATOR_ID, USER_ID);
 
         final ReturnToken returnToken = issuedReturnToken.returnToken();
-        assertThat(issuedReturnToken.code()).matches("\\d{6}");
+        assertThat(issuedReturnToken.code().value()).matches("\\d{6}");
         assertThat(returnToken.getTokenDigest()).isEqualTo(CODE_HASHER.hash(issuedReturnToken.code()));
         assertThat(returnToken.getShipmentId()).isEqualTo(SHIPMENT_ID);
         assertThat(returnToken.getDepartmentId()).isEqualTo(DEPARTMENT_ID);
