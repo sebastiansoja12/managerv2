@@ -119,6 +119,30 @@ class ReturnTokenIssuanceIntegrationTest {
     }
 
     @Test
+    void shouldReissueCodeForShipmentThatAlreadyHasActiveCode() {
+        jdbc.execute("ALTER TABLE return_tokens ADD COLUMN active_shipment_id BIGINT GENERATED ALWAYS AS "
+                + "(CASE WHEN status = 'ISSUED' THEN shipment_id END)");
+        jdbc.execute("ALTER TABLE return_tokens ADD CONSTRAINT one_active_code_per_shipment UNIQUE (active_shipment_id)");
+        try {
+            final ReturnTokenCode previousCode = returnTokenPort.issue(issueCommand()).getFirst().code();
+
+            final ReturnTokenCode reissuedCode = returnTokenPort.issue(issueCommand()).getFirst().code();
+
+            assertThat(returnTokens.count()).isEqualTo(4L);
+            assertThat(activeToken(SHIPMENT_ID).getStatus()).isEqualTo(ReturnTokenStatus.ISSUED);
+            assertThat(outboxCount("return-token.revoked")).isEqualTo(2L);
+            final ReturnTokenCodeCommand staleRedemption = redemption(previousCode);
+            assertThatThrownBy(() -> returnTokenPort.redeem(staleRedemption))
+                    .isInstanceOf(ReturnTokenRedemptionException.class);
+            returnTokenPort.redeem(redemption(reissuedCode));
+            assertThat(latestToken(SHIPMENT_ID).getStatus()).isEqualTo(ReturnTokenStatus.CONSUMED);
+        } finally {
+            jdbc.execute("ALTER TABLE return_tokens DROP CONSTRAINT one_active_code_per_shipment");
+            jdbc.execute("ALTER TABLE return_tokens DROP COLUMN active_shipment_id");
+        }
+    }
+
+    @Test
     void shouldRevokeIssuedCodesAsCompensationOnlyOnce() {
         final List<ReturnPackageResponse> responses = returnTokenPort.issue(issueCommand());
         final RevokeReturnTokensCommand revocation = new RevokeReturnTokensCommand(
