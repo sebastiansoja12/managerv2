@@ -11,7 +11,6 @@ import com.warehouse.terminal.DeviceApiService;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.DevicePair;
-import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.service.DeviceGenericService;
 import com.warehouse.terminal.domain.service.DevicePairService;
 import com.warehouse.terminal.dto.DeviceAccessDto;
@@ -86,12 +85,10 @@ public class DeviceServiceAdapter implements DeviceApiService {
     }
 
     private DeviceAuthenticationResponseDto authenticate(final DevicePair devicePair, final Device device) {
-        final OwnershipProfile ownership = device.getOwnership();
         final UserId userId = devicePair.activeOperator(this.clock.instant())
-                .orElseGet(() -> ownership.isShared() ? null : ownership.getUserId());
+                .orElseGet(() -> device.isShared() ? null : device.getUserId());
         return this.responseMapper.toAuthenticationResponse(device, userId,
-                this.deviceOwnerLookup.findUsername(ownership.getOperatorId(), userId).orElse(null),
-                this.deviceOwnerLookup.findDepartmentId(ownership.getOperatorId(), ownership.getDepartmentCode())
-                        .orElse(null));
+                this.deviceOwnerLookup.findUsername(device.getOperatorId(), userId).orElse(null),
+                this.deviceOwnerLookup.findDepartmentId(device.getOperatorId(), device.getDepartmentCode()).orElse(null));
     }
 }

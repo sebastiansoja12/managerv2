@@ -11,7 +11,6 @@ import com.warehouse.commonassets.identificator.Username;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.DevicePair;
-import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.dto.DepartmentCodeDto;
 import com.warehouse.terminal.dto.DeviceAccessDto;
 import com.warehouse.terminal.dto.DeviceIdDto;
@@ -26,14 +25,13 @@ public interface DeviceApiResponseMapper {
                                                                      final UserId userId,
                                                                      final Username username,
                                                                      final DepartmentId departmentId) {
-        final OwnershipProfile ownership = device.getOwnership();
         return new DeviceAuthenticationResponseDto(
                 true,
                 new DeviceIdDto(device.getDeviceId().value()),
-                ownership.getDepartmentCode() != null ? new DepartmentCodeDto(ownership.getDepartmentCode().value()) : null,
+                device.getDepartmentCode() != null ? new DepartmentCodeDto(device.getDepartmentCode().value()) : null,
                 userId != null ? new UserIdDto(userId.value()) : null,
                 username != null ? new UsernameDto(username.value()) : null,
-                ownership.getOperatorId(),
+                device.getOperatorId(),
                 departmentId);
     }
 
@@ -51,13 +49,13 @@ public interface DeviceApiResponseMapper {
                 pair.map(DevicePair::isPaired).orElse(false),
                 pair.map(DevicePair::getPairKeyExpiresAt).orElse(null),
                 pair.map(DevicePair::getLoginTime).orElse(null),
-                assignmentMode(device.getOwnership()),
+                assignmentMode(device),
                 pair.map(DevicePair::getLastSeenAt).orElse(null),
                 activeOperator.map(UserId::value).orElse(null),
                 activeOperator.flatMap(operator -> pair.map(DevicePair::getOperatorSessionExpiresAt)).orElse(null));
     }
 
-    default String assignmentMode(final OwnershipProfile ownership) {
-        return ownership.isShared() ? DeviceAssignmentMode.SHARED.name() : DeviceAssignmentMode.PERSONAL.name();
+    default String assignmentMode(final Device device) {
+        return device.isShared() ? DeviceAssignmentMode.SHARED.name() : DeviceAssignmentMode.PERSONAL.name();
     }
 }

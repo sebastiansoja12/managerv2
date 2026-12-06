@@ -40,6 +40,8 @@ final class DeviceAccessFixture {
         lenient().when(device.getOwnership()).thenReturn(ownership);
         lenient().when(device.getUserId()).thenReturn(OWNER_ID);
         lenient().when(device.getDepartmentCode()).thenReturn(DEPARTMENT_CODE);
+        lenient().when(device.getOperatorId()).thenReturn(OPERATOR_ID);
+        lenient().when(device.isShared()).thenReturn(DeviceAssignmentMode.SHARED.equals(assignmentMode));
         lenient().when(device.getVersion()).thenReturn("1.0.0");
         return device;
     }
