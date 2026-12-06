@@ -22,6 +22,8 @@ public record ReturnDetailsDto(
         StringValueDto returnedDepartmentCode,
         LongValueDto assignedTo,
         LongValueDto processedBy,
+        StringValueDto assignedToUsername,
+        StringValueDto processedByUsername,
         StringValueDto reasonCode,
         OperatorId operatorId,
         Instant createdAt,
