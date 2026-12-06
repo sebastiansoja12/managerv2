@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.provider.JwtProvider;
-import com.warehouse.returning.domain.provider.JwtPublicKeys;
+import com.warehouse.jwtsecurity.JwtPublicKeys;
 import com.warehouse.returning.domain.vo.DecodedApiOperator;
 import com.warehouse.returning.domain.vo.UserId;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.RestException;
