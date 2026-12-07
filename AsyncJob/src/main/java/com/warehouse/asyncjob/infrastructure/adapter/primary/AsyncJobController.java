@@ -5,7 +5,6 @@ import com.warehouse.auth.AccessUserControl;
 import com.warehouse.asyncjob.application.port.primary.AsyncJobPort;
 import com.warehouse.asyncjob.application.port.primary.command.CreateReadModelRebuildJobCommand;
 import com.warehouse.asyncjob.domain.enumeration.ReadModelType;
-import com.warehouse.asyncjob.domain.exception.AsyncJobNotFoundException;
 import com.warehouse.asyncjob.domain.vo.AsyncJobId;
 import com.warehouse.asyncjob.domain.vo.AsyncJobSnapshot;
 import com.warehouse.asyncjob.infrastructure.adapter.primary.dto.AsyncJobResponse;
@@ -51,11 +50,6 @@ public class AsyncJobController {
     @GetMapping("/{jobId}")
     public AsyncJobResponse get(@PathVariable final UUID jobId) {
         return this.responseMapper.toResponse(this.asyncJobPort.get(new AsyncJobId(jobId)));
-    }
-
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    @ExceptionHandler(AsyncJobNotFoundException.class)
-    public void handleNotFound() {
     }
 
     private void validateDateRange(final RebuildReadModelRequest request) {
