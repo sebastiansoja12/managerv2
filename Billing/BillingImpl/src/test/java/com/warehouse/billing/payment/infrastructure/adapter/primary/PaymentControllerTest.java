@@ -12,6 +12,7 @@ import com.warehouse.billing.payment.infrastructure.adapter.secondary.entity.Pay
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import jakarta.persistence.OptimisticLockException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,7 @@ class PaymentControllerTest {
         conversion.addConverter(String.class, PaymentId.class, value -> new PaymentId(Long.valueOf(value)));
         this.mockMvc = MockMvcBuilders
                 .standaloneSetup(new PaymentController(this.paymentPort, new PaymentWebMapper()))
-                .setControllerAdvice(new PaymentExceptionHandler())
+                .setControllerAdvice(new PaymentExceptionHandler(), new ExceptionHandler())
                 .setConversionService(conversion)
                 .build();
     }
@@ -77,7 +78,8 @@ class PaymentControllerTest {
         this.mockMvc.perform(post("/billing/quotes/20/counter-payment").contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"method":"STRIPE"}"""))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.properties.code").value("PAYMENT_INVALID_REQUEST"));
     }
 
     @Test
@@ -88,7 +90,8 @@ class PaymentControllerTest {
         this.mockMvc.perform(post("/billing/quotes/20/counter-payment").contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"method":"CASH"}"""))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.properties.code").value("PAYMENT_CONCURRENT_MODIFICATION"));
     }
 
     @Test
@@ -117,7 +120,8 @@ class PaymentControllerTest {
                 PaymentException.Reason.ILLEGAL_STATE, "Payment cannot be refunded in status PENDING"));
 
         this.mockMvc.perform(post("/billing/payments/1/refund"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.properties.code").value("PAYMENT_ILLEGAL_STATE"));
     }
 
     @Test
@@ -126,7 +130,8 @@ class PaymentControllerTest {
                 PaymentException.Reason.GATEWAY_FAILURE, "Payment gateway is unavailable"));
 
         this.mockMvc.perform(post("/billing/payments/1/refund"))
-                .andExpect(status().isBadGateway());
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.properties.code").value("PAYMENT_GATEWAY_FAILURE"));
     }
 
     @Test

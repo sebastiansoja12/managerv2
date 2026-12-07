@@ -3,6 +3,7 @@ package com.warehouse.billing.payment.infrastructure.adapter.primary;
 import com.warehouse.billing.payment.application.port.primary.PaymentPort;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.mapper.PaymentWebMapper;
 import com.warehouse.commonassets.identificator.PaymentId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.format.support.FormattingConversionService;
 import org.springframework.test.web.servlet.MockMvc;
@@ -51,7 +52,7 @@ class FakeGatewayControllerTest {
         conversion.addConverter(String.class, PaymentId.class, value -> new PaymentId(Long.valueOf(value)));
         return MockMvcBuilders
                 .standaloneSetup(new FakeGatewayController(this.paymentPort, new PaymentWebMapper()))
-                .setControllerAdvice(new PaymentExceptionHandler())
+                .setControllerAdvice(new PaymentExceptionHandler(), new ExceptionHandler())
                 .setConversionService(conversion)
                 .build();
     }

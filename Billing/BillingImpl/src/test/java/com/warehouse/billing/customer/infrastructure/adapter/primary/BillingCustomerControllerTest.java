@@ -13,6 +13,7 @@ import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -58,7 +59,7 @@ class BillingCustomerControllerTest {
         this.mockMvc = MockMvcBuilders
                 .standaloneSetup(new BillingCustomerController(this.billingCustomerPort,
                         new BillingCustomerWebMapper()))
-                .setControllerAdvice(new BillingCustomerExceptionHandler())
+                .setControllerAdvice(new ExceptionHandler())
                 .setConversionService(conversion)
                 .build();
     }
@@ -142,6 +143,7 @@ class BillingCustomerControllerTest {
 
         this.mockMvc.perform(post("/billing/customers").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.properties.code").value("BILLING_CUSTOMER_DUPLICATE"))
                 .andExpect(jsonPath("$.detail").value("Business customer with this tax id already exists"));
     }
 
@@ -152,6 +154,7 @@ class BillingCustomerControllerTest {
 
         this.mockMvc.perform(post("/billing/customers").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.properties.code").value("BILLING_CUSTOMER_DUPLICATE"))
                 .andExpect(jsonPath("$.detail").value("Business customer with this tax id already exists"));
     }
 

@@ -48,6 +48,7 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.WebhookEventId;
 import com.warehouse.commonassets.model.Money;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -298,7 +299,7 @@ class PaymentGatewayFlowTest {
         conversion.addConverter(String.class, PaymentId.class, value -> new PaymentId(Long.valueOf(value)));
         final MockMvc fakeGateway = MockMvcBuilders
                 .standaloneSetup(new FakeGatewayController(this.paymentPort, new PaymentWebMapper()))
-                .setControllerAdvice(new PaymentExceptionHandler())
+                .setControllerAdvice(new PaymentExceptionHandler(), new ExceptionHandler())
                 .setConversionService(conversion)
                 .build();
 
@@ -311,7 +312,7 @@ class PaymentGatewayFlowTest {
     private MockMvc externalApi() {
         return MockMvcBuilders
                 .standaloneSetup(new ExternalPaymentController(this.paymentPort, new PaymentWebMapper()))
-                .setControllerAdvice(new PaymentExceptionHandler())
+                .setControllerAdvice(new PaymentExceptionHandler(), new ExceptionHandler())
                 .build();
     }
 

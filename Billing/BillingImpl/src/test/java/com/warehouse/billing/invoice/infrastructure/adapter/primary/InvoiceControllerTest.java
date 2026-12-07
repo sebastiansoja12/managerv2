@@ -10,6 +10,7 @@ import com.warehouse.billing.invoice.infrastructure.adapter.primary.mapper.Invoi
 import com.warehouse.billing.payment.domain.exception.PaymentException;
 import com.warehouse.commonassets.identificator.InvoiceId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -49,7 +50,7 @@ class InvoiceControllerTest {
         conversion.addConverter(String.class, PriceQuoteId.class, value -> new PriceQuoteId(Long.valueOf(value)));
         this.mockMvc = MockMvcBuilders
                 .standaloneSetup(new InvoiceController(this.invoicePort, new InvoiceWebMapper()))
-                .setControllerAdvice(new InvoiceExceptionHandler())
+                .setControllerAdvice(new ExceptionHandler())
                 .setConversionService(conversion)
                 .build();
     }
@@ -161,6 +162,7 @@ class InvoiceControllerTest {
         this.mockMvc.perform(put("/billing/invoices/9/payment").contentType(MediaType.APPLICATION_JSON).content("""
                         {"method": "CASH", "paidAt": "2026-11-24T12:00:00Z"}
                         """))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.properties.code").value("PAYMENT_ILLEGAL_STATE"));
     }
 }
