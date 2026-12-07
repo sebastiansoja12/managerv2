@@ -1,6 +1,7 @@
 package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
 import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.platformadministration.application.port.primary.OperatorDataPort;
 import com.warehouse.platformadministration.application.port.primary.OperatorDevicePort;
 import com.warehouse.platformadministration.application.port.primary.OperatorOnboardingPort;
@@ -52,6 +53,7 @@ class OperatorOperationsControllerTest {
         mockMvc = standaloneSetup(new OperatorOperationsController(operatorOnboardingPort, operatorDevicePort,
                 operatorDataPort))
                 .setMessageConverters(new JacksonJsonHttpMessageConverter())
+                .setControllerAdvice(new ExceptionHandler())
                 .build();
     }
 
@@ -94,7 +96,8 @@ class OperatorOperationsControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"confirmation\":\"Acme\"}"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.reason").value("OPERATOR_ACTIVE"));
+                .andExpect(jsonPath("$.properties.code").value("ERASURE_OPERATOR_ACTIVE"))
+                .andExpect(jsonPath("$.properties.reason").value("OPERATOR_ACTIVE"));
     }
 
     @Test

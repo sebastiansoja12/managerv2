@@ -4,9 +4,6 @@ import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.platformadministration.application.port.primary.IntegrationDeadLetterPort;
 import com.warehouse.platformadministration.domain.enumeration.IntegrationDeadLetterStatus;
-import com.warehouse.platformadministration.domain.exception.IntegrationDeadLetterAlreadyResolvedException;
-import com.warehouse.platformadministration.domain.exception.IntegrationDeadLetterNotFoundException;
-import com.warehouse.platformadministration.domain.exception.PlatformActorRequiredException;
 import com.warehouse.platformadministration.domain.vo.IntegrationDeadLetterId;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.IntegrationDeadLetterResponse;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.mapper.IntegrationDeadLetterResponseMapper;
@@ -58,24 +55,9 @@ public class IntegrationDeadLetterController {
                 integrationDeadLetterPort.discard(new IntegrationDeadLetterId(id))));
     }
 
-    @ExceptionHandler(IntegrationDeadLetterNotFoundException.class)
-    public ResponseEntity<String> handleNotFound(final IntegrationDeadLetterNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(IntegrationDeadLetterAlreadyResolvedException.class)
-    public ResponseEntity<String> handleAlreadyResolved(final IntegrationDeadLetterAlreadyResolvedException exception) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
-    }
-
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ResponseEntity<String> handleConcurrentResolution(final OptimisticLockingFailureException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body("Dead letter was resolved by another request");
-    }
-
-    @ExceptionHandler(PlatformActorRequiredException.class)
-    public ResponseEntity<String> handlePlatformActorRequired(final PlatformActorRequiredException exception) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(exception.getMessage());
     }
 
     @ExceptionHandler(IllegalStateException.class)

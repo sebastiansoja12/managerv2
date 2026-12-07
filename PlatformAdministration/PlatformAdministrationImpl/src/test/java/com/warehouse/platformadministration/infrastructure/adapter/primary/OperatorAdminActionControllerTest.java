@@ -3,6 +3,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.primary;
 import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.platformadministration.application.port.primary.OperatorAdminActionPort;
 import com.warehouse.platformadministration.domain.enumeration.OperatorJobType;
 import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
@@ -37,6 +38,7 @@ class OperatorAdminActionControllerTest {
     @BeforeEach
     void setUp() {
         mockMvc = standaloneSetup(new OperatorAdminActionController(operatorAdminActionPort))
+                .setControllerAdvice(new ExceptionHandler())
                 .setMessageConverters(new JacksonJsonHttpMessageConverter())
                 .build();
     }
@@ -87,7 +89,8 @@ class OperatorAdminActionControllerTest {
                 .thenThrow(new OperatorNotFoundException(OPERATOR_ID));
 
         mockMvc.perform(post("/operators/20/admin-actions/jobs/COURIER_ASSIGNMENT_ORCHESTRATION"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.properties.code").value("OPERATOR_NOT_FOUND"));
     }
 
     @Test

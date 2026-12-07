@@ -5,8 +5,6 @@ import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.platformadministration.application.port.primary.ReadModelRebuildPort;
 import com.warehouse.platformadministration.application.port.primary.command.StartReadModelRebuildCommand;
-import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
-import com.warehouse.platformadministration.domain.exception.ReadModelRebuildJobNotFoundException;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.ReadModelRebuildJobResponse;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.StartReadModelRebuildRequest;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.mapper.PlatformSystemResponseMapper;
@@ -16,7 +14,6 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -66,15 +63,5 @@ public class OperatorReadModelController {
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(PlatformSystemResponseMapper.toResponse(readModelRebuildPort.start(OperatorId.of(operatorId),
                         new StartReadModelRebuildCommand(readModelType, request.dateFrom(), request.dateTo()))));
-    }
-
-    @ExceptionHandler({OperatorNotFoundException.class, ReadModelRebuildJobNotFoundException.class})
-    public ResponseEntity<String> handleNotFound(final RuntimeException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgument(final IllegalArgumentException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage());
     }
 }

@@ -4,7 +4,6 @@ import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.platformadministration.application.port.primary.OperatorSettingsPort;
-import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
 import com.warehouse.platformadministration.domain.vo.OperatorShipmentSettings;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.ChangeOperatorPaymentsRequest;
 import jakarta.validation.Valid;
@@ -55,16 +54,6 @@ public class OperatorSettingsController {
                                                               final ChangeOperatorPaymentsRequest request) {
         return ResponseEntity.ok(operatorSettingsPort.changePayments(OperatorId.of(operatorId),
                 request.paymentsEnabled()).values());
-    }
-
-    @ExceptionHandler(OperatorNotFoundException.class)
-    public ResponseEntity<String> handleOperatorNotFound(final OperatorNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgument(final IllegalArgumentException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage());
     }
 
     @ExceptionHandler(IllegalStateException.class)

@@ -5,7 +5,6 @@ import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.platformadministration.application.port.primary.OperatorAdminActionPort;
 import com.warehouse.platformadministration.domain.enumeration.OperatorJobType;
-import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.DepartmentAssignmentRunResponse;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.OperatorJobRunResponse;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.mapper.OperatorAdminActionResponseMapper;
@@ -55,11 +54,6 @@ public class OperatorAdminActionController {
                 .body(operatorAdminActionPort.findCourierAssignmentRuns(OperatorId.of(operatorId)).stream()
                         .map(OperatorAdminActionResponseMapper::toResponse)
                         .toList());
-    }
-
-    @ExceptionHandler(OperatorNotFoundException.class)
-    public ResponseEntity<String> handleOperatorNotFound(final OperatorNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
     }
 
     @ExceptionHandler(IllegalStateException.class)

@@ -8,19 +8,15 @@ import com.warehouse.eventoutbox.system.SystemVariableKey;
 import com.warehouse.platformadministration.application.port.primary.SystemVariablePort;
 import com.warehouse.platformadministration.application.port.primary.command.ChangeMaintenanceModeCommand;
 import com.warehouse.platformadministration.application.port.primary.command.ChangeSystemVariableCommand;
-import com.warehouse.platformadministration.domain.exception.SystemVariableNotFoundException;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.ChangeSystemVariableRequest;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.SystemVariableResponse;
-import com.warehouse.platformadministration.domain.exception.PlatformActorRequiredException;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.ChangeMaintenanceModeRequest;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.MaintenanceModeResponse;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.SystemStatusResponse;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.mapper.PlatformSystemResponseMapper;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -83,20 +79,5 @@ public class PlatformSystemController {
             @Valid @RequestBody final ChangeSystemVariableRequest request) {
         return ResponseEntity.ok(PlatformSystemResponseMapper.toResponse(systemVariablePort.change(
                 new ChangeSystemVariableCommand(new SystemVariableKey(key), request.value()))));
-    }
-
-    @ExceptionHandler(SystemVariableNotFoundException.class)
-    public ResponseEntity<String> handleSystemVariableNotFound(final SystemVariableNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(PlatformActorRequiredException.class)
-    public ResponseEntity<String> handlePlatformActorRequired(final PlatformActorRequiredException exception) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgument(final IllegalArgumentException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage());
     }
 }

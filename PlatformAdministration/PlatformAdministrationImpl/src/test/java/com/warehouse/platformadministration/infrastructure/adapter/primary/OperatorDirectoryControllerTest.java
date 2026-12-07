@@ -3,6 +3,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.primary;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.platformadministration.application.port.primary.OperatorDirectoryPort;
 import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
 import com.warehouse.platformadministration.domain.vo.OperatorUser;
@@ -32,7 +33,8 @@ class OperatorDirectoryControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = standaloneSetup(new OperatorDirectoryController(operatorDirectoryPort)).build();
+        mockMvc = standaloneSetup(new OperatorDirectoryController(operatorDirectoryPort))
+                .setControllerAdvice(new ExceptionHandler()).build();
     }
 
     @Test
@@ -88,6 +90,7 @@ class OperatorDirectoryControllerTest {
         when(operatorDirectoryPort.findCouriers(OperatorId.of(99L))).thenThrow(new OperatorNotFoundException(OperatorId.of(99L)));
 
         mockMvc.perform(get("/operators/99/couriers"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.properties.code").value("OPERATOR_NOT_FOUND"));
     }
 }

@@ -7,7 +7,6 @@ import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.primary.OperatorDirectoryPort;
-import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.CreateOperatorCourierRequest;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.CreateOperatorDepartmentRequest;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.CreateOperatorUserRequest;
@@ -22,7 +21,6 @@ import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -92,15 +90,5 @@ public class OperatorDirectoryController {
         final SupplierCode supplierCode = operatorDirectoryPort.createCourier(OperatorId.of(operatorId),
                 OperatorDirectoryRequestMapper.toCommand(request));
         return ResponseEntity.status(HttpStatus.CREATED).body(new ValueResponse<>(supplierCode.value()));
-    }
-
-    @ExceptionHandler(OperatorNotFoundException.class)
-    public ResponseEntity<String> handleOperatorNotFound(final OperatorNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgument(final IllegalArgumentException exception) {
-        return ResponseEntity.badRequest().body(exception.getMessage());
     }
 }

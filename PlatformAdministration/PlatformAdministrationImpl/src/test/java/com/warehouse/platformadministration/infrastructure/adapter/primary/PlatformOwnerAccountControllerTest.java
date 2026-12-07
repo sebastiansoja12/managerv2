@@ -1,6 +1,7 @@
 package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.platformadministration.application.port.primary.PlatformOwnerAccountPort;
 import com.warehouse.platformadministration.application.port.primary.command.CreatePlatformOwnerAccountCommand;
 import com.warehouse.platformadministration.domain.exception.PlatformActorRequiredException;
@@ -31,7 +32,8 @@ class PlatformOwnerAccountControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = standaloneSetup(new PlatformOwnerAccountController(platformOwnerAccountPort)).build();
+        mockMvc = standaloneSetup(new PlatformOwnerAccountController(platformOwnerAccountPort))
+                .setControllerAdvice(new ExceptionHandler()).build();
     }
 
     @Test
@@ -75,7 +77,8 @@ class PlatformOwnerAccountControllerTest {
         doThrow(new PlatformActorRequiredException()).when(platformOwnerAccountPort).block(new PlatformOwnerId(2L));
 
         mockMvc.perform(put("/platform/owners/2/block"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.properties.code").value("PLATFORM_ACTOR_REQUIRED"));
     }
 
     @Test
@@ -89,7 +92,8 @@ class PlatformOwnerAccountControllerTest {
                                 {"username":"owner","password":"secret","firstName":"Anna","lastName":"Nowak",
                                  "email":"anna@test.pl"}
                                 """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.properties.code").value("INVALID_ARGUMENT"));
     }
 
     @Test
