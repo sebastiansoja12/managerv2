@@ -1,7 +1,7 @@
 package com.warehouse.returning.application.service;
 
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -11,6 +11,7 @@ import com.warehouse.returning.domain.exception.ReturnTokenIssuanceException;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
 import com.warehouse.returning.domain.vo.IssuedReturnToken;
+import com.warehouse.returning.domain.vo.ReturnToken;
 import com.warehouse.returning.domain.vo.ShipmentId;
 
 public class ReturnRegistrationService {
@@ -33,12 +34,14 @@ public class ReturnRegistrationService {
         final List<ShipmentId> shipmentIds = returnPackages.stream().map(ReturnPackage::getShipmentId).toList();
         try {
             final List<IssuedReturnToken> issuedTokens = returnTokenServicePort.issue(returnPackages);
-            final Set<ShipmentId> issuedShipmentIds = issuedTokens.stream()
-                    .map(IssuedReturnToken::shipmentId)
-                    .collect(Collectors.toSet());
-            if (!issuedShipmentIds.containsAll(shipmentIds)) {
+            final Map<ShipmentId, ReturnToken> returnTokens = issuedTokens.stream()
+                    .collect(Collectors.toMap(IssuedReturnToken::shipmentId, IssuedReturnToken::returnToken,
+                            (first, second) -> second));
+            if (!returnTokens.keySet().containsAll(shipmentIds)) {
                 throw new ReturnTokenIssuanceException("Return tokens were not issued for every return");
             }
+            returnPackages.forEach(returnPackage -> returnPackage.assignReturnToken(
+                    returnTokens.get(returnPackage.getShipmentId())));
             returnProcessingService.registerAll(returnPackages);
             return issuedTokens;
         } catch (final RuntimeException exception) {

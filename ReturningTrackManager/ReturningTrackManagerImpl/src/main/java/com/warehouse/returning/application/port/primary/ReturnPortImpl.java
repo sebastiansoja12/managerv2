@@ -81,6 +81,11 @@ public class ReturnPortImpl implements ReturnPort {
     }
 
     @Override
+    public void assign(final ReturnPackageId returnPackageId, final UserId assignee, final OperatorId operatorId) {
+        this.returnProcessingService.assign(returnPackageId, assignee, operatorId);
+    }
+
+    @Override
     public void startProcessing(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
         this.returnProcessingService.startProcessing(returnPackageId, operatorId);
     }

@@ -1,6 +1,7 @@
 package com.warehouse.returning.application.port.primary;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returning.domain.vo.ReturnToken;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
 import com.warehouse.returning.application.port.primary.command.ChangeReturnPackageStatusCommand;
@@ -23,6 +24,8 @@ public interface ReturnPort {
     void cancel(final ReturnPackageId returnId);
 
     void changeReasonCode(final ReturnPackageId returnId, final ReasonCode reasonCode);
+
+    void assign(final ReturnPackageId returnId, final UserId assignee);
 
     boolean validateToken(final ShipmentId shipmentId, final ReturnToken returnToken);
 

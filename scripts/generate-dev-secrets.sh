@@ -53,8 +53,9 @@ add_missing RETURN_TOKEN_CODE_SECRET "$(openssl rand -hex 32)" "$PROPERTIES_FILE
 add_missing SPRING_DATASOURCE_PASSWORD "$(value_of POSTGRES_PASSWORD "$ENV_FILE")" "$PROPERTIES_FILE"
 add_missing REDIS_PASSWORD "$(value_of REDIS_PASSWORD "$ENV_FILE")" "$PROPERTIES_FILE"
 
-# Containers started by docker.compose.yml verify tokens with the same public key.
+# Containers started by docker.compose.yml verify tokens with the same public key and hash return codes with the same secret.
 sed -i.bak '/^JWT_PUBLIC_KEY=/d' "$ENV_FILE" && rm -f "$ENV_FILE.bak"
 add_missing JWT_PUBLIC_KEY "$(value_of JWT_PUBLIC_KEY "$PROPERTIES_FILE")" "$ENV_FILE"
+add_missing RETURN_TOKEN_CODE_SECRET "$(value_of RETURN_TOKEN_CODE_SECRET "$PROPERTIES_FILE")" "$ENV_FILE"
 
 echo "Local secrets ready: $PROPERTIES_FILE, $ENV_FILE"

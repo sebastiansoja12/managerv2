@@ -35,6 +35,6 @@ public class ReturnTokenRepositoryImpl implements ReturnTokenRepository {
 
     @Override
     public void createOrUpdate(final ReturnToken returnToken) {
-        repository.save(mapper.toEntity(returnToken));
+        repository.saveAndFlush(mapper.toEntity(returnToken));
     }
 }

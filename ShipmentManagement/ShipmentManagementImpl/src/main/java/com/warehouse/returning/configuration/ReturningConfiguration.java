@@ -22,12 +22,19 @@ import com.warehouse.returning.infrastructure.adapter.secondary.mapper.ShipmentS
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.returning.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.returning.application.port.secondary.DepartmentServicePort;
+import com.warehouse.returning.application.port.secondary.UserServicePort;
 import com.warehouse.returning.application.service.ReturnDepartmentAccessService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.tools.returning.ReturnProperties;
+import com.warehouse.commonassets.resilience.ResiliencePolicy;
+import com.warehouse.commonassets.resilience.ResilientCallExecutor;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
+
+import java.time.Duration;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -62,9 +69,10 @@ public class ReturningConfiguration implements WebMvcConfigurer {
                                  final ShipmentServicePort shipmentServicePort,
                                  final DepartmentServicePort departmentServicePort,
                                  final TransactionTemplate transactionTemplate,
-                                 final ReturnDepartmentAccessService returnDepartmentAccessService) {
+                                 final ReturnDepartmentAccessService returnDepartmentAccessService,
+                                 final UserServicePort userServicePort) {
         return new ReturnPortImpl(returningTrackManagerServicePort, shipmentServicePort, departmentServicePort,
-                transactionTemplate, returnDepartmentAccessService);
+                transactionTemplate, returnDepartmentAccessService, userServicePort);
     }
 
     @Bean
@@ -101,14 +109,30 @@ public class ReturningConfiguration implements WebMvcConfigurer {
             final ReturnPackageOutboundMapper returnPackageOutboundMapper,
             final ReturnPackageResponseMapper returnPackageResponseMapper,
             final DepartmentServicePort departmentServicePort,
-            final ShipmentServicePort shipmentServicePort) {
+            final ShipmentServicePort shipmentServicePort,
+            final UserServicePort userServicePort,
+            @Qualifier("returningResilientCallExecutor") final ResilientCallExecutor resilientCallExecutor) {
         return new ReturningTrackManagerServiceClientAdapter(
                 restClientBuilder,
                 returnProperties,
                 currentUserApiService,
                 returnPackageOutboundMapper,
                 returnPackageResponseMapper,
-                new ReturnDetailsMapper(departmentServicePort, shipmentServicePort)
+                new ReturnDetailsMapper(departmentServicePort, shipmentServicePort, userServicePort),
+                resilientCallExecutor
         );
+    }
+
+    @Bean("returningResilientCallExecutor")
+    public ResilientCallExecutor returningResilientCallExecutor(
+            @Value("${return.resilience.retry.max-attempts:3}") final int maxAttempts,
+            @Value("${return.resilience.retry.initial-wait:PT0.5S}") final Duration initialWait,
+            @Value("${return.resilience.retry.multiplier:2}") final double multiplier,
+            @Value("${return.resilience.circuit-breaker.failure-rate-threshold:50}") final float failureRateThreshold,
+            @Value("${return.resilience.circuit-breaker.sliding-window-size:20}") final int slidingWindowSize,
+            @Value("${return.resilience.circuit-breaker.minimum-number-of-calls:10}") final int minimumNumberOfCalls,
+            @Value("${return.resilience.circuit-breaker.wait-in-open-state:PT30S}") final Duration waitInOpenState) {
+        return ResilientCallExecutor.of("returning-track-manager", new ResiliencePolicy(maxAttempts, initialWait, multiplier,
+                failureRateThreshold, slidingWindowSize, minimumNumberOfCalls, waitInOpenState));
     }
 }

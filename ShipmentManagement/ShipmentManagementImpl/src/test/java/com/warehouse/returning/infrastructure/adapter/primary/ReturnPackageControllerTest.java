@@ -8,6 +8,7 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.application.port.primary.ReturnQueryPort;
 import com.warehouse.returning.application.port.primary.command.CreateReturnPackageCommand;
+import com.warehouse.returning.domain.exception.ReturnAssigneeRejectedException;
 import com.warehouse.returning.domain.vo.CreatedReturn;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.infrastructure.adapter.primary.mapper.ReturnPackageRequestMapper;
@@ -68,5 +69,26 @@ class ReturnPackageControllerTest {
         verify(port).complete(new ReturnPackageId(123L));
         verify(port).cancel(new ReturnPackageId(123L));
         verifyNoMoreInteractions(port);
+    }
+
+    @Test
+    void shouldAssignReturnPackageToUser() throws Exception {
+        http.perform(put("/returns/packages/123/assignee").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"assignedTo":{"value":42}}
+                        """)).andExpect(status().isNoContent());
+
+        verify(port).assign(new ReturnPackageId(123L), new UserId(42L));
+    }
+
+    @Test
+    void shouldAnswerUnprocessableEntityWhenAssigneeIsRejected() throws Exception {
+        doThrow(new ReturnAssigneeRejectedException("User 42 is deleted"))
+                .when(port).assign(new ReturnPackageId(123L), new UserId(42L));
+
+        http.perform(put("/returns/packages/123/assignee").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"assignedTo":{"value":42}}
+                        """)).andExpect(status().isUnprocessableEntity());
     }
 }

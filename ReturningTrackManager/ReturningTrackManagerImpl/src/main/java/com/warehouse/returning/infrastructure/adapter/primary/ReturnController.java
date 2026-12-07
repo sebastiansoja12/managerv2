@@ -9,6 +9,7 @@ import com.warehouse.returning.domain.model.ReturnRequest;
 import com.warehouse.returning.domain.vo.*;
 import com.warehouse.returning.infrastructure.adapter.primary.api.*;
 import com.warehouse.returning.infrastructure.adapter.primary.api.ResponseStatus;
+import com.warehouse.returning.infrastructure.adapter.primary.api.dto.AssignReturnRequestApi;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnPackageApi;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnPageApi;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestApi;
@@ -112,6 +113,14 @@ public class ReturnController {
     @PutMapping("/{returnPackageId}/complete")
     public ResponseEntity<Void> completeReturn(@PathVariable final Long returnPackageId) {
         returnPort.complete(new ReturnPackageId(returnPackageId), this.currentUserService.currentOperatorId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{returnPackageId}/assignee")
+    public ResponseEntity<Void> assign(@PathVariable final Long returnPackageId,
+                                       @RequestBody @Valid final AssignReturnRequestApi request) {
+        returnPort.assign(new ReturnPackageId(returnPackageId), new UserId(request.assignedTo().value()),
+                this.currentUserService.currentOperatorId());
         return ResponseEntity.noContent().build();
     }
 

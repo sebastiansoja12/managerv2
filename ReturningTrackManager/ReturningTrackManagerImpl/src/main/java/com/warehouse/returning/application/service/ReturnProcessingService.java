@@ -11,6 +11,7 @@ import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
 import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.domain.vo.ShipmentId;
+import com.warehouse.returning.domain.vo.UserId;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,6 +49,14 @@ public class ReturnProcessingService {
                                  final OperatorId operatorId) {
         final ReturnPackage returnPackage = returnRepository.findById(returnPackageId, operatorId);
         returnPackage.changeReasonCode(reasonCode);
+        returnRepository.createOrUpdate(returnPackage);
+        domainEventPublisher.publishEvent(new ReturnPackageChanged(returnPackage.toSnapshot(), returnPackage.getUpdatedAt()));
+    }
+
+    @Transactional
+    public void assign(final ReturnPackageId returnPackageId, final UserId assignee, final OperatorId operatorId) {
+        final ReturnPackage returnPackage = returnRepository.findById(returnPackageId, operatorId);
+        returnPackage.assignTo(assignee);
         returnRepository.createOrUpdate(returnPackage);
         domainEventPublisher.publishEvent(new ReturnPackageChanged(returnPackage.toSnapshot(), returnPackage.getUpdatedAt()));
     }

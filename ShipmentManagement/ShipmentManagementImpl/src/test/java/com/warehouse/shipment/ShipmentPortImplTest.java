@@ -1354,7 +1354,7 @@ class ShipmentPortImplTest {
                 null, null, null, "Damaged package", com.warehouse.commonassets.enumeration.ReturnStatus.CREATED,
                 new StringValueDto("TOKEN"), new DepartmentId(1L), new DepartmentId(1L),
                 new StringValueDto("KT1"), new StringValueDto("KT1"), new LongValueDto(1L), new LongValueDto(2L),
-                new StringValueDto("DAMAGED"), new OperatorId(77L), null, null);
+                null, null, new StringValueDto("DAMAGED"), new OperatorId(77L), null, null);
     }
 
     private OperatorShipmentConfiguration permissiveConfiguration() {

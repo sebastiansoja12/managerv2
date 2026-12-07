@@ -1,6 +1,9 @@
 package com.warehouse.returning.application.port.primary;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.returning.application.port.secondary.UserServicePort;
+import com.warehouse.returning.domain.exception.ReturnAssigneeRejectedException;
 import com.warehouse.returning.application.port.primary.command.ChangeReturnPackageStatusCommand;
 import com.warehouse.returning.application.port.primary.command.CreateReturnPackageCommand;
 import com.warehouse.returning.application.port.secondary.ReturningTrackManagerServicePort;
@@ -18,6 +21,8 @@ import com.warehouse.returning.application.service.ReturnDepartmentAccessService
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 public class ReturnPortImpl implements ReturnPort {
 
@@ -26,17 +31,20 @@ public class ReturnPortImpl implements ReturnPort {
     private final DepartmentServicePort departmentServicePort;
     private final TransactionTemplate transactionTemplate;
     private final ReturnDepartmentAccessService returnDepartmentAccessService;
+    private final UserServicePort userServicePort;
 
     public ReturnPortImpl(final ReturningTrackManagerServicePort returningTrackManagerServicePort,
                           final ShipmentServicePort shipmentServicePort,
                           final DepartmentServicePort departmentServicePort,
                           final TransactionTemplate transactionTemplate,
-                          final ReturnDepartmentAccessService returnDepartmentAccessService) {
+                          final ReturnDepartmentAccessService returnDepartmentAccessService,
+                          final UserServicePort userServicePort) {
         this.returningTrackManagerServicePort = returningTrackManagerServicePort;
         this.shipmentServicePort = shipmentServicePort;
         this.departmentServicePort = departmentServicePort;
         this.transactionTemplate = transactionTemplate;
         this.returnDepartmentAccessService = returnDepartmentAccessService;
+        this.userServicePort = userServicePort;
     }
 
     @Override
@@ -92,6 +100,22 @@ public class ReturnPortImpl implements ReturnPort {
     public void changeReasonCode(final ReturnPackageId returnId, final ReasonCode reasonCode) {
         requireAccess(returnId);
         returningTrackManagerServicePort.changeReasonCode(returnId, reasonCode);
+    }
+
+    @Override
+    public void assign(final ReturnPackageId returnId, final UserId assignee) {
+        final ReturnState returnState = returningTrackManagerServicePort.get(returnId);
+        returnDepartmentAccessService.requireAccess(returnState.assignedDepartmentId(),
+                returnState.returnedDepartmentId());
+        final List<String> departmentCodes = Stream.of(returnState.assignedDepartmentId(),
+                        returnState.returnedDepartmentId())
+                .filter(Objects::nonNull)
+                .map(departmentServicePort::getCode)
+                .toList();
+        userServicePort.findById(assignee)
+                .orElseThrow(() -> new ReturnAssigneeRejectedException("User " + assignee.value() + " was not found"))
+                .requireCanHandleAnyOf(departmentCodes);
+        returningTrackManagerServicePort.assign(returnId, assignee);
     }
 
     @Override

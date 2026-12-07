@@ -19,7 +19,6 @@ import org.mockito.InOrder;
 
 import com.warehouse.returning.domain.exception.ReturnTokenIssuanceException;
 import com.warehouse.returning.domain.model.ReturnPackage;
-import com.warehouse.returning.domain.model.ReturnStatus;
 import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
 import com.warehouse.returning.domain.vo.IssuedReturnToken;
 import com.warehouse.returning.domain.vo.ReturnToken;
@@ -32,7 +31,7 @@ class ReturnRegistrationServiceTest {
     private final ReturnTokenServicePort returnTokenServicePort = mock(ReturnTokenServicePort.class);
     private final ReturnRegistrationService service = new ReturnRegistrationService(returnProcessingService,
             returnTokenServicePort);
-    private final ReturnPackage returnPackage = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
+    private final ReturnPackage returnPackage = ReturnProcessingFixture.awaitingReturnToken();
     private final List<ReturnPackage> returnPackages = List.of(returnPackage);
     private final IssuedReturnToken issuedToken = new IssuedReturnToken(returnPackage.getShipmentId(),
             new ReturnToken("654321"), EXPIRES_AT);
@@ -44,6 +43,7 @@ class ReturnRegistrationServiceTest {
         final List<IssuedReturnToken> issuedTokens = service.register(returnPackages);
 
         assertThat(issuedTokens).containsExactly(issuedToken);
+        assertThat(returnPackage.getReturnToken()).isEqualTo(new ReturnToken("654321"));
         final InOrder order = inOrder(returnTokenServicePort, returnProcessingService);
         order.verify(returnTokenServicePort).issue(returnPackages);
         order.verify(returnProcessingService).registerAll(returnPackages);

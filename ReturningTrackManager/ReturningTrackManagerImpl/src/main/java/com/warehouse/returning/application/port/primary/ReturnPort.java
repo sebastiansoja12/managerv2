@@ -13,6 +13,8 @@ public interface ReturnPort {
 
     void changeReasonCode(final ChangeReasonCodeRequest request, final OperatorId operatorId);
 
+    void assign(final ReturnPackageId returnPackageId, final UserId assignee, final OperatorId operatorId);
+
     void startProcessing(final ReturnPackageId returnPackageId, final OperatorId operatorId);
 
     void complete(final ReturnPackageId returnPackageId, final OperatorId operatorId);
