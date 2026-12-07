@@ -6,7 +6,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
-public class GeocodingCircuitBreakerFailurePredicate implements Predicate<Throwable> {
+public class GeocodingTransientFailurePredicate implements Predicate<Throwable> {
 
     @Override
     public boolean test(final Throwable throwable) {
