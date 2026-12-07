@@ -86,8 +86,9 @@ class ReturningTrackManagerServiceClientAdapterTest {
     @Test
     void shouldNotRetryRejectedRead() {
         server.expect(ExpectedCount.once(), requestTo("http://rtm/returns/123")).andRespond(withBadRequest());
+        final ReturnPackageId returnPackageId = new ReturnPackageId(123L);
 
-        final RestException exception = assertThrows(RestException.class, () -> client.get(new ReturnPackageId(123L)));
+        final RestException exception = assertThrows(RestException.class, () -> client.get(returnPackageId));
 
         assertEquals(400, exception.getCode());
         server.verify();
@@ -96,8 +97,9 @@ class ReturningTrackManagerServiceClientAdapterTest {
     @Test
     void shouldNotRetryStatusChangeAfterServerError() {
         server.expect(ExpectedCount.once(), requestTo("http://rtm/returns/123/process")).andRespond(withServerError());
+        final ReturnPackageId returnPackageId = new ReturnPackageId(123L);
 
-        assertThrows(RestException.class, () -> client.startProcessing(new ReturnPackageId(123L)));
+        assertThrows(RestException.class, () -> client.startProcessing(returnPackageId));
 
         server.verify();
     }
@@ -105,12 +107,13 @@ class ReturningTrackManagerServiceClientAdapterTest {
     @Test
     void shouldReportUnavailableServiceWhenCircuitIsOpen() {
         server.expect(ExpectedCount.times(4), requestTo("http://rtm/returns/123/complete")).andRespond(withServerError());
+        final ReturnPackageId returnPackageId = new ReturnPackageId(123L);
         for (int attempt = 0; attempt < 4; attempt++) {
-            assertThrows(RestException.class, () -> client.complete(new ReturnPackageId(123L)));
+            assertThrows(RestException.class, () -> client.complete(returnPackageId));
         }
 
         final ServiceUnavailableException exception = assertThrows(ServiceUnavailableException.class,
-                () -> client.complete(new ReturnPackageId(123L)));
+                () -> client.complete(returnPackageId));
 
         assertEquals(503, exception.getStatus());
         server.verify();

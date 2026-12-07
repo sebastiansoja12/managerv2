@@ -11,6 +11,7 @@ import com.warehouse.returning.domain.event.ReturnPackageChanged;
 import com.warehouse.returning.domain.vo.ShipmentId;
 import java.util.Optional;
 import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.domain.vo.UserId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -53,9 +54,10 @@ class ReturnProcessingServiceTest {
     void shouldRejectAssigningFinishedReturn(final ReturnStatus status) {
         final ReturnPackage returning = ReturnProcessingFixture.returning(status);
         when(repository.findById(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        final ReturnPackageId returnPackageId = returning.getReturnPackageId();
+        final UserId assignee = new UserId(42L);
 
-        assertThrows(StatusChangeException.class,
-                () -> service.assign(returning.getReturnPackageId(), new UserId(42L), OPERATOR));
+        assertThrows(StatusChangeException.class, () -> service.assign(returnPackageId, assignee, OPERATOR));
 
         assertEquals(new UserId(11L), returning.getAssignedTo());
         verify(repository, never()).createOrUpdate(any());
@@ -67,7 +69,9 @@ class ReturnProcessingServiceTest {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
         when(repository.findById(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
 
-        assertThrows(StatusChangeException.class, () -> service.assign(returning.getReturnPackageId(), null, OPERATOR));
+        final ReturnPackageId returnPackageId = returning.getReturnPackageId();
+
+        assertThrows(StatusChangeException.class, () -> service.assign(returnPackageId, null, OPERATOR));
 
         verify(repository, never()).createOrUpdate(any());
         verifyNoInteractions(events);
