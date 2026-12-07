@@ -8,6 +8,7 @@ import com.warehouse.chat.application.port.primary.result.OpenChatConversationRe
 import com.warehouse.chat.domain.exception.ChatException;
 import com.warehouse.chat.infrastructure.adapter.primary.mapper.ChatResponseMapper;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,7 +38,7 @@ class OrganizationChatControllerTest {
         conversions.addConverter(String.class, ChatMessageId.class, value -> ChatMessageId.of(Long.valueOf(value)));
         mvc = MockMvcBuilders.standaloneSetup(new OrganizationChatController(chatPort, new ChatResponseMapper()))
                 .setConversionService(conversions)
-                .setControllerAdvice(new OrganizationChatExceptionHandler()).build();
+                .setControllerAdvice(new ExceptionHandler()).build();
     }
 
     @Test
