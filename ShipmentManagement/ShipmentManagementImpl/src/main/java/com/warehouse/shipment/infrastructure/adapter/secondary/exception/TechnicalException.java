@@ -2,16 +2,12 @@ package com.warehouse.shipment.infrastructure.adapter.secondary.exception;
 
 import org.springframework.http.HttpStatusCode;
 
-public class TechnicalException extends RuntimeException {
+import com.warehouse.commonassets.exception.ProblemCode;
+import com.warehouse.commonassets.exception.ProblemDetailsException;
 
-    private final HttpStatusCode code;
+public class TechnicalException extends ProblemDetailsException {
 
     public TechnicalException(final HttpStatusCode code, final String message) {
-        super(message);
-        this.code = code;
-    }
-
-    public HttpStatusCode getCode() {
-        return code;
+        super(ProblemCode.SHIPMENT_TECHNICAL_FAILURE, code.value(), message);
     }
 }

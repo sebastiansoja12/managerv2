@@ -90,7 +90,7 @@ class ReturningTrackManagerServiceClientAdapterTest {
 
         final RestException exception = assertThrows(RestException.class, () -> client.get(returnPackageId));
 
-        assertEquals(400, exception.getCode());
+        assertEquals(400, exception.getStatus());
         server.verify();
     }
 

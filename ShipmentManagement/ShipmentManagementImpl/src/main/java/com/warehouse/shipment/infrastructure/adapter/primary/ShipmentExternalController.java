@@ -21,7 +21,6 @@ import com.warehouse.shipment.infrastructure.adapter.primary.exception.EmptyRequ
 import com.warehouse.shipment.infrastructure.adapter.primary.exception.ShipmentValidationException;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentRequestMapper;
 import com.warehouse.shipment.infrastructure.adapter.primary.validator.ShipmentRequestValidator;
-import com.warehouse.shipment.infrastructure.adapter.secondary.exception.TechnicalException;
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
 import org.springframework.http.HttpStatus;
@@ -102,16 +101,6 @@ public class ShipmentExternalController {
 
     @ExceptionHandler(ShipmentValidationException.class)
     public ResponseEntity<?> handleException(final ShipmentValidationException exception) {
-        return ResponseEntity.status(exception.getCode()).body(exception.getValidationErrors());
-    }
-
-    @ExceptionHandler(TechnicalException.class)
-    public ResponseEntity<?> handleException(final TechnicalException exception) {
-        return ResponseEntity.status(exception.getCode()).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<?> handleException(final IllegalArgumentException exception) {
-        return ResponseEntity.badRequest().body(exception.getMessage());
+        return ResponseEntity.status(exception.getStatus()).body(exception.getValidationErrors());
     }
 }

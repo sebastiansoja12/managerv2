@@ -1,6 +1,7 @@
 package com.warehouse.returning.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.CurrentUserApiService;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -46,7 +47,8 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
                                                      final ResilientCallExecutor resilientCallExecutor) {
         this.restClient = restClientBuilder.clone()
                 .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {
-                    throw new RestException(response.getStatusCode().value(), "RTM rejected the return operation");
+                    throw new RestException(ProblemCode.RETURN_REQUEST_REJECTED, response.getStatusCode().value(),
+                            "RTM rejected the return operation");
                 })
                 .build();
         this.returnProperties = returnProperties;
@@ -90,7 +92,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
                 .retrieve()
                 .body(RtmReturnResponse.class));
         if (response == null) {
-            throw new RestException(404, "Return package not found");
+            throw new RestException(ProblemCode.RETURN_PACKAGE_NOT_FOUND, 404, "Return package not found");
         }
         return map(response);
     }
@@ -181,7 +183,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
                 .retrieve()
                 .body(ReturnPackageApi.class));
         if (response == null) {
-            throw new RestException(404, "Return package not found");
+            throw new RestException(ProblemCode.RETURN_PACKAGE_NOT_FOUND, 404, "Return package not found");
         }
         return returnDetailsMapper.map(response);
     }

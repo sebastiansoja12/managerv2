@@ -3,25 +3,22 @@ package com.warehouse.returning.infrastructure.adapter.primary;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returning.api.dto.ReturnDetailsDto;
 import com.warehouse.returning.api.dto.ReturnPageDto;
 import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.application.port.primary.ReturnQueryPort;
 import com.warehouse.returning.application.port.primary.command.ChangeReturnPackageStatusCommand;
 import com.warehouse.returning.application.port.primary.command.CreateReturnPackageCommand;
-import com.warehouse.returning.domain.enumeration.ReasonCode;
-import com.warehouse.returning.domain.exception.ReturnAssigneeRejectedException;
-import com.warehouse.returning.domain.exception.ReturnDepartmentAccessDeniedException;
 import com.warehouse.returning.domain.vo.CreatedReturn;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
-import com.warehouse.returning.domain.vo.ReturnToken;
+import com.warehouse.returning.infrastructure.adapter.primary.api.dto.AssignReturnRequest;
+import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ChangeReasonCodeRequest;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ChangeReturnPackageStatusRequest;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.CreateReturnPackageRequest;
+import com.warehouse.returning.infrastructure.adapter.primary.api.dto.TokenValidationRequest;
+import com.warehouse.returning.infrastructure.adapter.primary.api.dto.TokenValidationResponse;
 import com.warehouse.returning.infrastructure.adapter.primary.mapper.ReturnPackageRequestMapper;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -108,18 +105,6 @@ public class ReturnPackageController {
         return new TokenValidationResponse(returnPort.validateToken(request.shipmentId(), request.returnToken()));
     }
 
-    public record ChangeReasonCodeRequest(@NotNull ReturnPackageId returnPackageId, @NotNull ReasonCode reasonCode) {
-    }
-
-    public record AssignReturnRequest(@NotNull UserId assignedTo) {
-    }
-
-    public record TokenValidationRequest(@NotNull ShipmentId shipmentId, @NotNull ReturnToken returnToken) {
-    }
-
-    public record TokenValidationResponse(boolean valid) {
-    }
-
     @GetMapping
     public ResponseEntity<ReturnPageDto> getReturns(
             @RequestParam final DepartmentId departmentId,
@@ -129,20 +114,5 @@ public class ReturnPackageController {
             throw new IllegalArgumentException("Page must be non-negative and size must be between 1 and 100");
         }
         return ResponseEntity.ok(returnQueryPort.getReturns(departmentId, page, size));
-    }
-
-    @ExceptionHandler(ReturnDepartmentAccessDeniedException.class)
-    public ResponseEntity<String> handleDepartmentAccessDenied(final ReturnDepartmentAccessDeniedException exception) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(ReturnAssigneeRejectedException.class)
-    public ResponseEntity<String> handleAssigneeRejected(final ReturnAssigneeRejectedException exception) {
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleInvalidRequest(final IllegalArgumentException exception) {
-        return ResponseEntity.badRequest().body(exception.getMessage());
     }
 }

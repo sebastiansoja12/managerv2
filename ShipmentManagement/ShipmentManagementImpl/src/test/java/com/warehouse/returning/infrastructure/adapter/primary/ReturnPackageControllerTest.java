@@ -5,6 +5,7 @@ import com.warehouse.commonassets.enumeration.ReturnStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.application.port.primary.ReturnQueryPort;
 import com.warehouse.returning.application.port.primary.command.CreateReturnPackageCommand;
@@ -40,6 +41,7 @@ class ReturnPackageControllerTest {
         conversion.addConverter(String.class, ShipmentId.class, value -> new ShipmentId(Long.valueOf(value)));
         conversion.addConverter(String.class, ReturnPackageId.class, value -> new ReturnPackageId(Long.valueOf(value)));
         http = MockMvcBuilders.standaloneSetup(new ReturnPackageController(port, new ReturnPackageRequestMapper(), currentUser, returnQueryPort))
+                .setControllerAdvice(new ExceptionHandler())
                 .setConversionService(conversion).build();
     }
 
@@ -89,6 +91,10 @@ class ReturnPackageControllerTest {
         http.perform(put("/returns/packages/123/assignee").contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"assignedTo":{"value":42}}
-                        """)).andExpect(status().isUnprocessableEntity());
+                        """))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.properties.code").value("RETURN_ASSIGNEE_REJECTED"))
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("User 42 is deleted"));
     }
 }
