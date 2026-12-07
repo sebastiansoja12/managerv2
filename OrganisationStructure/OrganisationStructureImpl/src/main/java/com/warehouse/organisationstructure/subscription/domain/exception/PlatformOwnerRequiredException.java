@@ -1,8 +1,12 @@
 package com.warehouse.organisationstructure.subscription.domain.exception;
 
-public class PlatformOwnerRequiredException extends RuntimeException {
+import com.warehouse.commonassets.exception.ProblemCode;
+import com.warehouse.commonassets.exception.ProblemDetailsException;
+
+public class PlatformOwnerRequiredException extends ProblemDetailsException {
 
     public PlatformOwnerRequiredException() {
-        super("Subscription can be managed only by a platform owner outside impersonation");
+        super(ProblemCode.PLATFORM_OWNER_REQUIRED, 403,
+                "Subscription can be managed only by a platform owner outside impersonation");
     }
 }

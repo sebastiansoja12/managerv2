@@ -1,7 +1,10 @@
 package com.warehouse.organisationstructure.department.domain.exception;
 
-public class RestException extends RuntimeException {
-    public RestException(final String message) {
-        super(message);
+import com.warehouse.commonassets.exception.ProblemCode;
+import com.warehouse.commonassets.exception.ProblemDetailsException;
+
+public class RestException extends ProblemDetailsException {
+    protected RestException(final ProblemCode code, final String message) {
+        super(code, 400, message);
     }
 }

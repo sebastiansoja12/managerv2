@@ -210,11 +210,6 @@ public class DepartmentController {
                 .orElseThrow(() -> new IllegalArgumentException("No validator found for resource: " + resourceName));
     }
 
-    @ExceptionHandler(RestException.class)
-    public ResponseEntity<?> handleRestException(final RestException e) {
-        return ResponseEntity.badRequest().body(e.getMessage());
-    }
-
     @ExceptionHandler(AuthorizationDeniedException.class)
     public ResponseEntity<?> handleRestException(final AuthorizationDeniedException e) {
         return ResponseEntity.status(NON_AUTHORITATIVE_INFORMATION).body(e.getMessage());

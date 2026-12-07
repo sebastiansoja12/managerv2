@@ -1,6 +1,7 @@
 package com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.organisationstructure.announcement.domain.exception.AnnouncementNotFoundException;
 import com.warehouse.organisationstructure.announcement.domain.model.Announcement;
 import com.warehouse.organisationstructure.announcement.domain.model.AnnouncementSeverity;
@@ -43,6 +44,7 @@ class PlatformAnnouncementControllerTest {
     @BeforeEach
     void setUp() {
         mockMvc = standaloneSetup(new PlatformAnnouncementController(announcementService))
+                .setControllerAdvice(new ExceptionHandler())
                 .setMessageConverters(new JacksonJsonHttpMessageConverter())
                 .build();
     }
@@ -106,6 +108,7 @@ class PlatformAnnouncementControllerTest {
                 .delete(AnnouncementId.of(9L));
 
         mockMvc.perform(delete("/platform/announcements/9"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.properties.code").value("ANNOUNCEMENT_NOT_FOUND"));
     }
 }

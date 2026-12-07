@@ -5,6 +5,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.cfg.DateTimeFeature;
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.organisationstructure.subscription.InMemoryOperatorSubscriptionStore;
 import com.warehouse.organisationstructure.subscription.application.port.primary.OperatorSubscriptionPortImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +45,7 @@ class OperatorSubscriptionControllerTest {
                 STARTER_SUBSCRIPTION, clockAt(NOW));
         mockMvc = MockMvcBuilders.standaloneSetup(new OperatorSubscriptionController(port),
                         new CurrentSubscriptionController(port))
-                .setControllerAdvice(new OperatorSubscriptionExceptionHandler())
+                .setControllerAdvice(new OperatorSubscriptionExceptionHandler(), new ExceptionHandler())
                 .setMessageConverters(new JacksonJsonHttpMessageConverter(objectMapper))
                 .setConversionService(conversionService())
                 .build();

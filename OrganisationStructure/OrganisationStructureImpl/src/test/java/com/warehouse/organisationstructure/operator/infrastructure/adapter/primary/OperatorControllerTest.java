@@ -1,5 +1,6 @@
 package com.warehouse.organisationstructure.operator.infrastructure.adapter.primary;
 
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +32,7 @@ class OperatorControllerTest {
     void setUp() {
         this.operatorPort = mock(OperatorPort.class);
         this.mockMvc = MockMvcBuilders.standaloneSetup(new OperatorController(this.operatorPort))
+                .setControllerAdvice(new ExceptionHandler())
                 .setMessageConverters(new JacksonJsonHttpMessageConverter(this.objectMapper))
                 .build();
     }
