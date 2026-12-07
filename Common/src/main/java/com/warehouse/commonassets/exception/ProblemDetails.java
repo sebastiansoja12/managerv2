@@ -31,15 +31,15 @@ public class ProblemDetails {
         this.properties = properties != null ? new LinkedHashMap<>(properties) : new LinkedHashMap<>();
     }
 
-    public static ProblemDetails fromException(final ProblemDetailsException exception, final String fallbackInstance) {
-        final String resolvedType = exception.getType() != null ? exception.getType() : "about:blank";
-        final String resolvedInstance = exception.getInstance() != null ? exception.getInstance() : fallbackInstance;
+    public static ProblemDetails fromException(final ProblemDetailsException exception,
+                                               final String instance,
+                                               final String title) {
         return new ProblemDetails(
-                resolvedType,
-                exception.getTitle(),
+                "about:blank",
+                title,
                 exception.getStatus(),
                 exception.getDetail(),
-                resolvedInstance,
+                instance,
                 exception.getProperties());
     }
 

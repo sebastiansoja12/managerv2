@@ -5,51 +5,44 @@ import java.util.Map;
 
 public class ProblemDetailsException extends RuntimeException {
 
-    private final String type;
-    private final String title;
+    private static final String CODE_PROPERTY = "code";
+
+    private final ProblemCode code;
     private final int status;
     private final String detail;
-    private final String instance;
     private final Map<String, Object> properties;
 
-    public ProblemDetailsException(final int status, final String detail) {
-        this("about:blank", "Request failed", status, detail, null, null);
+    public ProblemDetailsException(final ProblemCode code, final int status, final String detail) {
+        this(code, status, detail, null);
     }
 
-    public ProblemDetailsException(final String type,
-                                   final String title,
-                                   final int status,
-                                   final String detail) {
-        this(type, title, status, detail, null, null);
-    }
-
-    public ProblemDetailsException(final String type,
-                                   final String title,
+    public ProblemDetailsException(final ProblemCode code,
                                    final int status,
                                    final String detail,
-                                   final String instance,
                                    final Map<String, Object> properties) {
         super(detail);
-        this.type = type;
-        this.title = title;
+        this.code = code;
         this.status = status;
         this.detail = detail;
-        this.instance = instance;
-        this.properties = properties != null ? new LinkedHashMap<>(properties) : new LinkedHashMap<>();
+        this.properties = new LinkedHashMap<>();
+        this.properties.put(CODE_PROPERTY, code.name());
+        if (properties != null) {
+            properties.forEach((key, value) -> {
+                if (!CODE_PROPERTY.equals(key)) {
+                    this.properties.put(key, value);
+                }
+            });
+        }
     }
 
     public ProblemDetailsException withProperty(final String key, final Object value) {
         final Map<String, Object> merged = new LinkedHashMap<>(this.properties);
         merged.put(key, value);
-        return new ProblemDetailsException(this.type, this.title, this.status, this.detail, this.instance, merged);
+        return new ProblemDetailsException(this.code, this.status, this.detail, merged);
     }
 
-    public String getType() {
-        return type;
-    }
-
-    public String getTitle() {
-        return title;
+    public ProblemCode getCode() {
+        return code;
     }
 
     public int getStatus() {
@@ -58,10 +51,6 @@ public class ProblemDetailsException extends RuntimeException {
 
     public String getDetail() {
         return detail;
-    }
-
-    public String getInstance() {
-        return instance;
     }
 
     public Map<String, Object> getProperties() {
