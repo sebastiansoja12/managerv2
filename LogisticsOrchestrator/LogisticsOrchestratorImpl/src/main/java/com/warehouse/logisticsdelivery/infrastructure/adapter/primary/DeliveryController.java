@@ -12,10 +12,6 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryHistoryPort;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
-import com.warehouse.logisticsdelivery.domain.exception.DeliveryModificationException;
-import com.warehouse.logisticsdelivery.domain.exception.DestinationDepartmentNotResolvedException;
-import com.warehouse.logisticsdelivery.domain.exception.DeliveryNotFoundException;
-import com.warehouse.logisticsdelivery.domain.exception.DeliveryStepNotFoundException;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.DeliveryAttemptRegisterRequestDto;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.DeliveryConditionsRequestDto;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.DeliveryHistoryEntryResponseDto;
@@ -210,21 +206,6 @@ public class DeliveryController {
         final DeliveryId id = new DeliveryId(deliveryId);
         this.deliveryPort.cancelDelivery(id);
         return ResponseEntity.ok().build();
-    }
-
-    @ExceptionHandler({DeliveryNotFoundException.class, DeliveryStepNotFoundException.class})
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public void notFound() {
-    }
-
-    @ExceptionHandler(DeliveryModificationException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public void conflict() {
-    }
-
-    @ExceptionHandler(DestinationDepartmentNotResolvedException.class)
-    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
-    public void destinationNotResolved() {
     }
 
     private DeliveryResponseDto response(final DeliverySnapshot delivery) {
