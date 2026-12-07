@@ -5,15 +5,12 @@ import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.helper.Result;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.supplier.domain.exception.DomainException;
-import com.warehouse.supplier.domain.exception.SupplierDepartmentAccessDeniedException;
 import com.warehouse.supplier.application.port.primary.SupplyPort;
 import com.warehouse.supplier.application.port.primary.command.*;
 import com.warehouse.supplier.application.port.primary.result.*;
 import com.warehouse.supplier.infrastructure.adapter.primary.dto.*;
 import com.warehouse.supplier.infrastructure.adapter.primary.mapper.RequestMapper;
 import com.warehouse.supplier.infrastructure.adapter.primary.mapper.ResponseMapper;
-import com.warehouse.supplier.infrastructure.adapter.secondary.exception.InfrastructureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -163,25 +160,5 @@ public class SupplierController {
     public ResponseEntity<?> getOneByCode(@PathVariable final String code) {
         final SupplierCode supplierCode = new SupplierCode(code);
         return ResponseEntity.ok(this.supplyPort.getOneByCode(supplierCode).map(ResponseMapper::map).orElse(null));
-    }
-
-    @ExceptionHandler(SupplierDepartmentAccessDeniedException.class)
-    public ResponseEntity<?> handleException(final SupplierDepartmentAccessDeniedException ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
-    }
-
-    @ExceptionHandler(DomainException.class)
-    public ResponseEntity<?> handleException(final DomainException ex) {
-        return ResponseEntity.badRequest().body(ex.getMessage());
-    }
-
-    @ExceptionHandler(InfrastructureException.class)
-    public ResponseEntity<?> handleException(final InfrastructureException ex) {
-        return ResponseEntity.badRequest().body(ex.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<?> handleException(final IllegalArgumentException ex) {
-        return ResponseEntity.badRequest().body(ex.getMessage());
     }
 }
