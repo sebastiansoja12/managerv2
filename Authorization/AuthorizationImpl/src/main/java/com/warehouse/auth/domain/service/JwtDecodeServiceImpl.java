@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.warehouse.auth.domain.provider.JwtKeys;
 import com.warehouse.auth.domain.provider.JwtProvider;
 import com.warehouse.auth.domain.vo.DecodedApiTenant;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.exceptionhandler.exception.RestException;
@@ -42,7 +43,7 @@ public class JwtDecodeServiceImpl implements JwtDecodeService {
                     .getBody();
 
             if (!ACCESS_TOKEN_TYPE.equals(claims.get("tokenType", String.class))) {
-                throw new RestException(401, "Invalid access token type");
+                throw new RestException(ProblemCode.INVALID_ACCESS_TOKEN, 401, "Invalid access token type");
             }
 
             final Long operatorId = extractLongClaim(claims, "operatorId", "operator_id");
@@ -51,7 +52,7 @@ public class JwtDecodeServiceImpl implements JwtDecodeService {
 
             return new DecodedApiTenant(userId, OperatorId.of(operatorId), username);
         } catch (JwtException | IllegalArgumentException e) {
-            throw new RestException(401, "Invalid or expired JWT token");
+            throw new RestException(ProblemCode.INVALID_ACCESS_TOKEN, 401, "Invalid or expired JWT token");
         }
     }
 

@@ -16,7 +16,6 @@ import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.auth.configuration.AuthCookieService;
 import com.warehouse.auth.domain.exception.AuthenticationErrorException;
-import com.warehouse.auth.domain.exception.ImpersonationConsentRequiredException;
 import com.warehouse.auth.domain.model.PlatformOwner;
 import com.warehouse.auth.domain.port.primary.PlatformOwnerAuthenticationPort;
 import com.warehouse.auth.domain.vo.ImpersonationSession;
@@ -128,13 +127,6 @@ public class PlatformOwnerAuthenticationController {
                 .cacheControl(CacheControl.noStore())
                 .body(new ImpersonationStartedDto(session.userId().value(), session.username(),
                         session.operatorId().value()));
-    }
-
-    @ExceptionHandler(ImpersonationConsentRequiredException.class)
-    public ResponseEntity<java.util.Map<String, String>> handleConsentRequired(
-            final ImpersonationConsentRequiredException exception) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(java.util.Map.of("reason", "CONSENT_" + exception.getReason(), "message", exception.getMessage()));
     }
 
     @ExceptionHandler(IllegalStateException.class)

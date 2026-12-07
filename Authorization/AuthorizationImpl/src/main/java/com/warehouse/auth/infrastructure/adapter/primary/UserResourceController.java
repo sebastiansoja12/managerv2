@@ -2,7 +2,6 @@ package com.warehouse.auth.infrastructure.adapter.primary;
 
 
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.auth.domain.exception.UserAccessDeniedException;
 import com.warehouse.auth.domain.helper.Result;
 import com.warehouse.auth.domain.model.CreateUserCommand;
 import com.warehouse.auth.domain.model.UpdateUserCommand;
@@ -14,8 +13,6 @@ import com.warehouse.auth.domain.service.JwtDecodeService;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.ResponseMapper;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.UserRequestMapper;
 import com.warehouse.auth.infrastructure.adapter.primary.validator.RoleValidator;
-import com.warehouse.auth.infrastructure.adapter.secondary.exception.BusinessException;
-import com.warehouse.auth.infrastructure.adapter.secondary.exception.TechnicalException;
 import com.warehouse.auth.infrastructure.dto.CreateUserApiRequest;
 import com.warehouse.auth.infrastructure.dto.UpdateUserApiRequest;
 import com.warehouse.auth.infrastructure.dto.UserDto;
@@ -154,15 +151,5 @@ public class UserResourceController {
 
     private UserDto map(final OrganizationUser user) {
         return responseMapper.map(user, userPort.getDepartmentCode(user.getDepartmentId()));
-    }
-
-    @ExceptionHandler(UserAccessDeniedException.class)
-    public ResponseEntity<String> handleUserAccessDeniedException(final UserAccessDeniedException exception) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(exception = {BusinessException.class, TechnicalException.class})
-    public ResponseEntity<?> handleUserNotFoundException() {
-        return ResponseEntity.notFound().build();
     }
 }

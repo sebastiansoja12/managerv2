@@ -2,6 +2,7 @@ package com.warehouse.auth.configuration;
 
 import tools.jackson.databind.json.JsonMapper;
 import com.warehouse.commonassets.exception.ProblemDetails;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -24,7 +25,7 @@ public class UserAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PROBLEM_JSON_VALUE);
 		OBJECT_MAPPER.writeValue(response.getOutputStream(), ProblemDetails.fromException(
-                new ProblemDetailsException("about:blank", "Unauthorized", HttpServletResponse.SC_UNAUTHORIZED,
-                        "Authentication required"), request.getRequestURI()));
+                new ProblemDetailsException(ProblemCode.UNAUTHORIZED, HttpServletResponse.SC_UNAUTHORIZED,
+                        "Authentication required"), request.getRequestURI(), "Unauthorized"));
     }
 }
