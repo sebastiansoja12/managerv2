@@ -2,6 +2,7 @@ package com.warehouse.palletmanagement.infrastructure.adapter.secondary;
 
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.infrastructure.dto.CurrentUserAuthenticationDto;
@@ -123,7 +124,7 @@ class PalletHandlingManagerServiceClientAdapterTest {
         for (int index = 0; index < 3; index++) {
             assertThatThrownBy(() -> this.adapter.getByTrackingNumber(new PalletTrackingNumber("PAL404")))
                     .isInstanceOfSatisfying(PalletRequestRejectedException.class, exception -> {
-                        assertThat(exception.getCode()).isEqualTo("PALLET_NOT_FOUND");
+                        assertThat(exception.getCode()).isEqualTo(ProblemCode.PALLET_NOT_FOUND);
                         assertThat(exception.getStatus()).isEqualTo(404);
                     });
         }

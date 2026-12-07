@@ -1,5 +1,6 @@
 package com.warehouse.palletmanagement.application.port.primary;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.palletmanagement.application.service.PalletDocumentService;
 import com.warehouse.palletmanagement.application.service.PalletGrossWeightService;
 import com.warehouse.palletmanagement.application.service.PalletTransportService;
@@ -135,7 +136,7 @@ class PalletPortImplTest {
 
         assertThatThrownBy(() -> this.palletPort.createPallet(new CreatePalletCommand(List.of(new ShipmentId(1L)))))
                 .isInstanceOfSatisfying(PalletRequestRejectedException.class,
-                        exception -> assertThat(exception.getCode()).isEqualTo("SHIPMENT_NOT_PALLETIZABLE"));
+                        exception -> assertThat(exception.getCode()).isEqualTo(ProblemCode.SHIPMENT_NOT_PALLETIZABLE));
         verify(this.palletHandlingManagerServicePort, never()).createPallet(any());
     }
 
