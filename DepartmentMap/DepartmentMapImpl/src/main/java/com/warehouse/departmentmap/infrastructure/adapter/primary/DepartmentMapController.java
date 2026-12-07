@@ -1,6 +1,7 @@
 package com.warehouse.departmentmap.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessUserControl;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.departmentmap.application.port.primary.DepartmentMapPort;
 import com.warehouse.departmentmap.application.port.primary.PalletLocationPort;
@@ -112,7 +113,7 @@ public class DepartmentMapController {
         return this.palletLocationPort.findPalletLocation(DepartmentMapApiMapper.pallet(palletTrackingNumber))
                 .map(DepartmentMapApiMapper::map)
                 .map(ResponseEntity::ok)
-                .orElseThrow(() -> DepartmentMapException.notFound("PALLET_NOT_PLACED",
+                .orElseThrow(() -> DepartmentMapException.notFound(ProblemCode.PALLET_NOT_PLACED,
                         "Pallet " + palletTrackingNumber + " is not placed on any map"));
     }
 

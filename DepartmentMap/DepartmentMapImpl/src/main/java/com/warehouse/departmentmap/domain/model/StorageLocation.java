@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.domain.model;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
 import com.warehouse.commonassets.identificator.OperatorId;
@@ -61,7 +62,7 @@ public class StorageLocation {
 
     public void redefine(final StorageLocationDefinition definition) {
         if (definition.capacity() < pallets.size()) {
-            throw DepartmentMapException.conflict("CAPACITY_BELOW_OCCUPANCY", "Location " + code + " holds "
+            throw DepartmentMapException.conflict(ProblemCode.CAPACITY_BELOW_OCCUPANCY, "Location " + code + " holds "
                     + pallets.size() + " pallets, capacity cannot be reduced to " + definition.capacity());
         }
         this.code = definition.code();
@@ -75,18 +76,18 @@ public class StorageLocation {
             throw DepartmentMapException.invalid("Pallet number is required");
         }
         if (holds(palletTrackingNumber)) {
-            throw DepartmentMapException.conflict("PALLET_ALREADY_PLACED",
+            throw DepartmentMapException.conflict(ProblemCode.PALLET_ALREADY_PLACED,
                     "Pallet " + palletTrackingNumber.value() + " is already placed on location " + code);
         }
         final int freeSlots = freeSlots();
         if (freeSlots <= 0) {
-            throw DepartmentMapException.conflict("LOCATION_OCCUPIED", capacity == 1
+            throw DepartmentMapException.conflict(ProblemCode.LOCATION_OCCUPIED, capacity == 1
                     ? "Location " + code + " is already occupied by another pallet"
                     : "Location " + code + " is full (" + capacity + " pallets)");
         }
         final boolean matchesReservation = reservation != null && reservation.isFor(palletTrackingNumber);
         if (reservation != null && !matchesReservation && freeSlots <= 1) {
-            throw DepartmentMapException.conflict("LOCATION_RESERVED", "Location " + code + " is reserved"
+            throw DepartmentMapException.conflict(ProblemCode.LOCATION_RESERVED, "Location " + code + " is reserved"
                     + reservation.reservedPallet().map(pallet -> " for pallet " + pallet.value()).orElse(""));
         }
         final PalletPlacement placement = new PalletPlacement(PalletPlacementId.generate(), palletTrackingNumber,
@@ -100,7 +101,7 @@ public class StorageLocation {
 
     public PalletPlacement remove(final PalletTrackingNumber palletTrackingNumber) {
         final PalletPlacement placement = findPallet(palletTrackingNumber)
-                .orElseThrow(() -> DepartmentMapException.notFound("PALLET_NOT_ON_LOCATION",
+                .orElseThrow(() -> DepartmentMapException.notFound(ProblemCode.PALLET_NOT_ON_LOCATION,
                         "Pallet " + palletTrackingNumber.value() + " is not placed on location " + code));
         pallets.remove(placement);
         return placement;
@@ -111,11 +112,11 @@ public class StorageLocation {
                                        final UserId userId,
                                        final Instant now) {
         if (reservation != null) {
-            throw DepartmentMapException.conflict("LOCATION_ALREADY_RESERVED", "Location " + code
+            throw DepartmentMapException.conflict(ProblemCode.LOCATION_ALREADY_RESERVED, "Location " + code
                     + " is already reserved");
         }
         if (freeSlots() <= 0) {
-            throw DepartmentMapException.conflict("LOCATION_OCCUPIED", "Location " + code
+            throw DepartmentMapException.conflict(ProblemCode.LOCATION_OCCUPIED, "Location " + code
                     + " has no free slot to reserve");
         }
         if (palletTrackingNumber != null && holds(palletTrackingNumber)) {
@@ -128,7 +129,7 @@ public class StorageLocation {
 
     public LocationReservation cancelReservation() {
         if (reservation == null) {
-            throw DepartmentMapException.conflict("LOCATION_NOT_RESERVED", "Location " + code + " is not reserved");
+            throw DepartmentMapException.conflict(ProblemCode.LOCATION_NOT_RESERVED, "Location " + code + " is not reserved");
         }
         final LocationReservation cancelled = reservation;
         this.reservation = null;

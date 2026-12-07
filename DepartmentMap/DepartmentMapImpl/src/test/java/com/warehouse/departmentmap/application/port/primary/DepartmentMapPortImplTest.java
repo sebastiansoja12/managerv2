@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.application.port.primary;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
@@ -55,7 +56,7 @@ class DepartmentMapPortImplTest {
                 () -> departmentMapPort.createMap(new CreateDepartmentMapCommand(new DepartmentId(999L), "Hall", 10,
                         10, 1)));
 
-        assertEquals("DEPARTMENT_NOT_FOUND", exception.getCode());
+        assertEquals(ProblemCode.DEPARTMENT_NOT_FOUND, exception.getCode());
     }
 
     @Test
@@ -78,7 +79,7 @@ class DepartmentMapPortImplTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> departmentMapPort.saveLayout(mapId, layout(0L, List.of())));
 
-        assertEquals("MAP_VERSION_CONFLICT", exception.getCode());
+        assertEquals(ProblemCode.MAP_VERSION_CONFLICT, exception.getCode());
     }
 
     @Test
@@ -91,7 +92,7 @@ class DepartmentMapPortImplTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> departmentMapPort.saveLayout(mapId, layout(1L, List.of())));
 
-        assertEquals("LOCATION_NOT_EMPTY", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_NOT_EMPTY, exception.getCode());
         assertEquals(1, store.locationCount());
     }
 

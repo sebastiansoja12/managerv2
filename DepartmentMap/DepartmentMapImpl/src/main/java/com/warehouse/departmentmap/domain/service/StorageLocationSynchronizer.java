@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.domain.service;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.MapElementId;
 import com.warehouse.departmentmap.domain.exception.DepartmentMapException;
 import com.warehouse.departmentmap.domain.model.DepartmentMap;
@@ -25,7 +26,7 @@ public class StorageLocationSynchronizer {
             final StorageLocationDefinition definition = definitions.remove(location.getLocationId());
             if (definition == null) {
                 if (!location.isEmpty()) {
-                    throw DepartmentMapException.conflict("LOCATION_NOT_EMPTY", "Location " + location.getCode()
+                    throw DepartmentMapException.conflict(ProblemCode.LOCATION_NOT_EMPTY, "Location " + location.getCode()
                             + " still holds pallets and cannot be removed from the map");
                 }
                 removed.add(location);

@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.domain.model;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
@@ -124,7 +125,7 @@ public class DepartmentMap {
             throw DepartmentMapException.invalid("Map version is required");
         }
         if (!Objects.equals(this.version, expectedVersion)) {
-            throw DepartmentMapException.conflict("MAP_VERSION_CONFLICT",
+            throw DepartmentMapException.conflict(ProblemCode.MAP_VERSION_CONFLICT,
                     "Map " + name + " was changed by another user. Reload the map and apply your changes again");
         }
     }
