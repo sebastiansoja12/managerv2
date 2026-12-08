@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-08-process-logs-version" author="s-soja">
+        <addColumn tableName="process_logs">
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="2026-12-08-process-logs-rd-page-indexes" author="s-soja">
+        <createIndex indexName="idx_process_logs_rd_operator_created" tableName="process_logs_rd">
+            <column name="operator_id"/>
+            <column name="created_at" descending="true"/>
+        </createIndex>
+        <createIndex indexName="idx_process_logs_rd_operator_user_created" tableName="process_logs_rd">
+            <column name="operator_id"/>
+            <column name="user_id"/>
+            <column name="created_at" descending="true"/>
+        </createIndex>
+        <createIndex indexName="idx_communication_log_details_rd_operator_process" tableName="communication_log_details_rd">
+            <column name="operator_id"/>
+            <column name="process_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
