@@ -1,10 +1,23 @@
 package com.warehouse.shipment.infrastructure.adapter.primary.mapper;
 
+import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.List;
+
+import org.springframework.stereotype.Component;
+
+import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
+import com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand;
+import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
+import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
 import com.warehouse.shipment.domain.vo.Dimensions;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.RouteLogRecord;
@@ -12,23 +25,51 @@ import com.warehouse.shipment.domain.vo.RouteLogRecordDetail;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 import com.warehouse.shipment.domain.vo.Weight;
 import com.warehouse.shipment.domain.vo.WeightUnit;
+import com.warehouse.shipment.infrastructure.dto.ShipmentBillingPartyDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDimensionsDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDocumentDto;
-import com.warehouse.shipment.infrastructure.dto.ShipmentBillingPartyDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentPartyDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentPaymentReferenceDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentRejectRequestItemDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentRejectResponseItemDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRerouteDetailsDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentReturnResponseDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentTrackingDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentTrackingEventDto;
-import org.springframework.stereotype.Component;
-
-import java.math.BigDecimal;
-import java.util.Comparator;
-import java.util.List;
+import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
 
 @Component
 public class ShipmentApiServiceMapper {
+
+    public ShipmentDeliveryCommand mapRejection(final ShipmentRejectRequestItemDto rejection) {
+        return new ShipmentDeliveryCommand(new ShipmentId(rejection.shipmentId()), DeliveryMethod.COURIER, null,
+                DeliveryStatus.valueOf(rejection.deliveryStatus()));
+    }
+
+    public ShipmentRejectResponseItemDto mapRejection(final ShipmentRejectionResult rejection) {
+        return new ShipmentRejectResponseItemDto(rejection.shipmentId().getValue(),
+                rejection.newShipmentId().getValue(), true, true, null, value(rejection.newTrackingNumber()));
+    }
+
+    public ShipmentRejectResponseItemDto mapRejectionFailure(final ShipmentDeliveryCommand rejection,
+                                                             final RuntimeException failure) {
+        final Long shipmentId = rejection.getShipmentId().getValue();
+        return new ShipmentRejectResponseItemDto(shipmentId, shipmentId, false, false, failure.getMessage(), null);
+    }
+
+    public ShipmentReturnResponseDto mapReturn(final ShipmentReturnResult shipmentReturn) {
+        return new ShipmentReturnResponseDto(shipmentReturn.shipmentId(), shipmentReturn.returnShipmentId(),
+                value(shipmentReturn.returnTrackingNumber()));
+    }
+
+    public SourceShipmentDto mapSourceShipment(final ShipmentResult sourceShipment) {
+        return new SourceShipmentDto(sourceShipment.snapshot().shipmentId(), sourceShipment.snapshot().shipmentStatus());
+    }
+
+    private static String value(final TrackingNumber trackingNumber) {
+        return trackingNumber == null ? null : trackingNumber.value();
+    }
 
     public ShipmentDetailsDto map(final ShipmentResult shipment) {
         return new ShipmentDetailsDto(

@@ -33,6 +33,7 @@ import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.model.ShipmentFactory;
+import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
 import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.service.AddressValidationService;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
@@ -1191,7 +1192,7 @@ class ShipmentPortImplTest {
         sourceShipment.notifyShipmentReturned(returnShipmentId);
         final DepartmentId archivedOriginDepartmentId = new DepartmentId(4L);
         when(this.shipmentRepository.findById(returnShipmentId)).thenReturn(returnShipment);
-        when(this.shipmentRepository.findByShipmentRelatedId(returnShipmentId)).thenReturn(Optional.of(sourceShipment));
+        when(this.shipmentRepository.findSourceShipment(returnShipment)).thenReturn(Optional.of(sourceShipment));
         when(this.shipmentReadModelRepository.findDeliveryDetails(sourceShipment.getShipmentId())).thenReturn(
                 Optional.of(new ShipmentDeliveryDetails(archivedOriginDepartmentId, new DepartmentId(8L), null, null,
                         null)));
@@ -1206,12 +1207,22 @@ class ShipmentPortImplTest {
     void shouldFindSourceShipmentByRelatedShipmentId() {
         final ShipmentId returnedShipmentId = new ShipmentId(2L);
         final Shipment sourceShipment = DataTestCreator.shipment(returnedShipmentId, false);
-        when(this.shipmentRepository.findByShipmentRelatedId(returnedShipmentId)).thenReturn(Optional.of(sourceShipment));
+        final Shipment returnedShipment = ShipmentFixture.builder().shipmentId(returnedShipmentId).build();
+        when(this.shipmentRepository.findAllByIds(List.of(returnedShipmentId))).thenReturn(List.of(returnedShipment));
+        when(this.shipmentRepository.findSourceShipment(returnedShipment)).thenReturn(Optional.of(sourceShipment));
 
         final Optional<ShipmentResult> result = this.shipmentPort.findSourceShipment(returnedShipmentId);
 
         assertTrue(result.isPresent());
         assertEquals(sourceShipment.getShipmentId(), result.get().snapshot().shipmentId());
+    }
+
+    @Test
+    void shouldFindNoSourceShipmentOfUnknownShipment() {
+        when(this.shipmentRepository.findAllByIds(List.of(new ShipmentId(404L)))).thenReturn(List.of());
+
+        assertTrue(this.shipmentPort.findSourceShipment(new ShipmentId(404L)).isEmpty());
+        verify(this.shipmentRepository, never()).findSourceShipment(any());
     }
 
     @Test
@@ -1407,5 +1418,61 @@ class ShipmentPortImplTest {
         assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus());
         verify(shipmentRepository, times(1)).createOrUpdate(shipment);
         verify(domainEventPublisher, times(1)).publish(any(com.warehouse.shipment.domain.event.ShipmentStatusChanged.class));
+    }
+
+    @Test
+    void shouldRejectShipmentAndKeepItsOwnIdWhenNoShipmentWasDerived() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentId(new ShipmentId(1L))
+                .trackingNumber(new TrackingNumber("FTM-1")).build();
+        givenRejection(shipment);
+
+        final ShipmentRejectionResult result = shipmentPort.rejectShipment(rejection(1L));
+
+        assertEquals(new ShipmentRejectionResult(new ShipmentId(1L), new ShipmentId(1L), new TrackingNumber("FTM-1")),
+                result);
+    }
+
+    @Test
+    void shouldRejectShipmentAndReturnDerivedShipmentWithItsTrackingNumber() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentId(new ShipmentId(1L))
+                .shipmentRelatedId(new ShipmentId(99L)).build();
+        givenRejection(shipment);
+        when(this.shipmentRepository.findAllByIds(List.of(new ShipmentId(99L)))).thenReturn(List.of(
+                ShipmentFixture.builder().shipmentId(new ShipmentId(99L))
+                        .trackingNumber(new TrackingNumber("FTM-REDIRECT-99")).build()));
+
+        final ShipmentRejectionResult result = shipmentPort.rejectShipment(rejection(1L));
+
+        assertEquals(new ShipmentId(99L), result.newShipmentId());
+        assertEquals(new TrackingNumber("FTM-REDIRECT-99"), result.newTrackingNumber());
+    }
+
+    @Test
+    void shouldRejectShipmentWithoutTrackingNumberWhenDerivedShipmentIsNotStoredYet() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentId(new ShipmentId(1L))
+                .shipmentRelatedId(new ShipmentId(98L)).build();
+        givenRejection(shipment);
+        when(this.shipmentRepository.findAllByIds(List.of(new ShipmentId(98L)))).thenReturn(List.of());
+
+        final ShipmentRejectionResult result = shipmentPort.rejectShipment(rejection(1L));
+
+        assertEquals(new ShipmentId(98L), result.newShipmentId());
+        assertNull(result.newTrackingNumber());
+    }
+
+    private void givenRejection(final Shipment shipment) {
+        final com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrategy strategy =
+                mock(com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrategy.class);
+        when(this.shipmentRepository.findById(shipment.getShipmentId())).thenReturn(shipment);
+        when(this.shipmentDeliveryStrategyResolver.resolve(com.warehouse.commonassets.enumeration.DeliveryStatus.REJECTED))
+                .thenReturn(strategy);
+        when(strategy.process(shipment)).thenReturn(Optional.empty());
+    }
+
+    private static com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand rejection(
+            final long shipmentId) {
+        return new com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand(
+                new ShipmentId(shipmentId), DeliveryMethod.COURIER, null,
+                com.warehouse.commonassets.enumeration.DeliveryStatus.REJECTED);
     }
 }

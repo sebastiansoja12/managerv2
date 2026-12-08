@@ -22,7 +22,7 @@ public interface ShipmentRepository {
 
     Optional<ShipmentId> findIdByExternalId(final ExternalId<String> externalId);
 
-    Optional<Shipment> findByShipmentRelatedId(final ShipmentId shipmentRelatedId);
+    Optional<Shipment> findSourceShipment(final Shipment derivedShipment);
 
     Shipment findByTrackingNumber(final TrackingNumber trackingNumber);
 

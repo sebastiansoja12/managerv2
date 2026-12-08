@@ -34,7 +34,9 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand;
+import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
 import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
@@ -52,6 +54,7 @@ import com.warehouse.shipment.infrastructure.dto.ShipmentRejectRequestDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectRequestItemDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectResponseDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectResponseItemDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentReturnResponseDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentTrackingDto;
 import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
 
@@ -87,57 +90,30 @@ class ShipmentApiServiceAdapterTest {
     }
 
     @Test
-    void shouldRejectShipmentAndReturnOriginalIdWhenRelationIsMissing() {
-        when(this.shipmentPort.loadShipment(new ShipmentId(1L))).thenReturn(shipmentResult(null));
+    void shouldMapRejectionResultToResponse() {
+        when(this.shipmentPort.rejectShipment(org.mockito.ArgumentMatchers.any(ShipmentDeliveryCommand.class)))
+                .thenReturn(new ShipmentRejectionResult(new ShipmentId(1L), new ShipmentId(99L),
+                        new TrackingNumber("FTM-REDIRECT-99")));
 
         final ShipmentRejectResponseItemDto response = reject(1L, "REJECTED").shipments().getFirst();
 
         assertEquals(1L, response.shipmentId());
-        assertEquals(1L, response.newShipmentId());
+        assertEquals(99L, response.newShipmentId());
+        assertEquals("FTM-REDIRECT-99", response.newTrackingNumber());
         assertTrue(response.loggedInTracker());
         assertTrue(response.success());
         assertNull(response.errorMessage());
     }
 
     @Test
-    void shouldReturnRelatedShipmentIdAfterRejection() {
-        when(this.shipmentPort.loadShipment(new ShipmentId(1L)))
-                .thenReturn(shipmentResult(new ShipmentId(99L)));
-        when(this.shipmentPort.loadShipment(new ShipmentId(99L)))
-                .thenReturn(new ShipmentResult(ShipmentFixture.builder()
-                        .shipmentId(new ShipmentId(99L))
-                        .trackingNumber(new TrackingNumber("FTM-REDIRECT-99"))
-                        .build()
-                        .snapshot()));
-
-        final ShipmentRejectResponseItemDto response = reject(1L, "REJECTED").shipments().getFirst();
-
-        assertEquals(99L, response.newShipmentId());
-        assertEquals("FTM-REDIRECT-99", response.newTrackingNumber());
-        assertTrue(response.success());
-    }
-
-    @Test
-    void shouldKeepRejectionSuccessfulWhenRelatedShipmentCannotBeLoaded() {
-        when(this.shipmentPort.loadShipment(new ShipmentId(1L)))
-                .thenReturn(shipmentResult(new ShipmentId(98L)));
-
-        final ShipmentRejectResponseItemDto response = reject(1L, "REJECTED").shipments().getFirst();
-
-        assertEquals(98L, response.newShipmentId());
-        assertNull(response.newTrackingNumber());
-        assertTrue(response.success());
-    }
-
-    @Test
     void shouldMapRejectionRequestToDeliveryCommand() {
-        when(this.shipmentPort.loadShipment(new ShipmentId(7L))).thenReturn(shipmentResult(null));
         final ArgumentCaptor<ShipmentDeliveryCommand> commandCaptor =
                 ArgumentCaptor.forClass(ShipmentDeliveryCommand.class);
+        when(this.shipmentPort.rejectShipment(commandCaptor.capture()))
+                .thenReturn(new ShipmentRejectionResult(new ShipmentId(7L), new ShipmentId(7L), null));
 
         reject(7L, "REJECTED");
 
-        verify(this.shipmentPort).processShipmentDelivery(commandCaptor.capture());
         assertEquals(new ShipmentId(7L), commandCaptor.getValue().getShipmentId());
         assertEquals(DeliveryMethod.COURIER, commandCaptor.getValue().getDeliveryMethod());
         assertEquals(DeliveryStatus.REJECTED, commandCaptor.getValue().getDeliveryStatus());
@@ -146,7 +122,7 @@ class ShipmentApiServiceAdapterTest {
     @Test
     void shouldReturnFailureResponseWhenPortRejectsOperation() {
         doThrow(new IllegalStateException("Cannot reject shipment"))
-                .when(this.shipmentPort).processShipmentDelivery(
+                .when(this.shipmentPort).rejectShipment(
                         org.mockito.ArgumentMatchers.any(ShipmentDeliveryCommand.class));
 
         final ShipmentRejectResponseItemDto response = reject(5L, "REJECTED").shipments().getFirst();
@@ -156,6 +132,18 @@ class ShipmentApiServiceAdapterTest {
         assertFalse(response.loggedInTracker());
         assertFalse(response.success());
         assertEquals("Cannot reject shipment", response.errorMessage());
+    }
+
+    @Test
+    void shouldMapReturnResultToResponse() {
+        when(this.shipmentPort.returnShipment(new ShipmentId(3L)))
+                .thenReturn(new ShipmentReturnResult(new ShipmentId(3L), new ShipmentId(30L),
+                        new TrackingNumber("FTM-RETURN-30")));
+
+        final ShipmentReturnResponseDto response = this.adapter.returnShipment(new ShipmentId(3L));
+
+        assertEquals(new ShipmentId(30L), response.newShipmentId());
+        assertEquals("FTM-RETURN-30", response.newTrackingNumber());
     }
 
     private ShipmentRejectResponseDto reject(final long shipmentId, final String deliveryStatus) {

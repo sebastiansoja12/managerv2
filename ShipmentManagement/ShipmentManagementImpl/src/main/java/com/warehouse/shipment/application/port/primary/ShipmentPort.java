@@ -18,7 +18,9 @@ import com.warehouse.commonassets.identificator.*;
 import com.warehouse.shipment.application.port.primary.command.*;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
 import com.warehouse.shipment.domain.enumeration.PersonType;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
@@ -91,6 +93,8 @@ public interface ShipmentPort {
 
     void processShipmentDelivery(final ShipmentDeliveryCommand command);
 
+    ShipmentRejectionResult rejectShipment(final ShipmentDeliveryCommand command);
+
     void cancel(final ShipmentId shipmentId);
 
     void markLost(final ShipmentId shipmentId);
@@ -115,6 +119,8 @@ public interface ShipmentPort {
     void redirectShipmentToSender(final ShipmentId shipmentId);
 
     void markReturned(final ShipmentId shipmentId);
+
+    ShipmentReturnResult returnShipment(final ShipmentId shipmentId);
 
     void markReturned(final ShipmentId shipmentId, final ShipmentId returnShipmentId);
 

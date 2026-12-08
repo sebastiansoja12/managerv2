@@ -687,8 +687,8 @@ public class Shipment {
                                       final ShipmentStatus shipmentStatus, final ShipmentPriority shipmentPriority,
                                       final ExternalId<UUID> externalShipmentId) {
         final LocalDateTime now = LocalDateTime.now();
-        return new Shipment(reversedShipmentId, this.recipient, this.sender, shipmentStatus, ShipmentType.PARENT,
-                null, this.price, now, now, false, Boolean.TRUE.equals(this.signatureRequired), shipmentPriority,
+        return new Shipment(reversedShipmentId, this.recipient, this.sender, shipmentStatus, ShipmentType.CHILD,
+                this.shipmentId, this.price, now, now, false, Boolean.TRUE.equals(this.signatureRequired), shipmentPriority,
                 trackingNumber, externalShipmentId, null, null, null, this.dimensions, this.weight,
                 this.customerReference, this.contentDescription, this.declaredValue, this.serviceLevel,
                 this.packagingType, this.source, PaymentState.NOT_REQUIRED, null, null, null);

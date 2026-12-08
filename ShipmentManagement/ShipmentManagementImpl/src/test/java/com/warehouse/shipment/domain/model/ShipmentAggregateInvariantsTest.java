@@ -265,8 +265,8 @@ class ShipmentAggregateInvariantsTest {
 
         assertThat(redirected).isNotSameAs(source);
         assertThat(redirected.getShipmentId()).isEqualTo(RELATED_SHIPMENT_ID);
-        assertThat(redirected.getShipmentType()).isEqualTo(ShipmentType.PARENT);
-        assertThat(redirected.getShipmentRelatedId()).isNull();
+        assertThat(redirected.getShipmentType()).isEqualTo(ShipmentType.CHILD);
+        assertThat(redirected.getShipmentRelatedId()).isEqualTo(SHIPMENT_ID);
         assertThat(redirected.getLocked()).isFalse();
         assertThat(redirected.getAcceptedAt()).isNull();
         assertThat(redirected.getVersion()).isNull();
