@@ -5,9 +5,9 @@ import java.util.List;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ProcessId;
-import com.warehouse.process.domain.model.CommunicationLogDetail;
 import com.warehouse.process.domain.model.DeviceInformation;
-import com.warehouse.process.domain.model.ProcessLog;
+import com.warehouse.process.domain.vo.CommunicationLogState;
+import com.warehouse.process.domain.vo.ProcessLogSnapshot;
 import com.warehouse.process.infrastructure.dto.DepartmentCodeDto;
 import com.warehouse.process.infrastructure.dto.DeviceIdDto;
 import com.warehouse.process.infrastructure.dto.ProcessDetailsDto;
@@ -22,14 +22,14 @@ public abstract class ResponseMapper {
         return new ProcessIdDto(processId.value());
     }
 
-    public static ProcessDetailsDto map(final ProcessLog processLog) {
-        final DeviceInformation deviceInformation = processLog.getDeviceInformation();
+    public static ProcessDetailsDto map(final ProcessLogSnapshot processLog) {
+        final DeviceInformation deviceInformation = processLog.deviceInformation();
         return new ProcessDetailsDto(
-                map(processLog.getProcessId()),
-                processLog.getStatus() != null ? ProcessStatusDto.valueOf(processLog.getStatus().name()) : null,
-                processLog.getCreatedAt(),
-                processLog.getModifiedAt(),
-                processLog.getFaultDescription(),
+                map(processLog.processId()),
+                processLog.status() != null ? ProcessStatusDto.valueOf(processLog.status().name()) : null,
+                processLog.createdAt(),
+                processLog.modifiedAt(),
+                processLog.faultDescription(),
                 deviceInformation != null && deviceInformation.deviceId() != null
                         ? new DeviceIdDto(deviceInformation.deviceId().value())
                         : null,
@@ -40,20 +40,19 @@ public abstract class ResponseMapper {
                 mapSteps(processLog));
     }
 
-    private static List<ProcessStepDto> mapSteps(final ProcessLog processLog) {
-        return processLog.getCommunicationLogDetails()
-                .getCommunicationLogDetails()
+    private static List<ProcessStepDto> mapSteps(final ProcessLogSnapshot processLog) {
+        return processLog.communicationLogs()
                 .stream()
-                .sorted(Comparator.comparing(CommunicationLogDetail::getCreatedAt,
+                .sorted(Comparator.comparing(CommunicationLogState::createdAt,
                         Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(detail -> new ProcessStepDto(
-                        detail.getCreatedAt(),
-                        detail.getProcessType(),
-                        detail.getServiceType(),
-                        detail.getSourceService(),
-                        detail.getTargetService(),
-                        map(detail.getDepartmentCode()),
-                        detail.getFaultDescription()))
+                        detail.createdAt(),
+                        detail.processType(),
+                        detail.serviceType(),
+                        detail.sourceService(),
+                        detail.targetService(),
+                        map(detail.departmentCode()),
+                        detail.faultDescription()))
                 .toList();
     }
 

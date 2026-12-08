@@ -4,25 +4,21 @@ import java.time.Instant;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
+import com.warehouse.commonassets.identificator.CommunicationLogId;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
-import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.process.domain.vo.CommunicationLogId;
+import com.warehouse.commonassets.model.BelongsToOperator;
 
 import jakarta.persistence.*;
 
 @MappedSuperclass
 @Access(AccessType.FIELD)
-public abstract class CommunicationLogBaseEntity {
+public abstract class CommunicationLogBaseEntity extends BelongsToOperator {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "communication_log_id", nullable = false))
     private CommunicationLogId communicationLogId;
-
-    @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "operator_id"))
-    private OperatorId operatorId;
 
     @Column(name = "device_id")
     @AttributeOverride(name = "value", column = @Column(name = "device_id"))
@@ -74,7 +70,6 @@ public abstract class CommunicationLogBaseEntity {
 
     protected CommunicationLogBaseEntity(final CommunicationLogBaseEntityBuilder<?, ?> builder) {
         this.communicationLogId = builder.communicationLogId;
-        this.operatorId = builder.operatorId;
         this.deviceId = builder.deviceId;
         this.processType = builder.processType;
         this.serviceType = builder.serviceType;
@@ -91,7 +86,6 @@ public abstract class CommunicationLogBaseEntity {
     }
 
     public CommunicationLogId getCommunicationLogId() { return communicationLogId; }
-    public OperatorId getOperatorId() { return operatorId; }
     public DeviceId getDeviceId() { return deviceId; }
     public ProcessType getProcessType() { return processType; }
     public ServiceType getServiceType() { return serviceType; }
@@ -105,10 +99,6 @@ public abstract class CommunicationLogBaseEntity {
     public String getFaultDescription() { return faultDescription; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
-
-    public void assignOperator(final OperatorId operatorId) {
-        this.operatorId = operatorId;
-    }
 
     @Override
     public boolean equals(Object o) {
@@ -126,7 +116,6 @@ public abstract class CommunicationLogBaseEntity {
     public abstract static class CommunicationLogBaseEntityBuilder<T extends CommunicationLogBaseEntity, B extends CommunicationLogBaseEntityBuilder<T, B>> {
 
         private CommunicationLogId communicationLogId;
-        private OperatorId operatorId;
         private DeviceId deviceId;
         private ProcessType processType;
         private ServiceType serviceType;
@@ -143,11 +132,6 @@ public abstract class CommunicationLogBaseEntity {
 
         public B communicationLogId(final CommunicationLogId communicationLogId) {
             this.communicationLogId = communicationLogId;
-            return self();
-        }
-
-        public B operatorId(final OperatorId operatorId) {
-            this.operatorId = operatorId;
             return self();
         }
 

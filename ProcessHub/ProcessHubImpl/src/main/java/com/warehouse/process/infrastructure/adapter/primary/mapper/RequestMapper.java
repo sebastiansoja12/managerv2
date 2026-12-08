@@ -2,20 +2,17 @@ package com.warehouse.process.infrastructure.adapter.primary.mapper;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.enumeration.DeviceUserType;
+import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.identificator.*;
-import com.warehouse.process.domain.enumeration.ProcessStatus;
+import com.warehouse.process.application.port.primary.command.InitializeProcessCommand;
 import com.warehouse.process.domain.model.DeviceInformation;
-import com.warehouse.process.domain.model.InitializeProcessCommand;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
 import com.warehouse.process.infrastructure.dto.*;
 
 public abstract class RequestMapper {
 
     public static InitializeProcessCommand map(final InitializeProcessRequestDto request, final OperatorId operatorId) {
-        return InitializeProcessCommand.builder()
-                .request(request.request())
-                .deviceInformation(map(request.deviceInformation(), operatorId))
-                .build();
+        return new InitializeProcessCommand(request.request(), map(request.deviceInformation(), operatorId));
     }
 
     public static DeviceInformation map(final DeviceInformationDto deviceInformation, final OperatorId operatorId) {
@@ -35,10 +32,6 @@ public abstract class RequestMapper {
 
     public static ProcessId map(final ProcessLogId processLogId) {
         return new ProcessId(processLogId.value());
-    }
-
-    public static ProcessId map(final ProcessId processId) {
-        return processId;
     }
 
 	public static ShipmentUpdated map(final ShipmentUpdateDto shipmentUpdate, final OperatorId operatorId) {

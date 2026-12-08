@@ -1,9 +1,10 @@
 package com.warehouse.process.infrastructure.adapter.primary;
 
+import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.exception.ProcessException;
 import com.warehouse.commonassets.exception.ProcessFailureDetails;
-import com.warehouse.process.domain.enumeration.ProcessStatus;
-import com.warehouse.process.domain.port.primary.ProcessPort;
+import com.warehouse.process.application.port.primary.ProcessPort;
+import com.warehouse.process.application.port.primary.command.FinishProcessCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -28,8 +29,7 @@ public class ProcessFailureHandler {
                 failureDetails.getOccurredAt(),
                 failureDetails.getExceptionMessage(),
                 ex);
-        this.processPort.finishProcess(
-                failureDetails.getProcessId(), ProcessStatus.FAILURE, failureDetails.getExceptionMessage()
-        );
+        this.processPort.finish(new FinishProcessCommand(
+                failureDetails.getProcessId(), ProcessStatus.FAILURE, failureDetails.getExceptionMessage()));
     }
 }

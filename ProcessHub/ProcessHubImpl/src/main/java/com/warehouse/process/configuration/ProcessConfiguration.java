@@ -1,72 +1,98 @@
 package com.warehouse.process.configuration;
 
-import com.warehouse.auth.CurrentOperatorService;
-import com.warehouse.auth.CurrentUserApiService;
-import com.warehouse.auth.UserApiService;
-import com.warehouse.process.domain.port.secondary.UserServicePort;
-import com.warehouse.process.domain.port.secondary.CurrentUserServicePort;
-import com.warehouse.process.infrastructure.adapter.secondary.*;
+import java.time.Clock;
+
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.auth.CurrentUserApiService;
+import com.warehouse.auth.UserApiService;
+import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.process.ProcessHubApiService;
-import com.warehouse.process.domain.port.primary.ProcessPort;
-import com.warehouse.process.domain.port.primary.ProcessPortImpl;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.domain.port.secondary.ProcessRepository;
-import com.warehouse.process.domain.port.secondary.ProcessLogReadModelRepository;
-import com.warehouse.process.domain.service.ProcessLogReadModelSyncService;
-import com.warehouse.process.domain.service.ProcessLogReadModelSyncServiceImpl;
-import com.warehouse.process.domain.service.ProcessService;
-import com.warehouse.process.domain.service.ProcessServiceImpl;
+import com.warehouse.process.application.port.primary.ProcessPort;
+import com.warehouse.process.application.port.primary.ProcessPortImpl;
+import com.warehouse.process.application.port.primary.ProcessQueryPort;
+import com.warehouse.process.application.port.primary.ProcessQueryPortImpl;
+import com.warehouse.process.application.port.primary.ProcessReadModelSyncPort;
+import com.warehouse.process.application.port.secondary.CurrentUserServicePort;
+import com.warehouse.process.application.port.secondary.ProcessReadModelRepository;
+import com.warehouse.process.application.port.secondary.ProcessRepository;
+import com.warehouse.process.application.port.secondary.UserServicePort;
+import com.warehouse.process.application.service.ProcessReadModelSyncServiceImpl;
+import com.warehouse.process.domain.model.ProcessLogFactory;
 import com.warehouse.process.infrastructure.adapter.primary.ProcessResourceAdapter;
+import com.warehouse.process.infrastructure.adapter.secondary.CurrentUserServiceAdapter;
+import com.warehouse.process.infrastructure.adapter.secondary.ProcessHubEventPublisherImpl;
+import com.warehouse.process.infrastructure.adapter.secondary.ProcessReadModelRepositoryImpl;
+import com.warehouse.process.infrastructure.adapter.secondary.ProcessRepositoryImpl;
+import com.warehouse.process.infrastructure.adapter.secondary.UserServiceAdapter;
+import com.warehouse.process.infrastructure.adapter.secondary.entity.read.CommunicationLogReadEntity;
+import com.warehouse.process.infrastructure.adapter.secondary.entity.read.ProcessLogReadEntity;
+import com.warehouse.process.infrastructure.adapter.secondary.entity.write.ProcessLogWriteEntity;
+import com.warehouse.process.infrastructure.adapter.secondary.mapper.ProcessLogEntityMapper;
 
 @Configuration
 public class ProcessConfiguration {
 
     @Bean
-    public ProcessRepository processRepository(final ProcessLogReadRepository readRepository,
-                                               final ProcessLogWriteRepository writeRepository) {
-        return new ProcessRepositoryImpl(readRepository, writeRepository);
+    public ProcessLogEntityMapper processLogEntityMapper() {
+        return new ProcessLogEntityMapper();
     }
 
     @Bean
-    public ProcessLogReadModelRepository processLogReadModelRepository(
-            final ProcessLogReadRepository processLogReadRepository) {
-        return new ProcessLogReadModelRepositoryImpl(processLogReadRepository);
+    public ProcessRepository processRepository(final OperatorFilteredRepository<ProcessLogWriteEntity> repository,
+                                               final ProcessLogEntityMapper processLogEntityMapper) {
+        return new ProcessRepositoryImpl(repository, processLogEntityMapper);
     }
 
     @Bean
-    public ProcessLogReadModelSyncService processLogReadModelSyncService(
-            final ProcessLogReadModelRepository processLogReadModelRepository) {
-        return new ProcessLogReadModelSyncServiceImpl(processLogReadModelRepository);
+    public ProcessReadModelRepository processReadModelRepository(
+            final OperatorFilteredRepository<ProcessLogReadEntity> processLogs,
+            final OperatorFilteredRepository<CommunicationLogReadEntity> communicationLogs,
+            final ProcessLogEntityMapper processLogEntityMapper) {
+        return new ProcessReadModelRepositoryImpl(processLogs, communicationLogs, processLogEntityMapper);
     }
 
     @Bean
-    public ProcessPort processPort(final ProcessService processService) {
-        return new ProcessPortImpl(processService);
+    public ProcessPort processPort(final ProcessRepository processRepository,
+                                   final DomainEventPublisher domainEventPublisher,
+                                   final CurrentUserServicePort currentUserServicePort) {
+        return new ProcessPortImpl(new ProcessLogFactory(Clock.systemUTC()), processRepository, domainEventPublisher,
+                currentUserServicePort, Clock.systemUTC());
     }
 
     @Bean
-    public ProcessService processService(final ProcessRepository processRepository,
-                                         final CurrentUserServicePort currentUserServicePort) {
-        return new ProcessServiceImpl(processRepository, currentUserServicePort);
+    public ProcessQueryPort processQueryPort(final ProcessRepository processRepository,
+                                             final ProcessReadModelRepository processReadModelRepository,
+                                             final CurrentUserServicePort currentUserServicePort,
+                                             final UserServicePort processUserServicePort) {
+        return new ProcessQueryPortImpl(processRepository, processReadModelRepository, currentUserServicePort,
+                processUserServicePort);
     }
 
     @Bean
-    public ProcessHubApiService processHubApiService(final ProcessPort processPort, final CurrentOperatorService currentOperatorService) {
-        return new ProcessResourceAdapter(processPort, currentOperatorService);
+    public ProcessReadModelSyncPort processReadModelSyncPort(final ProcessReadModelRepository processReadModelRepository) {
+        return new ProcessReadModelSyncServiceImpl(processReadModelRepository);
     }
 
     @Bean
-    public ProcessHubEventPublisher processHubEventPublisherPort(
-            final ApplicationEventPublisher eventPublisher) {
+    public ProcessHubApiService processHubApiService(final ProcessPort processPort,
+                                                     final ProcessQueryPort processQueryPort,
+                                                     final CurrentOperatorService currentOperatorService) {
+        return new ProcessResourceAdapter(processPort, processQueryPort, currentOperatorService);
+    }
+
+    @Bean
+    public ProcessHubEventPublisher processHubEventPublisherPort(final ApplicationEventPublisher eventPublisher) {
         return new ProcessHubEventPublisherImpl(eventPublisher);
     }
 
     @Bean
-    public CurrentUserServicePort currentUserServicePort(final CurrentUserApiService currentUserApiService) {
+    public CurrentUserServicePort processCurrentUserServicePort(final CurrentUserApiService currentUserApiService) {
         return new CurrentUserServiceAdapter(currentUserApiService);
     }
 

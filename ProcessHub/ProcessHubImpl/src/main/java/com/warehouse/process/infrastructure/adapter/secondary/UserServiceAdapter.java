@@ -3,7 +3,7 @@ package com.warehouse.process.infrastructure.adapter.secondary;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.auth.infrastructure.dto.UserDto;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.process.domain.port.secondary.UserServicePort;
+import com.warehouse.process.application.port.secondary.UserServicePort;
 
 public class UserServiceAdapter implements UserServicePort {
 

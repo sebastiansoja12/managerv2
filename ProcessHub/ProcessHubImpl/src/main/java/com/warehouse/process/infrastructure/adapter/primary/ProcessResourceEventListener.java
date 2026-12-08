@@ -2,37 +2,45 @@ package com.warehouse.process.infrastructure.adapter.primary;
 
 import java.time.format.DateTimeFormatter;
 
-import org.springframework.context.event.EventListener;
-import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-
-import com.warehouse.auth.CurrentOperatorService;
-import com.warehouse.commonassets.identificator.ProcessId;
-import com.warehouse.process.domain.enumeration.ProcessStatus;
-import com.warehouse.process.domain.model.ProcessDeviceValidatedCommand;
-import com.warehouse.process.domain.port.primary.ProcessPort;
-import com.warehouse.process.domain.vo.ChangeResponseProcessCommand;
-import com.warehouse.process.domain.vo.ProcessCommunication;
-import com.warehouse.process.domain.vo.ShipmentRejected;
-import com.warehouse.process.domain.vo.ShipmentUpdated;
-import com.warehouse.process.infrastructure.adapter.primary.mapper.RequestMapper;
-import com.warehouse.process.infrastructure.dto.ShipmentUpdateDto;
-import com.warehouse.process.infrastructure.event.*;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
+
+import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.commonassets.enumeration.ProcessStatus;
+import com.warehouse.commonassets.enumeration.ProcessType;
+import com.warehouse.commonassets.identificator.ProcessId;
+import com.warehouse.process.application.port.primary.ProcessPort;
+import com.warehouse.process.application.port.primary.command.ChangeProcessResponseCommand;
+import com.warehouse.process.application.port.primary.command.FinishProcessCommand;
+import com.warehouse.process.application.port.primary.command.RecordCommunicationCommand;
+import com.warehouse.process.application.port.primary.command.RecordDeviceValidationCommand;
+import com.warehouse.process.application.port.primary.command.RecordShipmentRejectionCommand;
+import com.warehouse.process.application.port.primary.command.RecordShipmentUpdateCommand;
+import com.warehouse.process.domain.vo.DeviceValidation;
+import com.warehouse.process.domain.vo.ProcessCommunication;
+import com.warehouse.process.domain.vo.ShipmentRejected;
+import com.warehouse.process.infrastructure.adapter.primary.mapper.RequestMapper;
+import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ProcessDeviceValidatedEvent;
+import com.warehouse.process.infrastructure.event.ProcessFinishEvent;
+import com.warehouse.process.infrastructure.event.ProcessLogEvent;
+import com.warehouse.process.infrastructure.event.ProcessResponseChangedEvent;
+import com.warehouse.process.infrastructure.event.ProcessShipmentRejectedEvent;
+import com.warehouse.process.infrastructure.event.ProcessShipmentRejectedFailedEvent;
+import com.warehouse.process.infrastructure.event.ProcessShipmentUpdatedEvent;
 
 @Component
-@ControllerAdvice
 public class ProcessResourceEventListener {
 
     private static final Logger log = LoggerFactory.getLogger(ProcessResourceEventListener.class);
 
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss.SSSS");
+
     private final ProcessPort processPort;
 
     private final CurrentOperatorService currentOperatorService;
-
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss.SSSS");
 
     public ProcessResourceEventListener(final ProcessPort processPort, final CurrentOperatorService currentOperatorService) {
         this.processPort = processPort;
@@ -42,18 +50,15 @@ public class ProcessResourceEventListener {
     @EventListener
     public void handle(final ProcessFinishEvent event) {
         logEvent(event);
-        final ProcessStatus processStatus = RequestMapper.map(event.getProcessStatus());
-        final ProcessId processId = RequestMapper.map(event.getProcessLogId());
-        this.processPort.finishProcess(processId, processStatus, event.getFaultDescription());
+        this.processPort.finish(new FinishProcessCommand(event.getProcessLogId(),
+                RequestMapper.map(event.getProcessStatus()), event.getFaultDescription()));
     }
 
     @EventListener
     public void handle(final ProcessShipmentUpdatedEvent event) {
         logEvent(event);
-        final ProcessId processId = RequestMapper.map(event.getProcessLogId());
-        final ShipmentUpdateDto shipmentUpdate = event.getShipmentUpdate();
-        final ShipmentUpdated shipmentUpdated = RequestMapper.map(shipmentUpdate, currentOperatorService.getCurrentOperatorId());
-        this.processPort.assignShipmentUpdated(processId, shipmentUpdated);
+        this.processPort.recordShipmentUpdate(new RecordShipmentUpdateCommand(event.getProcessLogId(),
+                RequestMapper.map(event.getShipmentUpdate(), this.currentOperatorService.getCurrentOperatorId())));
     }
 
     @EventListener
@@ -62,66 +67,44 @@ public class ProcessResourceEventListener {
             return;
         }
         logEvent(event);
-        final ProcessId processId = RequestMapper.map(event.getProcessLogId());
-        this.processPort.assignShipmentRejected(processId, new ShipmentRejected(
-                event.getServiceType(),
-                com.warehouse.commonassets.enumeration.ProcessType.REJECT,
-                event.getRequest(),
-                event.getResponse(),
-                null
-        ));
+        this.processPort.recordShipmentRejection(new RecordShipmentRejectionCommand(
+                event.getProcessLogId(),
+                new ShipmentRejected(event.getServiceType(), ProcessType.REJECT, event.getRequest(),
+                        event.getResponse(), null)));
     }
 
     @EventListener
     public void handle(final ProcessShipmentRejectedFailedEvent event) {
         logEvent(event);
-        final ProcessId processId = RequestMapper.map(event.getProcessLogId());
-        this.processPort.assignShipmentRejected(processId, new ShipmentRejected(
-                event.getServiceType(),
-                com.warehouse.commonassets.enumeration.ProcessType.REJECT,
-                event.getRequest(),
-                event.getResponse(),
-                event.getFaultDescription()
-        ));
-        this.processPort.finishProcess(processId, ProcessStatus.FAILURE, event.getFaultDescription());
+        final ProcessId processId = event.getProcessLogId();
+        this.processPort.recordShipmentRejection(new RecordShipmentRejectionCommand(processId,
+                new ShipmentRejected(event.getServiceType(), ProcessType.REJECT, event.getRequest(),
+                        event.getResponse(), event.getFaultDescription())));
+        this.processPort.finish(new FinishProcessCommand(processId, ProcessStatus.FAILURE, event.getFaultDescription()));
     }
 
     @EventListener
     public void handle(final ProcessDeviceValidatedEvent event) {
         logEvent(event);
-        final ProcessDeviceValidatedCommand command = ProcessDeviceValidatedCommand.builder()
-                .deviceId(event.getDeviceId())
-                .processId(event.getProcessId())
-                .sourceServiceType(event.getSourceServiceType())
-                .targetServiceType(event.getTargetServiceType())
-                .timestamp(event.getCreatedAt())
-                .processType(event.getProcessType())
-                .request(event.getRequest())
-                .response(event.getResponse())
-                .faultDescription(event.getFaultDescription())
-                .build();
-        this.processPort.assignProcessDeviceValidation(command);
+        this.processPort.recordDeviceValidation(new RecordDeviceValidationCommand(event.getProcessId(),
+                new DeviceValidation(event.getDeviceId(), event.getProcessType(), event.getSourceServiceType(),
+                        event.getTargetServiceType(), event.getRequest(), event.getResponse(),
+                        event.getFaultDescription())));
     }
 
     @EventListener
     public void handle(final ProcessResponseChangedEvent event) {
         logEvent(event);
-        final ProcessId processId = RequestMapper.map(event.getProcessLogId());
-        this.processPort.changeResponse(new ChangeResponseProcessCommand(processId, event.getResponse()));
+        this.processPort.changeResponse(new ChangeProcessResponseCommand(event.getProcessLogId(),
+                event.getResponse()));
     }
 
     @EventListener
     public void handle(final ProcessCommunicationEvent event) {
         logEvent(event);
-        final ProcessId processId = RequestMapper.map(event.getProcessLogId());
-        this.processPort.assignCommunication(processId, new ProcessCommunication(
-                event.getServiceType(),
-                event.getTargetServiceType(),
-                event.getProcessType(),
-                event.getRequest(),
-                event.getResponse(),
-                event.getFaultDescription()
-        ));
+        this.processPort.recordCommunication(new RecordCommunicationCommand(event.getProcessLogId(),
+                new ProcessCommunication(event.getServiceType(), event.getTargetServiceType(), event.getProcessType(),
+                        event.getRequest(), event.getResponse(), event.getFaultDescription())));
     }
 
     private void logEvent(final ProcessLogEvent event) {
