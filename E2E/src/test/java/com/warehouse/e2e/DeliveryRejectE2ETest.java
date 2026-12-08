@@ -146,7 +146,9 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
         assertThat(rejectedShipment.get("status")).isEqualTo("REDIRECT");
         assertThat(rejectedShipment.get("type")).isEqualTo("CHILD");
         assertThat(rejectedShipment.get("locked")).isEqualTo(true);
-        assertThat(redirectedShipment.get("type")).isEqualTo("PARENT");
+        assertThat(redirectedShipment.get("type")).isEqualTo("CHILD");
+        assertThat(((Number) redirectedShipment.get("shipment_related_id")).longValue())
+                .isEqualTo(REJECTED_SHIPMENT_ID.getValue());
         assertThat(redirectedShipment.get("first_name")).isEqualTo(rejectedShipment.get("recipient_first_name"));
         assertThat(redirectedShipment.get("sender_city")).isEqualTo(rejectedShipment.get("recipient_city"));
         assertThat(redirectedShipment.get("recipient_first_name")).isEqualTo(rejectedShipment.get("first_name"));
@@ -240,7 +242,7 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
     private Map<String, Object> shipment(final ShipmentId shipmentId) {
         return jdbcClient.sql("""
                         SELECT status, type, locked, tracking_number, first_name, sender_city,
-                               recipient_first_name, recipient_city
+                               recipient_first_name, recipient_city, shipment_related_id
                         FROM shipment
                         WHERE shipment_id = :shipmentId
                         """)
