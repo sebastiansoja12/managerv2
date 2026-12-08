@@ -39,6 +39,11 @@ public class CurrentUserApiServiceAdapter implements CurrentUserApiService {
     }
 
     @Override
+    public String getCurrentUserRole() {
+        return currentUserAuthenticationPort.getCurrentUser().getRole().name();
+    }
+
+    @Override
     public CurrentUserAuthenticationDto getCurrentUserAuthentication() {
         final CurrentUserAuthentication authentication = currentUserAuthenticationPort.getCurrentUserAuthentication();
         return new CurrentUserAuthenticationDto(
