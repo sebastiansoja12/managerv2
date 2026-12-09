@@ -120,7 +120,7 @@ public interface ShipmentPort {
 
     void markReturned(final ShipmentId shipmentId);
 
-    ShipmentReturnResult returnShipment(final ShipmentId shipmentId);
+    ShipmentReturnResult returnShipment(final ShipmentId shipmentId, final ShipmentId returnShipmentId);
 
     void markReturned(final ShipmentId shipmentId, final ShipmentId returnShipmentId);
 

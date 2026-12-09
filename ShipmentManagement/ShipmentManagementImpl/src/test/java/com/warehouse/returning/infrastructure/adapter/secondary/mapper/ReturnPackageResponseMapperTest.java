@@ -2,6 +2,8 @@ package com.warehouse.returning.infrastructure.adapter.secondary.mapper;
 
 import com.warehouse.commonassets.enumeration.ReturnStatus;
 import com.warehouse.returning.domain.vo.CreatedReturn;
+import com.warehouse.returning.domain.vo.ReturnToken;
+import com.warehouse.returning.infrastructure.adapter.secondary.api.ReturnTokenApi;
 import com.warehouse.returning.infrastructure.adapter.secondary.api.RtmCreateResponse;
 import org.junit.jupiter.api.Test;
 
@@ -18,12 +20,14 @@ class ReturnPackageResponseMapperTest {
                         new RtmCreateResponse.ShipmentIdApi(11L),
                         new RtmCreateResponse.ShipmentIdApi(711L),
                         new RtmCreateResponse.ReturnIdApi(21L),
-                        "CREATED"),
+                        "CREATED",
+                        null),
                 new RtmCreateResponse.CreatedReturnApi(
                         new RtmCreateResponse.ShipmentIdApi(12L),
                         null,
                         new RtmCreateResponse.ReturnIdApi(22L),
-                        "CREATED")
+                        "CREATED",
+                        null)
         ));
 
         final List<CreatedReturn> result = new ReturnPackageResponseMapper().map(response);
@@ -36,5 +40,21 @@ class ReturnPackageResponseMapperTest {
         assertThat(result.get(1).shipmentId().getValue()).isEqualTo(12L);
         assertThat(result.get(1).returnShipmentId()).isNull();
         assertThat(result.get(1).returnId().value()).isEqualTo(22L);
+    }
+
+    @Test
+    void shouldMapReturnTokenFromRtmResponse() {
+        final RtmCreateResponse response = new RtmCreateResponse(List.of(
+                new RtmCreateResponse.CreatedReturnApi(
+                        new RtmCreateResponse.ShipmentIdApi(11L),
+                        new RtmCreateResponse.ShipmentIdApi(711L),
+                        new RtmCreateResponse.ReturnIdApi(21L),
+                        "CREATED",
+                        new ReturnTokenApi("ABC123"))
+        ));
+
+        final List<CreatedReturn> result = new ReturnPackageResponseMapper().map(response);
+
+        assertThat(result.getFirst().returnToken()).isEqualTo(new ReturnToken("ABC123"));
     }
 }

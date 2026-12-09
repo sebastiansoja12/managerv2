@@ -629,12 +629,10 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     @Transactional
-    public ShipmentReturnResult returnShipment(final ShipmentId shipmentId) {
-        markReturned(shipmentId);
-        final ShipmentId returnShipmentId = find(shipmentId).getShipmentRelatedId();
-        return new ShipmentReturnResult(shipmentId, returnShipmentId, returnShipmentId == null
-                ? null
-                : loadTrackingNumbers(List.of(returnShipmentId)).get(returnShipmentId));
+    public ShipmentReturnResult returnShipment(final ShipmentId shipmentId, final ShipmentId returnShipmentId) {
+        markReturned(shipmentId, returnShipmentId);
+        return new ShipmentReturnResult(shipmentId, returnShipmentId,
+                loadTrackingNumbers(List.of(returnShipmentId)).get(returnShipmentId));
     }
 
     @Override

@@ -1,5 +1,8 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
+import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
+import com.warehouse.shipment.infrastructure.dto.ShipmentReturnRequestDetailsDto;
+import com.warehouse.commonassets.identificator.OperatorId;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -124,6 +127,18 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
+    public Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final OperatorId operatorId,
+                                                                                  final TrackingNumber trackingNumber) {
+        return shipmentPort.findOperator(trackingNumber)
+                .filter(operatorId::equals)
+                .flatMap(shipmentOperatorId -> operatorContext.runAs(shipmentOperatorId, () -> {
+                    final ShipmentRerouteResult shipment = shipmentPort.loadShipmentForReroute(trackingNumber);
+                    return shipmentPort.resolveDestinationDepartment(shipment.snapshot().shipmentId())
+                            .map(departmentId -> mapper.mapReturnRequest(shipment, departmentId));
+                }));
+    }
+
+    @Override
     public Optional<ShipmentPaymentReferenceDto> findPaymentReference(final TrackingNumber trackingNumber) {
         return shipmentPort.findOperator(trackingNumber)
                 .map(operatorId -> operatorContext.runAs(operatorId,
@@ -170,8 +185,8 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
-    public ShipmentReturnResponseDto returnShipment(final ShipmentId shipmentId) {
-        return mapper.mapReturn(shipmentPort.returnShipment(shipmentId));
+    public ShipmentReturnResponseDto returnShipment(final ShipmentId shipmentId, final ShipmentId returnShipmentId) {
+        return mapper.mapReturn(shipmentPort.returnShipment(shipmentId, returnShipmentId));
     }
 
     @Override

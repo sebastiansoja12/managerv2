@@ -1,5 +1,7 @@
 package com.warehouse.shipment.infrastructure.adapter.primary.mapper;
 
+import com.warehouse.shipment.infrastructure.dto.ShipmentReturnRequestDetailsDto;
+import com.warehouse.commonassets.identificator.DepartmentId;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
@@ -166,6 +168,18 @@ public class ShipmentApiServiceMapper {
                 shipmentRerouteResult.reroutable(),
                 map(snapshot.sender()),
                 map(snapshot.recipient())
+        );
+    }
+
+    public ShipmentReturnRequestDetailsDto mapReturnRequest(final ShipmentRerouteResult shipmentRerouteResult,
+                                                            final DepartmentId destinationDepartmentId) {
+        final ShipmentSnapshot snapshot = shipmentRerouteResult.snapshot();
+        return new ShipmentReturnRequestDetailsDto(
+                snapshot.shipmentId(),
+                snapshot.trackingNumber(),
+                snapshot.shipmentStatus(),
+                map(snapshot.recipient()),
+                destinationDepartmentId
         );
     }
 

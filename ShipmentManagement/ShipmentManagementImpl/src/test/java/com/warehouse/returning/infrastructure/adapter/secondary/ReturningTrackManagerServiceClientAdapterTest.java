@@ -2,6 +2,7 @@ package com.warehouse.returning.infrastructure.adapter.secondary;
 
 import com.warehouse.returning.api.dto.ReturnDetailsDto;
 import com.warehouse.auth.CurrentUserApiService;
+import com.warehouse.auth.ServiceTokenApiService;
 import com.warehouse.auth.infrastructure.dto.CurrentUserAuthenticationDto;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
@@ -53,7 +54,8 @@ class ReturningTrackManagerServiceClientAdapterTest {
         properties.setEndpoint("/returns");
         final CurrentUserApiService user = mock(CurrentUserApiService.class);
         when(user.getCurrentUserAuthentication()).thenReturn(new CurrentUserAuthenticationDto("test-token", null));
-        client = new ReturningTrackManagerServiceClientAdapter(builder, properties, user,
+        client = new ReturningTrackManagerServiceClientAdapter(builder, properties,
+                new ReturningTrackManagerAuthorization(user, mock(ServiceTokenApiService.class)),
                 new ReturnPackageOutboundMapper(), new ReturnPackageResponseMapper(), new ReturnDetailsMapper(departments, shipments, users),
                 ResilientCallExecutor.of("returning-track-manager", new ResiliencePolicy(3, Duration.ofMillis(1), 1, 50, 4, 4, Duration.ofMinutes(1))));
     }

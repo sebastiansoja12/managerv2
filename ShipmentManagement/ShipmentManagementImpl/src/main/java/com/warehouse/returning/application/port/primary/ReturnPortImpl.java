@@ -16,9 +16,8 @@ import com.warehouse.returning.domain.vo.ReturnState;
 import com.warehouse.returning.domain.vo.ReturnToken;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
 import com.warehouse.returning.application.port.secondary.DepartmentServicePort;
+import com.warehouse.returning.application.service.ReturnCreationService;
 import com.warehouse.returning.application.service.ReturnDepartmentAccessService;
-
-import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.Objects;
@@ -29,20 +28,20 @@ public class ReturnPortImpl implements ReturnPort {
     private final ReturningTrackManagerServicePort returningTrackManagerServicePort;
     private final ShipmentServicePort shipmentServicePort;
     private final DepartmentServicePort departmentServicePort;
-    private final TransactionTemplate transactionTemplate;
+    private final ReturnCreationService returnCreationService;
     private final ReturnDepartmentAccessService returnDepartmentAccessService;
     private final UserServicePort userServicePort;
 
     public ReturnPortImpl(final ReturningTrackManagerServicePort returningTrackManagerServicePort,
                           final ShipmentServicePort shipmentServicePort,
                           final DepartmentServicePort departmentServicePort,
-                          final TransactionTemplate transactionTemplate,
+                          final ReturnCreationService returnCreationService,
                           final ReturnDepartmentAccessService returnDepartmentAccessService,
                           final UserServicePort userServicePort) {
         this.returningTrackManagerServicePort = returningTrackManagerServicePort;
         this.shipmentServicePort = shipmentServicePort;
         this.departmentServicePort = departmentServicePort;
-        this.transactionTemplate = transactionTemplate;
+        this.returnCreationService = returnCreationService;
         this.returnDepartmentAccessService = returnDepartmentAccessService;
         this.userServicePort = userServicePort;
     }
@@ -55,17 +54,8 @@ public class ReturnPortImpl implements ReturnPort {
             throw new IllegalArgumentException("Return department does not exist");
         }
         returnDepartmentAccessService.requireAccess(command.getDepartmentId());
-        return transactionTemplate.execute(status -> {
-            final ShipmentId returnShipmentId = shipmentServicePort.createReturnShipmentDraft(shipment.shipmentId());
-            final CreateReturnRequest request = new CreateReturnRequest(
-                    shipment.shipmentId(), returnShipmentId, command.getReason(), command.getDepartmentId(),
-                    command.getUserId(), command.getReasonCode());
-            final List<CreatedReturn> createdReturns = returningTrackManagerServicePort.create(request);
-            if (createdReturns.stream().anyMatch(created -> !returnShipmentId.equals(created.returnShipmentId()))) {
-                throw new IllegalArgumentException("Return for shipment already exists");
-            }
-            return createdReturns;
-        });
+        return returnCreationService.create(shipment, command.getDepartmentId(), command.getUserId(),
+                command.getReason(), command.getReasonCode());
     }
 
     @Override

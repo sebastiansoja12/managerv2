@@ -48,7 +48,7 @@ class ReturnPackageControllerTest {
     @Test
     void shouldCreateUsingAuthenticatedUserAndDepartmentId() throws Exception {
         when(currentUser.getCurrentUserId()).thenReturn(new UserId(11L));
-        when(port.create(any())).thenReturn(List.of(new CreatedReturn(new ShipmentId(456L), new ShipmentId(789L), new ReturnPackageId(123L), ReturnStatus.CREATED)));
+        when(port.create(any())).thenReturn(List.of(new CreatedReturn(new ShipmentId(456L), new ShipmentId(789L), new ReturnPackageId(123L), ReturnStatus.CREATED, null)));
 
         http.perform(post("/returns/packages").contentType(MediaType.APPLICATION_JSON).content("""
                 {"trackingNumber":{"value":"TRK456"},"departmentId":{"value":3},"reason":"Damaged parcel","reasonCode":"DAMAGED"}

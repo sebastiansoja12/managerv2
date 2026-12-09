@@ -14,6 +14,7 @@ import com.warehouse.returning.application.port.secondary.ShipmentServicePort;
 import com.warehouse.returning.application.port.secondary.UserServicePort;
 import com.warehouse.returning.domain.exception.ReturnAssigneeRejectedException;
 import com.warehouse.returning.domain.vo.ReturnAssignee;
+import com.warehouse.returning.application.service.ReturnCreationService;
 import com.warehouse.returning.application.service.ReturnDepartmentAccessService;
 import com.warehouse.returning.domain.exception.ReturnDepartmentAccessDeniedException;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
@@ -44,7 +45,8 @@ class ReturnPortImplTest {
     private final CurrentUserServicePort currentUser = mock(CurrentUserServicePort.class);
     private final UserServicePort users = mock(UserServicePort.class);
     private final ReturnPortImpl port = new ReturnPortImpl(returns, shipments, departments,
-            new TransactionTemplate(transactions), new ReturnDepartmentAccessService(currentUser), users);
+            new ReturnCreationService(shipments, returns, new TransactionTemplate(transactions)),
+            new ReturnDepartmentAccessService(currentUser), users);
     private final ShipmentId shipmentId = new ShipmentId(456L);
     private final ShipmentId draftShipmentId = new ShipmentId(789L);
     private final TrackingNumber trackingNumber = new TrackingNumber("TRK456");
@@ -55,7 +57,7 @@ class ReturnPortImplTest {
     void shouldRegisterReturnWithDraftReturnShipment() {
         givenDeliveredShipment();
         when(returns.create(any())).thenReturn(List.of(
-                new CreatedReturn(shipmentId, draftShipmentId, new ReturnPackageId(10L), ReturnStatus.CREATED)));
+                new CreatedReturn(shipmentId, draftShipmentId, new ReturnPackageId(10L), ReturnStatus.CREATED, null)));
 
         final List<CreatedReturn> createdReturns = port.create(command);
 
@@ -70,7 +72,7 @@ class ReturnPortImplTest {
     void shouldRollBackDraftWhenReturnAlreadyExists() {
         givenDeliveredShipment();
         when(returns.create(any())).thenReturn(List.of(
-                new CreatedReturn(shipmentId, new ShipmentId(111L), new ReturnPackageId(10L), ReturnStatus.CREATED)));
+                new CreatedReturn(shipmentId, new ShipmentId(111L), new ReturnPackageId(10L), ReturnStatus.CREATED, null)));
 
         assertThrows(IllegalArgumentException.class, () -> port.create(command));
 

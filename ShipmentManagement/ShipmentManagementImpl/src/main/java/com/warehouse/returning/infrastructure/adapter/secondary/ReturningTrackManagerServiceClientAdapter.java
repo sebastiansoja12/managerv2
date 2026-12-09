@@ -1,6 +1,5 @@
 package com.warehouse.returning.infrastructure.adapter.secondary;
 
-import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
@@ -32,7 +31,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
 
     private final RestClient restClient;
     private final ReturnProperties returnProperties;
-    private final CurrentUserApiService currentUserApiService;
+    private final ReturningTrackManagerAuthorization authorization;
     private final ReturnPackageOutboundMapper returnPackageOutboundMapper;
     private final ReturnPackageResponseMapper returnPackageResponseMapper;
     private final ReturnDetailsMapper returnDetailsMapper;
@@ -40,7 +39,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
 
     public ReturningTrackManagerServiceClientAdapter(final RestClient.Builder restClientBuilder,
                                                      final ReturnProperties returnProperties,
-                                                     final CurrentUserApiService currentUserApiService,
+                                                     final ReturningTrackManagerAuthorization authorization,
                                                      final ReturnPackageOutboundMapper returnPackageOutboundMapper,
                                                      final ReturnPackageResponseMapper returnPackageResponseMapper,
                                                      final ReturnDetailsMapper returnDetailsMapper,
@@ -52,7 +51,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
                 })
                 .build();
         this.returnProperties = returnProperties;
-        this.currentUserApiService = currentUserApiService;
+        this.authorization = authorization;
         this.returnPackageOutboundMapper = returnPackageOutboundMapper;
         this.returnPackageResponseMapper = returnPackageResponseMapper;
         this.returnDetailsMapper = returnDetailsMapper;
@@ -64,7 +63,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
         final ReturnRequestApi request = returnPackageOutboundMapper.map(createReturnRequest);
         final RtmCreateResponse response = resilientCallExecutor.execute(() -> restClient.post()
                 .uri(baseUrl())
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
@@ -79,7 +78,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
     public ReturnState get(final ReturnPackageId returnId) {
         return map(resilientCallExecutor.executeWithRetry(() -> restClient.get()
                 .uri(baseUrl() + "/" + returnId.value())
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .retrieve()
                 .body(RtmReturnResponse.class)));
     }
@@ -88,7 +87,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
     public ReturnState getByShipmentId(final ShipmentId shipmentId) {
         final RtmReturnResponse response = resilientCallExecutor.executeWithRetry(() -> restClient.get()
                 .uri(baseUrl() + "/shipment/" + shipmentId.getValue())
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .retrieve()
                 .body(RtmReturnResponse.class));
         if (response == null) {
@@ -111,7 +110,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
     public void cancel(final ReturnPackageId returnId) {
         resilientCallExecutor.execute(() -> restClient.delete()
                 .uri(baseUrl() + "/" + returnId.value())
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .retrieve()
                 .toBodilessEntity());
     }
@@ -120,7 +119,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
     public void changeReasonCode(final ReturnPackageId returnId, final ReasonCode reasonCode) {
         resilientCallExecutor.executeWithRetry(() -> restClient.put()
                 .uri(baseUrl() + "/reason-code")
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(new ChangeReasonCodeRequest(returnId, reasonCode))
                 .retrieve()
@@ -131,7 +130,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
     public void assign(final ReturnPackageId returnId, final UserId assignee) {
         resilientCallExecutor.executeWithRetry(() -> restClient.put()
                 .uri(baseUrl() + "/" + returnId.value() + "/assignee")
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(new AssignReturnRequest(assignee))
                 .retrieve()
@@ -142,7 +141,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
     public boolean validateToken(final ShipmentId shipmentId, final ReturnToken returnToken) {
         final TokenValidationResponse response = resilientCallExecutor.executeWithRetry(() -> restClient.post()
                 .uri(baseUrl() + "/token/validate")
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("shipmentId", shipmentId.getValue(), "returnToken", returnToken.value()))
                 .retrieve()
@@ -159,7 +158,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
                               final DepartmentId scanDepartmentId) {
         return map(resilientCallExecutor.execute(() -> restClient.put()
                 .uri(baseUrl() + "/" + returnId.value() + "/pickup")
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .body(new PickupRequest(pickupId, scanDepartmentId))
                 .retrieve()
                 .body(RtmReturnResponse.class)));
@@ -169,7 +168,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
     public ReturnState linkReturnShipment(final ReturnPackageId returnId, final ShipmentId returnShipmentId) {
         return map(resilientCallExecutor.execute(() -> restClient.put()
                 .uri(baseUrl() + "/" + returnId.value() + "/return-shipment")
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .body(new LinkRequest(returnShipmentId))
                 .retrieve()
                 .body(RtmReturnResponse.class)));
@@ -179,7 +178,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
     public ReturnDetailsDto getDetails(final ReturnPackageId returnId) {
         final ReturnPackageApi response = resilientCallExecutor.executeWithRetry(() -> restClient.get()
                 .uri(baseUrl() + "/" + returnId.value())
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .retrieve()
                 .body(ReturnPackageApi.class));
         if (response == null) {
@@ -199,7 +198,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
                 .toUri();
         final ReturnPageApi response = resilientCallExecutor.executeWithRetry(() -> restClient.get()
                 .uri(uri)
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .retrieve()
                 .body(ReturnPageApi.class));
         if (response == null) {
@@ -212,7 +211,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
     public Optional<ReturnDetailsDto> findByShipmentId(final ShipmentId shipmentId) {
         return Optional.ofNullable(resilientCallExecutor.executeWithRetry(() -> restClient.get()
                         .uri(baseUrl() + "/shipment/" + shipmentId.getValue())
-                        .header("Authorization", authorization())
+                        .header("Authorization", authorization.bearerToken())
                         .retrieve()
                         .body(ReturnPackageApi.class)))
                 .map(returnDetailsMapper::map);
@@ -221,7 +220,7 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
     private void changeStatus(final ReturnPackageId returnId, final String action) {
         resilientCallExecutor.execute(() -> restClient.put()
                 .uri(baseUrl() + "/" + returnId.value() + "/" + action)
-                .header("Authorization", authorization())
+                .header("Authorization", authorization.bearerToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .toBodilessEntity());
@@ -234,9 +233,6 @@ public class ReturningTrackManagerServiceClientAdapter implements ReturningTrack
         return returnPackageResponseMapper.map(response);
     }
 
-    private String authorization() {
-        return "Bearer " + currentUserApiService.getCurrentUserAuthentication().jwtToken();
-    }
 
     private String baseUrl() {
         return returnProperties.getUrl() + returnProperties.getEndpoint();

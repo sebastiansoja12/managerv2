@@ -4,9 +4,15 @@ import com.warehouse.returning.infrastructure.adapter.secondary.mapper.ReturnDet
 import org.springframework.transaction.support.TransactionTemplate;
 import com.warehouse.commonassets.context.OperatorContext;
 import com.warehouse.returning.application.port.secondary.ReturnConsumedEventServicePort;
+import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.returning.infrastructure.adapter.secondary.ReturnConsumedEventServiceAdapter;
+import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnConsumedEventEntity;
+import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnProcessingStateEntity;
+import java.time.Clock;
 import com.warehouse.returning.application.port.primary.ReturnProcessingPort;
 import com.warehouse.returning.application.port.primary.ReturnProcessingPortImpl;
 import com.warehouse.auth.CurrentUserApiService;
+import com.warehouse.auth.ServiceTokenApiService;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.application.port.primary.ReturnPort;
@@ -14,6 +20,7 @@ import com.warehouse.returning.application.port.primary.ReturnPortImpl;
 import com.warehouse.returning.application.port.secondary.ReturningTrackManagerServicePort;
 import com.warehouse.returning.application.port.secondary.ShipmentServicePort;
 import com.warehouse.returning.infrastructure.adapter.primary.mapper.ReturnPackageRequestMapper;
+import com.warehouse.returning.infrastructure.adapter.secondary.ReturningTrackManagerAuthorization;
 import com.warehouse.returning.infrastructure.adapter.secondary.ReturningTrackManagerServiceClientAdapter;
 import com.warehouse.returning.infrastructure.adapter.secondary.ShipmentServiceAdapter;
 import com.warehouse.returning.infrastructure.adapter.secondary.mapper.ReturnPackageOutboundMapper;
@@ -23,6 +30,7 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.returning.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.returning.application.port.secondary.DepartmentServicePort;
 import com.warehouse.returning.application.port.secondary.UserServicePort;
+import com.warehouse.returning.application.service.ReturnCreationService;
 import com.warehouse.returning.application.service.ReturnDepartmentAccessService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.tools.returning.ReturnProperties;
@@ -68,11 +76,18 @@ public class ReturningConfiguration implements WebMvcConfigurer {
     public ReturnPort returnPort(final ReturningTrackManagerServicePort returningTrackManagerServicePort,
                                  final ShipmentServicePort shipmentServicePort,
                                  final DepartmentServicePort departmentServicePort,
-                                 final TransactionTemplate transactionTemplate,
+                                 final ReturnCreationService returnCreationService,
                                  final ReturnDepartmentAccessService returnDepartmentAccessService,
                                  final UserServicePort userServicePort) {
         return new ReturnPortImpl(returningTrackManagerServicePort, shipmentServicePort, departmentServicePort,
-                transactionTemplate, returnDepartmentAccessService, userServicePort);
+                returnCreationService, returnDepartmentAccessService, userServicePort);
+    }
+
+    @Bean
+    public ReturnCreationService returnCreationService(final ShipmentServicePort shipmentServicePort,
+                                                       final ReturningTrackManagerServicePort returningTrackManagerServicePort,
+                                                       final TransactionTemplate transactionTemplate) {
+        return new ReturnCreationService(shipmentServicePort, returningTrackManagerServicePort, transactionTemplate);
     }
 
     @Bean
@@ -106,6 +121,7 @@ public class ReturningConfiguration implements WebMvcConfigurer {
             final RestClient.Builder restClientBuilder,
             final ReturnProperties returnProperties,
             final CurrentUserApiService currentUserApiService,
+            final ServiceTokenApiService serviceTokenApiService,
             final ReturnPackageOutboundMapper returnPackageOutboundMapper,
             final ReturnPackageResponseMapper returnPackageResponseMapper,
             final DepartmentServicePort departmentServicePort,
@@ -115,7 +131,7 @@ public class ReturningConfiguration implements WebMvcConfigurer {
         return new ReturningTrackManagerServiceClientAdapter(
                 restClientBuilder,
                 returnProperties,
-                currentUserApiService,
+                new ReturningTrackManagerAuthorization(currentUserApiService, serviceTokenApiService),
                 returnPackageOutboundMapper,
                 returnPackageResponseMapper,
                 new ReturnDetailsMapper(departmentServicePort, shipmentServicePort, userServicePort),
@@ -134,5 +150,12 @@ public class ReturningConfiguration implements WebMvcConfigurer {
             @Value("${return.resilience.circuit-breaker.wait-in-open-state:PT30S}") final Duration waitInOpenState) {
         return ResilientCallExecutor.of("returning-track-manager", new ResiliencePolicy(maxAttempts, initialWait, multiplier,
                 failureRateThreshold, slidingWindowSize, minimumNumberOfCalls, waitInOpenState));
+    }
+
+    @Bean
+    public ReturnConsumedEventServicePort returnConsumedEventServicePort(
+            final OperatorFilteredRepository<ReturnProcessingStateEntity> processingStateRepository,
+            final OperatorFilteredRepository<ReturnConsumedEventEntity> consumedEventRepository) {
+        return new ReturnConsumedEventServiceAdapter(processingStateRepository, consumedEventRepository, Clock.systemUTC());
     }
 }

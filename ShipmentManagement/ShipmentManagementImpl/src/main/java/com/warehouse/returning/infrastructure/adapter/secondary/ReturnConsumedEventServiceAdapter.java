@@ -1,51 +1,66 @@
 package com.warehouse.returning.infrastructure.adapter.secondary;
 
-import com.warehouse.returning.application.port.secondary.ReturnConsumedEventServicePort;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Component;
+import java.time.Clock;
+import java.util.UUID;
+
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.util.UUID;
+import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.returning.application.port.secondary.ReturnConsumedEventServicePort;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
+import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnConsumedEventEntity;
+import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnProcessingStateEntity;
 
-@Component
 public class ReturnConsumedEventServiceAdapter implements ReturnConsumedEventServicePort {
 
-    private final JdbcTemplate jdbcTemplate;
+    private static final String RETURN_PACKAGE_ID = "returnPackageId.value";
+    private static final String EVENT_ID = "eventId";
 
-    public ReturnConsumedEventServiceAdapter(final JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
+    private final OperatorFilteredRepository<ReturnProcessingStateEntity> processingStateRepository;
+    private final OperatorFilteredRepository<ReturnConsumedEventEntity> consumedEventRepository;
+    private final Clock clock;
 
-    @Override
-    @Transactional(propagation = Propagation.MANDATORY)
-    public boolean tryConsume(final UUID eventId) {
-        return jdbcTemplate.update("""
-                INSERT INTO return_consumed_event (event_id, consumed_at)
-                VALUES (?, ?)
-                ON CONFLICT (event_id) DO NOTHING
-                """, eventId, Timestamp.from(Instant.now())) == 1;
+    public ReturnConsumedEventServiceAdapter(
+            final OperatorFilteredRepository<ReturnProcessingStateEntity> processingStateRepository,
+            final OperatorFilteredRepository<ReturnConsumedEventEntity> consumedEventRepository,
+            final Clock clock) {
+        this.processingStateRepository = processingStateRepository;
+        this.consumedEventRepository = consumedEventRepository;
+        this.clock = clock;
     }
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public boolean lockAndCheckCancelled(final ReturnPackageId returnPackageId) {
-        jdbcTemplate.update("""
-                INSERT INTO return_processing_state (return_package_id, cancelled) VALUES (?, false)
-                ON CONFLICT (return_package_id) DO NOTHING
-                """, returnPackageId.value());
-        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
-                SELECT cancelled FROM return_processing_state WHERE return_package_id = ? FOR UPDATE
-                """, Boolean.class, returnPackageId.value()));
+        return processingStateRepository.createCriteria(ReturnProcessingStateEntity.class)
+                .eq(RETURN_PACKAGE_ID, returnPackageId.value())
+                .lockForUpdate()
+                .one()
+                .orElseGet(() -> processingStateRepository.updateAndFlush(new ReturnProcessingStateEntity(returnPackageId)))
+                .isCancelled();
     }
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void markCancelled(final ReturnPackageId returnPackageId) {
-        jdbcTemplate.update("UPDATE return_processing_state SET cancelled = true WHERE return_package_id = ?",
-                returnPackageId.value());
+        processingStateRepository.createCriteria(ReturnProcessingStateEntity.class)
+                .eq(RETURN_PACKAGE_ID, returnPackageId.value())
+                .lockForUpdate()
+                .one()
+                .ifPresent(state -> {
+                    state.cancel();
+                    processingStateRepository.update(state);
+                });
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean tryConsume(final UUID eventId) {
+        if (consumedEventRepository.createCriteria(ReturnConsumedEventEntity.class).eq(EVENT_ID, eventId).count() > 0) {
+            return false;
+        }
+        consumedEventRepository.create(new ReturnConsumedEventEntity(eventId, clock.instant()));
+        return true;
     }
 }
