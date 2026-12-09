@@ -1,5 +1,8 @@
 package com.warehouse.terminal;
 
 public enum DeviceUserType {
-    MANAGER, SUPPLIER, OPERATOR
+    MANAGER,
+    SUPPLIER,
+    OPERATOR,
+    WAREHOUSE
 }
