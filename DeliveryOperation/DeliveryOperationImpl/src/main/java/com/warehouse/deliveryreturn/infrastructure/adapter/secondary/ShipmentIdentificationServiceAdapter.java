@@ -2,11 +2,10 @@ package com.warehouse.deliveryreturn.infrastructure.adapter.secondary;
 
 import java.util.Optional;
 
-import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliveryreturn.domain.port.secondary.ShipmentIdentificationServicePort;
+import com.warehouse.deliveryreturn.domain.vo.ReturnShipmentIdentity;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
-import com.warehouse.shipment.infrastructure.dto.ShipmentTrackingDto;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,16 +21,20 @@ public class ShipmentIdentificationServiceAdapter implements ShipmentIdentificat
     }
 
     @Override
-    public Optional<ShipmentId> findShipmentId(final TrackingNumber trackingNumber) {
-        if (trackingNumber == null || trackingNumber.value() == null || trackingNumber.value().isBlank()) {
+    public Optional<ReturnShipmentIdentity> identifyReturnShipment(final TrackingNumber returnTrackingNumber) {
+        if (returnTrackingNumber == null || returnTrackingNumber.value() == null
+                || returnTrackingNumber.value().isBlank()) {
             return Optional.empty();
         }
         try {
-            return Optional.ofNullable(shipmentApiService.getShipmentTracking(new TrackingNumber(trackingNumber.value().trim())))
-                    .map(ShipmentTrackingDto::shipmentId);
+            return Optional.ofNullable(shipmentApiService.getShipment(
+                            new TrackingNumber(returnTrackingNumber.value().trim())))
+                    .filter(returnShipment -> returnShipment.relatedShipmentId() != null)
+                    .map(returnShipment -> new ReturnShipmentIdentity(returnShipment.relatedShipmentId(),
+                            returnShipment.shipmentId()));
         } catch (final RuntimeException exception) {
-            log.warn("Shipment with tracking number {} could not be identified: {}",
-                    trackingNumber.value(), exception.getMessage());
+            log.warn("Return shipment with tracking number {} could not be identified: {}",
+                    returnTrackingNumber.value(), exception.getMessage());
             return Optional.empty();
         }
     }

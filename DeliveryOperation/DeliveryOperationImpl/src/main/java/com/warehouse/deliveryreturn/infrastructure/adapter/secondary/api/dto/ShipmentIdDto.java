@@ -1,5 +1,9 @@
 package com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+
+@XmlAccessorType(XmlAccessType.FIELD)
 public class ShipmentIdDto {
     private Long value;
 

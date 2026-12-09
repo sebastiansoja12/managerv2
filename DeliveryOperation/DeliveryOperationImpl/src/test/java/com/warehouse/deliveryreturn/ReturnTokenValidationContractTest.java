@@ -43,7 +43,8 @@ class ReturnTokenValidationContractTest {
         when(currentUserApiService.getCurrentUserAuthentication())
                 .thenReturn(new CurrentUserAuthenticationDto("caller-token", null));
         final ReturnTokenServiceAdapter adapter = ReturnTokenServiceAdapter.builder()
-                .restClient(restClientBuilder.build())
+                .restClient(RestClient.builder().baseUrl("http://return-token-service").build())
+                .returningTrackManagerClient(restClientBuilder.build())
                 .processHubEventPublisher(mock(ProcessHubEventPublisher.class))
                 .currentUserApiService(currentUserApiService)
                 .build();

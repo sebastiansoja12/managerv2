@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
+
+import com.warehouse.deliveryreturn.domain.vo.ReturnShipmentIdentity;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -94,8 +96,8 @@ public class DeliveryReturnPortImplIntegrationTest {
 	@BeforeEach
 	void setup() {
 		reset(returnShipmentServicePort);
-		when(shipmentIdentificationServicePort.findShipmentId(new TrackingNumber("TN-1")))
-				.thenReturn(Optional.of(new ShipmentId(1L)));
+		when(shipmentIdentificationServicePort.identifyReturnShipment(new TrackingNumber("TN-1")))
+				.thenReturn(Optional.of(new ReturnShipmentIdentity(new ShipmentId(1L), new ShipmentId(77L))));
 	}
 
 	@Test
