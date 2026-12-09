@@ -8,7 +8,8 @@ import com.warehouse.auth.domain.exception.AuthenticationErrorException;
 import com.warehouse.auth.domain.exception.UserAccessDeniedException;
 import com.warehouse.auth.domain.model.*;
 import com.warehouse.auth.domain.port.secondary.MailServicePort;
-import com.warehouse.auth.domain.registry.DomainRegistry;
+import com.warehouse.auth.domain.port.secondary.UserEventPublisher;
+import com.warehouse.auth.domain.service.RolePermissionService;
 import com.warehouse.auth.domain.service.*;
 import com.warehouse.auth.domain.vo.*;
 import com.warehouse.commonassets.identificator.DepartmentCode;
@@ -34,6 +35,10 @@ public class AuthenticationPortImpl implements AuthenticationPort {
 
     private final OperatorAccessPolicy operatorAccessPolicy;
 
+    private final RolePermissionService rolePermissionService;
+
+    private final UserEventPublisher userEventPublisher;
+
     public AuthenticationPortImpl(final AuthenticationService authenticationService,
                                   final UserService userService,
                                   final JwtService jwtService,
@@ -41,7 +46,11 @@ public class AuthenticationPortImpl implements AuthenticationPort {
                                   final DepartmentService departmentService,
                                   final MailServicePort mailServicePort,
                                   final ApiKeyEncoder apiKeyEncoder,
-                                  final OperatorAccessPolicy operatorAccessPolicy) {
+                                  final OperatorAccessPolicy operatorAccessPolicy,
+                                  final RolePermissionService rolePermissionService,
+                                  final UserEventPublisher userEventPublisher) {
+        this.rolePermissionService = rolePermissionService;
+        this.userEventPublisher = userEventPublisher;
         this.authenticationService = authenticationService;
         this.userService = userService;
         this.jwtService = jwtService;
@@ -124,7 +133,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
         }
 
         final OrganizationUser user = OrganizationUser.createWithRole(
-                userId, username, password, firstName, lastName, email, role, departmentId,
+                userId, username, password, firstName, lastName, email, role, rolePermissionService.findForRole(role), departmentId,
                 apiKeyEncoder.encode(userId, username).key(), language
         );
 
@@ -151,6 +160,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
                 command.lastName(),
                 command.email(),
                 role,
+                rolePermissionService.findForRole(role),
                 departmentId,
                 apiKeyEncoder.encode(userId, command.username()).key(),
                 command.language()
@@ -175,6 +185,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
                 command.lastName(),
                 command.email(),
                 role,
+                rolePermissionService.findForRole(role),
                 departmentId,
                 apiKeyEncoder.encode(userId, command.username()).key(),
                 command.language()
@@ -186,7 +197,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
     }
 
     private void requestInvitation(final OrganizationUser user) {
-        DomainRegistry.publish(new UserInvitationRequestedEvent(user.getUserId(), user.getUsername(),
+        userEventPublisher.publish(new UserInvitationRequestedEvent(user.getUserId(), user.getUsername(),
                 user.getFirstName(), user.getEmail(), user.getLanguage()));
     }
 
@@ -202,6 +213,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
                 command.lastName(),
                 command.email(),
                 OrganizationUser.Role.SUPPLIER,
+                rolePermissionService.findForRole(OrganizationUser.Role.SUPPLIER),
                 command.departmentId(),
                 apiKeyEncoder.encode(userId, command.username()).key(),
                 command.language()
@@ -226,6 +238,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
                 "",
                 command.email(),
                 OrganizationUser.Role.BUSINESS_CUSTOMER,
+                rolePermissionService.findForRole(OrganizationUser.Role.BUSINESS_CUSTOMER),
                 creator.getDepartmentId(),
                 null,
                 command.language()
@@ -257,7 +270,8 @@ public class AuthenticationPortImpl implements AuthenticationPort {
         validateDepartmentCode(departmentCode);
         final DepartmentId departmentId = departmentService.getDepartmentId(departmentCode);
 
-        final OrganizationUser user = OrganizationUser.createAdmin(userId, username, password, firstName, lastName, email, departmentId,
+        final OrganizationUser user = OrganizationUser.createAdmin(userId, username, password, firstName, lastName, email,
+                rolePermissionService.findForRole(OrganizationUser.Role.ADMIN), departmentId,
                 language, apiKeyEncoder.encode(userId, username).key());
 
         this.userService.create(user);
@@ -288,6 +302,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
             case "ADMIN" -> OrganizationUser.Role.ADMIN;
             case "MANAGER" -> OrganizationUser.Role.MANAGER;
             case "SUPPLIER" -> OrganizationUser.Role.SUPPLIER;
+            case "WAREHOUSE" -> OrganizationUser.Role.WAREHOUSE;
             default -> OrganizationUser.Role.USER;
         };
     }

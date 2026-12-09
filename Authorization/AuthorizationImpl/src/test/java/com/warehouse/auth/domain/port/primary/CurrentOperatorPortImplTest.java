@@ -1,5 +1,6 @@
 package com.warehouse.auth.domain.port.primary;
 
+import com.warehouse.auth.domain.port.secondary.UserEventPublisher;
 import java.time.Duration;
 
 import com.warehouse.auth.domain.port.secondary.RefreshTokenRepository;
@@ -42,7 +43,8 @@ class CurrentOperatorPortImplTest {
                 mock(RefreshTokenRepository.class),
                 mock(RefreshTokenGenerator.class),
                 mock(UserRepository.class),
-                Duration.ofSeconds(60)
+                Duration.ofSeconds(60),
+                mock(UserEventPublisher.class)
         );
         final CurrentOperatorPort currentOperatorPort = new CurrentOperatorPortImpl(authenticationService);
 

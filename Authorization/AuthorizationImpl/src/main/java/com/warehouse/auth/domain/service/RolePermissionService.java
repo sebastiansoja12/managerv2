@@ -1,5 +1,6 @@
 package com.warehouse.auth.domain.service;
 
+import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.model.RolePermission;
 
 import java.util.Set;
@@ -9,4 +10,5 @@ public interface RolePermissionService {
     Set<RolePermission> findAllAdminPermissions();
     Set<RolePermission> findAllManagerPermissions();
     Set<RolePermission> findAllSupplierPermissions();
+    Set<RolePermission> findForRole(final OrganizationUser.Role role);
 }

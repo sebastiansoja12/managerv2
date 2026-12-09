@@ -1,15 +1,13 @@
 package com.warehouse.auth.domain.service;
 
+import com.warehouse.auth.domain.port.secondary.UserEventPublisher;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.port.secondary.DepartmentServicePort;
 import com.warehouse.auth.domain.port.secondary.UserRepository;
-import com.warehouse.auth.domain.registry.DomainRegistry;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.ApplicationEventPublisher;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -25,10 +23,8 @@ class UserServiceApiKeyTest {
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
-        userService = new UserServiceImpl(userRepository, mock(DepartmentServicePort.class));
-        final DomainRegistry domainRegistry = new DomainRegistry();
-        domainRegistry.setApplicationContext(mock(ApplicationContext.class));
-        domainRegistry.setApplicationEventPublisher(mock(ApplicationEventPublisher.class));
+        userService = new UserServiceImpl(userRepository, mock(DepartmentServicePort.class),
+                mock(RolePermissionService.class), mock(UserEventPublisher.class));
     }
 
     @Test

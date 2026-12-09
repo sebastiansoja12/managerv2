@@ -252,6 +252,8 @@ public class UserEntity extends BelongsToOperator implements UserDetails {
                 )
         ),
 
+        WAREHOUSE(Collections.emptySet()),
+
         BUSINESS_CUSTOMER(Collections.emptySet());
 
         private final Set<Permission> permissions;

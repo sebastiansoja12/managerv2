@@ -11,6 +11,7 @@ public abstract class UserRoleMapper {
             case USER -> OrganizationUser.Role.USER;
             case MANAGER -> OrganizationUser.Role.MANAGER;
             case SUPPLIER -> OrganizationUser.Role.SUPPLIER;
+            case WAREHOUSE -> OrganizationUser.Role.WAREHOUSE;
             case SUPERADMIN -> OrganizationUser.Role.SUPERADMIN;
             case BUSINESS_CUSTOMER -> OrganizationUser.Role.BUSINESS_CUSTOMER;
             default -> throw new IllegalArgumentException("Unknown role: " + role);
@@ -23,6 +24,7 @@ public abstract class UserRoleMapper {
             case USER -> UserEntity.Role.USER;
             case MANAGER -> UserEntity.Role.MANAGER;
             case SUPPLIER -> UserEntity.Role.SUPPLIER;
+            case WAREHOUSE -> UserEntity.Role.WAREHOUSE;
             case SUPERADMIN -> UserEntity.Role.SUPERADMIN;
             case BUSINESS_CUSTOMER -> UserEntity.Role.BUSINESS_CUSTOMER;
             default -> throw new IllegalArgumentException("Unknown role: " + role);

@@ -3,7 +3,6 @@ package com.warehouse.auth.infrastructure.adapter.primary;
 import com.warehouse.auth.domain.model.RolePermission;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.port.primary.AuthenticationPort;
-import com.warehouse.auth.domain.registry.DomainRegistry;
 import com.warehouse.auth.domain.service.*;
 import com.warehouse.auth.domain.vo.RegisterResponse;
 import com.warehouse.auth.domain.vo.RolePermissionId;
@@ -20,7 +19,6 @@ import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.context.ApplicationContext;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Set;
@@ -44,14 +42,9 @@ class AuthEventListenerTest {
     @BeforeEach
     void setUp() {
         final RolePermissionService rolePermissionService = mock(RolePermissionService.class);
-        final ApplicationContext applicationContext = mock(ApplicationContext.class);
-        final DomainRegistry domainRegistry = new DomainRegistry();
-
-        when(applicationContext.getBean(RolePermissionService.class)).thenReturn(rolePermissionService);
-        when(rolePermissionService.findAllAdminPermissions()).thenReturn(Set.of(
+        when(rolePermissionService.findForRole(OrganizationUser.Role.SUPERADMIN)).thenReturn(Set.of(
                 new RolePermission(new RolePermissionId(1L), UserPermission.ROLE_ADMIN_UPDATE)
         ));
-        domainRegistry.setApplicationContext(applicationContext);
 
         final ApiKeyEncoder apiKeyEncoder = new ApiKeyEncoder() {
             @Override
@@ -70,7 +63,7 @@ class AuthEventListenerTest {
             }
         };
         listener = new AuthEventListener(authenticationPort, userService, jwtService, passwordEncoder,
-                apiKeyEncoder, departmentService);
+                apiKeyEncoder, departmentService, rolePermissionService);
     }
 
     @Test

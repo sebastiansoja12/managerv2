@@ -5,7 +5,7 @@ import com.warehouse.auth.domain.model.RefreshToken;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.port.secondary.RefreshTokenRepository;
 import com.warehouse.auth.domain.port.secondary.UserRepository;
-import com.warehouse.auth.domain.registry.DomainRegistry;
+import com.warehouse.auth.domain.port.secondary.UserEventPublisher;
 import com.warehouse.auth.domain.vo.LoginResponse;
 import com.warehouse.auth.domain.vo.Token;
 import com.warehouse.auth.domain.vo.UsernamePasswordAuthentication;
@@ -30,10 +30,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     private final Duration rotationGracePeriod;
 
+    private final UserEventPublisher userEventPublisher;
+
     public AuthenticationServiceImpl(final RefreshTokenRepository refreshTokenRepository,
                                      final RefreshTokenGenerator refreshTokenGenerator,
                                      final UserRepository userRepository,
-                                     final Duration rotationGracePeriod) {
+                                     final Duration rotationGracePeriod,
+                                     final UserEventPublisher userEventPublisher) {
+        this.userEventPublisher = userEventPublisher;
         this.refreshTokenRepository = refreshTokenRepository;
         this.refreshTokenGenerator = refreshTokenGenerator;
         this.userRepository = userRepository;
@@ -90,7 +94,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         if (user != null) {
             user.markAsLoggedOut();
             this.userRepository.createOrUpdate(user);
-            DomainRegistry.eventPublisher().publishEvent(new UserLoggedOutEvent(user.snapshot()));
+            this.userEventPublisher.publish(new UserLoggedOutEvent(user.snapshot()));
         }
     }
 
