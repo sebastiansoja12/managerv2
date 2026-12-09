@@ -30,8 +30,10 @@ import com.warehouse.auth.domain.port.primary.PlatformOwnerManagementPort;
 import com.warehouse.auth.domain.port.primary.PlatformOwnerManagementPortImpl;
 import com.warehouse.auth.PlatformActorService;
 import com.warehouse.auth.PlatformOwnerApiService;
+import com.warehouse.auth.ServiceTokenApiService;
 import com.warehouse.auth.infrastructure.adapter.primary.PlatformActorServiceAdapter;
 import com.warehouse.auth.infrastructure.adapter.primary.PlatformOwnerApiServiceAdapter;
+import com.warehouse.auth.infrastructure.adapter.primary.ServiceTokenApiServiceAdapter;
 import com.warehouse.auth.domain.port.secondary.DepartmentServicePort;
 import com.warehouse.auth.domain.port.secondary.MailServicePort;
 import com.warehouse.auth.domain.port.secondary.PlatformOwnerRefreshTokenRepository;
@@ -114,6 +116,11 @@ public class AuthConfiguration  {
     @Bean
     public PlatformOwnerApiService platformOwnerApiService(final PlatformOwnerManagementPort platformOwnerManagementPort) {
         return new PlatformOwnerApiServiceAdapter(platformOwnerManagementPort);
+    }
+
+    @Bean
+    public ServiceTokenApiService serviceTokenApiService(final JwtService jwtService) {
+        return new ServiceTokenApiServiceAdapter(jwtService);
     }
 
     @Bean

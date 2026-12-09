@@ -8,6 +8,7 @@ import com.warehouse.auth.domain.provider.JwtProvider;
 import com.warehouse.auth.domain.vo.Impersonation;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -31,6 +32,7 @@ public class JwtServiceImpl implements JwtService {
     private static final String IMPERSONATED_BY_USERNAME_CLAIM = "impersonatedByUsername";
     private static final String IMPERSONATION_CONSENT_CLAIM = "impersonationConsentId";
     private static final long IMPERSONATION_EXPIRATION_MILLIS = 1_800_000L;
+    private static final long SERVICE_USER_ID = 0L;
 
     private final JwtProvider jwtProvider;
 
@@ -60,11 +62,26 @@ public class JwtServiceImpl implements JwtService {
 
     @Override
     public String generateToken(final Map<String, Object> extraClaims, final Account account, final Long expiration) {
+        return sign(extraClaims, account.getUsername(), expiration);
+    }
+
+    @Override
+    public String generateServiceToken(final OperatorId operatorId, final DepartmentId departmentId,
+                                       final String principal, final long expirationMillis) {
+        final Map<String, Object> claimsMap = new HashMap<>();
+        claimsMap.put("username", principal);
+        claimsMap.put("userId", SERVICE_USER_ID);
+        claimsMap.put("operatorId", operatorId.value());
+        claimsMap.put("departmentId", departmentId.getValue());
+        return sign(claimsMap, principal, expirationMillis);
+    }
+
+    private String sign(final Map<String, Object> extraClaims, final String subject, final long expiration) {
         extraClaims.putIfAbsent(TOKEN_TYPE_CLAIM, ACCESS_TOKEN_TYPE);
         return Jwts
                 .builder()
                 .setClaims(extraClaims)
-                .setSubject(account.getUsername())
+                .setSubject(subject)
                 .setIssuer(jwtProvider.getIssuer())
                 .setAudience(jwtProvider.getAudience())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
