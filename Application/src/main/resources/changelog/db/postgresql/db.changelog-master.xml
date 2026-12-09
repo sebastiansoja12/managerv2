@@ -169,4 +169,7 @@
     <include file="changes/2026-11-30-operator-configuration-features.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-04-return-tokens-status.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-08-process-logs-version-and-read-indexes.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-09-return-request-code.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-09-return-request-mail-templates.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-09-return-processing-operator.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

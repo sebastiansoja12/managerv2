@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-09-postgresql-data-mail-templates-return-request" author="s-soja">
+        <insert tableName="mail_templates">
+            <column name="template_id" value="9a28dbd1-e343-568f-ad5a-1526cb6fdefa"/>
+            <column name="template_key" value="shipment.return.code"/>
+            <column name="locale" value="pl"/>
+            <column name="subject" value="Kod do zwrotu przesyłki {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Dzień dobry{{#firstName}} {{firstName}}{{/firstName}},
+
+otrzymaliśmy prośbę o zwrot przesyłki {{trackingNumber}}.
+
+Kod autoryzacyjny: {{code}}
+
+Kod jest ważny przez {{validMinutes}} min i można go użyć tylko raz. Wpisz go na stronie zwrotu przesyłki.
+
+Jeśli to nie Ty prosiłeś o zwrot, zignoruj tę wiadomość.
+
+Pozdrawiamy,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="f6b3aef1-a618-526d-b39e-8012ecff64bd"/>
+            <column name="template_key" value="shipment.return.code"/>
+            <column name="locale" value="en"/>
+            <column name="subject" value="Return code for shipment {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Hello{{#firstName}} {{firstName}}{{/firstName}},
+
+we have received a request to return shipment {{trackingNumber}}.
+
+Authorization code: {{code}}
+
+The code is valid for {{validMinutes}} min and can be used only once. Enter it on the shipment return page.
+
+If you did not request this return, please ignore this message.
+
+Kind regards,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="adaddddf-dee5-5c4d-9506-6a1232794a5b"/>
+            <column name="template_key" value="shipment.return.code"/>
+            <column name="locale" value="de"/>
+            <column name="subject" value="Rücksendecode für die Sendung {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Guten Tag{{#firstName}} {{firstName}}{{/firstName}},
+
+wir haben eine Anfrage zur Rücksendung der Sendung {{trackingNumber}} erhalten.
+
+Autorisierungscode: {{code}}
+
+Der Code ist {{validMinutes}} Min. gültig und kann nur einmal verwendet werden. Geben Sie ihn auf der Rücksendeseite ein.
+
+Falls Sie diese Rücksendung nicht angefordert haben, ignorieren Sie diese Nachricht bitte.
+
+Mit freundlichen Grüßen,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="c54502ca-8df6-5f68-9700-0f7f842d382c"/>
+            <column name="template_key" value="shipment.return.created"/>
+            <column name="locale" value="pl"/>
+            <column name="subject" value="Zwrot przesyłki {{trackingNumber}} został zarejestrowany"/>
+            <column name="body"><![CDATA[Dzień dobry{{#firstName}} {{firstName}}{{/firstName}},
+
+zarejestrowaliśmy zwrot przesyłki {{trackingNumber}}.
+
+Token zwrotu: {{returnToken}}
+Numer przesyłki zwrotnej: {{returnTrackingNumber}}
+
+Wystarczy podać kurierowi token zwrotu. Wydruk etykiety jest opcjonalny.
+
+Pozdrawiamy,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="2f4e07c2-fc07-5632-a875-4d0c4a855cc1"/>
+            <column name="template_key" value="shipment.return.created"/>
+            <column name="locale" value="en"/>
+            <column name="subject" value="Return of shipment {{trackingNumber}} has been registered"/>
+            <column name="body"><![CDATA[Hello{{#firstName}} {{firstName}}{{/firstName}},
+
+we have registered the return of shipment {{trackingNumber}}.
+
+Return token: {{returnToken}}
+Return tracking number: {{returnTrackingNumber}}
+
+Showing the return token to the courier is enough. Printing the label is optional.
+
+Kind regards,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="94a8629e-b9e8-5dbe-85e8-88dfa9e41b7c"/>
+            <column name="template_key" value="shipment.return.created"/>
+            <column name="locale" value="de"/>
+            <column name="subject" value="Die Rücksendung der Sendung {{trackingNumber}} wurde registriert"/>
+            <column name="body"><![CDATA[Guten Tag{{#firstName}} {{firstName}}{{/firstName}},
+
+wir haben die Rücksendung der Sendung {{trackingNumber}} registriert.
+
+Rücksendetoken: {{returnToken}}
+Sendungsnummer der Rücksendung: {{returnTrackingNumber}}
+
+Es genügt, dem Kurier das Rücksendetoken zu zeigen. Das Drucken des Etiketts ist optional.
+
+Mit freundlichen Grüßen,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
