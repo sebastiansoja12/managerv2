@@ -53,6 +53,7 @@ class ReturnTokenIssuanceIntegrationTest {
     private static final OperatorId OPERATOR = new OperatorId(7L);
     private static final ShipmentId FIRST_SHIPMENT = new ShipmentId(9101L);
     private static final ShipmentId SECOND_SHIPMENT = new ShipmentId(9102L);
+    private static final ShipmentId FIRST_RETURN_SHIPMENT = new ShipmentId(10101L);
     private static final String ISSUANCES = "issuances";
     private static final String REVOCATIONS = "revocations";
     private static final String REDEEM = "redeem";
@@ -101,7 +102,7 @@ class ReturnTokenIssuanceIntegrationTest {
 
     @Test
     void shouldRegisterReturnWithCodeIssuedByDeliveryProtection() {
-        DELIVERY_PROTECTION.respond(ISSUANCES, 200, issuedTokens(FIRST_SHIPMENT));
+        DELIVERY_PROTECTION.respond(ISSUANCES, 200, issuedTokens(FIRST_RETURN_SHIPMENT));
 
         final ReturnResponse response = returnPort.process(request(FIRST_SHIPMENT));
 
@@ -114,14 +115,14 @@ class ReturnTokenIssuanceIntegrationTest {
         assertThat(DELIVERY_PROTECTION.requests(ISSUANCES)).hasSize(1);
         final FakeDeliveryProtection.RecordedRequest issuance = DELIVERY_PROTECTION.requests(ISSUANCES).getFirst();
         assertThat(issuance.authorization()).isEqualTo("Bearer caller-token");
-        assertThat(issuance.body()).contains("\"shipmentId\":{\"value\":9101}", "\"departmentId\":{\"value\":3}");
+        assertThat(issuance.body()).contains("\"shipmentId\":{\"value\":10101}", "\"departmentId\":{\"value\":3}");
         assertThat(DELIVERY_PROTECTION.requests(REVOCATIONS)).isEmpty();
     }
 
     @Test
     void shouldRetryIssuanceAfterTransientFailure() {
         DELIVERY_PROTECTION.respond(ISSUANCES, 503, "")
-                .respond(ISSUANCES, 200, issuedTokens(FIRST_SHIPMENT));
+                .respond(ISSUANCES, 200, issuedTokens(FIRST_RETURN_SHIPMENT));
 
         returnPort.process(request(FIRST_SHIPMENT));
 
@@ -144,7 +145,7 @@ class ReturnTokenIssuanceIntegrationTest {
 
     @Test
     void shouldRollBackAndRevokeCodesWhenNotEveryReturnGotOne() {
-        DELIVERY_PROTECTION.respond(ISSUANCES, 200, issuedTokens(FIRST_SHIPMENT))
+        DELIVERY_PROTECTION.respond(ISSUANCES, 200, issuedTokens(FIRST_RETURN_SHIPMENT))
                 .respond(REVOCATIONS, 204, "");
         final ReturnRequest request = request(FIRST_SHIPMENT, SECOND_SHIPMENT);
 
@@ -154,12 +155,12 @@ class ReturnTokenIssuanceIntegrationTest {
         assertThat(outbox.count()).isZero();
         assertThat(DELIVERY_PROTECTION.requests(REVOCATIONS)).hasSize(1);
         assertThat(DELIVERY_PROTECTION.requests(REVOCATIONS).getFirst().body())
-                .isEqualTo("{\"shipmentIds\":[{\"value\":9101},{\"value\":9102}]}");
+                .isEqualTo("{\"shipmentIds\":[{\"value\":10101},{\"value\":10102}]}");
     }
 
     @Test
     void shouldRollBackAndRevokeCodesWhenReturnsCannotBePersisted() {
-        DELIVERY_PROTECTION.respond(ISSUANCES, 200, issuedTokens(FIRST_SHIPMENT))
+        DELIVERY_PROTECTION.respond(ISSUANCES, 200, issuedTokens(FIRST_RETURN_SHIPMENT))
                 .respond(REVOCATIONS, 204, "");
         final ReturnRequest request = request(FIRST_SHIPMENT);
         jdbc.execute("ALTER TABLE integration_event_outbox ADD CONSTRAINT reject_registration CHECK (attempt_count < 0)");
@@ -169,7 +170,7 @@ class ReturnTokenIssuanceIntegrationTest {
             assertThat(returnEntities.count()).isZero();
             assertThat(outbox.count()).isZero();
             assertThat(DELIVERY_PROTECTION.requests(REVOCATIONS)).hasSize(1);
-            assertThat(DELIVERY_PROTECTION.requests(REVOCATIONS).getFirst().body()).contains("{\"value\":9101}");
+            assertThat(DELIVERY_PROTECTION.requests(REVOCATIONS).getFirst().body()).contains("{\"value\":10101}");
         } finally {
             jdbc.execute("ALTER TABLE integration_event_outbox DROP CONSTRAINT reject_registration");
         }
@@ -247,8 +248,8 @@ class ReturnTokenIssuanceIntegrationTest {
 
     private ReturnRequest request(final ShipmentId... shipmentIds) {
         final List<ReturnPackageRequest> requests = Arrays.stream(shipmentIds)
-                .map(shipmentId -> new ReturnPackageRequest(new DepartmentId(3L), "Damaged parcel", shipmentId, null,
-                        new UserId(11L), ReasonCode.DAMAGED))
+                .map(shipmentId -> new ReturnPackageRequest(new DepartmentId(3L), "Damaged parcel", shipmentId,
+                        new ShipmentId(shipmentId.value() + 1000L), new UserId(11L), ReasonCode.DAMAGED))
                 .toList();
         return new ReturnRequest(new DepartmentId(1L), new UserId(2L), OPERATOR, requests);
     }

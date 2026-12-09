@@ -78,8 +78,8 @@ class ReturnPortImplTest {
     private ReturnRequest request(final ShipmentId... shipmentIds) {
         return new ReturnRequest(new DepartmentId(1L), new UserId(2L), new OperatorId(7L), List.of(shipmentIds)
                 .stream()
-                .map(shipmentId -> new ReturnPackageRequest(new DepartmentId(3L), "Damaged parcel", shipmentId, null,
-                        new UserId(11L), ReasonCode.DAMAGED))
+                .map(shipmentId -> new ReturnPackageRequest(new DepartmentId(3L), "Damaged parcel", shipmentId,
+                        new ShipmentId(shipmentId.value() + 1000L), new UserId(11L), ReasonCode.DAMAGED))
                 .toList());
     }
 }

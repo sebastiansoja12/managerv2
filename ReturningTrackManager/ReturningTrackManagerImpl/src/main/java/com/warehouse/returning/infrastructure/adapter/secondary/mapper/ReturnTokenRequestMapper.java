@@ -25,7 +25,7 @@ public final class ReturnTokenRequestMapper {
     public static ReturnTokenIssuanceRequestApi toIssuanceRequest(final List<ReturnPackage> returnPackages) {
         return new ReturnTokenIssuanceRequestApi(returnPackages.stream()
                 .map(returnPackage -> new ReturnTokenIssueApi(
-                        new ShipmentIdApi(returnPackage.getShipmentId().value()),
+                        new ShipmentIdApi(returnPackage.getReturnShipmentId().value()),
                         new DepartmentIdApi(returnPackage.getAssignedDepartmentId().value())))
                 .toList());
     }

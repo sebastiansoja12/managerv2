@@ -33,7 +33,7 @@ class ReturnRegistrationServiceTest {
             returnTokenServicePort);
     private final ReturnPackage returnPackage = ReturnProcessingFixture.awaitingReturnToken();
     private final List<ReturnPackage> returnPackages = List.of(returnPackage);
-    private final IssuedReturnToken issuedToken = new IssuedReturnToken(returnPackage.getShipmentId(),
+    private final IssuedReturnToken issuedToken = new IssuedReturnToken(returnPackage.getReturnShipmentId(),
             new ReturnToken("654321"), EXPIRES_AT);
 
     @Test
@@ -58,7 +58,7 @@ class ReturnRegistrationServiceTest {
         assertThatThrownBy(() -> service.register(returnPackages)).isInstanceOf(ReturnTokenIssuanceException.class);
 
         verifyNoInteractions(returnProcessingService);
-        verify(returnTokenServicePort).revoke(List.of(returnPackage.getShipmentId()));
+        verify(returnTokenServicePort).revoke(List.of(returnPackage.getReturnShipmentId()));
     }
 
     @Test
@@ -68,7 +68,7 @@ class ReturnRegistrationServiceTest {
         assertThatThrownBy(() -> service.register(returnPackages)).isInstanceOf(ReturnTokenIssuanceException.class);
 
         verifyNoInteractions(returnProcessingService);
-        verify(returnTokenServicePort).revoke(List.of(returnPackage.getShipmentId()));
+        verify(returnTokenServicePort).revoke(List.of(returnPackage.getReturnShipmentId()));
     }
 
     @Test
@@ -79,7 +79,7 @@ class ReturnRegistrationServiceTest {
 
         assertThatThrownBy(() -> service.register(returnPackages)).isInstanceOf(IllegalStateException.class);
 
-        verify(returnTokenServicePort).revoke(List.of(returnPackage.getShipmentId()));
+        verify(returnTokenServicePort).revoke(List.of(returnPackage.getReturnShipmentId()));
     }
 
     @Test
@@ -91,6 +91,19 @@ class ReturnRegistrationServiceTest {
 
         assertThatThrownBy(() -> service.register(returnPackages)).isSameAs(failure);
         assertThat(failure.getSuppressed()).containsExactly(compensationFailure);
+    }
+
+    @Test
+    void shouldRejectReturnWithoutReturnShipmentBeforeIssuingTokens() {
+        final List<ReturnPackage> withoutReturnShipment = List.of(ReturnPackage.builder()
+                .shipmentId(returnPackage.getShipmentId())
+                .assignedDepartmentId(returnPackage.getAssignedDepartmentId())
+                .build());
+
+        assertThatThrownBy(() -> service.register(withoutReturnShipment))
+                .isInstanceOf(ReturnTokenIssuanceException.class);
+
+        verifyNoInteractions(returnTokenServicePort, returnProcessingService);
     }
 
     @Test

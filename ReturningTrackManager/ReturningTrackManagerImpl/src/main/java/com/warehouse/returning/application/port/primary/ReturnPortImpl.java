@@ -70,7 +70,7 @@ public class ReturnPortImpl implements ReturnPort {
                 .stream()
                 .collect(Collectors.toMap(IssuedReturnToken::shipmentId, IssuedReturnToken::returnToken));
         newReturnPackages.forEach(returnPackage -> processReturns.add(
-                ProcessReturn.from(returnPackage, returnTokens.get(returnPackage.getShipmentId()))));
+                ProcessReturn.from(returnPackage, returnTokens.get(returnPackage.getReturnShipmentId()))));
 
         return new ReturnResponse(processReturns);
     }

@@ -319,7 +319,8 @@ class ReturnIntegrationTest {
 
 	private List<ReturnPackageRequest> buildReturnPackageRequest(final DepartmentId departmentId,
 			final UserId userId, final ShipmentId shipmentId, final String reason, final ReasonCode reasonCode) {
-		final ReturnPackageRequest request = new ReturnPackageRequest(departmentId, reason, shipmentId, null, userId,
+		final ReturnPackageRequest request = new ReturnPackageRequest(departmentId, reason, shipmentId,
+				new ShipmentId(shipmentId.value() + 1000L), userId,
 				reasonCode);
 		return List.of(request);
 	}

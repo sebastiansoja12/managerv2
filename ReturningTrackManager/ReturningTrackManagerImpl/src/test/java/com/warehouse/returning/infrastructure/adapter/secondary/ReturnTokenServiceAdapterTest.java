@@ -74,14 +74,15 @@ class ReturnTokenServiceAdapterTest {
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer caller-token"))
                 .andExpect(content().json(
-                        "{\"returns\":[{\"shipmentId\":{\"value\":456},\"departmentId\":{\"value\":3}}]}", true))
+                        "{\"returns\":[{\"shipmentId\":{\"value\":789},\"departmentId\":{\"value\":3}}]}", true))
                 .andRespond(withSuccess("""
-                        {"tokens":[{"token":"654321","shipmentId":{"value":456},
+                        {"tokens":[{"token":"654321","shipmentId":{"value":789},
                         "expiresAt":"2026-12-10T10:00:00Z"}]}""", MediaType.APPLICATION_JSON));
 
         final List<IssuedReturnToken> issuedTokens = adapter.issue(List.of(returnPackage));
 
-        assertThat(issuedTokens).containsExactly(new IssuedReturnToken(SHIPMENT_ID, new ReturnToken("654321"),
+        assertThat(issuedTokens).containsExactly(new IssuedReturnToken(ReturnProcessingFixture.RETURN_SHIPMENT_ID,
+                new ReturnToken("654321"),
                 Instant.parse("2026-12-10T10:00:00Z")));
     }
 

@@ -21,7 +21,7 @@ public class ReturnTokenServiceStub implements ReturnTokenServicePort {
     @Override
     public List<IssuedReturnToken> issue(final List<ReturnPackage> returnPackages) {
         return returnPackages.stream()
-                .map(returnPackage -> new IssuedReturnToken(returnPackage.getShipmentId(), RETURN_TOKEN, EXPIRES_AT))
+                .map(returnPackage -> new IssuedReturnToken(returnPackage.getReturnShipmentId(), RETURN_TOKEN, EXPIRES_AT))
                 .toList();
     }
 

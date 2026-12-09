@@ -31,21 +31,26 @@ public class ReturnRegistrationService {
         if (returnPackages.isEmpty()) {
             return List.of();
         }
-        final List<ShipmentId> shipmentIds = returnPackages.stream().map(ReturnPackage::getShipmentId).toList();
+        if (returnPackages.stream().anyMatch(returnPackage -> returnPackage.getReturnShipmentId() == null)) {
+            throw new ReturnTokenIssuanceException("Return token requires a return shipment");
+        }
+        final List<ShipmentId> returnShipmentIds = returnPackages.stream()
+                .map(ReturnPackage::getReturnShipmentId)
+                .toList();
         try {
             final List<IssuedReturnToken> issuedTokens = returnTokenServicePort.issue(returnPackages);
             final Map<ShipmentId, ReturnToken> returnTokens = issuedTokens.stream()
                     .collect(Collectors.toMap(IssuedReturnToken::shipmentId, IssuedReturnToken::returnToken,
                             (first, second) -> second));
-            if (!returnTokens.keySet().containsAll(shipmentIds)) {
+            if (!returnTokens.keySet().containsAll(returnShipmentIds)) {
                 throw new ReturnTokenIssuanceException("Return tokens were not issued for every return");
             }
             returnPackages.forEach(returnPackage -> returnPackage.assignReturnToken(
-                    returnTokens.get(returnPackage.getShipmentId())));
+                    returnTokens.get(returnPackage.getReturnShipmentId())));
             returnProcessingService.registerAll(returnPackages);
             return issuedTokens;
         } catch (final RuntimeException exception) {
-            compensate(shipmentIds, exception);
+            compensate(returnShipmentIds, exception);
             throw exception;
         }
     }
