@@ -22,6 +22,7 @@ public final class EndpointScopes {
             "/billing/webhooks/stripe",
             "/maintenance/**",
             "/reroutes/**",
+            "/public/return-requests/**",
             "/ws/**",
             "/swagger-ui/**",
             "/swagger-ui.html",

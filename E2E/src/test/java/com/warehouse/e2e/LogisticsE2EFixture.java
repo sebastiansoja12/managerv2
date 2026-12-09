@@ -77,7 +77,7 @@ public final class LogisticsE2EFixture {
 
     public static final String DELIVERY_RETURN_SEED = "sql/delivery-return-seed.sql";
 
-    public static final TrackingNumber WRONG_TOKEN_SHIPMENT_TRACKING_NUMBER = new TrackingNumber("E2E-RETURN-0202");
+    public static final TrackingNumber WRONG_TOKEN_RETURN_SHIPMENT_TRACKING_NUMBER = new TrackingNumber("E2E-RETURN-0212");
 
     public static final String WRONG_TOKEN_DELIVERY_ID = "e2e-return-delivery-0202";
 
@@ -85,7 +85,9 @@ public final class LogisticsE2EFixture {
 
     public static final ShipmentId RETURNED_SHIPMENT_ID = new ShipmentId(900000201L);
 
-    public static final TrackingNumber RETURNED_SHIPMENT_TRACKING_NUMBER = new TrackingNumber("E2E-RETURN-0201");
+    public static final ShipmentId RETURN_SHIPMENT_ID = new ShipmentId(900000211L);
+
+    public static final TrackingNumber RETURN_SHIPMENT_TRACKING_NUMBER = new TrackingNumber("E2E-RETURN-0211");
 
     public static final String RETURNED_DELIVERY_ID = "e2e-return-delivery-0201";
 

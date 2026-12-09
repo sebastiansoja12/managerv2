@@ -3,11 +3,12 @@ package com.warehouse.e2e;
 import static com.warehouse.e2e.LogisticsE2EFixture.DELIVERY_RETURN_SEED;
 import static com.warehouse.e2e.LogisticsE2EFixture.RETURNED_DELIVERY_ID;
 import static com.warehouse.e2e.LogisticsE2EFixture.RETURNED_SHIPMENT_ID;
-import static com.warehouse.e2e.LogisticsE2EFixture.RETURNED_SHIPMENT_TRACKING_NUMBER;
+import static com.warehouse.e2e.LogisticsE2EFixture.RETURN_SHIPMENT_ID;
+import static com.warehouse.e2e.LogisticsE2EFixture.RETURN_SHIPMENT_TRACKING_NUMBER;
 import static com.warehouse.e2e.LogisticsE2EFixture.TERMINAL_DEVICE_SEED;
 import static com.warehouse.e2e.LogisticsE2EFixture.VALID_RETURN_TOKEN;
 import static com.warehouse.e2e.LogisticsE2EFixture.WRONG_TOKEN_DELIVERY_ID;
-import static com.warehouse.e2e.LogisticsE2EFixture.WRONG_TOKEN_SHIPMENT_TRACKING_NUMBER;
+import static com.warehouse.e2e.LogisticsE2EFixture.WRONG_TOKEN_RETURN_SHIPMENT_TRACKING_NUMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -51,7 +52,7 @@ class DeliveryReturnE2ETest extends AbstractE2ETest {
     @DynamicPropertySource
     static void returnTokenService(final DynamicPropertyRegistry registry) {
         final String url = "http://localhost:" + RETURN_TOKEN_SERVICE.getAddress().getPort();
-        registry.add("returntoken.url", () -> url);
+        registry.add("return.url", () -> url);
     }
 
     @BeforeAll
@@ -60,23 +61,22 @@ class DeliveryReturnE2ETest extends AbstractE2ETest {
         executeSqlScript(DELIVERY_RETURN_SEED);
 
         wrongTokenResponse = terminalSoapClient.sendReturnRequest(
-                LogisticsE2EFixture.deliveryReturnRequest(WRONG_TOKEN_SHIPMENT_TRACKING_NUMBER, WRONG_RETURN_TOKEN));
+                LogisticsE2EFixture.deliveryReturnRequest(WRONG_TOKEN_RETURN_SHIPMENT_TRACKING_NUMBER, WRONG_RETURN_TOKEN));
 
         assertThat(wrongTokenResponse.statusCode()).as("SOAP response: %s", wrongTokenResponse.body()).isEqualTo(200);
 
         validTokenResponse = terminalSoapClient.sendReturnRequest(
-                LogisticsE2EFixture.deliveryReturnRequest(RETURNED_SHIPMENT_TRACKING_NUMBER, VALID_RETURN_TOKEN));
+                LogisticsE2EFixture.deliveryReturnRequest(RETURN_SHIPMENT_TRACKING_NUMBER, VALID_RETURN_TOKEN));
 
         assertThat(validTokenResponse.statusCode()).as("SOAP response: %s", validTokenResponse.body()).isEqualTo(200);
     }
 
     @Test
-    void shouldRespondWithSuccessAndNewTrackingNumberForValidReturnToken() {
+    void shouldRespondWithSuccessAndReturnShipmentTrackingNumberForValidReturnToken() {
         assertThat(validTokenResponse.text("ReturnResponse/Success")).as(validTokenResponse.body()).isEqualTo("true");
         assertThat(validTokenResponse.text(DETAIL + "/UpdateStatus")).isEqualTo("OK");
-        assertThat(validTokenResponse.text(DETAIL + "/TrackingNumber")).isEqualTo(RETURNED_SHIPMENT_TRACKING_NUMBER.value());
-        assertThat(validTokenResponse.text(DETAIL + "/NewTrackingNumber")).isNotBlank()
-                .isNotEqualTo(RETURNED_SHIPMENT_TRACKING_NUMBER.value());
+        assertThat(validTokenResponse.text(DETAIL + "/TrackingNumber")).isEqualTo(RETURN_SHIPMENT_TRACKING_NUMBER.value());
+        assertThat(validTokenResponse.text(DETAIL + "/NewTrackingNumber")).isEqualTo(RETURN_SHIPMENT_TRACKING_NUMBER.value());
     }
 
     @Test
@@ -99,7 +99,7 @@ class DeliveryReturnE2ETest extends AbstractE2ETest {
                 .singleRow();
 
         assertThat(shipment.get("status")).isEqualTo("RETURN");
-        assertThat(shipment.get("shipment_related_id")).isNotNull();
+        assertThat(shipment.get("shipment_related_id")).isEqualTo(RETURN_SHIPMENT_ID.getValue());
     }
 
     @Test
