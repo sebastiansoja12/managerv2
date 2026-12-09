@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+    <soapenv:Body>
+        <AcceptRequest xmlns="http://warehouse.com/logistics/terminal">
+            <DeviceInformation>
+                <Version>${version}</Version>
+                <DeviceID>${deviceId}</DeviceID>
+                <ResponsibleUser>${username}</ResponsibleUser>
+                <DepartmentCode>${departmentCode}</DepartmentCode>
+                <PairKey>${pairKey}</PairKey>
+                <DeviceUserType>${deviceUserType}</DeviceUserType>
+                <DeviceType>TERMINAL</DeviceType>
+            </DeviceInformation>
+            <AcceptDetails>
+                <AcceptDetail>
+                    <TrackingNumber>${trackingNumber}</TrackingNumber>
+                </AcceptDetail>
+            </AcceptDetails>
+        </AcceptRequest>
+    </soapenv:Body>
+</soapenv:Envelope>

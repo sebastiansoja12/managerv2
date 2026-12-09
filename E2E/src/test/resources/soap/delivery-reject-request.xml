@@ -1,28 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
     <soapenv:Body>
-        <TerminalRequest xmlns="http://warehouse.com/logistics/terminal">
-            <ProcessType>REJECT</ProcessType>
-            <Device>
+        <RejectRequest xmlns="http://warehouse.com/logistics/terminal">
+            <DeviceInformation>
                 <Version>${version}</Version>
                 <DeviceID>${deviceId}</DeviceID>
                 <ResponsibleUser>${username}</ResponsibleUser>
                 <DepartmentCode>${departmentCode}</DepartmentCode>
                 <PairKey>${pairKey}</PairKey>
-                <DeviceUserType>SUPPLIER</DeviceUserType>
+                <DeviceUserType>${deviceUserType}</DeviceUserType>
                 <DeviceType>TERMINAL</DeviceType>
-            </Device>
-            <DeliveryRejectRequest>
-                <DeliveryRejectDetails>
-                    <DeliveryRejectDetail>
-                        <TrackingNumber>${trackingNumber}</TrackingNumber>
-                        <SupplierCode>${supplierCode}</SupplierCode>
-                        <DeliveryStatus>REJECTED</DeliveryStatus>
-                        <DepartmentCode>${departmentCode}</DepartmentCode>
-                        <RejectReason>${rejectReason}</RejectReason>
-                    </DeliveryRejectDetail>
-                </DeliveryRejectDetails>
-            </DeliveryRejectRequest>
-        </TerminalRequest>
+            </DeviceInformation>
+            <DeliveryRejectDetails>
+                <DeliveryRejectDetail>
+                    <TrackingNumber>${trackingNumber}</TrackingNumber>
+                    <SupplierCode>${supplierCode}</SupplierCode>
+                    <DeliveryStatus>REJECTED</DeliveryStatus>
+                    <DepartmentCode>${departmentCode}</DepartmentCode>
+                    <RejectReason>${rejectReason}</RejectReason>
+                </DeliveryRejectDetail>
+            </DeliveryRejectDetails>
+        </RejectRequest>
     </soapenv:Body>
 </soapenv:Envelope>

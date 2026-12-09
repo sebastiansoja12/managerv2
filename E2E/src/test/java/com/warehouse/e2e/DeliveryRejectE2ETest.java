@@ -46,19 +46,21 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
         executeSqlScript(TERMINAL_DEVICE_SEED);
         executeSqlScript(DELIVERY_REJECT_SEED);
 
-        response = terminalSoapClient.sendTerminalRequest(LogisticsE2EFixture.deliveryRejectRequest());
+        response = terminalSoapClient.sendRejectRequest(LogisticsE2EFixture.deliveryRejectRequest());
 
         assertThat(response.statusCode())
                 .as("SOAP response: %s", response.body())
                 .isEqualTo(200);
-        processId = UUID.fromString(response.text("TerminalResponse/ProcessId"));
+        processId = UUID.fromString(response.text("RejectResponse/ProcessId"));
     }
 
     @Test
     void shouldRespondWithRejectedShipmentDetails() {
-        final String detail = "DeliveryRejectResponse/DeliveryRejectResponseDetails/DeliveryRejectResponseDetail";
+        final String detail = "RejectResponse/DeliveryRejectResponseDetails/DeliveryRejectResponseDetail";
 
+        assertThat(response.text("RejectResponse/Success")).isEqualTo("true");
         assertThat(response.count(detail)).isEqualTo(1);
+        assertThat(response.text(detail + "/Success")).isEqualTo("true");
         assertThat(response.text(detail + "/TrackingNumber")).isEqualTo(REJECTED_SHIPMENT_TRACKING_NUMBER.value());
         assertThat(response.count(detail + "/ShipmentID")).isZero();
         assertThat(response.text(detail + "/DeliveryStatus")).isEqualTo("REJECTED");
@@ -72,7 +74,7 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
         final ShipmentId redirectedShipmentId = redirectedShipmentId();
 
         final String newTrackingNumber = response.text(
-                "DeliveryRejectResponse/DeliveryRejectResponseDetails/DeliveryRejectResponseDetail/NewTrackingNumber");
+                "RejectResponse/DeliveryRejectResponseDetails/DeliveryRejectResponseDetail/NewTrackingNumber");
 
         assertThat(newTrackingNumber).isEqualTo(shipment(redirectedShipmentId).get("tracking_number"));
     }
