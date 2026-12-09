@@ -8,17 +8,17 @@ import org.junit.jupiter.api.Test;
 import com.warehouse.terminal.jaxb.CollectRequest;
 import com.warehouse.terminal.jaxb.DeviceType;
 import com.warehouse.terminal.jaxb.PalletScanRequest;
-import com.warehouse.terminal.jaxb.TerminalRequest;
+import com.warehouse.terminal.jaxb.RejectRequest;
 
 class DeviceTypeResolverTest {
 
     private final DeviceTypeResolver resolver = new DeviceTypeResolver();
 
     @Test
-    void shouldResolveDeviceFromTerminalRequest() {
+    void shouldResolveDeviceInformationFromRejectRequest() {
         final DeviceType device = new DeviceType();
-        final TerminalRequest request = new TerminalRequest();
-        request.setDevice(device);
+        final RejectRequest request = new RejectRequest();
+        request.setDeviceInformation(device);
 
         assertSame(device, resolver.resolve(new Object[]{request}));
     }

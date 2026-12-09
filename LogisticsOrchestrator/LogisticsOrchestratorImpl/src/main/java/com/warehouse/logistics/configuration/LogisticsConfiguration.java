@@ -6,8 +6,6 @@ import com.warehouse.logistics.application.port.primary.DeviceAgentPort;
 import com.warehouse.logistics.application.port.primary.DeviceAgentPortImpl;
 import com.warehouse.logistics.application.port.primary.DeviceValidatorPort;
 import com.warehouse.logistics.application.port.primary.DeviceValidatorPortImpl;
-import com.warehouse.logistics.application.port.primary.LogisticsPort;
-import com.warehouse.logistics.application.port.primary.LogisticsPortImpl;
 import com.warehouse.logistics.application.port.primary.PalletScanPort;
 import com.warehouse.logistics.application.port.primary.PalletScanPortImpl;
 import com.warehouse.logistics.application.port.primary.ProcessInitializerPort;
@@ -27,7 +25,10 @@ import com.warehouse.logistics.application.port.secondary.ShipmentAcceptServiceP
 import com.warehouse.logistics.application.port.secondary.DeliveryHandoverServicePort;
 import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.DepartmentServicePort;
+import com.warehouse.logistics.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.logistics.application.port.secondary.DeviceAgentServicePort;
+import com.warehouse.logistics.infrastructure.adapter.secondary.CurrentUserServiceAdapter;
+import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.logistics.application.port.secondary.PalletScanServicePort;
 import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.logistics.application.port.secondary.ShipmentIdentificationServicePort;
@@ -44,13 +45,12 @@ import com.warehouse.logistics.infrastructure.adapter.primary.mapper.AcceptMappe
 import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPort;
 import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPortImpl;
 import com.warehouse.logistics.application.port.secondary.ShipmentOutForDeliveryServicePort;
+import com.warehouse.logistics.application.service.ShipmentCollectDispatcher;
 import com.warehouse.logistics.application.service.ShipmentOutForDeliveryDispatcher;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.OutForDeliveryMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentOutForDeliveryServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.CollectMapper;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.HandoverMapper;
-import com.warehouse.logistics.infrastructure.adapter.primary.mapper.LogisticsRequestMapper;
-import com.warehouse.logistics.infrastructure.adapter.primary.mapper.LogisticsResponseMapper;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.PalletScanMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryCollectServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentAcceptServiceAdapter;
@@ -64,6 +64,39 @@ import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentIdentifi
 import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierReadRepository;
 import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierRepositoryImpl;
 import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierServiceAdapter;
+import com.warehouse.deliverymissed.DeliveryMissedService;
+import com.warehouse.deliveryreject.DeliveryRejectService;
+import com.warehouse.deliveryreturn.infrastructure.api.DeliveryReturnService;
+import com.warehouse.logistics.application.port.primary.ShipmentMissedPort;
+import com.warehouse.logistics.application.port.primary.ShipmentMissedPortImpl;
+import com.warehouse.logistics.application.port.primary.ShipmentRejectPort;
+import com.warehouse.logistics.application.port.primary.ShipmentRejectPortImpl;
+import com.warehouse.logistics.application.port.primary.ShipmentReturnPort;
+import com.warehouse.logistics.application.port.primary.ShipmentReturnPortImpl;
+import com.warehouse.logistics.application.port.secondary.DeliveryMissedServicePort;
+import com.warehouse.logistics.application.port.secondary.DeliveryRejectServicePort;
+import com.warehouse.logistics.application.port.secondary.DeliveryReturnServicePort;
+import com.warehouse.logistics.infrastructure.adapter.primary.TerminalProcessExecutor;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.AcceptHandler;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.CollectHandler;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.HandoverHandler;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.MissedHandler;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.OutForDeliveryHandler;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.PalletScanHandler;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.PalletUnloadHandler;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.RejectHandler;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.ReturnHandler;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.ShipmentTrackingNumberResolver;
+import com.warehouse.logistics.infrastructure.adapter.primary.mapper.MissedMapper;
+import com.warehouse.logistics.infrastructure.adapter.primary.mapper.RejectMapper;
+import com.warehouse.logistics.infrastructure.adapter.primary.mapper.ReturnMapper;
+import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryMissedServiceAdapter;
+import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryRejectServiceAdapter;
+import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryReturnServiceAdapter;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryMissedDtoMapper;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryRejectDtoMapper;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryReturnDtoMapper;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeviceInformationDtoMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -87,13 +120,14 @@ import com.warehouse.xmlconverter.XmlToStringServiceImpl;
 public class LogisticsConfiguration {
 
     @Bean
-    public LogisticsPort logisticsPort(final LogisticsService logisticsService) {
-        return new LogisticsPortImpl(logisticsService);
+    public DeviceValidatorPort deviceValidatorPort(final DeviceAgentServicePort deviceAgentServicePort,
+                                                   final CurrentUserServicePort currentUserServicePort) {
+        return new DeviceValidatorPortImpl(deviceAgentServicePort, currentUserServicePort);
     }
 
-    @Bean
-    public DeviceValidatorPort deviceValidatorPort(final DeviceAgentServicePort deviceAgentServicePort) {
-        return new DeviceValidatorPortImpl(deviceAgentServicePort);
+    @Bean("logistics.currentUserServicePort")
+    public CurrentUserServicePort currentUserServicePort(final CurrentUserApiService currentUserApiService) {
+        return new CurrentUserServiceAdapter(currentUserApiService);
     }
 
     @Bean
@@ -184,16 +218,6 @@ public class LogisticsConfiguration {
         return new DepartmentServiceAdapter(departmentApiService);
     }
 
-    @Bean(name = "logistics.requestMapper")
-    public LogisticsRequestMapper requestMapper() {
-        return new LogisticsRequestMapper();
-    }
-
-    @Bean(name = "logistics.responseMapper")
-    public LogisticsResponseMapper responseMapper() {
-        return new LogisticsResponseMapper();
-    }
-
     @Bean
     public PalletScanMapper palletScanMapper() {
         return new PalletScanMapper();
@@ -216,10 +240,17 @@ public class LogisticsConfiguration {
     }
 
     @Bean
-    public ShipmentCollectPort shipmentCollectPort(final DeliveryCollectServicePort deliveryCollectServicePort,
-                                                   final DeliveryServicePort deliveryServicePort,
+    public ShipmentCollectDispatcher shipmentCollectDispatcher(
+            final DeliveryCollectServicePort deliveryCollectServicePort,
+            final DeliveryServicePort deliveryServicePort,
+            final ProcessHubServicePort processHubServicePort) {
+        return new ShipmentCollectDispatcher(deliveryCollectServicePort, deliveryServicePort, processHubServicePort);
+    }
+
+    @Bean
+    public ShipmentCollectPort shipmentCollectPort(final ShipmentCollectDispatcher shipmentCollectDispatcher,
                                                    final SupplierServicePort supplierServicePort) {
-        return new ShipmentCollectPortImpl(deliveryCollectServicePort, deliveryServicePort, supplierServicePort);
+        return new ShipmentCollectPortImpl(shipmentCollectDispatcher, supplierServicePort);
     }
 
     @Bean
@@ -304,5 +335,131 @@ public class LogisticsConfiguration {
     public DeliveryHandoverServicePort deliveryHandoverServicePort(
             final DeliveryHandoverApiService deliveryHandoverApiService) {
         return new DeliveryHandoverServiceAdapter(deliveryHandoverApiService);
+    }
+
+    @Bean
+    public TerminalProcessExecutor terminalProcessExecutor(final ProcessInitializerPort processInitializerPort,
+                                                           final DeviceValidatorPort deviceValidatorPort,
+                                                           final DeviceAgentPort deviceAgentPort,
+                                                           final ProcessHubEventPublisher processHubEventPublisher,
+                                                           final XmlToStringService xmlToStringService) {
+        return new TerminalProcessExecutor(processInitializerPort, deviceValidatorPort, deviceAgentPort,
+                processHubEventPublisher, xmlToStringService);
+    }
+
+    @Bean
+    public AcceptHandler acceptHandler(final ShipmentAcceptPort shipmentAcceptPort, final AcceptMapper acceptMapper) {
+        return new AcceptHandler(shipmentAcceptPort, acceptMapper);
+    }
+
+    @Bean
+    public CollectHandler collectHandler(final ShipmentCollectPort shipmentCollectPort,
+                                         final CollectMapper collectMapper) {
+        return new CollectHandler(shipmentCollectPort, collectMapper);
+    }
+
+    @Bean
+    public HandoverHandler handoverHandler(final ShipmentHandoverPort shipmentHandoverPort,
+                                           final HandoverMapper handoverMapper) {
+        return new HandoverHandler(shipmentHandoverPort, handoverMapper);
+    }
+
+    @Bean
+    public OutForDeliveryHandler outForDeliveryHandler(final ShipmentOutForDeliveryPort shipmentOutForDeliveryPort,
+                                                       final OutForDeliveryMapper outForDeliveryMapper) {
+        return new OutForDeliveryHandler(shipmentOutForDeliveryPort, outForDeliveryMapper);
+    }
+
+    @Bean
+    public ShipmentTrackingNumberResolver shipmentTrackingNumberResolver(
+            final ShipmentIdentificationPort shipmentIdentificationPort) {
+        return new ShipmentTrackingNumberResolver(shipmentIdentificationPort);
+    }
+
+    @Bean
+    public PalletScanHandler palletScanHandler(final PalletScanPort palletScanPort,
+                                               final PalletScanMapper palletScanMapper,
+                                               final ShipmentTrackingNumberResolver shipmentTrackingNumberResolver) {
+        return new PalletScanHandler(palletScanPort, palletScanMapper, shipmentTrackingNumberResolver);
+    }
+
+    @Bean
+    public PalletUnloadHandler palletUnloadHandler(final PalletScanPort palletScanPort,
+                                                   final PalletScanMapper palletScanMapper,
+                                                   final ShipmentTrackingNumberResolver shipmentTrackingNumberResolver) {
+        return new PalletUnloadHandler(palletScanPort, palletScanMapper, shipmentTrackingNumberResolver);
+    }
+
+    @Bean
+    public RejectMapper rejectMapper() {
+        return new RejectMapper();
+    }
+
+    @Bean
+    public ReturnMapper returnMapper() {
+        return new ReturnMapper();
+    }
+
+    @Bean
+    public MissedMapper missedMapper() {
+        return new MissedMapper();
+    }
+
+    @Bean
+    public RejectHandler rejectHandler(final ShipmentRejectPort shipmentRejectPort, final RejectMapper rejectMapper) {
+        return new RejectHandler(shipmentRejectPort, rejectMapper);
+    }
+
+    @Bean
+    public ReturnHandler returnHandler(final ShipmentReturnPort shipmentReturnPort, final ReturnMapper returnMapper) {
+        return new ReturnHandler(shipmentReturnPort, returnMapper);
+    }
+
+    @Bean
+    public MissedHandler missedHandler(final ShipmentMissedPort shipmentMissedPort, final MissedMapper missedMapper) {
+        return new MissedHandler(shipmentMissedPort, missedMapper);
+    }
+
+    @Bean
+    public ShipmentRejectPort shipmentRejectPort(final DeliveryRejectServicePort deliveryRejectServicePort,
+                                                 final LogisticsService logisticsService) {
+        return new ShipmentRejectPortImpl(deliveryRejectServicePort, logisticsService);
+    }
+
+    @Bean
+    public ShipmentReturnPort shipmentReturnPort(final DeliveryReturnServicePort deliveryReturnServicePort,
+                                                 final LogisticsService logisticsService) {
+        return new ShipmentReturnPortImpl(deliveryReturnServicePort, logisticsService);
+    }
+
+    @Bean
+    public ShipmentMissedPort shipmentMissedPort(final DeliveryMissedServicePort deliveryMissedServicePort) {
+        return new ShipmentMissedPortImpl(deliveryMissedServicePort);
+    }
+
+    @Bean
+    public DeviceInformationDtoMapper deviceInformationDtoMapper() {
+        return new DeviceInformationDtoMapper();
+    }
+
+    @Bean
+    public DeliveryRejectServicePort deliveryRejectServicePort(final DeliveryRejectService deliveryRejectService,
+                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper) {
+        return new DeliveryRejectServiceAdapter(deliveryRejectService,
+                new DeliveryRejectDtoMapper(deviceInformationDtoMapper));
+    }
+
+    @Bean
+    public DeliveryReturnServicePort deliveryReturnServicePort(final DeliveryReturnService deliveryReturnService,
+                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper) {
+        return new DeliveryReturnServiceAdapter(deliveryReturnService,
+                new DeliveryReturnDtoMapper(deviceInformationDtoMapper));
+    }
+
+    @Bean
+    public DeliveryMissedServicePort deliveryMissedServicePort(final DeliveryMissedService deliveryMissedService,
+                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper) {
+        return new DeliveryMissedServiceAdapter(deliveryMissedService,
+                new DeliveryMissedDtoMapper(deviceInformationDtoMapper));
     }
 }

@@ -45,7 +45,7 @@ class DeliveryServiceAdapterTest {
                 ArgumentCaptor.forClass(DeliveryAttemptRequestDto.class);
         verify(deliveryApiService).recordAttempt(attemptRequest.capture());
         assertThat(attemptRequest.getValue().target()).isEqualTo(target);
-        assertThat(attemptRequest.getValue().deliveryType()).isEqualTo(DeliveryAttemptRequestDto.DeliveryType.RETURN);
+        assertThat(attemptRequest.getValue().deliveryType()).isEqualTo(DeliveryAttemptRequestDto.DeliveryType.OUTBOUND);
         assertThat(attemptRequest.getValue().deliveryStatus()).isEqualTo(DeliveryStatus.RETURN);
         assertThat(attemptRequest.getValue().userId()).isEqualTo(new UserId(42L));
         assertThat(attemptRequest.getValue().departmentId()).isEqualTo(new DepartmentId(7L));
