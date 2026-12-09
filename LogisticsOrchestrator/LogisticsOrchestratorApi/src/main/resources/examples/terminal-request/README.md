@@ -1,10 +1,12 @@
-# TerminalRequest examples
+# Terminal SOAP request examples
 
-This directory contains ready-to-use XML payloads for `TerminalRequest`:
+This directory contains ready-to-use XML payloads. Every request extends `TerminalProcessRequestType`
+(`DeviceInformation` first) and has its own root element and response:
 
-- `reject-request.xml`
-- `return-request.xml`
-- `missed-request.xml`
+- `reject-request.xml` (`RejectRequest` / `RejectResponse`)
+- `return-request.xml` (`ReturnRequest` / `ReturnResponse`)
+- `missed-request.xml` (`MissedRequest` / `MissedResponse`)
+- `pallet-scan-request.xml`, `pallet-unload-request.xml`
 
 and for `CollectRequest` (shipments collected from a client by a courier):
 

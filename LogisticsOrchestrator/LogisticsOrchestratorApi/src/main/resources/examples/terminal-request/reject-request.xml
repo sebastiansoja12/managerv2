@@ -1,6 +1,5 @@
-<TerminalRequest xmlns="http://warehouse.com/logistics/terminal">
-    <ProcessType>REJECT</ProcessType>
-    <Device>
+<RejectRequest xmlns="http://warehouse.com/logistics/terminal">
+    <DeviceInformation>
         <Version>1.3.0</Version>
         <DeviceID>TL:74ff9633-71a9-4cb9-bdc0-e374755f66f2</DeviceID>
         <ResponsibleUser>s-soja</ResponsibleUser>
@@ -8,16 +7,14 @@
         <DeviceUserType>MANAGER</DeviceUserType>
         <DeviceType>TERMINAL</DeviceType>
         <DeviceUpToDate>YES</DeviceUpToDate>
-    </Device>
-    <DeliveryRejectRequest>
-        <DeliveryRejectDetails>
-            <DeliveryRejectDetail>
-                <TrackingNumber>FTM-2026-001201</TrackingNumber>
-                <SupplierCode>SUP-01</SupplierCode>
-                <DeliveryStatus>REJECTED</DeliveryStatus>
-                <DepartmentCode>KT1</DepartmentCode>
-                <RejectReason>Recipient unavailable</RejectReason>
-            </DeliveryRejectDetail>
-        </DeliveryRejectDetails>
-    </DeliveryRejectRequest>
-</TerminalRequest>
+    </DeviceInformation>
+    <DeliveryRejectDetails>
+        <DeliveryRejectDetail>
+            <TrackingNumber>FTM-2026-001201</TrackingNumber>
+            <SupplierCode>SUP-01</SupplierCode>
+            <DeliveryStatus>REJECTED</DeliveryStatus>
+            <DepartmentCode>KT1</DepartmentCode>
+            <RejectReason>Recipient unavailable</RejectReason>
+        </DeliveryRejectDetail>
+    </DeliveryRejectDetails>
+</RejectRequest>

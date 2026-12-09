@@ -1,6 +1,5 @@
-<TerminalRequest xmlns="http://warehouse.com/logistics/terminal">
-    <ProcessType>RETURN</ProcessType>
-    <Device>
+<ReturnRequest xmlns="http://warehouse.com/logistics/terminal">
+    <DeviceInformation>
         <Version>1.3.0</Version>
         <DeviceID>SC:cffb3d2f-09c9-48e0-a8ba-c6f272464011</DeviceID>
         <ResponsibleUser>warehouse.user</ResponsibleUser>
@@ -8,23 +7,21 @@
         <DeviceUserType>SUPPLIER</DeviceUserType>
         <DeviceType>SCANNER</DeviceType>
         <DeviceUpToDate>NO</DeviceUpToDate>
-    </Device>
-    <DeliveryReturnRequest>
-        <DeliveryReturnDetails>
-            <DeliveryReturnDetail>
-                <TrackingNumber>FTM-2026-001202</TrackingNumber>
-                <DeliveryStatus>RETURN</DeliveryStatus>
-                <DepartmentCode>KT1</DepartmentCode>
-                <SupplierCode>SUP-01</SupplierCode>
-                <ReturnToken>12345</ReturnToken>
-            </DeliveryReturnDetail>
-            <DeliveryReturnDetail>
-                <TrackingNumber>FTM-2026-001203</TrackingNumber>
-                <DeliveryStatus>RETURN</DeliveryStatus>
-                <DepartmentCode>KT1</DepartmentCode>
-                <SupplierCode>SUP-01</SupplierCode>
-                <ReturnToken>12345</ReturnToken>
-            </DeliveryReturnDetail>
-        </DeliveryReturnDetails>
-    </DeliveryReturnRequest>
-</TerminalRequest>
+    </DeviceInformation>
+    <DeliveryReturnDetails>
+        <DeliveryReturnDetail>
+            <TrackingNumber>FTM-2026-001202</TrackingNumber>
+            <DeliveryStatus>RETURN</DeliveryStatus>
+            <DepartmentCode>KT1</DepartmentCode>
+            <SupplierCode>SUP-01</SupplierCode>
+            <ReturnToken>12345</ReturnToken>
+        </DeliveryReturnDetail>
+        <DeliveryReturnDetail>
+            <TrackingNumber>FTM-2026-001203</TrackingNumber>
+            <DeliveryStatus>RETURN</DeliveryStatus>
+            <DepartmentCode>KT1</DepartmentCode>
+            <SupplierCode>SUP-01</SupplierCode>
+            <ReturnToken>12345</ReturnToken>
+        </DeliveryReturnDetail>
+    </DeliveryReturnDetails>
+</ReturnRequest>
