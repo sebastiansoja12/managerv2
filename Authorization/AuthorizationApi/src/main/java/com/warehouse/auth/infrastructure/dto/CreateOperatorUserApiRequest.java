@@ -9,7 +9,7 @@ public record CreateOperatorUserApiRequest(
         @NotBlank String lastName,
         @NotBlank String username,
         @NotBlank @Email String email,
-        @NotBlank @Pattern(regexp = "USER|MANAGER|ADMIN|SUPERADMIN|SUPPLIER") String role,
+        @NotBlank @Pattern(regexp = "USER|MANAGER|ADMIN|SUPERADMIN|SUPPLIER|WAREHOUSE") String role,
         @NotBlank String departmentCode,
         @NotBlank String language) {
 }
