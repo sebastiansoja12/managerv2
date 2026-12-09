@@ -168,7 +168,7 @@ public class DeliveryReturnPortImplTest {
 		when(returnTokenServicePort.validate(any()))
 				.thenReturn(ReturnTokenValidationResult.valid(new ShipmentId(1L)));
 		when(shipmentRepositoryServicePort.downloadShipment(any()))
-				.thenReturn(DeliverableShipment.builder().build());
+				.thenReturn(new DeliverableShipment(null, null, null, null));
 		when(returnShipmentServicePort.returnShipment(any(), any()))
 				.thenReturn(ShipmentReturnResult.returned(new ShipmentId(77L), new TrackingNumber("FTM-RET-77")));
 
@@ -191,7 +191,7 @@ public class DeliveryReturnPortImplTest {
 		when(returnTokenServicePort.validate(any()))
 				.thenReturn(ReturnTokenValidationResult.valid(new ShipmentId(1L)));
 		when(shipmentRepositoryServicePort.downloadShipment(any()))
-				.thenReturn(DeliverableShipment.builder().build());
+				.thenReturn(new DeliverableShipment(null, null, null, null));
 		when(returnShipmentServicePort.returnShipment(any(), any()))
 				.thenReturn(ShipmentReturnResult.failed("Cannot return shipment in current status"));
 

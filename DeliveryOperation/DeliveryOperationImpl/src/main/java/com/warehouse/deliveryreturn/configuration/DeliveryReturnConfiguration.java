@@ -20,8 +20,6 @@ import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.tools.returntoken.ReturnTokenProperties;
 import com.warehouse.tools.shipment.ShipmentProperties;
 
-import jakarta.validation.constraints.NotNull;
-
 @Configuration
 public class DeliveryReturnConfiguration {
 
@@ -60,8 +58,8 @@ public class DeliveryReturnConfiguration {
     }
 
     @Bean
-    public ShipmentRepositoryServicePort parcelRepositoryServicePort(@NotNull ShipmentProperties shipmentProperties) {
-        return new ShipmentRepositoryServiceAdapter(shipmentProperties);
+    public ShipmentRepositoryServicePort parcelRepositoryServicePort(final ShipmentApiService shipmentApiService) {
+        return new ShipmentRepositoryServiceAdapter(shipmentApiService);
     }
 
     @Bean

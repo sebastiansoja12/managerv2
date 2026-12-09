@@ -53,7 +53,8 @@ public class DeliveryMissedPortImpl implements DeliveryMissedPort {
             final DeliveryAttemptNumber deliveryAttemptNumber = this.deliveryMissedService.countDeliveryAttempts(shipmentId);
             final DeliveryMissedDetailId deliveryMissedDetailId = this.deliveryMissedService.nextId();
 
-            final DeliveryMissedInstruction instruction = deliveryMissedInstructions.get(shipmentId);
+            final DeliveryMissedInstruction instruction = deliveryMissedInstructions.getOrDefault(shipmentId,
+                    DeliveryMissedInstruction.none(shipmentId));
 
             final DeliveryMissed deliveryMissed = DeliveryMissed.builder()
                     .deliveryMissedDetailId(deliveryMissedDetailId)

@@ -8,4 +8,8 @@ import java.time.Instant;
 public record DeliveryMissedInstruction(DeliveryInstruction deliveryInstruction,
                                         String instruction, ShipmentId shipmentId,
                                         Instant proposedDate) {
+
+    public static DeliveryMissedInstruction none(final ShipmentId shipmentId) {
+        return new DeliveryMissedInstruction(DeliveryInstruction.NO_DELIVERY, "", shipmentId, null);
+    }
 }
