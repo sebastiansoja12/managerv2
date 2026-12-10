@@ -8,9 +8,6 @@ import com.warehouse.platformadministration.application.port.primary.OperatorDat
 import com.warehouse.platformadministration.application.port.primary.OperatorDevicePort;
 import com.warehouse.platformadministration.application.port.primary.OperatorOnboardingPort;
 import com.warehouse.platformadministration.application.port.primary.command.EraseOperatorDataCommand;
-import com.warehouse.platformadministration.domain.exception.OperatorDataErasureNotAllowedException;
-import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
-import com.warehouse.platformadministration.domain.exception.PlatformActorRequiredException;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.ChangeDeviceStatusRequest;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.EraseOperatorDataRequest;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.OperatorApiKeyResponse;
@@ -40,7 +37,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Map;
 
 @Validated
 @RestController
@@ -136,29 +132,8 @@ public class OperatorOperationsController {
                 OperatorId.of(operatorId), new EraseOperatorDataCommand(request.confirmation()))));
     }
 
-    @ExceptionHandler(OperatorNotFoundException.class)
-    public ResponseEntity<String> handleOperatorNotFound(final OperatorNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(PlatformActorRequiredException.class)
-    public ResponseEntity<String> handlePlatformActorRequired(final PlatformActorRequiredException exception) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(OperatorDataErasureNotAllowedException.class)
-    public ResponseEntity<Map<String, String>> handleErasureNotAllowed(final OperatorDataErasureNotAllowedException exception) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("reason", exception.getReason(), "message", exception.getMessage()));
-    }
-
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<String> handleIllegalState(final IllegalStateException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgument(final IllegalArgumentException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage());
     }
 }

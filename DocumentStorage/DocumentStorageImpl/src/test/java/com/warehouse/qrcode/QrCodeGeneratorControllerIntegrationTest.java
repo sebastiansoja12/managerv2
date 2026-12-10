@@ -28,7 +28,11 @@ import com.warehouse.shipment.infrastructure.dto.ShipmentPartyDto;
 public class QrCodeGeneratorControllerIntegrationTest {
 
     @ComponentScan(basePackages = { "com.warehouse.qrcode" })
-    @EnableAutoConfiguration
+    @EnableAutoConfiguration(excludeName = {
+            "org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration",
+            "org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration",
+            "org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration",
+            "org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration"})
     public static class QrCodeControllerTestConfiguration {
 
         @Bean

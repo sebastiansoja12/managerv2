@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.exceptionhandler.exception.RestException;
 
 public class ShipmentValidationException extends RestException {
@@ -11,7 +12,7 @@ public class ShipmentValidationException extends RestException {
     private final List<String> validationErrors;
 
     public ShipmentValidationException(final List<String> errors, final HttpStatus httpStatus) {
-        super(httpStatus.value(), String.join(", ", errors));
+        super(ProblemCode.SHIPMENT_VALIDATION, httpStatus.value(), String.join(", ", errors));
         this.validationErrors = errors;
     }
 

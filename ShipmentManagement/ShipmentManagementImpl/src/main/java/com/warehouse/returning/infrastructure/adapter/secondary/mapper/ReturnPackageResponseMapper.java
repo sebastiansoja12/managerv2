@@ -5,6 +5,7 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.returning.domain.vo.CreatedReturn;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.domain.vo.ReturnState;
+import com.warehouse.returning.domain.vo.ReturnToken;
 import com.warehouse.returning.infrastructure.adapter.secondary.api.RtmCreateResponse;
 import com.warehouse.returning.infrastructure.adapter.secondary.api.RtmReturnResponse;
 
@@ -37,7 +38,8 @@ public class ReturnPackageResponseMapper {
                 new ShipmentId(response.shipmentId().value()),
                 response.returnShipmentId() == null ? null : new ShipmentId(response.returnShipmentId().value()),
                 new ReturnPackageId(response.returnId().value()),
-                ReturnStatus.valueOf(response.processStatus())
+                ReturnStatus.valueOf(response.processStatus()),
+                response.returnToken() == null ? null : new ReturnToken(response.returnToken().value())
         );
     }
 }

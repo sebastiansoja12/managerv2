@@ -1,7 +1,14 @@
 name: managerv2
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
 services:
   postgresql:
+    logging: *default-logging
     image: pgvector/pgvector:pg16
     container_name: manager-postgresql
     restart: unless-stopped
@@ -26,6 +33,7 @@ services:
       - manager_network
 
   ollama:
+    logging: *default-logging
     image: ollama/ollama:0.12.6
     container_name: manager-ollama
     restart: unless-stopped
@@ -37,6 +45,7 @@ services:
       - manager_network
 
   redis:
+    logging: *default-logging
     image: redis:7.4-alpine
     container_name: manager-redis
     restart: unless-stopped
@@ -54,6 +63,7 @@ services:
       - manager_network
 
   mongodb:
+    logging: *default-logging
     image: mongo:latest
     container_name: manager-mongodb
     restart: unless-stopped
@@ -65,6 +75,7 @@ services:
       - manager_network
 
   zookeeper:
+    logging: *default-logging
     image: confluentinc/cp-zookeeper:7.6.1
     container_name: zookeeper
     restart: unless-stopped
@@ -83,6 +94,7 @@ services:
       - manager_network
 
   kafka:
+    logging: *default-logging
     image: confluentinc/cp-kafka:7.6.1
     container_name: kafka
     restart: unless-stopped
@@ -110,6 +122,7 @@ services:
       - manager_network
 
   kafka-ui:
+    logging: *default-logging
     image: provectuslabs/kafka-ui:latest
     container_name: kafka-ui
     restart: unless-stopped
@@ -128,6 +141,7 @@ services:
   #   docker compose -f docker.compose.yml --profile debezium up -d
   # and run the services with MANAGER_EVENTS_OUTBOX_DEBEZIUM_ENABLED=true.
   debezium-connect:
+    logging: *default-logging
     profiles: ["debezium"]
     build:
       context: .
@@ -165,6 +179,7 @@ services:
       - manager_network
 
   debezium-connectors:
+    logging: *default-logging
     profiles: ["debezium"]
     image: curlimages/curl:8.11.1
     container_name: debezium-connectors
@@ -179,6 +194,7 @@ services:
       - manager_network
 
   mailhog:
+    logging: *default-logging
     image: mailhog/mailhog:v1.0.1
     platform: linux/amd64
     container_name: mailhog
@@ -190,6 +206,7 @@ services:
       - manager_network
 
   jaeger:
+    logging: *default-logging
     image: jaegertracing/jaeger:2.5.0
     container_name: jaeger
     restart: unless-stopped
@@ -200,6 +217,7 @@ services:
       - manager_network
 
   elasticsearch:
+    logging: *default-logging
     image: docker.elastic.co/elasticsearch/elasticsearch:9.3.1
     container_name: elasticsearch
     restart: unless-stopped
@@ -221,6 +239,7 @@ services:
       - manager_network
 
   kibana:
+    logging: *default-logging
     image: docker.elastic.co/kibana/kibana:9.3.1
     container_name: kibana
     restart: unless-stopped
@@ -235,6 +254,7 @@ services:
       - manager_network
 
   event-journal:
+    logging: *default-logging
     image: docker.elastic.co/logstash/logstash:8.15.3
     container_name: event-journal
     restart: unless-stopped
@@ -255,6 +275,7 @@ services:
       - manager_network
 
   eureka-server:
+    logging: *default-logging
     build:
       context: .
       dockerfile: EurekaServer/Dockerfile
@@ -269,6 +290,7 @@ services:
       - manager_network
 
   manager-gateway:
+    logging: *default-logging
     build:
       context: .
       dockerfile: Gateway/Dockerfile
@@ -282,6 +304,7 @@ services:
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:-true}
       RETURNING_TRACK_MANAGER_URL: ${RETURNING_TRACK_MANAGER_URL:-http://returning-manager:8070/v1/api}
       ROUTE_TRACKER_FLOW_URL: ${ROUTE_TRACKER_FLOW_URL:-http://route-tracker:8082/v1/api}
+      DELIVERY_PROTECTION_URL: ${GATEWAY_DELIVERY_PROTECTION_URL:-http://delivery-protection:8060/v1/api}
     depends_on:
       eureka-server:
         condition: service_started
@@ -289,10 +312,13 @@ services:
         condition: service_started
       route-tracker:
         condition: service_started
+      delivery-protection:
+        condition: service_started
     networks:
       - manager_network
 
   returning-manager:
+    logging: *default-logging
     build:
       context: .
       dockerfile: ReturningTrackManager/ReturningTrackManagerImpl/Dockerfile
@@ -324,10 +350,44 @@ services:
         condition: service_healthy
       eureka-server:
         condition: service_started
+      delivery-protection:
+        condition: service_started
+    networks:
+      - manager_network
+
+  delivery-protection:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: DeliveryProtection/Dockerfile
+    image: managerv2/delivery-protection:local
+    container_name: delivery-protection
+    restart: unless-stopped
+    ports:
+      - "${DELIVERY_PROTECTION_PORT:-8060}:8060"
+    environment:
+      CONSOLE_LOG_CHARSET: UTF-8
+      SPRING_DATASOURCE_URL: ${DELIVERY_PROTECTION_DATASOURCE_URL:-jdbc:postgresql://postgresql:5432/dp}
+      SPRING_DATASOURCE_USERNAME: ${DELIVERY_PROTECTION_DATASOURCE_USERNAME:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${DELIVERY_PROTECTION_DATASOURCE_PASSWORD:-${POSTGRES_PASSWORD}}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:-kafka:29092}
+      MANAGER_EVENTS_OUTBOX_DEBEZIUM_ENABLED: ${MANAGER_EVENTS_OUTBOX_DEBEZIUM_ENABLED:-false}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?set JWT_PUBLIC_KEY in .env, see scripts/generate-dev-secrets.sh}
+      RETURN_TOKEN_CODE_SECRET: ${RETURN_TOKEN_CODE_SECRET:?set RETURN_TOKEN_CODE_SECRET in .env, see scripts/generate-dev-secrets.sh}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:-http://eureka-server:8761/eureka/}
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:-true}
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
     networks:
       - manager_network
 
   route-tracker:
+    logging: *default-logging
     build:
       context: .
       dockerfile: RouteTrackerFlow/RouteTrackerFlowImpl/Dockerfile

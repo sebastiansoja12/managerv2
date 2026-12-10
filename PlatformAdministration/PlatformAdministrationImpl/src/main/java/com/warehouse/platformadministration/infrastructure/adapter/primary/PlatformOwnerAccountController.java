@@ -5,7 +5,6 @@ import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.platformadministration.application.port.primary.PlatformOwnerAccountPort;
 import com.warehouse.platformadministration.application.port.primary.command.CreatePlatformOwnerAccountCommand;
-import com.warehouse.platformadministration.domain.exception.PlatformActorRequiredException;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.ChangePlatformOwnerPasswordRequest;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.CreatePlatformOwnerRequest;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.PlatformOwnerAccountResponse;
@@ -73,18 +72,8 @@ public class PlatformOwnerAccountController {
         return ResponseEntity.noContent().build();
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgument(final IllegalArgumentException exception) {
-        return ResponseEntity.badRequest().body(exception.getMessage());
-    }
-
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<String> handleIllegalState(final IllegalStateException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(PlatformActorRequiredException.class)
-    public ResponseEntity<String> handlePlatformActorRequired(final PlatformActorRequiredException exception) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(exception.getMessage());
     }
 }

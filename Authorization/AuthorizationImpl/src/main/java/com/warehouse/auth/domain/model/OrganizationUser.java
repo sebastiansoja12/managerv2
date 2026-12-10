@@ -1,9 +1,7 @@
 package com.warehouse.auth.domain.model;
 
-import com.warehouse.auth.domain.event.UserChangedEvent;
 import com.warehouse.auth.domain.exception.UserAccessDeniedException;
 import com.warehouse.auth.domain.exception.UserDeletedException;
-import com.warehouse.auth.domain.registry.DomainRegistry;
 import com.warehouse.auth.domain.vo.UserDepartmentUpdateRequest;
 import com.warehouse.auth.domain.vo.UserSnapshot;
 import com.warehouse.commonassets.enumeration.AccountLevel;
@@ -66,6 +64,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         return switch (role) {
             case USER -> new User();
             case SUPPLIER -> new Supplier();
+            case WAREHOUSE -> new WarehouseWorker();
             case MANAGER -> new Manager();
             case ADMIN -> new Admin();
             case SUPERADMIN -> new Superadmin();
@@ -102,11 +101,12 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
                                                final String firstName,
                                                final String lastName,
                                                final String email,
+                                               final Set<RolePermission> rolePermissions,
                                                final DepartmentId departmentId,
                                                final String language,
                                                final String apiKey) {
-        return createWithRole(userId, username, password, firstName, lastName, email, Role.ADMIN, departmentId,
-                apiKey, language);
+        return createWithRole(userId, username, password, firstName, lastName, email, Role.ADMIN, rolePermissions,
+                departmentId, apiKey, language);
     }
 
     public static OrganizationUser createSuperadmin(final UserId userId,
@@ -115,11 +115,12 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
                                                     final String firstName,
                                                     final String lastName,
                                                     final String email,
+                                                    final Set<RolePermission> rolePermissions,
                                                     final DepartmentId departmentId,
                                                     final String language,
                                                     final String apiKey) {
-        return createWithRole(userId, username, password, firstName, lastName, email, Role.SUPERADMIN, departmentId,
-                apiKey, language);
+        return createWithRole(userId, username, password, firstName, lastName, email, Role.SUPERADMIN,
+                rolePermissions, departmentId, apiKey, language);
     }
 
     public static OrganizationUser createWithRole(final UserId userId,
@@ -129,6 +130,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
                                                   final String lastName,
                                                   final String email,
                                                   final Role role,
+                                                  final Set<RolePermission> rolePermissions,
                                                   final DepartmentId departmentId,
                                                   final String apiKey,
                                                   final String language) {
@@ -139,7 +141,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         user.initial = false;
         user.createdAt = Instant.now();
         user.updatedAt = Instant.now();
-        user.updatePermissionsForRole(role);
+        user.replacePermissions(rolePermissions);
         return user;
     }
 
@@ -379,7 +381,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         return Role.BUSINESS_CUSTOMER.equals(getRole());
     }
 
-    public OrganizationUser changeRole(final Role role) {
+    public OrganizationUser changeRole(final Role role, final Set<RolePermission> rolePermissions) {
         if (Boolean.TRUE.equals(deleted)) {
             throw new UserDeletedException("User is already deleted");
         }
@@ -389,9 +391,8 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
 
         final OrganizationUser user = forRole(role);
         user.copyStateFrom(this);
-        user.updatePermissionsForRole(role);
+        user.replacePermissions(rolePermissions);
         user.markAsModified();
-        DomainRegistry.eventPublisher().publishEvent(new UserChangedEvent(user.snapshot()));
         return user;
     }
 
@@ -415,25 +416,17 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         assignOperator(source.operatorId());
     }
 
-    private void updatePermissionsForRole(final Role role) {
+    private void replacePermissions(final Set<RolePermission> rolePermissions) {
         getPermissions().clear();
-
-        switch (role) {
-            case SUPERADMIN, ADMIN -> getPermissions().addAll(DomainRegistry.rolePermissionService().findAllAdminPermissions());
-            case MANAGER -> getPermissions().addAll(DomainRegistry.rolePermissionService().findAllManagerPermissions());
-            case SUPPLIER -> getPermissions().addAll(DomainRegistry.rolePermissionService().findAllSupplierPermissions());
-            case USER, BUSINESS_CUSTOMER -> {}
-        }
+        getPermissions().addAll(rolePermissions);
     }
 
-    public void addPermission(final String permission) {
-        final RolePermission rolePermission = DomainRegistry.rolePermissionService().findByName(permission);
+    public void addPermission(final RolePermission rolePermission) {
         getPermissions().add(rolePermission);
         markAsModified();
     }
 
-    public void removePermission(final String permission) {
-        final RolePermission rolePermission = DomainRegistry.rolePermissionService().findByName(permission);
+    public void removePermission(final RolePermission rolePermission) {
         getPermissions().remove(rolePermission);
         markAsModified();
     }
@@ -510,6 +503,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
     public enum Role {
         USER(AccountLevel.USER),
         SUPPLIER(AccountLevel.USER),
+        WAREHOUSE(AccountLevel.USER),
         MANAGER(AccountLevel.MANAGER),
         ADMIN(AccountLevel.ADMIN),
         SUPERADMIN(AccountLevel.SUPERADMIN),

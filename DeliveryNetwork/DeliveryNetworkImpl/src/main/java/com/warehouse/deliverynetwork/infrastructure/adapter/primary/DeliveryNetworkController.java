@@ -3,24 +3,13 @@ package com.warehouse.deliverynetwork.infrastructure.adapter.primary;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.deliverynetwork.application.exception.DepartmentDirectoryImportMismatchException;
-import com.warehouse.deliverynetwork.application.exception.IncompleteDepartmentDirectoryImportException;
-import com.warehouse.deliverynetwork.application.exception.ShipmentDestinationDepartmentNotAssignedException;
-import com.warehouse.deliverynetwork.application.exception.ShipmentOriginDepartmentNotAssignedException;
-import com.warehouse.deliverynetwork.application.exception.UnknownDepartmentCodeException;
 import com.warehouse.deliverynetwork.application.port.primary.DeliveryNetworkPort;
 import com.warehouse.deliverynetwork.application.port.primary.command.ReplaceDeliveryNetworkByCodesCommand;
 import com.warehouse.deliverynetwork.application.port.primary.command.ReplaceDeliveryNetworkCommand;
 import com.warehouse.deliverynetwork.application.port.primary.result.DeliveryNetworkExportResult;
 import com.warehouse.deliverynetwork.application.port.primary.result.DeliveryNetworkResult;
 import com.warehouse.deliverynetwork.application.port.primary.result.ShipmentDeliveryRouteResult;
-import com.warehouse.deliverynetwork.domain.exception.DeliveryPathNotFoundException;
 import com.warehouse.deliverynetwork.domain.vo.ShipmentRouteDocumentFile;
-import com.warehouse.deliverynetwork.domain.exception.DuplicateDepartmentConnectionException;
-import com.warehouse.deliverynetwork.domain.exception.MissingSortingFacilityConnectionException;
-import com.warehouse.deliverynetwork.domain.exception.SelfDepartmentConnectionException;
-import com.warehouse.deliverynetwork.domain.exception.UnavailableDepartmentException;
-import com.warehouse.deliverynetwork.domain.exception.UnknownDepartmentException;
 import com.warehouse.deliverynetwork.infrastructure.adapter.primary.api.DeliveryNetworkApiResponse;
 import com.warehouse.deliverynetwork.infrastructure.adapter.primary.api.ReplaceDeliveryNetworkApiRequest;
 import com.warehouse.deliverynetwork.infrastructure.adapter.primary.api.ShipmentDeliveryRouteApiResponse;
@@ -30,7 +19,6 @@ import com.warehouse.deliverynetwork.infrastructure.adapter.primary.spreadsheet.
 import jakarta.validation.Valid;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -177,30 +165,6 @@ public class DeliveryNetworkController {
         } catch (final IOException exception) {
             throw new InvalidDeliveryNetworkSpreadsheetException("Could not read the Excel file", exception);
         }
-    }
-
-    @ExceptionHandler({
-            DuplicateDepartmentConnectionException.class,
-            MissingSortingFacilityConnectionException.class,
-            SelfDepartmentConnectionException.class,
-            UnavailableDepartmentException.class,
-            UnknownDepartmentException.class,
-            UnknownDepartmentCodeException.class,
-            IncompleteDepartmentDirectoryImportException.class,
-            DepartmentDirectoryImportMismatchException.class,
-            InvalidDeliveryNetworkSpreadsheetException.class
-    })
-    public ResponseEntity<String> handleInvalidNetwork(final RuntimeException exception) {
-        return ResponseEntity.badRequest().body(exception.getMessage());
-    }
-
-    @ExceptionHandler({
-            ShipmentOriginDepartmentNotAssignedException.class,
-            ShipmentDestinationDepartmentNotAssignedException.class,
-            DeliveryPathNotFoundException.class
-    })
-    public ResponseEntity<String> handleUnavailableRoute(final RuntimeException exception) {
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(exception.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

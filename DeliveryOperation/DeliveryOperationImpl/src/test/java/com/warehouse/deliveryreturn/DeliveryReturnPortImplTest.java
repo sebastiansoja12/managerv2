@@ -9,6 +9,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+
+import com.warehouse.deliveryreturn.domain.vo.ReturnToken;
+
+import com.warehouse.deliveryreturn.domain.vo.ReturnShipmentIdentity;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -47,6 +51,8 @@ import com.warehouse.terminal.DeviceInformation;
 @ExtendWith(MockitoExtension.class)
 public class DeliveryReturnPortImplTest {
 
+	private static final ShipmentId RETURN_SHIPMENT_ID = new ShipmentId(77L);
+
 	@Mock
 	private ReturnShipmentServicePort returnShipmentServicePort;
 
@@ -80,8 +86,8 @@ public class DeliveryReturnPortImplTest {
 				returnTokenServicePort, shipmentRepositoryServicePort, mailServicePort);
 		returnPort = new DeliveryReturnPortImpl(deliveryReturnService, returnTokenServicePort,
 				returnShipmentServicePort, shipmentIdentificationServicePort);
-		lenient().when(shipmentIdentificationServicePort.findShipmentId(new TrackingNumber("TN-1")))
-				.thenReturn(Optional.of(new ShipmentId(1L)));
+		lenient().when(shipmentIdentificationServicePort.identifyReturnShipment(new TrackingNumber("TN-1")))
+				.thenReturn(Optional.of(new ReturnShipmentIdentity(new ShipmentId(1L), RETURN_SHIPMENT_ID)));
 	}
 
 	@Test
@@ -90,7 +96,7 @@ public class DeliveryReturnPortImplTest {
 				"abc", "12345");
 		final DeliveryReturnRequest deliveryReturnRequest = buildDeliveryReturnRequest(ProcessType.RETURN,
 				deviceInformation, deliveryReturnDetails);
-		when(shipmentIdentificationServicePort.findShipmentId(new TrackingNumber("TN-2"))).thenReturn(Optional.empty());
+		when(shipmentIdentificationServicePort.identifyReturnShipment(new TrackingNumber("TN-2"))).thenReturn(Optional.empty());
 		final Executable executable = () -> returnPort.deliverReturn(deliveryReturnRequest);
 		final ShipmentNotIdentifiedException exception = assertThrows(ShipmentNotIdentifiedException.class, executable);
 		assertEquals("Shipment with tracking number TN-2 not found", exception.getMessage());
@@ -168,7 +174,7 @@ public class DeliveryReturnPortImplTest {
 		when(returnTokenServicePort.validate(any()))
 				.thenReturn(ReturnTokenValidationResult.valid(new ShipmentId(1L)));
 		when(shipmentRepositoryServicePort.downloadShipment(any()))
-				.thenReturn(DeliverableShipment.builder().build());
+				.thenReturn(new DeliverableShipment(null, null, null, null));
 		when(returnShipmentServicePort.returnShipment(any(), any()))
 				.thenReturn(ShipmentReturnResult.returned(new ShipmentId(77L), new TrackingNumber("FTM-RET-77")));
 
@@ -179,7 +185,30 @@ public class DeliveryReturnPortImplTest {
 		assertEquals(new ShipmentId(77L), response.getDeliveryReturnResponseDetails().getFirst().getNewShipmentId());
 		assertEquals(new TrackingNumber("FTM-RET-77"), response.getDeliveryReturnResponseDetails().getFirst().getNewTrackingNumber());
 		assertEquals(new TrackingNumber("TN-1"), response.getDeliveryReturnResponseDetails().getFirst().getTrackingNumber());
-		verify(returnShipmentServicePort).returnShipment(any(), org.mockito.ArgumentMatchers.eq(new ShipmentId(1L)));
+		verify(returnShipmentServicePort).returnShipment(any(),
+				org.mockito.ArgumentMatchers.eq(new ReturnShipmentIdentity(new ShipmentId(1L), RETURN_SHIPMENT_ID)));
+	}
+
+	@Test
+	void shouldValidateReturnTokenOnReturnShipmentAndReturnOriginalShipment() {
+		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(1L, DeliveryStatus.RETURN, "KT1",
+				"abc", "12345");
+		final DeliveryReturnRequest deliveryReturnRequest = buildDeliveryReturnRequest(ProcessType.RETURN,
+				deviceInformation, deliveryReturnDetails);
+		when(returnTokenServicePort.validate(any()))
+				.thenReturn(ReturnTokenValidationResult.valid(RETURN_SHIPMENT_ID));
+		when(shipmentRepositoryServicePort.downloadShipment(any()))
+				.thenReturn(new DeliverableShipment(null, null, null, null));
+		when(returnShipmentServicePort.returnShipment(any(), any()))
+				.thenReturn(ShipmentReturnResult.returned(RETURN_SHIPMENT_ID, new TrackingNumber("TN-1")));
+
+		returnPort.deliverReturn(deliveryReturnRequest);
+
+		verify(returnTokenServicePort).validate(org.mockito.ArgumentMatchers.argThat(request ->
+				RETURN_SHIPMENT_ID.equals(request.shipmentId())
+						&& new ReturnToken("12345").equals(request.returnToken())));
+		verify(returnShipmentServicePort).returnShipment(any(),
+				org.mockito.ArgumentMatchers.eq(new ReturnShipmentIdentity(new ShipmentId(1L), RETURN_SHIPMENT_ID)));
 	}
 
 	@Test
@@ -191,7 +220,7 @@ public class DeliveryReturnPortImplTest {
 		when(returnTokenServicePort.validate(any()))
 				.thenReturn(ReturnTokenValidationResult.valid(new ShipmentId(1L)));
 		when(shipmentRepositoryServicePort.downloadShipment(any()))
-				.thenReturn(DeliverableShipment.builder().build());
+				.thenReturn(new DeliverableShipment(null, null, null, null));
 		when(returnShipmentServicePort.returnShipment(any(), any()))
 				.thenReturn(ShipmentReturnResult.failed("Cannot return shipment in current status"));
 

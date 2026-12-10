@@ -7,7 +7,7 @@ import com.warehouse.logisticsdelivery.application.port.secondary.ShipmentServic
 import com.warehouse.logisticsdelivery.application.port.secondary.SourceShipment;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryDerivationType;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 
 import java.util.Collection;
@@ -17,53 +17,53 @@ import java.util.Optional;
 
 public class ShipmentServiceAdapter implements ShipmentServicePort {
 
-    private final ShipmentApiService shipmentApiService;
+    private final ShipmentLogisticsApiService shipmentLogisticsApiService;
 
-    public ShipmentServiceAdapter(final ShipmentApiService shipmentApiService) {
-        this.shipmentApiService = shipmentApiService;
+    public ShipmentServiceAdapter(final ShipmentLogisticsApiService shipmentLogisticsApiService) {
+        this.shipmentLogisticsApiService = shipmentLogisticsApiService;
     }
 
     @Override
     public ShipmentId getShipmentId(final TrackingNumber trackingNumber) {
-        return this.shipmentApiService.getShipment(trackingNumber).shipmentId();
+        return this.shipmentLogisticsApiService.getShipment(trackingNumber).shipmentId();
     }
 
     @Override
     public Optional<SourceShipment> findSourceShipment(final ShipmentId shipmentId) {
-        return this.shipmentApiService.findSourceShipment(shipmentId)
+        return this.shipmentLogisticsApiService.findSourceShipment(shipmentId)
                 .map(sourceShipment -> new SourceShipment(sourceShipment.shipmentId(),
                         derivationType(sourceShipment.shipmentStatus())));
     }
 
     @Override
     public Optional<ShipmentId> findDerivedShipment(final ShipmentId shipmentId) {
-        return Optional.ofNullable(this.shipmentApiService.getShipment(shipmentId))
+        return Optional.ofNullable(this.shipmentLogisticsApiService.getShipment(shipmentId))
                 .map(ShipmentDetailsDto::relatedShipmentId);
     }
 
     @Override
     public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
-        return this.shipmentApiService.resolveDerivedDestinationDepartment(derivedShipmentId);
+        return this.shipmentLogisticsApiService.resolveDerivedDestinationDepartment(derivedShipmentId);
     }
 
     @Override
     public Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId) {
-        return this.shipmentApiService.resolveDestinationDepartment(shipmentId);
+        return this.shipmentLogisticsApiService.resolveDestinationDepartment(shipmentId);
     }
 
     @Override
     public Map<ShipmentId, String> findRecipientPostalCodes(final Collection<ShipmentId> shipmentIds) {
-        return shipmentIds.isEmpty() ? Map.of() : this.shipmentApiService.findRecipientPostalCodes(shipmentIds);
+        return shipmentIds.isEmpty() ? Map.of() : this.shipmentLogisticsApiService.findRecipientPostalCodes(shipmentIds);
     }
 
     @Override
     public Set<ShipmentId> findCanceled(final Collection<ShipmentId> shipmentIds) {
-        return shipmentIds.isEmpty() ? Set.of() : this.shipmentApiService.findCanceledShipmentIds(shipmentIds);
+        return shipmentIds.isEmpty() ? Set.of() : this.shipmentLogisticsApiService.findCanceledShipmentIds(shipmentIds);
     }
 
     @Override
     public void markDelivered(final ShipmentId shipmentId) {
-        this.shipmentApiService.markDelivered(shipmentId);
+        this.shipmentLogisticsApiService.markDelivered(shipmentId);
     }
 
     private DeliveryDerivationType derivationType(final ShipmentStatus sourceShipmentStatus) {
@@ -76,6 +76,6 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
 
     @Override
     public Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
-        return shipmentIds.isEmpty() ? Map.of() : this.shipmentApiService.findTrackingNumbers(shipmentIds);
+        return shipmentIds.isEmpty() ? Map.of() : this.shipmentLogisticsApiService.findTrackingNumbers(shipmentIds);
     }
 }

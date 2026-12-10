@@ -1,5 +1,6 @@
 package com.warehouse.mcpkey.application.port.primary;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 import com.warehouse.commonassets.identificator.McpKeyId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -52,7 +53,8 @@ public class McpKeyPortImpl implements McpKeyPort {
     public GeneratedMcpKey generate(final GenerateMcpKeyCommand command) {
         final UserId ownerId = this.currentUserServicePort.currentUserId();
         if (!this.mcpAccessPort.findForUser(ownerId).enabled()) {
-            throw new ProblemDetailsException(403, "MCP access is disabled for this user");
+            throw new ProblemDetailsException(ProblemCode.MCP_ACCESS_DISABLED, 403,
+                    "MCP access is disabled for this user");
         }
         final McpKeySecret secret = McpKeySecret.generate();
         final McpKey mcpKey = this.mcpKeyFactory.create(ownerId, command.name(), secret, command.expiresAt());
@@ -83,13 +85,14 @@ public class McpKeyPortImpl implements McpKeyPort {
     public McpKeySecret reveal(final McpKeyId mcpKeyId) {
         final UserId ownerId = this.currentUserServicePort.currentUserId();
         if (!this.mcpAccessPort.findForUser(ownerId).enabled()) {
-            throw new ProblemDetailsException(403, "MCP access is disabled for this user");
+            throw new ProblemDetailsException(ProblemCode.MCP_ACCESS_DISABLED, 403,
+                    "MCP access is disabled for this user");
         }
         this.mcpKeyRepository.findById(mcpKeyId)
                 .filter(key -> key.isOwnedBy(ownerId) && key.isActiveAt(this.clock.instant()))
                 .orElseThrow(() -> new McpKeyNotFoundException("Active MCP key was not found"));
         return this.mcpKeyRepository.findSecretById(mcpKeyId)
-                .orElseThrow(() -> new ProblemDetailsException(409,
+                .orElseThrow(() -> new ProblemDetailsException(ProblemCode.MCP_KEY_NOT_REVEALABLE, 409,
                         "This MCP key was stored as a hash only. Generate a new key to enable revealing it."));
     }
 

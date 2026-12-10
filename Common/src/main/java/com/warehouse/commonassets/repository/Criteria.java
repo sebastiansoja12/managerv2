@@ -25,6 +25,7 @@ public class Criteria<T> {
     private Integer firstResult;
     private Integer maxResults;
     private boolean skipLockedRows;
+    private boolean lockRows;
 
     public Criteria(final EntityManager em, Class<T> clazz) {
         this.em = em;
@@ -140,6 +141,11 @@ public class Criteria<T> {
         return this;
     }
 
+    public Criteria<T> lockForUpdate() {
+        this.lockRows = true;
+        return this;
+    }
+
     public Criteria<T> lockSkippingLocked() {
         this.skipLockedRows = true;
         return this;
@@ -226,6 +232,8 @@ public class Criteria<T> {
         if (skipLockedRows) {
             query.setLockMode(LockModeType.PESSIMISTIC_WRITE);
             query.setHint(SpecHints.HINT_SPEC_LOCK_TIMEOUT, Timeouts.SKIP_LOCKED_MILLI);
+        } else if (lockRows) {
+            query.setLockMode(LockModeType.PESSIMISTIC_WRITE);
         }
         return query;
     }

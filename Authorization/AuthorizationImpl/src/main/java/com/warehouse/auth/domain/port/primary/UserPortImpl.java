@@ -16,6 +16,7 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 
 import java.security.SecureRandom;
@@ -106,13 +107,14 @@ public class UserPortImpl implements UserPort {
     @Override
     public String revealApiKey(final UserId userId) {
         if (!userId.equals(this.authenticationService.currentUserId())) {
-            throw new ProblemDetailsException(403, "Only your own API key can be revealed");
+            throw new ProblemDetailsException(ProblemCode.API_KEY_REVEAL_FORBIDDEN, 403,
+                    "Only your own API key can be revealed");
         }
         final OrganizationUser user = this.userService.findUserById(userId);
         if (user == null || !user.canAuthenticateWithApiKey()) {
-            throw new ProblemDetailsException(404, "Active API key was not found");
+            throw new ProblemDetailsException(ProblemCode.API_KEY_NOT_FOUND, 404, "Active API key was not found");
         }
-        return this.userService.findApiKeySecret(userId).orElseThrow(() -> new ProblemDetailsException(409,
+        return this.userService.findApiKeySecret(userId).orElseThrow(() -> new ProblemDetailsException(ProblemCode.API_KEY_NOT_REVEALABLE, 409,
                 "This API key was stored as a hash only. Generate a new key to enable revealing it."));
     }
 

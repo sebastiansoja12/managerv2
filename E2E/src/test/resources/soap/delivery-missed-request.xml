@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+    <soapenv:Body>
+        <MissedRequest xmlns="http://warehouse.com/logistics/terminal">
+            <DeviceInformation>
+                <Version>${version}</Version>
+                <DeviceID>${deviceId}</DeviceID>
+                <ResponsibleUser>${username}</ResponsibleUser>
+                <DepartmentCode>${departmentCode}</DepartmentCode>
+                <PairKey>${pairKey}</PairKey>
+                <DeviceUserType>SUPPLIER</DeviceUserType>
+                <DeviceType>TERMINAL</DeviceType>
+            </DeviceInformation>
+            <DeliveryMissedDetails>
+                <DeliveryMissedDetail>
+                    <TrackingNumber>${trackingNumber}</TrackingNumber>
+                    <DeliveryStatus>UNKNOWN</DeliveryStatus>
+                    <DepartmentCode>${departmentCode}</DepartmentCode>
+                    <SupplierCode>${supplierCode}</SupplierCode>
+                </DeliveryMissedDetail>
+            </DeliveryMissedDetails>
+        </MissedRequest>
+    </soapenv:Body>
+</soapenv:Envelope>

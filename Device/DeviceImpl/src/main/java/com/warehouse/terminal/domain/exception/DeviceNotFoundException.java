@@ -1,15 +1,13 @@
 package com.warehouse.terminal.domain.exception;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 import com.warehouse.commonassets.identificator.DeviceId;
 
 public class DeviceNotFoundException extends ProblemDetailsException {
 
-    private static final String TYPE = "https://warehouse.dev/problems/device-not-found";
-    private static final String TITLE = "Device Not Found";
-
     private DeviceNotFoundException(final String detail) {
-        super(TYPE, TITLE, 404, detail);
+        super(ProblemCode.DEVICE_NOT_FOUND, 404, detail);
     }
 
     public static DeviceNotFoundException forDeviceId(final DeviceId deviceId) {

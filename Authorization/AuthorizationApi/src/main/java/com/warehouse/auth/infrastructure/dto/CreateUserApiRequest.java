@@ -9,7 +9,7 @@ public record CreateUserApiRequest(
         @NotBlank String lastName,
         @NotBlank String username,
         @NotBlank @Email String email,
-        @NotBlank @Pattern(regexp = "USER|MANAGER|ADMIN|SUPPLIER") String role,
+        @NotBlank @Pattern(regexp = "USER|MANAGER|ADMIN|SUPPLIER|WAREHOUSE") String role,
         @NotBlank String departmentCode,
         @NotBlank String language) {
 }

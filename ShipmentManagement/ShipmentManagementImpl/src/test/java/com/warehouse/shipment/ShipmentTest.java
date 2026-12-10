@@ -582,7 +582,8 @@ class ShipmentTest {
                 () -> assertEquals(shipmentId(), shipment.getShipmentId()),
                 () -> assertEquals(ShipmentStatus.REDIRECT, shipment.getShipmentStatus()),
                 () -> assertEquals(redirectedShipmentId, redirectedShipment.getShipmentId()),
-                () -> assertEquals(ShipmentType.PARENT, redirectedShipment.getShipmentType()),
+                () -> assertEquals(ShipmentType.CHILD, redirectedShipment.getShipmentType()),
+                () -> assertEquals(shipmentId(), redirectedShipment.getShipmentRelatedId()),
                 () -> assertEquals(ShipmentStatus.CREATED, redirectedShipment.getShipmentStatus()),
                 () -> assertEquals(originalRecipient.getFirstName(), redirectedShipment.getSender().getFirstName()),
                 () -> assertEquals(originalSender.getFirstName(), redirectedShipment.getRecipient().getFirstName())
@@ -728,7 +729,8 @@ class ShipmentTest {
 
         assertAll(
                 () -> assertEquals(returnShipmentId, returnShipment.getShipmentId()),
-                () -> assertNull(returnShipment.getShipmentRelatedId()),
+                () -> assertEquals(ShipmentType.CHILD, returnShipment.getShipmentType()),
+                () -> assertEquals(shipment.getShipmentId(), returnShipment.getShipmentRelatedId()),
                 () -> assertEquals(ShipmentStatus.CREATED, returnShipment.getShipmentStatus()),
                 () -> assertEquals(returnTrackingNumber, returnShipment.getTrackingNumber()),
                 () -> assertEquals(originalSender.getFirstName(), returnShipment.getRecipient().getFirstName()),
@@ -753,7 +755,8 @@ class ShipmentTest {
                 () -> assertEquals(draftTrackingNumber, draft.getTrackingNumber()),
                 () -> assertEquals(originalSender.getFirstName(), draft.getRecipient().getFirstName()),
                 () -> assertFalse(draft.getLocked()),
-                () -> assertNull(draft.getShipmentRelatedId())
+                () -> assertEquals(ShipmentType.CHILD, draft.getShipmentType()),
+                () -> assertEquals(shipment.getShipmentId(), draft.getShipmentRelatedId())
         );
     }
 

@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.domain.service;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.MapElementId;
 import com.warehouse.departmentmap.domain.exception.DepartmentMapException;
 import com.warehouse.departmentmap.domain.model.DepartmentMap;
@@ -49,6 +50,6 @@ class StorageLocationSynchronizerTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> synchronizer.plan(departmentMap, List.of(occupied)));
 
-        assertEquals("LOCATION_NOT_EMPTY", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_NOT_EMPTY, exception.getCode());
     }
 }

@@ -1,8 +1,10 @@
 package com.warehouse.process.infrastructure.adapter.secondary;
 
+import java.util.Optional;
+
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.process.domain.port.secondary.CurrentUserServicePort;
+import com.warehouse.process.application.port.secondary.CurrentUserServicePort;
 
 public class CurrentUserServiceAdapter implements CurrentUserServicePort {
 
@@ -20,7 +22,9 @@ public class CurrentUserServiceAdapter implements CurrentUserServicePort {
     }
 
     @Override
-    public boolean isCurrentUserSupplier() {
-        return SUPPLIER_ROLE.equalsIgnoreCase(currentUserApiService.getCurrentUser().role());
+    public Optional<UserId> findCurrentSupplierId() {
+        return Optional.of(currentUserApiService.getCurrentUserRole())
+                .filter(SUPPLIER_ROLE::equals)
+                .map(role -> currentUserApiService.getCurrentUserId());
     }
 }

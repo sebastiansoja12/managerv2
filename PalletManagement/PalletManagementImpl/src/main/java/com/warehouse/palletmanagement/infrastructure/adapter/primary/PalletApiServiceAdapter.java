@@ -33,10 +33,10 @@ public class PalletApiServiceAdapter implements PalletApiService {
             return this.palletResponseMapper.map(
                     this.palletScanPort.scan(this.palletRequestMapper.map(palletScanRequest)));
         } catch (final PalletRequestRejectedException exception) {
-            return this.palletResponseMapper.failure(palletScanRequest.trackingNumber(), exception.getCode(),
+            return this.palletResponseMapper.failure(palletScanRequest.trackingNumber(), exception.getCode().name(),
                     exception.getMessage());
         } catch (final PalletServiceUnavailableException exception) {
-            return this.palletResponseMapper.failure(palletScanRequest.trackingNumber(), exception.getCode(),
+            return this.palletResponseMapper.failure(palletScanRequest.trackingNumber(), exception.getCode().name(),
                     exception.getMessage());
         } catch (final IllegalArgumentException exception) {
             return this.palletResponseMapper.failure(palletScanRequest.trackingNumber(), INVALID_REQUEST,
@@ -50,10 +50,10 @@ public class PalletApiServiceAdapter implements PalletApiService {
             return this.palletResponseMapper.map(
                     this.palletScanPort.unloadScanned(this.palletRequestMapper.map(palletUnloadRequest)));
         } catch (final PalletRequestRejectedException exception) {
-            return this.palletResponseMapper.unloadFailure(palletUnloadRequest.trackingNumber(), exception.getCode(),
+            return this.palletResponseMapper.unloadFailure(palletUnloadRequest.trackingNumber(), exception.getCode().name(),
                     exception.getMessage());
         } catch (final PalletServiceUnavailableException exception) {
-            return this.palletResponseMapper.unloadFailure(palletUnloadRequest.trackingNumber(), exception.getCode(),
+            return this.palletResponseMapper.unloadFailure(palletUnloadRequest.trackingNumber(), exception.getCode().name(),
                     exception.getMessage());
         } catch (final IllegalArgumentException exception) {
             return this.palletResponseMapper.unloadFailure(palletUnloadRequest.trackingNumber(), INVALID_REQUEST,

@@ -18,7 +18,10 @@ import com.warehouse.commonassets.identificator.*;
 import com.warehouse.shipment.application.port.primary.command.*;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
 import com.warehouse.shipment.domain.enumeration.PersonType;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
@@ -85,11 +88,15 @@ public interface ShipmentPort {
 
     ShipmentRerouteResult loadShipmentForReroute(final TrackingNumber trackingNumber);
 
+    Optional<ShipmentReturnRequestResult> findForReturnRequest(final TrackingNumber trackingNumber);
+
     ShipmentRerouteResult reroute(final ShipmentRerouteCommand command);
 
     boolean existsShipment(final ShipmentId shipmentId);
 
     void processShipmentDelivery(final ShipmentDeliveryCommand command);
+
+    ShipmentRejectionResult rejectShipment(final ShipmentDeliveryCommand command);
 
     void cancel(final ShipmentId shipmentId);
 
@@ -115,6 +122,8 @@ public interface ShipmentPort {
     void redirectShipmentToSender(final ShipmentId shipmentId);
 
     void markReturned(final ShipmentId shipmentId);
+
+    ShipmentReturnResult returnShipment(final ShipmentId shipmentId, final ShipmentId returnShipmentId);
 
     void markReturned(final ShipmentId shipmentId, final ShipmentId returnShipmentId);
 

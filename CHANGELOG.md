@@ -1,3 +1,46 @@
+## [1.0.0] - 2027-01-01
+
+### Added
+- Public client return request flow in ShipmentManagement: the client enters the tracking number, receives a six-digit confirmation code by e-mail and confirms it to register the return, with code expiry, failed-attempt lockout, issuance limits per shipment and a scheduled cleanup of expired codes.
+- Service tokens issued by Authorization for internal calls from the manager to ReturningTrackManager.
+- Problem codes for client return request confirmation codes.
+- Mails with the client return confirmation code and the created return sent to the requester.
+- Return token issuance in DeliveryProtection as the single issuer of return codes, with batch issuance, compensating revocation, hashed single-use codes with lockout, audit fields, its own `dp` database and a `ReturnAuthorized` integration event after redemption.
+- Return package assignment to users, assignee and processor usernames in return details and resilient ReturningTrackManager calls with retry and circuit breaker.
+- Warehouse worker role and warehouse device user type for users, devices, announcements, pallet handling, the process hub and terminal processes.
+- Out for delivery shipment status and process type, delivering department tracking number prefix mode and department acceptance time.
+- Unpaid invoices with a payment deadline issued on shipment creation, manual invoices and manual payments, and platform owner switching of operator payments.
+- Operator features stored in their own table that gate shipment options, reroutes, tracking integrations, returns, service points and parcel lockers.
+- Central `ProblemCode` catalogue carried by `ProblemDetailsException` and used by the global exception handler and every module instead of local exception handlers.
+- Non-blocking integration event consumer retries with dead letter topics, a switchable relay or Debezium outbox publisher, EventOutboxConnect Kafka Connect transforms and platform panel endpoints for system variables and integration dead letters.
+- Shared JwtSecurity module with the access token decoder, authentication filter and stateless security setup used by DeliveryProtection, PalletHandlingManager, RouteTrackerFlow and ReturningTrackManager.
+- Request rate limiting per client in Authorization and per user in DeliveryProtection.
+- Generic resilient call executor with retry and circuit breaker, row locking in criteria queries, time-ordered id generation and a database-backed scheduled job lock.
+- AWS deployment to a single EC2 host with Aurora IAM authentication through the AWS Advanced JDBC Wrapper, Terraform scripts and HTTPS on app.managerv2.net behind Cloudflare.
+- Gitleaks scanning, a local secrets generator and container log rotation.
+- E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, operator isolation, device activation, delivery return, missed delivery and warehouse access.
+
+### Changed
+- Return tokens are keyed on the return shipment instead of the shipment the return was created from; the terminal validates the token on the scanned return shipment and links it to the original one.
+- Returned, redirected and return draft shipments are created as child shipment aggregates of the original through `ShipmentFactory`, with guarded type, relation and canceled-state invariants and optimistic locking.
+- Return event deduplication and return processing state use operator-scoped JPA repositories with row locks instead of JDBC.
+- Terminal requests are split into typed reject, return and missed messages and run through a shared executor with role checks; delivery return requests are logged through the asset converter.
+- Rebuilt ProcessHub on hexagonal layers with locked commands and a read model synced from event snapshots.
+- Rebuilt DeliveryProtection as a single hexagonal module with operator-scoped JWT security.
+- Moved department capacity balancing from ShipmentManagement into OrganisationStructure.
+- Switched JWT signing to RSA key pairs verified with the public key in every service.
+- Removed Lombok from all modules and dropped the unused Utility caching module.
+- Shipments are identified by tracking number in pallets, documents, notes and incidents.
+- Malformed bodies, invalid parameters and missing required fields return 4xx problem details instead of 500.
+
+### Fixed
+- Criteria queries keep every ordering instead of replacing the previous one.
+- Automatic delivery assignment only picks couriers who enabled assignment by delivery area.
+- Return token writes are flushed so the previous token is revoked before the new one is inserted.
+
+### Removed
+- Default secrets from the configuration.
+
 ## [2026.4] - 2026-11-26
 
 ### Added

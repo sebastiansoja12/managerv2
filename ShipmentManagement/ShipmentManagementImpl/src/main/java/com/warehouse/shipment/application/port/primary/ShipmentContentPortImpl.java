@@ -1,5 +1,6 @@
 package com.warehouse.shipment.application.port.primary;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -115,7 +116,7 @@ public class ShipmentContentPortImpl implements ShipmentContentPort {
     public ShipmentDocumentFile getDocument(final ShipmentId shipmentId, final UUID documentId) {
         requireShipment(shipmentId);
         return contentRepository.findDocument(shipmentId, documentId)
-                .orElseThrow(() -> new RestException(404, "Document was not found"));
+                .orElseThrow(() -> new RestException(ProblemCode.DOCUMENT_NOT_FOUND, 404, "Document was not found"));
     }
 
     private void requireShipment(final ShipmentId shipmentId) {

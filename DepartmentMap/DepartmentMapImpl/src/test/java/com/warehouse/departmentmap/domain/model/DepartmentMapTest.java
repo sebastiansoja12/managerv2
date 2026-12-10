@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.domain.model;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.MapElementId;
 import com.warehouse.departmentmap.domain.enumeration.MapElementType;
@@ -104,7 +105,7 @@ class DepartmentMapTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> departmentMap.verifyVersion(3L));
 
-        assertEquals("MAP_VERSION_CONFLICT", exception.getCode());
+        assertEquals(ProblemCode.MAP_VERSION_CONFLICT, exception.getCode());
         assertEquals(DepartmentMapException.Reason.CONFLICT, exception.reason());
     }
 

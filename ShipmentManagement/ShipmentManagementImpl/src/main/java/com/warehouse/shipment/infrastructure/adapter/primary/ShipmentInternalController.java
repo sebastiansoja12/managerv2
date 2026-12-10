@@ -15,7 +15,6 @@ import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
-import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.Party;
@@ -28,7 +27,6 @@ import com.warehouse.shipment.infrastructure.adapter.primary.exception.ShipmentV
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentRequestMapper;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentResponseMapper;
 import com.warehouse.shipment.infrastructure.adapter.primary.validator.ShipmentRequestValidator;
-import com.warehouse.shipment.infrastructure.adapter.secondary.exception.TechnicalException;
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
 import org.springframework.http.HttpStatus;
@@ -232,27 +230,12 @@ public class ShipmentInternalController {
 
     @ExceptionHandler(ShipmentValidationException.class)
     public ResponseEntity<?> handleException(final ShipmentValidationException exception) {
-        return ResponseEntity.status(exception.getCode()).body(exception.getValidationErrors());
-    }
-
-    @ExceptionHandler(TechnicalException.class)
-    public ResponseEntity<?> handleException(final TechnicalException exception) {
-        return ResponseEntity.status(exception.getCode()).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<?> handleException(final IllegalArgumentException exception) {
-        return ResponseEntity.badRequest().body(exception.getMessage());
+        return ResponseEntity.status(exception.getStatus()).body(exception.getValidationErrors());
     }
 
     @ExceptionHandler(ShipmentModificationException.class)
     public ResponseEntity<?> handleException(final ShipmentModificationException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(ShipmentRequestRejectedException.class)
-    public ResponseEntity<?> handleException(final ShipmentRequestRejectedException exception) {
-        return ResponseEntity.status(exception.getErrorCode().getCode()).body(exception.getMessage());
     }
 
     @ExceptionHandler({OptimisticLockingFailureException.class, OptimisticLockException.class,
@@ -261,6 +244,4 @@ public class ShipmentInternalController {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body("Shipment was changed by another request, reload it and retry");
     }
-
-
 }

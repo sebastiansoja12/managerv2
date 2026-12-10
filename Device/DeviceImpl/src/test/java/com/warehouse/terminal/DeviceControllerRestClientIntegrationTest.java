@@ -115,8 +115,8 @@ class DeviceControllerRestClientIntegrationTest {
         });
 
         assertEquals(404, ex.getStatusCode().value());
-        assertEquals("Device Not Found", body.get("title"));
-        assertEquals("https://warehouse.dev/problems/device-not-found", body.get("type"));
+        assertEquals("Not Found", body.get("title"));
+        assertEquals("DEVICE_NOT_FOUND", ((Map<?, ?>) body.get("properties")).get("code"));
     }
 
     @Test
@@ -256,8 +256,8 @@ class DeviceControllerRestClientIntegrationTest {
         });
 
         assertEquals(400, ex.getStatusCode().value());
-        assertEquals("Invalid Device Create Request", body.get("title"));
-        assertEquals("https://warehouse.dev/problems/device-create-request-validation", body.get("type"));
+        assertEquals("Bad Request", body.get("title"));
+        assertEquals("DEVICE_INVALID_CREATE_REQUEST", ((Map<?, ?>) body.get("properties")).get("code"));
         verify(devicePort, never()).create(any());
     }
 
@@ -304,8 +304,8 @@ class DeviceControllerRestClientIntegrationTest {
         });
 
         assertEquals(400, ex.getStatusCode().value());
-        assertEquals("Invalid Device Update Request", body.get("title"));
-        assertEquals("https://warehouse.dev/problems/device-update-request-validation", body.get("type"));
+        assertEquals("Bad Request", body.get("title"));
+        assertEquals("DEVICE_INVALID_UPDATE_REQUEST", ((Map<?, ?>) body.get("properties")).get("code"));
         verify(devicePort, never()).updateDevice(any());
     }
 

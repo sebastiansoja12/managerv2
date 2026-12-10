@@ -1,244 +1,134 @@
 package com.warehouse.process.domain.model;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
+import com.warehouse.commonassets.enumeration.ProcessStatus;
+import com.warehouse.commonassets.enumeration.ProcessType;
+import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.identificator.ProcessId;
-import com.warehouse.process.domain.enumeration.ProcessStatus;
+import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.process.domain.exception.ProcessLogModificationException;
+import com.warehouse.process.domain.vo.CommunicationLogState;
 import com.warehouse.process.domain.vo.DeviceValidation;
 import com.warehouse.process.domain.vo.ProcessCommunication;
 import com.warehouse.process.domain.vo.ProcessLogSnapshot;
+import com.warehouse.process.domain.vo.ProcessLogState;
 import com.warehouse.process.domain.vo.ShipmentRejected;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
 
 public class ProcessLog {
-    private ProcessId processId;
-    private String request;
+
+    private static final String SHIPMENT_REJECTION = "SHIPMENT_REJECTION";
+
+    private final ProcessId processId;
+    private final String request;
+    private final DeviceInformation deviceInformation;
+    private final Instant createdAt;
+    private final Long version;
+    private final List<CommunicationLogDetail> communicationLogs;
     private String response;
-    private Instant createdAt;
-    private Instant modifiedAt;
-    private CommunicationLogDetails communicationLogDetails;
     private ProcessStatus status;
     private String faultDescription;
-    private DeviceInformation deviceInformation;
+    private Instant modifiedAt;
 
-    ProcessLog(final ProcessId processId,
-               final String request,
-               final String response,
-               final Instant createdAt,
-               final Instant modifiedAt,
-               final CommunicationLogDetails communicationLogDetails,
-               final ProcessStatus status,
-               final String faultDescription,
-               final DeviceInformation deviceInformation) {
-        this.processId = processId;
-        this.request = request;
+    private ProcessLog(final ProcessLogState state) {
+        this.processId = state.processId();
+        this.request = state.request();
+        this.response = state.response();
+        this.status = state.status();
+        this.faultDescription = state.faultDescription();
+        this.deviceInformation = state.deviceInformation();
+        this.createdAt = state.createdAt();
+        this.modifiedAt = state.modifiedAt();
+        this.version = state.version();
+        this.communicationLogs = new ArrayList<>(state.communicationLogs().stream()
+                .map(CommunicationLogDetail::rehydrate)
+                .toList());
+    }
+
+    static ProcessLog initialize(final ProcessId processId,
+                                 final String request,
+                                 final DeviceInformation deviceInformation,
+                                 final Instant now) {
+        return new ProcessLog(new ProcessLogState(processId, request, null, null, null, deviceInformation, now, now,
+                List.of(), null));
+    }
+
+    public static ProcessLog rehydrate(final ProcessLogState state) {
+        return new ProcessLog(state);
+    }
+
+    public void changeResponse(final String response, final Instant now) {
         this.response = response;
-        this.createdAt = createdAt;
-        this.modifiedAt = modifiedAt;
-        this.communicationLogDetails = communicationLogDetails;
-        this.status = status;
-        this.faultDescription = faultDescription;
-        this.deviceInformation = deviceInformation;
+        this.modifiedAt = now;
     }
 
-    public CommunicationLogDetails getCommunicationLogDetails() {
-        if (communicationLogDetails == null) {
-            communicationLogDetails = new CommunicationLogDetails();
+    public void finish(final ProcessStatus outcome, final String faultDescription, final Instant now) {
+        if (isFinished()) {
+            return;
         }
-        return communicationLogDetails;
+        if (outcome != ProcessStatus.SUCCESS && outcome != ProcessStatus.FAILURE) {
+            throw new ProcessLogModificationException("Process can only finish with SUCCESS or FAILURE, got " + outcome);
+        }
+        this.status = outcome;
+        this.faultDescription = faultDescription;
+        this.modifiedAt = now;
     }
 
-    public ProcessId getProcessId() {
+    public void recordShipmentUpdate(final ShipmentUpdated shipmentUpdated, final Instant now) {
+        openCommunicationLog(shipmentUpdated.processType(), shipmentUpdated.serviceType(), now)
+                .recordShipmentUpdate(shipmentUpdated, now);
+    }
+
+    public void recordShipmentRejection(final ShipmentRejected shipmentRejected, final Instant now) {
+        openCommunicationLog(shipmentRejected.processType(), shipmentRejected.serviceType(), now)
+                .recordExchange(shipmentRejected.serviceType().name(), SHIPMENT_REJECTION, shipmentRejected.request(),
+                        shipmentRejected.response(), shipmentRejected.faultDescription(), now);
+    }
+
+    public void recordDeviceValidation(final DeviceValidation deviceValidation,
+                                       final UserId validatedBy,
+                                       final Instant now) {
+        openCommunicationLog(deviceValidation.processType(), deviceValidation.sourceServiceType(), now)
+                .recordDeviceValidation(deviceValidation, validatedBy, now);
+    }
+
+    public void recordCommunication(final ProcessCommunication communication, final Instant now) {
+        openCommunicationLog(communication.processType(), communication.sourceServiceType(), now)
+                .recordExchange(communication.sourceServiceType().name(), communication.targetServiceType().name(),
+                        communication.request(), communication.response(), communication.faultDescription(), now);
+    }
+
+    public ProcessId processId() {
         return processId;
     }
 
-    public String getRequest() {
-        return request;
-    }
-
-    public String getResponse() {
-        return response;
-    }
-
-    public ProcessStatus getStatus() {
-        return status;
-    }
-
-    public Instant createdAt() {
-        return createdAt;
-    }
-
-    public Instant modifiedAt() {
-        return modifiedAt;
-    }
-
-    public String getFaultDescription() {
-        return faultDescription;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public DeviceInformation getDeviceInformation() {
-        return deviceInformation;
-    }
-
-    public Instant getModifiedAt() {
-        return modifiedAt;
-    }
-
-    public void applyShipmentUpdate(final ShipmentUpdated shipmentUpdated) {
-        final CommunicationLogDetail communicationLogDetail = getCommunicationLogDetails()
-                .addCommunicationLogDetail(shipmentUpdated.processType(), shipmentUpdated.serviceType());
-        communicationLogDetail.applyShipmentUpdate(shipmentUpdated);
-    }
-
-    public void applyDeviceValidation(final DeviceValidation deviceValidation) {
-        final CommunicationLogDetail communicationLogDetail = getCommunicationLogDetails()
-                .addCommunicationLogDetail(deviceValidation.processType(), deviceValidation.serviceType());
-        communicationLogDetail.applyDeviceValidation(deviceValidation);
-    }
-
-    public void applyShipmentRejected(final ShipmentRejected shipmentRejected) {
-        final CommunicationLogDetail communicationLogDetail = getCommunicationLogDetails()
-                .addCommunicationLogDetail(shipmentRejected.processType(), shipmentRejected.serviceType());
-        communicationLogDetail.changeRequest(shipmentRejected.request());
-        communicationLogDetail.changeResponse(shipmentRejected.response());
-        communicationLogDetail.changeFaultDescription(shipmentRejected.faultDescription());
-        communicationLogDetail.changeServices(shipmentRejected.serviceType().name(), "SHIPMENT_REJECTION");
-    }
-
-    public void applyCommunication(final ProcessCommunication communication) {
-        final CommunicationLogDetail communicationLogDetail = getCommunicationLogDetails()
-                .addCommunicationLogDetail(communication.processType(), communication.sourceServiceType());
-        communicationLogDetail.changeRequest(communication.request());
-        communicationLogDetail.changeResponse(communication.response());
-        communicationLogDetail.changeFaultDescription(communication.faultDescription());
-        communicationLogDetail.changeServices(
-                communication.sourceServiceType().name(),
-                communication.targetServiceType().name());
-    }
-
-    public void changeResponse(final String response) {
-        this.response = response;
-        markAsModified();
-    }
-
-    public void changeStatus(final ProcessStatus status) {
-        this.status = status;
-        markAsModified();
-    }
-
-    public void changeStatus(final ProcessStatus status, final String faultDescription) {
-        this.status = status;
-        this.faultDescription = faultDescription;
-        markAsModified();
-    }
-
-    private void markAsModified() {
-        this.modifiedAt = Instant.now();
-    }
-
-    public boolean successed() {
-        return status != null && status.equals(ProcessStatus.SUCCESS);
-    }
-
-    public boolean failed() {
-        return status != null && status.equals(ProcessStatus.FAILURE);
+    public ProcessLogState state() {
+        return new ProcessLogState(processId, request, response, status, faultDescription, deviceInformation,
+                createdAt, modifiedAt, communicationLogStates(), version);
     }
 
     public ProcessLogSnapshot snapshot() {
-        return new ProcessLogSnapshot(
-                this.processId,
-                this.request,
-                this.response,
-                this.createdAt,
-                this.modifiedAt,
-                this.communicationLogDetails,
-                this.status,
-                this.faultDescription,
-                this.deviceInformation);
+        return new ProcessLogSnapshot(processId, request, response, status, faultDescription, deviceInformation,
+                createdAt, modifiedAt, communicationLogStates());
     }
 
-    public void applySnapshot(final ProcessLogSnapshot snapshot) {
-        this.processId = snapshot.processId();
-        this.request = snapshot.request();
-        this.response = snapshot.response();
-        this.createdAt = snapshot.createdAt();
-        this.modifiedAt = snapshot.modifiedAt();
-        this.communicationLogDetails = snapshot.communicationLogDetails();
-        this.status = snapshot.status();
-        this.faultDescription = snapshot.faultDescription();
-        this.deviceInformation = snapshot.deviceInformation();
+    private boolean isFinished() {
+        return status == ProcessStatus.SUCCESS || status == ProcessStatus.FAILURE;
     }
 
-    public static ProcessLogBuilder builder() {
-        return new ProcessLogBuilder();
+    private CommunicationLogDetail openCommunicationLog(final ProcessType processType,
+                                                        final ServiceType serviceType,
+                                                        final Instant now) {
+        final CommunicationLogDetail communicationLog = CommunicationLogDetail.open(processType, serviceType, now);
+        this.communicationLogs.add(communicationLog);
+        this.modifiedAt = now;
+        return communicationLog;
     }
 
-    public static class ProcessLogBuilder {
-
-        private ProcessId processId;
-        private String request;
-        private String response;
-        private Instant createdAt;
-        private Instant modifiedAt;
-        private CommunicationLogDetails communicationLogDetails;
-        private ProcessStatus status;
-        private String faultDescription;
-        private DeviceInformation deviceInformation;
-
-        ProcessLogBuilder() {
-        }
-
-        public ProcessLogBuilder processId(final ProcessId processId) {
-            this.processId = processId;
-            return this;
-        }
-
-        public ProcessLogBuilder request(final String request) {
-            this.request = request;
-            return this;
-        }
-
-        public ProcessLogBuilder response(final String response) {
-            this.response = response;
-            return this;
-        }
-
-        public ProcessLogBuilder createdAt(final Instant createdAt) {
-            this.createdAt = createdAt;
-            return this;
-        }
-
-        public ProcessLogBuilder modifiedAt(final Instant modifiedAt) {
-            this.modifiedAt = modifiedAt;
-            return this;
-        }
-
-        public ProcessLogBuilder communicationLogDetails(final CommunicationLogDetails communicationLogDetails) {
-            this.communicationLogDetails = communicationLogDetails;
-            return this;
-        }
-
-        public ProcessLogBuilder status(final ProcessStatus status) {
-            this.status = status;
-            return this;
-        }
-
-        public ProcessLogBuilder faultDescription(final String faultDescription) {
-            this.faultDescription = faultDescription;
-            return this;
-        }
-
-        public ProcessLogBuilder deviceInformation(final DeviceInformation deviceInformation) {
-            this.deviceInformation = deviceInformation;
-            return this;
-        }
-
-        public ProcessLog build() {
-            return new ProcessLog(processId, request, response, createdAt, modifiedAt, communicationLogDetails, status, faultDescription, deviceInformation);
-        }
+    private List<CommunicationLogState> communicationLogStates() {
+        return communicationLogs.stream().map(CommunicationLogDetail::state).toList();
     }
 }

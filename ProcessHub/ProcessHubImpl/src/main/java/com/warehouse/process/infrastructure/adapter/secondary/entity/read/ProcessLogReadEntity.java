@@ -3,6 +3,7 @@ package com.warehouse.process.infrastructure.adapter.secondary.entity.read;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.process.infrastructure.adapter.secondary.entity.ProcessLogBaseEntity;
 
 import jakarta.persistence.*;
@@ -21,12 +22,10 @@ public class ProcessLogReadEntity extends ProcessLogBaseEntity {
     private Set<CommunicationLogReadEntity> communicationLogs = new HashSet<>();
 
     protected ProcessLogReadEntity() {
-
     }
 
     private ProcessLogReadEntity(final ProcessLogReadEntityBuilder builder) {
         super(builder);
-        this.communicationLogs = builder.communicationLogs;
     }
 
     public static ProcessLogReadEntityBuilder builder() {
@@ -34,26 +33,22 @@ public class ProcessLogReadEntity extends ProcessLogBaseEntity {
     }
 
     public Set<CommunicationLogReadEntity> getCommunicationLogs() {
-        if (communicationLogs == null) {
-            communicationLogs = new HashSet<>();
-        }
         return communicationLogs;
     }
 
     public void addCommunicationLog(final CommunicationLogReadEntity child) {
-        getCommunicationLogs().add(child);
+        this.communicationLogs.add(child);
+    }
+
+    @Override
+    public void assignOperator(final OperatorId operatorId) {
+        super.assignOperator(operatorId);
+        this.communicationLogs.forEach(child -> child.assignOperator(operatorId));
     }
 
     public static class ProcessLogReadEntityBuilder extends ProcessLogBaseEntity.ProcessLogBaseEntityBuilder<ProcessLogReadEntity, ProcessLogReadEntityBuilder> {
 
-        private Set<CommunicationLogReadEntity> communicationLogs = new HashSet<>();
-
         ProcessLogReadEntityBuilder() {
-        }
-
-        public ProcessLogReadEntityBuilder communicationLogs(final Set<CommunicationLogReadEntity> communicationLogs) {
-            this.communicationLogs = communicationLogs;
-            return this;
         }
 
         @Override

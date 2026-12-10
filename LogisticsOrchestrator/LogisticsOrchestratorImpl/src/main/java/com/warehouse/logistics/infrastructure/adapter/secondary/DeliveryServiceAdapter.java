@@ -8,7 +8,6 @@ import com.warehouse.logistics.domain.enumeration.DeliveryTargetType;
 import com.warehouse.logistics.domain.enumeration.UpdateStatus;
 import com.warehouse.logistics.domain.vo.DeliveryTarget;
 import com.warehouse.logistics.domain.vo.ShipmentCourierAssignment;
-import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
@@ -36,9 +35,7 @@ public class DeliveryServiceAdapter implements DeliveryServicePort {
         final DeliveryAttemptRequestDto attemptRequest = new DeliveryAttemptRequestDto(
                 new DeliveryTargetDto(DeliveryTargetDto.TargetType.valueOf(request.getTarget().type().name()),
                         request.getTarget().id()),
-                request.getProcessType() == ProcessType.RETURN
-                        ? DeliveryAttemptRequestDto.DeliveryType.RETURN
-                        : DeliveryAttemptRequestDto.DeliveryType.OUTBOUND,
+                DeliveryAttemptRequestDto.DeliveryType.OUTBOUND,
                 request.getDeliveryStatus(),
                 userId,
                 request.getSupplierId(),

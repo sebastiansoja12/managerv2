@@ -16,8 +16,6 @@ import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.support.StaticApplicationContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,7 +34,6 @@ import com.warehouse.auth.domain.port.secondary.RefreshTokenRepository;
 import com.warehouse.auth.domain.port.secondary.UserRepository;
 import com.warehouse.auth.domain.provider.JwtProvider;
 import com.warehouse.auth.domain.provider.ApiKeyProvider;
-import com.warehouse.auth.domain.registry.DomainRegistry;
 import com.warehouse.auth.domain.service.ApiEncoderImpl;
 import com.warehouse.auth.domain.service.ApiKeyEncoder;
 import com.warehouse.auth.domain.service.AuthenticationService;
@@ -46,6 +43,8 @@ import com.warehouse.auth.domain.service.JwtService;
 import com.warehouse.auth.domain.service.JwtServiceImpl;
 import com.warehouse.auth.domain.service.RefreshTokenGenerator;
 import com.warehouse.auth.domain.service.RefreshTokenGeneratorImpl;
+import com.warehouse.auth.domain.event.UserEvent;
+import com.warehouse.auth.domain.port.secondary.UserEventPublisher;
 import com.warehouse.auth.domain.service.RolePermissionService;
 import com.warehouse.auth.domain.service.UserService;
 import com.warehouse.auth.domain.service.UserServiceImpl;
@@ -89,13 +88,17 @@ class AuthenticationPortImplTest {
         final ApiKeyProvider apiKeyProvider = new ApiKeyProvider();
         apiKeyProvider.setKey("test-api-key-secret");
 
-        final UserService userService = new UserServiceImpl(userRepository, departmentServicePort);
+        final RolePermissionService rolePermissionService = new TestRolePermissionService();
+        final UserEventPublisher userEventPublisher = new RecordingEventPublisher();
+        final UserService userService = new UserServiceImpl(userRepository, departmentServicePort,
+                rolePermissionService, userEventPublisher);
         final RefreshTokenGenerator refreshTokenGenerator = new RefreshTokenGeneratorImpl();
         final AuthenticationService authenticationService = new AuthenticationServiceImpl(
                 refreshTokenRepository,
                 refreshTokenGenerator,
                 userRepository,
-                Duration.ofSeconds(60)
+                Duration.ofSeconds(60),
+                userEventPublisher
         );
         jwtService = new JwtServiceImpl(jwtProvider);
         final DepartmentService departmentService = new DepartmentService(departmentServicePort);
@@ -103,15 +106,8 @@ class AuthenticationPortImplTest {
         };
         apiKeyEncoder = new ApiEncoderImpl(apiKeyProvider);
         port = new AuthenticationPortImpl(authenticationService, userService, jwtService, passwordEncoder,
-                departmentService, mailServicePort, apiKeyEncoder, (operatorId, issuedAt, impersonation) -> true);
-
-        final StaticApplicationContext applicationContext = new StaticApplicationContext();
-        applicationContext.getBeanFactory()
-                .registerSingleton("testRolePermissionService", new TestRolePermissionService());
-
-        final DomainRegistry domainRegistry = new DomainRegistry();
-        domainRegistry.setApplicationContext(applicationContext);
-        domainRegistry.setApplicationEventPublisher(new RecordingEventPublisher());
+                departmentService, mailServicePort, apiKeyEncoder, (operatorId, issuedAt, impersonation) -> true,
+                rolePermissionService, userEventPublisher);
     }
 
     @Test
@@ -282,6 +278,7 @@ class AuthenticationPortImplTest {
                 "Soja",
                 username + "@test.pl",
                 role,
+                new TestRolePermissionService().findForRole(role),
                 new DepartmentId(10L),
                 "api-key-" + username,
                 "PL"
@@ -475,14 +472,24 @@ class AuthenticationPortImplTest {
             return Set.of(permission(UserPermission.ROLE_SUPPLIER_UPDATE));
         }
 
+        @Override
+        public Set<RolePermission> findForRole(final OrganizationUser.Role role) {
+            return switch (role) {
+                case SUPERADMIN, ADMIN -> findAllAdminPermissions();
+                case MANAGER -> findAllManagerPermissions();
+                case SUPPLIER -> findAllSupplierPermissions();
+                case USER, BUSINESS_CUSTOMER, WAREHOUSE -> Set.of();
+            };
+        }
+
         private RolePermission permission(final UserPermission permission) {
             return new RolePermission(new RolePermissionId((long) permission.ordinal() + 1), permission);
         }
     }
 
-    private static final class RecordingEventPublisher implements ApplicationEventPublisher {
+    private static final class RecordingEventPublisher implements UserEventPublisher {
         @Override
-        public void publishEvent(final Object event) {
+        public void publish(final UserEvent event) {
         }
     }
 }

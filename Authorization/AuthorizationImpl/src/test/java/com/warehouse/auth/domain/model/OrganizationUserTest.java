@@ -1,19 +1,14 @@
 package com.warehouse.auth.domain.model;
 
-import com.warehouse.auth.domain.registry.DomainRegistry;
-import com.warehouse.auth.domain.service.RolePermissionService;
 import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.support.StaticApplicationContext;
 
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class OrganizationUserTest {
 
@@ -86,11 +81,10 @@ class OrganizationUserTest {
 
     @Test
     void shouldChangeClassWhenRoleChanges() {
-        givenDomainRegistry();
         final OrganizationUser manager = user(1L, OrganizationUser.Role.MANAGER, OWN_DEPARTMENT);
         manager.setDeleted(false);
 
-        final OrganizationUser admin = manager.changeRole(OrganizationUser.Role.ADMIN);
+        final OrganizationUser admin = manager.changeRole(OrganizationUser.Role.ADMIN, Set.of());
 
         assertThat(admin).isInstanceOf(Admin.class);
         assertThat(admin.getUserId()).isEqualTo(manager.getUserId());
@@ -113,16 +107,5 @@ class OrganizationUserTest {
                 "Last", "user" + userId + "@test.pl", role, departmentId, "api-key");
         user.assignOperator(OPERATOR_ID);
         return user;
-    }
-
-    private void givenDomainRegistry() {
-        final RolePermissionService rolePermissionService = mock(RolePermissionService.class);
-        when(rolePermissionService.findAllAdminPermissions()).thenReturn(Set.of());
-        final StaticApplicationContext applicationContext = new StaticApplicationContext();
-        applicationContext.getBeanFactory().registerSingleton("rolePermissionService", rolePermissionService);
-        final DomainRegistry domainRegistry = new DomainRegistry();
-        domainRegistry.setApplicationContext(applicationContext);
-        domainRegistry.setApplicationEventPublisher(event -> {
-        });
     }
 }

@@ -27,7 +27,11 @@ import com.warehouse.shipment.infrastructure.dto.ShipmentPartyDto;
 public class CsvControllerIntegrationTest {
 
     @ComponentScan(basePackages = { "com.warehouse.csv" })
-    @EnableAutoConfiguration
+    @EnableAutoConfiguration(excludeName = {
+            "org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration",
+            "org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration",
+            "org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration",
+            "org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration"})
     public static class CsvControllerTestConfiguration {
     }
 

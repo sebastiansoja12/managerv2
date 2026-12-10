@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.infrastructure.adapter.secondary;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
@@ -122,7 +123,7 @@ class DepartmentMapPersistenceIntegrationTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> departmentMapPort.saveLayout(mapId, layout(0L, defaultElements())));
 
-        assertEquals("MAP_VERSION_CONFLICT", exception.getCode());
+        assertEquals(ProblemCode.MAP_VERSION_CONFLICT, exception.getCode());
     }
 
     @Test
@@ -158,7 +159,7 @@ class DepartmentMapPersistenceIntegrationTest {
 
         assertEquals(LocationStatus.RESERVED, reserved.status());
         assertEquals("Inbound", reserved.getReservation().orElseThrow().note());
-        assertEquals("LOCATION_RESERVED", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_RESERVED, exception.getCode());
     }
 
     @Test
@@ -177,7 +178,7 @@ class DepartmentMapPersistenceIntegrationTest {
                     storageLocationRepository.save(secondCopy);
                 }));
 
-        assertEquals("LOCATION_CONCURRENT_MODIFICATION", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_CONCURRENT_MODIFICATION, exception.getCode());
         assertEquals(1, storageLocationRepository.findById(singleLocationId).orElseThrow().getPallets().size());
     }
 

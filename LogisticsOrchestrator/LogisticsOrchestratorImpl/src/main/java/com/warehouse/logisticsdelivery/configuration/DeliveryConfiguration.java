@@ -30,7 +30,7 @@ import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper.D
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentLifecycleParticipant;
-import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -208,8 +208,8 @@ public class DeliveryConfiguration {
     }
 
     @Bean("logisticsDelivery.shipmentServicePort")
-    public ShipmentServicePort shipmentServicePort(final ShipmentApiService shipmentApiService) {
-        return new ShipmentServiceAdapter(shipmentApiService);
+    public ShipmentServicePort shipmentServicePort(final ShipmentLogisticsApiService shipmentLogisticsApiService) {
+        return new ShipmentServiceAdapter(shipmentLogisticsApiService);
     }
 
     @Bean

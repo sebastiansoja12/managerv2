@@ -8,6 +8,7 @@ import com.warehouse.commonassets.identificator.UserId;
 public interface CurrentUserApiService {
     UserId getCurrentUserId();
     UserDto getCurrentUser();
+    String getCurrentUserRole();
     CurrentUserAuthenticationDto getCurrentUserAuthentication();
     boolean canAccessDepartment(final DepartmentId departmentId);
 }

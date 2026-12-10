@@ -17,12 +17,11 @@ The module contains four distinct domains:
 
 ## Target structure
 
-Keep `DeliveryProtection` as the deployable service. Add `DeliveryProtectionApi` for stable internal contracts and keep `DeliveryProtectionCore` for implementation. Each of the four domains has its own `com.warehouse.<domain>` package with the local `domain`, `application`, `infrastructure`, and `configuration` layers. Do not create a shared token aggregate or a shared persistence table: the four actions have different owners, eligibility rules, and external integrations.
+`DeliveryProtection` is a single deployable Maven module with no Api/Core split. Integration-event contracts and their payloads live in each domain's `application.event` package. Each of the four domains has its own `com.warehouse.<domain>` package with the local `domain`, `application`, `infrastructure`, and `configuration` layers. Do not create a shared token aggregate or a shared persistence table: the four actions have different owners, eligibility rules, and external integrations.
 
 ```text
 DeliveryProtection/
-  DeliveryProtectionApi/        internal contracts and integration-event payloads only
-  DeliveryProtectionCore/
+  src/main/java/
     com.warehouse.handovertoken/{domain,application,infrastructure,configuration}
     com.warehouse.deliverytoken/{domain,application,infrastructure,configuration}
     com.warehouse.returntoken/{domain,application,infrastructure,configuration}
@@ -86,13 +85,13 @@ flowchart LR
 
 ## API and persistence
 
-Expose one primary port per domain: `HandoverTokenPort`, `DeliveryTokenPort`, `ReturnTokenPort`, and `PickupTokenPort`. The new token flows accept typed commands and return explicit results (`Issued`, `Confirmed`, `Expired`, `Invalid`, `Locked`, `Revoked`) without leaking whether a guessed code belongs to another shipment. Keep the old supplier-protection contract only as a compatibility adapter. HTTP controllers belong in Core. `DeliveryProtectionApi` contains only contracts needed by other in-process modules or integration-event consumers, never entities or controllers.
+Expose one primary port per domain: `HandoverTokenPort`, `DeliveryTokenPort`, `ReturnTokenPort`, and `PickupTokenPort`. The new token flows accept typed commands and return explicit results (`Issued`, `Confirmed`, `Expired`, `Invalid`, `Locked`, `Revoked`) without leaking whether a guessed code belongs to another shipment. Keep the old supplier-protection contract only as a compatibility adapter. HTTP controllers belong in `infrastructure.adapter.primary`. Integration-event contracts consumed by other services live in `application.event`, never entities or controllers.
 
-Use one Liquibase-managed table per domain (`handover_tokens`, `delivery_tokens`, `return_tokens`, `pickup_tokens`). Store the operation id, shipment id, state, issue/expiry/consumption times, failed-attempt count, version, and audit metadata as applicable. Index the operation id and shipment id, and enforce one active token per operation with a database constraint or transactional locking. DeliveryToken and PickupToken additionally store provider, pickup point, channel, provider reference, encrypted code, and code digest. Do not edit the existing `return_tokens` changeset; migrate it with new changesets and preserve existing records until all callers have switched.
+Use one Liquibase-managed table per domain (`handover_tokens`, `delivery_tokens`, `return_tokens`, `pickup_tokens`). Store the operation id, shipment id, state, issue/expiry/consumption times, failed-attempt count, version, and audit metadata as applicable. Index the operation id and shipment id, and enforce one active token per operation with a database constraint or transactional locking. DeliveryToken and PickupToken additionally store provider, pickup point, channel, provider reference, encrypted code, and code digest. DeliveryProtection owns its database (`dp`) and its Liquibase changelog in `src/main/resources/db/changelog`; each domain adds its table in its own file under `postgresql/tables`. `return_tokens` keeps the full token history per shipment, and the PostgreSQL partial unique index `ux_return_tokens_active_shipment` allows only one `ISSUED` token per shipment. The legacy `return_tokens` table in the main application database is no longer used by this service and is left in place until it is dropped in a separate release.
 
 ## Migration from the current service
 
-1. Introduce `DeliveryProtectionApi`, the four domain packages/ports, their persistence and endpoints without removing the current `/return-tokens` contract. Wire all four packages into component, entity, repository, and configuration scans.
+1. Introduce the four domain packages/ports, their persistence and endpoints without removing the current `/return-tokens` contract. Wire all four packages into component, entity, repository, and configuration scans.
 2. Integrate HandoverToken with DeliveryOperation's existing `DeliveryHandover` process and its per-shipment results. Integrate DeliveryToken with the delivery pickup-point plan and collection confirmation from the provider. Move the old supplier-protection behavior behind a compatibility adapter, and remove `DeliveryTokenMockAdapter` from production configuration. Move the existing delivery and return port interfaces out of `domain.port` into `application.port` as their callers migrate.
 3. Route return issuance and validation through one authority. Today DeliveryProtection issues return tokens while ReturningTrackManager also owns return-token generation and validation; choose DeliveryProtection as the authority and make ReturningTrackManager consume its result through a secondary service port. Migrate existing active return tokens without extending their validity.
 4. Migrate DeliveryOperation and other callers one at a time using compatibility adapters. Preserve response shapes during transition, then remove the old endpoints and tables in a later release after usage reaches zero.

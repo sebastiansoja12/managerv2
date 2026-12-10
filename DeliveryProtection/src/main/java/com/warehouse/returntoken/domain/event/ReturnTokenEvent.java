@@ -1,0 +1,6 @@
+package com.warehouse.returntoken.domain.event;
+
+import com.warehouse.eventoutbox.domain.model.DomainEvent;
+
+public interface ReturnTokenEvent extends DomainEvent {
+}

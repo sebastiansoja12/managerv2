@@ -58,6 +58,7 @@ class MalformedRequestE2ETest extends AbstractE2ETest {
 
         endpoints.stream()
                 .filter(EndpointScopes::isOrganizationSession)
+                .filter(endpoint -> !EndpointScopes.dependsOnServiceOutsideE2E(endpoint))
                 .flatMap(this::malformedCalls)
                 .forEach(call -> {
                     final HttpResponse<String> response = admin.exchange(call.endpoint().method(), call.path(), call.body());

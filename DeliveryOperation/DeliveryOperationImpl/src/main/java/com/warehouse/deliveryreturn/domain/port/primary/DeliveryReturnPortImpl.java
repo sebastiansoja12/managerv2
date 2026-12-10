@@ -15,6 +15,7 @@ import com.warehouse.deliveryreturn.domain.model.DeliveryReturnRequest;
 import com.warehouse.deliveryreturn.domain.port.secondary.ReturnTokenServicePort;
 import com.warehouse.deliveryreturn.domain.port.secondary.ReturnShipmentServicePort;
 import com.warehouse.deliveryreturn.domain.service.DeliveryReturnService;
+import com.warehouse.deliveryreturn.domain.vo.ReturnShipmentIdentity;
 import com.warehouse.deliveryreturn.domain.vo.*;
 import com.warehouse.terminal.DeviceInformation;
 
@@ -87,11 +88,16 @@ public class DeliveryReturnPortImpl implements DeliveryReturnPort {
         final Map<Long, TrackingNumber> trackingNumbers = deliveryReturnRequests.stream()
                 .collect(Collectors.toMap(detail -> detail.getShipmentId().getValue(), DeliveryReturnDetails::getTrackingNumber,
                         (first, second) -> first));
+        final Map<Long, ShipmentId> returnShipmentIds = deliveryReturnRequests.stream()
+                .collect(Collectors.toMap(detail -> detail.getShipmentId().getValue(),
+                        DeliveryReturnDetails::getReturnShipmentId, (first, second) -> first));
 
 		final List<DeliveryReturnResponseDetails> deliveryReturnResponseDetails = deliveryReturns.stream()
                 .map(deliveryReturn -> {
                     final ShipmentReturnResult returnResult = returnShipmentServicePort.returnShipment(
-                            deliveryReturnRequest.getProcessId(), new ShipmentId(deliveryReturn.getShipmentId()));
+                            deliveryReturnRequest.getProcessId(), new ReturnShipmentIdentity(
+                                    new ShipmentId(deliveryReturn.getShipmentId()),
+                                    returnShipmentIds.get(deliveryReturn.getShipmentId())));
                     return DeliveryReturnResponseDetails.from(deliveryReturn, returnResult,
                             trackingNumbers.get(deliveryReturn.getShipmentId()));
 				}).toList();
@@ -109,7 +115,7 @@ public class DeliveryReturnPortImpl implements DeliveryReturnPort {
             final ReturnTokenValidationResult validationResult = returnTokenServicePort.validate(
                     new ReturnTokenValidationRequest(
                             request.getProcessId(),
-                            detail.getShipmentId(),
+                            detail.getReturnShipmentId(),
                             detail.getReturnToken()));
             if (!validationResult.valid()) {
                 return DeliveryReturnResponseDetails.wrongReturnToken(
@@ -144,7 +150,7 @@ public class DeliveryReturnPortImpl implements DeliveryReturnPort {
             if (detail == null) {
                 continue;
             }
-            detail.setShipmentId(this.shipmentIdentificationServicePort.findShipmentId(detail.getTrackingNumber())
+            detail.identify(this.shipmentIdentificationServicePort.identifyReturnShipment(detail.getTrackingNumber())
                     .orElseThrow(() -> new ShipmentNotIdentifiedException(detail.getTrackingNumber())));
         }
     }

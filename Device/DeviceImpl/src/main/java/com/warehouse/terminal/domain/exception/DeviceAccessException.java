@@ -1,14 +1,12 @@
 package com.warehouse.terminal.domain.exception;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 
 public class DeviceAccessException extends ProblemDetailsException {
 
-    private static final String TYPE = "https://warehouse.dev/problems/device-access";
-    private static final String TITLE = "Device Access Denied";
-
     private DeviceAccessException(final int status, final String detail) {
-        super(TYPE, TITLE, status, detail);
+        super(ProblemCode.DEVICE_ACCESS_DENIED, status, detail);
     }
 
     public static DeviceAccessException invalidActivationCode() {

@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.application.port.primary;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
@@ -54,7 +55,7 @@ public class PalletLocationPortImpl implements PalletLocationPort {
     public PalletLocationResult placePallet(final MapElementId locationId,
                                             final PalletTrackingNumber palletTrackingNumber) {
         this.storageLocationRepository.findByPallet(palletTrackingNumber).ifPresent(current -> {
-            throw DepartmentMapException.conflict("PALLET_ALREADY_PLACED", "Pallet " + palletTrackingNumber.value()
+            throw DepartmentMapException.conflict(ProblemCode.PALLET_ALREADY_PLACED, "Pallet " + palletTrackingNumber.value()
                     + " is already placed on location " + current.getCode() + ". Move it instead");
         });
         final StorageLocation location = loadLocation(locationId);
@@ -172,18 +173,18 @@ public class PalletLocationPortImpl implements PalletLocationPort {
             throw DepartmentMapException.invalid("Location id is required");
         }
         return this.storageLocationRepository.findById(locationId)
-                .orElseThrow(() -> DepartmentMapException.notFound("LOCATION_NOT_FOUND",
+                .orElseThrow(() -> DepartmentMapException.notFound(ProblemCode.LOCATION_NOT_FOUND,
                         "Storage location " + locationId.value() + " not found"));
     }
 
     private DepartmentMap loadMap(final StorageLocation location) {
         return this.departmentMapRepository.findById(location.getDepartmentMapId())
-                .orElseThrow(() -> DepartmentMapException.notFound("MAP_NOT_FOUND",
+                .orElseThrow(() -> DepartmentMapException.notFound(ProblemCode.MAP_NOT_FOUND,
                         "Department map " + location.getDepartmentMapId().value() + " not found"));
     }
 
     private static DepartmentMapException palletNotPlaced(final PalletTrackingNumber palletTrackingNumber) {
-        return DepartmentMapException.notFound("PALLET_NOT_PLACED", "Pallet " + palletTrackingNumber.value()
+        return DepartmentMapException.notFound(ProblemCode.PALLET_NOT_PLACED, "Pallet " + palletTrackingNumber.value()
                 + " is not placed on any map");
     }
 }

@@ -1,26 +1,29 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
-import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.shipment.infrastructure.dto.ShipmentReturnRequestDetailsDto;
+import com.warehouse.commonassets.identificator.OperatorId;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Optional;
 
 import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
-import com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand;
 import com.warehouse.shipment.application.port.primary.command.ShipmentHandoverCommand;
-import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
-import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentApiServiceMapper;
-import com.warehouse.shipment.infrastructure.dto.*;
-
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.Optional;
+import com.warehouse.shipment.infrastructure.dto.ShipmentBillingPartyDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentDocumentDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentHandoverRequestDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentPaymentReferenceDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentRejectRequestDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentRejectResponseDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentRerouteDetailsDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentReturnResponseDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentTrackingDto;
 
 public class ShipmentApiServiceAdapter implements ShipmentApiService {
 
@@ -39,16 +42,6 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public ShipmentDetailsDto getShipment(final ShipmentId shipmentId) {
         return mapper.map(shipmentPort.loadShipment(shipmentId));
-    }
-
-    @Override
-    public Map<ShipmentId, String> findRecipientPostalCodes(final Collection<ShipmentId> shipmentIds) {
-        return shipmentPort.loadRecipientPostalCodes(shipmentIds);
-    }
-
-    @Override
-    public Set<ShipmentId> findCanceledShipmentIds(final Collection<ShipmentId> shipmentIds) {
-        return shipmentPort.loadCanceledShipmentIds(shipmentIds);
     }
 
     @Override
@@ -82,16 +75,6 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
-    public ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber) {
-        return mapper.map(shipmentPort.acceptShipmentInDepartment(trackingNumber));
-    }
-
-    @Override
-    public ShipmentDetailsDto sendShipmentOutForDelivery(final TrackingNumber trackingNumber) {
-        return mapper.map(shipmentPort.sendShipmentOutForDelivery(trackingNumber));
-    }
-
-    @Override
     public ShipmentDetailsDto handOverShipment(final ShipmentHandoverRequestDto shipmentHandoverRequest) {
         return mapper.map(shipmentPort.handOverShipment(new ShipmentHandoverCommand(
                 shipmentHandoverRequest.trackingNumber())));
@@ -120,6 +103,13 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
+    public Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final OperatorId operatorId,
+                                                                                  final TrackingNumber trackingNumber) {
+        return operatorContext.runAs(operatorId,
+                () -> shipmentPort.findForReturnRequest(trackingNumber).map(mapper::mapReturnRequest));
+    }
+
+    @Override
     public Optional<ShipmentPaymentReferenceDto> findPaymentReference(final TrackingNumber trackingNumber) {
         return shipmentPort.findOperator(trackingNumber)
                 .map(operatorId -> operatorContext.runAs(operatorId,
@@ -132,53 +122,17 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
-    public Optional<SourceShipmentDto> findSourceShipment(final ShipmentId shipmentId) {
-        return shipmentPort.findSourceShipment(shipmentId)
-                .map(sourceShipment -> new SourceShipmentDto(sourceShipment.snapshot().shipmentId(),
-                        sourceShipment.snapshot().shipmentStatus()));
-    }
-
-    @Override
     public ShipmentRejectResponseDto rejectShipment(final ShipmentRejectRequestDto shipmentRejectRequest) {
-        final List<ShipmentRejectResponseItemDto> responses = shipmentRejectRequest.shipments()
-                .stream()
-                .map(this::rejectShipment)
-                .toList();
-
-        return new ShipmentRejectResponseDto(responses);
-    }
-
-    private ShipmentRejectResponseItemDto rejectShipment(final ShipmentRejectRequestItemDto shipmentRejectRequest) {
-        final ShipmentId shipmentId = new ShipmentId(shipmentRejectRequest.shipmentId());
-        final ShipmentDeliveryCommand command = new ShipmentDeliveryCommand(shipmentId, DeliveryMethod.COURIER, null,
-                DeliveryStatus.valueOf(shipmentRejectRequest.deliveryStatus()));
-
-        try {
-            this.shipmentPort.processShipmentDelivery(command);
-
-            final ShipmentResult shipment = this.shipmentPort.loadShipment(shipmentId);
-            final ShipmentId relatedShipmentId = shipment.snapshot().shipmentRelatedId();
-            final ShipmentId newShipmentId = relatedShipmentId == null ? shipmentId : relatedShipmentId;
-
-            return new ShipmentRejectResponseItemDto(shipmentId.getValue(), newShipmentId.getValue(), true, true, null,
-                    trackingNumber(relatedShipmentId == null ? shipment : loadRelatedShipment(relatedShipmentId)));
-        } catch (final RuntimeException e) {
-            return new ShipmentRejectResponseItemDto(shipmentId.getValue(), shipmentId.getValue(), false, false,
-                    e.getMessage(), null);
-        }
-    }
-    private ShipmentResult loadRelatedShipment(final ShipmentId relatedShipmentId) {
-        try {
-            return this.shipmentPort.loadShipment(relatedShipmentId);
-        } catch (final RuntimeException exception) {
-            return null;
-        }
-    }
-
-    private static String trackingNumber(final ShipmentResult shipment) {
-        return shipment == null || shipment.snapshot().trackingNumber() == null
-                ? null
-                : shipment.snapshot().trackingNumber().value();
+        return new ShipmentRejectResponseDto(shipmentRejectRequest.shipments().stream()
+                .map(mapper::mapRejection)
+                .map(command -> {
+                    try {
+                        return mapper.mapRejection(shipmentPort.rejectShipment(command));
+                    } catch (final RuntimeException failure) {
+                        return mapper.mapRejectionFailure(command, failure);
+                    }
+                })
+                .toList());
     }
 
     @Override
@@ -197,26 +151,13 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
-    public ShipmentReturnResponseDto returnShipment(final ShipmentId shipmentId) {
-        shipmentPort.markReturned(shipmentId);
-        final ShipmentId returnShipmentId = shipmentPort.loadShipment(shipmentId).snapshot().shipmentRelatedId();
-        return new ShipmentReturnResponseDto(shipmentId, returnShipmentId,
-                returnShipmentId == null ? null : trackingNumber(loadRelatedShipment(returnShipmentId)));
+    public ShipmentReturnResponseDto returnShipment(final ShipmentId shipmentId, final ShipmentId returnShipmentId) {
+        return mapper.mapReturn(shipmentPort.returnShipment(shipmentId, returnShipmentId));
     }
 
     @Override
     public void markDelivered(final ShipmentId shipmentId) {
         shipmentPort.markDelivered(shipmentId);
-    }
-
-    @Override
-    public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
-        return shipmentPort.resolveDerivedDestinationDepartment(derivedShipmentId);
-    }
-
-    @Override
-    public Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId) {
-        return shipmentPort.resolveDestinationDepartment(shipmentId);
     }
 
     @Override

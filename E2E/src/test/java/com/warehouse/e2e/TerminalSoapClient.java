@@ -31,7 +31,13 @@ public class TerminalSoapClient {
 
     private static final String CSRF_HEADER_NAME = "X-XSRF-TOKEN";
 
-    private static final String TERMINAL_SOAP_ACTION = "\"http://warehouse.com/logistics/terminal/processTerminal\"";
+    private static final String REJECT_SOAP_ACTION = "\"http://warehouse.com/logistics/terminal/processReject\"";
+
+    private static final String RETURN_SOAP_ACTION = "\"http://warehouse.com/logistics/terminal/processReturn\"";
+
+    private static final String MISSED_SOAP_ACTION = "\"http://warehouse.com/logistics/terminal/processMissed\"";
+
+    private static final String ACCEPT_SOAP_ACTION = "\"http://warehouse.com/logistics/terminal/processAccept\"";
 
     private static final String COLLECT_SOAP_ACTION = "\"http://warehouse.com/logistics/terminal/processCollect\"";
 
@@ -50,8 +56,20 @@ public class TerminalSoapClient {
                 .build();
     }
 
-    public SoapResponse sendTerminalRequest(final String envelope) {
-        return sendSoapRequest(TERMINAL_SOAP_ACTION, envelope);
+    public SoapResponse sendRejectRequest(final String envelope) {
+        return sendSoapRequest(REJECT_SOAP_ACTION, envelope);
+    }
+
+    public SoapResponse sendReturnRequest(final String envelope) {
+        return sendSoapRequest(RETURN_SOAP_ACTION, envelope);
+    }
+
+    public SoapResponse sendMissedRequest(final String envelope) {
+        return sendSoapRequest(MISSED_SOAP_ACTION, envelope);
+    }
+
+    public SoapResponse sendAcceptRequest(final String envelope) {
+        return sendSoapRequest(ACCEPT_SOAP_ACTION, envelope);
     }
 
     public SoapResponse sendCollectRequest(final String envelope) {

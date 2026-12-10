@@ -37,6 +37,14 @@ public final class LogisticsE2EFixture {
 
     public static final String TERMINAL_VERSION = "1.0.0";
 
+    public static final String WAREHOUSE_TERMINAL_SEED = "sql/warehouse-terminal-seed.sql";
+
+    public static final DeviceId WAREHOUSE_DEVICE_ID = new DeviceId("TL:e2e-warehouse-0001");
+
+    public static final String WAREHOUSE_USERNAME = "e2e.warehouse@manager.local";
+
+    public static final String WAREHOUSE_PAIR_KEY = "e2e-warehouse-0001-pair-key";
+
     public static final SupplierCode SUPPLIER_CODE = new SupplierCode("e2eSupplier");
 
     public static final ShipmentId REJECTED_SHIPMENT_ID = new ShipmentId(900000001L);
@@ -67,6 +75,28 @@ public final class LogisticsE2EFixture {
 
     public static final TrackingNumber UNKNOWN_TRACKING_NUMBER = new TrackingNumber("E2E-COLLECT-UNKNOWN");
 
+    public static final String DELIVERY_RETURN_SEED = "sql/delivery-return-seed.sql";
+
+    public static final TrackingNumber WRONG_TOKEN_RETURN_SHIPMENT_TRACKING_NUMBER = new TrackingNumber("E2E-RETURN-0212");
+
+    public static final String WRONG_TOKEN_DELIVERY_ID = "e2e-return-delivery-0202";
+
+    public static final String VALID_RETURN_TOKEN = "12345";
+
+    public static final ShipmentId RETURNED_SHIPMENT_ID = new ShipmentId(900000201L);
+
+    public static final ShipmentId RETURN_SHIPMENT_ID = new ShipmentId(900000211L);
+
+    public static final TrackingNumber RETURN_SHIPMENT_TRACKING_NUMBER = new TrackingNumber("E2E-RETURN-0211");
+
+    public static final String RETURNED_DELIVERY_ID = "e2e-return-delivery-0201";
+
+    public static final String DELIVERY_MISSED_SEED = "sql/delivery-missed-seed.sql";
+
+    public static final TrackingNumber MISSED_SHIPMENT_TRACKING_NUMBER = new TrackingNumber("E2E-MISSED-0203");
+
+    public static final TrackingNumber UNKNOWN_TERMINAL_TRACKING_NUMBER = new TrackingNumber("E2E-TERMINAL-UNKNOWN");
+
     private LogisticsE2EFixture() {
     }
 
@@ -90,10 +120,71 @@ public final class LogisticsE2EFixture {
                 "deviceId", TERMINAL_DEVICE_ID.value(),
                 "username", TERMINAL_USERNAME,
                 "departmentCode", DEPARTMENT_CODE.value(),
+                "deviceUserType", "SUPPLIER",
                 "pairKey", TERMINAL_PAIR_KEY,
                 "trackingNumber", REJECTED_SHIPMENT_TRACKING_NUMBER.value(),
                 "supplierCode", SUPPLIER_CODE.value(),
                 "rejectReason", REJECT_REASON));
+    }
+
+    public static String deliveryReturnRequest(final TrackingNumber trackingNumber, final String returnToken) {
+        return fillTemplate("soap/delivery-return-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", TERMINAL_DEVICE_ID.value(),
+                "username", TERMINAL_USERNAME,
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "pairKey", TERMINAL_PAIR_KEY,
+                "trackingNumber", trackingNumber.value(),
+                "supplierCode", SUPPLIER_CODE.value(),
+                "returnToken", returnToken));
+    }
+
+    public static String deliveryMissedRequest(final TrackingNumber trackingNumber) {
+        return fillTemplate("soap/delivery-missed-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", TERMINAL_DEVICE_ID.value(),
+                "username", TERMINAL_USERNAME,
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "pairKey", TERMINAL_PAIR_KEY,
+                "trackingNumber", trackingNumber.value(),
+                "supplierCode", SUPPLIER_CODE.value()));
+    }
+
+    public static String deliveryRejectRequest(final TrackingNumber trackingNumber) {
+        return fillTemplate("soap/delivery-reject-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", TERMINAL_DEVICE_ID.value(),
+                "username", TERMINAL_USERNAME,
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "deviceUserType", "SUPPLIER",
+                "pairKey", TERMINAL_PAIR_KEY,
+                "trackingNumber", trackingNumber.value(),
+                "supplierCode", SUPPLIER_CODE.value(),
+                "rejectReason", REJECT_REASON));
+    }
+
+    public static String warehouseRejectRequest(final TrackingNumber trackingNumber) {
+        return fillTemplate("soap/delivery-reject-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", WAREHOUSE_DEVICE_ID.value(),
+                "username", WAREHOUSE_USERNAME,
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "deviceUserType", "SUPPLIER",
+                "pairKey", WAREHOUSE_PAIR_KEY,
+                "trackingNumber", trackingNumber.value(),
+                "supplierCode", SUPPLIER_CODE.value(),
+                "rejectReason", REJECT_REASON));
+    }
+
+    public static String warehouseAcceptRequest(final TrackingNumber trackingNumber) {
+        return fillTemplate("soap/accept-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", WAREHOUSE_DEVICE_ID.value(),
+                "username", WAREHOUSE_USERNAME,
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "deviceUserType", "WAREHOUSE",
+                "pairKey", WAREHOUSE_PAIR_KEY,
+                "trackingNumber", trackingNumber.value()));
     }
 
     private static String fillTemplate(final String templatePath, final Map<String, String> values) {

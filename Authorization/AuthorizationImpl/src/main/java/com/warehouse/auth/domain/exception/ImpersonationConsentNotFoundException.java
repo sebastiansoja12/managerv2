@@ -1,8 +1,11 @@
 package com.warehouse.auth.domain.exception;
 
-public class ImpersonationConsentNotFoundException extends RuntimeException {
+import com.warehouse.commonassets.exception.ProblemCode;
+import com.warehouse.commonassets.exception.ProblemDetailsException;
+
+public class ImpersonationConsentNotFoundException extends ProblemDetailsException {
 
     public ImpersonationConsentNotFoundException(final Long consentId) {
-        super("Impersonation consent " + consentId + " was not found");
+        super(ProblemCode.IMPERSONATION_CONSENT_NOT_FOUND, 404, "Impersonation consent " + consentId + " was not found");
     }
 }

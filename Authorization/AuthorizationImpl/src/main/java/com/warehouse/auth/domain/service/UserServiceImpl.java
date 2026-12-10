@@ -10,7 +10,7 @@ import com.warehouse.auth.domain.model.UpdateUserCommand;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.port.secondary.DepartmentServicePort;
 import com.warehouse.auth.domain.port.secondary.UserRepository;
-import com.warehouse.auth.domain.registry.DomainRegistry;
+import com.warehouse.auth.domain.port.secondary.UserEventPublisher;
 import com.warehouse.auth.domain.vo.RegisterResponse;
 import com.warehouse.auth.domain.vo.UserDepartmentUpdateRequest;
 import com.warehouse.auth.domain.vo.UserResponse;
@@ -33,9 +33,18 @@ public class UserServiceImpl implements UserService {
 
     private final DepartmentServicePort departmentServicePort;
 
-    public UserServiceImpl(final UserRepository userRepository, final DepartmentServicePort departmentServicePort) {
+    private final RolePermissionService rolePermissionService;
+
+    private final UserEventPublisher userEventPublisher;
+
+    public UserServiceImpl(final UserRepository userRepository,
+                           final DepartmentServicePort departmentServicePort,
+                           final RolePermissionService rolePermissionService,
+                           final UserEventPublisher userEventPublisher) {
         this.userRepository = userRepository;
         this.departmentServicePort = departmentServicePort;
+        this.rolePermissionService = rolePermissionService;
+        this.userEventPublisher = userEventPublisher;
     }
 
     @Override
@@ -43,7 +52,7 @@ public class UserServiceImpl implements UserService {
         userRepository.createOrUpdate(user);
         final DepartmentCode departmentCode = departmentServicePort.getDepartmentCode(user.getDepartmentId());
         final UserResponse userResponse = UserResponse.from(user, departmentCode);
-        DomainRegistry.eventPublisher().publishEvent(new UserCreatedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserCreatedEvent(user.snapshot()));
         return new RegisterResponse(userResponse);
     }
 
@@ -66,7 +75,7 @@ public class UserServiceImpl implements UserService {
         final DepartmentId departmentId = departmentServicePort.getDepartmentId(command.departmentCode());
         user.update(command, departmentId);
         userRepository.createOrUpdate(user);
-        DomainRegistry.eventPublisher().publishEvent(new UserChangedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserChangedEvent(user.snapshot()));
         return user;
     }
 
@@ -80,7 +89,7 @@ public class UserServiceImpl implements UserService {
         final OrganizationUser user = this.userRepository.findById(request.getUserId());
         user.changeFullName(request);
         this.userRepository.createOrUpdate(user);
-        DomainRegistry.eventPublisher().publishEvent(new UserFullNameChangedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserFullNameChangedEvent(user.snapshot()));
     }
 
     @Override
@@ -88,7 +97,7 @@ public class UserServiceImpl implements UserService {
         final OrganizationUser user = this.userRepository.findById(userId);
         user.changePassword(encodedPassword);
         this.userRepository.createOrUpdate(user);
-        DomainRegistry.eventPublisher().publishEvent(new UserChangedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserChangedEvent(user.snapshot()));
     }
 
     @Override
@@ -96,7 +105,7 @@ public class UserServiceImpl implements UserService {
         final OrganizationUser user = this.userRepository.findById(userId);
         user.changeLanguage(language);
         this.userRepository.createOrUpdate(user);
-        DomainRegistry.eventPublisher().publishEvent(new UserChangedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserChangedEvent(user.snapshot()));
     }
 
     @Override
@@ -109,7 +118,7 @@ public class UserServiceImpl implements UserService {
         final OrganizationUser user = this.userRepository.findById(userId);
         user.changeApiKey(apiKey);
         this.userRepository.createOrUpdate(user);
-        DomainRegistry.eventPublisher().publishEvent(new UserChangedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserChangedEvent(user.snapshot()));
     }
 
     @Override
@@ -117,7 +126,7 @@ public class UserServiceImpl implements UserService {
         final OrganizationUser user = this.userRepository.findById(userId);
         user.issueApiKey(apiKeyHash, issuedAt);
         this.userRepository.saveApiKey(user, secret);
-        DomainRegistry.eventPublisher().publishEvent(new UserChangedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserChangedEvent(user.snapshot()));
     }
 
     @Override
@@ -146,25 +155,27 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void changeRole(final UserId userId, final OrganizationUser.Role role) {
-        final OrganizationUser user = this.userRepository.findById(userId).changeRole(role);
+        final OrganizationUser user = this.userRepository.findById(userId)
+                .changeRole(role, this.rolePermissionService.findForRole(role));
         this.userRepository.createOrUpdate(user);
-        DomainRegistry.eventPublisher().publishEvent(new UserRoleChangedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserChangedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserRoleChangedEvent(user.snapshot()));
     }
 
     @Override
     public void addPermission(final UserId userId, final String permission) {
         final OrganizationUser user = this.userRepository.findById(userId);
-        user.addPermission(permission);
+        user.addPermission(this.rolePermissionService.findByName(permission));
         this.userRepository.createOrUpdate(user);
-        DomainRegistry.eventPublisher().publishEvent(new UserRoleAddedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserRoleAddedEvent(user.snapshot()));
     }
 
     @Override
     public void removePermission(final UserId userId, final String permission) {
         final OrganizationUser user = this.userRepository.findById(userId);
-        user.removePermission(permission);
+        user.removePermission(this.rolePermissionService.findByName(permission));
         this.userRepository.createOrUpdate(user);
-        DomainRegistry.eventPublisher().publishEvent(new UserRoleRemovedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserRoleRemovedEvent(user.snapshot()));
     }
 
     @Override
@@ -195,7 +206,7 @@ public class UserServiceImpl implements UserService {
         final OrganizationUser user = this.userRepository.findById(request.userId());
         user.updateUserInfo(request);
         this.userRepository.createOrUpdate(user);
-        DomainRegistry.eventPublisher().publishEvent(new UserChangedEvent(user.snapshot()));
+        this.userEventPublisher.publish(new UserChangedEvent(user.snapshot()));
     }
 
     @Override

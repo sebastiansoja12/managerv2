@@ -1,8 +1,11 @@
 package com.warehouse.platformadministration.domain.exception;
 
-public class PlatformActorRequiredException extends RuntimeException {
+import com.warehouse.commonassets.exception.ProblemCode;
+import com.warehouse.commonassets.exception.ProblemDetailsException;
+
+public class PlatformActorRequiredException extends ProblemDetailsException {
 
     public PlatformActorRequiredException() {
-        super("Authenticated platform owner is required");
+        super(ProblemCode.PLATFORM_ACTOR_REQUIRED, 403, "Authenticated platform owner is required");
     }
 }

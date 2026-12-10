@@ -1,5 +1,6 @@
 package com.warehouse.terminal.configuration;
 
+import java.time.Clock;
 import java.time.Duration;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +18,7 @@ import com.warehouse.terminal.domain.port.primary.DevicePort;
 import com.warehouse.terminal.domain.port.primary.DevicePortImpl;
 import com.warehouse.terminal.domain.port.secondary.*;
 import com.warehouse.terminal.domain.service.*;
+import com.warehouse.terminal.infrastructure.adapter.primary.DeviceOwnerLookup;
 import com.warehouse.terminal.infrastructure.adapter.primary.DeviceServiceAdapter;
 import com.warehouse.terminal.infrastructure.adapter.secondary.*;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.MobileEntity;
@@ -145,8 +147,8 @@ public class TerminalConfiguration {
                                              final UserService userService,
                                              final DepartmentRepository departmentRepository,
                                              final OperatorContext operatorContext) {
-        return new DeviceServiceAdapter(devicePairService, deviceGenericService, userService, departmentRepository,
-                operatorContext);
+        return new DeviceServiceAdapter(devicePairService, deviceGenericService,
+                new DeviceOwnerLookup(userService, departmentRepository, operatorContext), Clock.systemUTC());
     }
 
     @Bean

@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.infrastructure.adapter.secondary;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.repository.Criteria;
@@ -40,7 +41,7 @@ public class DepartmentMapRepositoryImpl implements DepartmentMapRepository {
             }
             this.entityManager.flush();
         } catch (final OptimisticLockException | StaleStateException exception) {
-            throw DepartmentMapException.conflict("MAP_VERSION_CONFLICT", "Map " + departmentMap.getName()
+            throw DepartmentMapException.conflict(ProblemCode.MAP_VERSION_CONFLICT, "Map " + departmentMap.getName()
                     + " was changed by another user. Reload the map and apply your changes again");
         }
         return byId(departmentMap.getDepartmentMapId()).one()

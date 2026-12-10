@@ -1,7 +1,5 @@
 package com.warehouse.returning.domain.model;
 
-
-
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
@@ -153,7 +151,6 @@ public class ReturnPackage {
         return returnShipmentId;
     }
 
-
     public Optional<ReturnPackageCanceled> markAsCanceled() {
         if (this.returnStatus == ReturnStatus.CANCELLED) {
             return Optional.empty();
@@ -173,6 +170,13 @@ public class ReturnPackage {
         changeReturnStatus(ReturnStatus.PROCESSING);
         markAsModified();
         return new ReturnPackageProcessingStarted(toSnapshot(), updatedAt);
+    }
+
+    public Optional<ReturnPackageProcessingStarted> authorize() {
+        if (this.returnStatus != ReturnStatus.CREATED) {
+            return Optional.empty();
+        }
+        return Optional.of(markAsProcessing());
     }
 
     public void markAsCompleted() {
@@ -237,6 +241,31 @@ public class ReturnPackage {
 
     public static ReturnPackageBuilder builder() {
         return new ReturnPackageBuilder();
+    }
+
+    public void assignTo(final UserId userId) {
+        if (userId == null) {
+            throw new StatusChangeException("Assignee is required");
+        }
+        if (this.returnStatus == ReturnStatus.CANCELLED || this.returnStatus == ReturnStatus.COMPLETED) {
+            throw new StatusChangeException("Only a created or processing return package can be reassigned");
+        }
+        if (userId.equals(this.assignedTo)) {
+            return;
+        }
+        this.assignedTo = userId;
+        markAsModified();
+    }
+
+    public void assignReturnToken(final ReturnToken returnToken) {
+        if (returnToken == null) {
+            throw new StatusChangeException("Return token is required");
+        }
+        if (this.returnToken != null) {
+            throw new StatusChangeException("Return package already has a return token");
+        }
+        this.returnToken = returnToken;
+        markAsModified();
     }
 
     public void changeReasonCode(final ReasonCode reasonCode) {

@@ -1,6 +1,7 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessUserControl;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
@@ -97,7 +98,7 @@ public class ShipmentContentController {
         try {
             return file.getBytes();
         } catch (final IOException exception) {
-            throw new RestException(400, "Document could not be read");
+            throw new RestException(ProblemCode.DOCUMENT_UNREADABLE, 400, "Document could not be read");
         }
     }
 

@@ -38,6 +38,8 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
 
     private final RestClient restClient;
 
+    private final RestClient returningTrackManagerClient;
+
     private final ProcessHubEventPublisher processHubEventPublisher;
 
     private final CurrentUserApiService currentUserApiService;
@@ -48,10 +50,12 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
 
     ReturnTokenServiceAdapter(final ReturnTokenProperties returnTokenProperties,
                               final RestClient restClient,
+                              final RestClient returningTrackManagerClient,
                               final ProcessHubEventPublisher processHubEventPublisher,
                               final CurrentUserApiService currentUserApiService) {
         this.returnTokenProperties = returnTokenProperties;
         this.restClient = restClient;
+        this.returningTrackManagerClient = returningTrackManagerClient;
         this.processHubEventPublisher = processHubEventPublisher;
         this.currentUserApiService = currentUserApiService;
     }
@@ -64,6 +68,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
                 .post()
 				.uri("/v1/api/{endpoint}", configuration.getEndpoint())
                 .body(request)
+                .header("Authorization", "Bearer " + currentUserApiService.getCurrentUserAuthentication().jwtToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .toEntity(ReturnTokenResponseDto.class);
@@ -88,7 +93,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
         );
         final String requestLog = formatValidationRequest(requestDto);
         try {
-            final ReturnTokenValidationResponseDto response = restClient
+            final ReturnTokenValidationResponseDto response = returningTrackManagerClient
                     .post()
                     .uri("/v1/api/returns/token/validate")
                     .body(requestDto)
@@ -171,6 +176,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
 
         private ReturnTokenProperties returnTokenProperties;
         private RestClient restClient;
+        private RestClient returningTrackManagerClient;
         private ProcessHubEventPublisher processHubEventPublisher;
         private CurrentUserApiService currentUserApiService;
 
@@ -187,6 +193,11 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
             return this;
         }
 
+        public ReturnTokenServiceAdapterBuilder returningTrackManagerClient(final RestClient returningTrackManagerClient) {
+            this.returningTrackManagerClient = returningTrackManagerClient;
+            return this;
+        }
+
         public ReturnTokenServiceAdapterBuilder processHubEventPublisher(final ProcessHubEventPublisher processHubEventPublisher) {
             this.processHubEventPublisher = processHubEventPublisher;
             return this;
@@ -198,7 +209,8 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
         }
 
         public ReturnTokenServiceAdapter build() {
-            return new ReturnTokenServiceAdapter(returnTokenProperties, restClient, processHubEventPublisher, currentUserApiService);
+            return new ReturnTokenServiceAdapter(returnTokenProperties, restClient, returningTrackManagerClient,
+                    processHubEventPublisher, currentUserApiService);
         }
     }
 }

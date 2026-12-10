@@ -17,7 +17,10 @@ import com.warehouse.shipment.application.service.ShipmentPaymentService;
 import com.warehouse.shipment.application.port.primary.command.*;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
 import com.warehouse.shipment.application.port.secondary.*;
 import com.warehouse.shipment.application.service.DepartmentCountryAvailabilityService;
@@ -53,6 +56,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Collection;
@@ -199,6 +203,20 @@ public class ShipmentPortImpl implements ShipmentPort {
                     this.shipmentRepository.createOrUpdate(shipment);
                     this.domainEventPublisher.publish(event);
                 });
+    }
+
+    @Override
+    @Transactional
+    public ShipmentRejectionResult rejectShipment(final ShipmentDeliveryCommand command) {
+        processShipmentDelivery(command);
+        final Shipment shipment = find(command.getShipmentId());
+        final ShipmentId relatedShipmentId = shipment.getShipmentRelatedId();
+        if (relatedShipmentId == null) {
+            return new ShipmentRejectionResult(shipment.getShipmentId(), shipment.getShipmentId(),
+                    shipment.getTrackingNumber());
+        }
+        return new ShipmentRejectionResult(shipment.getShipmentId(), relatedShipmentId,
+                loadTrackingNumbers(List.of(relatedShipmentId)).get(relatedShipmentId));
     }
 
     @Override
@@ -355,8 +373,9 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
-        final Address derivedRecipientAddress = Address.from(find(derivedShipmentId).getRecipient());
-        return this.shipmentRepository.findByShipmentRelatedId(derivedShipmentId)
+        final Shipment derivedShipment = find(derivedShipmentId);
+        final Address derivedRecipientAddress = Address.from(derivedShipment.getRecipient());
+        return this.shipmentRepository.findSourceShipment(derivedShipment)
                 .map(source -> source.getShipmentStatus() == ShipmentStatus.RETURN
                         ? this.shipmentDepartmentResolutionService.resolveReversedRouteDestinationDepartmentId(
                                 source.getShipmentId(), derivedRecipientAddress)
@@ -436,7 +455,9 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     public Optional<ShipmentResult> findSourceShipment(final ShipmentId shipmentId) {
-        return this.shipmentRepository.findByShipmentRelatedId(shipmentId)
+        return this.shipmentRepository.findAllByIds(List.of(shipmentId)).stream()
+                .findFirst()
+                .flatMap(this.shipmentRepository::findSourceShipment)
                 .map(Shipment::snapshot)
                 .map(ShipmentResult::new);
     }
@@ -452,6 +473,16 @@ public class ShipmentPortImpl implements ShipmentPort {
     public ShipmentRerouteResult loadShipmentForReroute(final TrackingNumber trackingNumber) {
         final Shipment shipment = find(trackingNumber);
         return new ShipmentRerouteResult(shipment.snapshot(), shipment.canBeRerouted());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<ShipmentReturnRequestResult> findForReturnRequest(final TrackingNumber trackingNumber) {
+        return this.shipmentRepository.findAllByTrackingNumbers(List.of(trackingNumber)).stream()
+                .findFirst()
+                .flatMap(shipment -> this.shipmentDepartmentResolutionService
+                        .resolveCourierDestinationDepartmentId(Address.from(shipment.getRecipient()))
+                        .map(departmentId -> new ShipmentReturnRequestResult(shipment.snapshot(), departmentId)));
     }
 
     @Override
@@ -605,6 +636,14 @@ public class ShipmentPortImpl implements ShipmentPort {
         shipment.notifyShipmentReturned(ShipmentId.nextId());
         this.shipmentRepository.createOrUpdate(shipment);
         this.domainEventPublisher.publish(new ShipmentReturned(shipment.snapshot(), Instant.now()));
+    }
+
+    @Override
+    @Transactional
+    public ShipmentReturnResult returnShipment(final ShipmentId shipmentId, final ShipmentId returnShipmentId) {
+        markReturned(shipmentId, returnShipmentId);
+        return new ShipmentReturnResult(shipmentId, returnShipmentId,
+                loadTrackingNumbers(List.of(returnShipmentId)).get(returnShipmentId));
     }
 
     @Override

@@ -1,7 +1,9 @@
 package com.warehouse.supplier.domain.exception;
 
+import com.warehouse.commonassets.exception.ProblemCode;
+
 public class BusinessException extends DomainException {
-    public BusinessException(String message) {
-        super(message);
+    protected BusinessException(final ProblemCode code, final String message) {
+        super(code, message);
     }
 }

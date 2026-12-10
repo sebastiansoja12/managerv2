@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.security.core.context.SecurityContextHolder;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.Set;
 import java.util.UUID;
 
@@ -27,6 +30,7 @@ import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.ProcessId;
@@ -34,7 +38,11 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand;
+import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
 import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
@@ -52,8 +60,9 @@ import com.warehouse.shipment.infrastructure.dto.ShipmentRejectRequestDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectRequestItemDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectResponseDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectResponseItemDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentReturnRequestDetailsDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentReturnResponseDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentTrackingDto;
-import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
 
 @ExtendWith(MockitoExtension.class)
 class ShipmentApiServiceAdapterTest {
@@ -69,75 +78,30 @@ class ShipmentApiServiceAdapterTest {
     }
 
     @Test
-    void shouldReturnSourceShipmentOfRelatedShipment() {
-        when(this.shipmentPort.findSourceShipment(new ShipmentId(2L)))
-                .thenReturn(Optional.of(shipmentResult(new ShipmentId(2L))));
-
-        final Optional<SourceShipmentDto> sourceShipment = this.adapter.findSourceShipment(new ShipmentId(2L));
-
-        assertTrue(sourceShipment.isPresent());
-        assertEquals(new ShipmentId(1L), sourceShipment.get().shipmentId());
-    }
-
-    @Test
-    void shouldReturnEmptyWhenShipmentHasNoSourceShipment() {
-        when(this.shipmentPort.findSourceShipment(new ShipmentId(2L))).thenReturn(Optional.empty());
-
-        assertTrue(this.adapter.findSourceShipment(new ShipmentId(2L)).isEmpty());
-    }
-
-    @Test
-    void shouldRejectShipmentAndReturnOriginalIdWhenRelationIsMissing() {
-        when(this.shipmentPort.loadShipment(new ShipmentId(1L))).thenReturn(shipmentResult(null));
+    void shouldMapRejectionResultToResponse() {
+        when(this.shipmentPort.rejectShipment(org.mockito.ArgumentMatchers.any(ShipmentDeliveryCommand.class)))
+                .thenReturn(new ShipmentRejectionResult(new ShipmentId(1L), new ShipmentId(99L),
+                        new TrackingNumber("FTM-REDIRECT-99")));
 
         final ShipmentRejectResponseItemDto response = reject(1L, "REJECTED").shipments().getFirst();
 
         assertEquals(1L, response.shipmentId());
-        assertEquals(1L, response.newShipmentId());
+        assertEquals(99L, response.newShipmentId());
+        assertEquals("FTM-REDIRECT-99", response.newTrackingNumber());
         assertTrue(response.loggedInTracker());
         assertTrue(response.success());
         assertNull(response.errorMessage());
     }
 
     @Test
-    void shouldReturnRelatedShipmentIdAfterRejection() {
-        when(this.shipmentPort.loadShipment(new ShipmentId(1L)))
-                .thenReturn(shipmentResult(new ShipmentId(99L)));
-        when(this.shipmentPort.loadShipment(new ShipmentId(99L)))
-                .thenReturn(new ShipmentResult(ShipmentFixture.builder()
-                        .shipmentId(new ShipmentId(99L))
-                        .trackingNumber(new TrackingNumber("FTM-REDIRECT-99"))
-                        .build()
-                        .snapshot()));
-
-        final ShipmentRejectResponseItemDto response = reject(1L, "REJECTED").shipments().getFirst();
-
-        assertEquals(99L, response.newShipmentId());
-        assertEquals("FTM-REDIRECT-99", response.newTrackingNumber());
-        assertTrue(response.success());
-    }
-
-    @Test
-    void shouldKeepRejectionSuccessfulWhenRelatedShipmentCannotBeLoaded() {
-        when(this.shipmentPort.loadShipment(new ShipmentId(1L)))
-                .thenReturn(shipmentResult(new ShipmentId(98L)));
-
-        final ShipmentRejectResponseItemDto response = reject(1L, "REJECTED").shipments().getFirst();
-
-        assertEquals(98L, response.newShipmentId());
-        assertNull(response.newTrackingNumber());
-        assertTrue(response.success());
-    }
-
-    @Test
     void shouldMapRejectionRequestToDeliveryCommand() {
-        when(this.shipmentPort.loadShipment(new ShipmentId(7L))).thenReturn(shipmentResult(null));
         final ArgumentCaptor<ShipmentDeliveryCommand> commandCaptor =
                 ArgumentCaptor.forClass(ShipmentDeliveryCommand.class);
+        when(this.shipmentPort.rejectShipment(commandCaptor.capture()))
+                .thenReturn(new ShipmentRejectionResult(new ShipmentId(7L), new ShipmentId(7L), null));
 
         reject(7L, "REJECTED");
 
-        verify(this.shipmentPort).processShipmentDelivery(commandCaptor.capture());
         assertEquals(new ShipmentId(7L), commandCaptor.getValue().getShipmentId());
         assertEquals(DeliveryMethod.COURIER, commandCaptor.getValue().getDeliveryMethod());
         assertEquals(DeliveryStatus.REJECTED, commandCaptor.getValue().getDeliveryStatus());
@@ -146,7 +110,7 @@ class ShipmentApiServiceAdapterTest {
     @Test
     void shouldReturnFailureResponseWhenPortRejectsOperation() {
         doThrow(new IllegalStateException("Cannot reject shipment"))
-                .when(this.shipmentPort).processShipmentDelivery(
+                .when(this.shipmentPort).rejectShipment(
                         org.mockito.ArgumentMatchers.any(ShipmentDeliveryCommand.class));
 
         final ShipmentRejectResponseItemDto response = reject(5L, "REJECTED").shipments().getFirst();
@@ -156,6 +120,18 @@ class ShipmentApiServiceAdapterTest {
         assertFalse(response.loggedInTracker());
         assertFalse(response.success());
         assertEquals("Cannot reject shipment", response.errorMessage());
+    }
+
+    @Test
+    void shouldMapReturnResultToResponse() {
+        when(this.shipmentPort.returnShipment(new ShipmentId(3L), new ShipmentId(30L)))
+                .thenReturn(new ShipmentReturnResult(new ShipmentId(3L), new ShipmentId(30L),
+                        new TrackingNumber("FTM-RETURN-30")));
+
+        final ShipmentReturnResponseDto response = this.adapter.returnShipment(new ShipmentId(3L), new ShipmentId(30L));
+
+        assertEquals(new ShipmentId(30L), response.newShipmentId());
+        assertEquals("FTM-RETURN-30", response.newTrackingNumber());
     }
 
     private ShipmentRejectResponseDto reject(final long shipmentId, final String deliveryStatus) {
@@ -246,6 +222,43 @@ class ShipmentApiServiceAdapterTest {
         when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.empty());
 
         assertTrue(adapter.getShipmentForReroute(trackingNumber).isEmpty());
+    }
+
+    @Test
+    void shouldNotFindShipmentForReturnRequestOutsideTheOperator() {
+        final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
+        when(shipmentPort.findForReturnRequest(trackingNumber)).thenReturn(Optional.empty());
+
+        assertTrue(adapter.findShipmentForReturnRequest(new OperatorId(8L), trackingNumber).isEmpty());
+    }
+
+    @Test
+    void shouldFindShipmentForReturnRequestInTheOperatorContext() {
+        final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
+        final Shipment shipment = ShipmentFixture.builder()
+                .shipmentId(new ShipmentId(5L))
+                .trackingNumber(trackingNumber)
+                .shipmentStatus(ShipmentStatus.DELIVERY)
+                .sender(Party.builder().firstName("Jan").email("sender@x.pl").countryCode(CountryCode.PL).build())
+                .recipient(Party.builder().firstName("Anna").email("anna@x.pl").countryCode(CountryCode.DE).build())
+                .build();
+        final AtomicReference<Object> searchedAs = new AtomicReference<>();
+        when(shipmentPort.findForReturnRequest(trackingNumber)).thenAnswer(invocation -> {
+            searchedAs.set(SecurityContextHolder.getContext().getAuthentication().getPrincipal());
+            return Optional.of(new ShipmentReturnRequestResult(shipment.snapshot(), new DepartmentId(3L)));
+        });
+
+        final ShipmentReturnRequestDetailsDto details = adapter
+                .findShipmentForReturnRequest(new OperatorId(7L), trackingNumber)
+                .orElseThrow();
+
+        assertEquals(new OperatorId(7L), searchedAs.get());
+        verify(shipmentPort, never()).findOperator(trackingNumber);
+        assertEquals(new ShipmentId(5L), details.shipmentId());
+        assertEquals(ShipmentStatus.DELIVERY, details.status());
+        assertEquals("anna@x.pl", details.recipient().email());
+        assertEquals("DE", details.recipient().countryCode());
+        assertEquals(new DepartmentId(3L), details.destinationDepartmentId());
     }
 
     @Test

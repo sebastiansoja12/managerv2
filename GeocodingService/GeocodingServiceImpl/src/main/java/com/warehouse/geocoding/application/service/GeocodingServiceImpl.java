@@ -3,6 +3,7 @@ package com.warehouse.geocoding.application.service;
 import java.util.List;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 import com.warehouse.commonassets.identificator.GeocodingConfigurationId;
 import com.warehouse.geocoding.domain.model.GeocodingConfiguration;
@@ -10,9 +11,6 @@ import com.warehouse.geocoding.application.port.secondary.GeocodingRepository;
 import com.warehouse.geocoding.domain.vo.GeocodingConfigurationUpdateCommand;
 
 public class GeocodingServiceImpl implements GeocodingService {
-
-    private static final String NOT_FOUND_TYPE = "https://warehouse.dev/problems/geocoding-configuration-not-found";
-    private static final String NOT_FOUND_TITLE = "Geocoding Configuration Not Found";
 
     private final GeocodingRepository geocodingRepository;
 
@@ -69,7 +67,7 @@ public class GeocodingServiceImpl implements GeocodingService {
     }
 
     private ProblemDetailsException notFound(final String detail) {
-        return new ProblemDetailsException(NOT_FOUND_TYPE, NOT_FOUND_TITLE, 404, detail);
+        return new ProblemDetailsException(ProblemCode.GEOCODING_CONFIGURATION_NOT_FOUND, 404, detail);
     }
 
     private void unsetPreviousDefault(final GeocodingConfiguration configuration) {

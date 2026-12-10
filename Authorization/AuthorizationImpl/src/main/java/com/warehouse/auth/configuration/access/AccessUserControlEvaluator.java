@@ -5,6 +5,7 @@ import com.warehouse.auth.AccessUserControl;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.service.UserService;
 import com.warehouse.commonassets.enumeration.UserPermission;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
@@ -137,10 +138,10 @@ public class AccessUserControlEvaluator {
     }
 
     private ProblemDetailsException unauthorized(final String detail) {
-        return new ProblemDetailsException("about:blank", "Unauthorized", 401, detail);
+        return new ProblemDetailsException(ProblemCode.UNAUTHORIZED, 401, detail);
     }
 
     private ProblemDetailsException forbidden(final String detail) {
-        return new ProblemDetailsException("about:blank", "Forbidden", 403, detail);
+        return new ProblemDetailsException(ProblemCode.ACCESS_DENIED, 403, detail);
     }
 }

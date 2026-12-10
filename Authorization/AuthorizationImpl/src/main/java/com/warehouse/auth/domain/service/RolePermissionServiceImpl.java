@@ -1,5 +1,6 @@
 package com.warehouse.auth.domain.service;
 
+import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.model.RolePermission;
 import com.warehouse.auth.domain.port.secondary.RolePermissionRepository;
 import org.springframework.stereotype.Service;
@@ -33,5 +34,15 @@ public class RolePermissionServiceImpl implements RolePermissionService {
     @Override
     public Set<RolePermission> findAllSupplierPermissions() {
         return rolePermissionRepository.findAllSupplierPermissions();
+    }
+
+    @Override
+    public Set<RolePermission> findForRole(final OrganizationUser.Role role) {
+        return switch (role) {
+            case SUPERADMIN, ADMIN -> findAllAdminPermissions();
+            case MANAGER -> findAllManagerPermissions();
+            case SUPPLIER -> findAllSupplierPermissions();
+            case USER, BUSINESS_CUSTOMER, WAREHOUSE -> Set.of();
+        };
     }
 }

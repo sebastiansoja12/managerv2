@@ -93,7 +93,8 @@ public class SecurityConfiguration {
                                 "/webjars/**"
                         )
                         .permitAll()
-                        .requestMatchers("/maintenance", "/maintenance/**", "/reroutes/**", "/ws", "/ws/**").permitAll()
+                        .requestMatchers("/maintenance", "/maintenance/**", "/reroutes/**",
+                                "/public/return-requests/**", "/ws", "/ws/**").permitAll()
                         .requestMatchers(apiExposureProperties::isPublicEndpoint).permitAll()
                         .anyRequest().authenticated()
                 )

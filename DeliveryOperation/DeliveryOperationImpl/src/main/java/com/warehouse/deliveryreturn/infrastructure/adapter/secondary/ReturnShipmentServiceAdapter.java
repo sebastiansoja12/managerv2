@@ -8,6 +8,11 @@ import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliveryreturn.domain.port.secondary.ReturnShipmentServicePort;
+import com.warehouse.deliveryreturn.domain.vo.ReturnShipmentIdentity;
+import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.ReturnShipmentRequestDto;
+import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.ReturnShipmentResponseDto;
+import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.ShipmentIdDto;
+import com.warehouse.xmlconverter.XmlToStringService;
 import com.warehouse.deliveryreturn.domain.vo.ShipmentReturnResult;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
@@ -23,21 +28,29 @@ public class ReturnShipmentServiceAdapter implements ReturnShipmentServicePort {
 
     private final ShipmentApiService shipmentApiService;
     private final ProcessHubEventPublisher processHubEventPublisher;
+    private final XmlToStringService xmlToStringService;
 
     public ReturnShipmentServiceAdapter(final ShipmentApiService shipmentApiService,
-                                        final ProcessHubEventPublisher processHubEventPublisher) {
+                                        final ProcessHubEventPublisher processHubEventPublisher,
+                                        final XmlToStringService xmlToStringService) {
         this.shipmentApiService = shipmentApiService;
         this.processHubEventPublisher = processHubEventPublisher;
+        this.xmlToStringService = xmlToStringService;
     }
 
     @Override
-    public ShipmentReturnResult returnShipment(final ProcessId processId, final ShipmentId shipmentId) {
-        final String requestLog = "ReturnShipmentRequest{shipmentId=%s}".formatted(shipmentId.getValue());
+    public ShipmentReturnResult returnShipment(final ProcessId processId, final ReturnShipmentIdentity identity) {
+        final ShipmentId shipmentId = identity.shipmentId();
+        final String requestLog = xmlToStringService.convertToString(new ReturnShipmentRequestDto(
+                new ShipmentIdDto(shipmentId.getValue()), new ShipmentIdDto(identity.returnShipmentId().getValue())));
         try {
-            final ShipmentReturnResponseDto response = shipmentApiService.returnShipment(shipmentId);
-            publishCommunication(processId, requestLog, "ReturnShipmentResponse{newShipmentId=%s, newTrackingNumber=%s}"
-                    .formatted(response.newShipmentId() == null ? null : response.newShipmentId().getValue(),
-                            response.newTrackingNumber()), null);
+            final ShipmentReturnResponseDto response = shipmentApiService.returnShipment(shipmentId,
+                    identity.returnShipmentId());
+            publishCommunication(processId, requestLog, xmlToStringService.convertToString(
+                    new ReturnShipmentResponseDto(response.newShipmentId() == null
+                            ? null
+                            : new ShipmentIdDto(response.newShipmentId().getValue()),
+                            response.newTrackingNumber())), null);
             return ShipmentReturnResult.returned(response.newShipmentId(),
                     response.newTrackingNumber() == null ? null : new TrackingNumber(response.newTrackingNumber()));
         } catch (final RuntimeException exception) {

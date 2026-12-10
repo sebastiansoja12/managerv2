@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import org.aspectj.lang.annotation.AfterReturning;
-import org.aspectj.lang.annotation.AfterThrowing;
 import org.aspectj.lang.annotation.Aspect;
 
 import com.warehouse.commonassets.enumeration.ServiceType;
@@ -13,15 +12,9 @@ import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.process.infrastructure.dto.ProcessStatusDto;
 import com.warehouse.process.infrastructure.event.ProcessFinishEvent;
 import com.warehouse.terminal.jaxb.ProcessResponseType;
-import com.warehouse.terminal.response.TerminalResponse;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Aspect
 public class LogisticsProcessFinishAspect {
-
-    private static final Logger log = LoggerFactory.getLogger(LogisticsProcessFinishAspect.class);
 
     private static final String PROCESS_FAILED = "Process failed without error message";
 
@@ -35,15 +28,8 @@ public class LogisticsProcessFinishAspect {
             pointcut = "@annotation(com.warehouse.commonassets.validator.DeviceAccessValidator)",
             returning = "response")
     public void publishProcessFinishEvent(final Object response) {
-        try {
-            if (response instanceof TerminalResponse terminalResponse) {
-                publishProcessFinishEvent(terminalResponse.getProcessId(), resolveFaultDescription(terminalResponse));
-            }
-            if (response instanceof ProcessResponseType processResponse) {
-                publishProcessFinishEvent(processResponse.getProcessId(), resolveFaultDescription(processResponse));
-            }
-        } finally {
-            LogisticsProcessContext.clear();
+        if (response instanceof ProcessResponseType processResponse) {
+            publishProcessFinishEvent(processResponse.getProcessId(), resolveFaultDescription(processResponse));
         }
     }
 
@@ -65,43 +51,5 @@ public class LogisticsProcessFinishAspect {
         }
         final String errorMessage = processResponse.getErrorMessage();
         return errorMessage != null && !errorMessage.isBlank() ? errorMessage : PROCESS_FAILED;
-    }
-
-    private String resolveFaultDescription(final TerminalResponse terminalResponse) {
-        if (terminalResponse.getDeliveryReturnResponse() == null
-                || terminalResponse.getDeliveryReturnResponse().getDeliveryReturnResponseDetails() == null) {
-            return null;
-        }
-        return terminalResponse.getDeliveryReturnResponse()
-                .getDeliveryReturnResponseDetails()
-                .stream()
-                .filter(detail -> detail.getErrorMessage() != null && !detail.getErrorMessage().isBlank())
-                .map(detail -> detail.getErrorMessage())
-                .findFirst()
-                .orElse(null);
-    }
-
-    @AfterThrowing(
-            pointcut = "@annotation(com.warehouse.commonassets.validator.DeviceAccessValidator)",
-            throwing = "exception")
-    public void publishProcessFailureEvent(final Throwable exception) {
-        try {
-            final ProcessId processId = LogisticsProcessContext.getProcessId();
-            log.error("Logistics SOAP process failed. processId={}, message={}",
-                    processId != null ? processId.value() : "uninitialized",
-                    exception.getMessage(),
-                    exception);
-            if (processId == null) {
-                return;
-            }
-            processHubEventPublisher.publish(new ProcessFinishEvent(
-                    processId,
-                    ServiceType.LOGISTICS_ORCHESTRATOR,
-                    ProcessStatusDto.FAILURE,
-                    LocalDateTime.now(),
-                    exception.getMessage()));
-        } finally {
-            LogisticsProcessContext.clear();
-        }
     }
 }

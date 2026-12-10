@@ -179,6 +179,21 @@ class CollectE2ETest extends AbstractE2ETest {
     }
 
     @Test
+    void shouldLogOrchestratorCommunicationWithDeliveryOperation() {
+        final List<Map<String, Object>> collected = deliveryOperationCommunications(collectedProcessId);
+        final List<Map<String, Object>> partiallyCollected = deliveryOperationCommunications(partiallyCollectedProcessId);
+
+        assertThat(collected).hasSize(1).first().satisfies(communication -> {
+            assertThat((String) communication.get("request"))
+                    .contains(CREATED_SHIPMENT_TRACKING_NUMBER.value(), PREPARED_SHIPMENT_TRACKING_NUMBER.value());
+            assertThat((String) communication.get("response")).contains("collected=2", "failed=0");
+            assertThat(communication.get("fault_description")).isNull();
+        });
+        assertThat(partiallyCollected).hasSize(1).first().satisfies(communication ->
+                assertThat((String) communication.get("response")).contains("collected=1"));
+    }
+
+    @Test
     void shouldPublishShipmentStatusChangedEventForEachCollectedShipment() {
         await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> {
             for (final ShipmentId shipmentId : List.of(CREATED_SHIPMENT_ID, PREPARED_SHIPMENT_ID,
@@ -244,6 +259,20 @@ class CollectE2ETest extends AbstractE2ETest {
                           AND process_type = 'COLLECT'
                           AND source_service = 'DELIVERY_OPERATION'
                           AND target_service = 'SHIPMENT_MANAGEMENT'
+                        """)
+                .param("processId", processId)
+                .query()
+                .listOfRows();
+    }
+
+    private List<Map<String, Object>> deliveryOperationCommunications(final UUID processId) {
+        return jdbcClient.sql("""
+                        SELECT request, response, fault_description
+                        FROM communication_log_details
+                        WHERE process_id = :processId
+                          AND process_type = 'COLLECT'
+                          AND source_service = 'LOGISTICS_ORCHESTRATOR'
+                          AND target_service = 'DELIVERY_OPERATION'
                         """)
                 .param("processId", processId)
                 .query()

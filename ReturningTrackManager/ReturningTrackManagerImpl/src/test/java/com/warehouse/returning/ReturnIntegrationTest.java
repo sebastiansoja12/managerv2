@@ -8,7 +8,7 @@ import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnPackageRequest;
 import com.warehouse.returning.domain.model.ReturnRequest;
 import com.warehouse.returning.domain.model.ReturnStatus;
-import com.warehouse.returning.domain.port.primary.ReturnPort;
+import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
 import com.warehouse.returning.domain.vo.*;
 import com.warehouse.returning.infrastructure.adapter.secondary.ReturnReadRepository;
@@ -319,7 +319,8 @@ class ReturnIntegrationTest {
 
 	private List<ReturnPackageRequest> buildReturnPackageRequest(final DepartmentId departmentId,
 			final UserId userId, final ShipmentId shipmentId, final String reason, final ReasonCode reasonCode) {
-		final ReturnPackageRequest request = new ReturnPackageRequest(departmentId, reason, shipmentId, null, userId,
+		final ReturnPackageRequest request = new ReturnPackageRequest(departmentId, reason, shipmentId,
+				new ShipmentId(shipmentId.value() + 1000L), userId,
 				reasonCode);
 		return List.of(request);
 	}

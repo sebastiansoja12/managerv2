@@ -16,7 +16,7 @@ public final class Announcement {
 
     public static final int MAX_MESSAGE_LENGTH = 2000;
 
-    public static final Set<String> SUPPORTED_ROLES = Set.of("USER", "SUPPLIER", "MANAGER", "ADMIN", "SUPERADMIN");
+    public static final Set<String> SUPPORTED_ROLES = Set.of("USER", "SUPPLIER", "WAREHOUSE", "MANAGER", "ADMIN", "SUPERADMIN");
 
     private final AnnouncementId announcementId;
 

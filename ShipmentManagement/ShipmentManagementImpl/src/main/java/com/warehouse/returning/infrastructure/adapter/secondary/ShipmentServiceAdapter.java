@@ -1,5 +1,8 @@
 package com.warehouse.returning.infrastructure.adapter.secondary;
 
+import com.warehouse.returning.domain.vo.ReturnRequestShipment;
+import com.warehouse.commonassets.identificator.OperatorId;
+import java.util.Optional;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.returning.application.port.secondary.ShipmentServicePort;
@@ -26,6 +29,12 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
     @Override
     public ReturnableShipment getShipment(final TrackingNumber trackingNumber) {
         return mapper.map(shipmentApiService.getShipment(trackingNumber));
+    }
+
+    @Override
+    public Optional<ReturnRequestShipment> findForReturnRequest(final OperatorId operatorId,
+                                                                final TrackingNumber trackingNumber) {
+        return shipmentApiService.findShipmentForReturnRequest(operatorId, trackingNumber).map(mapper::map);
     }
 
     @Override

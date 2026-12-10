@@ -1,11 +1,15 @@
 package com.warehouse.auth.infrastructure.adapter.secondary.exception;
 
-public class BusinessException extends RuntimeException {
+import com.warehouse.commonassets.exception.ProblemCode;
+import com.warehouse.commonassets.exception.ProblemDetailsException;
+
+public class BusinessException extends ProblemDetailsException {
     public BusinessException(final String exMessage, final Exception exception) {
-        super(exMessage, exception);
+        super(ProblemCode.USER_NOT_FOUND, 404, exMessage);
+        initCause(exception);
     }
 
     public BusinessException(final String exMessage) {
-        super(exMessage);
+        super(ProblemCode.USER_NOT_FOUND, 404, exMessage);
     }
 }

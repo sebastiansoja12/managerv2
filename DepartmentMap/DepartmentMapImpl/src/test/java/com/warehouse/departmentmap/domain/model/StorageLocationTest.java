@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.domain.model;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.departmentmap.domain.enumeration.LocationStatus;
 import com.warehouse.departmentmap.domain.exception.DepartmentMapException;
 import com.warehouse.departmentmap.domain.vo.StorageLocationDefinition;
@@ -34,7 +35,7 @@ class StorageLocationTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> storageLocation.place(pallet("PAL000000000002"), USER_ID, NOW));
 
-        assertEquals("LOCATION_OCCUPIED", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_OCCUPIED, exception.getCode());
         assertEquals(DepartmentMapException.Reason.CONFLICT, exception.reason());
         assertEquals(1, storageLocation.getPallets().size());
     }
@@ -60,7 +61,7 @@ class StorageLocationTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> storageLocation.place(pallet("PAL1"), USER_ID, NOW));
 
-        assertEquals("PALLET_ALREADY_PLACED", exception.getCode());
+        assertEquals(ProblemCode.PALLET_ALREADY_PLACED, exception.getCode());
     }
 
     @Test
@@ -71,7 +72,7 @@ class StorageLocationTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> storageLocation.place(pallet("PAL2"), USER_ID, NOW));
 
-        assertEquals("LOCATION_RESERVED", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_RESERVED, exception.getCode());
         assertEquals(LocationStatus.RESERVED, storageLocation.status());
     }
 
@@ -94,7 +95,7 @@ class StorageLocationTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> storageLocation.place(pallet("PAL2"), USER_ID, NOW));
 
-        assertEquals("LOCATION_RESERVED", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_RESERVED, exception.getCode());
     }
 
     @Test
@@ -116,7 +117,7 @@ class StorageLocationTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> storageLocation.reserve(null, null, USER_ID, NOW));
 
-        assertEquals("LOCATION_OCCUPIED", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_OCCUPIED, exception.getCode());
     }
 
     @Test
@@ -127,7 +128,7 @@ class StorageLocationTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> storageLocation.reserve(pallet("PAL1"), null, USER_ID, NOW));
 
-        assertEquals("LOCATION_ALREADY_RESERVED", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_ALREADY_RESERVED, exception.getCode());
     }
 
     @Test
@@ -172,7 +173,7 @@ class StorageLocationTest {
                 () -> storageLocation.redefine(new StorageLocationDefinition(storageLocation.getLocationId(),
                         "B-01", 1)));
 
-        assertEquals("CAPACITY_BELOW_OCCUPANCY", exception.getCode());
+        assertEquals(ProblemCode.CAPACITY_BELOW_OCCUPANCY, exception.getCode());
         assertEquals(3, storageLocation.getCapacity());
     }
 

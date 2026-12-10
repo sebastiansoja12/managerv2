@@ -1,6 +1,9 @@
 package com.warehouse.auth.configuration;
 
 import org.springframework.context.ApplicationEventPublisher;
+import com.warehouse.auth.domain.port.secondary.UserEventPublisher;
+import com.warehouse.auth.infrastructure.adapter.secondary.SpringUserEventPublisher;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -27,8 +30,10 @@ import com.warehouse.auth.domain.port.primary.PlatformOwnerManagementPort;
 import com.warehouse.auth.domain.port.primary.PlatformOwnerManagementPortImpl;
 import com.warehouse.auth.PlatformActorService;
 import com.warehouse.auth.PlatformOwnerApiService;
+import com.warehouse.auth.ServiceTokenApiService;
 import com.warehouse.auth.infrastructure.adapter.primary.PlatformActorServiceAdapter;
 import com.warehouse.auth.infrastructure.adapter.primary.PlatformOwnerApiServiceAdapter;
+import com.warehouse.auth.infrastructure.adapter.primary.ServiceTokenApiServiceAdapter;
 import com.warehouse.auth.domain.port.secondary.DepartmentServicePort;
 import com.warehouse.auth.domain.port.secondary.MailServicePort;
 import com.warehouse.auth.domain.port.secondary.PlatformOwnerRefreshTokenRepository;
@@ -62,9 +67,17 @@ public class AuthConfiguration  {
                                                  final DepartmentService departmentService,
                                                  final MailServicePort mailServicePort,
                                                  final ApiKeyEncoder apiKeyEncoder,
-                                                 final OperatorAccessPolicy operatorAccessPolicy) {
+                                                 final OperatorAccessPolicy operatorAccessPolicy,
+                                                 final RolePermissionService rolePermissionService,
+                                                 final UserEventPublisher userEventPublisher) {
 		return new AuthenticationPortImpl(authenticationService, userService, jwtService,
-				passwordEncoder, departmentService, mailServicePort, apiKeyEncoder, operatorAccessPolicy);
+				passwordEncoder, departmentService, mailServicePort, apiKeyEncoder, operatorAccessPolicy,
+                rolePermissionService, userEventPublisher);
+    }
+
+    @Bean
+    public UserEventPublisher userEventPublisher(final ApplicationEventPublisher applicationEventPublisher) {
+        return new SpringUserEventPublisher(applicationEventPublisher);
     }
 
     @Bean
@@ -106,6 +119,11 @@ public class AuthConfiguration  {
     }
 
     @Bean
+    public ServiceTokenApiService serviceTokenApiService(final JwtService jwtService) {
+        return new ServiceTokenApiServiceAdapter(jwtService);
+    }
+
+    @Bean
     public PlatformActorService platformActorService() {
         return new PlatformActorServiceAdapter();
     }
@@ -114,9 +132,10 @@ public class AuthConfiguration  {
     public AuthenticationService authenticationService(final RefreshTokenRepository refreshTokenRepository,
                                                        final RefreshTokenGenerator refreshTokenGenerator,
                                                        final UserRepository userRepository,
-                                                       final RefreshTokenProvider refreshTokenProvider) {
+                                                       final RefreshTokenProvider refreshTokenProvider,
+                                                       final UserEventPublisher userEventPublisher) {
         return new AuthenticationServiceImpl(refreshTokenRepository, refreshTokenGenerator, userRepository,
-                refreshTokenProvider.getRotationGracePeriod());
+                refreshTokenProvider.getRotationGracePeriod(), userEventPublisher);
     }
 
     @Bean

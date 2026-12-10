@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.application.port.primary;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.departmentmap.application.port.primary.command.CreateDepartmentMapCommand;
@@ -71,7 +72,7 @@ public class DepartmentMapPortImpl implements DepartmentMapPort {
     @Transactional
     public DepartmentMapView createMap(final CreateDepartmentMapCommand command) {
         if (!this.departmentServicePort.departmentExists(command.departmentId())) {
-            throw DepartmentMapException.notFound("DEPARTMENT_NOT_FOUND", "Department "
+            throw DepartmentMapException.notFound(ProblemCode.DEPARTMENT_NOT_FOUND, "Department "
                     + command.departmentId().getValue() + " does not exist");
         }
 
@@ -114,7 +115,7 @@ public class DepartmentMapPortImpl implements DepartmentMapPort {
         final DepartmentMap departmentMap = loadMap(departmentMapId);
         final List<StorageLocation> locations = this.storageLocationRepository.findByMap(departmentMapId);
         if (locations.stream().anyMatch(location -> !location.isEmpty())) {
-            throw DepartmentMapException.conflict("MAP_NOT_EMPTY", "Map " + departmentMap.getName()
+            throw DepartmentMapException.conflict(ProblemCode.MAP_NOT_EMPTY, "Map " + departmentMap.getName()
                     + " still holds pallets. Move or remove them before deleting the map");
         }
         locations.forEach(this.storageLocationRepository::delete);
@@ -137,7 +138,7 @@ public class DepartmentMapPortImpl implements DepartmentMapPort {
             throw DepartmentMapException.invalid("Map id is required");
         }
         return this.departmentMapRepository.findById(departmentMapId)
-                .orElseThrow(() -> DepartmentMapException.notFound("MAP_NOT_FOUND",
+                .orElseThrow(() -> DepartmentMapException.notFound(ProblemCode.MAP_NOT_FOUND,
                         "Department map " + departmentMapId.value() + " not found"));
     }
 }

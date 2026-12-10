@@ -1,7 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.primary.consent;
 
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.auth.domain.exception.ImpersonationConsentNotFoundException;
 import com.warehouse.auth.domain.model.ImpersonationConsent;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.port.primary.ImpersonationConsentPort;
@@ -81,24 +80,9 @@ public class ImpersonationConsentController {
         return respond(impersonationConsentPort.revoke(consentId, operatorId(), user.getUserId(), user.getUsername()));
     }
 
-    @ExceptionHandler(ImpersonationConsentNotFoundException.class)
-    public ResponseEntity<String> handleNotFound(final ImpersonationConsentNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
-    }
-
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<String> handleIllegalState(final IllegalStateException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgument(final IllegalArgumentException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage());
-    }
-
-    @ExceptionHandler(ImpersonationDecisionForbiddenException.class)
-    public ResponseEntity<String> handleForbidden(final ImpersonationDecisionForbiddenException exception) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(exception.getMessage());
     }
 
     private void requireOwnSession(final HttpServletRequest servletRequest) {
@@ -124,12 +108,5 @@ public class ImpersonationConsentController {
 
     private ResponseEntity<ImpersonationConsentResponse> respond(final ImpersonationConsent consent) {
         return ResponseEntity.ok(ImpersonationConsentResponse.from(consent, impersonationConsentPort.now()));
-    }
-
-    static final class ImpersonationDecisionForbiddenException extends RuntimeException {
-
-        ImpersonationDecisionForbiddenException() {
-            super("Impersonation consent cannot be decided during impersonation");
-        }
     }
 }

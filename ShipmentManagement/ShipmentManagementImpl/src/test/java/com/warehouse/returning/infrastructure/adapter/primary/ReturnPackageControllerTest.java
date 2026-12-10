@@ -5,9 +5,11 @@ import com.warehouse.commonassets.enumeration.ReturnStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.application.port.primary.ReturnQueryPort;
 import com.warehouse.returning.application.port.primary.command.CreateReturnPackageCommand;
+import com.warehouse.returning.domain.exception.ReturnAssigneeRejectedException;
 import com.warehouse.returning.domain.vo.CreatedReturn;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.infrastructure.adapter.primary.mapper.ReturnPackageRequestMapper;
@@ -39,13 +41,14 @@ class ReturnPackageControllerTest {
         conversion.addConverter(String.class, ShipmentId.class, value -> new ShipmentId(Long.valueOf(value)));
         conversion.addConverter(String.class, ReturnPackageId.class, value -> new ReturnPackageId(Long.valueOf(value)));
         http = MockMvcBuilders.standaloneSetup(new ReturnPackageController(port, new ReturnPackageRequestMapper(), currentUser, returnQueryPort))
+                .setControllerAdvice(new ExceptionHandler())
                 .setConversionService(conversion).build();
     }
 
     @Test
     void shouldCreateUsingAuthenticatedUserAndDepartmentId() throws Exception {
         when(currentUser.getCurrentUserId()).thenReturn(new UserId(11L));
-        when(port.create(any())).thenReturn(List.of(new CreatedReturn(new ShipmentId(456L), new ShipmentId(789L), new ReturnPackageId(123L), ReturnStatus.CREATED)));
+        when(port.create(any())).thenReturn(List.of(new CreatedReturn(new ShipmentId(456L), new ShipmentId(789L), new ReturnPackageId(123L), ReturnStatus.CREATED, null)));
 
         http.perform(post("/returns/packages").contentType(MediaType.APPLICATION_JSON).content("""
                 {"trackingNumber":{"value":"TRK456"},"departmentId":{"value":3},"reason":"Damaged parcel","reasonCode":"DAMAGED"}
@@ -68,5 +71,30 @@ class ReturnPackageControllerTest {
         verify(port).complete(new ReturnPackageId(123L));
         verify(port).cancel(new ReturnPackageId(123L));
         verifyNoMoreInteractions(port);
+    }
+
+    @Test
+    void shouldAssignReturnPackageToUser() throws Exception {
+        http.perform(put("/returns/packages/123/assignee").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"assignedTo":{"value":42}}
+                        """)).andExpect(status().isNoContent());
+
+        verify(port).assign(new ReturnPackageId(123L), new UserId(42L));
+    }
+
+    @Test
+    void shouldAnswerUnprocessableEntityWhenAssigneeIsRejected() throws Exception {
+        doThrow(new ReturnAssigneeRejectedException("User 42 is deleted"))
+                .when(port).assign(new ReturnPackageId(123L), new UserId(42L));
+
+        http.perform(put("/returns/packages/123/assignee").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"assignedTo":{"value":42}}
+                        """))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.properties.code").value("RETURN_ASSIGNEE_REJECTED"))
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("User 42 is deleted"));
     }
 }

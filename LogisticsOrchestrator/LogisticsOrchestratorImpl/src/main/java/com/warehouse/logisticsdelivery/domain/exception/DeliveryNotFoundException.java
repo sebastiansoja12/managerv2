@@ -1,8 +1,11 @@
 package com.warehouse.logisticsdelivery.domain.exception;
 
-public class DeliveryNotFoundException extends RuntimeException {
+import com.warehouse.commonassets.exception.ProblemCode;
+import com.warehouse.commonassets.exception.ProblemDetailsException;
+
+public class DeliveryNotFoundException extends ProblemDetailsException {
 
     public DeliveryNotFoundException(final String message) {
-        super(message);
+        super(ProblemCode.DELIVERY_NOT_FOUND, 404, message);
     }
 }

@@ -6,6 +6,7 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import java.util.Optional;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returning.domain.vo.CreateReturnRequest;
 import com.warehouse.returning.domain.vo.CreatedReturn;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
@@ -30,6 +31,8 @@ public interface ReturningTrackManagerServicePort {
     void cancel(final ReturnPackageId returnId);
 
     void changeReasonCode(final ReturnPackageId returnId, final ReasonCode reasonCode);
+
+    void assign(final ReturnPackageId returnId, final UserId assignee);
 
     boolean validateToken(final ShipmentId shipmentId, final ReturnToken returnToken);
 

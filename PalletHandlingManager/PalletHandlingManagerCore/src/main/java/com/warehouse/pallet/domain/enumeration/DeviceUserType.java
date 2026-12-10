@@ -1,5 +1,7 @@
 package com.warehouse.pallet.domain.enumeration;
 
 public enum DeviceUserType {
-    SUPPLIER, OPERATOR
+    SUPPLIER,
+    OPERATOR,
+    WAREHOUSE
 }

@@ -17,10 +17,10 @@ import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.*;
 import com.warehouse.mail.infrastructure.adapter.primary.event.NotificationEventPublisher;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.tools.returning.ReturnProperties;
+import com.warehouse.xmlconverter.XmlToStringService;
 import com.warehouse.tools.returntoken.ReturnTokenProperties;
 import com.warehouse.tools.shipment.ShipmentProperties;
-
-import jakarta.validation.constraints.NotNull;
 
 @Configuration
 public class DeliveryReturnConfiguration {
@@ -40,8 +40,10 @@ public class DeliveryReturnConfiguration {
 
     @Bean("deliveryReturn.returnShipmentServicePort")
     public ReturnShipmentServicePort returnShipmentServicePort(final ShipmentApiService shipmentApiService,
-                                                               final ProcessHubEventPublisher processHubEventPublisher) {
-        return new ReturnShipmentServiceAdapter(shipmentApiService, processHubEventPublisher);
+                                                               final ProcessHubEventPublisher processHubEventPublisher,
+            final XmlToStringService xmlToStringService) {
+        return new ReturnShipmentServiceAdapter(shipmentApiService, processHubEventPublisher,
+                xmlToStringService);
     }
 
     @Bean("deliveryReturn.shipmentIdentificationServicePort")
@@ -60,8 +62,8 @@ public class DeliveryReturnConfiguration {
     }
 
     @Bean
-    public ShipmentRepositoryServicePort parcelRepositoryServicePort(@NotNull ShipmentProperties shipmentProperties) {
-        return new ShipmentRepositoryServiceAdapter(shipmentProperties);
+    public ShipmentRepositoryServicePort parcelRepositoryServicePort(final ShipmentApiService shipmentApiService) {
+        return new ShipmentRepositoryServiceAdapter(shipmentApiService);
     }
 
     @Bean
@@ -78,12 +80,14 @@ public class DeliveryReturnConfiguration {
     @Bean
     @ConditionalOnProperty(name = "services.mock", havingValue = "false")
     public ReturnTokenServicePort deliveryReturnTokenServicePort(ReturnTokenProperties returnTokenProperties,
+                                                                 final ReturnProperties returnProperties,
                                                                  ProcessHubEventPublisher processHubEventPublisher,
                                                                  final CurrentUserApiService currentUserApiService) {
         return ReturnTokenServiceAdapter
                 .builder()
                 .returnTokenProperties(returnTokenProperties)
                 .restClient(RestClient.builder().baseUrl(returnTokenProperties.getUrl()).build())
+                .returningTrackManagerClient(RestClient.builder().baseUrl(returnProperties.getUrl()).build())
                 .processHubEventPublisher(processHubEventPublisher)
                 .currentUserApiService(currentUserApiService)
                 .build();

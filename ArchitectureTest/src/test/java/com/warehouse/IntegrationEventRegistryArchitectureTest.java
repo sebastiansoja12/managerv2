@@ -23,6 +23,11 @@ import com.warehouse.eventoutbox.integration.registry.IntegrationEventTypeScanne
 
 class IntegrationEventRegistryArchitectureTest {
 
+    private static final Set<String> RAW_RECORD_INFRASTRUCTURE_LISTENERS = Set.of(
+            "com.warehouse.eventoutbox.system.SystemVariableReplicationListener#onRecord",
+            "com.warehouse.platformadministration.infrastructure.adapter.primary.IntegrationDeadLetterListener#collect");
+
+
     private static final String BASE_PACKAGE = "com.warehouse";
 
     private static final JavaClasses PRODUCTION_CLASSES = new ClassFileImporter()
@@ -63,6 +68,7 @@ class IntegrationEventRegistryArchitectureTest {
                         || method.isMetaAnnotatedWith(KafkaListener.class)
                         || method.getOwner().isAnnotatedWith(KafkaListener.class))
                 .map(method -> method.getOwner().getName() + "#" + method.getName())
+                .filter(listener -> !RAW_RECORD_INFRASTRUCTURE_LISTENERS.contains(listener))
                 .distinct()
                 .sorted()
                 .toList();

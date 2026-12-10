@@ -2,15 +2,15 @@ package com.warehouse.process.infrastructure.adapter.secondary.entity;
 
 import java.time.Instant;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.identificator.ProcessId;
-import com.warehouse.process.domain.enumeration.ProcessStatus;
+import com.warehouse.commonassets.model.BelongsToOperator;
 
 import jakarta.persistence.*;
 
 @MappedSuperclass
 @Access(AccessType.FIELD)
-public abstract class ProcessLogBaseEntity {
+public abstract class ProcessLogBaseEntity extends BelongsToOperator {
 
     @EmbeddedId
     @AttributeOverride(
@@ -18,10 +18,6 @@ public abstract class ProcessLogBaseEntity {
             column = @Column(name = "process_id", nullable = false, columnDefinition = "UUID")
     )
     private ProcessId processId;
-
-    @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "operator_id"))
-    private OperatorId operatorId;
 
     @Column(name = "request")
     private String request;
@@ -50,7 +46,6 @@ public abstract class ProcessLogBaseEntity {
 
     protected ProcessLogBaseEntity(final ProcessLogBaseEntityBuilder<?, ?> builder) {
         this.processId = builder.processId;
-        this.operatorId = builder.operatorId;
         this.request = builder.request;
         this.response = builder.response;
         this.status = builder.status;
@@ -62,14 +57,6 @@ public abstract class ProcessLogBaseEntity {
 
     public ProcessId getProcessId() {
         return processId;
-    }
-
-    public OperatorId getOperatorId() {
-        return operatorId;
-    }
-
-    public void assignOperator(final OperatorId operatorId) {
-        this.operatorId = operatorId;
     }
 
     public String getRequest() {
@@ -116,7 +103,6 @@ public abstract class ProcessLogBaseEntity {
     public abstract static class ProcessLogBaseEntityBuilder<T extends ProcessLogBaseEntity, B extends ProcessLogBaseEntityBuilder<T, B>> {
 
         private ProcessId processId;
-        private OperatorId operatorId;
         private String request;
         private String response;
         private ProcessStatus status;
@@ -127,11 +113,6 @@ public abstract class ProcessLogBaseEntity {
 
         public B processId(final ProcessId processId) {
             this.processId = processId;
-            return self();
-        }
-
-        public B operatorId(final OperatorId operatorId) {
-            this.operatorId = operatorId;
             return self();
         }
 

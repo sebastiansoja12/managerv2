@@ -14,13 +14,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.process.domain.enumeration.ProcessStatus;
-import com.warehouse.process.domain.port.primary.ProcessPort;
-import com.warehouse.process.domain.port.secondary.UserServicePort;
+import com.warehouse.process.application.port.primary.ProcessPort;
+import com.warehouse.process.application.port.primary.ProcessQueryPort;
+import com.warehouse.process.application.port.primary.command.FinishProcessCommand;
+import com.warehouse.process.application.port.primary.command.RecordShipmentUpdateCommand;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
+import com.warehouse.process.infrastructure.adapter.primary.mapper.ProcessLogPageMapper;
 import com.warehouse.process.infrastructure.adapter.primary.mapper.ProcessLogResponseMapper;
 import com.warehouse.process.infrastructure.adapter.primary.mapper.RequestMapper;
 import com.warehouse.process.infrastructure.dto.InitializeProcessRequestDto;
@@ -35,35 +38,36 @@ public class ProcessLogController {
 
     private final ProcessPort processPort;
 
+    private final ProcessQueryPort processQueryPort;
+
     private final CurrentOperatorService currentOperatorService;
 
-    private final UserServicePort userServicePort;
-
     public ProcessLogController(final ProcessPort processPort,
-                                final CurrentOperatorService currentOperatorService,
-                                final UserServicePort userServicePort) {
+                                final ProcessQueryPort processQueryPort,
+                                final CurrentOperatorService currentOperatorService) {
         this.processPort = processPort;
+        this.processQueryPort = processQueryPort;
         this.currentOperatorService = currentOperatorService;
-        this.userServicePort = userServicePort;
     }
 
     private Function<UserId, String> usernames() {
         final Map<UserId, String> cache = new HashMap<>();
-        return userId -> cache.computeIfAbsent(userId, userServicePort::getUsername);
+        return userId -> cache.computeIfAbsent(userId, processQueryPort::findUsername);
     }
 
     @GetMapping
     @Operation(summary = "Find process logs for current department")
     public ResponseEntity<?> findAllForCurrentDepartment(
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) final Pageable pageable) {
-        return ResponseEntity.ok(ProcessLogResponseMapper.map(processPort.findAllForCurrentDepartment(pageable), usernames()));
+        return ResponseEntity.ok(ProcessLogPageMapper.map(
+                processQueryPort.findAll(ProcessLogPageMapper.map(pageable)), usernames()));
     }
 
     @GetMapping("/{processId}")
     @Operation(summary = "Find process log by process id for current department")
     public ResponseEntity<?> findByIdForCurrentDepartment(@PathVariable final String processId) {
         final ProcessId id = new ProcessId(UUID.fromString(processId));
-        return ResponseEntity.ok(ProcessLogResponseMapper.map(processPort.findByIdForCurrentDepartment(id), usernames()));
+        return ResponseEntity.ok(ProcessLogResponseMapper.map(processQueryPort.findById(id), usernames()));
     }
 
     @PostMapping
@@ -79,7 +83,7 @@ public class ProcessLogController {
     @Operation(summary = "[TEST] Finish process", description = "⚠️ Test Endpoint")
     public ResponseEntity<?> del(@PathVariable final ProcessStatus processStatus, @PathVariable final String processId) {
         final ProcessId id = new ProcessId(UUID.fromString(processId));
-        this.processPort.finishProcess(id, processStatus);
+        this.processPort.finish(new FinishProcessCommand(id, processStatus, null));
         return ResponseEntity.ok().build();
     }
 
@@ -89,7 +93,7 @@ public class ProcessLogController {
     public ResponseEntity<?> updateShipment(@PathVariable String processId, @RequestBody ShipmentUpdateDto shipmentUpdate) {
         final ProcessId prId = new ProcessId(UUID.fromString(processId));
         final ShipmentUpdated shipmentUpdated = RequestMapper.map(shipmentUpdate, currentOperatorService.getCurrentOperatorId());
-        this.processPort.assignShipmentUpdated(prId, shipmentUpdated);
+        this.processPort.recordShipmentUpdate(new RecordShipmentUpdateCommand(prId, shipmentUpdated));
         return ResponseEntity.ok().build();
     }
 }

@@ -1,5 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.primary;
 
+import com.warehouse.auth.domain.service.RolePermissionService;
 import org.springframework.context.event.EventListener;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -39,12 +40,16 @@ public class AuthEventListener {
 
     private final DepartmentService departmentService;
 
+    private final RolePermissionService rolePermissionService;
+
     public AuthEventListener(final AuthenticationPort authenticationPort,
                              final UserService userService,
                              final JwtService jwtService,
                              final PasswordEncoder passwordEncoder,
                              final ApiKeyEncoder apiKeyEncoder,
-                             final DepartmentService departmentService) {
+                             final DepartmentService departmentService,
+                             final RolePermissionService rolePermissionService) {
+        this.rolePermissionService = rolePermissionService;
         this.authenticationPort = authenticationPort;
         this.userService = userService;
         this.jwtService = jwtService;
@@ -74,7 +79,8 @@ public class AuthEventListener {
         final DepartmentId departmentId = departmentService.getDepartmentId(departmentCode);
 
         final OrganizationUser user = OrganizationUser.createSuperadmin(userId, registeringUser.username(), password, registeringUser.firstName(),
-                registeringUser.lastName(), registeringUser.email(), departmentId,
+                registeringUser.lastName(), registeringUser.email(),
+                rolePermissionService.findForRole(OrganizationUser.Role.SUPERADMIN), departmentId,
                 registeringUser.language(), apiKey);
         user.assignOperator(operatorId);
         user.markAsInitial();

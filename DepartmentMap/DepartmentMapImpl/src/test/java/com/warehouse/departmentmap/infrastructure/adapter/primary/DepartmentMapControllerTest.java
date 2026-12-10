@@ -6,6 +6,7 @@ import com.warehouse.departmentmap.InMemoryDepartmentMapStore;
 import com.warehouse.departmentmap.application.port.primary.DepartmentMapPortImpl;
 import com.warehouse.departmentmap.application.port.primary.PalletLocationPortImpl;
 import com.warehouse.departmentmap.domain.service.StorageLocationSynchronizer;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -38,7 +39,7 @@ class DepartmentMapControllerTest {
                 new DepartmentMapPortImpl(store, store, store, store, store, new StorageLocationSynchronizer()),
                 new PalletLocationPortImpl(store, store, store, store));
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new DepartmentMapExceptionHandler())
+                .setControllerAdvice(new ExceptionHandler())
                 .setMessageConverters(new JacksonJsonHttpMessageConverter(objectMapper))
                 .build();
     }

@@ -101,9 +101,10 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
     }
 
     @Override
-    public Optional<Shipment> findByShipmentRelatedId(final ShipmentId shipmentRelatedId) {
+    public Optional<Shipment> findSourceShipment(final Shipment derivedShipment) {
         return writeRepository.createCriteria(ShipmentEntity.class)
-                .eq("shipmentRelatedId.value", shipmentRelatedId.getValue())
+                .eq("shipmentRelatedId.value", derivedShipment.getShipmentId().getValue())
+                .lt("createdAt", derivedShipment.getCreatedAt())
                 .maxResults(1)
                 .one()
                 .map(this.persistenceMapper::toDomain);

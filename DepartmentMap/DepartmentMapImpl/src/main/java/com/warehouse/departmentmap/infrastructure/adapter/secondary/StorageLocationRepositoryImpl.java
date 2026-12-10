@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.infrastructure.adapter.secondary;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
@@ -62,7 +63,7 @@ public class StorageLocationRepositoryImpl implements StorageLocationRepository 
             if (exception.getCause() instanceof ConstraintViolationException
                     || exception instanceof ConstraintViolationException) {
                 log.warn("Constraint violated while saving storage location {}", storageLocation.getCode());
-                throw DepartmentMapException.conflict("PALLET_ALREADY_PLACED", "Pallet is already placed on "
+                throw DepartmentMapException.conflict(ProblemCode.PALLET_ALREADY_PLACED, "Pallet is already placed on "
                         + "another location or location " + storageLocation.getCode() + " was changed concurrently."
                         + " Reload the map and try again");
             }
@@ -134,7 +135,7 @@ public class StorageLocationRepositoryImpl implements StorageLocationRepository 
     }
 
     private static DepartmentMapException concurrentModification(final StorageLocation storageLocation) {
-        return DepartmentMapException.conflict("LOCATION_CONCURRENT_MODIFICATION", "Location "
+        return DepartmentMapException.conflict(ProblemCode.LOCATION_CONCURRENT_MODIFICATION, "Location "
                 + storageLocation.getCode() + " was changed by another user at the same time. Reload the map and try"
                 + " again");
     }

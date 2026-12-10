@@ -1,5 +1,6 @@
 package com.warehouse.departmentmap.application.port.primary;
 
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
 import com.warehouse.departmentmap.InMemoryDepartmentMapStore;
@@ -66,7 +67,7 @@ class PalletLocationPortImplTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> palletLocationPort.placePallet(firstLocationId, pallet("PAL2")));
 
-        assertEquals("LOCATION_OCCUPIED", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_OCCUPIED, exception.getCode());
         assertTrue(palletLocationPort.findPalletLocation(pallet("PAL2")).isEmpty());
     }
 
@@ -77,7 +78,7 @@ class PalletLocationPortImplTest {
         final DepartmentMapException exception = assertThrows(DepartmentMapException.class,
                 () -> palletLocationPort.placePallet(secondLocationId, pallet("PAL1")));
 
-        assertEquals("PALLET_ALREADY_PLACED", exception.getCode());
+        assertEquals(ProblemCode.PALLET_ALREADY_PLACED, exception.getCode());
     }
 
     @Test
@@ -121,7 +122,7 @@ class PalletLocationPortImplTest {
                 () -> palletLocationPort.placePallet(firstLocationId, pallet("PAL1")));
         palletLocationPort.placePallet(firstLocationId, pallet("PAL9"));
 
-        assertEquals("LOCATION_RESERVED", exception.getCode());
+        assertEquals(ProblemCode.LOCATION_RESERVED, exception.getCode());
         assertEquals(LocationStatus.OCCUPIED, store.findById(firstLocationId).orElseThrow().status());
         assertEquals(List.of(PalletMovementType.PLACED, PalletMovementType.RESERVED),
                 palletLocationPort.palletHistory(pallet("PAL9")).stream().map(PalletMovement::movementType).toList());

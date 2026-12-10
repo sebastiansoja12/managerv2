@@ -3,23 +3,23 @@ package com.warehouse.logistics.infrastructure.adapter.secondary;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.logistics.application.port.secondary.ShipmentOutForDeliveryServicePort;
-import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 
 public class ShipmentOutForDeliveryServiceAdapter implements ShipmentOutForDeliveryServicePort {
 
-    private final ShipmentApiService shipmentApiService;
+    private final ShipmentLogisticsApiService shipmentLogisticsApiService;
 
-    public ShipmentOutForDeliveryServiceAdapter(final ShipmentApiService shipmentApiService) {
-        this.shipmentApiService = shipmentApiService;
+    public ShipmentOutForDeliveryServiceAdapter(final ShipmentLogisticsApiService shipmentLogisticsApiService) {
+        this.shipmentLogisticsApiService = shipmentLogisticsApiService;
     }
 
     @Override
     public ShipmentId findShipmentId(final TrackingNumber trackingNumber) {
-        return shipmentApiService.getShipment(trackingNumber).shipmentId();
+        return shipmentLogisticsApiService.getShipment(trackingNumber).shipmentId();
     }
 
     @Override
     public ShipmentId sendOutForDelivery(final TrackingNumber trackingNumber) {
-        return shipmentApiService.sendShipmentOutForDelivery(trackingNumber).shipmentId();
+        return shipmentLogisticsApiService.sendShipmentOutForDelivery(trackingNumber).shipmentId();
     }
 }

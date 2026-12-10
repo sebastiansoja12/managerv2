@@ -22,6 +22,7 @@ public final class EndpointScopes {
             "/billing/webhooks/stripe",
             "/maintenance/**",
             "/reroutes/**",
+            "/public/return-requests/**",
             "/ws/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
@@ -51,6 +52,11 @@ public final class EndpointScopes {
             "/departments/read-sync/**"
     );
 
+    private static final List<String> SERVICES_OUTSIDE_E2E_PATTERNS = List.of(
+            "/pallets",
+            "/pallets/**"
+    );
+
     private static final List<String> ALLOWED_WITHOUT_ACCESS_RULE = List.of(
             "GET /devices/current-user",
             "POST /devices/current-user/sessions",
@@ -75,6 +81,10 @@ public final class EndpointScopes {
 
     public static boolean isOrganizationSession(final Endpoint endpoint) {
         return !isPublic(endpoint) && !isPlatformOwnerOnly(endpoint) && !matches(NON_SESSION_PATTERNS, endpoint);
+    }
+
+    public static boolean dependsOnServiceOutsideE2E(final Endpoint endpoint) {
+        return matches(SERVICES_OUTSIDE_E2E_PATTERNS, endpoint);
     }
 
     public static boolean isAllowedWithoutAccessRule(final Endpoint endpoint) {

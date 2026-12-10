@@ -4,46 +4,39 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 
-import org.springframework.data.domain.Page;
-
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.process.domain.model.CommunicationLogDetail;
 import com.warehouse.process.domain.model.DeviceInformation;
-import com.warehouse.process.domain.model.ProcessLog;
+import com.warehouse.process.domain.vo.CommunicationLogState;
+import com.warehouse.process.domain.vo.ProcessLogSnapshot;
 import com.warehouse.process.infrastructure.adapter.primary.api.CommunicationLogResponseApi;
 import com.warehouse.process.infrastructure.adapter.primary.api.DeviceInformationResponseApi;
 import com.warehouse.process.infrastructure.adapter.primary.api.ProcessLogResponseApi;
 
 public abstract class ProcessLogResponseMapper {
 
-    public static ProcessLogResponseApi map(final ProcessLog processLog, final Function<UserId, String> usernames) {
+    public static ProcessLogResponseApi map(final ProcessLogSnapshot processLog, final Function<UserId, String> usernames) {
         return new ProcessLogResponseApi(
-                processLog.getProcessId().value().toString(),
-                processLog.getRequest(),
-                processLog.getResponse(),
-                processLog.getCreatedAt(),
-                processLog.getModifiedAt(),
-                processLog.getStatus() != null ? processLog.getStatus().name() : null,
-                processLog.getFaultDescription(),
-                map(processLog.getDeviceInformation(), usernames),
-                processLog.getCommunicationLogDetails()
-                        .getCommunicationLogDetails()
+                processLog.processId().value().toString(),
+                processLog.request(),
+                processLog.response(),
+                processLog.createdAt(),
+                processLog.modifiedAt(),
+                processLog.status() != null ? processLog.status().name() : null,
+                processLog.faultDescription(),
+                map(processLog.deviceInformation(), usernames),
+                processLog.communicationLogs()
                         .stream()
-                        .sorted(Comparator.comparing(CommunicationLogDetail::getCreatedAt,
+                        .sorted(Comparator.comparing(CommunicationLogState::createdAt,
                                 Comparator.nullsLast(Comparator.naturalOrder())).reversed())
                         .map(detail -> map(detail, usernames))
                         .toList()
         );
     }
 
-    public static List<ProcessLogResponseApi> map(final List<ProcessLog> processLogs, final Function<UserId, String> usernames) {
+    public static List<ProcessLogResponseApi> map(final List<ProcessLogSnapshot> processLogs, final Function<UserId, String> usernames) {
         return processLogs.stream().map(processLog -> map(processLog, usernames)).toList();
-    }
-
-    public static Page<ProcessLogResponseApi> map(final Page<ProcessLog> processLogs, final Function<UserId, String> usernames) {
-        return processLogs.map(processLog -> map(processLog, usernames));
     }
 
     private static DeviceInformationResponseApi map(final DeviceInformation deviceInformation, final Function<UserId, String> usernames) {
@@ -62,24 +55,24 @@ public abstract class ProcessLogResponseMapper {
         );
     }
 
-    private static CommunicationLogResponseApi map(final CommunicationLogDetail detail, final Function<UserId, String> usernames) {
+    private static CommunicationLogResponseApi map(final CommunicationLogState detail, final Function<UserId, String> usernames) {
         return new CommunicationLogResponseApi(
-                detail.getCommunicationLogId() != null ? detail.getCommunicationLogId().value() : null,
-                value(detail.getDeviceId()),
-                detail.getProcessType() != null ? detail.getProcessType().name() : null,
-                detail.getServiceType() != null ? detail.getServiceType().name() : null,
-                value(detail.getCreatedBy()),
-                value(detail.getUpdatedBy()),
-                username(detail.getCreatedBy(), usernames),
-                username(detail.getUpdatedBy(), usernames),
-                value(detail.getDepartmentCode()),
-                detail.getSourceService(),
-                detail.getTargetService(),
-                detail.getRequest(),
-                detail.getResponse(),
-                detail.getCreatedAt(),
-                detail.getUpdatedAt(),
-                detail.getFaultDescription()
+                detail.communicationLogId() != null ? detail.communicationLogId().value() : null,
+                value(detail.deviceId()),
+                detail.processType() != null ? detail.processType().name() : null,
+                detail.serviceType() != null ? detail.serviceType().name() : null,
+                value(detail.createdBy()),
+                value(detail.updatedBy()),
+                username(detail.createdBy(), usernames),
+                username(detail.updatedBy(), usernames),
+                value(detail.departmentCode()),
+                detail.sourceService(),
+                detail.targetService(),
+                detail.request(),
+                detail.response(),
+                detail.createdAt(),
+                detail.updatedAt(),
+                detail.faultDescription()
         );
     }
 

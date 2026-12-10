@@ -3,6 +3,7 @@ package com.warehouse.process.infrastructure.adapter.secondary.entity.write;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.process.infrastructure.adapter.secondary.entity.ProcessLogBaseEntity;
 
 import jakarta.persistence.*;
@@ -18,15 +19,18 @@ public class ProcessLogWriteEntity extends ProcessLogBaseEntity {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    private Set<CommunicationLogWriteEntity> communicationLogs;
+    private Set<CommunicationLogWriteEntity> communicationLogs = new HashSet<>();
+
+    @Version
+    @Column(name = "version")
+    private Long version;
 
     protected ProcessLogWriteEntity() {
-
     }
 
     private ProcessLogWriteEntity(final ProcessLogWriteEntityBuilder builder) {
         super(builder);
-        this.communicationLogs = builder.communicationLogs;
+        this.version = builder.version;
     }
 
     public static ProcessLogWriteEntityBuilder builder() {
@@ -34,9 +38,6 @@ public class ProcessLogWriteEntity extends ProcessLogBaseEntity {
     }
 
     public Set<CommunicationLogWriteEntity> getCommunicationLogs() {
-        if (communicationLogs == null) {
-            this.communicationLogs = new HashSet<>();
-        }
         return this.communicationLogs;
     }
 
@@ -44,15 +45,25 @@ public class ProcessLogWriteEntity extends ProcessLogBaseEntity {
         this.communicationLogs.add(child);
     }
 
+    public Long getVersion() {
+        return version;
+    }
+
+    @Override
+    public void assignOperator(final OperatorId operatorId) {
+        super.assignOperator(operatorId);
+        this.communicationLogs.forEach(child -> child.assignOperator(operatorId));
+    }
+
     public static class ProcessLogWriteEntityBuilder extends ProcessLogBaseEntity.ProcessLogBaseEntityBuilder<ProcessLogWriteEntity, ProcessLogWriteEntityBuilder> {
 
-        private Set<CommunicationLogWriteEntity> communicationLogs;
+        private Long version;
 
         ProcessLogWriteEntityBuilder() {
         }
 
-        public ProcessLogWriteEntityBuilder communicationLogs(final Set<CommunicationLogWriteEntity> communicationLogs) {
-            this.communicationLogs = communicationLogs;
+        public ProcessLogWriteEntityBuilder version(final Long version) {
+            this.version = version;
             return this;
         }
 

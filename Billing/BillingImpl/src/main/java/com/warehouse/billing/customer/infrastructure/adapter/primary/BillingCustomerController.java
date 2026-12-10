@@ -2,6 +2,7 @@ package com.warehouse.billing.customer.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.billing.customer.application.port.primary.BillingCustomerPort;
+import com.warehouse.billing.customer.domain.exception.BillingCustomerException;
 import com.warehouse.billing.customer.infrastructure.adapter.primary.api.BillingCustomerApiKeyResponse;
 import com.warehouse.billing.customer.infrastructure.adapter.primary.api.BillingCustomerApiResponse;
 import com.warehouse.billing.customer.infrastructure.adapter.primary.api.CreateBillingCustomerApiRequest;
@@ -90,11 +91,11 @@ public class BillingCustomerController {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ProblemDetails> handleConstraintViolation(final DataIntegrityViolationException exception,
                                                                     final HttpServletRequest request) {
-        final ProblemDetailsException problem = new ProblemDetailsException("about:blank",
-                "Business customer already exists", HttpStatus.CONFLICT.value(),
+        final ProblemDetailsException problem = new BillingCustomerException(BillingCustomerException.Reason.DUPLICATE,
                 "Business customer with this tax id already exists");
         return ResponseEntity.status(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .body(ProblemDetails.fromException(problem, request.getRequestURI()));
+                .body(ProblemDetails.fromException(problem, request.getRequestURI(),
+                        HttpStatus.CONFLICT.getReasonPhrase()));
     }
 
     @PostMapping("/{billingCustomerId}/unblock")
