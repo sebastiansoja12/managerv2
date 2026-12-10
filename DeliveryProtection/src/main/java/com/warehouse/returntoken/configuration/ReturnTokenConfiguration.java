@@ -11,11 +11,15 @@ import org.springframework.context.annotation.Configuration;
 import com.warehouse.eventoutbox.infrastructure.adapter.secondary.SpringDomainEventPublisher;
 import com.warehouse.returntoken.application.port.primary.ReturnTokenPort;
 import com.warehouse.returntoken.application.port.primary.ReturnTokenPortImpl;
+import com.warehouse.returntoken.application.port.secondary.ReturnTokenLookupFailureRepository;
 import com.warehouse.returntoken.application.port.secondary.ReturnTokenRepository;
 import com.warehouse.returntoken.application.service.ReturnTokenService;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeGenerator;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
 import com.warehouse.returntoken.domain.model.ReturnTokenFactory;
+import com.warehouse.returntoken.domain.vo.ReturnTokenLookupPolicy;
+import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenLookupFailureReadRepository;
+import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenLookupFailureRepositoryImpl;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenReadRepository;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenRepositoryImpl;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.mapper.ReturnTokenPersistenceMapper;
@@ -36,11 +40,15 @@ public class ReturnTokenConfiguration {
                                                  final ReturnTokenCodeHasher returnTokenCodeHasher,
                                                  final ApplicationEventPublisher applicationEventPublisher,
                                                  @Value("${returntoken.lifetime:PT200H}") final Duration lifetime,
-                                                 @Value("${returntoken.max-failed-attempts:5}") final int maxFailedAttempts) {
+                                                 @Value("${returntoken.max-failed-attempts:5}") final int maxFailedAttempts,
+                                                 final ReturnTokenLookupFailureRepository lookupFailureRepository,
+                                                 @Value("${returntoken.lookup.max-failures:5}") final int lookupMaxFailures,
+                                                 @Value("${returntoken.lookup.window:PT15M}") final Duration lookupWindow) {
         final ReturnTokenFactory returnTokenFactory = new ReturnTokenFactory(RETURN_TOKEN_CLOCK, lifetime,
                 new ReturnTokenCodeGenerator(), returnTokenCodeHasher);
         return new ReturnTokenService(returnTokenRepository, returnTokenFactory, returnTokenCodeHasher,
-                new SpringDomainEventPublisher(applicationEventPublisher), RETURN_TOKEN_CLOCK, maxFailedAttempts);
+                new SpringDomainEventPublisher(applicationEventPublisher), RETURN_TOKEN_CLOCK, maxFailedAttempts,
+                lookupFailureRepository, new ReturnTokenLookupPolicy(lookupMaxFailures, lookupWindow));
     }
 
     @Bean
@@ -51,6 +59,12 @@ public class ReturnTokenConfiguration {
     @Bean
     public ReturnTokenPersistenceMapper returnTokenPersistenceMapper() {
         return new ReturnTokenPersistenceMapper();
+    }
+
+    @Bean
+    public ReturnTokenLookupFailureRepository returnTokenLookupFailureRepository(
+            final ReturnTokenLookupFailureReadRepository repository) {
+        return new ReturnTokenLookupFailureRepositoryImpl(repository);
     }
 
     @Bean

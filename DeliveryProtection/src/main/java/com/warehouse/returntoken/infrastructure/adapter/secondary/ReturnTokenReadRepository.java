@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import com.warehouse.deliveryprotection.identificator.DepartmentId;
 import com.warehouse.deliveryprotection.identificator.OperatorId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
@@ -17,4 +18,13 @@ public interface ReturnTokenReadRepository extends JpaRepository<ReturnTokenEnti
 
     Optional<ReturnTokenEntity> findFirstByShipmentIdAndOperatorIdOrderByCreatedAtDesc(final ShipmentId shipmentId,
                                                                                        final OperatorId operatorId);
+
+    boolean existsByDepartmentIdAndTokenDigestAndStatusAndOperatorId(final DepartmentId departmentId,
+                                                                     final String tokenDigest,
+                                                                     final ReturnTokenStatus status,
+                                                                     final OperatorId operatorId);
+
+    Optional<ReturnTokenEntity> findFirstByDepartmentIdAndTokenDigestAndStatusAndOperatorIdOrderByConsumedAtDesc(
+            final DepartmentId departmentId, final String tokenDigest, final ReturnTokenStatus status,
+            final OperatorId operatorId);
 }

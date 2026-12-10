@@ -13,9 +13,12 @@ import com.warehouse.returntoken.domain.exception.ReturnTokenNotFoundException;
 import com.warehouse.returntoken.domain.exception.ReturnTokenRedemptionException;
 import com.warehouse.returntoken.application.port.primary.ReturnTokenPort;
 import com.warehouse.returntoken.domain.model.ReturnToken;
+import com.warehouse.returntoken.domain.vo.ReturnTokenLookup;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenRequest;
 import com.warehouse.returntoken.application.port.primary.result.ReturnTokenResponse;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenIssuanceRequestDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenLookupDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenLookupRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenIssuanceResponseDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenRevocationRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenResponseDto;
@@ -61,6 +64,19 @@ public class ReturnTokenController {
         final ReturnTokenVerification verification = returnTokenPort.verify(
                 requestMapper.map(verifyRequest, userContext.operatorId(), userContext.userId()));
         return ResponseEntity.ok(responseMapper.map(verification));
+    }
+
+    @PostMapping("/lookup")
+    public ResponseEntity<ReturnTokenLookupDto> lookupReturnToken(
+            @AuthenticationPrincipal final UserContext userContext,
+            @RequestBody final ReturnTokenLookupRequestDto lookupRequest) {
+        final ReturnTokenLookup lookup = returnTokenPort.lookup(requestMapper.map(lookupRequest, userContext));
+        return switch (lookup.outcome()) {
+            case FOUND -> ResponseEntity.ok(responseMapper.map(lookup));
+            case ALREADY_REDEEMED -> ResponseEntity.status(HttpStatus.CONFLICT).build();
+            case TOO_MANY_ATTEMPTS -> ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+            case NOT_FOUND -> ResponseEntity.notFound().build();
+        };
     }
 
     @PostMapping("/redeem")

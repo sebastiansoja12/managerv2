@@ -5,6 +5,7 @@ import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
 import com.warehouse.returntoken.application.port.primary.result.ReturnPackageResponse;
 import com.warehouse.returntoken.application.port.primary.result.ReturnTokenResponse;
 import com.warehouse.returntoken.domain.model.ReturnToken;
+import com.warehouse.returntoken.domain.vo.ReturnTokenLookup;
 import com.warehouse.deliveryprotection.identificator.SupplierId;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.*;
 
@@ -18,6 +19,10 @@ public class ReturnTokenResponseMapper {
                 .map(this::map)
                 .toList();
         return new ReturnTokenResponseDto(returnPackageResponses, map(returnTokenResponse.supplierId()));
+    }
+
+    public ReturnTokenLookupDto map(final ReturnTokenLookup lookup) {
+        return new ReturnTokenLookupDto(new ShipmentIdDto(lookup.shipmentId().value()));
     }
 
     public SupplierIdDto map(final SupplierId supplierId) {

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.warehouse.returntoken.domain.enumeration.DeliveryStatus;
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
+import com.warehouse.deliveryprotection.identificator.DeviceId;
 import com.warehouse.deliveryprotection.identificator.OperatorId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.SupplierId;
@@ -13,11 +14,14 @@ import com.warehouse.returntoken.application.port.primary.command.IssueReturnTok
 import com.warehouse.returntoken.application.port.primary.command.RevokeReturnTokensCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
+import com.warehouse.returntoken.application.port.primary.command.ReturnTokenLookupCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenRequest;
+import com.warehouse.security.domain.vo.UserContext;
 import com.warehouse.returntoken.domain.vo.ReturnTokenCode;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.DepartmentIdDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnPackageRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenIssuanceRequestDto;
+import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenLookupRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenRevocationRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenVerifyRequestDto;
 import com.warehouse.returntoken.infrastructure.adapter.primary.dto.ReturnTokenRequestDto;
@@ -46,6 +50,13 @@ public class ReturnTokenRequestMapper {
     public ReturnTokenCodeCommand map(final ReturnTokenVerifyRequestDto codeRequest, final OperatorId operatorId,
                                       final UserId userId) {
         return new ReturnTokenCodeCommand(map(codeRequest.shipmentId()), new ReturnTokenCode(codeRequest.token()), operatorId, userId);
+    }
+
+    public ReturnTokenLookupCommand map(final ReturnTokenLookupRequestDto lookupRequest,
+                                        final UserContext userContext) {
+        return new ReturnTokenLookupCommand(new ReturnTokenCode(lookupRequest.token()), userContext.departmentId(),
+                userContext.operatorId(), userContext.userId(),
+                lookupRequest.deviceId() == null ? null : new DeviceId(lookupRequest.deviceId()));
     }
 
     public IssueReturnTokensCommand map(final ReturnTokenIssuanceRequestDto issuanceRequest,

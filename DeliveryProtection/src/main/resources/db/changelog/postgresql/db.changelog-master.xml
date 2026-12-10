@@ -5,4 +5,5 @@
 
     <include file="tables/integration_event_outbox.xml" relativeToChangelogFile="true"/>
     <include file="tables/return_tokens.xml" relativeToChangelogFile="true"/>
+    <include file="tables/return_token_lookup_failures.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>
