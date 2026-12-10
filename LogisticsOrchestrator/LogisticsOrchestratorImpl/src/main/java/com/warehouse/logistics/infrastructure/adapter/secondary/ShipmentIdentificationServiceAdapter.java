@@ -5,7 +5,7 @@ import java.util.Optional;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.logistics.application.port.secondary.ShipmentIdentificationServicePort;
-import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 
 import org.slf4j.Logger;
@@ -15,16 +15,16 @@ public class ShipmentIdentificationServiceAdapter implements ShipmentIdentificat
 
     private static final Logger log = LoggerFactory.getLogger(ShipmentIdentificationServiceAdapter.class);
 
-    private final ShipmentApiService shipmentApiService;
+    private final ShipmentLogisticsApiService shipmentLogisticsApiService;
 
-    public ShipmentIdentificationServiceAdapter(final ShipmentApiService shipmentApiService) {
-        this.shipmentApiService = shipmentApiService;
+    public ShipmentIdentificationServiceAdapter(final ShipmentLogisticsApiService shipmentLogisticsApiService) {
+        this.shipmentLogisticsApiService = shipmentLogisticsApiService;
     }
 
     @Override
     public Optional<TrackingNumber> findTrackingNumber(final ShipmentId shipmentId) {
         try {
-            return Optional.ofNullable(shipmentApiService.getShipment(shipmentId))
+            return Optional.ofNullable(shipmentLogisticsApiService.getShipment(shipmentId))
                     .map(ShipmentDetailsDto::trackingNumber)
                     .map(TrackingNumber::new);
         } catch (final RuntimeException exception) {

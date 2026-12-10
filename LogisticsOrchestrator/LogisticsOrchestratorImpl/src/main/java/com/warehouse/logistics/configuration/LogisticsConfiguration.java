@@ -110,7 +110,7 @@ import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.supplier.api.SupplierApiService;
 import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import com.warehouse.terminal.DeviceApiService;
 import com.warehouse.terminal.DeviceEventPublisher;
 import com.warehouse.xmlconverter.XmlToStringService;
@@ -276,8 +276,8 @@ public class LogisticsConfiguration {
     }
 
     @Bean
-    public ShipmentAcceptServicePort shipmentAcceptServicePort(final ShipmentApiService shipmentApiService) {
-        return new ShipmentAcceptServiceAdapter(shipmentApiService);
+    public ShipmentAcceptServicePort shipmentAcceptServicePort(final ShipmentLogisticsApiService shipmentLogisticsApiService) {
+        return new ShipmentAcceptServiceAdapter(shipmentLogisticsApiService);
     }
 
     @Bean
@@ -287,8 +287,8 @@ public class LogisticsConfiguration {
 
     @Bean
     public ShipmentOutForDeliveryServicePort shipmentOutForDeliveryServicePort(
-            final ShipmentApiService shipmentApiService) {
-        return new ShipmentOutForDeliveryServiceAdapter(shipmentApiService);
+            final ShipmentLogisticsApiService shipmentLogisticsApiService) {
+        return new ShipmentOutForDeliveryServiceAdapter(shipmentLogisticsApiService);
     }
 
     @Bean
@@ -327,8 +327,8 @@ public class LogisticsConfiguration {
     }
 
     @Bean
-    public ShipmentIdentificationServicePort shipmentIdentificationServicePort(final ShipmentApiService shipmentApiService) {
-        return new ShipmentIdentificationServiceAdapter(shipmentApiService);
+    public ShipmentIdentificationServicePort shipmentIdentificationServicePort(final ShipmentLogisticsApiService shipmentLogisticsApiService) {
+        return new ShipmentIdentificationServiceAdapter(shipmentLogisticsApiService);
     }
 
     @Bean
