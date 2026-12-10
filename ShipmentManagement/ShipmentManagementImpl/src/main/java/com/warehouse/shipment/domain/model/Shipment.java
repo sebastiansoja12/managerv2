@@ -415,8 +415,7 @@ public class Shipment {
         validateReturnRequest();
         ensureValidRelatedShipment(returnShipmentId);
         this.shipmentStatus = ShipmentStatus.RETURN;
-        this.shipmentRelatedId = returnShipmentId;
-        markAsModified();
+        linkToReturnShipment(returnShipmentId);
     }
 
     public void markAsUndeliverable() {
@@ -451,8 +450,7 @@ public class Shipment {
         }
         ensureValidRelatedShipment(returnShipmentId);
         this.shipmentStatus = ShipmentStatus.RETURN;
-        this.shipmentRelatedId = returnShipmentId;
-        markAsModified();
+        linkToReturnShipment(returnShipmentId);
     }
 
     public void cancelAfterIncident(final LocalDateTime currentTime) {
@@ -493,10 +491,11 @@ public class Shipment {
     public void notifyShipmentReturnCanceled() {
         ensurePaid();
         ensureShipmentIsNotLost();
-        if (!this.shipmentStatus.equals(ShipmentStatus.RETURN)) {
+        if (!this.shipmentStatus.equals(ShipmentStatus.RETURN) && !isLinkedToPlannedReturn()) {
             throw new ShipmentModificationException("Cannot undone return for not returned shipment");
         }
         this.shipmentStatus = ShipmentStatus.DELIVERY;
+        this.shipmentType = ShipmentType.PARENT;
         this.shipmentRelatedId = null;
         this.locked = true;
         markAsModified();
@@ -659,7 +658,8 @@ public class Shipment {
             throw new ShipmentModificationException("Only redirected shipment can be redirected to sender");
         }
         return reversedShipment(this.shipmentRelatedId, trackingNumber, shipmentWorkflowSettings.defaultStatus(),
-                shipmentWorkflowSettings.defaultShipmentPriority(), externalShipmentId);
+                shipmentWorkflowSettings.defaultShipmentPriority(), externalShipmentId, ShipmentType.CHILD,
+                this.shipmentId);
     }
 
     public Shipment returnToSender(final TrackingNumber trackingNumber,
@@ -670,7 +670,7 @@ public class Shipment {
             throw new ShipmentModificationException("Only returned shipment can be returned to sender");
         }
         return reversedShipment(this.shipmentRelatedId, trackingNumber, shipmentWorkflowSettings.defaultStatus(),
-                shipmentWorkflowSettings.defaultShipmentPriority(), externalShipmentId);
+                shipmentWorkflowSettings.defaultShipmentPriority(), externalShipmentId, ShipmentType.PARENT, null);
     }
 
     public Shipment prepareReturnShipmentDraft(final ShipmentId returnShipmentId, final TrackingNumber trackingNumber,
@@ -679,16 +679,29 @@ public class Shipment {
         ensureShipmentIsNotLost();
         validateReturnRequest();
         ensureValidRelatedShipment(returnShipmentId);
-        return reversedShipment(returnShipmentId, trackingNumber, ShipmentStatus.PLANNED,
-                shipmentWorkflowSettings.defaultShipmentPriority(), externalShipmentId);
+        final Shipment returnShipment = reversedShipment(returnShipmentId, trackingNumber, ShipmentStatus.PLANNED,
+                shipmentWorkflowSettings.defaultShipmentPriority(), externalShipmentId, ShipmentType.PARENT, null);
+        linkToReturnShipment(returnShipmentId);
+        return returnShipment;
+    }
+
+    private void linkToReturnShipment(final ShipmentId returnShipmentId) {
+        this.shipmentType = ShipmentType.CHILD;
+        this.shipmentRelatedId = returnShipmentId;
+        markAsModified();
+    }
+
+    private boolean isLinkedToPlannedReturn() {
+        return ShipmentStatus.DELIVERY.equals(this.shipmentStatus) && ShipmentType.CHILD.equals(this.shipmentType);
     }
 
     private Shipment reversedShipment(final ShipmentId reversedShipmentId, final TrackingNumber trackingNumber,
                                       final ShipmentStatus shipmentStatus, final ShipmentPriority shipmentPriority,
-                                      final ExternalId<UUID> externalShipmentId) {
+                                      final ExternalId<UUID> externalShipmentId,
+                                      final ShipmentType shipmentType, final ShipmentId shipmentRelatedId) {
         final LocalDateTime now = LocalDateTime.now();
-        return new Shipment(reversedShipmentId, this.recipient, this.sender, shipmentStatus, ShipmentType.CHILD,
-                this.shipmentId, this.price, now, now, false, Boolean.TRUE.equals(this.signatureRequired), shipmentPriority,
+        return new Shipment(reversedShipmentId, this.recipient, this.sender, shipmentStatus, shipmentType,
+                shipmentRelatedId, this.price, now, now, false, Boolean.TRUE.equals(this.signatureRequired), shipmentPriority,
                 trackingNumber, externalShipmentId, null, null, null, this.dimensions, this.weight,
                 this.customerReference, this.contentDescription, this.declaredValue, this.serviceLevel,
                 this.packagingType, this.source, PaymentState.NOT_REQUIRED, null, null, null);

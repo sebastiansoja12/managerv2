@@ -47,6 +47,9 @@ class ReturnProcessingPortImplTest {
 
     @Test
     void shouldChangeShipmentAndPublishWithEventContextUntilTransactionCommits() {
+        final ApplyReturnProcessingStartedCommand legacyCommand = new ApplyReturnProcessingStartedCommand(
+                command.eventId(), command.shipmentId(), null, command.returnPackageId(),
+                command.departmentId(), command.operatorId(), command.userId());
         context.assignOperatorContext(new OperatorId(99L), new UserId(98L), new DepartmentId(97L));
         final Authentication previous = SecurityContextHolder.getContext().getAuthentication();
         when(transactions.getTransaction(any())).thenAnswer(invocation -> {
@@ -57,13 +60,12 @@ class ReturnProcessingPortImplTest {
         when(shipments.getShipment(command.shipmentId()))
                 .thenReturn(new ReturnableShipment(command.shipmentId(), null, ShipmentStatus.DELIVERY, null));
         doAnswer(invocation -> { assertEventContext(); return null; })
-                .when(shipments).markReturned(command.shipmentId(), returnShipmentId);
+                .when(shipments).markReturned(command.shipmentId());
         doAnswer(invocation -> { assertEventContext(); return null; }).when(transactions).commit(transaction);
 
-        port.applyProcessingStarted(command);
+        port.applyProcessingStarted(legacyCommand);
 
-        verify(shipments).markReturned(command.shipmentId(), returnShipmentId);
-        verify(shipments, never()).markReturned(command.shipmentId());
+        verify(shipments).markReturned(command.shipmentId());
         verify(transactions).commit(transaction);
         assertSame(previous, SecurityContextHolder.getContext().getAuthentication());
     }
@@ -82,14 +84,17 @@ class ReturnProcessingPortImplTest {
 
     @Test
     void shouldRollBackAndRestoreContextWhenPublicationFails() {
+        final ApplyReturnProcessingStartedCommand legacyCommand = new ApplyReturnProcessingStartedCommand(
+                command.eventId(), command.shipmentId(), null, command.returnPackageId(),
+                command.departmentId(), command.operatorId(), command.userId());
         when(transactions.getTransaction(any())).thenReturn(transaction);
         when(consumedEvents.tryConsume(command.eventId())).thenReturn(true);
         when(shipments.getShipment(command.shipmentId()))
                 .thenReturn(new ReturnableShipment(command.shipmentId(), null, ShipmentStatus.DELIVERY, null));
         doThrow(new IllegalStateException("Outbox unavailable"))
-                .when(shipments).markReturned(command.shipmentId(), returnShipmentId);
+                .when(shipments).markReturned(command.shipmentId());
 
-        assertThrows(IllegalStateException.class, () -> port.applyProcessingStarted(command));
+        assertThrows(IllegalStateException.class, () -> port.applyProcessingStarted(legacyCommand));
 
         verify(transactions).rollback(transaction);
         verify(transactions, never()).commit(any());
@@ -102,6 +107,20 @@ class ReturnProcessingPortImplTest {
         when(consumedEvents.tryConsume(command.eventId())).thenReturn(true);
         when(shipments.getShipment(command.shipmentId()))
                 .thenReturn(new ReturnableShipment(command.shipmentId(), null, ShipmentStatus.RETURN, new ShipmentId(999L)));
+
+        port.applyProcessingStarted(command);
+
+        verify(shipments, never()).markReturned(any());
+        verify(shipments, never()).markReturned(any(), any());
+        verify(transactions).commit(transaction);
+    }
+
+    @Test
+    void shouldLeaveReturnOfShipmentWithReturnShipmentToCourierPickup() {
+        when(transactions.getTransaction(any())).thenReturn(transaction);
+        when(consumedEvents.tryConsume(command.eventId())).thenReturn(true);
+        when(shipments.getShipment(command.shipmentId()))
+                .thenReturn(new ReturnableShipment(command.shipmentId(), null, ShipmentStatus.DELIVERY, null));
 
         port.applyProcessingStarted(command);
 
@@ -152,6 +171,19 @@ class ReturnProcessingPortImplTest {
         order.verify(consumedEvents).markCancelled(command.returnPackageId());
         order.verify(transactions).commit(transaction);
         assertNull(SecurityContextHolder.getContext().getAuthentication());
+    }
+
+    @Test
+    void shouldUnlinkDeliveredOriginalWhenLinkedReturnIsCancelledBeforePickup() {
+        when(transactions.getTransaction(any())).thenReturn(transaction);
+        when(consumedEvents.tryConsume(command.eventId())).thenReturn(true);
+        when(shipments.getShipment(command.shipmentId())).thenReturn(new ReturnableShipment(
+                command.shipmentId(), null, ShipmentStatus.DELIVERY, returnShipmentId));
+
+        port.applyCancelled(cancellation());
+
+        verify(shipments).cancelReturnShipment(returnShipmentId);
+        verify(shipments).restoreAfterReturnCancellation(command.shipmentId());
     }
 
     @Test

@@ -1154,11 +1154,15 @@ class ShipmentPortImplTest {
         assertEquals(draftShipmentId, created.getSnapshot().shipmentId());
         assertEquals(ShipmentStatus.PLANNED, created.getSnapshot().shipmentStatus());
         final ArgumentCaptor<Shipment> savedShipment = ArgumentCaptor.forClass(Shipment.class);
-        verify(this.shipmentRepository).createOrUpdate(savedShipment.capture());
-        assertEquals(draftShipmentId, savedShipment.getValue().getShipmentId());
-        assertNotSame(shipment, savedShipment.getValue());
-        assertEquals(shipmentId(), shipment.getShipmentId());
+        verify(this.shipmentRepository, times(2)).createOrUpdate(savedShipment.capture());
+        assertEquals(draftShipmentId, savedShipment.getAllValues().get(0).getShipmentId());
+        assertNotSame(shipment, savedShipment.getAllValues().get(0));
+        assertSame(shipment, savedShipment.getAllValues().get(1));
+        assertEquals(ShipmentType.PARENT, savedShipment.getAllValues().get(0).getShipmentType());
         assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus());
+        assertEquals(ShipmentType.CHILD, shipment.getShipmentType());
+        assertEquals(draftShipmentId, shipment.getShipmentRelatedId());
+        assertEquals(draftShipmentId, publishedEvent(ShipmentTypeChanged.class).getSnapshot().shipmentRelatedId());
     }
 
     @Test
@@ -1437,6 +1441,41 @@ class ShipmentPortImplTest {
         assertTrue(shipment.getLocked());
         verify(shipmentRepository, times(1)).createOrUpdate(shipment);
         verify(domainEventPublisher, times(1)).publish(any(com.warehouse.shipment.domain.event.ShipmentCanceled.class));
+    }
+
+    @Test
+    void shouldCollectReturnShipmentWhenOriginalReturned() {
+        final ShipmentId returnShipmentId = new ShipmentId(2L);
+        final Shipment original = shipment();
+        original.markAsDelivered();
+        final Shipment returnShipment = ShipmentFixture.builder().shipmentId(returnShipmentId)
+                .shipmentStatus(ShipmentStatus.PLANNED).paymentState(PaymentState.NOT_REQUIRED).build();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(original);
+        when(this.shipmentRepository.findById(returnShipmentId)).thenReturn(returnShipment);
+
+        this.shipmentPort.returnShipment(shipmentId(), returnShipmentId);
+
+        assertEquals(ShipmentStatus.COLLECTED, returnShipment.getShipmentStatus());
+        assertEquals(ShipmentStatus.RETURN, original.getShipmentStatus());
+        verify(this.shipmentRepository).createOrUpdate(returnShipment);
+        verify(this.shipmentRepository).createOrUpdate(original);
+        verify(this.domainEventPublisher, times(2)).publish(any(ShipmentStatusChanged.class));
+    }
+
+    @Test
+    void shouldLeaveOriginalUntouchedWhenReturnShipmentNotDraft() {
+        final ShipmentId returnShipmentId = new ShipmentId(2L);
+        final Shipment original = shipment();
+        original.markAsDelivered();
+        final Shipment returnShipment = ShipmentFixture.builder().shipmentId(returnShipmentId)
+                .shipmentStatus(ShipmentStatus.COLLECTED).paymentState(PaymentState.NOT_REQUIRED).build();
+        when(this.shipmentRepository.findById(returnShipmentId)).thenReturn(returnShipment);
+
+        assertThrows(com.warehouse.shipment.domain.exception.ShipmentModificationException.class,
+                () -> this.shipmentPort.returnShipment(shipmentId(), returnShipmentId));
+
+        assertEquals(ShipmentStatus.DELIVERY, original.getShipmentStatus());
+        verify(this.shipmentRepository, never()).createOrUpdate(original);
     }
 
     @Test

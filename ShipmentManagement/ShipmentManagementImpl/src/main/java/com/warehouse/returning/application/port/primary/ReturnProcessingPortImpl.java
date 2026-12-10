@@ -38,14 +38,10 @@ public class ReturnProcessingPortImpl implements ReturnProcessingPort {
                             || !returnConsumedEventServicePort.tryConsume(command.eventId())) {
                         return;
                     }
-                    if (alreadyReturned(command.shipmentId())) {
+                    if (command.returnShipmentId() != null || alreadyReturned(command.shipmentId())) {
                         return;
                     }
-                    if (command.returnShipmentId() == null) {
-                        shipmentServicePort.markReturned(command.shipmentId());
-                    } else {
-                        shipmentServicePort.markReturned(command.shipmentId(), command.returnShipmentId());
-                    }
+                    shipmentServicePort.markReturned(command.shipmentId());
                 }));
     }
 
@@ -114,7 +110,7 @@ public class ReturnProcessingPortImpl implements ReturnProcessingPort {
         if (cancelledShipmentId != null) {
             shipmentServicePort.cancelReturnShipment(cancelledShipmentId);
         }
-        if (shipment.status() == ShipmentStatus.RETURN) {
+        if (shipment.status() == ShipmentStatus.RETURN || shipment.relatedShipmentId() != null) {
             shipmentServicePort.restoreAfterReturnCancellation(shipmentId);
         }
     }

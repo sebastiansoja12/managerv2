@@ -641,6 +641,11 @@ public class ShipmentPortImpl implements ShipmentPort {
     @Override
     @Transactional
     public ShipmentReturnResult returnShipment(final ShipmentId shipmentId, final ShipmentId returnShipmentId) {
+        final Shipment returnShipment = find(returnShipmentId);
+        final ShipmentSnapshot previousReturnSnapshot = returnShipment.snapshot();
+        returnShipment.notifyShipmentCollected();
+        this.shipmentRepository.createOrUpdate(returnShipment);
+        publishStatusChanged(previousReturnSnapshot, returnShipment);
         markReturned(shipmentId, returnShipmentId);
         return new ShipmentReturnResult(shipmentId, returnShipmentId,
                 loadTrackingNumbers(List.of(returnShipmentId)).get(returnShipmentId));
@@ -668,10 +673,14 @@ public class ShipmentPortImpl implements ShipmentPort {
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
                 returnShipmentId, destinationDepartmentId);
+        final ShipmentSnapshot previousSnapshot = shipment.snapshot();
         final Shipment returnShipment = shipment.prepareReturnShipmentDraft(returnShipmentId, trackingNumber,
                 shipmentConfiguration.workflowSettings(), ExternalId.randomUUID());
         this.shipmentRepository.createOrUpdate(returnShipment);
+        this.shipmentRepository.createOrUpdate(shipment);
         this.domainEventPublisher.publish(new ShipmentCreated(returnShipment.snapshot(), destinationDepartmentId,
+                Instant.now()));
+        this.domainEventPublisher.publish(new ShipmentTypeChanged(previousSnapshot, shipment.snapshot(),
                 Instant.now()));
         return returnShipmentId;
     }
