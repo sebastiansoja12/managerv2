@@ -137,7 +137,7 @@ public class BoundedContextVisitor extends SimpleFileVisitor<Path> implements Fi
     }
 
     private String getDomain(final Matcher matcher) {
-        return matcher.group(2);
+        return matcher.group(4).replace("\\", ".");
     }
 
     private String pack(final String domain) {
