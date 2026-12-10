@@ -6,7 +6,7 @@ import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.identificator.ProcessId;
 
-public class ProcessCommunicationEvent extends ProcessChangedEvent implements ProcessLogEvent {
+public abstract class ServiceCommunicationEvent extends ProcessChangedEvent implements ProcessLogEvent {
 
     private final ProcessType processType;
     private final ServiceType targetServiceType;
@@ -14,14 +14,14 @@ public class ProcessCommunicationEvent extends ProcessChangedEvent implements Pr
     private final String response;
     private final String faultDescription;
 
-    public ProcessCommunicationEvent(final ProcessId processLogId,
-                                     final ServiceType serviceType,
-                                     final ServiceType targetServiceType,
-                                     final ProcessType processType,
-                                     final LocalDateTime createdAt,
-                                     final String request,
-                                     final String response,
-                                     final String faultDescription) {
+    protected ServiceCommunicationEvent(final ProcessId processLogId,
+                                        final ServiceType serviceType,
+                                        final ServiceType targetServiceType,
+                                        final ProcessType processType,
+                                        final LocalDateTime createdAt,
+                                        final String request,
+                                        final String response,
+                                        final String faultDescription) {
         super(processLogId, serviceType, createdAt);
         this.targetServiceType = targetServiceType;
         this.processType = processType;
