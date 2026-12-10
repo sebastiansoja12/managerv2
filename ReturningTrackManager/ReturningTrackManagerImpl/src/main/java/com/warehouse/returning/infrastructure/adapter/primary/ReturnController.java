@@ -167,8 +167,30 @@ public class ReturnController {
             @RequestBody final ReturnTokenValidationRequestApi request) {
         final com.warehouse.returning.domain.vo.ShipmentId shipmentId =
                 new com.warehouse.returning.domain.vo.ShipmentId(request.shipmentId());
-        final ReturnTokenValidation validation = returnPort.validateReturnToken(shipmentId, new ReturnToken(request.returnToken()));
+        final ProcessId processId = request.processId() == null ? null : new ProcessId(request.processId());
+        final ReturnTokenValidation validation = returnPort.validateReturnToken(processId, shipmentId,
+                new ReturnToken(request.returnToken()));
         return ResponseEntity.ok(new ReturnTokenValidationResponseApi(validation.shipmentId().value(), validation.valid(), validation.message()));
+    }
+
+    @PostMapping("/lookup")
+    public ResponseEntity<ReturnLookupResponseApi> lookup(@RequestBody final ReturnLookupRequestApi request) {
+        final DecodedApiOperator caller = this.currentUserService.currentOperator();
+        final ReturnLookupResult result = returnPort.lookup(new ReturnLookupQuery(
+                request.shipmentId() == null ? null : new ShipmentId(request.shipmentId()),
+                new ReturnToken(request.returnToken()),
+                request.deviceId() == null ? null : new DeviceId(request.deviceId()), caller.departmentId(),
+                caller.operatorId()));
+        return switch (result.outcome()) {
+            case FOUND -> ResponseEntity.ok(new ReturnLookupResponseApi(
+                    result.returnPackage().getShipmentId().value(),
+                    result.returnPackage().getReturnShipmentId().value(),
+                    result.returnPackage().getReturnPackageId().value()));
+            case NOT_FOUND -> ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            case ALREADY_COLLECTED -> ResponseEntity.status(HttpStatus.CONFLICT).build();
+            case TOO_MANY_ATTEMPTS -> ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+            case UNAVAILABLE -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+        };
     }
 
     @DeleteMapping("/{id}")

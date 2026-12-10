@@ -23,6 +23,8 @@ public interface ReturnRepository {
 
     Optional<ReturnPackage> findLatestByShipmentIdAndOperatorId(final ShipmentId shipmentId, final OperatorId operatorId);
 
+    Optional<ReturnPackage> findLatestByReturnShipmentIdAndOperatorId(final ShipmentId returnShipmentId, final OperatorId operatorId);
+
     ReturnPage findByDepartmentIdAndOperatorId(
             final DepartmentId departmentId, final OperatorId operatorId, final int page, final int size);
 

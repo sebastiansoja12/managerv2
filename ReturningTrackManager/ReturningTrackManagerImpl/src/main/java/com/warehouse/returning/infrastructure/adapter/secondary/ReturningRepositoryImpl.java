@@ -76,6 +76,16 @@ public class ReturningRepositoryImpl implements ReturnRepository {
     }
 
     @Override
+    public Optional<ReturnPackage> findLatestByReturnShipmentIdAndOperatorId(
+            final ShipmentId returnShipmentId, final OperatorId operatorId) {
+        return this.repository.findLatestByReturnShipmentIdAndOperatorId(
+                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.ShipmentId(returnShipmentId.value()),
+                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId.value()),
+                        PageRequest.of(0, 1))
+                .stream().findFirst().map(ReturnPackageToModelMapper::map);
+    }
+
+    @Override
     public ReturnPage findByDepartmentIdAndOperatorId(
             final DepartmentId departmentId, final OperatorId operatorId, final int page, final int size) {
         final PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "updatedAt"));

@@ -225,10 +225,10 @@ class ReturnProcessingServiceTest {
     @Test
     void shouldStartProcessingWhenReturnIsAuthorized() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
-        when(repository.findLatestByShipmentIdAndOperatorId(returning.getShipmentId(), OPERATOR))
+        when(repository.findLatestByReturnShipmentIdAndOperatorId(returning.getReturnShipmentId(), OPERATOR))
                 .thenReturn(Optional.of(returning));
 
-        service.authorize(returning.getShipmentId(), OPERATOR);
+        service.authorize(returning.getReturnShipmentId(), OPERATOR);
 
         assertEquals(ReturnStatus.PROCESSING, returning.getReturnStatus());
         final InOrder order = inOrder(repository, events);
@@ -236,14 +236,27 @@ class ReturnProcessingServiceTest {
         order.verify(events).publishEvent(any(ReturnPackageProcessingStarted.class));
     }
 
+    @Test
+    void shouldAuthorizeReturnFoundByReturnShipment() {
+        final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
+        final ShipmentId returnShipmentId = returning.getReturnShipmentId();
+        when(repository.findLatestByReturnShipmentIdAndOperatorId(returnShipmentId, OPERATOR))
+                .thenReturn(Optional.of(returning));
+
+        service.authorize(returnShipmentId, OPERATOR);
+
+        assertEquals(ReturnStatus.PROCESSING, returning.getReturnStatus());
+        verify(repository, never()).findLatestByShipmentIdAndOperatorId(any(), any());
+    }
+
     @ParameterizedTest
     @EnumSource(value = ReturnStatus.class, names = {"PROCESSING", "COMPLETED", "CANCELLED"})
     void shouldIgnoreAuthorizationWhenReturnAlreadyLeftCreatedState(final ReturnStatus status) {
         final ReturnPackage returning = ReturnProcessingFixture.returning(status);
-        when(repository.findLatestByShipmentIdAndOperatorId(returning.getShipmentId(), OPERATOR))
+        when(repository.findLatestByReturnShipmentIdAndOperatorId(returning.getReturnShipmentId(), OPERATOR))
                 .thenReturn(Optional.of(returning));
 
-        service.authorize(returning.getShipmentId(), OPERATOR);
+        service.authorize(returning.getReturnShipmentId(), OPERATOR);
 
         assertEquals(status, returning.getReturnStatus());
         verify(repository, never()).createOrUpdate(any());
@@ -252,7 +265,7 @@ class ReturnProcessingServiceTest {
 
     @Test
     void shouldIgnoreAuthorizationForShipmentWithoutReturn() {
-        when(repository.findLatestByShipmentIdAndOperatorId(new ShipmentId(1L), OPERATOR))
+        when(repository.findLatestByReturnShipmentIdAndOperatorId(new ShipmentId(1L), OPERATOR))
                 .thenReturn(Optional.empty());
 
         service.authorize(new ShipmentId(1L), OPERATOR);

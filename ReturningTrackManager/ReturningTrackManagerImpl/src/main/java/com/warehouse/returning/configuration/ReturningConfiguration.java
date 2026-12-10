@@ -1,6 +1,7 @@
 package com.warehouse.returning.configuration;
 
 import java.net.http.HttpClient;
+import java.time.Clock;
 import java.time.Duration;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -8,16 +9,23 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
+import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 
 import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.application.port.primary.ReturnPortImpl;
+import com.warehouse.returning.application.service.ReturnLookupService;
 import com.warehouse.returning.application.service.ReturnProcessingService;
 import com.warehouse.returning.application.service.ReturnRegistrationService;
+import com.warehouse.returning.domain.port.secondary.ProcessCommunicationServicePort;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
 import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
 import com.warehouse.returning.domain.port.secondary.ShipmentNotifyClientPort;
 import com.warehouse.returning.domain.service.ReturnPackageIdGenerator;
+import com.warehouse.returning.infrastructure.adapter.secondary.ProcessCommunicationServiceAdapter;
 import com.warehouse.returning.infrastructure.adapter.secondary.ReturnReadRepository;
 import com.warehouse.returning.infrastructure.adapter.secondary.ReturnTokenServiceAdapter;
 import com.warehouse.returning.infrastructure.adapter.secondary.ReturningRepositoryImpl;
@@ -41,9 +49,29 @@ public class ReturningConfiguration {
     public ReturnPort returnPort(final ReturnRepository returnRepository,
                                  final ReturnProcessingService returnProcessingService,
                                  final ReturnTokenServicePort returnTokenServicePort,
-                                 final ReturnRegistrationService returnRegistrationService) {
+                                 final ReturnRegistrationService returnRegistrationService,
+                                 final ProcessCommunicationServicePort processCommunicationServicePort,
+                                 final ReturnLookupService returnLookupService) {
         return new ReturnPortImpl(returnRepository, new ReturnPackageIdGenerator(), returnProcessingService,
-                returnTokenServicePort, returnRegistrationService);
+                returnTokenServicePort, returnRegistrationService, processCommunicationServicePort,
+                returnLookupService);
+    }
+
+    @Bean
+    public ReturnLookupService returnLookupService(final ReturnTokenServicePort returnTokenServicePort,
+                                                   final ReturnRepository returnRepository) {
+        return new ReturnLookupService(returnTokenServicePort, returnRepository);
+    }
+
+    @Bean
+    public ProcessCommunicationServicePort processCommunicationServicePort(
+            final IntegrationEventPublisher integrationEventPublisher,
+            final PlatformTransactionManager transactionManager,
+            final CurrentUserService currentUserService) {
+        final TransactionTemplate requiresNewTransaction = new TransactionTemplate(transactionManager);
+        requiresNewTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        return new ProcessCommunicationServiceAdapter(integrationEventPublisher, requiresNewTransaction,
+                currentUserService, Clock.systemUTC());
     }
 
     @Bean

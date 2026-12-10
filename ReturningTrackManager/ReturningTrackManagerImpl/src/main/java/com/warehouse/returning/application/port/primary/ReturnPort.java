@@ -25,7 +25,10 @@ public interface ReturnPort {
 
     ReturnPage getReturns(final DepartmentId departmentId, final OperatorId operatorId, final int page, final int size);
 
-    ReturnTokenValidation validateReturnToken(final ShipmentId shipmentId, final ReturnToken returnToken);
+    ReturnTokenValidation validateReturnToken(final ProcessId processId, final ShipmentId shipmentId,
+                                              final ReturnToken returnToken);
+
+    ReturnLookupResult lookup(final ReturnLookupQuery query);
 
     void authorize(final ShipmentId shipmentId, final OperatorId operatorId);
 

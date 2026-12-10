@@ -87,8 +87,8 @@ public class ReturnProcessingService {
     }
 
     @Transactional
-    public void authorize(final ShipmentId shipmentId, final OperatorId operatorId) {
-        returnRepository.findLatestByShipmentIdAndOperatorId(shipmentId, operatorId)
+    public void authorize(final ShipmentId returnShipmentId, final OperatorId operatorId) {
+        returnRepository.findLatestByReturnShipmentIdAndOperatorId(returnShipmentId, operatorId)
                 .ifPresent(returnPackage -> returnPackage.authorize().ifPresent(event -> {
                     returnRepository.createOrUpdate(returnPackage);
                     domainEventPublisher.publishEvent(event);

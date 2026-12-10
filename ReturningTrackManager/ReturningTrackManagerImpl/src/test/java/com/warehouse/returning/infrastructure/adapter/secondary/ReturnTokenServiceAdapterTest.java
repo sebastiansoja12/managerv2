@@ -18,6 +18,8 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -27,6 +29,7 @@ import org.springframework.web.client.RestClient;
 
 import com.warehouse.returning.AuthenticatedCaller;
 import com.warehouse.returning.application.service.ReturnProcessingFixture;
+import com.warehouse.returning.domain.vo.DeviceId;
 import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import com.warehouse.returning.domain.model.ReturnPackage;
@@ -40,6 +43,8 @@ import com.warehouse.returning.infrastructure.adapter.secondary.resilience.Trans
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.retry.RetryConfig;
 import io.github.resilience4j.retry.RetryRegistry;
+import com.warehouse.returning.domain.enumeration.ReturnLookupOutcome;
+import com.warehouse.returning.domain.vo.ReturnTokenLookup;
 import com.warehouse.returning.domain.vo.ReturnTokenValidation;
 import com.warehouse.returning.domain.vo.ShipmentId;
 
@@ -140,19 +145,54 @@ class ReturnTokenServiceAdapterTest {
     }
 
     @Test
-    void shouldBeInvalidWhenDeliveryProtectionRejectsCode() {
+    void shouldCarryFaultDescriptionWhenRedemptionRejected() {
         server.expect(requestTo("http://delivery-protection/v1/api/return-tokens/redeem"))
                 .andRespond(withStatus(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_JSON)
                         .body("{\"verified\":false,\"status\":\"CONSUMED\"}"));
 
-        assertThat(adapter.redeem(SHIPMENT_ID, RETURN_TOKEN)).isEqualTo(ReturnTokenValidation.invalid(SHIPMENT_ID));
+        assertThat(adapter.redeem(SHIPMENT_ID, RETURN_TOKEN)).isEqualTo(
+                ReturnTokenValidation.invalid(SHIPMENT_ID, "Return token rejected by delivery protection"));
     }
 
     @Test
-    void shouldBeInvalidWhenDeliveryProtectionIsUnavailable() {
+    void shouldCarryFaultDescriptionWhenDeliveryProtectionUnavailable() {
         server.expect(requestTo("http://delivery-protection/v1/api/return-tokens/redeem"))
                 .andRespond(withServerError());
 
-        assertThat(adapter.redeem(SHIPMENT_ID, RETURN_TOKEN)).isEqualTo(ReturnTokenValidation.invalid(SHIPMENT_ID));
+        final ReturnTokenValidation validation = adapter.redeem(SHIPMENT_ID, RETURN_TOKEN);
+
+        assertThat(validation.valid()).isFalse();
+        assertThat(validation.faultDescription()).isNotEmpty();
+    }
+
+    @Test
+    void shouldLookUpReturnShipmentByTokenOnCallerBehalf() {
+        server.expect(requestTo("http://delivery-protection/v1/api/return-tokens/lookup"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer caller-token"))
+                .andExpect(content().json("{\"token\":\"123456\",\"deviceId\":\"TL:1\"}", true))
+                .andRespond(withSuccess("{\"shipmentId\":{\"value\":42}}", MediaType.APPLICATION_JSON));
+
+        assertThat(adapter.lookup(RETURN_TOKEN, new DeviceId("TL:1"))).isEqualTo(
+                new ReturnTokenLookup(ReturnLookupOutcome.FOUND, new ShipmentId(42L)));
+        server.verify();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"404,NOT_FOUND", "409,ALREADY_COLLECTED", "429,TOO_MANY_ATTEMPTS", "500,UNAVAILABLE"})
+    void shouldMapLookupFailureToOutcomeWithoutRetrying(final int status, final ReturnLookupOutcome outcome) {
+        server.expect(requestTo("http://delivery-protection/v1/api/return-tokens/lookup"))
+                .andRespond(withStatus(HttpStatus.valueOf(status)));
+
+        assertThat(adapter.lookup(RETURN_TOKEN, new DeviceId("TL:1"))).isEqualTo(new ReturnTokenLookup(outcome, null));
+        server.verify();
+    }
+
+    @Test
+    void shouldReportUnavailableWhenLookupAnswerHasNoShipment() {
+        server.expect(requestTo("http://delivery-protection/v1/api/return-tokens/lookup"))
+                .andRespond(withNoContent());
+
+        assertThat(adapter.lookup(RETURN_TOKEN, new DeviceId("TL:1")).outcome()).isEqualTo(ReturnLookupOutcome.UNAVAILABLE);
     }
 }

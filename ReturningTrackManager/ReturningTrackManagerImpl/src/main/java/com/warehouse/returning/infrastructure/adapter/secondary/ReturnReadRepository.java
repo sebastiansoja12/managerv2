@@ -53,6 +53,14 @@ public interface ReturnReadRepository extends JpaRepository<ReturnPackageEntity,
             final Pageable pageable);
 
     @Query("SELECT r FROM ReturnPackageEntity r "
+            + "WHERE r.returnShipmentId = :returnShipmentId AND r.operatorId = :operatorId "
+            + "ORDER BY r.createdAt DESC, r.returnId.value DESC")
+    List<ReturnPackageEntity> findLatestByReturnShipmentIdAndOperatorId(
+            @Param("returnShipmentId") final ShipmentId returnShipmentId,
+            @Param("operatorId") final OperatorId operatorId,
+            final Pageable pageable);
+
+    @Query("SELECT r FROM ReturnPackageEntity r "
             + "WHERE r.assignedDepartmentId = :departmentId AND r.operatorId = :operatorId")
     Page<ReturnPackageEntity> findByDepartmentIdAndOperatorId(
             @Param("departmentId") final DepartmentId departmentId,
