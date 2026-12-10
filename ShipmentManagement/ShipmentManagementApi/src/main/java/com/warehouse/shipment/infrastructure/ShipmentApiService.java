@@ -30,6 +30,8 @@ public interface ShipmentApiService {
 
     ShipmentDetailsDto getShipment(final TrackingNumber trackingNumber);
 
+    Optional<ShipmentDetailsDto> findSourceShipment(final ShipmentId shipmentId);
+
     ShipmentDocumentDto getShipmentDocument(final ShipmentId shipmentId);
 
     ShipmentTrackingDto getShipmentTracking(final TrackingNumber trackingNumber);

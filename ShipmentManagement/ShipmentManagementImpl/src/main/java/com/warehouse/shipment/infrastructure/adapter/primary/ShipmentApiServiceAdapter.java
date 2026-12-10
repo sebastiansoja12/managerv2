@@ -45,6 +45,11 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
+    public Optional<ShipmentDetailsDto> findSourceShipment(final ShipmentId shipmentId) {
+        return shipmentPort.findSourceShipment(shipmentId).map(mapper::map);
+    }
+
+    @Override
     public Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
         return shipmentPort.loadTrackingNumbers(shipmentIds);
     }
