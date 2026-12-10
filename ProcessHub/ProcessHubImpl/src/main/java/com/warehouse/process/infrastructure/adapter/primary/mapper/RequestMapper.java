@@ -5,8 +5,11 @@ import com.warehouse.commonassets.enumeration.DeviceUserType;
 import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.process.application.port.primary.command.InitializeProcessCommand;
+import com.warehouse.process.application.port.primary.command.RegisterServiceExchangeCommand;
 import com.warehouse.process.domain.model.DeviceInformation;
+import com.warehouse.process.domain.vo.ServiceExchange;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
+import com.warehouse.process.infrastructure.event.ServiceCommunicationEvent;
 import com.warehouse.process.infrastructure.dto.*;
 
 public abstract class RequestMapper {
@@ -42,4 +45,10 @@ public abstract class RequestMapper {
 				shipmentUpdate.processType(), shipmentUpdate.sourceService(), shipmentUpdate.targetService(),
                 shipmentUpdate.request(), shipmentUpdate.response());
 	}
+
+    public static RegisterServiceExchangeCommand map(final ServiceCommunicationEvent event) {
+        return new RegisterServiceExchangeCommand(event.getProcessLogId(),
+                new ServiceExchange(event.getServiceType(), event.getTargetServiceType(), event.getProcessType(),
+                        event.getRequest(), event.getResponse(), event.getFaultDescription()));
+    }
 }

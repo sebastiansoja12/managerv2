@@ -21,7 +21,7 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.process.application.port.primary.ProcessPort;
 import com.warehouse.process.application.port.primary.ProcessQueryPort;
 import com.warehouse.process.application.port.primary.command.FinishProcessCommand;
-import com.warehouse.process.application.port.primary.command.RecordShipmentUpdateCommand;
+import com.warehouse.process.application.port.primary.command.RegisterShipmentUpdateCommand;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
 import com.warehouse.process.infrastructure.adapter.primary.mapper.ProcessLogPageMapper;
 import com.warehouse.process.infrastructure.adapter.primary.mapper.ProcessLogResponseMapper;
@@ -93,7 +93,7 @@ public class ProcessLogController {
     public ResponseEntity<?> updateShipment(@PathVariable String processId, @RequestBody ShipmentUpdateDto shipmentUpdate) {
         final ProcessId prId = new ProcessId(UUID.fromString(processId));
         final ShipmentUpdated shipmentUpdated = RequestMapper.map(shipmentUpdate, currentOperatorService.getCurrentOperatorId());
-        this.processPort.recordShipmentUpdate(new RecordShipmentUpdateCommand(prId, shipmentUpdated));
+        this.processPort.registerShipmentUpdate(new RegisterShipmentUpdateCommand(prId, shipmentUpdated));
         return ResponseEntity.ok().build();
     }
 }

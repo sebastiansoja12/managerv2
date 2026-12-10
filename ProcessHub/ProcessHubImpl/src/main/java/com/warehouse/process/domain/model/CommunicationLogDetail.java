@@ -11,6 +11,7 @@ import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.process.domain.vo.CommunicationLogState;
 import com.warehouse.process.domain.vo.DeviceValidation;
+import com.warehouse.process.domain.vo.ServiceExchange;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
 
 public class CommunicationLogDetail {
@@ -59,31 +60,36 @@ public class CommunicationLogDetail {
         return new CommunicationLogDetail(state);
     }
 
-    void recordShipmentUpdate(final ShipmentUpdated shipmentUpdated, final Instant now) {
+    void registerShipmentUpdate(final ShipmentUpdated shipmentUpdated, final Instant now) {
         this.deviceId = shipmentUpdated.deviceId();
-        this.createdBy = shipmentUpdated.createdBy();
-        this.updatedBy = shipmentUpdated.createdBy();
         this.departmentCode = shipmentUpdated.departmentCode();
-        recordExchange(shipmentUpdated.sourceService(), shipmentUpdated.targetService(), shipmentUpdated.request(),
-                shipmentUpdated.response(), null, now);
+        registerExchange(shipmentUpdated.sourceService(), shipmentUpdated.targetService(), shipmentUpdated.createdBy(),
+                shipmentUpdated.request(), shipmentUpdated.response(), null, now);
     }
 
-    void recordDeviceValidation(final DeviceValidation deviceValidation, final UserId validatedBy, final Instant now) {
+    void registerExchange(final ServiceExchange exchange, final UserId registeredBy, final Instant now) {
+        registerExchange(name(exchange.sourceServiceType()), name(exchange.targetServiceType()), registeredBy,
+                exchange.request(), exchange.response(), exchange.faultDescription(), now);
+    }
+
+    void registerDeviceValidation(final DeviceValidation deviceValidation, final UserId validatedBy, final Instant now) {
         this.deviceId = deviceValidation.deviceId();
-        this.createdBy = validatedBy;
-        this.updatedBy = validatedBy;
-        recordExchange(name(deviceValidation.sourceServiceType()), name(deviceValidation.targetServiceType()),
-                deviceValidation.request(), deviceValidation.response(), deviceValidation.faultDescription(), now);
+        registerExchange(name(deviceValidation.sourceServiceType()), name(deviceValidation.targetServiceType()),
+                validatedBy, deviceValidation.request(), deviceValidation.response(),
+                deviceValidation.faultDescription(), now);
     }
 
-    void recordExchange(final String sourceService,
-                        final String targetService,
-                        final String request,
-                        final String response,
-                        final String faultDescription,
-                        final Instant now) {
+    void registerExchange(final String sourceService,
+                          final String targetService,
+                          final UserId registeredBy,
+                          final String request,
+                          final String response,
+                          final String faultDescription,
+                          final Instant now) {
         this.sourceService = sourceService;
         this.targetService = targetService;
+        this.createdBy = registeredBy;
+        this.updatedBy = registeredBy;
         this.request = request;
         this.response = response;
         this.faultDescription = faultDescription;

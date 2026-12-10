@@ -14,15 +14,19 @@ import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.process.application.port.primary.ProcessPort;
 import com.warehouse.process.application.port.primary.command.ChangeProcessResponseCommand;
 import com.warehouse.process.application.port.primary.command.FinishProcessCommand;
-import com.warehouse.process.application.port.primary.command.RecordCommunicationCommand;
-import com.warehouse.process.application.port.primary.command.RecordDeviceValidationCommand;
-import com.warehouse.process.application.port.primary.command.RecordShipmentRejectionCommand;
-import com.warehouse.process.application.port.primary.command.RecordShipmentUpdateCommand;
+import com.warehouse.process.application.port.primary.command.RegisterDeviceValidationCommand;
+import com.warehouse.process.application.port.primary.command.RegisterShipmentRejectionCommand;
+import com.warehouse.process.application.port.primary.command.RegisterShipmentUpdateCommand;
 import com.warehouse.process.domain.vo.DeviceValidation;
-import com.warehouse.process.domain.vo.ProcessCommunication;
 import com.warehouse.process.domain.vo.ShipmentRejected;
 import com.warehouse.process.infrastructure.adapter.primary.mapper.RequestMapper;
-import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
+import com.warehouse.process.infrastructure.event.DeliveryCollectCommunicationEvent;
+import com.warehouse.process.infrastructure.event.DeliveryCompletionCommunicationEvent;
+import com.warehouse.process.infrastructure.event.DeliveryMissedCommunicationEvent;
+import com.warehouse.process.infrastructure.event.DeliveryRejectCommunicationEvent;
+import com.warehouse.process.infrastructure.event.DeliveryReturnCommunicationEvent;
+import com.warehouse.process.infrastructure.event.PalletScanCommunicationEvent;
+import com.warehouse.process.infrastructure.event.PalletUnloadCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ProcessDeviceValidatedEvent;
 import com.warehouse.process.infrastructure.event.ProcessFinishEvent;
 import com.warehouse.process.infrastructure.event.ProcessLogEvent;
@@ -30,6 +34,15 @@ import com.warehouse.process.infrastructure.event.ProcessResponseChangedEvent;
 import com.warehouse.process.infrastructure.event.ProcessShipmentRejectedEvent;
 import com.warehouse.process.infrastructure.event.ProcessShipmentRejectedFailedEvent;
 import com.warehouse.process.infrastructure.event.ProcessShipmentUpdatedEvent;
+import com.warehouse.process.infrastructure.event.ReturnTokenRedemptionCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ReturnTokenValidationCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentAcceptanceCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentCollectCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentHandoverCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentOutForDeliveryCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
+import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
+import com.warehouse.process.infrastructure.event.SupplierConfigurationCommunicationEvent;
 
 @Component
 public class ProcessResourceEventListener {
@@ -57,7 +70,7 @@ public class ProcessResourceEventListener {
     @EventListener
     public void handle(final ProcessShipmentUpdatedEvent event) {
         logEvent(event);
-        this.processPort.recordShipmentUpdate(new RecordShipmentUpdateCommand(event.getProcessLogId(),
+        this.processPort.registerShipmentUpdate(new RegisterShipmentUpdateCommand(event.getProcessLogId(),
                 RequestMapper.map(event.getShipmentUpdate(), this.currentOperatorService.getCurrentOperatorId())));
     }
 
@@ -67,7 +80,7 @@ public class ProcessResourceEventListener {
             return;
         }
         logEvent(event);
-        this.processPort.recordShipmentRejection(new RecordShipmentRejectionCommand(
+        this.processPort.registerShipmentRejection(new RegisterShipmentRejectionCommand(
                 event.getProcessLogId(),
                 new ShipmentRejected(event.getServiceType(), ProcessType.REJECT, event.getRequest(),
                         event.getResponse(), null)));
@@ -77,7 +90,7 @@ public class ProcessResourceEventListener {
     public void handle(final ProcessShipmentRejectedFailedEvent event) {
         logEvent(event);
         final ProcessId processId = event.getProcessLogId();
-        this.processPort.recordShipmentRejection(new RecordShipmentRejectionCommand(processId,
+        this.processPort.registerShipmentRejection(new RegisterShipmentRejectionCommand(processId,
                 new ShipmentRejected(event.getServiceType(), ProcessType.REJECT, event.getRequest(),
                         event.getResponse(), event.getFaultDescription())));
         this.processPort.finish(new FinishProcessCommand(processId, ProcessStatus.FAILURE, event.getFaultDescription()));
@@ -86,7 +99,7 @@ public class ProcessResourceEventListener {
     @EventListener
     public void handle(final ProcessDeviceValidatedEvent event) {
         logEvent(event);
-        this.processPort.recordDeviceValidation(new RecordDeviceValidationCommand(event.getProcessId(),
+        this.processPort.registerDeviceValidation(new RegisterDeviceValidationCommand(event.getProcessId(),
                 new DeviceValidation(event.getDeviceId(), event.getProcessType(), event.getSourceServiceType(),
                         event.getTargetServiceType(), event.getRequest(), event.getResponse(),
                         event.getFaultDescription())));
@@ -100,11 +113,99 @@ public class ProcessResourceEventListener {
     }
 
     @EventListener
-    public void handle(final ProcessCommunicationEvent event) {
+    public void handle(final PalletScanCommunicationEvent event) {
         logEvent(event);
-        this.processPort.recordCommunication(new RecordCommunicationCommand(event.getProcessLogId(),
-                new ProcessCommunication(event.getServiceType(), event.getTargetServiceType(), event.getProcessType(),
-                        event.getRequest(), event.getResponse(), event.getFaultDescription())));
+        this.processPort.registerPalletScan(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final PalletUnloadCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerPalletUnload(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final DeliveryReturnCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerDeliveryReturn(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final DeliveryRejectCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerDeliveryRejection(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final DeliveryMissedCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerDeliveryMiss(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final DeliveryCollectCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerDeliveryCollect(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final DeliveryCompletionCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerDeliveryCompletion(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final SupplierAssignmentCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerSupplierAssignment(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final SupplierConfigurationCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerSupplierConfiguration(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final ShipmentAcceptanceCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerShipmentAcceptance(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final ShipmentOutForDeliveryCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerShipmentOutForDelivery(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final ShipmentCollectCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerShipmentCollect(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final ShipmentHandoverCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerShipmentHandover(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final ReturnTokenValidationCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerReturnTokenValidation(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final ReturnTokenRedemptionCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerReturnTokenRedemption(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final ShipmentReturnCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerShipmentReturn(RequestMapper.map(event));
     }
 
     private void logEvent(final ProcessLogEvent event) {

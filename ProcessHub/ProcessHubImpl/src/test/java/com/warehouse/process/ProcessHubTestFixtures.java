@@ -48,7 +48,7 @@ public final class ProcessHubTestFixtures {
 
     public static ProcessLog finishedProcessLog() {
         final ProcessLog processLog = processLog();
-        processLog.recordShipmentRejection(shipmentRejected("reject-request", "reject-response", null), CREATED_AT);
+        processLog.registerShipmentRejection(shipmentRejected("reject-request", "reject-response", null), new UserId(7L), CREATED_AT);
         processLog.finish(ProcessStatus.SUCCESS, null, CREATED_AT.plusSeconds(1));
         return processLog;
     }
