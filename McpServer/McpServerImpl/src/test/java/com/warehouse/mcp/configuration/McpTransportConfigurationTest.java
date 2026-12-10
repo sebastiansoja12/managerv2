@@ -1,5 +1,6 @@
 package com.warehouse.mcp.configuration;
 
+import com.warehouse.driverhub.api.CarrierApiService;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.McpToolAccessApiService;
 import com.warehouse.deliverynetwork.api.DeliveryNetworkApiService;
@@ -43,6 +44,7 @@ class McpTransportConfigurationTest {
             .withBean(ShipmentApiService.class, () -> mock(ShipmentApiService.class))
             .withBean(ShipmentManagementApiService.class, () -> mock(ShipmentManagementApiService.class))
             .withBean(SupplierApiService.class, () -> mock(SupplierApiService.class))
+            .withBean(CarrierApiService.class, () -> mock(CarrierApiService.class))
             .withBean(DeviceApiService.class, () -> mock(DeviceApiService.class));
 
     @Test
