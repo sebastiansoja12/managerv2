@@ -56,15 +56,15 @@ class PdfShipmentRouteDocumentServiceAdapterTest {
     void shouldNameDocumentsInRequestedLanguage() {
         final ShipmentRouteDocumentData data = data(routeDepartments(), Locale.of("de"));
 
-        assertEquals("sendungsroute-TN-___-1.pdf", this.renderer.renderRouteDocument(data).fileName());
-        assertEquals("umschlagplan-TN-___-1.pdf", this.renderer.renderHandlingPlan(data).fileName());
+        assertEquals("sendungsroute-TN_LOD_1.pdf", this.renderer.renderRouteDocument(data).fileName());
+        assertEquals("umschlagplan-TN_LOD_1.pdf", this.renderer.renderHandlingPlan(data).fileName());
     }
 
     @Test
     void shouldUsePolishTextsForUnsupportedLanguage() {
         final ShipmentRouteDocumentData data = data(routeDepartments(), Locale.of("fr"));
 
-        assertEquals("trasa-przesylki-TN-___-1.pdf", this.renderer.renderRouteDocument(data).fileName());
+        assertEquals("trasa-przesylki-TN_LOD_1.pdf", this.renderer.renderRouteDocument(data).fileName());
     }
 
     @Test
@@ -88,7 +88,7 @@ class PdfShipmentRouteDocumentServiceAdapterTest {
     private static ShipmentRouteDocumentData data(final List<DepartmentNode> departments, final Locale locale) {
         return new ShipmentRouteDocumentData(
                 new ShipmentId(100L),
-                new TrackingNumber("TN-ŁÓDŹ-1"),
+                new TrackingNumber("TN/LOD.1"),
                 departments,
                 Map.of(new DepartmentId(1L), new DepartmentAddress("Zwycięstwa 1", "44-100", "Gliwice", "PL")),
                 new ShipmentHandlingPlanFactory().create(departments),

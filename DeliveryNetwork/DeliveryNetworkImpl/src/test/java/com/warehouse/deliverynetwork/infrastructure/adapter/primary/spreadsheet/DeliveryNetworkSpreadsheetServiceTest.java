@@ -54,10 +54,10 @@ class DeliveryNetworkSpreadsheetServiceTest {
 
         try (XSSFWorkbook xssfWorkbook = new XSSFWorkbook(new ByteArrayInputStream(workbook))) {
             assertEquals(2, xssfWorkbook.getNumberOfSheets());
-            assertEquals("Oddziały", xssfWorkbook.getSheetAt(0).getSheetName());
-            assertEquals("SORT", xssfWorkbook.getSheet("Oddziały").getRow(1).getCell(0).getStringCellValue());
-            assertEquals("Relacje", xssfWorkbook.getSheetAt(1).getSheetName());
-            assertEquals(0, xssfWorkbook.getSheet("Relacje").getLastRowNum());
+            assertEquals("Departments", xssfWorkbook.getSheetAt(0).getSheetName());
+            assertEquals("SORT", xssfWorkbook.getSheet("Departments").getRow(1).getCell(0).getStringCellValue());
+            assertEquals("Relations", xssfWorkbook.getSheetAt(1).getSheetName());
+            assertEquals(0, xssfWorkbook.getSheet("Relations").getLastRowNum());
         }
     }
 
@@ -71,7 +71,7 @@ class DeliveryNetworkSpreadsheetServiceTest {
         final byte[] invalidWorkbook;
         try (XSSFWorkbook xssfWorkbook = new XSSFWorkbook(new ByteArrayInputStream(exportedWorkbook));
              ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-            xssfWorkbook.getSheet("Relacje").getRow(1).getCell(1).setBlank();
+            xssfWorkbook.getSheet("Relations").getRow(1).getCell(1).setBlank();
             xssfWorkbook.write(outputStream);
             invalidWorkbook = outputStream.toByteArray();
         }
