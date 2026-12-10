@@ -17,6 +17,7 @@ import com.warehouse.shipment.application.port.primary.command.ShipmentStatusReq
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
 import com.warehouse.shipment.application.port.secondary.*;
 import com.warehouse.shipment.application.service.*;
 import com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrategyResolver;
@@ -891,6 +892,36 @@ class ShipmentPortImplTest {
         final ShipmentResult result = this.shipmentPort.loadShipment(trackingNumber);
 
         assertEquals(shipment.snapshot(), result.snapshot());
+    }
+
+    @Test
+    void shouldFindShipmentForReturnRequestWithItsDestinationDepartment() {
+        final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
+        final Shipment shipment = shipment();
+        when(this.shipmentRepository.findAllByTrackingNumbers(List.of(trackingNumber))).thenReturn(List.of(shipment));
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Optional.of(new DepartmentId(3L)));
+
+        final ShipmentReturnRequestResult result = this.shipmentPort.findForReturnRequest(trackingNumber).orElseThrow();
+
+        assertEquals(shipment.snapshot(), result.snapshot());
+        assertEquals(new DepartmentId(3L), result.destinationDepartmentId());
+    }
+
+    @Test
+    void shouldNotFindShipmentForReturnRequestWithoutDestinationDepartment() {
+        final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
+        when(this.shipmentRepository.findAllByTrackingNumbers(List.of(trackingNumber))).thenReturn(List.of(shipment()));
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Optional.empty());
+
+        assertTrue(this.shipmentPort.findForReturnRequest(trackingNumber).isEmpty());
+    }
+
+    @Test
+    void shouldNotFindShipmentForReturnRequestWhenOperatorHasNoSuchShipment() {
+        final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
+        when(this.shipmentRepository.findAllByTrackingNumbers(List.of(trackingNumber))).thenReturn(List.of());
+
+        assertTrue(this.shipmentPort.findForReturnRequest(trackingNumber).isEmpty());
     }
 
     @Test

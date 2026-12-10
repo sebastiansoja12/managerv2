@@ -1,15 +1,12 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
-import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnRequestDetailsDto;
 import com.warehouse.commonassets.identificator.OperatorId;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -27,7 +24,6 @@ import com.warehouse.shipment.infrastructure.dto.ShipmentRejectResponseDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRerouteDetailsDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnResponseDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentTrackingDto;
-import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
 
 public class ShipmentApiServiceAdapter implements ShipmentApiService {
 
@@ -46,16 +42,6 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public ShipmentDetailsDto getShipment(final ShipmentId shipmentId) {
         return mapper.map(shipmentPort.loadShipment(shipmentId));
-    }
-
-    @Override
-    public Map<ShipmentId, String> findRecipientPostalCodes(final Collection<ShipmentId> shipmentIds) {
-        return shipmentPort.loadRecipientPostalCodes(shipmentIds);
-    }
-
-    @Override
-    public Set<ShipmentId> findCanceledShipmentIds(final Collection<ShipmentId> shipmentIds) {
-        return shipmentPort.loadCanceledShipmentIds(shipmentIds);
     }
 
     @Override
@@ -89,16 +75,6 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
-    public ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber) {
-        return mapper.map(shipmentPort.acceptShipmentInDepartment(trackingNumber));
-    }
-
-    @Override
-    public ShipmentDetailsDto sendShipmentOutForDelivery(final TrackingNumber trackingNumber) {
-        return mapper.map(shipmentPort.sendShipmentOutForDelivery(trackingNumber));
-    }
-
-    @Override
     public ShipmentDetailsDto handOverShipment(final ShipmentHandoverRequestDto shipmentHandoverRequest) {
         return mapper.map(shipmentPort.handOverShipment(new ShipmentHandoverCommand(
                 shipmentHandoverRequest.trackingNumber())));
@@ -129,13 +105,8 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final OperatorId operatorId,
                                                                                   final TrackingNumber trackingNumber) {
-        return shipmentPort.findOperator(trackingNumber)
-                .filter(operatorId::equals)
-                .flatMap(shipmentOperatorId -> operatorContext.runAs(shipmentOperatorId, () -> {
-                    final ShipmentRerouteResult shipment = shipmentPort.loadShipmentForReroute(trackingNumber);
-                    return shipmentPort.resolveDestinationDepartment(shipment.snapshot().shipmentId())
-                            .map(departmentId -> mapper.mapReturnRequest(shipment, departmentId));
-                }));
+        return operatorContext.runAs(operatorId,
+                () -> shipmentPort.findForReturnRequest(trackingNumber).map(mapper::mapReturnRequest));
     }
 
     @Override
@@ -148,11 +119,6 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public Optional<ShipmentBillingPartyDto> findBillingParty(final PriceQuoteId priceQuoteId) {
         return shipmentPort.findByPriceQuote(priceQuoteId).map(mapper::mapBillingParty);
-    }
-
-    @Override
-    public Optional<SourceShipmentDto> findSourceShipment(final ShipmentId shipmentId) {
-        return shipmentPort.findSourceShipment(shipmentId).map(mapper::mapSourceShipment);
     }
 
     @Override
@@ -192,16 +158,6 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public void markDelivered(final ShipmentId shipmentId) {
         shipmentPort.markDelivered(shipmentId);
-    }
-
-    @Override
-    public Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId) {
-        return shipmentPort.resolveDestinationDepartment(shipmentId);
-    }
-
-    @Override
-    public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
-        return shipmentPort.resolveDerivedDestinationDepartment(derivedShipmentId);
     }
 
     @Override

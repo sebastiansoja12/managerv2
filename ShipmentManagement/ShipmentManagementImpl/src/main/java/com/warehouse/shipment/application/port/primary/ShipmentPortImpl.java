@@ -19,6 +19,7 @@ import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResp
 import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
 import com.warehouse.shipment.application.port.secondary.*;
@@ -472,6 +473,16 @@ public class ShipmentPortImpl implements ShipmentPort {
     public ShipmentRerouteResult loadShipmentForReroute(final TrackingNumber trackingNumber) {
         final Shipment shipment = find(trackingNumber);
         return new ShipmentRerouteResult(shipment.snapshot(), shipment.canBeRerouted());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<ShipmentReturnRequestResult> findForReturnRequest(final TrackingNumber trackingNumber) {
+        return this.shipmentRepository.findAllByTrackingNumbers(List.of(trackingNumber)).stream()
+                .findFirst()
+                .flatMap(shipment -> this.shipmentDepartmentResolutionService
+                        .resolveCourierDestinationDepartmentId(Address.from(shipment.getRecipient()))
+                        .map(departmentId -> new ShipmentReturnRequestResult(shipment.snapshot(), departmentId)));
     }
 
     @Override

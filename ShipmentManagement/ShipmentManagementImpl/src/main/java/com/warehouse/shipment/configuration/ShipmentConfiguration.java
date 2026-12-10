@@ -51,6 +51,7 @@ import com.warehouse.shipment.application.service.delivery.*;
 import com.warehouse.shipment.application.service.status.*;
 import com.warehouse.shipment.domain.service.*;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import com.warehouse.shipment.infrastructure.ShipmentStatisticsApiService;
 import com.warehouse.shipment.infrastructure.adapter.primary.ShipmentStatisticsApiServiceAdapter;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentStatisticsApiMapper;
@@ -58,6 +59,7 @@ import com.warehouse.shipment.application.port.primary.ShipmentStatisticsPort;
 import com.warehouse.shipment.application.port.primary.ShipmentStatisticsPortImpl;
 import com.warehouse.shipment.application.port.secondary.ShipmentStatisticsRepository;
 import com.warehouse.shipment.infrastructure.adapter.primary.ShipmentApiServiceAdapter;
+import com.warehouse.shipment.infrastructure.adapter.primary.ShipmentLogisticsApiServiceAdapter;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentRequestMapper;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentResponseMapper;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentApiServiceMapper;
@@ -389,6 +391,12 @@ public class ShipmentConfiguration {
                                                 final ShipmentApiServiceMapper shipmentApiServiceMapper,
                                                 final OperatorContext operatorContext) {
 		return new ShipmentApiServiceAdapter(shipmentPort, shipmentApiServiceMapper, operatorContext);
+	}
+
+	@Bean
+	public ShipmentLogisticsApiService shipmentLogisticsApiService(final ShipmentPort shipmentPort,
+                                                                  final ShipmentApiServiceMapper shipmentApiServiceMapper) {
+		return new ShipmentLogisticsApiServiceAdapter(shipmentPort, shipmentApiServiceMapper);
 	}
 
     @Bean

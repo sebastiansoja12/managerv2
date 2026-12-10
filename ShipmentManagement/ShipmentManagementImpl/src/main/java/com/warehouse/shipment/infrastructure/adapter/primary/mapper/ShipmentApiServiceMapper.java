@@ -1,7 +1,6 @@
 package com.warehouse.shipment.infrastructure.adapter.primary.mapper;
 
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnRequestDetailsDto;
-import com.warehouse.commonassets.identificator.DepartmentId;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
@@ -16,6 +15,7 @@ import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
 import com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
@@ -171,15 +171,14 @@ public class ShipmentApiServiceMapper {
         );
     }
 
-    public ShipmentReturnRequestDetailsDto mapReturnRequest(final ShipmentRerouteResult shipmentRerouteResult,
-                                                            final DepartmentId destinationDepartmentId) {
-        final ShipmentSnapshot snapshot = shipmentRerouteResult.snapshot();
+    public ShipmentReturnRequestDetailsDto mapReturnRequest(final ShipmentReturnRequestResult shipmentReturnRequestResult) {
+        final ShipmentSnapshot snapshot = shipmentReturnRequestResult.snapshot();
         return new ShipmentReturnRequestDetailsDto(
                 snapshot.shipmentId(),
                 snapshot.trackingNumber(),
                 snapshot.shipmentStatus(),
                 map(snapshot.recipient()),
-                destinationDepartmentId
+                shipmentReturnRequestResult.destinationDepartmentId()
         );
     }
 

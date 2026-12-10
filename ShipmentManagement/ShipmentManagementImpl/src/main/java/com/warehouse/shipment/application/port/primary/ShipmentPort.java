@@ -18,6 +18,7 @@ import com.warehouse.commonassets.identificator.*;
 import com.warehouse.shipment.application.port.primary.command.*;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
@@ -86,6 +87,8 @@ public interface ShipmentPort {
     Optional<ShipmentResult> findByPriceQuote(final PriceQuoteId priceQuoteId);
 
     ShipmentRerouteResult loadShipmentForReroute(final TrackingNumber trackingNumber);
+
+    Optional<ShipmentReturnRequestResult> findForReturnRequest(final TrackingNumber trackingNumber);
 
     ShipmentRerouteResult reroute(final ShipmentRerouteCommand command);
 
