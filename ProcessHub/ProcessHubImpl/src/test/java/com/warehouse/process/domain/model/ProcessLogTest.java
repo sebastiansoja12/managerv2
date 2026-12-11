@@ -23,8 +23,8 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.process.domain.exception.ProcessLogModificationException;
 import com.warehouse.process.domain.vo.CommunicationLogState;
 import com.warehouse.process.domain.vo.DeviceValidation;
-import com.warehouse.process.domain.vo.ProcessCommunication;
 import com.warehouse.process.domain.vo.ProcessLogSnapshot;
+import com.warehouse.process.domain.vo.ServiceExchange;
 
 class ProcessLogTest {
 
@@ -66,13 +66,14 @@ class ProcessLogTest {
         final ProcessLog processLog = processLog();
         final UserId validator = new UserId(7L);
 
-        processLog.recordShipmentUpdate(shipmentUpdated("update-request", "update-response"), LATER);
-        processLog.recordShipmentRejection(shipmentRejected("reject-request", "reject-response", "fault"), LATER);
-        processLog.recordDeviceValidation(new DeviceValidation(new DeviceId("TL:1"), ProcessType.COLLECT,
+        processLog.registerShipmentUpdate(shipmentUpdated("update-request", "update-response"), LATER);
+        processLog.registerShipmentRejection(shipmentRejected("reject-request", "reject-response", "fault"), new UserId(7L), LATER);
+        processLog.registerDeviceValidation(new DeviceValidation(new DeviceId("TL:1"), ProcessType.COLLECT,
                 ServiceType.TERMINAL, ServiceType.DELIVERY_OPERATION, "valid-request", "valid-response", null),
                 validator, LATER);
-        processLog.recordCommunication(new ProcessCommunication(ServiceType.LOGISTICS_ORCHESTRATOR,
-                ServiceType.SHIPMENT_MANAGEMENT, ProcessType.ACCEPT, "comm-request", "comm-response", null), LATER);
+        processLog.registerShipmentAcceptance(new ServiceExchange(ServiceType.LOGISTICS_ORCHESTRATOR,
+                ServiceType.SHIPMENT_MANAGEMENT, ProcessType.ACCEPT, "comm-request", "comm-response", null),
+                validator, LATER);
 
         assertThat(processLog.snapshot().communicationLogs())
                 .extracting(CommunicationLogState::request, CommunicationLogState::sourceService,
@@ -91,11 +92,57 @@ class ProcessLogTest {
     @Test
     void shouldRehydrateFromState() {
         final ProcessLog processLog = processLog();
-        processLog.recordShipmentRejection(shipmentRejected("reject-request", "reject-response", null), LATER);
+        processLog.registerShipmentRejection(shipmentRejected("reject-request", "reject-response", null), new UserId(7L), LATER);
         processLog.changeResponse("response", LATER);
 
         final ProcessLog rehydrated = ProcessLog.rehydrate(processLog.state());
 
         assertThat(rehydrated.state()).isEqualTo(processLog.state());
+    }
+
+    @Test
+    void shouldAddOnlyMissingCommunicationLogsWhenMergingInFlightChanges() {
+        final ProcessLog inFlight = processLog();
+        inFlight.registerShipmentRejection(shipmentRejected("shared", "response", null), USER_ID, CREATED_AT);
+        final ProcessLog stored = ProcessLog.rehydrate(inFlight.state());
+        inFlight.registerShipmentRejection(shipmentRejected("local", "response", null), USER_ID, CREATED_AT);
+        stored.registerShipmentRejection(shipmentRejected("remote", "response", null), USER_ID, CREATED_AT);
+
+        stored.mergeInFlightChanges(inFlight);
+
+        assertThat(stored.snapshot().communicationLogs())
+                .extracting(CommunicationLogState::request)
+                .containsExactly("shared", "remote", "local");
+    }
+
+    @Test
+    void shouldTakeResponseAndOutcomeOfInFlightProcess() {
+        final ProcessLog inFlight = processLog();
+        final ProcessLog stored = ProcessLog.rehydrate(inFlight.state());
+        inFlight.changeResponse("response", CREATED_AT.plusSeconds(1));
+        inFlight.finish(ProcessStatus.FAILURE, "fault", CREATED_AT.plusSeconds(2));
+
+        stored.mergeInFlightChanges(inFlight);
+
+        assertThat(stored.snapshot().response()).isEqualTo("response");
+        assertThat(stored.snapshot().status()).isEqualTo(ProcessStatus.FAILURE);
+        assertThat(stored.snapshot().faultDescription()).isEqualTo("fault");
+        assertThat(stored.modifiedAt()).isEqualTo(CREATED_AT.plusSeconds(2));
+    }
+
+    @Test
+    void shouldKeepStoredResponseOutcomeAndLaterModificationWhenMergingOlderInFlightProcess() {
+        final ProcessLog inFlight = processLog();
+        final ProcessLog stored = ProcessLog.rehydrate(inFlight.state());
+        stored.changeResponse("stored", CREATED_AT.plusSeconds(1));
+        stored.finish(ProcessStatus.SUCCESS, null, CREATED_AT.plusSeconds(5));
+        inFlight.finish(ProcessStatus.FAILURE, "fault", CREATED_AT.plusSeconds(2));
+
+        stored.mergeInFlightChanges(inFlight);
+
+        assertThat(stored.snapshot().response()).isEqualTo("stored");
+        assertThat(stored.snapshot().status()).isEqualTo(ProcessStatus.SUCCESS);
+        assertThat(stored.snapshot().faultDescription()).isNull();
+        assertThat(stored.modifiedAt()).isEqualTo(CREATED_AT.plusSeconds(5));
     }
 }

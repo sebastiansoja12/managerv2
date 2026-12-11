@@ -7,14 +7,15 @@ import java.util.List;
 import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
+import com.warehouse.commonassets.identificator.CommunicationLogId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.process.domain.exception.ProcessLogModificationException;
 import com.warehouse.process.domain.vo.CommunicationLogState;
 import com.warehouse.process.domain.vo.DeviceValidation;
-import com.warehouse.process.domain.vo.ProcessCommunication;
 import com.warehouse.process.domain.vo.ProcessLogSnapshot;
 import com.warehouse.process.domain.vo.ProcessLogState;
+import com.warehouse.process.domain.vo.ServiceExchange;
 import com.warehouse.process.domain.vo.ShipmentRejected;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
 
@@ -77,32 +78,148 @@ public class ProcessLog {
         this.modifiedAt = now;
     }
 
-    public void recordShipmentUpdate(final ShipmentUpdated shipmentUpdated, final Instant now) {
+    public void registerShipmentUpdate(final ShipmentUpdated shipmentUpdated, final Instant now) {
         openCommunicationLog(shipmentUpdated.processType(), shipmentUpdated.serviceType(), now)
-                .recordShipmentUpdate(shipmentUpdated, now);
+                .registerShipmentUpdate(shipmentUpdated, now);
     }
 
-    public void recordShipmentRejection(final ShipmentRejected shipmentRejected, final Instant now) {
+    public void registerShipmentRejection(final ShipmentRejected shipmentRejected,
+                                          final UserId rejectedBy,
+                                          final Instant now) {
         openCommunicationLog(shipmentRejected.processType(), shipmentRejected.serviceType(), now)
-                .recordExchange(shipmentRejected.serviceType().name(), SHIPMENT_REJECTION, shipmentRejected.request(),
-                        shipmentRejected.response(), shipmentRejected.faultDescription(), now);
+                .registerExchange(shipmentRejected.serviceType().name(), SHIPMENT_REJECTION, rejectedBy,
+                        shipmentRejected.request(), shipmentRejected.response(), shipmentRejected.faultDescription(),
+                        now);
     }
 
-    public void recordDeviceValidation(final DeviceValidation deviceValidation,
+    public void registerShipmentReturn(final ServiceExchange exchange,
+                                       final UserId returnedBy,
+                                       final Instant now) {
+        registerExchange(exchange, returnedBy, now);
+    }
+
+    public void registerDeviceValidation(final DeviceValidation deviceValidation,
                                        final UserId validatedBy,
                                        final Instant now) {
         openCommunicationLog(deviceValidation.processType(), deviceValidation.sourceServiceType(), now)
-                .recordDeviceValidation(deviceValidation, validatedBy, now);
+                .registerDeviceValidation(deviceValidation, validatedBy, now);
     }
 
-    public void recordCommunication(final ProcessCommunication communication, final Instant now) {
-        openCommunicationLog(communication.processType(), communication.sourceServiceType(), now)
-                .recordExchange(communication.sourceServiceType().name(), communication.targetServiceType().name(),
-                        communication.request(), communication.response(), communication.faultDescription(), now);
+    public void registerPalletScan(final ServiceExchange exchange,
+                                   final UserId scannedBy,
+                                   final Instant now) {
+        registerExchange(exchange, scannedBy, now);
+    }
+
+    public void registerPalletUnload(final ServiceExchange exchange,
+                                     final UserId unloadedBy,
+                                     final Instant now) {
+        registerExchange(exchange, unloadedBy, now);
+    }
+
+    public void registerDeliveryReturn(final ServiceExchange exchange,
+                                       final UserId returnedBy,
+                                       final Instant now) {
+        registerExchange(exchange, returnedBy, now);
+    }
+
+    public void registerDeliveryRejection(final ServiceExchange exchange,
+                                          final UserId rejectedBy,
+                                          final Instant now) {
+        registerExchange(exchange, rejectedBy, now);
+    }
+
+    public void registerDeliveryMiss(final ServiceExchange exchange,
+                                     final UserId reportedBy,
+                                     final Instant now) {
+        registerExchange(exchange, reportedBy, now);
+    }
+
+    public void registerDeliveryCollect(final ServiceExchange exchange,
+                                        final UserId collectedBy,
+                                        final Instant now) {
+        registerExchange(exchange, collectedBy, now);
+    }
+
+    public void registerDeliveryCompletion(final ServiceExchange exchange,
+                                           final UserId completedBy,
+                                           final Instant now) {
+        registerExchange(exchange, completedBy, now);
+    }
+
+    public void registerSupplierAssignment(final ServiceExchange exchange,
+                                           final UserId assignedBy,
+                                           final Instant now) {
+        registerExchange(exchange, assignedBy, now);
+    }
+
+    public void registerSupplierConfiguration(final ServiceExchange exchange,
+                                              final UserId retrievedBy,
+                                              final Instant now) {
+        registerExchange(exchange, retrievedBy, now);
+    }
+
+    public void registerShipmentAcceptance(final ServiceExchange exchange,
+                                           final UserId acceptedBy,
+                                           final Instant now) {
+        registerExchange(exchange, acceptedBy, now);
+    }
+
+    public void registerShipmentOutForDelivery(final ServiceExchange exchange,
+                                               final UserId sentOutBy,
+                                               final Instant now) {
+        registerExchange(exchange, sentOutBy, now);
+    }
+
+    public void registerShipmentCollect(final ServiceExchange exchange,
+                                        final UserId collectedBy,
+                                        final Instant now) {
+        registerExchange(exchange, collectedBy, now);
+    }
+
+    public void registerShipmentHandover(final ServiceExchange exchange,
+                                         final UserId handedOverBy,
+                                         final Instant now) {
+        registerExchange(exchange, handedOverBy, now);
+    }
+
+    public void registerReturnTokenValidation(final ServiceExchange exchange,
+                                              final UserId validatedBy,
+                                              final Instant now) {
+        registerExchange(exchange, validatedBy, now);
+    }
+
+    public void registerReturnTokenRedemption(final ServiceExchange exchange, final Instant now) {
+        registerExchange(exchange, null, now);
+    }
+
+    public void mergeInFlightChanges(final ProcessLog inFlight) {
+        inFlight.communicationLogStates().stream()
+                .filter(state -> !hasCommunicationLog(state.communicationLogId()))
+                .map(CommunicationLogDetail::rehydrate)
+                .forEach(this.communicationLogs::add);
+        if (inFlight.response != null) {
+            this.response = inFlight.response;
+        }
+        if (inFlight.isFinished() && !isFinished()) {
+            this.status = inFlight.status;
+            this.faultDescription = inFlight.faultDescription;
+        }
+        if (inFlight.modifiedAt.isAfter(this.modifiedAt)) {
+            this.modifiedAt = inFlight.modifiedAt;
+        }
     }
 
     public ProcessId processId() {
         return processId;
+    }
+
+    public Instant modifiedAt() {
+        return modifiedAt;
+    }
+
+    public boolean isFinished() {
+        return status == ProcessStatus.SUCCESS || status == ProcessStatus.FAILURE;
     }
 
     public ProcessLogState state() {
@@ -115,8 +232,14 @@ public class ProcessLog {
                 createdAt, modifiedAt, communicationLogStates());
     }
 
-    private boolean isFinished() {
-        return status == ProcessStatus.SUCCESS || status == ProcessStatus.FAILURE;
+    private boolean hasCommunicationLog(final CommunicationLogId communicationLogId) {
+        return communicationLogStates().stream()
+                .anyMatch(state -> state.communicationLogId().equals(communicationLogId));
+    }
+
+    private void registerExchange(final ServiceExchange exchange, final UserId registeredBy, final Instant now) {
+        openCommunicationLog(exchange.processType(), exchange.sourceServiceType(), now)
+                .registerExchange(exchange, registeredBy, now);
     }
 
     private CommunicationLogDetail openCommunicationLog(final ProcessType processType,

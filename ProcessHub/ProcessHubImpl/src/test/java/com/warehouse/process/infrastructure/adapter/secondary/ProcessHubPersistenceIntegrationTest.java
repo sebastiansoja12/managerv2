@@ -8,6 +8,7 @@ import static com.warehouse.process.ProcessHubTestFixtures.randomProcessId;
 import static com.warehouse.process.ProcessHubTestFixtures.shipmentRejected;
 import static com.warehouse.process.ProcessHubTestFixtures.shipmentUpdated;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -22,6 +23,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,6 +42,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.warehouse.commonassets.context.OperatorContext;
 import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
@@ -46,11 +50,16 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.process.application.port.primary.query.FindProcessLogsQuery;
 import com.warehouse.process.application.port.primary.query.ProcessLogSortField;
 import com.warehouse.process.application.port.primary.result.ProcessLogPage;
 import com.warehouse.process.application.port.secondary.ProcessReadModelRepository;
 import com.warehouse.process.application.port.secondary.ProcessRepository;
+import com.warehouse.process.application.service.InFlightProcessService;
+import com.warehouse.process.application.service.ProcessLogStoreService;
+import com.warehouse.process.domain.event.ProcessFinished;
+import com.warehouse.process.domain.event.ProcessInterrupted;
 import com.warehouse.process.domain.model.ProcessLog;
 import com.warehouse.process.domain.model.ProcessLogFactory;
 import com.warehouse.process.domain.vo.CommunicationLogState;
@@ -82,6 +91,9 @@ class ProcessHubPersistenceIntegrationTest {
     private ProcessReadModelRepository readModelRepository;
 
     @Autowired
+    private InFlightProcessService inFlightProcessService;
+
+    @Autowired
     private EntityManager entityManager;
 
     @Autowired
@@ -101,13 +113,13 @@ class ProcessHubPersistenceIntegrationTest {
 
         inTransaction(() -> {
             final ProcessLog loaded = processRepository.findById(processLog.processId()).orElseThrow();
-            loaded.recordShipmentRejection(shipmentRejected("reject-request", "reject-response", null),
+            loaded.registerShipmentRejection(shipmentRejected("reject-request", "reject-response", null), new UserId(7L),
                     CREATED_AT.plusSeconds(1));
             processRepository.save(loaded);
         });
         inTransaction(() -> {
             final ProcessLog loaded = processRepository.findById(processLog.processId()).orElseThrow();
-            loaded.recordShipmentUpdate(shipmentUpdated("update-request", "update-response"), CREATED_AT.plusSeconds(2));
+            loaded.registerShipmentUpdate(shipmentUpdated("update-request", "update-response"), CREATED_AT.plusSeconds(2));
             loaded.finish(ProcessStatus.SUCCESS, null, CREATED_AT.plusSeconds(3));
             processRepository.save(loaded);
         });
@@ -137,7 +149,7 @@ class ProcessHubPersistenceIntegrationTest {
                         inTransaction(() -> {
                             final ProcessLog loaded = processRepository.findByIdForUpdate(processLog.processId())
                                     .orElseThrow();
-                            loaded.recordShipmentRejection(shipmentRejected(request, "response", null), Instant.now());
+                            loaded.registerShipmentRejection(shipmentRejected(request, "response", null), new UserId(7L), Instant.now());
                             processRepository.save(loaded);
                         });
                         return null;
@@ -158,6 +170,38 @@ class ProcessHubPersistenceIntegrationTest {
     }
 
     @Test
+    void shouldStoreInFlightChangesTogetherWithRemoteOnesWhenProcessFinishes() {
+        final ProcessLog processLog = processLog();
+        inFlightProcessService.open(processLog);
+        final Statistics statistics = entityManager.getEntityManagerFactory().unwrap(SessionFactory.class)
+                .getStatistics();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+
+        IntStream.range(0, 12).forEach(index -> inFlightProcessService.change(processLog.processId(),
+                log -> log.registerShipmentRejection(shipmentRejected("local-" + index, "response", null), USER_ID,
+                        CREATED_AT.plusSeconds(index)),
+                log -> new ProcessInterrupted(log.snapshot(), CREATED_AT)));
+        assertThat(statistics.getPrepareStatementCount()).isZero();
+        assertThat(statistics.getTransactionCount()).isZero();
+        inTransaction(() -> {
+            final ProcessLog remote = processRepository.findByIdForUpdate(processLog.processId()).orElseThrow();
+            remote.registerShipmentRejection(shipmentRejected("remote", "response", null), USER_ID, CREATED_AT);
+            processRepository.save(remote);
+        });
+        statistics.clear();
+        inFlightProcessService.finish(processLog.processId(),
+                log -> log.finish(ProcessStatus.SUCCESS, null, CREATED_AT.plusSeconds(60)),
+                log -> new ProcessFinished(log.snapshot(), CREATED_AT.plusSeconds(60)));
+
+        final ProcessLog stored = inTransaction(() -> processRepository.findById(processLog.processId())).orElseThrow();
+        assertThat(stored.snapshot().status()).isEqualTo(ProcessStatus.SUCCESS);
+        assertThat(stored.snapshot().communicationLogs()).hasSize(13)
+                .extracting(CommunicationLogState::request)
+                .contains("remote", "local-0", "local-11");
+    }
+
+    @Test
     void shouldFindProcessForUserOnlyWhenUserStartedIt() {
         final ProcessLog processLog = processLog();
         inTransaction(() -> processRepository.save(processLog));
@@ -172,7 +216,7 @@ class ProcessHubPersistenceIntegrationTest {
     void shouldReplaceReadModelWithLatestSnapshot() {
         final ProcessLog processLog = processLog();
         inTransaction(() -> readModelRepository.sync(processLog.snapshot()));
-        processLog.recordShipmentRejection(shipmentRejected("reject-request", "reject-response", null), CREATED_AT);
+        processLog.registerShipmentRejection(shipmentRejected("reject-request", "reject-response", null), new UserId(7L), CREATED_AT);
         processLog.finish(ProcessStatus.FAILURE, "fault", CREATED_AT.plusSeconds(1));
 
         inTransaction(() -> readModelRepository.sync(processLog.snapshot()));
@@ -229,7 +273,7 @@ class ProcessHubPersistenceIntegrationTest {
     private ProcessLogSnapshot createdAt(final Instant createdAt, final UserId userId) {
         final ProcessLog processLog = new ProcessLogFactory(Clock.fixed(createdAt, ZoneOffset.UTC))
                 .initialize("request", deviceInformation(userId));
-        processLog.recordShipmentRejection(shipmentRejected(processLog.processId().toString(), "response", null),
+        processLog.registerShipmentRejection(shipmentRejected(processLog.processId().toString(), "response", null), new UserId(7L),
                 createdAt);
         return processLog.snapshot();
     }
@@ -257,6 +301,18 @@ class ProcessHubPersistenceIntegrationTest {
                                             final OperatorContextProvider operatorContextProvider) {
             return new ProcessRepositoryImpl(new BaseRepository<ProcessLogWriteEntity>(entityManager,
                     operatorContextProvider), new ProcessLogEntityMapper());
+        }
+
+        @Bean
+        ProcessLogStoreService processLogStoreService(final ProcessRepository processRepository) {
+            return new ProcessLogStoreService(processRepository, mock(DomainEventPublisher.class));
+        }
+
+        @Bean
+        InFlightProcessService inFlightProcessService(final ProcessLogStoreService processLogStoreService,
+                                                      final OperatorContextProvider operatorContextProvider) {
+            return new InFlightProcessService(processLogStoreService,
+                    new OperatorContextAdapter(operatorContextProvider, new OperatorContext()), Clock.systemUTC());
         }
 
         @Bean
