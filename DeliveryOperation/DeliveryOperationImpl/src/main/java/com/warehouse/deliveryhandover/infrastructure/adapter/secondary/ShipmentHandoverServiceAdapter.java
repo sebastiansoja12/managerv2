@@ -10,7 +10,7 @@ import com.warehouse.deliveryhandover.application.port.secondary.ShipmentHandove
 import com.warehouse.deliveryhandover.domain.vo.HandoverResult;
 import com.warehouse.deliveryhandover.domain.vo.RecipientConfirmation;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentHandoverCommunicationEvent;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentHandoverRequestDto;
@@ -56,7 +56,7 @@ public class ShipmentHandoverServiceAdapter implements ShipmentHandoverServicePo
                                       final String requestLog,
                                       final String responseLog,
                                       final String faultDescription) {
-        processHubEventPublisher.publish(new ProcessCommunicationEvent(
+        processHubEventPublisher.publish(new ShipmentHandoverCommunicationEvent(
                 processId,
                 ServiceType.DELIVERY_OPERATION,
                 ServiceType.SHIPMENT_MANAGEMENT,

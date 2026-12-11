@@ -9,7 +9,7 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliverycollect.application.port.secondary.ShipmentCollectServicePort;
 import com.warehouse.deliverycollect.domain.vo.CollectResult;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentCollectCommunicationEvent;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 
@@ -50,7 +50,7 @@ public class ShipmentCollectServiceAdapter implements ShipmentCollectServicePort
                                       final String requestLog,
                                       final String responseLog,
                                       final String faultDescription) {
-        processHubEventPublisher.publish(new ProcessCommunicationEvent(
+        processHubEventPublisher.publish(new ShipmentCollectCommunicationEvent(
                 processId,
                 ServiceType.DELIVERY_OPERATION,
                 ServiceType.SHIPMENT_MANAGEMENT,
