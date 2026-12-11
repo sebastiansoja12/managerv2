@@ -6,41 +6,47 @@ import static org.mockito.Mockito.*;
 
 import java.util.List;
 
-import com.warehouse.deliveryreturn.domain.vo.ReturnShipmentIdentity;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.function.Executable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.process.ProcessHubEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.web.client.RestClient;
 
-import com.warehouse.commonassets.enumeration.DeliveryStatus;
-import com.warehouse.commonassets.enumeration.ProcessType;
-import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.DeviceId;
+import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.deliveryreturn.domain.model.DeliveryReturnDetails;
-import com.warehouse.deliveryreturn.domain.model.DeliveryReturnRequest;
-import com.warehouse.deliveryreturn.domain.port.primary.DeliveryReturnPort;
-import com.warehouse.deliveryreturn.domain.port.secondary.MailServicePort;
-import com.warehouse.deliveryreturn.domain.port.secondary.ReturnTokenServicePort;
-import com.warehouse.deliveryreturn.domain.port.secondary.ShipmentRepositoryServicePort;
-import com.warehouse.deliveryreturn.domain.port.secondary.ShipmentIdentificationServicePort;
-import com.warehouse.deliveryreturn.domain.port.secondary.ReturnShipmentServicePort;
+import com.warehouse.deliveryreturn.application.port.secondary.ReturnTokenServicePort;
+import com.warehouse.deliveryreturn.application.port.secondary.ShipmentIdentificationServicePort;
+import com.warehouse.deliveryreturn.application.port.secondary.ReturnShipmentServicePort;
+import com.warehouse.deliveryreturn.application.port.secondary.ReturnLabelServicePort;
+import com.warehouse.deliveryreturn.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliveryreturn.domain.vo.ReturnTokenValidationResult;
-import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.exception.BusinessException;
-import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.exception.TechnicalException;
-import com.warehouse.terminal.DeviceInformation;
+import com.warehouse.delivery.dto.DeliveryStatusDto;
+import com.warehouse.delivery.dto.DepartmentCodeDto;
+import com.warehouse.delivery.dto.DeviceIdDto;
+import com.warehouse.delivery.dto.DeviceInformationDto;
+import com.warehouse.delivery.dto.ProcessTypeDto;
+import com.warehouse.delivery.dto.SupplierCodeDto;
+import com.warehouse.delivery.dto.UsernameDto;
+import com.warehouse.delivery.dto.VersionDto;
+import com.warehouse.deliveryreturn.domain.vo.IdentifiedShipment;
+import com.warehouse.deliveryreturn.domain.vo.ShipmentReturnResult;
+import com.warehouse.deliveryreturn.infrastructure.api.DeliveryReturnService;
+import com.warehouse.deliveryreturn.infrastructure.api.dto.DeliveryReturnDetailsDto;
+import com.warehouse.deliveryreturn.infrastructure.api.dto.DeliveryReturnRequestDto;
+import com.warehouse.deliveryreturn.infrastructure.api.dto.DeliveryReturnResponseDto;
+import com.warehouse.deliveryreturn.infrastructure.api.dto.ProcessIdDto;
+import com.warehouse.deliveryreturn.infrastructure.api.dto.ReturnTokenDto;
+import com.warehouse.deliveryreturn.infrastructure.api.dto.UpdateStatusDto;
 import com.warehouse.tools.shipment.ShipmentProperties;
 import com.warehouse.tools.supplier.SupplierValidatorProperties;
 
@@ -48,8 +54,6 @@ import com.warehouse.tools.supplier.SupplierValidatorProperties;
 public class DeliveryReturnPortImplIntegrationTest {
 
 	@ComponentScan(basePackages = { "com.warehouse.deliveryreturn" })
-	@EntityScan(basePackages = { "com.warehouse.deliveryreturn" })
-	@EnableJpaRepositories(basePackages = { "com.warehouse.deliveryreturn" })
 	@EnableAutoConfiguration
 	public static class DeliveryReturnPortIntegrationTestConfiguration {
 
@@ -60,7 +64,7 @@ public class DeliveryReturnPortImplIntegrationTest {
 	}
 
 	@Autowired
-	private DeliveryReturnPort deliveryReturnPort;
+	private DeliveryReturnService deliveryReturnService;
 
 	@MockitoBean
 	private SupplierValidatorProperties supplierValidatorProperties;
@@ -72,13 +76,13 @@ public class DeliveryReturnPortImplIntegrationTest {
 	private ShipmentProperties shipmentProperties;
 
 	@MockitoBean
-	private ShipmentRepositoryServicePort shipmentRepositoryServicePort;
-
-	@MockitoBean
 	private ReturnTokenServicePort returnTokenServicePort;
 
 	@MockitoBean
-	private MailServicePort mailServicePort;
+	private ProcessHubEventPublisher processHubEventPublisher;
+
+	@MockitoBean
+	private OperatorContext operatorContext;
 
 	@MockitoBean
 	private ShipmentIdentificationServicePort shipmentIdentificationServicePort;
@@ -86,67 +90,53 @@ public class DeliveryReturnPortImplIntegrationTest {
 	@MockitoBean
 	private ReturnShipmentServicePort returnShipmentServicePort;
 
-	private final DeviceInformation deviceInformation = DeviceInformation.builder()
-			.version("1")
-			.deviceId(new DeviceId(""))
-			.username("s-soja")
-			.departmentCode(new DepartmentCode("KT1"))
-			.build();
+	@MockitoBean
+	private ReturnLabelServicePort returnLabelServicePort;
+
+	@MockitoBean
+	private SupplierConfigurationServicePort supplierConfigurationServicePort;
 
 	@BeforeEach
 	void setup() {
 		reset(returnShipmentServicePort);
-		when(shipmentIdentificationServicePort.identifyReturnShipment(new TrackingNumber("TN-1")))
-				.thenReturn(Optional.of(new ReturnShipmentIdentity(new ShipmentId(1L), new ShipmentId(77L))));
+		when(shipmentIdentificationServicePort.identify(new TrackingNumber("TN-1")))
+				.thenReturn(Optional.of(new IdentifiedShipment(new ShipmentId(77L), ShipmentStatus.PLANNED, new ShipmentId(1L))));
 	}
 
 	@Test
-	void shouldBreakProcessWhenBusinessExceptionIsThrown() {
-		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(1L, DeliveryStatus.RETURN, "KT1",
-				"abc", null);
-		final DeliveryReturnRequest request = buildDeliveryReturnRequest(ProcessType.RETURN, deviceInformation,
-				deliveryReturnDetails);
-
+	void shouldReturnShipmentThroughApi() {
 		when(returnTokenServicePort.validate(any()))
-				.thenReturn(ReturnTokenValidationResult.valid(new ShipmentId(1L)));
-		doThrow(new BusinessException(404, "Parcel 1 was not found")).when(shipmentRepositoryServicePort)
-				.downloadShipment(new ShipmentId(1L));
-		final Executable executable = () -> deliveryReturnPort.deliverReturn(request);
-		final BusinessException exception = assertThrows(BusinessException.class, executable);
-		assertEquals("Parcel 1 was not found", exception.getMessage());
+				.thenReturn(ReturnTokenValidationResult.valid(new ShipmentId(77L)));
+		when(returnShipmentServicePort.returnShipment(any(), any()))
+				.thenReturn(ShipmentReturnResult.returned(new ShipmentId(77L), new TrackingNumber("TN-1")));
+
+		final DeliveryReturnResponseDto response = deliveryReturnService.processDeliveryReturn(request());
+
+		assertEquals(1, response.getDeliveryReturnResponseDetails().size());
+		assertEquals(UpdateStatusDto.OK, response.getDeliveryReturnResponseDetails().getFirst().getUpdateStatus());
+		assertEquals(77L, response.getDeliveryReturnResponseDetails().getFirst().getNewShipmentId().value());
 	}
 
 	@Test
-	void shouldBreakProcessWhenTechnicalExceptionIsThrown() {
-		final List<DeliveryReturnDetails> deliveryReturnDetails = buildReturnDetails(1L, DeliveryStatus.RETURN, "KT1",
-				"abc", null);
-		final DeliveryReturnRequest request = buildDeliveryReturnRequest(ProcessType.RETURN, deviceInformation,
-				deliveryReturnDetails);
-
+	void shouldBreakProcessWhenShipmentReturnFails() {
 		when(returnTokenServicePort.validate(any()))
-				.thenReturn(ReturnTokenValidationResult.valid(new ShipmentId(1L)));
-		doThrow(new TechnicalException(500, "Could not establish connection")).when(shipmentRepositoryServicePort)
-				.downloadShipment(new ShipmentId(1L));
-		final Executable executable = () -> deliveryReturnPort.deliverReturn(request);
-		final TechnicalException exception = assertThrows(TechnicalException.class, executable);
+				.thenReturn(ReturnTokenValidationResult.valid(new ShipmentId(77L)));
+		when(returnShipmentServicePort.returnShipment(any(), any()))
+				.thenThrow(new IllegalStateException("Could not establish connection"));
+		final DeliveryReturnRequestDto request = request();
+
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
+				() -> deliveryReturnService.processDeliveryReturn(request));
+
 		assertEquals("Could not establish connection", exception.getMessage());
 	}
 
-	private DeliveryReturnRequest buildDeliveryReturnRequest(ProcessType processType,
-			DeviceInformation deviceInformation, List<DeliveryReturnDetails> deliveryReturnDetails) {
-		return new DeliveryReturnRequest(null, processType, deviceInformation, deliveryReturnDetails);
-	}
-
-	private List<DeliveryReturnDetails> buildReturnDetails(Long parcelId, DeliveryStatus deliveryStatus,
-			String depotCode, String supplierCode, String token) {
-
-		final DeliveryReturnDetails deliveryReturnDetails = DeliveryReturnDetails.builder()
-				.deliveryStatus(deliveryStatus)
-				.trackingNumber(new TrackingNumber("TN-" + parcelId))
-				.supplierCode(new SupplierCode(supplierCode))
-				.departmentCode(new DepartmentCode(depotCode))
-				.build();
-
-		return List.of(deliveryReturnDetails);
+	private DeliveryReturnRequestDto request() {
+		return new DeliveryReturnRequestDto(
+				new ProcessIdDto(UUID.fromString("4f6e2a8c-1b3d-4c5e-9f70-0a1b2c3d4e5f"), null), ProcessTypeDto.RETURN,
+				new DeviceInformationDto(new DeviceIdDto("device-1"), new DepartmentCodeDto("KT1"), new VersionDto("1"),
+						new UsernameDto("s-soja"), null, null),
+				List.of(new DeliveryReturnDetailsDto(new TrackingNumber("TN-1"), DeliveryStatusDto.RETURN,
+						new DepartmentCodeDto("KT1"), new SupplierCodeDto("abc"), new ReturnTokenDto("123456"))));
 	}
 }

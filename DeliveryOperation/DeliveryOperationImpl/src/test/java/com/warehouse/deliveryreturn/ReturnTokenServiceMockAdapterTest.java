@@ -2,30 +2,17 @@ package com.warehouse.deliveryreturn;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
-
 import org.junit.jupiter.api.Test;
 
-import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.deliveryreturn.domain.model.ReturnTokenRequest;
-import com.warehouse.deliveryreturn.domain.vo.*;
+import com.warehouse.deliveryreturn.domain.vo.ReturnToken;
+import com.warehouse.deliveryreturn.domain.vo.ReturnTokenValidationRequest;
+import com.warehouse.deliveryreturn.domain.vo.ReturnTokenValidationResult;
 import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.ReturnTokenServiceMockAdapter;
 
 public class ReturnTokenServiceMockAdapterTest {
 
     private final ReturnTokenServiceMockAdapter adapter = new ReturnTokenServiceMockAdapter();
-
-    @Test
-    void shouldSignDeliveryReturn() {
-        final List<ReturnPackageRequest> requests = List.of(new ReturnPackageRequest(null, null, null, null, null));
-        final ReturnTokenRequest request = new ReturnTokenRequest(requests, new SupplierId(1L));
-        final ReturnTokenResponse response = adapter.sign(request);
-        assertThat(response.getDeliveryReturnSignatures())
-                .extracting(ReturnPackageResponse::getReturnToken)
-                .extracting(ReturnToken::value)
-                .containsExactly("12345");
-    }
 
     @Test
     void shouldValidateExistingReturnToken() {

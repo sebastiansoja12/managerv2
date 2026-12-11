@@ -7,7 +7,7 @@ import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.deliveryreturn.domain.port.secondary.ReturnShipmentServicePort;
+import com.warehouse.deliveryreturn.application.port.secondary.ReturnShipmentServicePort;
 import com.warehouse.deliveryreturn.domain.vo.ReturnShipmentIdentity;
 import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.ReturnShipmentRequestDto;
 import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.ReturnShipmentResponseDto;
@@ -15,7 +15,7 @@ import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.Shi
 import com.warehouse.xmlconverter.XmlToStringService;
 import com.warehouse.deliveryreturn.domain.vo.ShipmentReturnResult;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnResponseDto;
 
@@ -67,7 +67,7 @@ public class ReturnShipmentServiceAdapter implements ReturnShipmentServicePort {
         if (processId == null || processHubEventPublisher == null) {
             return;
         }
-        processHubEventPublisher.publish(new ProcessCommunicationEvent(
+        processHubEventPublisher.publish(new ShipmentReturnCommunicationEvent(
                 processId,
                 ServiceType.DELIVERY_OPERATION,
                 ServiceType.SHIPMENT_MANAGEMENT,
