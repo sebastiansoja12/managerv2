@@ -46,6 +46,7 @@ import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPo
 import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPortImpl;
 import com.warehouse.logistics.application.port.secondary.ShipmentOutForDeliveryServicePort;
 import com.warehouse.logistics.application.service.ShipmentCollectDispatcher;
+import com.warehouse.logistics.application.service.ShipmentReturnDispatcher;
 import com.warehouse.logistics.application.service.ShipmentOutForDeliveryDispatcher;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.OutForDeliveryMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentOutForDeliveryServiceAdapter;
@@ -427,9 +428,13 @@ public class LogisticsConfiguration {
     }
 
     @Bean
-    public ShipmentReturnPort shipmentReturnPort(final DeliveryReturnServicePort deliveryReturnServicePort,
-                                                 final LogisticsService logisticsService) {
-        return new ShipmentReturnPortImpl(deliveryReturnServicePort, logisticsService);
+    public ShipmentReturnPort shipmentReturnPort(final ShipmentReturnDispatcher shipmentReturnDispatcher) {
+        return new ShipmentReturnPortImpl(shipmentReturnDispatcher);
+    }
+
+    @Bean
+    public ShipmentReturnDispatcher shipmentReturnDispatcher(final DeliveryReturnServicePort deliveryReturnServicePort) {
+        return new ShipmentReturnDispatcher(deliveryReturnServicePort);
     }
 
     @Bean
@@ -444,22 +449,28 @@ public class LogisticsConfiguration {
 
     @Bean
     public DeliveryRejectServicePort deliveryRejectServicePort(final DeliveryRejectService deliveryRejectService,
-                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper) {
+                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper,
+                                                               final ProcessHubEventPublisher processHubEventPublisher,
+                                                               final XmlToStringService xmlToStringService) {
         return new DeliveryRejectServiceAdapter(deliveryRejectService,
-                new DeliveryRejectDtoMapper(deviceInformationDtoMapper));
+                new DeliveryRejectDtoMapper(deviceInformationDtoMapper), processHubEventPublisher, xmlToStringService);
     }
 
     @Bean
     public DeliveryReturnServicePort deliveryReturnServicePort(final DeliveryReturnService deliveryReturnService,
-                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper) {
+                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper,
+                                                               final ProcessHubEventPublisher processHubEventPublisher,
+                                                               final XmlToStringService xmlToStringService) {
         return new DeliveryReturnServiceAdapter(deliveryReturnService,
-                new DeliveryReturnDtoMapper(deviceInformationDtoMapper));
+                new DeliveryReturnDtoMapper(deviceInformationDtoMapper), processHubEventPublisher, xmlToStringService);
     }
 
     @Bean
     public DeliveryMissedServicePort deliveryMissedServicePort(final DeliveryMissedService deliveryMissedService,
-                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper) {
+                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper,
+                                                               final ProcessHubEventPublisher processHubEventPublisher,
+                                                               final XmlToStringService xmlToStringService) {
         return new DeliveryMissedServiceAdapter(deliveryMissedService,
-                new DeliveryMissedDtoMapper(deviceInformationDtoMapper));
+                new DeliveryMissedDtoMapper(deviceInformationDtoMapper), processHubEventPublisher, xmlToStringService);
     }
 }
