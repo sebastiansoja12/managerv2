@@ -42,13 +42,13 @@ public class ShipmentCollectDispatcher {
         try {
             final ShipmentCollectResult result = deliveryCollectServicePort.collect(command);
             final long collected = result.details().stream().filter(ShipmentCollectDetail::collected).count();
-            processHubServicePort.registerCommunication(new ProcessCommunication(command.processId(),
+            processHubServicePort.registerDeliveryCollect(new ProcessCommunication(command.processId(),
                     ProcessType.COLLECT, ServiceType.DELIVERY_OPERATION, request,
                     "DeliveryCollectResponse{collected=%d, failed=%d}"
                             .formatted(collected, result.details().size() - collected), null));
             return result;
         } catch (final RuntimeException exception) {
-            processHubServicePort.registerCommunication(new ProcessCommunication(command.processId(),
+            processHubServicePort.registerDeliveryCollect(new ProcessCommunication(command.processId(),
                     ProcessType.COLLECT, ServiceType.DELIVERY_OPERATION, request, null, exception.getMessage()));
             throw exception;
         }
@@ -63,14 +63,14 @@ public class ShipmentCollectDispatcher {
         try {
             deliveryServicePort.assignShipmentSupplier(detail.shipmentId(), supplier.supplierId(),
                     supplier.vehicleId());
-            processHubServicePort.registerCommunication(new ProcessCommunication(processId, ProcessType.COLLECT,
+            processHubServicePort.registerSupplierAssignment(new ProcessCommunication(processId, ProcessType.COLLECT,
                     ServiceType.DELIVERY_OPERATION, request,
                     "AssignShipmentSupplierResponse{shipmentId=%s, assigned=true}"
                             .formatted(detail.shipmentId().getValue()), null));
         } catch (final RuntimeException exception) {
             log.warn("Supplier {} could not be assigned to delivery of shipment {}: {}",
                     supplier.supplierId().value(), detail.shipmentId().getValue(), exception.getMessage());
-            processHubServicePort.registerCommunication(new ProcessCommunication(processId, ProcessType.COLLECT,
+            processHubServicePort.registerSupplierAssignment(new ProcessCommunication(processId, ProcessType.COLLECT,
                     ServiceType.DELIVERY_OPERATION, request, null, exception.getMessage()));
         }
     }

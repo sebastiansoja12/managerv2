@@ -58,7 +58,7 @@ class ShipmentHandoverPortImplTest {
         verify(deliveryServicePort).completeShipmentDelivery(new ShipmentId(100L), true, "Jan Kowalski", "<svg/>");
         verify(deliveryServicePort, never()).completeShipmentDelivery(eq(null), anyBoolean(), any(), any());
         final ArgumentCaptor<ProcessCommunication> communication = ArgumentCaptor.forClass(ProcessCommunication.class);
-        verify(processHubServicePort).registerCommunication(communication.capture());
+        verify(processHubServicePort).registerDeliveryCompletion(communication.capture());
         assertEquals(PROCESS_ID, communication.getValue().processId());
         assertEquals(ProcessType.HANDOVER, communication.getValue().processType());
         assertNull(communication.getValue().faultDescription());
@@ -82,7 +82,7 @@ class ShipmentHandoverPortImplTest {
         assertEquals("Recipient signature is required for this delivery", result.details().getFirst().errorMessage());
         assertEquals(new ShipmentId(100L), result.details().getFirst().shipmentId());
         final ArgumentCaptor<ProcessCommunication> communication = ArgumentCaptor.forClass(ProcessCommunication.class);
-        verify(processHubServicePort).registerCommunication(communication.capture());
+        verify(processHubServicePort).registerDeliveryCompletion(communication.capture());
         assertEquals("Recipient signature is required for this delivery", communication.getValue().faultDescription());
         assertNull(communication.getValue().response());
     }

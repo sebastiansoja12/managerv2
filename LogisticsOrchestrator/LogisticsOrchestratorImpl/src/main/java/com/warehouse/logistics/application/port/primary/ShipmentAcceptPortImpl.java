@@ -57,7 +57,7 @@ public class ShipmentAcceptPortImpl implements ShipmentAcceptPort {
                                        final String request,
                                        final String response,
                                        final String faultDescription) {
-        processHubServicePort.registerCommunication(new ProcessCommunication(processId, ProcessType.ACCEPT,
+        processHubServicePort.registerShipmentAcceptance(new ProcessCommunication(processId, ProcessType.ACCEPT,
                 ServiceType.SHIPMENT_MANAGEMENT, request, response, faultDescription));
     }
 }

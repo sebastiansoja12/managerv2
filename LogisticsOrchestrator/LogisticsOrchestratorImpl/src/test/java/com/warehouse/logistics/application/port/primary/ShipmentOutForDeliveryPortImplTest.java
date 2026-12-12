@@ -75,7 +75,7 @@ class ShipmentOutForDeliveryPortImplTest {
         assertFalse(result.allSentOut());
         verify(shipmentOutForDeliveryServicePort).sendOutForDelivery(ASSIGNED);
         verify(shipmentOutForDeliveryServicePort, never()).sendOutForDelivery(FOREIGN);
-        verify(processHubServicePort, times(2)).registerCommunication(any(ProcessCommunication.class));
+        verify(processHubServicePort, times(2)).registerShipmentOutForDelivery(any(ProcessCommunication.class));
     }
 
     @Test

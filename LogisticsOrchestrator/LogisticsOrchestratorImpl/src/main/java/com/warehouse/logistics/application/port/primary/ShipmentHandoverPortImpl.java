@@ -69,7 +69,7 @@ public class ShipmentHandoverPortImpl implements ShipmentHandoverPort {
                                        final String request,
                                        final String response,
                                        final String faultDescription) {
-        processHubServicePort.registerCommunication(new ProcessCommunication(processId, ProcessType.HANDOVER,
+        processHubServicePort.registerDeliveryCompletion(new ProcessCommunication(processId, ProcessType.HANDOVER,
                 ServiceType.LOGISTICS_ORCHESTRATOR, request, response, faultDescription));
     }
 }

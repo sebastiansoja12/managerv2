@@ -15,7 +15,8 @@ import com.warehouse.palletmanagement.api.dto.PalletScanResponseDto;
 import com.warehouse.palletmanagement.api.dto.PalletUnloadRequestDto;
 import com.warehouse.palletmanagement.api.dto.PalletUnloadResponseDto;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
+import com.warehouse.process.infrastructure.event.PalletScanCommunicationEvent;
+import com.warehouse.process.infrastructure.event.PalletUnloadCommunicationEvent;
 
 import java.time.LocalDateTime;
 
@@ -34,7 +35,7 @@ public class PalletScanServiceAdapter implements PalletScanServicePort {
     public PalletScanOutcome scan(final PalletScanCommand command) {
         final PalletScanResponseDto response = this.palletApiService.scan(
                 new PalletScanRequestDto(command.trackingNumber()));
-        this.processHubEventPublisher.publish(new ProcessCommunicationEvent(
+        this.processHubEventPublisher.publish(new PalletScanCommunicationEvent(
                 command.processId(),
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 ServiceType.PALLET_HANDLING_MANAGER,
@@ -62,7 +63,7 @@ public class PalletScanServiceAdapter implements PalletScanServicePort {
     public PalletUnloadOutcome unload(final PalletUnloadCommand command) {
         final PalletUnloadResponseDto response = this.palletApiService.unload(
                 new PalletUnloadRequestDto(command.trackingNumber()));
-        this.processHubEventPublisher.publish(new ProcessCommunicationEvent(
+        this.processHubEventPublisher.publish(new PalletUnloadCommunicationEvent(
                 command.processId(),
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 ServiceType.PALLET_HANDLING_MANAGER,

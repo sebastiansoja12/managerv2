@@ -55,7 +55,7 @@ class ShipmentCollectDispatcherTest {
 
         assertSame(collectResult, dispatcher.collect(command));
 
-        verify(processHubServicePort).registerCommunication(new ProcessCommunication(PROCESS_ID, ProcessType.COLLECT,
+        verify(processHubServicePort).registerDeliveryCollect(new ProcessCommunication(PROCESS_ID, ProcessType.COLLECT,
                 ServiceType.DELIVERY_OPERATION, "DeliveryCollectRequest{trackingNumbers=[TRK-001, TRK-002]}",
                 "DeliveryCollectResponse{collected=1, failed=1}", null));
     }
@@ -67,7 +67,7 @@ class ShipmentCollectDispatcherTest {
 
         assertSame(failure, assertThrows(IllegalStateException.class, () -> dispatcher.collect(command)));
 
-        verify(processHubServicePort).registerCommunication(new ProcessCommunication(PROCESS_ID, ProcessType.COLLECT,
+        verify(processHubServicePort).registerDeliveryCollect(new ProcessCommunication(PROCESS_ID, ProcessType.COLLECT,
                 ServiceType.DELIVERY_OPERATION, "DeliveryCollectRequest{trackingNumbers=[TRK-001, TRK-002]}",
                 null, "Delivery operation unavailable"));
     }
@@ -77,7 +77,7 @@ class ShipmentCollectDispatcherTest {
         dispatcher.assignSupplier(PROCESS_ID, collectedDetail, SUPPLIER);
 
         verify(deliveryServicePort).assignShipmentSupplier(SHIPMENT_ID, SUPPLIER.supplierId(), SUPPLIER.vehicleId());
-        verify(processHubServicePort).registerCommunication(new ProcessCommunication(PROCESS_ID, ProcessType.COLLECT,
+        verify(processHubServicePort).registerSupplierAssignment(new ProcessCommunication(PROCESS_ID, ProcessType.COLLECT,
                 ServiceType.DELIVERY_OPERATION, "AssignShipmentSupplierRequest{shipmentId=100, supplierId=4, vehicleId=9}",
                 "AssignShipmentSupplierResponse{shipmentId=100, assigned=true}", null));
     }
@@ -89,7 +89,7 @@ class ShipmentCollectDispatcherTest {
 
         dispatcher.assignSupplier(PROCESS_ID, collectedDetail, SUPPLIER);
 
-        verify(processHubServicePort).registerCommunication(new ProcessCommunication(PROCESS_ID, ProcessType.COLLECT,
+        verify(processHubServicePort).registerSupplierAssignment(new ProcessCommunication(PROCESS_ID, ProcessType.COLLECT,
                 ServiceType.DELIVERY_OPERATION, "AssignShipmentSupplierRequest{shipmentId=100, supplierId=4, vehicleId=9}",
                 null, "Delivery cannot be modified"));
     }

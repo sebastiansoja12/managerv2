@@ -41,7 +41,7 @@ public class ShipmentOutForDeliveryDispatcher {
             final ShipmentId shipmentId = shipmentOutForDeliveryServicePort.findShipmentId(trackingNumber);
             deliveryServicePort.getCourierAssignment(shipmentId).ensureCanBeSentOutBy(courierId);
             shipmentOutForDeliveryServicePort.sendOutForDelivery(trackingNumber);
-            processHubServicePort.registerCommunication(new ProcessCommunication(processId,
+            processHubServicePort.registerShipmentOutForDelivery(new ProcessCommunication(processId,
                     ProcessType.OUT_FOR_DELIVERY, ServiceType.SHIPMENT_MANAGEMENT, request,
                     "SendShipmentOutForDeliveryResponse{shipmentId=%s}".formatted(shipmentId.getValue()), null));
             log.info("Shipment {} sent out for delivery by courier {}", shipmentId.getValue(), courierId.value());
@@ -49,7 +49,7 @@ public class ShipmentOutForDeliveryDispatcher {
         } catch (final RuntimeException exception) {
             log.warn("Shipment with tracking number {} could not be sent out for delivery: {}",
                     trackingNumber.value(), exception.getMessage());
-            processHubServicePort.registerCommunication(new ProcessCommunication(processId,
+            processHubServicePort.registerShipmentOutForDelivery(new ProcessCommunication(processId,
                     ProcessType.OUT_FOR_DELIVERY, ServiceType.SHIPMENT_MANAGEMENT, request, null,
                     exception.getMessage()));
             return ShipmentOutForDeliveryDetail.failed(trackingNumber, exception.getMessage());
