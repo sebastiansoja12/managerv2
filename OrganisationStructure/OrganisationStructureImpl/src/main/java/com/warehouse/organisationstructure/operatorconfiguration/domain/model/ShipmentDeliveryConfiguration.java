@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
 public class ShipmentDeliveryConfiguration {
-    private boolean requireDeliveryToken;
+    private boolean requireHandoverToken;
     private ProofOfDeliveryMode proofOfDelivery;
     private int maxDeliveryAttempts;
     private boolean allowNeighbourDelivery;
@@ -11,13 +11,13 @@ public class ShipmentDeliveryConfiguration {
     public ShipmentDeliveryConfiguration() {
     }
 
-    public ShipmentDeliveryConfiguration(final boolean requireDeliveryToken,
+    public ShipmentDeliveryConfiguration(final boolean requireHandoverToken,
                                          final ProofOfDeliveryMode proofOfDelivery,
                                          final int maxDeliveryAttempts,
                                          final boolean allowNeighbourDelivery,
                                          final boolean allowSafePlaceDelivery,
                                          final boolean redirectToPickupPointAfterFailure) {
-        this.requireDeliveryToken = requireDeliveryToken;
+        this.requireHandoverToken = requireHandoverToken;
         this.proofOfDelivery = proofOfDelivery;
         this.maxDeliveryAttempts = maxDeliveryAttempts;
         this.allowNeighbourDelivery = allowNeighbourDelivery;
@@ -29,7 +29,7 @@ public class ShipmentDeliveryConfiguration {
         return new ShipmentDeliveryConfiguration(false, ProofOfDeliveryMode.SIGNATURE, 2, false, false, true);
     }
 
-    public boolean isRequireDeliveryToken() { return requireDeliveryToken; }
+    public boolean isRequireHandoverToken() { return requireHandoverToken; }
     public ProofOfDeliveryMode getProofOfDelivery() { return proofOfDelivery; }
     public int getMaxDeliveryAttempts() { return maxDeliveryAttempts; }
     public boolean isAllowNeighbourDelivery() { return allowNeighbourDelivery; }

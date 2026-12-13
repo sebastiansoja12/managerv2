@@ -172,4 +172,6 @@
     <include file="changes/2026-12-09-return-request-code.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-09-return-request-mail-templates.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-09-return-processing-operator.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-13-operator-require-handover-token.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-13-handover-code-mail-templates.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

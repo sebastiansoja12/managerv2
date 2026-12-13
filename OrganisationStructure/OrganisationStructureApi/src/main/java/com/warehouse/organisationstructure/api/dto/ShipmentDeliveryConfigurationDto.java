@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.api.dto;
 
 public record ShipmentDeliveryConfigurationDto(
-        boolean requireDeliveryToken,
+        boolean requireHandoverToken,
         ProofOfDeliveryModeDto proofOfDelivery,
         int maxDeliveryAttempts,
         boolean allowNeighbourDelivery,

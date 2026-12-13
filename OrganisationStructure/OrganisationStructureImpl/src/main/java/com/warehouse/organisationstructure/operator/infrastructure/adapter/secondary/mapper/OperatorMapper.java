@@ -1017,7 +1017,7 @@ public final class OperatorMapper {
             return null;
         }
         return new ShipmentDeliveryConfiguration(
-                configuration.requireDeliveryToken(),
+                configuration.requireHandoverToken(),
                 configuration.proofOfDelivery() != null
                         ? ProofOfDeliveryMode.valueOf(configuration.proofOfDelivery().name())
                         : null,
@@ -1033,7 +1033,7 @@ public final class OperatorMapper {
             return null;
         }
         return new ShipmentDeliveryConfigurationDto(
-                configuration.isRequireDeliveryToken(),
+                configuration.isRequireHandoverToken(),
                 configuration.getProofOfDelivery() != null
                         ? ProofOfDeliveryModeDto.valueOf(configuration.getProofOfDelivery().name())
                         : null,
