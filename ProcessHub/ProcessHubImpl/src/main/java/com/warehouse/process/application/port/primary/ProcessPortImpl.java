@@ -20,6 +20,7 @@ import com.warehouse.process.domain.event.ProcessDeliveryRejected;
 import com.warehouse.process.domain.event.ProcessDeliveryReturned;
 import com.warehouse.process.domain.event.ProcessDeviceValidated;
 import com.warehouse.process.domain.event.ProcessFinished;
+import com.warehouse.process.domain.event.ProcessHandoverTokenVerified;
 import com.warehouse.process.domain.event.ProcessPalletScanned;
 import com.warehouse.process.domain.event.ProcessPalletUnloaded;
 import com.warehouse.process.domain.event.ProcessResponseChanged;
@@ -33,6 +34,7 @@ import com.warehouse.process.domain.event.ProcessShipmentReturned;
 import com.warehouse.process.domain.event.ProcessShipmentSentOutForDelivery;
 import com.warehouse.process.domain.event.ProcessShipmentUpdated;
 import com.warehouse.process.domain.event.ProcessSupplierAssigned;
+import com.warehouse.process.domain.event.ProcessOperatorConfigurationRetrieved;
 import com.warehouse.process.domain.event.ProcessSupplierConfigurationRetrieved;
 import com.warehouse.process.domain.model.ProcessLog;
 import com.warehouse.process.domain.model.ProcessLogFactory;
@@ -195,6 +197,16 @@ public class ProcessPortImpl implements ProcessPort {
     }
 
     @Override
+    public void registerOperatorConfiguration(final RegisterServiceExchangeCommand command) {
+        final Instant now = Instant.now(this.clock);
+        this.inFlightProcessService.change(command.processId(),
+                processLog -> processLog.registerOperatorConfiguration(command.exchange(),
+                        this.currentUserServicePort.getCurrentUserId(), now),
+                processLog -> new ProcessOperatorConfigurationRetrieved(processLog.snapshot(), command.exchange(),
+                        now));
+    }
+
+    @Override
     public void registerShipmentAcceptance(final RegisterServiceExchangeCommand command) {
         final Instant now = Instant.now(this.clock);
         this.inFlightProcessService.change(command.processId(),
@@ -228,6 +240,15 @@ public class ProcessPortImpl implements ProcessPort {
                 processLog -> processLog.registerShipmentHandover(command.exchange(),
                         this.currentUserServicePort.getCurrentUserId(), now),
                 processLog -> new ProcessShipmentHandedOver(processLog.snapshot(), command.exchange(), now));
+    }
+
+    @Override
+    public void registerHandoverTokenVerification(final RegisterServiceExchangeCommand command) {
+        final Instant now = Instant.now(this.clock);
+        this.inFlightProcessService.change(command.processId(),
+                processLog -> processLog.registerHandoverTokenVerification(command.exchange(),
+                        this.currentUserServicePort.getCurrentUserId(), now),
+                processLog -> new ProcessHandoverTokenVerified(processLog.snapshot(), command.exchange(), now));
     }
 
     @Override

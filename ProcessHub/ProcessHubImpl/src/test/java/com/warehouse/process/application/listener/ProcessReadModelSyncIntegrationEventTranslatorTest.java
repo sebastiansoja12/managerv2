@@ -18,6 +18,7 @@ import com.warehouse.process.domain.event.ProcessDeliveryRejected;
 import com.warehouse.process.domain.event.ProcessDeliveryReturned;
 import com.warehouse.process.domain.event.ProcessDeviceValidated;
 import com.warehouse.process.domain.event.ProcessFinished;
+import com.warehouse.process.domain.event.ProcessHandoverTokenVerified;
 import com.warehouse.process.domain.event.ProcessPalletScanned;
 import com.warehouse.process.domain.event.ProcessPalletUnloaded;
 import com.warehouse.process.domain.event.ProcessResponseChanged;
@@ -31,6 +32,7 @@ import com.warehouse.process.domain.event.ProcessShipmentReturned;
 import com.warehouse.process.domain.event.ProcessShipmentSentOutForDelivery;
 import com.warehouse.process.domain.event.ProcessShipmentUpdated;
 import com.warehouse.process.domain.event.ProcessSupplierAssigned;
+import com.warehouse.process.domain.event.ProcessOperatorConfigurationRetrieved;
 import com.warehouse.process.domain.event.ProcessSupplierConfigurationRetrieved;
 import com.warehouse.process.domain.vo.ProcessLogSnapshot;
 import com.warehouse.process.infrastructure.adapter.primary.mapper.ProcessReadModelSnapshotMapper;
@@ -90,10 +92,12 @@ class ProcessReadModelSyncIntegrationEventTranslatorTest {
                 new ProcessDeliveryCompleted(snapshot, null, CREATED_AT),
                 new ProcessSupplierAssigned(snapshot, null, CREATED_AT),
                 new ProcessSupplierConfigurationRetrieved(snapshot, null, CREATED_AT),
+                new ProcessOperatorConfigurationRetrieved(snapshot, null, CREATED_AT),
                 new ProcessShipmentAccepted(snapshot, null, CREATED_AT),
                 new ProcessShipmentSentOutForDelivery(snapshot, null, CREATED_AT),
                 new ProcessShipmentCollected(snapshot, null, CREATED_AT),
                 new ProcessShipmentHandedOver(snapshot, null, CREATED_AT),
+                new ProcessHandoverTokenVerified(snapshot, null, CREATED_AT),
                 new ProcessReturnTokenValidated(snapshot, null, CREATED_AT),
                 new ProcessReturnTokenRedeemed(snapshot, null, CREATED_AT),
                 new ProcessFinished(snapshot, CREATED_AT)).forEach(event ->

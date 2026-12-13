@@ -25,6 +25,7 @@ import com.warehouse.process.infrastructure.event.DeliveryCompletionCommunicatio
 import com.warehouse.process.infrastructure.event.DeliveryMissedCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryRejectCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryReturnCommunicationEvent;
+import com.warehouse.process.infrastructure.event.HandoverTokenVerificationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.PalletScanCommunicationEvent;
 import com.warehouse.process.infrastructure.event.PalletUnloadCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ProcessDeviceValidatedEvent;
@@ -42,6 +43,7 @@ import com.warehouse.process.infrastructure.event.ShipmentHandoverCommunicationE
 import com.warehouse.process.infrastructure.event.ShipmentOutForDeliveryCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
+import com.warehouse.process.infrastructure.event.OperatorConfigurationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierConfigurationCommunicationEvent;
 
 @Component
@@ -167,6 +169,12 @@ public class ProcessResourceEventListener {
     }
 
     @EventListener
+    public void handle(final OperatorConfigurationCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerOperatorConfiguration(RequestMapper.map(event));
+    }
+
+    @EventListener
     public void handle(final ShipmentAcceptanceCommunicationEvent event) {
         logEvent(event);
         this.processPort.registerShipmentAcceptance(RequestMapper.map(event));
@@ -188,6 +196,12 @@ public class ProcessResourceEventListener {
     public void handle(final ShipmentHandoverCommunicationEvent event) {
         logEvent(event);
         this.processPort.registerShipmentHandover(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final HandoverTokenVerificationCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerHandoverTokenVerification(RequestMapper.map(event));
     }
 
     @EventListener

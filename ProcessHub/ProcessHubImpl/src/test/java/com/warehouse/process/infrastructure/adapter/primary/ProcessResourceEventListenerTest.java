@@ -29,6 +29,7 @@ import com.warehouse.process.infrastructure.event.DeliveryCompletionCommunicatio
 import com.warehouse.process.infrastructure.event.DeliveryMissedCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryRejectCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryReturnCommunicationEvent;
+import com.warehouse.process.infrastructure.event.HandoverTokenVerificationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.PalletScanCommunicationEvent;
 import com.warehouse.process.infrastructure.event.PalletUnloadCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ReturnTokenRedemptionCommunicationEvent;
@@ -40,6 +41,7 @@ import com.warehouse.process.infrastructure.event.ShipmentHandoverCommunicationE
 import com.warehouse.process.infrastructure.event.ShipmentOutForDeliveryCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
+import com.warehouse.process.infrastructure.event.OperatorConfigurationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierConfigurationCommunicationEvent;
 
 class ProcessResourceEventListenerTest {
@@ -107,6 +109,9 @@ class ProcessResourceEventListenerTest {
                 arguments(new SupplierConfigurationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, CREATED_AT,
                                 "request", "response", "fault"),
                         (Consumer<ProcessPort>) port -> port.registerSupplierConfiguration(COMMAND)),
+                arguments(new OperatorConfigurationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, CREATED_AT,
+                                "request", "response", "fault"),
+                        (Consumer<ProcessPort>) port -> port.registerOperatorConfiguration(COMMAND)),
                 arguments(new ShipmentAcceptanceCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, CREATED_AT,
                                 "request", "response", "fault"),
                         (Consumer<ProcessPort>) port -> port.registerShipmentAcceptance(COMMAND)),
@@ -119,6 +124,9 @@ class ProcessResourceEventListenerTest {
                 arguments(new ShipmentHandoverCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, CREATED_AT,
                                 "request", "response", "fault"),
                         (Consumer<ProcessPort>) port -> port.registerShipmentHandover(COMMAND)),
+                arguments(new HandoverTokenVerificationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, CREATED_AT,
+                                "request", "response", "fault"),
+                        (Consumer<ProcessPort>) port -> port.registerHandoverTokenVerification(COMMAND)),
                 arguments(new ReturnTokenValidationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, CREATED_AT,
                                 "request", "response", "fault"),
                         (Consumer<ProcessPort>) port -> port.registerReturnTokenValidation(COMMAND)),

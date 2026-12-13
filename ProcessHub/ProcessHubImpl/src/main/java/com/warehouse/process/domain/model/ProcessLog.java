@@ -159,6 +159,12 @@ public class ProcessLog {
         registerExchange(exchange, retrievedBy, now);
     }
 
+    public void registerOperatorConfiguration(final ServiceExchange exchange,
+                                              final UserId retrievedBy,
+                                              final Instant now) {
+        registerExchange(exchange, retrievedBy, now);
+    }
+
     public void registerShipmentAcceptance(final ServiceExchange exchange,
                                            final UserId acceptedBy,
                                            final Instant now) {
@@ -181,6 +187,12 @@ public class ProcessLog {
                                          final UserId handedOverBy,
                                          final Instant now) {
         registerExchange(exchange, handedOverBy, now);
+    }
+
+    public void registerHandoverTokenVerification(final ServiceExchange exchange,
+                                                  final UserId verifiedBy,
+                                                  final Instant now) {
+        registerExchange(exchange, verifiedBy, now);
     }
 
     public void registerReturnTokenValidation(final ServiceExchange exchange,

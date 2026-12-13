@@ -48,6 +48,7 @@ import com.warehouse.process.domain.event.ProcessDeliveryRejected;
 import com.warehouse.process.domain.event.ProcessDeliveryReturned;
 import com.warehouse.process.domain.event.ProcessExchangeRegistered;
 import com.warehouse.process.domain.event.ProcessFinished;
+import com.warehouse.process.domain.event.ProcessHandoverTokenVerified;
 import com.warehouse.process.domain.event.ProcessPalletScanned;
 import com.warehouse.process.domain.event.ProcessPalletUnloaded;
 import com.warehouse.process.domain.event.ProcessReturnTokenRedeemed;
@@ -59,6 +60,7 @@ import com.warehouse.process.domain.event.ProcessShipmentRejected;
 import com.warehouse.process.domain.event.ProcessShipmentReturned;
 import com.warehouse.process.domain.event.ProcessShipmentSentOutForDelivery;
 import com.warehouse.process.domain.event.ProcessSupplierAssigned;
+import com.warehouse.process.domain.event.ProcessOperatorConfigurationRetrieved;
 import com.warehouse.process.domain.event.ProcessSupplierConfigurationRetrieved;
 import com.warehouse.process.domain.model.ProcessLog;
 import com.warehouse.process.domain.model.ProcessLogFactory;
@@ -185,6 +187,9 @@ class ProcessPortImplTest {
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerSupplierConfiguration(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessSupplierConfigurationRetrieved.class, USER_ID),
+                arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerOperatorConfiguration(
+                                new RegisterServiceExchangeCommand(processId, EXCHANGE)),
+                        ProcessOperatorConfigurationRetrieved.class, USER_ID),
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerShipmentAcceptance(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessShipmentAccepted.class, USER_ID),
@@ -197,6 +202,9 @@ class ProcessPortImplTest {
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerShipmentHandover(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessShipmentHandedOver.class, USER_ID),
+                arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerHandoverTokenVerification(
+                                new RegisterServiceExchangeCommand(processId, EXCHANGE)),
+                        ProcessHandoverTokenVerified.class, USER_ID),
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerReturnTokenValidation(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessReturnTokenValidated.class, USER_ID),
