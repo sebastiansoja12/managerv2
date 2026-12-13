@@ -34,6 +34,8 @@ public enum ServiceType {
 
     MESSAGE_PROVIDER,
 
+    ORGANISATION_STRUCTURE,
+
     PALLET_HANDLING_MANAGER,
 
     PATH_FINDER,
