@@ -15,12 +15,14 @@ import com.warehouse.mail.infrastructure.adapter.primary.kafka.InvoiceMailKafkaL
 import com.warehouse.mail.infrastructure.adapter.primary.kafka.MailKafkaListener;
 import com.warehouse.mail.infrastructure.adapter.primary.kafka.SupplierMailKafkaListener;
 import com.warehouse.mail.infrastructure.adapter.primary.kafka.ClientReturnMailKafkaListener;
+import com.warehouse.mail.infrastructure.adapter.primary.kafka.HandoverTokenMailKafkaListener;
 import com.warehouse.mail.infrastructure.adapter.primary.kafka.UserInvitationMailKafkaListener;
 import com.warehouse.mail.infrastructure.adapter.primary.mapper.InvoiceMailRequestMapper;
 import com.warehouse.mail.infrastructure.adapter.primary.mapper.MailLocaleResolver;
 import com.warehouse.mail.infrastructure.adapter.primary.mapper.ShipmentMailRequestMapper;
 import com.warehouse.mail.infrastructure.adapter.primary.mapper.SupplierMailRequestMapper;
 import com.warehouse.mail.infrastructure.adapter.primary.mapper.ClientReturnMailRequestMapper;
+import com.warehouse.mail.infrastructure.adapter.primary.mapper.HandoverTokenMailRequestMapper;
 import com.warehouse.mail.infrastructure.adapter.primary.mapper.UserInvitationMailRequestMapper;
 import com.warehouse.mail.infrastructure.adapter.secondary.DisabledMailServiceAdapter;
 import com.warehouse.mail.infrastructure.adapter.secondary.MailAttachmentServiceAdapter;
@@ -121,6 +123,12 @@ public class MailConfiguration {
     public ClientReturnMailKafkaListener clientReturnMailKafkaListener(final MailPort mailPort,
                                                                        final MailLocaleResolver mailLocaleResolver) {
         return new ClientReturnMailKafkaListener(mailPort, new ClientReturnMailRequestMapper(mailLocaleResolver));
+    }
+
+    @Bean
+    public HandoverTokenMailKafkaListener handoverTokenMailKafkaListener(final MailPort mailPort,
+                                                                         final MailLocaleResolver mailLocaleResolver) {
+        return new HandoverTokenMailKafkaListener(mailPort, new HandoverTokenMailRequestMapper(mailLocaleResolver));
     }
 
     @Bean
