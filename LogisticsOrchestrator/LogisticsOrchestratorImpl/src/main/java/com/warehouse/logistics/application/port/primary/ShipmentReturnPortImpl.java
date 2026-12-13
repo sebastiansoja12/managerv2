@@ -1,26 +1,38 @@
 package com.warehouse.logistics.application.port.primary;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import com.warehouse.logistics.application.port.primary.command.ShipmentReturnCommand;
+import com.warehouse.logistics.application.port.primary.command.ShipmentReturnItem;
+import com.warehouse.logistics.application.port.primary.result.ShipmentReturnDetail;
 import com.warehouse.logistics.application.port.primary.result.ShipmentReturnResult;
-import com.warehouse.logistics.application.port.secondary.DeliveryReturnServicePort;
-import com.warehouse.logistics.application.service.LogisticsService;
+import com.warehouse.logistics.application.service.ShipmentReturnDispatcher;
 
 public class ShipmentReturnPortImpl implements ShipmentReturnPort {
 
-    private final DeliveryReturnServicePort deliveryReturnServicePort;
+    static final String RETURN_TOKEN_REQUIRED = "Return token is required";
 
-    private final LogisticsService logisticsService;
+    private final ShipmentReturnDispatcher shipmentReturnDispatcher;
 
-    public ShipmentReturnPortImpl(final DeliveryReturnServicePort deliveryReturnServicePort,
-                                final LogisticsService logisticsService) {
-        this.deliveryReturnServicePort = deliveryReturnServicePort;
-        this.logisticsService = logisticsService;
+    public ShipmentReturnPortImpl(final ShipmentReturnDispatcher shipmentReturnDispatcher) {
+        this.shipmentReturnDispatcher = shipmentReturnDispatcher;
     }
 
     @Override
     public ShipmentReturnResult returnShipments(final ShipmentReturnCommand command) {
-        final ShipmentReturnResult result = deliveryReturnServicePort.returnShipments(command);
-        logisticsService.save(result.deliveryAttempts());
-        return result;
+        final List<ShipmentReturnItem> itemsWithToken = command.items()
+                .stream()
+                .filter(ShipmentReturnItem::hasReturnToken)
+                .toList();
+        final List<ShipmentReturnDetail> dispatched = itemsWithToken.isEmpty()
+                ? List.of()
+                : shipmentReturnDispatcher.dispatch(command.withItems(itemsWithToken)).details();
+        final List<ShipmentReturnDetail> rejected = command.items()
+                .stream()
+                .filter(item -> !item.hasReturnToken())
+                .map(item -> ShipmentReturnDetail.failed(item, RETURN_TOKEN_REQUIRED))
+                .toList();
+        return new ShipmentReturnResult(Stream.concat(dispatched.stream(), rejected.stream()).toList());
     }
 }
