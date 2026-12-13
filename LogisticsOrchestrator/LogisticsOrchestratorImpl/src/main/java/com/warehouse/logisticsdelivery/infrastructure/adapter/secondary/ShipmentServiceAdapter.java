@@ -68,7 +68,7 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
 
     private DeliveryDerivationType derivationType(final ShipmentStatus sourceShipmentStatus) {
         return switch (sourceShipmentStatus) {
-            case RETURN -> DeliveryDerivationType.RETURN;
+            case RETURN, DELIVERY -> DeliveryDerivationType.RETURN;
             case REDIRECT -> DeliveryDerivationType.REDIRECT;
             default -> DeliveryDerivationType.SPLIT;
         };

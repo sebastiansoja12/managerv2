@@ -22,7 +22,7 @@ class ShipmentServiceAdapterTest {
     private final ShipmentServiceAdapter adapter = new ShipmentServiceAdapter(shipmentLogisticsApiService);
 
     @ParameterizedTest
-    @CsvSource({"RETURN, RETURN", "REDIRECT, REDIRECT", "CREATED, SPLIT"})
+    @CsvSource({"RETURN, RETURN", "DELIVERY, RETURN", "REDIRECT, REDIRECT", "CREATED, SPLIT"})
     void shouldMapSourceShipmentStatusToDerivationType(final ShipmentStatus sourceStatus,
                                                        final DeliveryDerivationType derivationType) {
         when(shipmentLogisticsApiService.findSourceShipment(new ShipmentId(11L)))
