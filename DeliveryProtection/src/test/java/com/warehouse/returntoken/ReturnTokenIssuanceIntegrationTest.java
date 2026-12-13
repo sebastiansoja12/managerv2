@@ -23,6 +23,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestConstructor;
 
+import com.warehouse.deliveryprotection.event.DeliveryProtectionIntegrationEventContext;
 import com.warehouse.deliveryprotection.identificator.OperatorId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.eventoutbox.configuration.EventOutboxConfiguration;
@@ -44,7 +45,6 @@ import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.domain.vo.ReturnTokenCode;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.ReturnTokenReadRepository;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.entity.ReturnTokenEntity;
-import com.warehouse.returntoken.infrastructure.adapter.secondary.event.ReturnTokenIntegrationEventContext;
 
 @SpringBootTest(classes = ReturnTokenIssuanceIntegrationTest.ReturnTokenIntegrationTestConfiguration.class,
         properties = {
@@ -78,7 +78,7 @@ class ReturnTokenIssuanceIntegrationTest {
     @EntityScan(basePackageClasses = {ReturnTokenEntity.class, OutboxEventEntity.class})
     @EnableJpaRepositories(basePackageClasses = {ReturnTokenReadRepository.class, OutboxEventJpaRepository.class})
     @Import({EventOutboxConfiguration.class, ReturnTokenConfiguration.class,
-            ReturnTokenIntegrationEventTranslator.class, ReturnTokenIntegrationEventContext.class})
+            ReturnTokenIntegrationEventTranslator.class, DeliveryProtectionIntegrationEventContext.class})
     static class ReturnTokenIntegrationTestConfiguration {
     }
 
