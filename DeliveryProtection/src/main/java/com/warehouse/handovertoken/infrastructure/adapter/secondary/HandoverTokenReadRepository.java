@@ -1,5 +1,6 @@
 package com.warehouse.handovertoken.infrastructure.adapter.secondary;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,6 +13,9 @@ import com.warehouse.handovertoken.infrastructure.adapter.secondary.entity.Hando
 
 public interface HandoverTokenReadRepository extends JpaRepository<HandoverTokenEntity, HandoverTokenId> {
     boolean existsByRequestId(final HandoverTokenRequestId requestId);
+
+    boolean existsByShipmentIdAndOperatorIdAndRequestedAtAfter(
+            final ShipmentId shipmentId, final OperatorId operatorId, final Instant requestedAt);
 
     Optional<HandoverTokenEntity> findFirstByShipmentIdAndOperatorIdOrderByRequestedAtDesc(
             final ShipmentId shipmentId, final OperatorId operatorId);

@@ -1,5 +1,6 @@
 package com.warehouse.handovertoken;
 
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,6 +22,14 @@ class InMemoryHandoverTokenRepository implements HandoverTokenRepository {
     @Override
     public boolean existsByRequestId(final HandoverTokenRequestId requestId) {
         return all().stream().anyMatch(handoverToken -> handoverToken.getRequestId().equals(requestId));
+    }
+
+    @Override
+    public boolean existsRequestedAfter(final ShipmentId shipmentId, final OperatorId operatorId,
+                                        final Instant requestedAt) {
+        return findLatestByShipmentId(shipmentId, operatorId)
+                .filter(handoverToken -> handoverToken.getRequestedAt().isAfter(requestedAt))
+                .isPresent();
     }
 
     @Override

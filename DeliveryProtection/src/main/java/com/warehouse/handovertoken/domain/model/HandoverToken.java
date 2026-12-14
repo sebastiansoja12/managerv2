@@ -121,6 +121,10 @@ public class HandoverToken {
         this.updatedAt = now;
     }
 
+    public boolean isRevoked() {
+        return HandoverTokenStatus.REVOKED.equals(status);
+    }
+
     public HandoverTokenState state() {
         return new HandoverTokenState(handoverTokenId, requestId, shipmentId, operatorId, tokenDigest, status,
                 failedAttempts, requestedAt, expiresAt, createdAt, updatedAt, consumedAt, revokedAt, lockedAt,

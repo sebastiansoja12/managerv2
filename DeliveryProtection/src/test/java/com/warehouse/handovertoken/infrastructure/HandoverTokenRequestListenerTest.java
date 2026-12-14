@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,8 +49,8 @@ class HandoverTokenRequestListenerTest {
     private static final String REQUEST = """
             {"requestId":"5f1d2c3e-1a2b-4c5d-8e9f-0a1b2c3d4e5f","shipmentId":{"value":1},
             "trackingNumber":{"value":"TRK-1"},"operatorId":{"value":7},"recipientEmail":"recipient@example.com",
-            "recipientFirstName":"Anna","recipientCountryCode":"PL","requestedAt":"2026-12-13T10:00:00Z"}
-            """;
+            "recipientFirstName":"Anna","recipientCountryCode":"PL","requestedAt":"%s"}
+            """.formatted(Instant.now().truncatedTo(ChronoUnit.SECONDS));
 
     private final RecordMessageConverter recordMessageConverter;
     private final HandoverTokenPort handoverTokenPort;

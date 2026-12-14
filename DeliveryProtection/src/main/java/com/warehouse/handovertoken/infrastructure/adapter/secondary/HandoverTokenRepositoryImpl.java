@@ -1,5 +1,6 @@
 package com.warehouse.handovertoken.infrastructure.adapter.secondary;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
@@ -24,6 +25,12 @@ public class HandoverTokenRepositoryImpl implements HandoverTokenRepository {
     @Override
     public boolean existsByRequestId(final HandoverTokenRequestId requestId) {
         return repository.existsByRequestId(requestId);
+    }
+
+    @Override
+    public boolean existsRequestedAfter(final ShipmentId shipmentId, final OperatorId operatorId,
+                                        final Instant requestedAt) {
+        return repository.existsByShipmentIdAndOperatorIdAndRequestedAtAfter(shipmentId, operatorId, requestedAt);
     }
 
     @Override

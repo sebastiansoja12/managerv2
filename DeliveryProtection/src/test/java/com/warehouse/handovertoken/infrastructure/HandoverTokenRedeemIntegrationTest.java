@@ -84,6 +84,12 @@ class HandoverTokenRedeemIntegrationTest {
         }
 
         @Override
+        public boolean existsRequestedAfter(final ShipmentId shipmentId, final OperatorId operatorId,
+                                            final Instant requestedAt) {
+            return false;
+        }
+
+        @Override
         public Optional<HandoverToken> findLatestByShipmentId(final ShipmentId shipmentId,
                                                                         final OperatorId operatorId) {
             final Optional<HandoverToken> found = delegate.findLatestByShipmentId(shipmentId, operatorId);

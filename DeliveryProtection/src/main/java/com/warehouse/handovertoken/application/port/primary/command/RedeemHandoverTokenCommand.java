@@ -10,4 +10,8 @@ public record RedeemHandoverTokenCommand(
         HandoverTokenCode code,
         OperatorId operatorId,
         UserId userId) {
+
+    public boolean hasCode() {
+        return code != null && code.value() != null && !code.value().isBlank();
+    }
 }

@@ -2,12 +2,14 @@ package com.warehouse.handovertoken;
 
 import static com.warehouse.handovertoken.HandoverTokenFixture.OPERATOR_ID;
 import static com.warehouse.handovertoken.HandoverTokenFixture.RECIPIENT;
-import static com.warehouse.handovertoken.HandoverTokenFixture.REQUESTED_AT;
+import static com.warehouse.handovertoken.HandoverTokenFixture.LIFETIME;
 import static com.warehouse.handovertoken.HandoverTokenFixture.SHIPMENT_ID;
 import static com.warehouse.handovertoken.HandoverTokenFixture.TRACKING_NUMBER;
 import static com.warehouse.handovertoken.HandoverTokenFixture.requestId;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
@@ -43,6 +45,8 @@ import com.warehouse.handovertoken.infrastructure.adapter.secondary.entity.Hando
         })
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class HandoverTokenIntegrationTest {
+
+    private static final Instant REQUESTED_AT = Instant.now().truncatedTo(ChronoUnit.SECONDS);
 
     private final HandoverTokenPort handoverTokenPort;
     private final HandoverTokenReadRepository handoverTokens;
@@ -91,7 +95,7 @@ class HandoverTokenIntegrationTest {
                 .contains("\"shipmentId\":{\"value\":1}", "\"operatorId\":{\"value\":7}",
                         "\"trackingNumber\":{\"value\":\"TRK-1\"}", "\"recipientEmail\":\"recipient@example.com\"")
                 .containsPattern("\"code\":\"\\d{6}\"")
-                .contains("\"expiresAt\":\"2026-12-14T10:00:00Z\"")
+                .contains("\"expiresAt\":\"" + REQUESTED_AT.plus(LIFETIME) + "\"")
                 .containsPattern("\"occurredAt\":\"\\d{4}-\\d{2}-\\d{2}T[\\d:.]+Z\"");
     }
 

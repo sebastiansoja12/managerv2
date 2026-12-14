@@ -3,7 +3,6 @@ package com.warehouse.handovertoken.domain.model;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
 
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
 import com.warehouse.deliveryprotection.identificator.OperatorId;
@@ -30,18 +29,17 @@ public class HandoverTokenFactory {
         this.codeHasher = codeHasher;
     }
 
-    public Optional<IssuedHandoverToken> create(final HandoverTokenRequestId requestId,
-                                                final ShipmentId shipmentId,
-                                                final OperatorId operatorId,
-                                                final Instant requestedAt) {
-        final Instant now = clock.instant();
-        final Instant expiresAt = requestedAt.plus(lifetime);
-        if (!expiresAt.isAfter(now)) {
-            return Optional.empty();
-        }
+    public boolean isExpired(final Instant requestedAt) {
+        return !requestedAt.plus(lifetime).isAfter(clock.instant());
+    }
+
+    public IssuedHandoverToken create(final HandoverTokenRequestId requestId,
+                                      final ShipmentId shipmentId,
+                                      final OperatorId operatorId,
+                                      final Instant requestedAt) {
         final HandoverTokenCode code = codeGenerator.generate();
         final HandoverToken handoverToken = HandoverToken.issue(requestId, shipmentId, operatorId,
-                codeHasher.hash(shipmentId, code), requestedAt, expiresAt, now);
-        return Optional.of(new IssuedHandoverToken(handoverToken, code));
+                codeHasher.hash(shipmentId, code), requestedAt, requestedAt.plus(lifetime), clock.instant());
+        return new IssuedHandoverToken(handoverToken, code);
     }
 }
