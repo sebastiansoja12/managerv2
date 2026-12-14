@@ -4,10 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,19 +22,29 @@ import com.warehouse.eventoutbox.publication.DomainEventTranslationBridge;
 import com.warehouse.eventoutbox.publication.IntegrationEventTranslationRegistry;
 import com.warehouse.commonassets.enumeration.CancellationReason;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
+import com.warehouse.commonassets.enumeration.CountryCode;
+import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.shipment.api.event.ShipmentHandedOverIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDeliveredIntegrationEvent;
+import com.warehouse.shipment.api.event.HandoverTokenRequestedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentOutForDeliveryIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentStatusChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
 import com.warehouse.shipment.api.event.snapshot.ShipmentDeliveryData;
 import com.warehouse.shipment.application.listener.ShipmentIntegrationEventTranslator;
+import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPort;
 import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
 import com.warehouse.shipment.domain.enumeration.PickupMethod;
+import com.warehouse.shipment.domain.event.ShipmentHandedOver;
 import com.warehouse.shipment.domain.event.ShipmentCanceled;
 import com.warehouse.shipment.domain.event.ShipmentCollected;
 import com.warehouse.shipment.domain.event.ShipmentCreated;
@@ -40,22 +55,31 @@ import com.warehouse.shipment.domain.event.ShipmentReturned;
 import com.warehouse.shipment.domain.event.ShipmentSent;
 import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
 import com.warehouse.shipment.domain.model.Shipment;
+import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
+import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
+import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentEventDataMapper;
 
 class ShipmentIntegrationEventTranslatorTest {
 
     private final List<IntegrationEvent> published = new ArrayList<>();
     private final Shipment shipment = DataTestCreator.shipment();
+    private final ShipmentConfigurationPort shipmentConfigurationPort = mock(ShipmentConfigurationPort.class);
+    private final OperatorContextProvider operatorContextProvider = () -> Optional.of(
+            new OperatorDetails(new OperatorId(7L), new UserId(3L), new DepartmentId(5L)));
 
     private DomainEventTranslationBridge bridge;
 
     @BeforeEach
     void setUp() {
         final IntegrationEventTranslationRegistry registry = new IntegrationEventTranslationRegistry();
+        when(this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration())
+                .thenReturn(OperatorShipmentConfiguration.defaults());
         registry.postProcessAfterInitialization(
-                new ShipmentIntegrationEventTranslator(new ShipmentEventDataMapper()), "shipmentTranslator");
+                new ShipmentIntegrationEventTranslator(new ShipmentEventDataMapper(), this.shipmentConfigurationPort,
+                        this.operatorContextProvider), "shipmentTranslator");
         this.bridge = new DomainEventTranslationBridge(registry, this.published::add);
     }
 
@@ -132,11 +156,142 @@ class ShipmentIntegrationEventTranslatorTest {
     }
 
     @Test
+    void shouldPublishStatusChangedAndHandedOverWithSignatureIdWhenShipmentIsHandedOver() {
+        final Instant handedOverAt = Instant.parse("2026-12-14T10:00:00Z");
+
+        this.bridge.onDomainEvent(new ShipmentHandedOver(this.shipment.snapshot(), this.shipment.snapshot(),
+                new SignatureId(55L), handedOverAt));
+
+        assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentHandedOverIntegrationEvent.class);
+        final ShipmentHandedOverIntegrationEvent event =
+                (ShipmentHandedOverIntegrationEvent) this.published.get(1);
+        assertEquals(this.shipment.getShipmentId(), event.shipmentId());
+        assertEquals(new SignatureId(55L), event.signatureId());
+        assertEquals(handedOverAt, event.handedOverAt());
+    }
+
+    @Test
     void shouldPublishStatusChangedAndOutForDeliveryWhenShipmentIsSentOutForDelivery() {
         this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(this.shipment.snapshot(), this.shipment.snapshot(),
                 Instant.now()));
 
         assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentOutForDeliveryIntegrationEvent.class);
+    }
+
+    @Test
+    void shouldRequestHandoverTokenWhenRequired() {
+        requireHandoverToken();
+        final Instant sentOutAt = Instant.parse("2026-12-13T10:00:00Z");
+
+        this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(this.shipment.snapshot(), this.shipment.snapshot(),
+                sentOutAt));
+
+        assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentOutForDeliveryIntegrationEvent.class,
+                HandoverTokenRequestedIntegrationEvent.class);
+        final HandoverTokenRequestedIntegrationEvent request =
+                (HandoverTokenRequestedIntegrationEvent) this.published.get(2);
+        assertThat(request.requestId()).isNotNull();
+        assertEquals(this.shipment.getShipmentId(), request.shipmentId());
+        assertEquals(this.shipment.snapshot().trackingNumber(), request.trackingNumber());
+        assertEquals(new OperatorId(7L), request.operatorId());
+        assertEquals("test@test.pl", request.recipientEmail());
+        assertEquals("test", request.recipientFirstName());
+        assertEquals("DE", request.recipientCountryCode());
+        assertEquals(sentOutAt, request.requestedAt());
+    }
+
+    @Test
+    void shouldRequestHandoverTokenWithNewRequestIdEachTimeShipmentIsSentOutForDelivery() {
+        requireHandoverToken();
+
+        this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(this.shipment.snapshot(), this.shipment.snapshot(),
+                Instant.now()));
+        this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(this.shipment.snapshot(), this.shipment.snapshot(),
+                Instant.now()));
+
+        final List<UUID> requestIds = this.published.stream()
+                .filter(HandoverTokenRequestedIntegrationEvent.class::isInstance)
+                .map(HandoverTokenRequestedIntegrationEvent.class::cast)
+                .map(HandoverTokenRequestedIntegrationEvent::requestId)
+                .toList();
+        assertThat(requestIds).hasSize(2).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void shouldNotRequestHandoverTokenWhenSwitchedOff() {
+        this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(this.shipment.snapshot(), this.shipment.snapshot(),
+                Instant.now()));
+
+        assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentOutForDeliveryIntegrationEvent.class);
+    }
+
+    @Test
+    void shouldNotRequestHandoverTokenWithoutRecipientEmail() {
+        requireHandoverToken();
+        final ShipmentSnapshot withoutEmail = shipmentWithRecipientEmail(null).snapshot();
+        final ShipmentSnapshot withBlankEmail = shipmentWithRecipientEmail(" ").snapshot();
+
+        this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(withoutEmail, withoutEmail, Instant.now()));
+        this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(withBlankEmail, withBlankEmail, Instant.now()));
+
+        assertThat(this.published).noneMatch(HandoverTokenRequestedIntegrationEvent.class::isInstance);
+        assertThat(this.published).hasSize(4);
+    }
+
+    @Test
+    void shouldNotExposeRecipientInRequestToString() {
+        requireHandoverToken();
+
+        this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(this.shipment.snapshot(), this.shipment.snapshot(),
+                Instant.now()));
+
+        assertThat(this.published.get(2).toString()).doesNotContain("test@test.pl").doesNotContain("recipientFirstName");
+    }
+
+    @Test
+    void shouldPublishOnlyOriginalEventsWhenConfigurationCannotBeRead() {
+        when(this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration())
+                .thenThrow(new IllegalStateException("recipient@example.com"));
+
+        this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(this.shipment.snapshot(), this.shipment.snapshot(),
+                Instant.now()));
+
+        assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentOutForDeliveryIntegrationEvent.class);
+    }
+
+    @Test
+    void shouldPublishOnlyOriginalEventsWhenOperatorContextIsMissing() {
+        requireHandoverToken();
+        final OperatorContextProvider missingContext = Optional::empty;
+        final IntegrationEventTranslationRegistry registry = new IntegrationEventTranslationRegistry();
+        registry.postProcessAfterInitialization(
+                new ShipmentIntegrationEventTranslator(new ShipmentEventDataMapper(), this.shipmentConfigurationPort,
+                        missingContext), "shipmentTranslator");
+
+        new DomainEventTranslationBridge(registry, this.published::add).onDomainEvent(new ShipmentSentOutForDelivery(
+                this.shipment.snapshot(), this.shipment.snapshot(), Instant.now()));
+
+        assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentOutForDeliveryIntegrationEvent.class);
+    }
+
+    private void requireHandoverToken() {
+        final OperatorShipmentConfiguration defaults = OperatorShipmentConfiguration.defaults();
+        when(this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration())
+                .thenReturn(new OperatorShipmentConfiguration(defaults.validationRules(), defaults.labelSettings(),
+                        defaults.limits(), defaults.workflowSettings(), defaults.trackingNumberRule(),
+                        defaults.notificationSettings(), false, defaults.features(), true));
+    }
+
+    private Shipment shipmentWithRecipientEmail(final String email) {
+        final Party recipient = DataTestCreator.recipient();
+        return ShipmentFixture.builder()
+                .shipmentId(DataTestCreator.shipmentId())
+                .sender(DataTestCreator.sender())
+                .recipient(new Party(recipient.getFirstName(), recipient.getLastName(), email,
+                        recipient.getTelephoneNumber(), "test", "00-000", "test", CountryCode.PL))
+                .price(DataTestCreator.money())
+                .trackingNumber(DataTestCreator.trackingNumber())
+                .build();
     }
 
     @Test
@@ -148,7 +303,8 @@ class ShipmentIntegrationEventTranslatorTest {
 
     private void assertPublished(final Class<?>... expectedTypes) {
         assertEquals(List.of(expectedTypes), this.published.stream().<Class<?>>map(Object::getClass).toList());
-        assertThat(this.published).allSatisfy(event -> assertEquals(this.shipment.getShipmentId(),
-                ((ShipmentChangedIntegrationEvent) event).payload().shipmentId()));
+        assertThat(this.published).filteredOn(ShipmentChangedIntegrationEvent.class::isInstance)
+                .allSatisfy(event -> assertEquals(this.shipment.getShipmentId(),
+                        ((ShipmentChangedIntegrationEvent) event).payload().shipmentId()));
     }
 }

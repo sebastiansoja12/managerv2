@@ -1267,9 +1267,11 @@ class ShipmentPortImplTest {
         shipment.notifyShipmentSent();
         when(this.shipmentRepository.findByTrackingNumber(trackingNumber)).thenReturn(shipment);
 
-        final ShipmentResult result = this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber));
+        final ShipmentResult result = this.shipmentPort.handOverShipment(
+                new ShipmentHandoverCommand(trackingNumber, new SignatureId(55L)));
 
-        final ShipmentStatusChanged event = publishedEvent(ShipmentStatusChanged.class);
+        final ShipmentHandedOver event = publishedEvent(ShipmentHandedOver.class);
+        assertEquals(new SignatureId(55L), event.getSignatureId());
         assertEquals(ShipmentStatus.HANDOVER, shipment.getShipmentStatus());
         assertEquals(ShipmentStatus.HANDOVER, result.snapshot().shipmentStatus());
         assertEquals(ShipmentStatus.SENT, event.getPreviousSnapshot().orElseThrow().shipmentStatus());
@@ -1287,7 +1289,7 @@ class ShipmentPortImplTest {
         shipment.handOver();
         when(this.shipmentRepository.findByTrackingNumber(trackingNumber)).thenReturn(shipment);
 
-        final ShipmentResult result = this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber));
+        final ShipmentResult result = this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber, null));
 
         assertEquals(ShipmentStatus.HANDOVER, result.snapshot().shipmentStatus());
         verify(this.shipmentRepository, never()).createOrUpdate(any());
@@ -1300,7 +1302,7 @@ class ShipmentPortImplTest {
         when(this.shipmentRepository.findByTrackingNumber(trackingNumber)).thenReturn(plannedShipment());
 
         assertThrows(com.warehouse.shipment.domain.exception.ShipmentModificationException.class,
-                () -> this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber)));
+                () -> this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber, null)));
 
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verify(this.domainEventPublisher, never()).publish(any(DomainEvent.class));

@@ -14,7 +14,8 @@ public record OperatorShipmentConfiguration(
         TrackingNumberRule trackingNumberRule,
         ShipmentNotificationSettings notificationSettings,
         boolean paymentsEnabled,
-        Set<Feature> features
+        Set<Feature> features,
+        boolean handoverTokenRequired
 ) {
 
     private static final OperatorShipmentConfiguration DEFAULT = new OperatorShipmentConfiguration(
@@ -25,7 +26,8 @@ public record OperatorShipmentConfiguration(
             TrackingNumberRule.defaults(),
             ShipmentNotificationSettings.defaults(),
             false,
-            EnumSet.allOf(Feature.class)
+            EnumSet.allOf(Feature.class),
+            false
     );
 
     public OperatorShipmentConfiguration {
@@ -36,6 +38,18 @@ public record OperatorShipmentConfiguration(
         trackingNumberRule = Objects.requireNonNullElse(trackingNumberRule, TrackingNumberRule.defaults());
         notificationSettings = Objects.requireNonNullElse(notificationSettings, ShipmentNotificationSettings.defaults());
         features = features == null ? Set.copyOf(EnumSet.allOf(Feature.class)) : Set.copyOf(features);
+    }
+
+    public OperatorShipmentConfiguration(final ShipmentValidationRules validationRules,
+                                         final ShipmentLabelSettings labelSettings,
+                                         final ShipmentLimits limits,
+                                         final ShipmentWorkflowSettings workflowSettings,
+                                         final TrackingNumberRule trackingNumberRule,
+                                         final ShipmentNotificationSettings notificationSettings,
+                                         final boolean paymentsEnabled,
+                                         final Set<Feature> features) {
+        this(validationRules, labelSettings, limits, workflowSettings, trackingNumberRule, notificationSettings,
+                paymentsEnabled, features, false);
     }
 
     public OperatorShipmentConfiguration(final ShipmentValidationRules validationRules,

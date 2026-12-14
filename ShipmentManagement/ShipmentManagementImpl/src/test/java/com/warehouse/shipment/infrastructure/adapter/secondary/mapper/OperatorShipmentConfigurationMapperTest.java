@@ -9,7 +9,9 @@ import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.organisationstructure.api.dto.DefaultShipmentStatusDto;
 import com.warehouse.organisationstructure.api.dto.CashOnDeliveryPaymentMethodDto;
+import com.warehouse.organisationstructure.api.dto.ProofOfDeliveryModeDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
+import com.warehouse.organisationstructure.api.dto.ShipmentDeliveryConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentPaymentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLabelConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLabelFormatDto;
@@ -97,6 +99,22 @@ class OperatorShipmentConfigurationMapperTest {
         assertThat(mapper.map(configurationWithPayments(null), null, Set.of()).paymentsEnabled()).isFalse();
         assertThat(mapper.map(new ShipmentConfigurationDto(null, null, null, null, null, null), null, Set.of())
                 .paymentsEnabled()).isFalse();
+    }
+
+    @Test
+    void shouldExposeHandoverTokenRequirementFromDeliveryConfiguration() {
+        assertThat(mapper.map(configurationWithHandoverToken(true), null, Set.of()).handoverTokenRequired()).isTrue();
+        assertThat(mapper.map(configurationWithHandoverToken(false), null, Set.of()).handoverTokenRequired())
+                .isFalse();
+        assertThat(mapper.map(new ShipmentConfigurationDto(null, null, null, null, null, null), null, Set.of())
+                .handoverTokenRequired()).isFalse();
+    }
+
+    private ShipmentConfigurationDto configurationWithHandoverToken(final boolean requireHandoverToken) {
+        return new ShipmentConfigurationDto(null, null, null, null, null, null,
+                new ShipmentDeliveryConfigurationDto(requireHandoverToken, ProofOfDeliveryModeDto.SIGNATURE, 3,
+                        false, false, false),
+                null, null, null, null);
     }
 
     private ShipmentConfigurationDto configurationWithPayments(final Boolean paymentsEnabled) {

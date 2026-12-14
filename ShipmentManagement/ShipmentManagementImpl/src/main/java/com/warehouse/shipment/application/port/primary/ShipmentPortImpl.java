@@ -559,7 +559,8 @@ public class ShipmentPortImpl implements ShipmentPort {
             return this.shipmentResultFactory.create(shipment);
         }
         this.shipmentRepository.createOrUpdate(shipment);
-        publishStatusChanged(previousSnapshot, shipment);
+        this.domainEventPublisher.publish(new ShipmentHandedOver(previousSnapshot, shipment.snapshot(),
+                command.signatureId(), Instant.now()));
         return this.shipmentResultFactory.create(shipment);
     }
 

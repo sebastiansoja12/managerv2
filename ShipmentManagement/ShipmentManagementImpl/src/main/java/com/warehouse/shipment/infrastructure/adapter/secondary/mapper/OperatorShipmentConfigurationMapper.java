@@ -51,7 +51,9 @@ public class OperatorShipmentConfigurationMapper {
                 map(configuration.notificationConfiguration()),
                 configuration.paymentConfiguration() != null
                         && Boolean.TRUE.equals(configuration.paymentConfiguration().paymentsEnabled()),
-                features
+                features,
+                configuration.deliveryConfiguration() != null
+                        && configuration.deliveryConfiguration().requireHandoverToken()
         );
     }
 
