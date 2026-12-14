@@ -137,6 +137,7 @@ public class ShipmentInternalController {
     }
 
     @PutMapping("/deliveries")
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
     @Counted(value = "controller.shipment.delivery")
     @Timed(value = "controller.shipment.delivery")
     public ResponseEntity<?> deliverShipment(@RequestBody final ShipmentDeliveryRequestApiDto deliveryRequest) {
@@ -146,6 +147,7 @@ public class ShipmentInternalController {
     }
     
     @PutMapping("/status")
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
     @Counted(value = "controller.shipment.status.update")
     @Timed(value = "controller.shipment.status.update")
     public ResponseEntity<?> updateStatus(@RequestBody final ShipmentStatusRequestApi shipmentStatusRequest) {
@@ -156,6 +158,7 @@ public class ShipmentInternalController {
     }
 
     @PutMapping("/tracking-numbers/{trackingNumber}/status")
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
     @Counted(value = "controller.shipment.trackingnumber.status.update")
     @Timed(value = "controller.shipment.trackingnumber.status.update")
     public ResponseEntity<?> updateStatusByTrackingNumber(@PathVariable final String trackingNumber,
