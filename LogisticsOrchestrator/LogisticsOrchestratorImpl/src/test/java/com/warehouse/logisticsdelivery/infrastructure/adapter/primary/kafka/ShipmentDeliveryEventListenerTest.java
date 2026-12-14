@@ -5,8 +5,10 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
+import com.warehouse.logisticsdelivery.application.port.primary.command.CompleteHandedOverDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDerivedDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.service.status.ShipmentDeliveredDeliveryStrategy;
@@ -18,6 +20,7 @@ import com.warehouse.logisticsdelivery.domain.enumeration.PickupMethod;
 import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
+import com.warehouse.shipment.api.event.ShipmentHandedOverIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentStatusChangedIntegrationEvent;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -220,6 +223,39 @@ class ShipmentDeliveryEventListenerTest {
         listener.handle(event);
 
         verifyNoInteractions(deliveryPort);
+    }
+
+    @Test
+    void shouldCompleteDeliveryWhenShipmentWasHandedOverWithSignature() throws Exception {
+        final DeliveryPort deliveryPort = mock(DeliveryPort.class);
+
+        listener(deliveryPort).handle(handedOver("{\"value\": 55}"));
+
+        verify(deliveryPort).completeHandedOverDelivery(
+                new CompleteHandedOverDeliveryCommand(new ShipmentId(42L), new SignatureId(55L)));
+    }
+
+    @Test
+    void shouldCompleteDeliveryWhenShipmentWasHandedOverWithoutSignature() throws Exception {
+        final DeliveryPort deliveryPort = mock(DeliveryPort.class);
+
+        listener(deliveryPort).handle(handedOver("null"));
+
+        verify(deliveryPort).completeHandedOverDelivery(
+                new CompleteHandedOverDeliveryCommand(new ShipmentId(42L), null));
+    }
+
+    private static ShipmentHandedOverIntegrationEvent handedOver(final String signatureId) throws Exception {
+        return JsonMapper.builder().configureForJackson2().build().readValue("""
+                {
+                  "shipmentId": {"value": 42},
+                  "signatureId": %s,
+                  "handedOverAt": "2026-12-14T10:00:00Z",
+                  "operatorId": {"value": 7},
+                  "userId": {"value": 42},
+                  "departmentId": {"value": 12}
+                }
+                """.formatted(signatureId), ShipmentHandedOverIntegrationEvent.class);
     }
 
     private static ShipmentDeliveryEventListener listener(final DeliveryPort deliveryPort) {

@@ -1,15 +1,14 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary;
 
+import com.warehouse.logisticsdelivery.application.port.primary.command.RegisterRecipientSignatureCommand;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
+import com.warehouse.logisticsdelivery.api.dto.RecipientSignatureRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptResultDto;
-import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryCompletionRequestDto;
-import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryCompletionResultDto;
 import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryDto;
 import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliverySupplierAssignmentRequestDto;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
-import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.mapper.DeliveryApiMapper;
 
 public class DeliveryApiServiceAdapter implements DeliveryApiService {
@@ -29,12 +28,10 @@ public class DeliveryApiServiceAdapter implements DeliveryApiService {
     }
 
     @Override
-    public ShipmentDeliveryCompletionResultDto completeShipmentDelivery(
-            final ShipmentDeliveryCompletionRequestDto shipmentDeliveryCompletionRequest) {
-        final DeliverySnapshot delivery = this.deliveryPort.completeShipmentDelivery(
-                shipmentDeliveryCompletionRequest.shipmentId(), shipmentDeliveryCompletionRequest.recipientSigned(),
-                shipmentDeliveryCompletionRequest.recipientName(), shipmentDeliveryCompletionRequest.signature());
-        return new ShipmentDeliveryCompletionResultDto(delivery.deliveryId(), delivery.shipmentId());
+    public void registerRecipientSignature(final RecipientSignatureRequestDto recipientSignatureRequest) {
+        this.deliveryPort.registerRecipientSignature(new RegisterRecipientSignatureCommand(
+                recipientSignatureRequest.shipmentId(), recipientSignatureRequest.signatureId(),
+                recipientSignatureRequest.signerName(), recipientSignatureRequest.signature()));
     }
 
     @Override

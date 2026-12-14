@@ -7,6 +7,7 @@ import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
@@ -14,7 +15,9 @@ import com.warehouse.logisticsdelivery.application.port.primary.command.AssignDe
 import com.warehouse.logisticsdelivery.application.port.primary.command.CommentDeliveryStepCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.RegisterDeliveryAttemptCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CompleteDeliveryCommand;
+import com.warehouse.logisticsdelivery.application.port.primary.command.CompleteHandedOverDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDeliveryCommand;
+import com.warehouse.logisticsdelivery.application.port.primary.command.RegisterRecipientSignatureCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDerivedDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.ChangePalletDeliveryRouteCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreatePalletDeliveryCommand;
@@ -665,7 +668,8 @@ class DeliveryPortImplTest {
         when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
                 .thenReturn(Optional.of(shipmentDelivery(shipmentId)));
 
-        assertThatThrownBy(() -> this.deliveryPort.completeShipmentDelivery(shipmentId, true, "Jan Kowalski", null))
+        assertThatThrownBy(() -> this.deliveryPort.registerRecipientSignature(
+                new RegisterRecipientSignatureCommand(shipmentId, new SignatureId(55L), "Jan Kowalski", null)))
                 .isInstanceOf(DeliveryModificationException.class);
         verifyNoInteractions(this.signatureRepository, this.domainEventPublisher);
     }
@@ -811,21 +815,69 @@ class DeliveryPortImplTest {
     }
 
     @Test
-    void shouldAttachRecipientSignatureToCompletedStep() {
+    void shouldCompleteHandedOverDeliveryWithRegisteredRecipientSignature() {
         final ShipmentId shipmentId = new ShipmentId(10L);
+        final SignatureId signatureId = new SignatureId(55L);
         final Delivery delivery = shipmentDelivery(shipmentId);
         when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
+                .thenReturn(Optional.of(delivery));
+        when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
                 .thenReturn(Optional.of(delivery));
         when(this.deliveryRepository.findById(delivery.getDeliveryId())).thenReturn(Optional.of(delivery));
         final ArgumentCaptor<Signature> signature = ArgumentCaptor.forClass(Signature.class);
 
-        this.deliveryPort.completeShipmentDelivery(shipmentId, true, "Jan Kowalski", "<svg/>");
+        this.deliveryPort.registerRecipientSignature(
+                new RegisterRecipientSignatureCommand(shipmentId, signatureId, "Jan Kowalski", "<svg/>"));
+        this.deliveryPort.completeHandedOverDelivery(new CompleteHandedOverDeliveryCommand(shipmentId, signatureId));
 
         verify(this.signatureRepository).save(signature.capture());
-        when(this.signatureRepository.findById(signature.getValue().getSignatureId()))
-                .thenReturn(Optional.of(signature.getValue()));
+        when(this.signatureRepository.findById(signatureId)).thenReturn(Optional.of(signature.getValue()));
+        assertThat(signature.getValue().getSignatureId()).isEqualTo(signatureId);
         assertThat(signature.getValue().getSignerName()).isEqualTo("Jan Kowalski");
+        assertThat(delivery.getStatus()).isEqualTo(DeliveryLifecycleStatus.COMPLETED);
         assertThat(this.deliveryPort.findSignature(delivery.getDeliveryId())).contains(signature.getValue());
+        verify(this.shipmentServicePort).markDelivered(shipmentId);
+    }
+
+    @Test
+    void shouldCompleteHandedOverDeliveryWithoutSignature() {
+        final ShipmentId shipmentId = new ShipmentId(10L);
+        final Delivery delivery = shipmentDelivery(shipmentId);
+        when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
+                .thenReturn(Optional.of(delivery));
+
+        this.deliveryPort.completeHandedOverDelivery(new CompleteHandedOverDeliveryCommand(shipmentId, null));
+
+        assertThat(delivery.getStatus()).isEqualTo(DeliveryLifecycleStatus.COMPLETED);
+        verify(this.shipmentServicePort).markDelivered(shipmentId);
+    }
+
+    @Test
+    void shouldIgnoreRepeatedHandoverOfCompletedDelivery() {
+        final ShipmentId shipmentId = new ShipmentId(10L);
+        when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
+                .thenReturn(Optional.empty());
+
+        this.deliveryPort.completeHandedOverDelivery(new CompleteHandedOverDeliveryCommand(shipmentId, null));
+
+        verify(this.deliveryRepository, never()).createOrUpdate(any());
+        verify(this.shipmentServicePort, never()).markDelivered(any());
+        verifyNoInteractions(this.domainEventPublisher);
+    }
+
+    @Test
+    void shouldRefuseUnsignedHandoverWhenDeliveryRequiresSignature() {
+        final ShipmentId shipmentId = new ShipmentId(10L);
+        final Delivery delivery = Delivery.derivedFrom(shipmentDelivery(new ShipmentId(9L)), shipmentId,
+                DeliveryDerivationType.REDIRECT, null, true, USER_ID);
+        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
+                .thenReturn(Optional.of(delivery));
+
+        assertThatThrownBy(() -> this.deliveryPort.registerRecipientSignature(
+                new RegisterRecipientSignatureCommand(shipmentId, null, null, null)))
+                .isInstanceOf(DeliveryModificationException.class)
+                .hasMessage("Recipient signature is required for this delivery");
+        verifyNoInteractions(this.signatureRepository);
     }
 
     @Test

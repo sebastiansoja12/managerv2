@@ -2,12 +2,14 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.kafka;
 
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
+import com.warehouse.logisticsdelivery.application.port.primary.command.CompleteHandedOverDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.ApplyShipmentStatusCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDerivedDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.service.status.ShipmentStatusDeliveryStrategyResolver;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.PickupMethod;
+import com.warehouse.shipment.api.event.ShipmentHandedOverIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
@@ -55,6 +57,12 @@ public class ShipmentDeliveryEventListener {
     @IntegrationEventListener(group = "logistics-orchestrator")
     public void handle(final ShipmentCanceledIntegrationEvent event) {
         deliveryPort.cancelShipmentDeliveries(event.payload().shipmentId());
+    }
+
+    @IntegrationEventListener(group = "logistics-orchestrator")
+    public void handle(final ShipmentHandedOverIntegrationEvent event) {
+        deliveryPort.completeHandedOverDelivery(
+                new CompleteHandedOverDeliveryCommand(event.shipmentId(), event.signatureId()));
     }
 
     @IntegrationEventListener(group = "logistics-orchestrator")

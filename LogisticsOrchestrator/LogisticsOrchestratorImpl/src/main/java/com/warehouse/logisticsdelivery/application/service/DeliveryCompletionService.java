@@ -13,6 +13,7 @@ import com.warehouse.logisticsdelivery.domain.model.Signature;
 import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 public class DeliveryCompletionService {
 
@@ -43,13 +44,12 @@ public class DeliveryCompletionService {
         return this.deliveryChangeService.save(delivery, DeliveryCompleted::new);
     }
 
-    public SignatureId createRecipientSignature(final String recipientName, final String signature) {
+    public void saveRecipientSignature(final SignatureId signatureId, final String signerName,
+                                       final String signature) {
         if (signature == null || signature.isBlank()) {
             throw new DeliveryModificationException("Recipient signature content is required");
         }
-        final Signature recipientSignature = new Signature(recipientName, SignatureMethod.HANDWRITTEN, null,
-                signature.getBytes(StandardCharsets.UTF_8));
-        this.signatureRepository.save(recipientSignature);
-        return recipientSignature.getSignatureId();
+        this.signatureRepository.save(new Signature(signatureId, signerName, Instant.now(),
+                SignatureMethod.HANDWRITTEN, null, signature.getBytes(StandardCharsets.UTF_8)));
     }
 }
