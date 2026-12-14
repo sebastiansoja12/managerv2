@@ -1,8 +1,8 @@
 package com.warehouse.deliveryhandover.application.port.primary;
 
-import com.warehouse.deliveryhandover.application.port.primary.command.DeliveryHandoverCommand;
-import com.warehouse.deliveryhandover.application.port.primary.result.DeliveryHandoverResult;
+import com.warehouse.deliveryhandover.application.port.primary.command.DeliveryHandoverRequest;
+import com.warehouse.deliveryhandover.application.port.primary.result.DeliveryHandoverResponse;
 
 public interface DeliveryHandoverPort {
-    DeliveryHandoverResult handOver(final DeliveryHandoverCommand command);
+    DeliveryHandoverResponse handOver(final DeliveryHandoverRequest request);
 }

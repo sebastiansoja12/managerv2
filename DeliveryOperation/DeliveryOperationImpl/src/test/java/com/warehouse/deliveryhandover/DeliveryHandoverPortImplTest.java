@@ -8,15 +8,23 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -24,18 +32,30 @@ import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliveryhandover.application.port.primary.DeliveryHandoverPortImpl;
-import com.warehouse.deliveryhandover.application.port.primary.command.DeliveryHandoverCommand;
-import com.warehouse.deliveryhandover.application.port.primary.result.DeliveryHandoverResult;
+import com.warehouse.deliveryhandover.application.port.primary.command.DeliveryHandoverRequest;
+import com.warehouse.deliveryhandover.application.port.primary.result.DeliveryHandoverResponse;
+import com.warehouse.deliveryhandover.application.port.secondary.HandoverTokenServicePort;
+import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ShipmentHandoverServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.SupplierConfigurationServicePort;
+import com.warehouse.deliveryhandover.application.service.HandoverCodeVerifier;
 import com.warehouse.deliveryhandover.domain.exception.EmptyDeliveryHandoverException;
-import com.warehouse.deliveryhandover.domain.vo.HandoverResult;
+import com.warehouse.deliveryhandover.domain.enumeration.HandoverTokenCheck;
+import com.warehouse.deliveryhandover.domain.vo.HandoverCode;
+import com.warehouse.deliveryhandover.domain.vo.HandoverShipment;
+import com.warehouse.deliveryhandover.domain.vo.HandoverResponse;
 
 @ExtendWith(MockitoExtension.class)
 class DeliveryHandoverPortImplTest {
 
     private static final ProcessId PROCESS_ID = new ProcessId(UUID.fromString("0b9a1f2e-6c4d-4a7e-8f11-3d2c1b0a9e87"));
     private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("TRK-001");
+    private static final TrackingNumber OTHER_TRACKING_NUMBER = new TrackingNumber("TRK-002");
+    private static final ShipmentId SHIPMENT_ID = new ShipmentId(100L);
+    private static final ShipmentId OTHER_SHIPMENT_ID = new ShipmentId(200L);
+    private static final HandoverCode CODE = new HandoverCode("123456");
+    private static final String FALLBACK_MESSAGE =
+            "Recipient signature is required because the handover code could not be verified";
     private static final String SIGNATURE = "<svg><path d=\"M0 0 L10 10\"/></svg>";
 
     @Mock
@@ -44,21 +64,29 @@ class DeliveryHandoverPortImplTest {
     @Mock
     private SupplierConfigurationServicePort supplierConfigurationServicePort;
 
+    @Mock
+    private HandoverTokenServicePort handoverTokenServicePort;
+
+    @Mock
+    private OperatorConfigurationServicePort operatorConfigurationServicePort;
+
     private DeliveryHandoverPortImpl deliveryHandoverPort;
 
     @BeforeEach
     void setUp() {
-        deliveryHandoverPort = new DeliveryHandoverPortImpl(shipmentHandoverServicePort, supplierConfigurationServicePort);
+        deliveryHandoverPort = new DeliveryHandoverPortImpl(shipmentHandoverServicePort, supplierConfigurationServicePort,
+                operatorConfigurationServicePort,
+                new HandoverCodeVerifier(shipmentHandoverServicePort, handoverTokenServicePort));
     }
 
     @Test
     void shouldHandOverShipmentsWithRecipientSignature() {
-        when(supplierConfigurationServicePort.isRecipientSignatureRequired()).thenReturn(true);
+        when(supplierConfigurationServicePort.isRecipientSignatureRequired(PROCESS_ID)).thenReturn(true);
         when(shipmentHandoverServicePort.handOver(eq(PROCESS_ID), eq(TRACKING_NUMBER), any()))
-                .thenReturn(HandoverResult.handedOver(TRACKING_NUMBER, new ShipmentId(100L)));
+                .thenReturn(HandoverResponse.handedOver(TRACKING_NUMBER, new ShipmentId(100L)));
 
-        final DeliveryHandoverResult result = deliveryHandoverPort.handOver(
-                new DeliveryHandoverCommand(PROCESS_ID, List.of(TRACKING_NUMBER), "Jan Kowalski", SIGNATURE));
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(
+                new DeliveryHandoverRequest(PROCESS_ID, shipments(TRACKING_NUMBER), "Jan Kowalski", SIGNATURE, false));
 
         assertTrue(result.recipientSigned());
         assertTrue(result.results().getFirst().handedOver());
@@ -67,10 +95,10 @@ class DeliveryHandoverPortImplTest {
 
     @Test
     void shouldRejectHandoverWithoutSignatureWhenConfigurationRequiresIt() {
-        when(supplierConfigurationServicePort.isRecipientSignatureRequired()).thenReturn(true);
+        when(supplierConfigurationServicePort.isRecipientSignatureRequired(PROCESS_ID)).thenReturn(true);
 
-        final DeliveryHandoverResult result = deliveryHandoverPort.handOver(
-                new DeliveryHandoverCommand(PROCESS_ID, List.of(TRACKING_NUMBER), null, null));
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(
+                new DeliveryHandoverRequest(PROCESS_ID, shipments(TRACKING_NUMBER), null, null, false));
 
         assertFalse(result.results().getFirst().handedOver());
         assertEquals("Recipient signature is required", result.results().getFirst().errorMessage());
@@ -79,10 +107,10 @@ class DeliveryHandoverPortImplTest {
 
     @Test
     void shouldRequireRecipientNameWhenShipmentIsSigned() {
-        when(supplierConfigurationServicePort.isRecipientSignatureRequired()).thenReturn(false);
+        when(supplierConfigurationServicePort.isRecipientSignatureRequired(PROCESS_ID)).thenReturn(false);
 
-        final DeliveryHandoverResult result = deliveryHandoverPort.handOver(
-                new DeliveryHandoverCommand(PROCESS_ID, List.of(TRACKING_NUMBER), " ", SIGNATURE));
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(
+                new DeliveryHandoverRequest(PROCESS_ID, shipments(TRACKING_NUMBER), " ", SIGNATURE, false));
 
         assertFalse(result.results().getFirst().handedOver());
         assertEquals("Recipient name is required when the recipient signs", result.results().getFirst().errorMessage());
@@ -90,23 +118,321 @@ class DeliveryHandoverPortImplTest {
     }
 
     @Test
-    void shouldHandOverWithoutSignatureWhenNotRequiredAndSkipDuplicates() {
-        when(supplierConfigurationServicePort.isRecipientSignatureRequired()).thenReturn(false);
+    void shouldHandOverRepeatedShipmentOnceWithoutSignatureWhenNotRequired() {
+        when(supplierConfigurationServicePort.isRecipientSignatureRequired(PROCESS_ID)).thenReturn(false);
         when(shipmentHandoverServicePort.handOver(eq(PROCESS_ID), eq(TRACKING_NUMBER), any()))
-                .thenReturn(HandoverResult.handedOver(TRACKING_NUMBER, new ShipmentId(100L)));
+                .thenReturn(HandoverResponse.handedOver(TRACKING_NUMBER, new ShipmentId(100L)));
 
-        final DeliveryHandoverResult result = deliveryHandoverPort.handOver(
-                new DeliveryHandoverCommand(PROCESS_ID, List.of(TRACKING_NUMBER, TRACKING_NUMBER), null, null));
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(
+                new DeliveryHandoverRequest(PROCESS_ID, shipments(TRACKING_NUMBER, TRACKING_NUMBER), null, null, false));
 
         assertFalse(result.recipientSigned());
-        assertTrue(result.results().get(0).handedOver());
-        assertFalse(result.results().get(1).handedOver());
+        assertEquals(1, result.results().size());
+        assertTrue(result.results().getFirst().handedOver());
         verify(shipmentHandoverServicePort, times(1)).handOver(any(), any(), any());
+    }
+
+    @Test
+    void shouldRejectHandoverWithoutShipments() {
+        assertThrows(EmptyDeliveryHandoverException.class, () -> deliveryHandoverPort.handOver(
+                new DeliveryHandoverRequest(PROCESS_ID, null, null, null, false)));
     }
 
     @Test
     void shouldRejectEmptyHandover() {
         assertThrows(EmptyDeliveryHandoverException.class, () -> deliveryHandoverPort.handOver(
-                new DeliveryHandoverCommand(PROCESS_ID, List.of(), null, null)));
+                new DeliveryHandoverRequest(PROCESS_ID, List.of(), null, null, false)));
+    }
+
+    @Test
+    void shouldNotCheckCodeWhenOperatorDoesNotRequireIt() {
+        when(operatorConfigurationServicePort.isHandoverTokenRequired(PROCESS_ID)).thenReturn(false);
+        when(shipmentHandoverServicePort.handOver(eq(PROCESS_ID), eq(TRACKING_NUMBER), any()))
+                .thenReturn(HandoverResponse.handedOver(TRACKING_NUMBER, SHIPMENT_ID));
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false, shipment(CODE)));
+
+        assertTrue(result.results().getFirst().handedOver());
+        verifyNoInteractions(handoverTokenServicePort);
+        verify(shipmentHandoverServicePort, never()).findShipmentId(any());
+    }
+
+    @Test
+    void shouldReadOperatorSwitchOncePerRequest() {
+        when(operatorConfigurationServicePort.isHandoverTokenRequired(PROCESS_ID)).thenReturn(false);
+        when(shipmentHandoverServicePort.handOver(any(), any(), any()))
+                .thenReturn(HandoverResponse.handedOver(TRACKING_NUMBER, SHIPMENT_ID));
+
+        deliveryHandoverPort.handOver(command(null, null, false,
+                shipment(TRACKING_NUMBER, CODE), shipment(OTHER_TRACKING_NUMBER, CODE)));
+
+        verify(operatorConfigurationServicePort, times(1)).isHandoverTokenRequired(PROCESS_ID);
+    }
+
+    @Test
+    void shouldHandOverWithConfirmedCodeWithoutSignature() {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        givenRedeem(SHIPMENT_ID, HandoverTokenCheck.CONFIRMED, false);
+        givenHandOver(TRACKING_NUMBER, SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false, shipment(CODE)));
+
+        assertTrue(result.results().getFirst().handedOver());
+        assertFalse(result.recipientSigned());
+    }
+
+    @Test
+    void shouldStillRequireSignatureWhenCourierConfigurationDemandsIt() {
+        givenTokenRequired();
+        when(supplierConfigurationServicePort.isRecipientSignatureRequired(PROCESS_ID)).thenReturn(true);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false, shipment(CODE)));
+
+        assertFalse(result.results().getFirst().handedOver());
+        assertEquals("Recipient signature is required", result.results().getFirst().errorMessage());
+        verifyNoInteractions(handoverTokenServicePort);
+        verify(shipmentHandoverServicePort, never()).handOver(any(), any(), any());
+    }
+
+    @ParameterizedTest
+    @MethodSource("refusals")
+    void shouldRefuseShipment(final HandoverTokenCheck check, final String message) {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        givenRedeem(SHIPMENT_ID, check, false);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command("Jan Kowalski", SIGNATURE, false, shipment(CODE)));
+
+        assertFalse(result.results().getFirst().handedOver());
+        assertEquals(message, result.results().getFirst().errorMessage());
+        verify(shipmentHandoverServicePort, never()).handOver(any(), any(), any());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = HandoverTokenCheck.class, names = {"NOT_ISSUED", "UNAVAILABLE"})
+    void shouldHandOverOnSignature(final HandoverTokenCheck check) {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        givenRedeem(SHIPMENT_ID, check, false);
+        givenHandOver(TRACKING_NUMBER, SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command("Jan Kowalski", SIGNATURE, false, shipment(CODE)));
+
+        assertTrue(result.results().getFirst().handedOver());
+        assertTrue(result.recipientSigned());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = HandoverTokenCheck.class, names = {"NOT_ISSUED", "UNAVAILABLE"})
+    void shouldRefuseFallbackWithoutSignature(final HandoverTokenCheck check) {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        givenRedeem(SHIPMENT_ID, check, false);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false, shipment(CODE)));
+
+        assertFalse(result.results().getFirst().handedOver());
+        assertEquals(FALLBACK_MESSAGE, result.results().getFirst().errorMessage());
+        verify(shipmentHandoverServicePort, never()).handOver(any(), any(), any());
+    }
+
+    @Test
+    void shouldRefuseSignatureWithoutRecipientNameBeforeCheckingCode() {
+        givenTokenRequired();
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(" ", SIGNATURE, false, shipment(CODE)));
+
+        assertFalse(result.results().getFirst().handedOver());
+        assertEquals("Recipient name is required when the recipient signs", result.results().getFirst().errorMessage());
+        verifyNoInteractions(handoverTokenServicePort);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = HandoverTokenCheck.class, mode = EnumSource.Mode.EXCLUDE, names = {"NOT_REQUIRED", "CONFIRMED"})
+    void shouldAcceptOfflineHandoverOnSignature(final HandoverTokenCheck check) {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        givenRedeem(SHIPMENT_ID, check, true);
+        givenHandOver(TRACKING_NUMBER, SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command("Jan Kowalski", SIGNATURE, true, shipment(null)));
+
+        assertTrue(result.results().getFirst().handedOver());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = HandoverTokenCheck.class, mode = EnumSource.Mode.EXCLUDE, names = {"NOT_REQUIRED", "CONFIRMED"})
+    void shouldRefuseOfflineHandoverWithoutSignature(final HandoverTokenCheck check) {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        givenRedeem(SHIPMENT_ID, check, true);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, true, shipment(CODE)));
+
+        assertFalse(result.results().getFirst().handedOver());
+        assertEquals(FALLBACK_MESSAGE, result.results().getFirst().errorMessage());
+        verify(shipmentHandoverServicePort, never()).handOver(any(), any(), any());
+    }
+
+    @Test
+    void shouldRefuseOnlyShipmentWithWrongCode() {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        givenShipment(OTHER_TRACKING_NUMBER, OTHER_SHIPMENT_ID);
+        givenRedeem(SHIPMENT_ID, HandoverTokenCheck.CONFIRMED, false);
+        givenRedeem(OTHER_SHIPMENT_ID, HandoverTokenCheck.INVALID, false);
+        givenHandOver(TRACKING_NUMBER, SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false,
+                shipment(TRACKING_NUMBER, CODE), shipment(OTHER_TRACKING_NUMBER, CODE)));
+
+        assertTrue(result.results().get(0).handedOver());
+        assertFalse(result.results().get(1).handedOver());
+        assertEquals("Handover code is invalid", result.results().get(1).errorMessage());
+    }
+
+    @Test
+    void shouldFailUnknownShipmentWithoutRedeeming() {
+        givenTokenRequired();
+        when(shipmentHandoverServicePort.findShipmentId(TRACKING_NUMBER)).thenReturn(Optional.empty());
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false, shipment(CODE)));
+
+        assertFalse(result.results().getFirst().handedOver());
+        assertEquals("Shipment not found", result.results().getFirst().errorMessage());
+        verifyNoInteractions(handoverTokenServicePort);
+    }
+
+    @Test
+    void shouldNotRedeemCodeOfDuplicatedShipment() {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        givenRedeem(SHIPMENT_ID, HandoverTokenCheck.CONFIRMED, false);
+        givenHandOver(TRACKING_NUMBER, SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false,
+                shipment(TRACKING_NUMBER, CODE), shipment(TRACKING_NUMBER, new HandoverCode("654321"))));
+
+        assertTrue(result.results().get(0).handedOver());
+        assertEquals("Tracking number is duplicated in request", result.results().get(1).errorMessage());
+        verify(handoverTokenServicePort, times(1)).redeem(any(), any(), any(), eq(false));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void shouldFailWhenShipmentLookupFailsAndContinueWithOthers(final boolean registeredOffline) {
+        givenTokenRequired();
+        when(shipmentHandoverServicePort.findShipmentId(TRACKING_NUMBER)).thenThrow(new IllegalStateException("boom"));
+        givenShipment(OTHER_TRACKING_NUMBER, OTHER_SHIPMENT_ID);
+        givenRedeem(OTHER_SHIPMENT_ID, HandoverTokenCheck.CONFIRMED, registeredOffline);
+        givenHandOver(OTHER_TRACKING_NUMBER, OTHER_SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command("Jan Kowalski", SIGNATURE,
+                registeredOffline, shipment(TRACKING_NUMBER, CODE), shipment(OTHER_TRACKING_NUMBER, CODE)));
+
+        assertFalse(result.results().get(0).handedOver());
+        assertEquals("Handover code could not be checked, try again", result.results().get(0).errorMessage());
+        assertTrue(result.results().get(1).handedOver());
+        verify(handoverTokenServicePort, times(1)).redeem(any(), any(), any(), eq(registeredOffline));
+        verify(shipmentHandoverServicePort, never()).handOver(any(), eq(TRACKING_NUMBER), any());
+    }
+
+    @Test
+    void shouldRefuseShipmentWhenRedeemFailsOnlineAndContinueWithOthers() {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        givenShipment(OTHER_TRACKING_NUMBER, OTHER_SHIPMENT_ID);
+        when(handoverTokenServicePort.redeem(PROCESS_ID, SHIPMENT_ID, CODE, false))
+                .thenThrow(new IllegalStateException("boom"));
+        givenRedeem(OTHER_SHIPMENT_ID, HandoverTokenCheck.CONFIRMED, false);
+        givenHandOver(OTHER_TRACKING_NUMBER, OTHER_SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false,
+                shipment(TRACKING_NUMBER, CODE), shipment(OTHER_TRACKING_NUMBER, CODE)));
+
+        assertFalse(result.results().get(0).handedOver());
+        assertEquals("Handover code could not be checked, try again", result.results().get(0).errorMessage());
+        assertTrue(result.results().get(1).handedOver());
+        verify(shipmentHandoverServicePort, never()).handOver(any(), eq(TRACKING_NUMBER), any());
+    }
+
+    @Test
+    void shouldAcceptOfflineShipmentOnSignatureWhenRedeemFails() {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        when(handoverTokenServicePort.redeem(PROCESS_ID, SHIPMENT_ID, CODE, true))
+                .thenThrow(new IllegalStateException("boom"));
+        givenHandOver(TRACKING_NUMBER, SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(
+                command("Jan Kowalski", SIGNATURE, true, shipment(CODE)));
+
+        assertTrue(result.results().getFirst().handedOver());
+    }
+
+    @Test
+    void shouldRefuseOfflineShipmentWithoutSignatureWhenRedeemFails() {
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        when(handoverTokenServicePort.redeem(PROCESS_ID, SHIPMENT_ID, CODE, true))
+                .thenThrow(new IllegalStateException("boom"));
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, true, shipment(CODE)));
+
+        assertFalse(result.results().getFirst().handedOver());
+        assertEquals(FALLBACK_MESSAGE, result.results().getFirst().errorMessage());
+        verify(shipmentHandoverServicePort, never()).handOver(any(), any(), any());
+    }
+
+    @Test
+    void shouldNotExposeCodeInToString() {
+        assertFalse(CODE.toString().contains("123456"));
+        assertFalse(shipment(CODE).toString().contains("123456"));
+    }
+
+    static Stream<Arguments> refusals() {
+        return Stream.of(
+                Arguments.of(HandoverTokenCheck.CODE_REQUIRED, "Handover code is required"),
+                Arguments.of(HandoverTokenCheck.INVALID, "Handover code is invalid"),
+                Arguments.of(HandoverTokenCheck.EXPIRED, "Handover code has expired"),
+                Arguments.of(HandoverTokenCheck.LOCKED, "Handover code is locked after too many attempts"),
+                Arguments.of(HandoverTokenCheck.REFUSED, "Handover code could not be checked, try again"));
+    }
+
+    private void givenTokenRequired() {
+        when(operatorConfigurationServicePort.isHandoverTokenRequired(PROCESS_ID)).thenReturn(true);
+    }
+
+    private void givenShipment(final TrackingNumber trackingNumber, final ShipmentId shipmentId) {
+        when(shipmentHandoverServicePort.findShipmentId(trackingNumber)).thenReturn(Optional.of(shipmentId));
+    }
+
+    private void givenRedeem(final ShipmentId shipmentId, final HandoverTokenCheck check, final boolean registeredOffline) {
+        when(handoverTokenServicePort.redeem(eq(PROCESS_ID), eq(shipmentId), any(), eq(registeredOffline))).thenReturn(check);
+    }
+
+    private void givenHandOver(final TrackingNumber trackingNumber, final ShipmentId shipmentId) {
+        when(shipmentHandoverServicePort.handOver(eq(PROCESS_ID), eq(trackingNumber), any()))
+                .thenReturn(HandoverResponse.handedOver(trackingNumber, shipmentId));
+    }
+
+    private HandoverShipment shipment(final HandoverCode code) {
+        return new HandoverShipment(TRACKING_NUMBER, code);
+    }
+
+    private HandoverShipment shipment(final TrackingNumber trackingNumber, final HandoverCode code) {
+        return new HandoverShipment(trackingNumber, code);
+    }
+
+    private List<HandoverShipment> shipments(final TrackingNumber... trackingNumbers) {
+        return Stream.of(trackingNumbers).map(trackingNumber -> new HandoverShipment(trackingNumber, null)).toList();
+    }
+
+    private DeliveryHandoverRequest command(final String recipientName,
+                                            final String signature,
+                                            final boolean registeredOffline,
+                                            final HandoverShipment... shipments) {
+        return new DeliveryHandoverRequest(PROCESS_ID, List.of(shipments), recipientName, signature, registeredOffline);
     }
 }
