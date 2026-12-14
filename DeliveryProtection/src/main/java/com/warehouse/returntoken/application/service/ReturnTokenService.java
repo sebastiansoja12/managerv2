@@ -1,43 +1,27 @@
 package com.warehouse.returntoken.application.service;
 
+import com.warehouse.deliveryprotection.identificator.*;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import com.warehouse.returntoken.application.port.primary.command.*;
+import com.warehouse.returntoken.application.port.primary.result.ReturnPackageResponse;
+import com.warehouse.returntoken.application.port.secondary.ReturnTokenLookupFailureRepository;
+import com.warehouse.returntoken.application.port.secondary.ReturnTokenRepository;
+import com.warehouse.returntoken.domain.enumeration.*;
+import com.warehouse.returntoken.domain.event.*;
+import com.warehouse.returntoken.domain.exception.ReturnTokenNotFoundException;
+import com.warehouse.returntoken.domain.exception.ReturnTokenRedemptionException;
+import com.warehouse.returntoken.domain.model.ReturnToken;
+import com.warehouse.returntoken.domain.model.ReturnTokenFactory;
+import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
+import com.warehouse.returntoken.domain.vo.IssuedReturnToken;
+import com.warehouse.returntoken.domain.vo.ReturnTokenLookup;
+import com.warehouse.returntoken.domain.vo.ReturnTokenLookupPolicy;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-
-import org.springframework.transaction.annotation.Transactional;
-
-import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
-import com.warehouse.deliveryprotection.identificator.ShipmentId;
-import com.warehouse.deliveryprotection.identificator.UserId;
-import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokensCommand;
-import com.warehouse.returntoken.application.port.primary.command.RevokeReturnTokensCommand;
-import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
-import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
-import com.warehouse.returntoken.application.port.primary.command.ReturnTokenLookupCommand;
-import com.warehouse.returntoken.application.port.primary.result.ReturnPackageResponse;
-import com.warehouse.returntoken.application.port.secondary.ReturnTokenLookupFailureRepository;
-import com.warehouse.returntoken.application.port.secondary.ReturnTokenRepository;
-import com.warehouse.returntoken.domain.enumeration.DeliveryStatus;
-import com.warehouse.returntoken.domain.enumeration.ReturnTokenLookupOutcome;
-import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
-import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
-import com.warehouse.returntoken.domain.enumeration.RevocationReason;
-import com.warehouse.returntoken.domain.event.ReturnAuthorized;
-import com.warehouse.returntoken.domain.event.ReturnTokenIssued;
-import com.warehouse.returntoken.domain.event.ReturnTokenLocked;
-import com.warehouse.returntoken.domain.event.ReturnTokenRedeemed;
-import com.warehouse.returntoken.domain.event.ReturnTokenRevoked;
-import com.warehouse.returntoken.domain.exception.ReturnTokenNotFoundException;
-import com.warehouse.returntoken.domain.exception.ReturnTokenRedemptionException;
-import com.warehouse.returntoken.domain.model.ReturnToken;
-import com.warehouse.returntoken.domain.service.ReturnTokenCodeHasher;
-import com.warehouse.returntoken.domain.model.ReturnTokenFactory;
-import com.warehouse.returntoken.domain.vo.IssuedReturnToken;
-import com.warehouse.returntoken.domain.vo.ReturnTokenLookup;
-import com.warehouse.returntoken.domain.vo.ReturnTokenLookupPolicy;
 
 public class ReturnTokenService {
 
@@ -135,26 +119,30 @@ public class ReturnTokenService {
     @Transactional
     public ReturnTokenLookup lookup(final ReturnTokenLookupCommand command) {
         final Instant now = clock.instant();
-        final boolean hasDevice = command.deviceId() != null && command.deviceId().value() != null
-                && !command.deviceId().value().isBlank();
+        final DeviceId deviceId = command.deviceId();
+
+        final boolean hasDevice = deviceId != null && deviceId.value() != null && !deviceId.value().isBlank();
         if (lookupLimitReached(command, hasDevice, now.minus(lookupPolicy.window()))) {
             return new ReturnTokenLookup(ReturnTokenLookupOutcome.TOO_MANY_ATTEMPTS, null);
         }
         final String codeDigest = codeHasher.hash(command.code());
-        final Optional<ReturnToken> activeToken = returnTokenRepository.findActiveByDigest(command.departmentId(),
-                codeDigest, command.operatorId());
-        if (activeToken.isPresent()) {
-            if (!activeToken.get().getExpiresAt().isAfter(now)) {
-                return new ReturnTokenLookup(ReturnTokenLookupOutcome.NOT_FOUND, null);
-            }
-            return new ReturnTokenLookup(ReturnTokenLookupOutcome.FOUND, activeToken.get().getShipmentId());
+
+        final Optional<ReturnToken> token = returnTokenRepository.findActiveByDigest(
+                command.departmentId(), codeDigest, command.operatorId());
+
+        if (token.isPresent()) {
+            return token.filter(t -> t.getExpiresAt().isAfter(now))
+                    .map(t -> new ReturnTokenLookup(ReturnTokenLookupOutcome.FOUND, t.getShipmentId()))
+                    .orElse(new ReturnTokenLookup(ReturnTokenLookupOutcome.NOT_FOUND, null));
         }
-        if (returnTokenRepository.findLatestRedeemedByDigest(command.departmentId(), codeDigest,
-                command.operatorId()).isPresent()) {
+
+        if (returnTokenRepository.findLatestRedeemedByDigest(
+                command.departmentId(), codeDigest, command.operatorId()).isPresent()) {
             return new ReturnTokenLookup(ReturnTokenLookupOutcome.ALREADY_REDEEMED, null);
         }
-        lookupFailureRepository.record(command.userId(), hasDevice ? command.deviceId() : null,
-                command.operatorId(), now);
+
+        lookupFailureRepository.record(command.userId(), hasDevice ? deviceId : null, command.operatorId(), now);
+
         return new ReturnTokenLookup(ReturnTokenLookupOutcome.NOT_FOUND, null);
     }
 
