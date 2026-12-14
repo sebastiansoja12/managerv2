@@ -202,7 +202,8 @@ Listeners:
   `outbox_attempts` and `outbox_error` headers. The `event-journal` service in `docker.compose.yml` (Logstash,
   `docker/event-journal`) indexes every Kafka topic with its headers into Elasticsearch `manager-events-*`
   (`event.type`, `event.subject`, `trace.id`, `payload`, `headers`); browse it in Kibana. New topics need no
-  configuration there.
+  configuration there, unless the payload carries a secret such as a code: then mask it in
+  `docker/event-journal/pipeline/events.conf` as done for `handover-token.issued`.
 - Kafka producers must put the integration event's fully qualified class name in the `__TypeId__` header. Producers
   and consumers must use the same event class from the owning bounded context's `Api` module so Spring Kafka can
   serialize and deserialize it automatically. Do not add per-event `manager.kafka.type-mappings` entries.
