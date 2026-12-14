@@ -7,8 +7,4 @@ public record ShipmentHandoverDetail(TrackingNumber trackingNumber,
                                      ShipmentId shipmentId,
                                      boolean handedOver,
                                      String errorMessage) {
-
-    public ShipmentHandoverDetail failed(final String failureMessage) {
-        return new ShipmentHandoverDetail(trackingNumber, shipmentId, false, failureMessage);
-    }
 }

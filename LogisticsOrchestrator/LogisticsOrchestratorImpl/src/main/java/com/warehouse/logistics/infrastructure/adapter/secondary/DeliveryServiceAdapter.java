@@ -15,7 +15,6 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptRequestDto;
-import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryCompletionRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliverySupplierAssignmentRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptResultDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryTargetDto;
@@ -47,13 +46,6 @@ public class DeliveryServiceAdapter implements DeliveryServicePort {
         return new LogisticsResponse(attemptResult.deliveryId(), UpdateStatus.OK, attemptResult.shipmentId(),
                 DeliverySaveStatus.SAVED, new DeliveryTarget(
                         DeliveryTargetType.valueOf(attemptResult.target().type().name()), attemptResult.target().id()));
-    }
-
-    @Override
-    public void completeShipmentDelivery(final ShipmentId shipmentId, final boolean recipientSigned,
-                                         final String recipientName, final String signature) {
-        this.deliveryApiService.completeShipmentDelivery(
-                new ShipmentDeliveryCompletionRequestDto(shipmentId, recipientSigned, recipientName, signature));
     }
 
     @Override

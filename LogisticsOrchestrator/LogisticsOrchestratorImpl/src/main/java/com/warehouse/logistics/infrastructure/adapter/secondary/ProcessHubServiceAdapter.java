@@ -14,7 +14,6 @@ import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.process.infrastructure.dto.*;
 import com.warehouse.process.infrastructure.event.DeliveryCollectCommunicationEvent;
-import com.warehouse.process.infrastructure.event.DeliveryCompletionCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentAcceptanceCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentOutForDeliveryCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
@@ -71,19 +70,6 @@ public class ProcessHubServiceAdapter implements ProcessHubServicePort {
     @Override
     public void registerShipmentOutForDelivery(final ProcessCommunication communication) {
         this.processHubEventPublisher.publish(new ShipmentOutForDeliveryCommunicationEvent(
-                communication.processId(),
-                ServiceType.LOGISTICS_ORCHESTRATOR,
-                communication.targetService(),
-                communication.processType(),
-                LocalDateTime.now(),
-                communication.request(),
-                communication.response(),
-                communication.faultDescription()));
-    }
-
-    @Override
-    public void registerDeliveryCompletion(final ProcessCommunication communication) {
-        this.processHubEventPublisher.publish(new DeliveryCompletionCommunicationEvent(
                 communication.processId(),
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 communication.targetService(),

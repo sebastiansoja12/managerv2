@@ -13,9 +13,6 @@ public interface DeliveryServicePort {
 
     LogisticsResponse recordAttempt(final LogisticsRequest request, final UserId userId, final DepartmentId departmentId);
 
-    void completeShipmentDelivery(final ShipmentId shipmentId, final boolean recipientSigned,
-                                  final String recipientName, final String signature);
-
     ShipmentCourierAssignment getCourierAssignment(final ShipmentId shipmentId);
 
     void assignShipmentSupplier(final ShipmentId shipmentId, final SupplierId supplierId, final VehicleId vehicleId);

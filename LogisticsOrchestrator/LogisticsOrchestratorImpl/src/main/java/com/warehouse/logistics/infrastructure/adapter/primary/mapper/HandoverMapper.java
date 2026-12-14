@@ -4,9 +4,11 @@ import java.util.List;
 
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.logistics.application.port.primary.command.ShipmentHandoverCommand;
+import com.warehouse.logistics.application.port.primary.command.ShipmentHandoverRequest;
 import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverDetail;
-import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverResult;
+import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverResponse;
+import com.warehouse.logistics.domain.vo.HandoverCode;
+import com.warehouse.logistics.domain.vo.HandoverShipment;
 import com.warehouse.terminal.jaxb.HandoverDetailType;
 import com.warehouse.terminal.jaxb.HandoverDetailsType;
 import com.warehouse.terminal.jaxb.HandoverRequest;
@@ -16,36 +18,38 @@ import com.warehouse.terminal.jaxb.HandoverResponseDetailsType;
 
 public class HandoverMapper {
 
-    public ShipmentHandoverCommand map(final ProcessId processId, final HandoverRequest handoverRequest) {
+    public ShipmentHandoverRequest map(final ProcessId processId, final HandoverRequest handoverRequest) {
         final HandoverDetailsType handoverDetails = handoverRequest.getHandoverDetails();
         if (handoverDetails == null) {
-            return new ShipmentHandoverCommand(processId, List.of(), null, null);
+            return new ShipmentHandoverRequest(processId, List.of(), null, null, false);
         }
-        final List<TrackingNumber> trackingNumbers = handoverDetails.getHandoverDetail()
+        final List<HandoverShipment> shipments = handoverDetails.getHandoverDetail()
                 .stream()
                 .map(this::map)
                 .toList();
-        return new ShipmentHandoverCommand(processId, trackingNumbers, trim(handoverDetails.getRecipientName()),
-                handoverDetails.getSignature());
+        return new ShipmentHandoverRequest(processId, shipments, trim(handoverDetails.getRecipientName()),
+                handoverDetails.getSignature(), Boolean.TRUE.equals(handoverDetails.isRegisteredOffline()));
     }
 
-    public HandoverResponse map(final ProcessId processId, final ShipmentHandoverResult result) {
+    public HandoverResponse map(final ProcessId processId, final ShipmentHandoverResponse response) {
         final HandoverResponseDetailsType details = new HandoverResponseDetailsType();
-        result.details()
+        response.details()
                 .stream()
                 .map(this::map)
                 .forEach(details.getHandoverResponseDetail()::add);
 
         final HandoverResponse handoverResponse = new HandoverResponse();
         handoverResponse.setProcessId(processId.value().toString());
-        handoverResponse.setSuccess(result.allHandedOver());
-        handoverResponse.setErrorMessage(result.failureDescription());
+        handoverResponse.setSuccess(response.allHandedOver());
+        handoverResponse.setErrorMessage(response.failureDescription());
         handoverResponse.setHandoverResponseDetails(details);
         return handoverResponse;
     }
 
-    private TrackingNumber map(final HandoverDetailType handoverDetail) {
-        return new TrackingNumber(trim(handoverDetail.getTrackingNumber()));
+    private HandoverShipment map(final HandoverDetailType handoverDetail) {
+        final String code = trim(handoverDetail.getHandoverCode());
+        return new HandoverShipment(new TrackingNumber(trim(handoverDetail.getTrackingNumber())),
+                code == null || code.isEmpty() ? null : new HandoverCode(code));
     }
 
     private HandoverResponseDetailType map(final ShipmentHandoverDetail detail) {

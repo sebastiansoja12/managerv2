@@ -2,7 +2,7 @@ package com.warehouse.logistics.infrastructure.adapter.primary.handler;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.logistics.application.port.primary.ShipmentHandoverPort;
-import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverResult;
+import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverResponse;
 import com.warehouse.logistics.infrastructure.adapter.primary.TerminalProcessContext;
 import com.warehouse.logistics.infrastructure.adapter.primary.TerminalProcessHandler;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.HandoverMapper;
@@ -27,7 +27,7 @@ public class HandoverHandler implements TerminalProcessHandler<HandoverRequest, 
 
     @Override
     public HandoverResponse handle(final TerminalProcessContext context, final HandoverRequest request) {
-        final ShipmentHandoverResult result = shipmentHandoverPort.handOver(handoverMapper.map(context.processId(), request));
-        return handoverMapper.map(context.processId(), result);
+        final ShipmentHandoverResponse response = shipmentHandoverPort.handOver(handoverMapper.map(context.processId(), request));
+        return handoverMapper.map(context.processId(), response);
     }
 }

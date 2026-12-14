@@ -12,7 +12,5 @@ public interface ProcessHubServicePort {
 
     void registerShipmentOutForDelivery(final ProcessCommunication communication);
 
-    void registerDeliveryCompletion(final ProcessCommunication communication);
-
     void registerShipmentAcceptance(final ProcessCommunication communication);
 }

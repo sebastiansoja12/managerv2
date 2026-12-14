@@ -216,6 +216,7 @@
         <xs:sequence>
             <xs:element name="RecipientName" type="xs:string" minOccurs="0"/>
             <xs:element name="Signature" type="xs:string" minOccurs="0"/>
+            <xs:element name="RegisteredOffline" type="xs:boolean" minOccurs="0"/>
             <xs:element name="HandoverDetail" type="HandoverDetailType" maxOccurs="unbounded"/>
         </xs:sequence>
     </xs:complexType>
@@ -223,6 +224,7 @@
     <xs:complexType name="HandoverDetailType">
         <xs:sequence>
             <xs:element name="TrackingNumber" type="xs:string"/>
+            <xs:element name="HandoverCode" type="xs:string" minOccurs="0"/>
         </xs:sequence>
     </xs:complexType>
 
