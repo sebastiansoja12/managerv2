@@ -1,22 +1,18 @@
 package com.warehouse.deliverymissed.domain.service;
 
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.deliverymissed.domain.model.DeliveryMissed;
-import com.warehouse.deliverymissed.domain.vo.DeliveryMissedInstruction;
-import com.warehouse.deliverymissed.domain.vo.DeliveryMissedResponseDetails;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
-import java.util.Map;
 
-@Service
+import com.warehouse.deliverymissed.domain.model.DeliveryMissed;
+import com.warehouse.deliverymissed.domain.vo.DeliveryMissedResponseDetails;
+
 public class SuggestedActionDetermineServiceImpl implements SuggestedActionDetermineService {
-    
 
     @Override
-	public List<DeliveryMissedResponseDetails> determineSuggestedActions(
-			final Map<ShipmentId, DeliveryMissedInstruction> deliveryMissedInstruction,
-			final List<DeliveryMissed> deliveryMisses) {
-        return List.of();
+    public List<DeliveryMissedResponseDetails> determineSuggestedActions(final List<DeliveryMissed> deliveryMisses) {
+        return deliveryMisses.stream()
+                .map(deliveryMissed -> new DeliveryMissedResponseDetails(deliveryMissed.state().shipmentId(),
+                        deliveryMissed.suggestedAction(), deliveryMissed.state().deliveryAttemptNumber(),
+                        deliveryMissed.state().newProposedDate()))
+                .toList();
     }
 }
