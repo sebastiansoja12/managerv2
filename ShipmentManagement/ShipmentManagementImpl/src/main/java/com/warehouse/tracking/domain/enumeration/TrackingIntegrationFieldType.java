@@ -1,4 +1,4 @@
-package com.warehouse.tracking.domain.model;
+package com.warehouse.tracking.domain.enumeration;
 
 public enum TrackingIntegrationFieldType {
     TEXT,

@@ -1,4 +1,4 @@
-package com.warehouse.tracking.domain.service;
+package com.warehouse.tracking.application.service;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,7 +10,7 @@ import com.warehouse.tracking.domain.exception.TrackingException;
 import com.warehouse.tracking.domain.model.ExternalTrackingResult;
 import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
 import com.warehouse.tracking.domain.model.TrackingIntegrationDefinition;
-import com.warehouse.tracking.domain.port.secondary.TrackingProviderServicePort;
+import com.warehouse.tracking.application.port.secondary.TrackingProviderServicePort;
 
 public class TrackingProviderRegistry {
 

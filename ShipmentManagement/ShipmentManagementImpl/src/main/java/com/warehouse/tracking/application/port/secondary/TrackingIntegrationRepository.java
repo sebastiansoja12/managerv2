@@ -1,4 +1,4 @@
-package com.warehouse.tracking.domain.port.secondary;
+package com.warehouse.tracking.application.port.secondary;
 
 import java.util.Optional;
 

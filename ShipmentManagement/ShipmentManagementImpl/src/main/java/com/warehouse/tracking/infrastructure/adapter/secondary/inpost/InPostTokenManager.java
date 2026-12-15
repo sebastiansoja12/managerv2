@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 
 import com.warehouse.tracking.domain.exception.TrackingException;
 import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
-import com.warehouse.tracking.domain.port.secondary.TrackingTokenServicePort;
+import com.warehouse.tracking.application.port.secondary.TrackingTokenServicePort;
 
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryConfig;

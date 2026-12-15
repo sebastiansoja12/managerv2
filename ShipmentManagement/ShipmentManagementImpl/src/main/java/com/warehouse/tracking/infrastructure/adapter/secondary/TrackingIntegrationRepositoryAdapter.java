@@ -7,7 +7,7 @@ import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
 import com.warehouse.tracking.domain.enumeration.TrackingProviderId;
 import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
-import com.warehouse.tracking.domain.port.secondary.TrackingIntegrationRepository;
+import com.warehouse.tracking.application.port.secondary.TrackingIntegrationRepository;
 import com.warehouse.tracking.infrastructure.adapter.secondary.entity.TrackingIntegrationConfigurationEntity;
 
 public class TrackingIntegrationRepositoryAdapter implements TrackingIntegrationRepository {

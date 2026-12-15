@@ -1,4 +1,4 @@
-package com.warehouse.tracking.domain.service;
+package com.warehouse.tracking.application.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -8,7 +8,6 @@ import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 import java.util.Map;
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -16,12 +15,13 @@ import org.mockito.ArgumentCaptor;
 import com.warehouse.tracking.domain.enumeration.TrackingProviderId;
 import com.warehouse.tracking.domain.exception.TrackingException;
 import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
+import com.warehouse.tracking.domain.model.TrackingIntegrationConfigurationFactory;
 import com.warehouse.tracking.domain.model.TrackingIntegrationDefinition;
 import com.warehouse.tracking.domain.model.TrackingIntegrationFieldDefinition;
 import com.warehouse.tracking.domain.model.TrackingIntegrationFieldOption;
-import com.warehouse.tracking.domain.model.TrackingIntegrationFieldType;
-import com.warehouse.tracking.domain.port.secondary.TrackingIntegrationRepository;
-import com.warehouse.tracking.domain.port.secondary.TrackingTokenServicePort;
+import com.warehouse.tracking.domain.enumeration.TrackingIntegrationFieldType;
+import com.warehouse.tracking.application.port.secondary.TrackingIntegrationRepository;
+import com.warehouse.tracking.application.port.secondary.TrackingTokenServicePort;
 
 class TrackingIntegrationServiceTest {
 
@@ -30,12 +30,11 @@ class TrackingIntegrationServiceTest {
         final TrackingIntegrationRepository repository = mock(TrackingIntegrationRepository.class);
         final TrackingTokenServicePort tokenService = mock(TrackingTokenServicePort.class);
         final TrackingProviderRegistry providerRegistry = providerRegistry();
-        final TrackingIntegrationConfiguration existing = new TrackingIntegrationConfiguration(
-                UUID.randomUUID(), TrackingProviderId.INPOST, true,
-                values("STAGE", "old-client", "existing-secret"));
+        final TrackingIntegrationConfiguration existing = new TrackingIntegrationConfigurationFactory()
+                .create(TrackingProviderId.INPOST, true, values("STAGE", "old-client", "existing-secret"));
         when(repository.findByProvider(TrackingProviderId.INPOST)).thenReturn(Optional.of(existing));
         final TrackingIntegrationService service = new TrackingIntegrationService(
-                repository, tokenService, providerRegistry);
+                repository, tokenService, providerRegistry, new TrackingIntegrationConfigurationFactory());
 
         service.save(TrackingProviderId.INPOST, true,
                 values("PRODUCTION", " new-client ", ""));
@@ -53,7 +52,7 @@ class TrackingIntegrationServiceTest {
         final TrackingTokenServicePort tokenService = mock(TrackingTokenServicePort.class);
         when(repository.findByProvider(TrackingProviderId.INPOST)).thenReturn(Optional.empty());
         final TrackingIntegrationService service = new TrackingIntegrationService(
-                repository, tokenService, providerRegistry());
+                repository, tokenService, providerRegistry(), new TrackingIntegrationConfigurationFactory());
 
         assertThrows(TrackingException.class, () -> service.save(
                 TrackingProviderId.INPOST, true, values("STAGE", "client", "")));
@@ -65,7 +64,7 @@ class TrackingIntegrationServiceTest {
         final TrackingTokenServicePort tokenService = mock(TrackingTokenServicePort.class);
         when(repository.findByProvider(TrackingProviderId.INPOST)).thenReturn(Optional.empty());
         final TrackingIntegrationService service = new TrackingIntegrationService(
-                repository, tokenService, providerRegistry());
+                repository, tokenService, providerRegistry(), new TrackingIntegrationConfigurationFactory());
         final ArgumentCaptor<TrackingIntegrationConfiguration> captor =
                 ArgumentCaptor.forClass(TrackingIntegrationConfiguration.class);
 

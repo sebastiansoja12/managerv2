@@ -1,4 +1,4 @@
-package com.warehouse.tracking.domain.service;
+package com.warehouse.tracking.application.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.tracking.domain.enumeration.TrackingProviderId;
 import com.warehouse.tracking.domain.exception.TrackingException;
-import com.warehouse.tracking.domain.port.secondary.TrackingProviderServicePort;
+import com.warehouse.tracking.application.port.secondary.TrackingProviderServicePort;
 
 class TrackingProviderRegistryTest {
 

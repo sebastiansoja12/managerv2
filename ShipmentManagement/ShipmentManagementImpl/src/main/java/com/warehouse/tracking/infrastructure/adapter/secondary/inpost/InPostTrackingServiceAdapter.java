@@ -13,10 +13,10 @@ import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
 import com.warehouse.tracking.domain.model.TrackingIntegrationDefinition;
 import com.warehouse.tracking.domain.model.TrackingIntegrationFieldDefinition;
 import com.warehouse.tracking.domain.model.TrackingIntegrationFieldOption;
-import com.warehouse.tracking.domain.model.TrackingIntegrationFieldType;
-import com.warehouse.tracking.domain.port.secondary.TrackingIntegrationRepository;
-import com.warehouse.tracking.domain.port.secondary.TrackingProviderServicePort;
-import com.warehouse.tracking.domain.port.secondary.TrackingTokenServicePort;
+import com.warehouse.tracking.domain.enumeration.TrackingIntegrationFieldType;
+import com.warehouse.tracking.application.port.secondary.TrackingIntegrationRepository;
+import com.warehouse.tracking.application.port.secondary.TrackingProviderServicePort;
+import com.warehouse.tracking.application.port.secondary.TrackingTokenServicePort;
 
 public class InPostTrackingServiceAdapter implements TrackingProviderServicePort {
 

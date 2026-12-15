@@ -15,11 +15,14 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
-import com.warehouse.tracking.domain.port.secondary.TrackingIntegrationRepository;
-import com.warehouse.tracking.domain.port.secondary.TrackingProviderServicePort;
-import com.warehouse.tracking.domain.port.secondary.TrackingTokenServicePort;
-import com.warehouse.tracking.domain.service.TrackingIntegrationService;
-import com.warehouse.tracking.domain.service.TrackingProviderRegistry;
+import com.warehouse.tracking.application.port.primary.TrackingPort;
+import com.warehouse.tracking.application.port.primary.TrackingPortImpl;
+import com.warehouse.tracking.application.port.secondary.TrackingIntegrationRepository;
+import com.warehouse.tracking.application.port.secondary.TrackingProviderServicePort;
+import com.warehouse.tracking.application.port.secondary.TrackingTokenServicePort;
+import com.warehouse.tracking.application.service.TrackingIntegrationService;
+import com.warehouse.tracking.application.service.TrackingProviderRegistry;
+import com.warehouse.tracking.domain.model.TrackingIntegrationConfigurationFactory;
 import com.warehouse.tracking.infrastructure.adapter.secondary.TrackingIntegrationRepositoryAdapter;
 import com.warehouse.tracking.infrastructure.adapter.secondary.entity.TrackingIntegrationConfigurationEntity;
 import com.warehouse.tracking.infrastructure.adapter.secondary.inpost.InPostOAuthClient;
@@ -114,7 +117,13 @@ public class TrackingConfiguration {
             final TrackingIntegrationRepository trackingIntegrationRepository,
             final TrackingTokenServicePort trackingTokenServicePort,
             final TrackingProviderRegistry trackingProviderRegistry) {
-        return new TrackingIntegrationService(
-                trackingIntegrationRepository, trackingTokenServicePort, trackingProviderRegistry);
+        return new TrackingIntegrationService(trackingIntegrationRepository, trackingTokenServicePort,
+                trackingProviderRegistry, new TrackingIntegrationConfigurationFactory());
+    }
+
+    @Bean
+    public TrackingPort trackingPort(final TrackingProviderRegistry trackingProviderRegistry,
+                                     final TrackingIntegrationService trackingIntegrationService) {
+        return new TrackingPortImpl(trackingProviderRegistry, trackingIntegrationService);
     }
 }
