@@ -17,7 +17,7 @@ public class DeliveryMissedDtoMapper {
     }
 
     public DeliveryMissedRequestDto map(final ShipmentMissedCommand command) {
-        return new DeliveryMissedRequestDto(null,
+        return new DeliveryMissedRequestDto(command.processId(), null,
                 command.items().stream().map(this::map).toList(),
                 deviceInformationDtoMapper.map(command.deviceInformation()));
     }

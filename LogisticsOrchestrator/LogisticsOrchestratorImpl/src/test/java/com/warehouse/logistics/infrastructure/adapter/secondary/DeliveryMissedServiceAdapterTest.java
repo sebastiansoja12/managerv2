@@ -24,6 +24,7 @@ import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliverymissed.DeliveryMissedService;
+import com.warehouse.deliverymissed.dto.DeliveryMissedRequestDto;
 import com.warehouse.logistics.application.port.primary.command.ShipmentMissedCommand;
 import com.warehouse.logistics.application.port.primary.command.ShipmentMissedItem;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryMissedDtoMapper;
@@ -67,6 +68,15 @@ class DeliveryMissedServiceAdapterTest {
         assertEquals(REQUEST_XML, event.getRequest());
         assertTrue(event.getResponse().contains("<Reported>true</Reported>"));
         assertNull(event.getFaultDescription());
+    }
+
+    @Test
+    void shouldPassProcessIdToDeliveryOperation() {
+        adapter.reportMissed(command());
+
+        final ArgumentCaptor<DeliveryMissedRequestDto> captor = ArgumentCaptor.forClass(DeliveryMissedRequestDto.class);
+        verify(deliveryMissedService).processDeliveryMiss(captor.capture());
+        assertEquals(PROCESS_ID, captor.getValue().getProcessId());
     }
 
     @Test
