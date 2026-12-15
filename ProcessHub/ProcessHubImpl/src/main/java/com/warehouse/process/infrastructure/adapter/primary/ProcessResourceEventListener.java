@@ -44,6 +44,8 @@ import com.warehouse.process.infrastructure.event.ShipmentOutForDeliveryCommunic
 import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
 import com.warehouse.process.infrastructure.event.OperatorConfigurationCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentIdentificationCommunicationEvent;
+import com.warehouse.process.infrastructure.event.DeliveryInstructionCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierConfigurationCommunicationEvent;
 
 @Component
@@ -172,6 +174,18 @@ public class ProcessResourceEventListener {
     public void handle(final OperatorConfigurationCommunicationEvent event) {
         logEvent(event);
         this.processPort.registerOperatorConfiguration(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final ShipmentIdentificationCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerShipmentIdentification(RequestMapper.map(event));
+    }
+
+    @EventListener
+    public void handle(final DeliveryInstructionCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerDeliveryInstruction(RequestMapper.map(event));
     }
 
     @EventListener

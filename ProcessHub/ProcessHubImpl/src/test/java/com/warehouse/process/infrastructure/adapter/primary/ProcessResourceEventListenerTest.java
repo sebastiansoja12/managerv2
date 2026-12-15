@@ -42,6 +42,8 @@ import com.warehouse.process.infrastructure.event.ShipmentOutForDeliveryCommunic
 import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
 import com.warehouse.process.infrastructure.event.OperatorConfigurationCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentIdentificationCommunicationEvent;
+import com.warehouse.process.infrastructure.event.DeliveryInstructionCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierConfigurationCommunicationEvent;
 
 class ProcessResourceEventListenerTest {
@@ -112,6 +114,12 @@ class ProcessResourceEventListenerTest {
                 arguments(new OperatorConfigurationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, CREATED_AT,
                                 "request", "response", "fault"),
                         (Consumer<ProcessPort>) port -> port.registerOperatorConfiguration(COMMAND)),
+                arguments(new ShipmentIdentificationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, CREATED_AT,
+                                "request", "response", "fault"),
+                        (Consumer<ProcessPort>) port -> port.registerShipmentIdentification(COMMAND)),
+                arguments(new DeliveryInstructionCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, CREATED_AT,
+                                "request", "response", "fault"),
+                        (Consumer<ProcessPort>) port -> port.registerDeliveryInstruction(COMMAND)),
                 arguments(new ShipmentAcceptanceCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, CREATED_AT,
                                 "request", "response", "fault"),
                         (Consumer<ProcessPort>) port -> port.registerShipmentAcceptance(COMMAND)),

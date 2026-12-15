@@ -165,6 +165,18 @@ public class ProcessLog {
         registerExchange(exchange, retrievedBy, now);
     }
 
+    public void registerShipmentIdentification(final ServiceExchange exchange,
+                                               final UserId identifiedBy,
+                                               final Instant now) {
+        registerExchange(exchange, identifiedBy, now);
+    }
+
+    public void registerDeliveryInstruction(final ServiceExchange exchange,
+                                            final UserId retrievedBy,
+                                            final Instant now) {
+        registerExchange(exchange, retrievedBy, now);
+    }
+
     public void registerShipmentAcceptance(final ServiceExchange exchange,
                                            final UserId acceptedBy,
                                            final Instant now) {

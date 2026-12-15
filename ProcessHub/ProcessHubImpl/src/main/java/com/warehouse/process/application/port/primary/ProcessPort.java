@@ -45,6 +45,10 @@ public interface ProcessPort {
 
     void registerOperatorConfiguration(final RegisterServiceExchangeCommand command);
 
+    void registerShipmentIdentification(final RegisterServiceExchangeCommand command);
+
+    void registerDeliveryInstruction(final RegisterServiceExchangeCommand command);
+
     void registerShipmentAcceptance(final RegisterServiceExchangeCommand command);
 
     void registerShipmentOutForDelivery(final RegisterServiceExchangeCommand command);
