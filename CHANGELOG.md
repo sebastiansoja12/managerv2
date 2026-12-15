@@ -1,4 +1,4 @@
-## [1.0.0] - 2027-01-01
+## [2027.1] - 2027-01-01
 
 ### Added
 - Handover token: when the operator requires it, ShipmentManagement requests a one-time code as a shipment goes out for delivery, DeliveryProtection issues it and e-mails it to the recipient, and the courier enters it at handover, with a signature fallback when it cannot be checked.

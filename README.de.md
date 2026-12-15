@@ -2,7 +2,7 @@
 
 [English](README.md) | [Polski](README.pl.md) | **Deutsch**
 
-**Vorabversion 1.0.0-RC - 26. November 2026**
+**Vorabversion 2027.1 - 26. November 2026**
 
 Manager 2.0 ist ein Java-21-/Spring-Boot-Backend für Lager- und Logistikprozesse.
 Das Repository ist ein Maven-Projekt mit mehreren Modulen. Die Hauptanwendung ist
