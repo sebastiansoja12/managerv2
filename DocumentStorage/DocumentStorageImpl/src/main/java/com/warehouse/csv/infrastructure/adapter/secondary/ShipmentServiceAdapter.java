@@ -2,8 +2,8 @@ package com.warehouse.csv.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.csv.domain.port.secondary.ShipmentServicePort;
-import com.warehouse.csv.domain.vo.ParcelCsv;
+import com.warehouse.csv.application.port.secondary.ShipmentServicePort;
+import com.warehouse.csv.domain.vo.ShipmentCsv;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDocumentDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentPartyDto;
@@ -17,15 +17,15 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
     }
 
     @Override
-    public Long findShipmentId(final TrackingNumber trackingNumber) {
-        return shipmentApiService.getShipment(trackingNumber).shipmentId().getValue();
+    public ShipmentId findShipmentId(final TrackingNumber trackingNumber) {
+        return new ShipmentId(shipmentApiService.getShipment(trackingNumber).shipmentId().getValue());
     }
 
     @Override
-    public ParcelCsv find(final Long shipmentId) {
-        final ShipmentDocumentDto document = shipmentApiService.getShipmentDocument(new ShipmentId(shipmentId));
-        final ParcelCsv.ParcelCsvBuilder builder = ParcelCsv.builder()
-                .shipmentId(document.shipmentId().getValue());
+    public ShipmentCsv find(final ShipmentId shipmentId) {
+        final ShipmentDocumentDto document = shipmentApiService.getShipmentDocument(shipmentId);
+        final ShipmentCsv.ShipmentCsvBuilder builder = ShipmentCsv.builder()
+                .shipmentId(document.shipmentId());
         final ShipmentPartyDto sender = document.sender();
         if (sender != null) {
             builder.firstName(sender.firstName())

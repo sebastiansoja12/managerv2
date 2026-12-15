@@ -4,7 +4,7 @@ import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLabelConfigurationDto;
 import com.warehouse.qrcode.domain.enumeration.LabelFormat;
-import com.warehouse.qrcode.domain.port.secondary.LabelConfigurationServicePort;
+import com.warehouse.qrcode.application.port.secondary.LabelConfigurationServicePort;
 
 public class LabelConfigurationServiceAdapter implements LabelConfigurationServicePort {
 

@@ -1,4 +1,4 @@
-package com.warehouse.qrcode.domain.service;
+package com.warehouse.qrcode.application.service;
 
 import java.awt.Color;
 import java.io.IOException;

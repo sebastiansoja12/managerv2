@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.mock.web.MockHttpServletResponse;
 
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.parser.PdfTextExtractor;
@@ -20,20 +19,21 @@ import com.warehouse.commonassets.enumeration.ShipmentPriority;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.qrcode.domain.enumeration.LabelFormat;
 import com.warehouse.qrcode.domain.model.Shipment;
-import com.warehouse.qrcode.domain.port.primary.QrCodePortImpl;
-import com.warehouse.qrcode.domain.port.secondary.LabelConfigurationServicePort;
-import com.warehouse.qrcode.domain.port.secondary.ShipmentServicePort;
-import com.warehouse.qrcode.domain.service.BarcodeGeneratorService;
-import com.warehouse.qrcode.domain.service.BarcodeGeneratorServiceImpl;
-import com.warehouse.qrcode.domain.service.PdfShipmentLabelGenerator;
-import com.warehouse.qrcode.domain.service.ShipmentLabelGeneratorFactory;
-import com.warehouse.qrcode.domain.service.ZplShipmentLabelGenerator;
+import com.warehouse.qrcode.application.port.primary.QrCodePortImpl;
+import com.warehouse.qrcode.application.port.primary.result.ShipmentLabelDocument;
+import com.warehouse.qrcode.application.port.secondary.LabelConfigurationServicePort;
+import com.warehouse.qrcode.application.port.secondary.ShipmentServicePort;
+import com.warehouse.qrcode.application.service.BarcodeGeneratorService;
+import com.warehouse.qrcode.application.service.BarcodeGeneratorServiceImpl;
+import com.warehouse.qrcode.application.service.PdfShipmentLabelGenerator;
+import com.warehouse.qrcode.application.service.ShipmentLabelGeneratorFactory;
+import com.warehouse.qrcode.application.service.ZplShipmentLabelGenerator;
 import com.warehouse.qrcode.domain.vo.LabelParty;
-import com.warehouse.qrcode.domain.vo.ParcelDimensions;
-import com.warehouse.qrcode.domain.vo.ShipmentId;
+import com.warehouse.qrcode.domain.vo.ShipmentDimensions;
+import com.warehouse.commonassets.identificator.ShipmentId;
 
 @ExtendWith(MockitoExtension.class)
-public class QrCodePortImplTest {
+class QrCodePortImplTest {
 
     @Mock
     private ShipmentServicePort shipmentServicePort;
@@ -56,15 +56,14 @@ public class QrCodePortImplTest {
     @Test
     void shouldExportLabelWithOperationalData() throws Exception {
         final ShipmentId shipmentId = new ShipmentId(1L);
-        final MockHttpServletResponse response = new MockHttpServletResponse();
         doReturn(LabelFormat.PDF_A6).when(labelConfigurationServicePort).currentLabelFormat();
         doReturn(buildShipment()).when(shipmentServicePort).find(shipmentId);
 
-        qrCodePort.exportShipment(response, shipmentId);
+        final ShipmentLabelDocument document = qrCodePort.exportShipment(shipmentId);
 
-        final String text = labelText(response);
-        assertThat(response.getContentType()).isEqualTo("application/pdf");
-        assertThat(response.getHeader("Content-Disposition")).endsWith(".pdf");
+        final String text = labelText(document);
+        assertThat(document.contentType()).isEqualTo("application/pdf");
+        assertThat(document.fileName()).endsWith(".pdf");
         assertThat(text).contains("INP000000001", "30-000", "KRAKÓW", "A. N.", "J. K.", "Katowice",
                 "2.5 kg", "30 x 20 x 10 cm", "HIGH", "EXPRESS");
         verify(shipmentServicePort).find(shipmentId);
@@ -73,28 +72,26 @@ public class QrCodePortImplTest {
     @Test
     void shouldExportLabelWithoutOptionalData() throws Exception {
         final ShipmentId shipmentId = new ShipmentId(2L);
-        final MockHttpServletResponse response = new MockHttpServletResponse();
         doReturn(LabelFormat.PDF_A4).when(labelConfigurationServicePort).currentLabelFormat();
         doReturn(new Shipment(shipmentId, null, LabelParty.unknown(), LabelParty.unknown(), null, null, null, null))
                 .when(shipmentServicePort)
                 .find(shipmentId);
 
-        qrCodePort.exportShipment(response, shipmentId);
+        final ShipmentLabelDocument document = qrCodePort.exportShipment(shipmentId);
 
-        assertThat(labelText(response)).contains("NUMER PRZESY", "MANAGER PACZKA", "—");
+        assertThat(labelText(document)).contains("NUMER PRZESY", "MANAGER PACZKA", "—");
     }
 
     @Test
     void shouldExportZplLabelWhenOperatorConfiguredZpl() throws Exception {
         final ShipmentId shipmentId = new ShipmentId(1L);
-        final MockHttpServletResponse response = new MockHttpServletResponse();
         doReturn(LabelFormat.ZPL).when(labelConfigurationServicePort).currentLabelFormat();
         doReturn(buildShipment()).when(shipmentServicePort).find(shipmentId);
 
-        qrCodePort.exportShipment(response, shipmentId);
+        final ShipmentLabelDocument document = qrCodePort.exportShipment(shipmentId);
 
-        final String zpl = response.getContentAsString(StandardCharsets.UTF_8);
-        assertThat(response.getHeader("Content-Disposition")).endsWith(".zpl");
+        final String zpl = new String(document.content(), StandardCharsets.UTF_8);
+        assertThat(document.fileName()).endsWith(".zpl");
         assertThat(zpl).startsWith("^XA").endsWith("^XZ\n")
                 .contains("^FD30-000 KRAKÓW^FS", "^FDA. N.^FS", "^FD2.5 kg^FS", "^BCN", "^FDINP000000001^FS");
     }
@@ -114,13 +111,13 @@ public class QrCodePortImplTest {
                 LabelParty.of("Jan", "Kowalski", "Katowice", "40-000"),
                 LabelParty.of("Anna", "Nowak", "Kraków", "30-000"),
                 new BigDecimal("2.500"),
-                new ParcelDimensions(new BigDecimal("30"), new BigDecimal("20.0"), new BigDecimal("10"), "CM"),
+                new ShipmentDimensions(new BigDecimal("30"), new BigDecimal("20.0"), new BigDecimal("10"), "CM"),
                 ShipmentPriority.HIGH,
                 "EXPRESS");
     }
 
-    private String labelText(final MockHttpServletResponse response) throws Exception {
-        final PdfReader reader = new PdfReader(response.getContentAsByteArray());
+    private String labelText(final ShipmentLabelDocument document) throws Exception {
+        final PdfReader reader = new PdfReader(document.content());
         try {
             return new PdfTextExtractor(reader).getTextFromPage(1).replaceAll("\\s+", " ");
         } finally {

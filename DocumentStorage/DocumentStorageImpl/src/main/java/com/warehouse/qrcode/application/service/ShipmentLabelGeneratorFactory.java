@@ -1,4 +1,4 @@
-package com.warehouse.qrcode.domain.service;
+package com.warehouse.qrcode.application.service;
 
 import java.util.Collection;
 import java.util.EnumMap;

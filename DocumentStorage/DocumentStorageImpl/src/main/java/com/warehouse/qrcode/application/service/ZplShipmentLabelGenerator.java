@@ -1,4 +1,4 @@
-package com.warehouse.qrcode.domain.service;
+package com.warehouse.qrcode.application.service;
 
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;

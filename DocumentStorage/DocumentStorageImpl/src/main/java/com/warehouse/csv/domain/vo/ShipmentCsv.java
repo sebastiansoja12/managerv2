@@ -2,8 +2,10 @@ package com.warehouse.csv.domain.vo;
 
 import java.util.Objects;
 
-public final class ParcelCsv {
-    private final Long shipmentId;
+import com.warehouse.commonassets.identificator.ShipmentId;
+
+public final class ShipmentCsv {
+    private final ShipmentId shipmentId;
     private final String firstName;
     private final String lastName;
     private final String senderEmail;
@@ -19,7 +21,7 @@ public final class ParcelCsv {
     private final String recipientPostalCode;
     private final String recipientStreet;
 
-    ParcelCsv(final Long shipmentId,
+    ShipmentCsv(final ShipmentId shipmentId,
               final String firstName,
               final String lastName,
               final String senderEmail,
@@ -51,12 +53,16 @@ public final class ParcelCsv {
         this.recipientStreet = recipientStreet;
     }
 
-    public static ParcelCsvBuilder builder() {
-        return new ParcelCsvBuilder();
+    public static ShipmentCsvBuilder builder() {
+        return new ShipmentCsvBuilder();
     }
 
-    public Long getShipmentId() {
+    public ShipmentId getShipmentId() {
         return shipmentId;
+    }
+
+    public Long getShipmentIdValue() {
+        return shipmentId == null ? null : shipmentId.getValue();
     }
 
     public String getFirstName() {
@@ -120,7 +126,7 @@ public final class ParcelCsv {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof ParcelCsv other)) {
+        if (!(o instanceof ShipmentCsv other)) {
             return false;
         }
         return Objects.equals(shipmentId, other.shipmentId)
@@ -147,7 +153,7 @@ public final class ParcelCsv {
 
     @Override
     public String toString() {
-        return "ParcelCsv(shipmentId=" + shipmentId
+        return "ShipmentCsv(shipmentId=" + getShipmentIdValue()
                 + ", firstName=" + firstName
                 + ", lastName=" + lastName
                 + ", senderEmail=" + senderEmail
@@ -164,9 +170,9 @@ public final class ParcelCsv {
                 + ", recipientStreet=" + recipientStreet + ")";
     }
 
-    public static class ParcelCsvBuilder {
+    public static class ShipmentCsvBuilder {
 
-        private Long shipmentId;
+        private ShipmentId shipmentId;
         private String firstName;
         private String lastName;
         private String senderEmail;
@@ -182,86 +188,86 @@ public final class ParcelCsv {
         private String recipientPostalCode;
         private String recipientStreet;
 
-        ParcelCsvBuilder() {
+        ShipmentCsvBuilder() {
         }
 
-        public ParcelCsvBuilder shipmentId(final Long shipmentId) {
+        public ShipmentCsvBuilder shipmentId(final ShipmentId shipmentId) {
             this.shipmentId = shipmentId;
             return this;
         }
 
-        public ParcelCsvBuilder firstName(final String firstName) {
+        public ShipmentCsvBuilder firstName(final String firstName) {
             this.firstName = firstName;
             return this;
         }
 
-        public ParcelCsvBuilder lastName(final String lastName) {
+        public ShipmentCsvBuilder lastName(final String lastName) {
             this.lastName = lastName;
             return this;
         }
 
-        public ParcelCsvBuilder senderEmail(final String senderEmail) {
+        public ShipmentCsvBuilder senderEmail(final String senderEmail) {
             this.senderEmail = senderEmail;
             return this;
         }
 
-        public ParcelCsvBuilder senderTelephoneNumber(final String senderTelephoneNumber) {
+        public ShipmentCsvBuilder senderTelephoneNumber(final String senderTelephoneNumber) {
             this.senderTelephoneNumber = senderTelephoneNumber;
             return this;
         }
 
-        public ParcelCsvBuilder senderCity(final String senderCity) {
+        public ShipmentCsvBuilder senderCity(final String senderCity) {
             this.senderCity = senderCity;
             return this;
         }
 
-        public ParcelCsvBuilder senderPostalCode(final String senderPostalCode) {
+        public ShipmentCsvBuilder senderPostalCode(final String senderPostalCode) {
             this.senderPostalCode = senderPostalCode;
             return this;
         }
 
-        public ParcelCsvBuilder senderStreet(final String senderStreet) {
+        public ShipmentCsvBuilder senderStreet(final String senderStreet) {
             this.senderStreet = senderStreet;
             return this;
         }
 
-        public ParcelCsvBuilder recipientFirstName(final String recipientFirstName) {
+        public ShipmentCsvBuilder recipientFirstName(final String recipientFirstName) {
             this.recipientFirstName = recipientFirstName;
             return this;
         }
 
-        public ParcelCsvBuilder recipientLastName(final String recipientLastName) {
+        public ShipmentCsvBuilder recipientLastName(final String recipientLastName) {
             this.recipientLastName = recipientLastName;
             return this;
         }
 
-        public ParcelCsvBuilder recipientEmail(final String recipientEmail) {
+        public ShipmentCsvBuilder recipientEmail(final String recipientEmail) {
             this.recipientEmail = recipientEmail;
             return this;
         }
 
-        public ParcelCsvBuilder recipientTelephoneNumber(final String recipientTelephoneNumber) {
+        public ShipmentCsvBuilder recipientTelephoneNumber(final String recipientTelephoneNumber) {
             this.recipientTelephoneNumber = recipientTelephoneNumber;
             return this;
         }
 
-        public ParcelCsvBuilder recipientCity(final String recipientCity) {
+        public ShipmentCsvBuilder recipientCity(final String recipientCity) {
             this.recipientCity = recipientCity;
             return this;
         }
 
-        public ParcelCsvBuilder recipientPostalCode(final String recipientPostalCode) {
+        public ShipmentCsvBuilder recipientPostalCode(final String recipientPostalCode) {
             this.recipientPostalCode = recipientPostalCode;
             return this;
         }
 
-        public ParcelCsvBuilder recipientStreet(final String recipientStreet) {
+        public ShipmentCsvBuilder recipientStreet(final String recipientStreet) {
             this.recipientStreet = recipientStreet;
             return this;
         }
 
-        public ParcelCsv build() {
-            return new ParcelCsv(shipmentId, firstName, lastName, senderEmail, senderTelephoneNumber, senderCity, senderPostalCode, senderStreet, recipientFirstName, recipientLastName, recipientEmail, recipientTelephoneNumber, recipientCity, recipientPostalCode, recipientStreet);
+        public ShipmentCsv build() {
+            return new ShipmentCsv(shipmentId, firstName, lastName, senderEmail, senderTelephoneNumber, senderCity, senderPostalCode, senderStreet, recipientFirstName, recipientLastName, recipientEmail, recipientTelephoneNumber, recipientCity, recipientPostalCode, recipientStreet);
         }
     }
 }

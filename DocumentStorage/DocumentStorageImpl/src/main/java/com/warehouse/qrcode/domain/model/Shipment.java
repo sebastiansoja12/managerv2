@@ -5,15 +5,15 @@ import java.math.BigDecimal;
 import com.warehouse.commonassets.enumeration.ShipmentPriority;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.qrcode.domain.vo.LabelParty;
-import com.warehouse.qrcode.domain.vo.ParcelDimensions;
-import com.warehouse.qrcode.domain.vo.ShipmentId;
+import com.warehouse.qrcode.domain.vo.ShipmentDimensions;
+import com.warehouse.commonassets.identificator.ShipmentId;
 
 public record Shipment(ShipmentId shipmentId,
                        TrackingNumber trackingNumber,
                        LabelParty sender,
                        LabelParty recipient,
                        BigDecimal weightInKilograms,
-                       ParcelDimensions dimensions,
+                       ShipmentDimensions dimensions,
                        ShipmentPriority priority,
                        String serviceLevel) {
 

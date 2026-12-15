@@ -1,4 +1,4 @@
-package com.warehouse.qrcode.domain.port.secondary;
+package com.warehouse.qrcode.application.port.secondary;
 
 import com.warehouse.qrcode.domain.enumeration.LabelFormat;
 
