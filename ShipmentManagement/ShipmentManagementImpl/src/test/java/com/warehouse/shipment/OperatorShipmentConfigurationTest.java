@@ -67,6 +67,20 @@ class OperatorShipmentConfigurationTest {
     }
 
     @Test
+    void shouldEnableNoFeaturesWhenFeatureSetIsMissing() {
+        final OperatorShipmentConfiguration configuration = new OperatorShipmentConfiguration(
+                null, null, null, null, null, null, false, null);
+
+        assertThat(configuration.features()).isEmpty();
+        assertThat(new OperatorShipmentConfiguration(null, null, null, null, null, null).features()).isEmpty();
+    }
+
+    @Test
+    void shouldEnableNoFeaturesByDefault() {
+        assertThat(OperatorShipmentConfiguration.defaults().features()).isEmpty();
+    }
+
+    @Test
     void shouldRequireHandoverTokenWhenConfigured() {
         final OperatorShipmentConfiguration configuration = new OperatorShipmentConfiguration(
                 null, null, null, null, null, null, false, null, true);

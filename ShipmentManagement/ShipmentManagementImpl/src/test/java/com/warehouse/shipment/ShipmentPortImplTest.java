@@ -1,5 +1,6 @@
 package com.warehouse.shipment;
 
+import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.commonassets.enumeration.*;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.*;
@@ -66,6 +67,7 @@ import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -386,7 +388,7 @@ class ShipmentPortImplTest {
                 defaults.validationRules(), defaults.labelSettings(), defaults.limits(), defaults.workflowSettings(),
                 new TrackingNumberRule(TrackingNumberPrefixMode.DEPARTMENT_CODE, null, "-",
                         TrackingNumberSource.SEQUENCE, 8, true, TrackingNumberDateFormat.YYYYMMDD, true),
-                defaults.notificationSettings());
+                defaults.notificationSettings(), defaults.paymentsEnabled(), defaults.features());
         final TrackingNumber temporary = new TrackingNumber("tmp-1");
         when(this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration()).thenReturn(configuration);
         when(this.departmentCountryAvailabilityService.isCountryAvailable(CountryCode.PL)).thenReturn(true);
@@ -1414,7 +1416,8 @@ class ShipmentPortImplTest {
                 defaults.workflowSettings(),
                 defaults.trackingNumberRule(),
                 defaults.notificationSettings(),
-                true
+                true,
+                EnumSet.allOf(Feature.class)
         );
     }
 
@@ -1427,7 +1430,8 @@ class ShipmentPortImplTest {
                 enabled.workflowSettings(),
                 enabled.trackingNumberRule(),
                 enabled.notificationSettings(),
-                false
+                false,
+                enabled.features()
         );
     }
 
