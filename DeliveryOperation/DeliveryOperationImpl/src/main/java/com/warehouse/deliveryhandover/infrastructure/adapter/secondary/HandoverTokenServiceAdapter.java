@@ -1,6 +1,6 @@
 package com.warehouse.deliveryhandover.infrastructure.adapter.secondary;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 
@@ -24,6 +24,7 @@ import com.warehouse.deliveryhandover.domain.vo.HandoverCode;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.HandoverTokenRedeemRequestDto;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.HandoverTokenRedeemResponseDto;
 import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.HandoverTokenVerificationCommunicationEvent;
 
 import org.slf4j.Logger;
@@ -69,12 +70,13 @@ public class HandoverTokenServiceAdapter implements HandoverTokenServicePort {
         final HandoverTokenRedeemRequestDto requestDto = new HandoverTokenRedeemRequestDto(
                 new HandoverTokenRedeemRequestDto.ShipmentIdDto(shipmentId.getValue()),
                 code == null ? null : code.value());
+        final Instant startedAt = Instant.now();
         final Outcome outcome = redeemInDeliveryProtection(requestDto);
         if (outcome.fault() != null) {
             log.warn("Handover code check for shipment {} in process {} gave {}: {}", shipmentId.getValue(),
                     processId.value(), outcome.check(), outcome.fault());
         }
-        publishCommunication(processId, shipmentId, code != null, registeredOffline, outcome);
+        publishCommunication(processId, shipmentId, code != null, registeredOffline, startedAt, outcome);
         return outcome.check();
     }
 
@@ -120,6 +122,7 @@ public class HandoverTokenServiceAdapter implements HandoverTokenServicePort {
                                       final ShipmentId shipmentId,
                                       final boolean codeProvided,
                                       final boolean registeredOffline,
+                                      final Instant startedAt,
                                       final Outcome outcome) {
         try {
             processHubEventPublisher.publish(new HandoverTokenVerificationCommunicationEvent(
@@ -127,12 +130,13 @@ public class HandoverTokenServiceAdapter implements HandoverTokenServicePort {
                     ServiceType.DELIVERY_OPERATION,
                     ServiceType.DELIVERY_PROTECTION,
                     ProcessType.HANDOVER,
-                    LocalDateTime.now(),
-                    "HandoverTokenVerificationRequest{processId=%s, shipmentId=%s, codeProvided=%s, registeredOffline=%s}"
-                            .formatted(processId.value(), shipmentId.getValue(), codeProvided, registeredOffline),
-                    "HandoverTokenVerificationResponse{result=%s, registeredOffline=%s}"
-                            .formatted(outcome.check(), registeredOffline),
-                    outcome.fault()));
+                    ServiceCall.responded(startedAt,
+                            "HandoverTokenVerificationRequest{processId=%s, shipmentId=%s, codeProvided=%s, registeredOffline=%s}"
+                                    .formatted(processId.value(), shipmentId.getValue(), codeProvided,
+                                            registeredOffline),
+                            "HandoverTokenVerificationResponse{result=%s, registeredOffline=%s}"
+                                    .formatted(outcome.check(), registeredOffline),
+                            outcome.fault())));
         } catch (final RuntimeException exception) {
             log.warn("Process log entry for the handover code check in process {} could not be published: {}",
                     processId.value(), exception.getClass().getSimpleName());

@@ -1,6 +1,6 @@
 package com.warehouse.deliveryreturn.infrastructure.adapter.secondary;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
@@ -14,6 +14,7 @@ import com.warehouse.deliveryreturn.domain.vo.ReturnTokenValidationResult;
 import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.ReturnTokenValidationRequestDto;
 import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.ReturnTokenValidationResponseDto;
 import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.ReturnTokenValidationCommunicationEvent;
 
 import org.slf4j.Logger;
@@ -45,6 +46,7 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
                 request.processId() != null ? request.processId().value() : null
         );
         final String requestLog = formatValidationRequest(requestDto);
+        final Instant startedAt = Instant.now();
         try {
             final ReturnTokenValidationResponseDto response = returningTrackManagerClient
                     .post()
@@ -55,11 +57,12 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
                     .retrieve()
                     .body(ReturnTokenValidationResponseDto.class);
             final ReturnTokenValidationResult result = map(response, request);
-            publishCommunication(request, requestLog, formatValidationResponse(response), null);
+            publishCommunication(request, ServiceCall.succeeded(startedAt, requestLog, formatValidationResponse(
+                    response)));
             return result;
         } catch (final RuntimeException ex) {
             log.error("Error while validating return token for shipment {}", request.shipmentId().getValue(), ex);
-            publishCommunication(request, requestLog, null, ex.getMessage());
+            publishCommunication(request, ServiceCall.failed(startedAt, requestLog, ex));
             return ReturnTokenValidationResult.invalid(request.shipmentId());
         }
     }
@@ -73,19 +76,13 @@ public class ReturnTokenServiceAdapter implements ReturnTokenServicePort {
     }
 
     private void publishCommunication(final ReturnTokenValidationRequest request,
-                                      final String requestLog,
-                                      final String responseLog,
-                                      final String faultDescription) {
+                                      final ServiceCall serviceCall) {
         processHubEventPublisher.publish(new ReturnTokenValidationCommunicationEvent(
                 request.processId(),
                 ServiceType.DELIVERY_OPERATION,
                 ServiceType.RETURNING_TRACK_MANAGER,
                 ProcessType.RETURN,
-                LocalDateTime.now(),
-                requestLog,
-                responseLog,
-                faultDescription
-        ));
+                serviceCall));
     }
 
     private String formatValidationRequest(final ReturnTokenValidationRequestDto request) {

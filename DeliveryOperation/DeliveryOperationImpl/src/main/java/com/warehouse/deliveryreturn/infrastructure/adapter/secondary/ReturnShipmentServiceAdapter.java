@@ -1,6 +1,6 @@
 package com.warehouse.deliveryreturn.infrastructure.adapter.secondary;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
@@ -15,6 +15,7 @@ import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.Shi
 import com.warehouse.xmlconverter.XmlToStringService;
 import com.warehouse.deliveryreturn.domain.vo.ShipmentReturnResult;
 import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnResponseDto;
@@ -43,27 +44,27 @@ public class ReturnShipmentServiceAdapter implements ReturnShipmentServicePort {
         final ShipmentId shipmentId = identity.shipmentId();
         final String requestLog = xmlToStringService.convertToString(new ReturnShipmentRequestDto(
                 new ShipmentIdDto(shipmentId.getValue()), new ShipmentIdDto(identity.returnShipmentId().getValue())));
+        final Instant startedAt = Instant.now();
         try {
             final ShipmentReturnResponseDto response = shipmentApiService.returnShipment(shipmentId,
                     identity.returnShipmentId());
-            publishCommunication(processId, requestLog, xmlToStringService.convertToString(
+            publishCommunication(processId, ServiceCall.succeeded(startedAt, requestLog,
+                    xmlToStringService.convertToString(
                     new ReturnShipmentResponseDto(response.newShipmentId() == null
                             ? null
                             : new ShipmentIdDto(response.newShipmentId().getValue()),
-                            response.newTrackingNumber())), null);
+                            response.newTrackingNumber()))));
             return ShipmentReturnResult.returned(response.newShipmentId(),
                     response.newTrackingNumber() == null ? null : new TrackingNumber(response.newTrackingNumber()));
         } catch (final RuntimeException exception) {
             log.warn("Shipment {} could not be returned: {}", shipmentId.getValue(), exception.getMessage());
-            publishCommunication(processId, requestLog, null, exception.getMessage());
+            publishCommunication(processId, ServiceCall.failed(startedAt, requestLog, exception));
             return ShipmentReturnResult.failed(exception.getMessage());
         }
     }
 
     private void publishCommunication(final ProcessId processId,
-                                      final String requestLog,
-                                      final String responseLog,
-                                      final String faultDescription) {
+                                      final ServiceCall serviceCall) {
         if (processId == null || processHubEventPublisher == null) {
             return;
         }
@@ -72,10 +73,6 @@ public class ReturnShipmentServiceAdapter implements ReturnShipmentServicePort {
                 ServiceType.DELIVERY_OPERATION,
                 ServiceType.SHIPMENT_MANAGEMENT,
                 ProcessType.RETURN,
-                LocalDateTime.now(),
-                requestLog,
-                responseLog,
-                faultDescription
-        ));
+                serviceCall));
     }
 }

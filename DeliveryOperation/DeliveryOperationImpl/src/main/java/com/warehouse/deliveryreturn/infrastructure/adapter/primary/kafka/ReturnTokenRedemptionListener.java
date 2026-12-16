@@ -1,7 +1,5 @@
 package com.warehouse.deliveryreturn.infrastructure.adapter.primary.kafka;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 
 import org.springframework.stereotype.Component;
 
@@ -12,6 +10,7 @@ import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.ReturnTokenRedemptionCommunicationEvent;
 import com.warehouse.returning.api.event.ReturnTokenRedemptionRecordedIntegrationEvent;
 
@@ -36,9 +35,7 @@ public class ReturnTokenRedemptionListener {
                         ServiceType.RETURNING_TRACK_MANAGER,
                         ServiceType.DELIVERY_PROTECTION,
                         ProcessType.RETURN,
-                        LocalDateTime.ofInstant(event.occurredAt(), ZoneId.systemDefault()),
-                        event.request(),
-                        event.response(),
-                        event.faultDescription())));
+                        ServiceCall.recorded(event.occurredAt(), event.request(), event.response(),
+                                event.faultDescription()))));
     }
 }

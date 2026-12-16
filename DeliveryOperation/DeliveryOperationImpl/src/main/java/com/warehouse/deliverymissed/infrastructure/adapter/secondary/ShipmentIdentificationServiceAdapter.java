@@ -1,6 +1,6 @@
 package com.warehouse.deliverymissed.infrastructure.adapter.secondary;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Optional;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
@@ -11,6 +11,7 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliverymissed.application.port.secondary.ShipmentIdentificationServicePort;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.api.ShipmentIdentificationRequestDto;
 import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.ShipmentIdentificationCommunicationEvent;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentTrackingDto;
@@ -44,30 +45,27 @@ public class ShipmentIdentificationServiceAdapter implements ShipmentIdentificat
         final String requestLog = objectConvertToStringService.convertToString(
                 new ShipmentIdentificationRequestDto(normalizedTrackingNumber));
         final ShipmentTrackingDto tracking;
+        final Instant startedAt = Instant.now();
         try {
             tracking = shipmentApiService.getShipmentTracking(normalizedTrackingNumber);
         } catch (final RuntimeException exception) {
-            publishCommunication(processId, requestLog, null, exception.getMessage());
+            publishCommunication(processId, ServiceCall.failed(startedAt, requestLog, exception));
             log.warn("Shipment with tracking number {} could not be identified: {}",
                     trackingNumber.value(), exception.getMessage());
             return Optional.empty();
         }
-        publishCommunication(processId, requestLog, objectConvertToStringService.convertToString(tracking), null);
+        publishCommunication(processId, ServiceCall.succeeded(startedAt, requestLog,
+                objectConvertToStringService.convertToString(tracking)));
         return Optional.ofNullable(tracking).map(ShipmentTrackingDto::shipmentId);
     }
 
     private void publishCommunication(final ProcessId processId,
-                                      final String requestLog,
-                                      final String responseLog,
-                                      final String faultDescription) {
+                                      final ServiceCall serviceCall) {
         processHubEventPublisher.publish(new ShipmentIdentificationCommunicationEvent(
                 processId,
                 ServiceType.DELIVERY_OPERATION,
                 ServiceType.SHIPMENT_MANAGEMENT,
                 ProcessType.MISS,
-                LocalDateTime.now(),
-                requestLog,
-                responseLog,
-                faultDescription));
+                serviceCall));
     }
 }

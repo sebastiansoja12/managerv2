@@ -1,5 +1,6 @@
 package com.warehouse.deliverymissed.infrastructure.adapter.secondary;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Collection;
@@ -20,6 +21,7 @@ import com.warehouse.deliverymissed.infrastructure.adapter.secondary.api.Deliver
 import com.warehouse.logisticsdelivery.api.DeliveryManagementApiService;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryDetailsDto;
 import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.DeliveryInstructionCommunicationEvent;
 import com.warehouse.xmlconverter.ObjectConvertToStringService;
 
@@ -46,17 +48,19 @@ public class DeliveryInstructionServiceAdapter implements DeliveryInstructionSer
             final String requestLog = objectConvertToStringService.convertToString(
                     new DeliveryInstructionRequestDto(shipmentId));
             final DeliveryDetailsDto delivery;
+            final Instant startedAt = Instant.now();
             try {
                 delivery = this.deliveryManagementApiService.findDeliveryByShipment(shipmentId);
             } catch (final RuntimeException exception) {
-                publishCommunication(processId, requestLog, null, exception.getMessage());
+                publishCommunication(processId, ServiceCall.failed(startedAt, requestLog, exception));
                 if (exception instanceof ProblemDetailsException problem
                         && problem.getCode() == ProblemCode.DELIVERY_NOT_FOUND) {
                     continue;
                 }
                 throw exception;
             }
-            publishCommunication(processId, requestLog, objectConvertToStringService.convertToString(delivery), null);
+            publishCommunication(processId, ServiceCall.succeeded(startedAt, requestLog,
+                    objectConvertToStringService.convertToString(delivery)));
             final LocalDateTime plannedAt = delivery.plannedAt();
             instructions.put(shipmentId, new DeliveryMissedInstruction(DeliveryInstruction.NO_DELIVERY,
                     Objects.requireNonNullElse(delivery.instructions(), ""), shipmentId,
@@ -68,17 +72,12 @@ public class DeliveryInstructionServiceAdapter implements DeliveryInstructionSer
     }
 
     private void publishCommunication(final ProcessId processId,
-                                      final String requestLog,
-                                      final String responseLog,
-                                      final String faultDescription) {
+                                      final ServiceCall serviceCall) {
         processHubEventPublisher.publish(new DeliveryInstructionCommunicationEvent(
                 processId,
                 ServiceType.DELIVERY_OPERATION,
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 ProcessType.MISS,
-                LocalDateTime.now(),
-                requestLog,
-                responseLog,
-                faultDescription));
+                serviceCall));
     }
 }

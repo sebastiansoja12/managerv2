@@ -1,5 +1,6 @@
 package com.warehouse.deliveryhandover.infrastructure.adapter.secondary;
 
+import java.time.Instant;
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.identificator.ProcessId;
@@ -12,6 +13,7 @@ import com.warehouse.deliveryhandover.domain.vo.RecipientConfirmation;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
 import com.warehouse.logisticsdelivery.api.dto.RecipientSignatureRequestDto;
 import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.ShipmentHandoverCommunicationEvent;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
@@ -21,7 +23,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionOperations;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,17 +64,18 @@ public class ShipmentHandoverServiceAdapter implements ShipmentHandoverServicePo
         final ShipmentHandoverRequestDto request = new ShipmentHandoverRequestDto(trackingNumber,
                 recipientConfirmation.signed() ? SignatureId.nextId() : null);
         final String requestLog = objectConvertToStringService.convertToString(request);
+        final Instant startedAt = Instant.now();
         try {
             final ShipmentDetailsDto shipment = transactionOperations.execute(
                     status -> handOverWithSignature(request, recipientConfirmation));
             final HandoverResponse handoverResponse = HandoverResponse.handedOver(trackingNumber, shipment.shipmentId());
-            publishCommunication(processId, requestLog, formatResponse(shipment), null);
+            publishCommunication(processId, ServiceCall.succeeded(startedAt, requestLog, formatResponse(shipment)));
             log.info("Shipment {} handed over to recipient", shipment.shipmentId().getValue());
             return handoverResponse;
         } catch (final RuntimeException exception) {
             log.warn("Shipment with tracking number {} could not be handed over: {}",
                     trackingNumber.value(), exception.getMessage());
-            publishCommunication(processId, requestLog, exception.getLocalizedMessage(), exception.getMessage());
+            publishCommunication(processId, ServiceCall.failed(startedAt, requestLog, exception));
             return HandoverResponse.failed(trackingNumber, exception.getMessage());
         }
     }
@@ -87,19 +89,13 @@ public class ShipmentHandoverServiceAdapter implements ShipmentHandoverServicePo
     }
 
     private void publishCommunication(final ProcessId processId,
-                                      final String requestLog,
-                                      final String responseLog,
-                                      final String faultDescription) {
+                                      final ServiceCall serviceCall) {
         processHubEventPublisher.publish(new ShipmentHandoverCommunicationEvent(
                 processId,
                 ServiceType.DELIVERY_OPERATION,
                 ServiceType.SHIPMENT_MANAGEMENT,
                 ProcessType.HANDOVER,
-                LocalDateTime.now(),
-                requestLog,
-                responseLog,
-                faultDescription
-        ));
+                serviceCall));
     }
 
     private String formatResponse(final ShipmentDetailsDto shipment) {
