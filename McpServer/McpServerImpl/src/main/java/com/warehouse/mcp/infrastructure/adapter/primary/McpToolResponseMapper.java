@@ -182,8 +182,10 @@ public class McpToolResponseMapper {
     }
 
     private ProcessStepToolResponse map(final ProcessStep step) {
-        return new ProcessStepToolResponse(format(step.createdAt()), name(step.processType()), name(step.serviceType()),
-                step.sourceService(), step.targetService(), step.departmentCode(), step.faultDescription());
+        return new ProcessStepToolResponse(format(step.startedAt()), format(step.createdAt()), name(step.exchangeType(
+                )),
+                name(step.processType()), name(step.sourceService()), name(step.targetService()), step.departmentCode(),
+                name(step.outcome()), name(step.problemCode()), step.faultDescription());
     }
 
     private String code(final SupplierCode courierCode) {
