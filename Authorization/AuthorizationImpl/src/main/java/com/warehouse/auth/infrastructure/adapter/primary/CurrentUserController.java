@@ -1,8 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.primary;
 
 import com.warehouse.auth.domain.service.PasswordPolicy;
-import com.warehouse.auth.domain.model.FullNameChangeCommand;
-import com.warehouse.auth.infrastructure.dto.*;
+import com.warehouse.auth.domain.vo.FullNameChangeCommand;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,9 +20,15 @@ import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticat
 import jakarta.servlet.http.HttpServletRequest;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.auth.domain.port.primary.CurrentUserAuthenticationPort;
-import com.warehouse.auth.domain.port.primary.UserPort;
+import com.warehouse.auth.application.port.primary.CurrentUserAuthenticationPort;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.ResponseMapper;
+import com.warehouse.auth.infrastructure.dto.ChangeLanguageRequestDto;
+import com.warehouse.auth.infrastructure.dto.ChangePasswordRequestDto;
+import com.warehouse.auth.infrastructure.dto.CurrentUserProfileDto;
+import com.warehouse.auth.infrastructure.dto.FullNameRequestApiDto;
+import com.warehouse.auth.infrastructure.dto.GeneratedApiKeyResponseDto;
+import com.warehouse.auth.infrastructure.dto.ImpersonationDto;
 
 @RestController
 @RequestMapping("/auth/me")

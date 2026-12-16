@@ -1,6 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.primary.mapper;
 
-import com.warehouse.auth.domain.vo.RegisterResponse;
+import com.warehouse.auth.application.port.primary.result.RegisterResponse;
 import com.warehouse.auth.infrastructure.dto.RegisterResponseDto;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import org.mapstruct.Mapper;

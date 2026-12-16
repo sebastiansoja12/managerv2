@@ -1,6 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.secondary.entity;
 
-import com.warehouse.auth.domain.model.ImpersonationConsentStatus;
+import com.warehouse.auth.domain.enumeration.ImpersonationConsentStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

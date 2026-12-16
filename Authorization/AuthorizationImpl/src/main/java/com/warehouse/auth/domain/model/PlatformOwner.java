@@ -2,6 +2,7 @@ package com.warehouse.auth.domain.model;
 
 import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.auth.domain.vo.PlatformOwnerState;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 
 import java.time.Instant;
@@ -26,7 +27,7 @@ public class PlatformOwner implements Account {
 
     private final Instant updatedAt;
 
-    public PlatformOwner(final PlatformOwnerId platformOwnerId,
+    private PlatformOwner(final PlatformOwnerId platformOwnerId,
                          final String username,
                          final String password,
                          final String firstName,
@@ -46,14 +47,19 @@ public class PlatformOwner implements Account {
         this.updatedAt = updatedAt;
     }
 
-    public static PlatformOwner create(final PlatformOwnerId platformOwnerId,
-                                       final String username,
-                                       final String encodedPassword,
-                                       final String firstName,
-                                       final String lastName,
-                                       final String email) {
-        final Instant now = Instant.now();
+    static PlatformOwner issue(final PlatformOwnerId platformOwnerId,
+                               final String username,
+                               final String encodedPassword,
+                               final String firstName,
+                               final String lastName,
+                               final String email,
+                               final Instant now) {
         return new PlatformOwner(platformOwnerId, username, encodedPassword, firstName, lastName, email, false, now, now);
+    }
+
+    public static PlatformOwner rehydrate(final PlatformOwnerState state) {
+        return new PlatformOwner(state.platformOwnerId(), state.username(), state.password(), state.firstName(),
+                state.lastName(), state.email(), state.deleted(), state.createdAt(), state.updatedAt());
     }
 
     public PlatformOwner block() {

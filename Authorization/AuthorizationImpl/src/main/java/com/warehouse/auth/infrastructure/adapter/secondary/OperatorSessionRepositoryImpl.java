@@ -1,6 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
-import com.warehouse.auth.domain.port.secondary.OperatorSessionRepository;
+import com.warehouse.auth.application.port.secondary.OperatorSessionRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.cache.OperatorAccessCache;
 import com.warehouse.auth.infrastructure.adapter.secondary.cache.OperatorAccessCache.CachedSessionRevocation;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.OperatorSessionRevocationEntity;

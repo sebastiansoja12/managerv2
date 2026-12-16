@@ -2,11 +2,12 @@ package com.warehouse.auth.infrastructure.adapter.primary;
 
 import com.warehouse.auth.domain.model.RolePermission;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.port.primary.AuthenticationPort;
-import com.warehouse.auth.domain.service.*;
-import com.warehouse.auth.domain.vo.RegisterResponse;
+import com.warehouse.auth.application.port.primary.AuthenticationPort;
+import com.warehouse.auth.application.service.ApiKeyEncoder;
+import com.warehouse.auth.application.service.DepartmentService;
+import com.warehouse.auth.application.service.JwtService;
+import com.warehouse.auth.application.service.RolePermissionService;
 import com.warehouse.auth.domain.vo.RolePermissionId;
-import com.warehouse.auth.domain.vo.UserResponse;
 import com.warehouse.auth.event.OperatorCreatedEvent;
 import com.warehouse.auth.infrastructure.dto.DepartmentCodeDto;
 import com.warehouse.auth.infrastructure.dto.OperatorIdDto;
@@ -24,6 +25,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import com.warehouse.auth.application.port.secondary.UserRepository;
+import com.warehouse.auth.application.port.secondary.DepartmentServicePort;
+import com.warehouse.auth.application.port.secondary.UserEventPublisher;
+import com.warehouse.auth.application.service.UserRegistrationService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -32,7 +37,8 @@ import static org.mockito.Mockito.*;
 class AuthEventListenerTest {
 
     private final AuthenticationPort authenticationPort = mock(AuthenticationPort.class);
-    private final UserService userService = mock(UserService.class);
+    private final UserRepository userRepository = mock(UserRepository.class);
+    private final DepartmentServicePort departmentServicePort = mock(DepartmentServicePort.class);
     private final JwtService jwtService = mock(JwtService.class);
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
     private final DepartmentService departmentService = mock(DepartmentService.class);
@@ -62,7 +68,8 @@ class AuthEventListenerTest {
                 return new com.warehouse.auth.domain.vo.ApiKey(apiKey.userId(), "encoded-api-key");
             }
         };
-        listener = new AuthEventListener(authenticationPort, userService, jwtService, passwordEncoder,
+        listener = new AuthEventListener(authenticationPort,
+                new UserRegistrationService(userRepository, departmentServicePort, mock(UserEventPublisher.class)), jwtService, passwordEncoder,
                 apiKeyEncoder, departmentService, rolePermissionService);
     }
 
@@ -90,27 +97,25 @@ class AuthEventListenerTest {
                 publishedUserId::set
         );
 
-        when(userService.nextUserId()).thenReturn(new UserId(77L));
         when(passwordEncoder.encode("raw-password")).thenReturn("encoded-password");
         when(departmentService.getDepartmentId(new DepartmentCode("TST"))).thenAnswer(invocation -> {
             assertThat(resourcesProvisioned.get()).isTrue();
             return new DepartmentId(91L);
         });
-        when(userService.create(any(OrganizationUser.class))).thenReturn(new RegisterResponse(UserResponse.builder().build()));
 
         listener.handle(event);
 
         final ArgumentCaptor<OrganizationUser> userCaptor = ArgumentCaptor.forClass(OrganizationUser.class);
-        verify(userService).create(userCaptor.capture());
+        verify(userRepository).createOrUpdate(userCaptor.capture());
         final OrganizationUser createdUser = userCaptor.getValue();
-        assertThat(createdUser.getUserId()).isEqualTo(new UserId(77L));
+        assertThat(createdUser.getUserId()).isNotNull();
         assertThat(createdUser.operatorId()).isEqualTo(OperatorId.of(500L));
         assertThat(createdUser.getRole()).isEqualTo(OrganizationUser.Role.SUPERADMIN);
         assertThat(createdUser.isInitial()).isTrue();
         assertThat(createdUser.getPassword()).isEqualTo("encoded-password");
         assertThat(createdUser.getApiKey()).isEqualTo("encoded-api-key");
         assertThat(createdUser.getDepartmentId()).isEqualTo(new DepartmentId(91L));
-        assertThat(reservedUserId.get()).isEqualTo(new UserId(77L));
-        assertThat(publishedUserId.get()).isEqualTo(new UserId(77L));
+        assertThat(reservedUserId.get()).isEqualTo(createdUser.getUserId());
+        assertThat(publishedUserId.get()).isEqualTo(createdUser.getUserId());
     }
 }

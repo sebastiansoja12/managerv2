@@ -5,8 +5,8 @@ import java.util.Optional;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.model.User;
-import com.warehouse.auth.domain.port.primary.CurrentUserAuthenticationPort;
-import com.warehouse.auth.domain.port.primary.UserPort;
+import com.warehouse.auth.application.port.primary.CurrentUserAuthenticationPort;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.ResponseMapper;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;

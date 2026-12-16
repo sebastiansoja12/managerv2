@@ -1,6 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.primary.kafka;
 
-import com.warehouse.auth.domain.port.primary.UserPort;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.UserDepartmentUpdateRequest;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.UserId;

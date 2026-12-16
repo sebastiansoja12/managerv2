@@ -3,7 +3,7 @@ package com.warehouse.auth.infrastructure.adapter.secondary;
 import org.springframework.context.ApplicationEventPublisher;
 
 import com.warehouse.auth.domain.event.UserEvent;
-import com.warehouse.auth.domain.port.secondary.UserEventPublisher;
+import com.warehouse.auth.application.port.secondary.UserEventPublisher;
 
 public class SpringUserEventPublisher implements UserEventPublisher {
 

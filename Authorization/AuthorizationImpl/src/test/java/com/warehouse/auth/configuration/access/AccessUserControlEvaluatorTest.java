@@ -3,7 +3,7 @@ package com.warehouse.auth.configuration.access;
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 import com.warehouse.commonassets.identificator.DepartmentId;
@@ -33,11 +33,11 @@ class AccessUserControlEvaluatorTest {
 
     private static final DepartmentId DEPARTMENT_ID = new DepartmentId(10L);
 
-    private final UserService userService = mock(UserService.class);
+    private final UserPort userPort = mock(UserPort.class);
 
     private final DepartmentApiService departmentApiService = mock(DepartmentApiService.class);
 
-    private final AccessUserControlEvaluator evaluator = new AccessUserControlEvaluator(userService, departmentApiService);
+    private final AccessUserControlEvaluator evaluator = new AccessUserControlEvaluator(userPort, departmentApiService);
 
     @BeforeEach
     void setUp() {
@@ -69,7 +69,7 @@ class AccessUserControlEvaluatorTest {
 
     @Test
     void shouldAllowBothAccountTypesOnAnyAccountEndpoint() {
-        when(userService.findUserById(USER_ID)).thenReturn(user(OrganizationUser.Role.USER));
+        when(userPort.findUser(USER_ID)).thenReturn(user(OrganizationUser.Role.USER));
 
         assertThatCode(() -> evaluator.validate(userAuthentication(), annotation("anyAccount")))
                 .doesNotThrowAnyException();
@@ -79,7 +79,7 @@ class AccessUserControlEvaluatorTest {
 
     @Test
     void shouldRejectUserBelowMinimumLevel() {
-        when(userService.findUserById(USER_ID)).thenReturn(user(OrganizationUser.Role.MANAGER));
+        when(userPort.findUser(USER_ID)).thenReturn(user(OrganizationUser.Role.MANAGER));
 
         final ProblemDetailsException exception = assertThrows(ProblemDetailsException.class,
                 () -> evaluator.validate(userAuthentication(), annotation("adminOnly")));
@@ -89,7 +89,7 @@ class AccessUserControlEvaluatorTest {
 
     @Test
     void shouldAllowSuperadminWhenAdminLevelIsRequired() {
-        when(userService.findUserById(USER_ID)).thenReturn(user(OrganizationUser.Role.SUPERADMIN));
+        when(userPort.findUser(USER_ID)).thenReturn(user(OrganizationUser.Role.SUPERADMIN));
 
         assertThatCode(() -> evaluator.validate(userAuthentication(), annotation("adminOnly")))
                 .doesNotThrowAnyException();
@@ -97,7 +97,7 @@ class AccessUserControlEvaluatorTest {
 
     @Test
     void shouldRejectBusinessCustomerOnOrganizationEndpoint() {
-        when(userService.findUserById(USER_ID)).thenReturn(user(OrganizationUser.Role.BUSINESS_CUSTOMER));
+        when(userPort.findUser(USER_ID)).thenReturn(user(OrganizationUser.Role.BUSINESS_CUSTOMER));
 
         final ProblemDetailsException exception = assertThrows(ProblemDetailsException.class,
                 () -> evaluator.validate(userAuthentication(), annotation("organizationUser")));
@@ -109,7 +109,7 @@ class AccessUserControlEvaluatorTest {
     void shouldRejectDeletedUser() {
         final OrganizationUser user = user(OrganizationUser.Role.ADMIN);
         user.setDeleted(true);
-        when(userService.findUserById(USER_ID)).thenReturn(user);
+        when(userPort.findUser(USER_ID)).thenReturn(user);
 
         final ProblemDetailsException exception = assertThrows(ProblemDetailsException.class,
                 () -> evaluator.validate(userAuthentication(), annotation("organizationUser")));

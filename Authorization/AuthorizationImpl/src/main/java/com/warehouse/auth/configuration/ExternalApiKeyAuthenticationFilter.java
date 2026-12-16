@@ -1,9 +1,8 @@
 package com.warehouse.auth.configuration;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.service.ApiKeyEncoder;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.service.ApiKeyEncoder;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import jakarta.servlet.FilterChain;
@@ -25,6 +24,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import com.warehouse.auth.application.port.primary.UserPort;
 
 public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
@@ -35,7 +35,7 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
 
-    private final UserService userService;
+    private final UserPort userPort;
 
     private final OperatorAccessPolicy operatorAccessPolicy;
 
@@ -43,11 +43,11 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
     private final ApiExposureProperties apiExposureProperties;
 
-    public ExternalApiKeyAuthenticationFilter(final UserService userService,
+    public ExternalApiKeyAuthenticationFilter(final UserPort userPort,
                                               final OperatorAccessPolicy operatorAccessPolicy,
                                               final ApiKeyEncoder apiKeyEncoder,
                                               final ApiExposureProperties apiExposureProperties) {
-        this.userService = userService;
+        this.userPort = userPort;
         this.operatorAccessPolicy = operatorAccessPolicy;
         this.apiKeyEncoder = apiKeyEncoder;
         this.apiExposureProperties = apiExposureProperties;
@@ -90,7 +90,7 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private Optional<OrganizationUser> authenticate(final String credential) {
-        return this.userService.findByApiKeyHash(this.apiKeyEncoder.decode(new ApiKey(null, credential)).key())
+        return this.userPort.findByApiKeyHash(this.apiKeyEncoder.decode(new ApiKey(null, credential)).key())
                 .filter(OrganizationUser::isBusinessCustomer)
                 .filter(OrganizationUser::canAuthenticateWithApiKey)
                 .filter(candidate -> this.operatorAccessPolicy.allowsAccess(candidate.operatorId(),

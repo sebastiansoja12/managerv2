@@ -2,8 +2,8 @@ package com.warehouse.auth.infrastructure.adapter.primary.consent;
 
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.auth.domain.port.primary.ImpersonationConsentPort;
-import com.warehouse.auth.domain.port.primary.PlatformOwnerAuthenticationPort;
+import com.warehouse.auth.application.port.primary.ImpersonationConsentPort;
+import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPort;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import jakarta.validation.Valid;

@@ -1,7 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.primary;
 
 import com.warehouse.auth.CurrentOperatorService;
-import com.warehouse.auth.domain.port.primary.CurrentOperatorPort;
+import com.warehouse.auth.application.port.primary.CurrentOperatorPort;
 import com.warehouse.commonassets.identificator.OperatorId;
 
 public class CurrentOperatorServiceAdapter implements CurrentOperatorService {

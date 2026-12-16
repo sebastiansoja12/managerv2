@@ -3,7 +3,6 @@ package com.warehouse.auth.configuration.access;
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.service.UserService;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
@@ -13,7 +12,6 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -21,16 +19,17 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import com.warehouse.auth.application.port.primary.UserPort;
 
 @Component
 public class AccessUserControlEvaluator {
 
-    private final UserService userService;
+    private final UserPort userPort;
     private final DepartmentApiService departmentApiService;
 
-    public AccessUserControlEvaluator(final UserService userService,
+    public AccessUserControlEvaluator(final UserPort userPort,
                                       final DepartmentApiService departmentApiService) {
-        this.userService = userService;
+        this.userPort = userPort;
         this.departmentApiService = departmentApiService;
     }
 
@@ -52,7 +51,7 @@ public class AccessUserControlEvaluator {
         }
 
         final UserId userId = resolveUserId(authentication);
-        final OrganizationUser user = userService.findUserById(userId);
+        final OrganizationUser user = userPort.findUser(userId);
         validateActiveUser(user);
         validateOfficeUser(user);
         validateActiveDepartment(user.getDepartmentId());
@@ -115,9 +114,7 @@ public class AccessUserControlEvaluator {
             return;
         }
 
-        final Set<String> userPermissions = user.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toSet());
+        final Set<String> userPermissions = user.permissionNames();
 
         final boolean permitted = accessUserControl.requireAllPermissions()
                 ? userPermissions.containsAll(requiredPermissions)

@@ -1,6 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
-import com.warehouse.auth.domain.port.secondary.OperatorStatusServicePort;
+import com.warehouse.auth.application.port.secondary.OperatorStatusServicePort;
 import com.warehouse.auth.infrastructure.adapter.secondary.cache.OperatorAccessCache;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.api.OperatorApiService;

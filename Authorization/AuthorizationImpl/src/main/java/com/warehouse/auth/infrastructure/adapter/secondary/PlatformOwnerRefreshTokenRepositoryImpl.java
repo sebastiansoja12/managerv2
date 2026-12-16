@@ -1,7 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
-import com.warehouse.auth.domain.port.secondary.PlatformOwnerRefreshTokenRepository;
-import com.warehouse.auth.domain.provider.JwtProvider;
+import com.warehouse.auth.application.port.secondary.PlatformOwnerRefreshTokenRepository;
+import com.warehouse.auth.configuration.JwtProvider;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.PlatformOwnerRefreshTokenEntity;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 

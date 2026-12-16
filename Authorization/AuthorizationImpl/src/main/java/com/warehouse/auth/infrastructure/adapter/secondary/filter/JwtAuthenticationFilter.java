@@ -3,11 +3,10 @@ package com.warehouse.auth.infrastructure.adapter.secondary.filter;
 import com.warehouse.auth.configuration.ApiExposureProperties;
 import com.warehouse.auth.configuration.AuthCookieService;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.port.primary.PlatformOwnerAuthenticationPort;
-import com.warehouse.auth.domain.service.DepartmentService;
-import com.warehouse.auth.domain.service.JwtService;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPort;
+import com.warehouse.auth.application.service.DepartmentService;
+import com.warehouse.auth.application.service.JwtService;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
 import com.warehouse.auth.domain.vo.Impersonation;
 import com.warehouse.auth.infrastructure.adapter.primary.ActingDepartmentHeader;
 import com.warehouse.auth.infrastructure.adapter.secondary.exception.UserNotFoundException;
@@ -30,6 +29,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import com.warehouse.auth.infrastructure.adapter.secondary.mapper.GrantedAuthorityMapper;
+import com.warehouse.auth.application.port.primary.UserPort;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -46,7 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
 
-    private final UserService userService;
+    private final UserPort userPort;
 
     private final AuthCookieService authCookieService;
 
@@ -61,14 +62,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final ActingDepartmentHeader actingDepartmentHeader = new ActingDepartmentHeader();
 
     public JwtAuthenticationFilter(final JwtService jwtService,
-                                   final UserService userService,
+                                   final UserPort userPort,
                                    final AuthCookieService authCookieService,
                                    final PlatformOwnerAuthenticationPort platformOwnerAuthenticationPort,
                                    final OperatorAccessPolicy operatorAccessPolicy,
                                    final ApiExposureProperties apiExposureProperties,
                                    final DepartmentService departmentService) {
         this.jwtService = jwtService;
-        this.userService = userService;
+        this.userPort = userPort;
         this.authCookieService = authCookieService;
         this.platformOwnerAuthenticationPort = platformOwnerAuthenticationPort;
         this.operatorAccessPolicy = operatorAccessPolicy;
@@ -92,7 +93,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 		try {
             final String username = jwtService.extractUsername(jwt);
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                final OrganizationUser user = this.userService.findUser(username);
+                final OrganizationUser user = this.userPort.findUser(username);
 
                 final Optional<Impersonation> impersonation = jwtService.extractImpersonation(jwt);
                 final boolean impersonationActive = impersonation
@@ -109,7 +110,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     final SecurityContext context = SecurityContextHolder.createEmptyContext();
                     final UsernameTenantPasswordAuthenticationToken authToken = new UsernameTenantPasswordAuthenticationToken(
                             user.getUserId(), user.operatorId(), this.jwtService.extractDepartmentId(jwt).orElse(null),
-                            jwt, user.getAuthorities());
+                            jwt, GrantedAuthorityMapper.map(user));
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     context.setAuthentication(authToken);
                     SecurityContextHolder.setContext(context);
@@ -136,7 +137,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             final DepartmentId departmentId,
             final String jwt) {
         final UsernameTenantPasswordAuthenticationToken actingToken = new UsernameTenantPasswordAuthenticationToken(
-                user.getUserId(), user.operatorId(), departmentId, jwt, user.getAuthorities());
+                user.getUserId(), user.operatorId(), departmentId, jwt, GrantedAuthorityMapper.map(user));
         actingToken.setDetails(authToken.getDetails());
         return actingToken;
     }

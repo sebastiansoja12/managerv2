@@ -6,14 +6,14 @@ import com.warehouse.auth.configuration.AuthCookieService;
 import com.warehouse.auth.configuration.AuthProperties;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.model.PlatformOwner;
-import com.warehouse.auth.domain.port.primary.PlatformOwnerAuthenticationPort;
-import com.warehouse.auth.domain.provider.JwtProvider;
-import com.warehouse.auth.domain.port.secondary.DepartmentServicePort;
-import com.warehouse.auth.domain.service.DepartmentService;
-import com.warehouse.auth.domain.service.JwtService;
-import com.warehouse.auth.domain.service.JwtServiceImpl;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPort;
+import com.warehouse.auth.configuration.JwtProvider;
+import com.warehouse.auth.application.port.secondary.DepartmentServicePort;
+import com.warehouse.auth.application.service.DepartmentService;
+import com.warehouse.auth.application.service.JwtService;
+import com.warehouse.auth.application.service.JwtServiceImpl;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.Impersonation;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
@@ -35,12 +35,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import com.warehouse.auth.domain.model.PlatformOwnerFactory;
+import java.time.Clock;
 
 class JwtAuthenticationFilterImpersonationTest {
 
     private static final PlatformOwnerId PLATFORM_OWNER_ID = new PlatformOwnerId(3L);
 
-    private final UserService userService = mock(UserService.class);
+    private final UserPort userPort = mock(UserPort.class);
 
     private final DepartmentServicePort departmentServicePort = mock(DepartmentServicePort.class);
 
@@ -58,14 +60,14 @@ class JwtAuthenticationFilterImpersonationTest {
     void setUp() {
         final JwtProvider jwtProvider = jwtProvider();
         jwtService = new JwtServiceImpl(jwtProvider);
-        filter = new JwtAuthenticationFilter(jwtService, userService,
+        filter = new JwtAuthenticationFilter(jwtService, userPort,
                 new AuthCookieService(new AuthProperties(), jwtProvider), platformOwnerAuthenticationPort,
                 operatorAccessPolicy, new ApiExposureProperties(), new DepartmentService(departmentServicePort));
         superadmin = OrganizationUser.of(new UserId(5L), "superadmin", "password", "Super", "Admin",
                 "superadmin@test.pl", OrganizationUser.Role.SUPERADMIN, new DepartmentId(10L), "api-key");
         superadmin.assignOperator(OperatorId.of(20L));
         superadmin.setDeleted(false);
-        when(userService.findUser("superadmin")).thenReturn(superadmin);
+        when(userPort.findUser("superadmin")).thenReturn(superadmin);
         when(operatorAccessPolicy.allowsAccess(eq(OperatorId.of(20L)), any(), eq(false))).thenReturn(true);
         when(operatorAccessPolicy.allowsAccess(eq(OperatorId.of(20L)), any(), eq(true))).thenReturn(true);
         SecurityContextHolder.clearContext();
@@ -151,7 +153,7 @@ class JwtAuthenticationFilterImpersonationTest {
     }
 
     private String impersonationToken() {
-        final PlatformOwner platformOwner = PlatformOwner.create(PLATFORM_OWNER_ID, "owner", "encoded", "Platform",
+        final PlatformOwner platformOwner = new PlatformOwnerFactory(Clock.systemUTC()).create(PLATFORM_OWNER_ID, "owner", "encoded", "Platform",
                 "Owner", "owner@test.pl");
         return jwtService.generateImpersonationToken(superadmin, platformOwner, 77L, java.time.Instant.now().plusSeconds(3600));
     }
@@ -175,7 +177,7 @@ class JwtAuthenticationFilterImpersonationTest {
                 "admin@test.pl", OrganizationUser.Role.ADMIN, new DepartmentId(10L), "api-key");
         admin.assignOperator(OperatorId.of(20L));
         admin.setDeleted(false);
-        when(userService.findUser("admin")).thenReturn(admin);
+        when(userPort.findUser("admin")).thenReturn(admin);
         when(departmentServicePort.departmentExists(new DepartmentCode("WAW"))).thenReturn(true);
         final MockHttpServletRequest request = request(jwtService.generateToken(admin));
         request.addHeader("X-Acting-Department", "WAW");

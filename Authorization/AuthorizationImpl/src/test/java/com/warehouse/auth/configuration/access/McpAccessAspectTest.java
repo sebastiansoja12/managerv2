@@ -9,7 +9,7 @@ import com.warehouse.auth.Mcp;
 import com.warehouse.auth.McpModule;
 import com.warehouse.auth.configuration.McpKeyAuthenticationFilter;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
@@ -33,7 +33,7 @@ class McpAccessAspectTest {
     private static final UserId USER_ID = new UserId(5L);
 
     private final McpAccessPort accessPort = mock(McpAccessPort.class);
-    private final UserService userService = mock(UserService.class);
+    private final UserPort userPort = mock(UserPort.class);
     private final McpTools tools = proxy(new McpTools());
 
     @AfterEach
@@ -116,7 +116,7 @@ class McpAccessAspectTest {
     private OrganizationUser authenticate(final OrganizationUser.Role role, final boolean mcpKey) {
         final OrganizationUser user = OrganizationUser.of(USER_ID, "user", "password", "Jan", "Nowak",
                 "user@test.pl", role, new DepartmentId(10L), null);
-        when(userService.findUserById(USER_ID)).thenReturn(user);
+        when(userPort.findUser(USER_ID)).thenReturn(user);
         when(accessPort.findForUser(USER_ID)).thenReturn(McpAccessPolicy.unrestricted());
         SecurityContextHolder.getContext().setAuthentication(new UsernameTenantPasswordAuthenticationToken(
                 USER_ID, OperatorId.of(20L), new DepartmentId(10L), null,
@@ -127,7 +127,7 @@ class McpAccessAspectTest {
     private McpTools proxy(final McpTools target) {
         final AspectJProxyFactory proxyFactory = new AspectJProxyFactory(target);
         proxyFactory.setProxyTargetClass(true);
-        proxyFactory.addAspect(new McpAccessAspect(new McpAccessEvaluator(userService, accessPort)));
+        proxyFactory.addAspect(new McpAccessAspect(new McpAccessEvaluator(userPort, accessPort)));
         return proxyFactory.getProxy();
     }
 

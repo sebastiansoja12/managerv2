@@ -1,7 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.domain.model.ImpersonationConsent;
-import com.warehouse.auth.domain.port.secondary.ImpersonationConsentRepository;
+import com.warehouse.auth.application.port.secondary.ImpersonationConsentRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.ImpersonationConsentEntity;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;

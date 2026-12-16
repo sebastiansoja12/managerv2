@@ -1,7 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
-import com.warehouse.auth.domain.port.secondary.ImpersonationConsentNotificationServicePort;
-import com.warehouse.auth.domain.port.secondary.UserRepository;
+import com.warehouse.auth.application.port.secondary.ImpersonationConsentNotificationServicePort;
+import com.warehouse.auth.application.port.secondary.UserRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.api.ImpersonationConsentChangedNotificationDto;
 import com.warehouse.commonassets.identificator.OperatorId;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
