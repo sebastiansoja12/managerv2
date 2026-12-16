@@ -1,5 +1,7 @@
 package com.warehouse.logistics.application.service;
 
+import java.time.Instant;
+
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.identificator.ProcessId;
@@ -35,6 +37,7 @@ public class ShipmentCollectDispatcher {
     }
 
     public ShipmentCollectResult collect(final ShipmentCollectCommand command) {
+        final Instant startedAt = Instant.now();
         final String request = "DeliveryCollectRequest{trackingNumbers=%s}".formatted(command.trackingNumbers()
                 .stream()
                 .map(TrackingNumber::value)
@@ -42,14 +45,14 @@ public class ShipmentCollectDispatcher {
         try {
             final ShipmentCollectResult result = deliveryCollectServicePort.collect(command);
             final long collected = result.details().stream().filter(ShipmentCollectDetail::collected).count();
-            processHubServicePort.registerDeliveryCollect(new ProcessCommunication(command.processId(),
-                    ProcessType.COLLECT, ServiceType.DELIVERY_OPERATION, request,
+            processHubServicePort.registerDeliveryCollect(ProcessCommunication.succeeded(command.processId(),
+                    ProcessType.COLLECT, ServiceType.DELIVERY_OPERATION, startedAt, request,
                     "DeliveryCollectResponse{collected=%d, failed=%d}"
-                            .formatted(collected, result.details().size() - collected), null));
+                            .formatted(collected, result.details().size() - collected)));
             return result;
         } catch (final RuntimeException exception) {
-            processHubServicePort.registerDeliveryCollect(new ProcessCommunication(command.processId(),
-                    ProcessType.COLLECT, ServiceType.DELIVERY_OPERATION, request, null, exception.getMessage()));
+            processHubServicePort.registerDeliveryCollect(ProcessCommunication.failed(command.processId(),
+                    ProcessType.COLLECT, ServiceType.DELIVERY_OPERATION, startedAt, request, exception));
             throw exception;
         }
     }
@@ -57,21 +60,23 @@ public class ShipmentCollectDispatcher {
     public void assignSupplier(final ProcessId processId,
                                final ShipmentCollectDetail detail,
                                final SupplierAssignment supplier) {
+        final Instant startedAt = Instant.now();
         final String request = "AssignShipmentSupplierRequest{shipmentId=%s, supplierId=%s, vehicleId=%s}"
                 .formatted(detail.shipmentId().getValue(), supplier.supplierId().value(),
                         supplier.vehicleId() == null ? null : supplier.vehicleId().value());
         try {
             deliveryServicePort.assignShipmentSupplier(detail.shipmentId(), supplier.supplierId(),
                     supplier.vehicleId());
-            processHubServicePort.registerSupplierAssignment(new ProcessCommunication(processId, ProcessType.COLLECT,
-                    ServiceType.DELIVERY_OPERATION, request,
+            processHubServicePort.registerSupplierAssignment(ProcessCommunication.succeeded(processId,
+                    ProcessType.COLLECT,
+                    ServiceType.DELIVERY_OPERATION, startedAt, request,
                     "AssignShipmentSupplierResponse{shipmentId=%s, assigned=true}"
-                            .formatted(detail.shipmentId().getValue()), null));
+                            .formatted(detail.shipmentId().getValue())));
         } catch (final RuntimeException exception) {
             log.warn("Supplier {} could not be assigned to delivery of shipment {}: {}",
                     supplier.supplierId().value(), detail.shipmentId().getValue(), exception.getMessage());
-            processHubServicePort.registerSupplierAssignment(new ProcessCommunication(processId, ProcessType.COLLECT,
-                    ServiceType.DELIVERY_OPERATION, request, null, exception.getMessage()));
+            processHubServicePort.registerSupplierAssignment(ProcessCommunication.failed(processId, ProcessType.COLLECT,
+                    ServiceType.DELIVERY_OPERATION, startedAt, request, exception));
         }
     }
 }

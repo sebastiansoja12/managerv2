@@ -1,5 +1,7 @@
 package com.warehouse.logistics.application.service;
 
+import java.time.Instant;
+
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.identificator.ProcessId;
@@ -36,22 +38,22 @@ public class ShipmentOutForDeliveryDispatcher {
     public ShipmentOutForDeliveryDetail dispatch(final ProcessId processId,
                                                  final TrackingNumber trackingNumber,
                                                  final SupplierId courierId) {
+        final Instant startedAt = Instant.now();
         final String request = "SendShipmentOutForDeliveryRequest{trackingNumber=%s}".formatted(trackingNumber.value());
         try {
             final ShipmentId shipmentId = shipmentOutForDeliveryServicePort.findShipmentId(trackingNumber);
             deliveryServicePort.getCourierAssignment(shipmentId).ensureCanBeSentOutBy(courierId);
             shipmentOutForDeliveryServicePort.sendOutForDelivery(trackingNumber);
-            processHubServicePort.registerShipmentOutForDelivery(new ProcessCommunication(processId,
-                    ProcessType.OUT_FOR_DELIVERY, ServiceType.SHIPMENT_MANAGEMENT, request,
-                    "SendShipmentOutForDeliveryResponse{shipmentId=%s}".formatted(shipmentId.getValue()), null));
+            processHubServicePort.registerShipmentOutForDelivery(ProcessCommunication.succeeded(processId,
+                    ProcessType.OUT_FOR_DELIVERY, ServiceType.SHIPMENT_MANAGEMENT, startedAt, request,
+                    "SendShipmentOutForDeliveryResponse{shipmentId=%s}".formatted(shipmentId.getValue())));
             log.info("Shipment {} sent out for delivery by courier {}", shipmentId.getValue(), courierId.value());
             return ShipmentOutForDeliveryDetail.sentOut(trackingNumber, shipmentId);
         } catch (final RuntimeException exception) {
             log.warn("Shipment with tracking number {} could not be sent out for delivery: {}",
                     trackingNumber.value(), exception.getMessage());
-            processHubServicePort.registerShipmentOutForDelivery(new ProcessCommunication(processId,
-                    ProcessType.OUT_FOR_DELIVERY, ServiceType.SHIPMENT_MANAGEMENT, request, null,
-                    exception.getMessage()));
+            processHubServicePort.registerShipmentOutForDelivery(ProcessCommunication.failed(processId,
+                    ProcessType.OUT_FOR_DELIVERY, ServiceType.SHIPMENT_MANAGEMENT, startedAt, request, exception));
             return ShipmentOutForDeliveryDetail.failed(trackingNumber, exception.getMessage());
         }
     }

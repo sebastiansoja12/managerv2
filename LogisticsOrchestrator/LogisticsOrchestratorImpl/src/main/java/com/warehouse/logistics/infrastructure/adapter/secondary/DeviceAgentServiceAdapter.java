@@ -5,6 +5,7 @@ import com.warehouse.logistics.application.port.secondary.DeviceValidateCommand;
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.ProcessDeviceValidatedEvent;
 import com.warehouse.terminal.DeviceInformation;
 import com.warehouse.terminal.DeviceEventPublisher;
@@ -47,23 +48,22 @@ public class DeviceAgentServiceAdapter implements DeviceAgentServicePort {
         final String requestLog = ("DeviceValidationRequest{deviceId=%s, username=%s, departmentCode=%s, version=%s, "
                 + "deviceType=%s, deviceUserType=%s}").formatted(deviceId.value(), username.value(),
                 departmentCode.value(), version.value(), deviceType, deviceUserType);
+        final Instant startedAt = Instant.now();
         try {
             deviceEventPublisher.send(new DeviceValidationEvent(deviceValidationRequest, Instant.now(),
                     command.getProcessId(), processType, ServiceType.LOGISTICS_ORCHESTRATOR));
         } catch (final RuntimeException exception) {
-            publishDeviceValidated(command, requestLog, null, exception.getMessage());
+            publishDeviceValidated(command, ServiceCall.failed(startedAt, requestLog, exception));
             throw exception;
         }
-        publishDeviceValidated(command, requestLog, "DeviceValidationResponse{valid=true}", null);
+        publishDeviceValidated(command,
+                ServiceCall.succeeded(startedAt, requestLog, "DeviceValidationResponse{valid=true}"));
     }
 
-    private void publishDeviceValidated(final DeviceValidateCommand command,
-                                        final String requestLog,
-                                        final String responseLog,
-                                        final String faultDescription) {
+    private void publishDeviceValidated(final DeviceValidateCommand command, final ServiceCall serviceCall) {
         processHubEventPublisher.publish(new ProcessDeviceValidatedEvent(command.getProcessId(),
                 command.getDeviceInformation().getDeviceId(), command.getProcessType(),
-                ServiceType.LOGISTICS_ORCHESTRATOR, requestLog, responseLog, faultDescription));
+                ServiceType.LOGISTICS_ORCHESTRATOR, serviceCall));
     }
 
     @Override

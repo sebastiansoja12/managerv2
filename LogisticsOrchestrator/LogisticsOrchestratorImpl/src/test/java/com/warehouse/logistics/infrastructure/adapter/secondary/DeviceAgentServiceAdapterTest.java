@@ -58,7 +58,7 @@ class DeviceAgentServiceAdapterTest {
     private ProcessDeviceValidatedEvent publishedEvent() {
         final ArgumentCaptor<ProcessDeviceValidatedEvent> event = ArgumentCaptor.forClass(ProcessDeviceValidatedEvent.class);
         verify(processHubEventPublisher).publish(event.capture());
-        assertThat(event.getValue().getProcessId()).isEqualTo(PROCESS_ID);
+        assertThat(event.getValue().getProcessLogId()).isEqualTo(PROCESS_ID);
         assertThat(event.getValue().getProcessType()).isEqualTo(ProcessType.COLLECT);
         return event.getValue();
     }

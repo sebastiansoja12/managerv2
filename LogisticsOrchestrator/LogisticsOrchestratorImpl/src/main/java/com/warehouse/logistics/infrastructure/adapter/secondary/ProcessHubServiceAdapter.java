@@ -1,6 +1,6 @@
 package com.warehouse.logistics.infrastructure.adapter.secondary;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Locale;
 
 import com.warehouse.auth.UserApiService;
@@ -12,6 +12,7 @@ import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.logistics.domain.vo.ProcessCommunication;
 import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.dto.*;
 import com.warehouse.process.infrastructure.event.DeliveryCollectCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentAcceptanceCommunicationEvent;
@@ -48,10 +49,7 @@ public class ProcessHubServiceAdapter implements ProcessHubServicePort {
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 communication.targetService(),
                 communication.processType(),
-                LocalDateTime.now(),
-                communication.request(),
-                communication.response(),
-                communication.faultDescription()));
+                serviceCall(communication)));
     }
 
     @Override
@@ -61,10 +59,7 @@ public class ProcessHubServiceAdapter implements ProcessHubServicePort {
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 communication.targetService(),
                 communication.processType(),
-                LocalDateTime.now(),
-                communication.request(),
-                communication.response(),
-                communication.faultDescription()));
+                serviceCall(communication)));
     }
 
     @Override
@@ -74,10 +69,7 @@ public class ProcessHubServiceAdapter implements ProcessHubServicePort {
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 communication.targetService(),
                 communication.processType(),
-                LocalDateTime.now(),
-                communication.request(),
-                communication.response(),
-                communication.faultDescription()));
+                serviceCall(communication)));
     }
 
     @Override
@@ -87,10 +79,12 @@ public class ProcessHubServiceAdapter implements ProcessHubServicePort {
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 communication.targetService(),
                 communication.processType(),
-                LocalDateTime.now(),
-                communication.request(),
-                communication.response(),
-                communication.faultDescription()));
+                serviceCall(communication)));
+    }
+
+    private ServiceCall serviceCall(final ProcessCommunication communication) {
+        return new ServiceCall(communication.startedAt(), Instant.now(), communication.request(),
+                communication.response(), communication.faultDescription(), communication.problemCode());
     }
 
     @Override
