@@ -10,14 +10,14 @@ import com.warehouse.auth.configuration.UserAuthenticationEntryPoint;
 import com.warehouse.auth.configuration.access.AccessUserControlAspect;
 import com.warehouse.auth.configuration.access.AccessUserControlEvaluator;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.port.primary.PlatformOwnerAuthenticationPort;
-import com.warehouse.auth.domain.port.secondary.DepartmentServicePort;
-import com.warehouse.auth.domain.provider.JwtProvider;
-import com.warehouse.auth.domain.service.DepartmentService;
-import com.warehouse.auth.domain.service.JwtService;
+import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPort;
+import com.warehouse.auth.application.port.secondary.DepartmentServicePort;
+import com.warehouse.auth.configuration.JwtProvider;
+import com.warehouse.auth.application.service.DepartmentService;
+import com.warehouse.auth.application.service.JwtService;
 import com.warehouse.auth.domain.service.LoginThrottle;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.infrastructure.adapter.secondary.UserReadRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticationFilter;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.PlatformOwnerAuthenticationFilter;
@@ -116,7 +116,7 @@ class BillingControllerSecurityTest {
 
     private final Filter springSecurityFilterChain;
 
-    private final UserService userService;
+    private final UserPort userPort;
 
     private final JwtService jwtService;
 
@@ -134,7 +134,7 @@ class BillingControllerSecurityTest {
 
     BillingControllerSecurityTest(final WebApplicationContext webApplicationContext,
                                   @Qualifier("springSecurityFilterChain") final Filter springSecurityFilterChain,
-                                  final UserService userService,
+                                  final UserPort userPort,
                                   final JwtService jwtService,
                                   final OperatorAccessPolicy operatorAccessPolicy,
                                   final DepartmentApiService departmentApiService,
@@ -143,7 +143,7 @@ class BillingControllerSecurityTest {
                                   final BillingCustomerPort billingCustomerPort) {
         this.webApplicationContext = webApplicationContext;
         this.springSecurityFilterChain = springSecurityFilterChain;
-        this.userService = userService;
+        this.userPort = userPort;
         this.jwtService = jwtService;
         this.operatorAccessPolicy = operatorAccessPolicy;
         this.departmentApiService = departmentApiService;
@@ -154,7 +154,7 @@ class BillingControllerSecurityTest {
 
     @BeforeEach
     void setUp() {
-        reset(this.userService, this.jwtService, this.operatorAccessPolicy, this.departmentApiService,
+        reset(this.userPort, this.jwtService, this.operatorAccessPolicy, this.departmentApiService,
                 this.pricingPort, this.paymentPort, this.billingCustomerPort);
         this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
                 .addFilters(this.springSecurityFilterChain)
@@ -287,8 +287,8 @@ class BillingControllerSecurityTest {
 
     private void givenJwt(final String jwt, final OrganizationUser user) {
         when(this.jwtService.extractUsername(jwt)).thenReturn(user.getUsername());
-        when(this.userService.findUser(user.getUsername())).thenReturn(user);
-        when(this.userService.findUserById(user.getUserId())).thenReturn(user);
+        when(this.userPort.findUser(user.getUsername())).thenReturn(user);
+        when(this.userPort.findUser(user.getUserId())).thenReturn(user);
         when(this.jwtService.extractImpersonation(jwt)).thenReturn(Optional.empty());
         when(this.jwtService.isTokenValid(jwt, user)).thenReturn(true);
         when(this.jwtService.extractIssuedAt(jwt)).thenReturn(Optional.of(ISSUED_AT));
@@ -318,8 +318,8 @@ class BillingControllerSecurityTest {
         }
 
         @Bean
-        UserService userService() {
-            return mock(UserService.class);
+        UserPort userPort() {
+            return mock(UserPort.class);
         }
 
         @Bean
@@ -414,11 +414,11 @@ class BillingControllerSecurityTest {
 
         @Bean
         JwtAuthenticationFilter jwtAuthenticationFilter(final JwtService jwtService,
-                                                        final UserService userService,
+                                                        final UserPort userPort,
                                                         final AuthCookieService authCookieService,
                                                         final OperatorAccessPolicy operatorAccessPolicy,
                                                         final ApiExposureProperties apiExposureProperties) {
-            return new JwtAuthenticationFilter(jwtService, userService, authCookieService,
+            return new JwtAuthenticationFilter(jwtService, userPort, authCookieService,
                     mock(PlatformOwnerAuthenticationPort.class), operatorAccessPolicy, apiExposureProperties,
                     new DepartmentService(mock(DepartmentServicePort.class)));
         }
