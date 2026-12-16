@@ -6,8 +6,7 @@ import com.warehouse.commonassets.enumeration.ServiceType;
 public record ShipmentUpdateDto(ShipmentIdDto shipmentId,
                                 DeviceIdDto deviceId,
                                 UserIdDto createdBy, DepartmentCodeDto departmentCode,
-                                ServiceType serviceType,
-                                String sourceService, String targetService,
+                                ServiceType sourceService, ServiceType targetService,
                                 String request, String response,
                                 ProcessType processType) {
 }

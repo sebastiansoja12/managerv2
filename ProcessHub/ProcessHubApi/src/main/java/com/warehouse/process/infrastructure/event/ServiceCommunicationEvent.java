@@ -1,33 +1,29 @@
 package com.warehouse.process.infrastructure.event;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.ProcessId;
 
 public abstract class ServiceCommunicationEvent extends ProcessChangedEvent implements ProcessLogEvent {
 
     private final ProcessType processType;
     private final ServiceType targetServiceType;
-    private final String request;
-    private final String response;
-    private final String faultDescription;
+    private final ServiceCall serviceCall;
 
     protected ServiceCommunicationEvent(final ProcessId processLogId,
                                         final ServiceType serviceType,
                                         final ServiceType targetServiceType,
                                         final ProcessType processType,
-                                        final LocalDateTime createdAt,
-                                        final String request,
-                                        final String response,
-                                        final String faultDescription) {
-        super(processLogId, serviceType, createdAt);
+                                        final ServiceCall serviceCall) {
+        super(processLogId, serviceType, LocalDateTime.ofInstant(serviceCall.finishedAt(), ZoneId.systemDefault()));
         this.targetServiceType = targetServiceType;
         this.processType = processType;
-        this.request = request;
-        this.response = response;
-        this.faultDescription = faultDescription;
+        this.serviceCall = serviceCall;
     }
 
     public ProcessType getProcessType() {
@@ -39,14 +35,26 @@ public abstract class ServiceCommunicationEvent extends ProcessChangedEvent impl
     }
 
     public String getRequest() {
-        return request;
+        return serviceCall.request();
     }
 
     public String getResponse() {
-        return response;
+        return serviceCall.response();
     }
 
     public String getFaultDescription() {
-        return faultDescription;
+        return serviceCall.faultDescription();
+    }
+
+    public ProblemCode getProblemCode() {
+        return serviceCall.problemCode();
+    }
+
+    public Instant getStartedAt() {
+        return serviceCall.startedAt();
+    }
+
+    public Instant getFinishedAt() {
+        return serviceCall.finishedAt();
     }
 }

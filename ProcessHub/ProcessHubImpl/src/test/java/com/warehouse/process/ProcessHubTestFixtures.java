@@ -18,7 +18,7 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.process.domain.model.DeviceInformation;
 import com.warehouse.process.domain.model.ProcessLog;
 import com.warehouse.process.domain.model.ProcessLogFactory;
-import com.warehouse.process.domain.vo.ShipmentRejected;
+import com.warehouse.process.domain.vo.ServiceExchange;
 import com.warehouse.process.domain.vo.ShipmentUpdated;
 
 public final class ProcessHubTestFixtures {
@@ -53,15 +53,16 @@ public final class ProcessHubTestFixtures {
         return processLog;
     }
 
-    public static ShipmentRejected shipmentRejected(final String request, final String response,
-                                                    final String faultDescription) {
-        return new ShipmentRejected(ServiceType.DELIVERY_OPERATION, ProcessType.REJECT, request, response, faultDescription);
+    public static ServiceExchange shipmentRejected(final String request, final String response,
+                                                   final String faultDescription) {
+        return new ServiceExchange(ServiceType.DELIVERY_OPERATION, ServiceType.SHIPMENT_MANAGEMENT, ProcessType.REJECT,
+                request, response, faultDescription, null, CREATED_AT, CREATED_AT, null);
     }
 
     public static ShipmentUpdated shipmentUpdated(final String request, final String response) {
         return new ShipmentUpdated(new ShipmentId(1L), new DeviceId("TL:test-device-01"), USER_ID,
-                new DepartmentCode("KT1"), ServiceType.SHIPMENT_MANAGEMENT, ProcessType.REDIRECT, "SHIPMENT", "ROUTE",
-                request, response);
+                new DepartmentCode("KT1"), new ServiceExchange(ServiceType.SHIPMENT_MANAGEMENT,
+                ServiceType.ROUTE_LOGGER, ProcessType.REDIRECT, request, response, null, null, null, null, null));
     }
 
     public static ProcessId randomProcessId() {

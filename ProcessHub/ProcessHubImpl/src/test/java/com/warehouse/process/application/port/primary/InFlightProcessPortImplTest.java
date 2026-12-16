@@ -33,12 +33,12 @@ import com.warehouse.process.domain.event.ProcessInterrupted;
 import com.warehouse.process.domain.event.ProcessShipmentRejected;
 import com.warehouse.process.domain.model.ProcessLog;
 import com.warehouse.process.domain.vo.CommunicationLogState;
-import com.warehouse.process.domain.vo.ShipmentRejected;
+import com.warehouse.process.domain.vo.ServiceExchange;
 
 class InFlightProcessPortImplTest {
 
     private static final Duration IDLE_TIMEOUT = Duration.ofMinutes(15);
-    private static final ShipmentRejected REJECTION = shipmentRejected("request", "response", null);
+    private static final ServiceExchange REJECTION = shipmentRejected("request", "response", null);
 
     private final ProcessRepository processRepository = mock(ProcessRepository.class);
     private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);

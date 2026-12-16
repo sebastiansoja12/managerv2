@@ -3,20 +3,13 @@ package com.warehouse.process.domain.event;
 import java.time.Instant;
 
 import com.warehouse.process.domain.vo.ProcessLogSnapshot;
-import com.warehouse.process.domain.vo.ShipmentRejected;
+import com.warehouse.process.domain.vo.ServiceExchange;
 
-public final class ProcessShipmentRejected extends ProcessChanged {
-
-    private final ShipmentRejected shipmentRejected;
+public final class ProcessShipmentRejected extends ProcessExchangeRegistered {
 
     public ProcessShipmentRejected(final ProcessLogSnapshot snapshot,
-                                   final ShipmentRejected shipmentRejected,
+                                   final ServiceExchange exchange,
                                    final Instant timestamp) {
-        super(snapshot, timestamp);
-        this.shipmentRejected = shipmentRejected;
-    }
-
-    public ShipmentRejected getShipmentRejected() {
-        return shipmentRejected;
+        super(snapshot, exchange, timestamp);
     }
 }

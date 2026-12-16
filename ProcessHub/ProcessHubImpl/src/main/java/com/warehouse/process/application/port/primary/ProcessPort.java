@@ -6,7 +6,6 @@ import com.warehouse.process.application.port.primary.command.FinishProcessComma
 import com.warehouse.process.application.port.primary.command.InitializeProcessCommand;
 import com.warehouse.process.application.port.primary.command.RegisterDeviceValidationCommand;
 import com.warehouse.process.application.port.primary.command.RegisterServiceExchangeCommand;
-import com.warehouse.process.application.port.primary.command.RegisterShipmentRejectionCommand;
 import com.warehouse.process.application.port.primary.command.RegisterShipmentUpdateCommand;
 
 public interface ProcessPort {
@@ -19,7 +18,7 @@ public interface ProcessPort {
 
     void registerShipmentUpdate(final RegisterShipmentUpdateCommand command);
 
-    void registerShipmentRejection(final RegisterShipmentRejectionCommand command);
+    void registerShipmentRejection(final RegisterServiceExchangeCommand command);
 
     void registerShipmentReturn(final RegisterServiceExchangeCommand command);
 

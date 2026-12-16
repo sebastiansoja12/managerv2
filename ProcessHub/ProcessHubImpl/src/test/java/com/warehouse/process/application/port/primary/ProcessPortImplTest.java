@@ -1,6 +1,7 @@
 package com.warehouse.process.application.port.primary;
 
 import static com.warehouse.process.ProcessHubTestFixtures.USER_ID;
+import static com.warehouse.process.ProcessHubTestFixtures.CREATED_AT;
 import static com.warehouse.process.ProcessHubTestFixtures.clock;
 import static com.warehouse.process.ProcessHubTestFixtures.deviceInformation;
 import static com.warehouse.process.ProcessHubTestFixtures.processLog;
@@ -24,17 +25,20 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 
+import com.warehouse.commonassets.enumeration.ContentFormat;
+import com.warehouse.commonassets.enumeration.ExchangeOutcome;
 import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.ProcessId;
+import com.warehouse.commonassets.identificator.TraceId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.process.application.port.primary.command.FinishProcessCommand;
 import com.warehouse.process.application.port.primary.command.InitializeProcessCommand;
 import com.warehouse.process.application.port.primary.command.RegisterServiceExchangeCommand;
-import com.warehouse.process.application.port.primary.command.RegisterShipmentRejectionCommand;
 import com.warehouse.process.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.process.application.port.secondary.OperatorContextPort;
 import com.warehouse.process.application.port.secondary.ProcessRepository;
@@ -75,7 +79,8 @@ class ProcessPortImplTest {
     private static final ServiceType TARGET = ServiceType.SHIPMENT_MANAGEMENT;
     private static final ProcessType PROCESS_TYPE = ProcessType.RETURN;
     private static final ServiceExchange EXCHANGE = new ServiceExchange(SOURCE, TARGET, PROCESS_TYPE, "request",
-            "response", "fault");
+            "response", "fault", ProblemCode.DELIVERY_NOT_FOUND, CREATED_AT.minusMillis(250), CREATED_AT.minusMillis(50),
+            new TraceId("trace-1"));
 
     private final ProcessRepository processRepository = mock(ProcessRepository.class);
     private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);
@@ -118,14 +123,14 @@ class ProcessPortImplTest {
         when(processRepository.findByIdForUpdate(processLog.processId())).thenReturn(Optional.of(processLog));
         when(currentUserServicePort.getCurrentUserId()).thenReturn(USER_ID);
 
-        port.registerShipmentRejection(new RegisterShipmentRejectionCommand(processLog.processId(),
+        port.registerShipmentRejection(new RegisterServiceExchangeCommand(processLog.processId(),
                 shipmentRejected("request", "response", null)));
 
         verify(processRepository).save(processLog);
         final ArgumentCaptor<DomainEvent> event = ArgumentCaptor.forClass(DomainEvent.class);
         verify(domainEventPublisher).publish(event.capture());
         assertThat(event.getValue()).isInstanceOfSatisfying(ProcessShipmentRejected.class, rejected -> {
-            assertThat(rejected.getShipmentRejected()).isEqualTo(shipmentRejected("request", "response", null));
+            assertThat(rejected.getExchange()).isEqualTo(shipmentRejected("request", "response", null));
             assertThat(rejected.getSnapshot().communicationLogs())
                     .extracting(CommunicationLogState::createdBy)
                     .containsExactly(USER_ID);
@@ -151,13 +156,20 @@ class ProcessPortImplTest {
         assertThat(((ProcessExchangeRegistered) event.getValue()).getExchange()).isEqualTo(EXCHANGE);
         final CommunicationLogState communicationLog = processLog.snapshot().communicationLogs().getFirst();
         assertThat(communicationLog.createdBy()).isEqualTo(expectedUser);
-        assertThat(communicationLog.updatedBy()).isEqualTo(expectedUser);
         assertThat(communicationLog.processType()).isEqualTo(PROCESS_TYPE);
-        assertThat(communicationLog.sourceService()).isEqualTo(SOURCE.name());
-        assertThat(communicationLog.targetService()).isEqualTo(TARGET.name());
+        assertThat(communicationLog.sourceService()).isEqualTo(SOURCE);
+        assertThat(communicationLog.targetService()).isEqualTo(TARGET);
         assertThat(communicationLog.request()).isEqualTo("request");
         assertThat(communicationLog.response()).isEqualTo("response");
         assertThat(communicationLog.faultDescription()).isEqualTo("fault");
+        assertThat(communicationLog.outcome()).isEqualTo(ExchangeOutcome.FAILURE);
+        assertThat(communicationLog.problemCode()).isEqualTo(ProblemCode.DELIVERY_NOT_FOUND);
+        assertThat(communicationLog.contentFormat()).isEqualTo(ContentFormat.TEXT);
+        assertThat(communicationLog.startedAt()).isEqualTo(CREATED_AT.minusMillis(250));
+        assertThat(communicationLog.finishedAt()).isEqualTo(CREATED_AT.minusMillis(50));
+        assertThat(communicationLog.createdAt()).isEqualTo(CREATED_AT);
+        assertThat(communicationLog.updatedBy()).isEqualTo(expectedUser);
+        assertThat(communicationLog.traceId()).isEqualTo(new TraceId("trace-1"));
     }
 
     private static Stream<Arguments> registrations() {

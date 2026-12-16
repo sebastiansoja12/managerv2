@@ -42,12 +42,16 @@ public class ProcessLogController {
 
     private final CurrentOperatorService currentOperatorService;
 
+    private final TraceIdProvider traceIdProvider;
+
     public ProcessLogController(final ProcessPort processPort,
                                 final ProcessQueryPort processQueryPort,
-                                final CurrentOperatorService currentOperatorService) {
+                                final CurrentOperatorService currentOperatorService,
+                                final TraceIdProvider traceIdProvider) {
         this.processPort = processPort;
         this.processQueryPort = processQueryPort;
         this.currentOperatorService = currentOperatorService;
+        this.traceIdProvider = traceIdProvider;
     }
 
     private Function<UserId, String> usernames() {
@@ -92,7 +96,7 @@ public class ProcessLogController {
     @Operation(summary = "[TEST] Update shipment", description = "⚠️ Test Endpoint")
     public ResponseEntity<?> updateShipment(@PathVariable String processId, @RequestBody ShipmentUpdateDto shipmentUpdate) {
         final ProcessId prId = new ProcessId(UUID.fromString(processId));
-        final ShipmentUpdated shipmentUpdated = RequestMapper.map(shipmentUpdate, currentOperatorService.getCurrentOperatorId());
+        final ShipmentUpdated shipmentUpdated = RequestMapper.map(shipmentUpdate, traceIdProvider.currentTraceId());
         this.processPort.registerShipmentUpdate(new RegisterShipmentUpdateCommand(prId, shipmentUpdated));
         return ResponseEntity.ok().build();
     }

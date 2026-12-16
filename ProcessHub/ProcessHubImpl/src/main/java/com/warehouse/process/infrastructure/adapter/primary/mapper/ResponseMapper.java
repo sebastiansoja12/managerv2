@@ -46,12 +46,15 @@ public abstract class ResponseMapper {
                 .sorted(Comparator.comparing(CommunicationLogState::createdAt,
                         Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(detail -> new ProcessStepDto(
+                        detail.startedAt(),
                         detail.createdAt(),
+                        detail.exchangeType(),
                         detail.processType(),
-                        detail.serviceType(),
                         detail.sourceService(),
                         detail.targetService(),
                         map(detail.departmentCode()),
+                        detail.outcome(),
+                        detail.problemCode(),
                         detail.faultDescription()))
                 .toList();
     }

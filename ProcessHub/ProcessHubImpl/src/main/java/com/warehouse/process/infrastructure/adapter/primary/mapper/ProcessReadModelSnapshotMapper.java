@@ -24,9 +24,10 @@ public abstract class ProcessReadModelSnapshotMapper {
     }
 
     private static CommunicationLogState map(final CommunicationLogReadModelData data) {
-        return new CommunicationLogState(data.communicationLogId(), data.deviceId(), data.processType(),
-                data.serviceType(), data.createdBy(), data.updatedBy(), data.departmentCode(), data.sourceService(),
-                data.targetService(), data.request(), data.response(), data.createdAt(), data.updatedAt(),
-                data.faultDescription());
+        return new CommunicationLogState(data.communicationLogId(), data.exchangeType(), data.processType(),
+                data.sourceService(), data.targetService(), data.deviceId(), data.departmentCode(), data.createdBy(),
+                data.updatedBy(), data.request(), data.response(), data.contentFormat(), data.outcome(),
+                data.problemCode(), data.faultDescription(), data.startedAt(), data.finishedAt(), data.createdAt(),
+                data.updatedAt(), data.traceId());
     }
 }

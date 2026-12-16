@@ -37,18 +37,23 @@ public abstract class RequestMapper {
         return new ProcessId(processLogId.value());
     }
 
-	public static ShipmentUpdated map(final ShipmentUpdateDto shipmentUpdate, final OperatorId operatorId) {
-		return new ShipmentUpdated(new ShipmentId(shipmentUpdate.shipmentId().value()),
+    public static ShipmentUpdated map(final ShipmentUpdateDto shipmentUpdate, final TraceId traceId) {
+        return new ShipmentUpdated(new ShipmentId(shipmentUpdate.shipmentId().value()),
                 new DeviceId(shipmentUpdate.deviceId().value()),
-				new UserId(shipmentUpdate.createdBy().value()),
-				new DepartmentCode(shipmentUpdate.departmentCode().value()), shipmentUpdate.serviceType(),
-				shipmentUpdate.processType(), shipmentUpdate.sourceService(), shipmentUpdate.targetService(),
-                shipmentUpdate.request(), shipmentUpdate.response());
-	}
+                new UserId(shipmentUpdate.createdBy().value()),
+                new DepartmentCode(shipmentUpdate.departmentCode().value()),
+                new ServiceExchange(shipmentUpdate.sourceService(), shipmentUpdate.targetService(),
+                        shipmentUpdate.processType(), shipmentUpdate.request(), shipmentUpdate.response(), null, null,
+                        null, null, traceId));
+    }
 
-    public static RegisterServiceExchangeCommand map(final ServiceCommunicationEvent event) {
-        return new RegisterServiceExchangeCommand(event.getProcessLogId(),
-                new ServiceExchange(event.getServiceType(), event.getTargetServiceType(), event.getProcessType(),
-                        event.getRequest(), event.getResponse(), event.getFaultDescription()));
+    public static RegisterServiceExchangeCommand map(final ServiceCommunicationEvent event, final TraceId traceId) {
+        return new RegisterServiceExchangeCommand(event.getProcessLogId(), exchange(event, traceId));
+    }
+
+    public static ServiceExchange exchange(final ServiceCommunicationEvent event, final TraceId traceId) {
+        return new ServiceExchange(event.getServiceType(), event.getTargetServiceType(), event.getProcessType(),
+                event.getRequest(), event.getResponse(), event.getFaultDescription(), event.getProblemCode(),
+                event.getStartedAt(), event.getFinishedAt(), traceId);
     }
 }

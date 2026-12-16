@@ -41,7 +41,7 @@ import com.warehouse.process.domain.event.ProcessShipmentRejected;
 import com.warehouse.process.domain.model.ProcessLog;
 import com.warehouse.process.domain.vo.CommunicationLogState;
 import com.warehouse.process.domain.vo.ProcessLogSnapshot;
-import com.warehouse.process.domain.vo.ShipmentRejected;
+import com.warehouse.process.domain.vo.ServiceExchange;
 
 @ExtendWith(SpringExtension.class)
 @DataJpaTest(properties = {
@@ -183,7 +183,7 @@ class InFlightProcessConcurrencyIntegrationTest {
     }
 
     private void register(final InFlightProcessService service, final ProcessId processId, final String request) {
-        final ShipmentRejected rejection = shipmentRejected(request, "response", null);
+        final ServiceExchange rejection = shipmentRejected(request, "response", null);
         service.change(processId, log -> log.registerShipmentRejection(rejection, USER_ID, CREATED_AT),
                 log -> new ProcessShipmentRejected(log.snapshot(), rejection, CREATED_AT));
     }

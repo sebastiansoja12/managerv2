@@ -52,7 +52,7 @@ import com.warehouse.process.domain.event.ProcessInterrupted;
 import com.warehouse.process.domain.event.ProcessShipmentRejected;
 import com.warehouse.process.domain.model.ProcessLog;
 import com.warehouse.process.domain.vo.CommunicationLogState;
-import com.warehouse.process.domain.vo.ShipmentRejected;
+import com.warehouse.process.domain.vo.ServiceExchange;
 
 class InFlightProcessServiceTest {
 
@@ -288,7 +288,7 @@ class InFlightProcessServiceTest {
                 log -> new ProcessFinished(log.snapshot(), CREATED_AT));
     }
 
-    private ShipmentRejected rejection(final String request) {
+    private ServiceExchange rejection(final String request) {
         return shipmentRejected(request, "response", null);
     }
 

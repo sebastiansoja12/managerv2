@@ -9,7 +9,6 @@ import com.warehouse.process.application.port.primary.command.FinishProcessComma
 import com.warehouse.process.application.port.primary.command.InitializeProcessCommand;
 import com.warehouse.process.application.port.primary.command.RegisterDeviceValidationCommand;
 import com.warehouse.process.application.port.primary.command.RegisterServiceExchangeCommand;
-import com.warehouse.process.application.port.primary.command.RegisterShipmentRejectionCommand;
 import com.warehouse.process.application.port.primary.command.RegisterShipmentUpdateCommand;
 import com.warehouse.process.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.process.application.service.InFlightProcessService;
@@ -90,12 +89,12 @@ public class ProcessPortImpl implements ProcessPort {
     }
 
     @Override
-    public void registerShipmentRejection(final RegisterShipmentRejectionCommand command) {
+    public void registerShipmentRejection(final RegisterServiceExchangeCommand command) {
         final Instant now = Instant.now(this.clock);
         this.inFlightProcessService.change(command.processId(),
-                processLog -> processLog.registerShipmentRejection(command.shipmentRejected(),
+                processLog -> processLog.registerShipmentRejection(command.exchange(),
                         this.currentUserServicePort.getCurrentUserId(), now),
-                processLog -> new ProcessShipmentRejected(processLog.snapshot(), command.shipmentRejected(), now));
+                processLog -> new ProcessShipmentRejected(processLog.snapshot(), command.exchange(), now));
     }
 
     @Override
