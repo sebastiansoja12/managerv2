@@ -2,9 +2,9 @@ package com.warehouse.account.infrastructure.adapter.secondary;
 
 import com.warehouse.account.application.port.secondary.NewSupplierAccount;
 import com.warehouse.account.application.port.secondary.UserAccountServicePort;
-import com.warehouse.auth.domain.model.CreateSupplierUserCommand;
-import com.warehouse.auth.domain.port.primary.AuthenticationPort;
-import com.warehouse.auth.domain.port.primary.UserPort;
+import com.warehouse.auth.application.port.primary.command.CreateSupplierUserCommand;
+import com.warehouse.auth.application.port.primary.AuthenticationPort;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.infrastructure.adapter.secondary.exception.UserNotFoundException;
 import com.warehouse.commonassets.context.OperatorContext;
 import com.warehouse.commonassets.identificator.OperatorId;

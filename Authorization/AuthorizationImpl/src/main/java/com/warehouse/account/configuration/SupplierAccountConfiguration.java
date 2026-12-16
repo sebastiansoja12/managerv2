@@ -9,8 +9,8 @@ import com.warehouse.account.application.port.secondary.UserInvitationRepository
 import com.warehouse.account.infrastructure.adapter.secondary.UserAccountServiceAdapter;
 import com.warehouse.account.infrastructure.adapter.secondary.UserInvitationRepositoryImpl;
 import com.warehouse.account.infrastructure.adapter.secondary.entity.UserInvitationEntity;
-import com.warehouse.auth.domain.port.primary.AuthenticationPort;
-import com.warehouse.auth.domain.port.primary.UserPort;
+import com.warehouse.auth.application.port.primary.AuthenticationPort;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.commonassets.context.OperatorContext;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.commonassets.repository.BaseRepository;
