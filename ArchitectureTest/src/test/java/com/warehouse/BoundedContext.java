@@ -26,6 +26,13 @@ class BoundedContext {
     private static final String DOMAIN_SERVICE_PACKAGE = DOMAIN_PACKAGE + ".service..";
     private static final String DOMAIN_EXCEPTION_PACKAGE = DOMAIN_PACKAGE + ".exception..";
     private static final String DOMAIN_POLICY_PACKAGE = DOMAIN_PACKAGE + ".policy..";
+    private static final String DOMAIN_EVENT_PACKAGE = DOMAIN_PACKAGE + ".event..";
+    private static final String DOMAIN_HELPER_PACKAGE = DOMAIN_PACKAGE + ".helper..";
+    private static final String DOMAIN_VALIDATOR_PACKAGE = DOMAIN_PACKAGE + ".validator..";
+    private static final String DOMAIN_LISTENER_PACKAGE = DOMAIN_PACKAGE + ".listener..";
+    private static final String DOMAIN_REGISTRY_PACKAGE = DOMAIN_PACKAGE + ".registry..";
+    private static final String DOMAIN_CONTEXT_PACKAGE = DOMAIN_PACKAGE + ".context..";
+    private static final String DOMAIN_PROVIDER_PACKAGE = DOMAIN_PACKAGE + ".provider..";
     private static final String APPLICATION_SERVICE_PACKAGE = DOMAIN_PACKAGE + ".port.primary..";
     private static final String APPLICATION_SERVICE_INTERFACES_PACKAGE = API_PACKAGE + ".port.primary..";
     private static final String DOMAIN_PERSISTENCE_PORT_PACKAGE = DOMAIN_PACKAGE + ".port.secondary";
@@ -51,6 +58,7 @@ class BoundedContext {
 
     private JavaClasses domainClasses;
     private JavaClasses allClasses;
+    private JavaClasses layeredClasses;
     private JavaClasses domainModelClasses;
     private JavaClasses portClasses;
     private JavaClasses adapterClasses;
@@ -58,7 +66,6 @@ class BoundedContext {
     private ArchRule hexagonalArchitectureRule;
     private ArchRule domainRepositoryInterfacesRule;
     private ArchRule adapterRepositoryInterfacesRule;
-    private ArchRule repositoryClassesAsInterfacesRule;
     private ArchRule enumsInProperPackageRule;
 
     BoundedContext(final String name, final String rootPackage) {
@@ -73,13 +80,20 @@ class BoundedContext {
                 Architectures.onionArchitecture()
                         .domainModels(
                                 pack(DOMAIN_MODEL_PACKAGE),
-                                pack(DOMAIN_VO_PACKAGE),
-                                pack(DOMAIN_ENUM_PACKAGE),
-                                pack(DOMAIN_POLICY_PACKAGE)
+                                pack(DOMAIN_VOS_PACKAGE),
+                                pack(DOMAIN_ENUM_PACKAGE + ".."),
+                                pack(DOMAIN_POLICY_PACKAGE),
+                                pack(DOMAIN_EXCEPTION_PACKAGE),
+                                pack(DOMAIN_EVENT_PACKAGE),
+                                pack(DOMAIN_HELPER_PACKAGE),
+                                pack(DOMAIN_VALIDATOR_PACKAGE)
                         ).domainServices(
                                 pack(DOMAIN_SERVICE_PACKAGE),
-                                pack(DOMAIN_EXCEPTION_PACKAGE),
-                                pack(DOMAIN_PERSISTENCE_PORTS_PACKAGE))
+                                pack(DOMAIN_PERSISTENCE_PORTS_PACKAGE),
+                                pack(DOMAIN_LISTENER_PACKAGE),
+                                pack(DOMAIN_REGISTRY_PACKAGE),
+                                pack(DOMAIN_CONTEXT_PACKAGE),
+                                pack(DOMAIN_PROVIDER_PACKAGE))
                         .applicationServices(pack(APPLICATION_SERVICE_PACKAGE), pack(APPLICATION_LAYER_PACKAGE))
                         .adapter("primaryAdapters", pack(INFRASTRUCTURE_PRIMARY_ADAPTERS_PACKAGE))
                         .adapter("persistenceAdapters", pack(INFRASTRUCTURE_PERSISTENCE_ADAPTERS_PACKAGE))
@@ -91,19 +105,15 @@ class BoundedContext {
                         .and().areNotAssignableTo(Repository.class)
                         .should().resideInAnyPackage(pack(DOMAIN_PERSISTENCE_PORT_PACKAGE),
                                 pack(APPLICATION_SECONDARY_PORT_PACKAGE))
-                        .andShould().beInterfaces().orShould().haveSimpleNameStartingWith(PREFIX_ABSTRACT);
+                        .andShould().beInterfaces().orShould().haveSimpleNameStartingWith(PREFIX_ABSTRACT)
+                        .allowEmptyShould(true);
 
         adapterRepositoryInterfacesRule =
                 classes().that().resideInAPackage(pack(INFRASTRUCTURE_PACKAGE) + "..")
                         .and().haveSimpleNameEndingWith(SUFFIX_REPOSITORY)
                         .should().beInterfaces().andShould().beAssignableTo(Repository.class)
-                        .orShould().haveSimpleNameStartingWith(PREFIX_ABSTRACT);
-
-        repositoryClassesAsInterfacesRule =
-                classes()
-                        .that().areNotNestedClasses()
-                        .and().resideInAPackage(pack(DOMAIN_PACKAGE + ".."))
-                        .should().resideInAPackage(pack(DOMAIN_ENUM_PACKAGE));
+                        .orShould().haveSimpleNameStartingWith(PREFIX_ABSTRACT)
+                        .allowEmptyShould(true);
 
         enumsInProperPackageRule =
                 classes().that().areEnums()
@@ -114,6 +124,8 @@ class BoundedContext {
     private void setUpClasses() {
         this.allClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PACKAGE), pack(INFRASTRUCTURE_PACKAGE));
         this.domainClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PACKAGE));
+        this.layeredClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PACKAGE), pack(APPLICATION_PACKAGE),
+                pack(INFRASTRUCTURE_PACKAGE));
         this.domainModelClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_MODEL_PACKAGE));
         this.portClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PERSISTENCE_PORT_PACKAGE),
                 pack(APPLICATION_SECONDARY_PORT_PACKAGE));
@@ -168,6 +180,24 @@ class BoundedContext {
 												.anyMatch(adapterInterface -> adapterInterface.getFullName()
 														.equals(javaClass.getFullName())))))));
 	}
+
+    @BoundedContextTest
+    private DynamicNode layersShouldFollowOnionArchitecture() {
+        return dynamicTest(name + " layers should follow onion architecture",
+                () -> hexagonalArchitectureRule.check(layeredClasses));
+    }
+
+    @BoundedContextTest
+    private DynamicNode domainRepositoriesShouldBePortInterfaces() {
+        return dynamicTest(name + " domain repositories should be port interfaces",
+                () -> domainRepositoryInterfacesRule.check(layeredClasses));
+    }
+
+    @BoundedContextTest
+    private DynamicNode adapterRepositoriesShouldBeFrameworkRepositories() {
+        return dynamicTest(name + " adapter repositories should be framework repositories",
+                () -> adapterRepositoryInterfacesRule.check(layeredClasses));
+    }
 
     @BoundedContextTest
     private DynamicNode enumsShouldResideInProperPackage() {
