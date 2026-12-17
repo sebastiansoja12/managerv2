@@ -35,7 +35,10 @@ public class DeliveryEventDataMapper implements DeliveryEventDataMapperPort {
                 delivery.deliverySteps().stream()
                         .max(Comparator.comparingInt(DeliveryStepSnapshot::stepNumber))
                         .map(this::map)
-                        .orElse(null)
+                        .orElse(null),
+                delivery.supplierId(),
+                delivery.vehicleId(),
+                delivery.instructions()
         );
     }
 
