@@ -3,7 +3,7 @@ package com.warehouse.supplierconfiguration.domain.vo;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.supplierconfiguration.domain.enumeration.LabelFormat;
 import com.warehouse.supplierconfiguration.domain.enumeration.ShipmentSortOrder;
-import com.warehouse.supplierconfiguration.domain.enumeration.SupplierSetting;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 
 import java.util.Arrays;
 import java.util.Collections;

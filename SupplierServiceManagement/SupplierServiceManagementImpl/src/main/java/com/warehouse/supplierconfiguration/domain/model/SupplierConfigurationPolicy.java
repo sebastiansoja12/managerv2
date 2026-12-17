@@ -2,7 +2,7 @@ package com.warehouse.supplierconfiguration.domain.model;
 
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.supplierconfiguration.domain.enumeration.SupplierConfigurationViolationCode;
-import com.warehouse.supplierconfiguration.domain.enumeration.SupplierSetting;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.supplierconfiguration.domain.exception.InvalidSupplierConfigurationException;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationPolicyId;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationValues;

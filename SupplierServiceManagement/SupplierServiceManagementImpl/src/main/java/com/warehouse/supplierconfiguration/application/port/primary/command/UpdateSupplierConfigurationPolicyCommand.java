@@ -1,6 +1,6 @@
 package com.warehouse.supplierconfiguration.application.port.primary.command;
 
-import com.warehouse.supplierconfiguration.domain.enumeration.SupplierSetting;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 
 import java.util.Map;
 

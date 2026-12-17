@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.supplierconfiguration.domain.enumeration.SupplierConfigurationParameter;
 import com.warehouse.supplierconfiguration.domain.enumeration.SupplierConfigurationViolationCode;
-import com.warehouse.supplierconfiguration.domain.enumeration.SupplierSetting;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.supplierconfiguration.domain.exception.InvalidSupplierConfigurationException;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationChange;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationSnapshot;

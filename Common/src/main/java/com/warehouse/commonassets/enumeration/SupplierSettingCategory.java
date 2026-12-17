@@ -1,4 +1,4 @@
-package com.warehouse.supplierconfiguration.domain.enumeration;
+package com.warehouse.commonassets.enumeration;
 
 public enum SupplierSettingCategory {
     PREFERENCE,

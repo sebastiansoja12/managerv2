@@ -16,7 +16,7 @@ import com.warehouse.supplierconfiguration.application.service.SupplierConfigura
 import com.warehouse.supplierconfiguration.application.service.SupplierResolutionService;
 import com.warehouse.supplierconfiguration.domain.enumeration.SupplierConfigurationChangeType;
 import com.warehouse.supplierconfiguration.domain.enumeration.SupplierConfigurationViolationCode;
-import com.warehouse.supplierconfiguration.domain.enumeration.SupplierSetting;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.supplierconfiguration.domain.exception.InvalidSupplierConfigurationException;
 import com.warehouse.supplierconfiguration.domain.model.SupplierConfiguration;
 import com.warehouse.supplierconfiguration.domain.model.SupplierConfigurationPolicy;

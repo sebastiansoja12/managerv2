@@ -10,7 +10,7 @@ import com.warehouse.supplierconfiguration.application.port.secondary.SupplierCo
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierDirectoryServicePort;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierProfile;
-import com.warehouse.supplierconfiguration.domain.enumeration.SupplierSetting;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.supplierconfiguration.domain.model.SupplierConfiguration;
 import com.warehouse.supplierconfiguration.domain.model.SupplierConfigurationPolicy;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationPolicyId;
