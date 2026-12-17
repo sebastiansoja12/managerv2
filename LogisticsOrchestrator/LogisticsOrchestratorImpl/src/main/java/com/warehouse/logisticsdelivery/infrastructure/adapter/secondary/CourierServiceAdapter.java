@@ -1,5 +1,6 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary;
 
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.logisticsdelivery.application.port.secondary.CourierServicePort;
@@ -15,8 +16,6 @@ import java.util.stream.Collectors;
 
 public class CourierServiceAdapter implements CourierServicePort {
 
-    private static final String AUTO_ASSIGN_SHIPMENTS_BY_AREA = "AUTO_ASSIGN_SHIPMENTS_BY_AREA";
-
     private final SupplierApiService supplierApiService;
 
     private final SupplierConfigurationApiService supplierConfigurationApiService;
@@ -31,7 +30,7 @@ public class CourierServiceAdapter implements CourierServicePort {
     public List<Courier> findCouriers(final DepartmentId departmentId) {
         return this.supplierApiService.findDeliveryAreaCouriers(departmentId).stream()
                 .flatMap(courier -> this.supplierConfigurationApiService.findBySupplierId(courier.supplierId())
-                        .filter(configuration -> configuration.isEnabled(AUTO_ASSIGN_SHIPMENTS_BY_AREA))
+                        .filter(configuration -> configuration.isEnabled(SupplierSetting.AUTO_ASSIGN_SHIPMENTS_BY_AREA))
                         .map(configuration -> toCourier(courier, configuration.maxShipmentsPerRoute()))
                         .stream())
                 .toList();

@@ -11,6 +11,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.VehicleId;
@@ -37,7 +38,7 @@ class CourierServiceAdapterTest {
         when(supplierApiService.findDeliveryAreaCouriers(departmentId)).thenReturn(List.of(
                 new DeliveryAreaCourierDto(supplierId, new VehicleId(20L), Set.of(" 44-204 "))));
         when(supplierConfigurationApiService.findBySupplierId(supplierId)).thenReturn(Optional.of(
-                new SupplierConfigurationDto(supplierId, Map.of("AUTO_ASSIGN_SHIPMENTS_BY_AREA", true), 3, 15,
+                new SupplierConfigurationDto(supplierId, Map.of(SupplierSetting.AUTO_ASSIGN_SHIPMENTS_BY_AREA, true), 3, 15,
                         null, "PDF_A6", "DELIVERY_ORDER")));
 
         final List<Courier> couriers = adapter.findCouriers(departmentId);
@@ -52,7 +53,7 @@ class CourierServiceAdapterTest {
         when(supplierApiService.findDeliveryAreaCouriers(departmentId)).thenReturn(List.of(
                 new DeliveryAreaCourierDto(supplierId, new VehicleId(20L), Set.of("44-204"))));
         when(supplierConfigurationApiService.findBySupplierId(supplierId)).thenReturn(Optional.of(
-                new SupplierConfigurationDto(supplierId, Map.of("AUTO_ASSIGN_SHIPMENTS_BY_AREA", false), 3, 15,
+                new SupplierConfigurationDto(supplierId, Map.of(SupplierSetting.AUTO_ASSIGN_SHIPMENTS_BY_AREA, false), 3, 15,
                         null, "PDF_A6", "DELIVERY_ORDER")));
 
         final List<Courier> couriers = adapter.findCouriers(departmentId);
