@@ -30,6 +30,9 @@ class BoundedContext {
     private static final String APPLICATION_SERVICE_INTERFACES_PACKAGE = API_PACKAGE + ".port.primary..";
     private static final String DOMAIN_PERSISTENCE_PORT_PACKAGE = DOMAIN_PACKAGE + ".port.secondary";
     private static final String DOMAIN_PERSISTENCE_PORTS_PACKAGE = DOMAIN_PERSISTENCE_PORT_PACKAGE + "..";
+    private static final String APPLICATION_PACKAGE = ".application";
+    private static final String APPLICATION_LAYER_PACKAGE = APPLICATION_PACKAGE + "..";
+    private static final String APPLICATION_SECONDARY_PORT_PACKAGE = APPLICATION_PACKAGE + ".port.secondary";
     private static final String INFRASTRUCTURE_PERSISTENCE_ADAPTER_PACKAGE =
             INFRASTRUCTURE_PACKAGE + ".adapter.secondary";
     private static final String INFRASTRUCTURE_PRIMARY_ADAPTER_PACKAGE =
@@ -77,7 +80,7 @@ class BoundedContext {
                                 pack(DOMAIN_SERVICE_PACKAGE),
                                 pack(DOMAIN_EXCEPTION_PACKAGE),
                                 pack(DOMAIN_PERSISTENCE_PORTS_PACKAGE))
-                        .applicationServices(pack(APPLICATION_SERVICE_PACKAGE))
+                        .applicationServices(pack(APPLICATION_SERVICE_PACKAGE), pack(APPLICATION_LAYER_PACKAGE))
                         .adapter("primaryAdapters", pack(INFRASTRUCTURE_PRIMARY_ADAPTERS_PACKAGE))
                         .adapter("persistenceAdapters", pack(INFRASTRUCTURE_PERSISTENCE_ADAPTERS_PACKAGE))
                         .withOptionalLayers(true);
@@ -86,7 +89,8 @@ class BoundedContext {
         domainRepositoryInterfacesRule =
                 classes().that().haveSimpleNameEndingWith(SUFFIX_REPOSITORY)
                         .and().areNotAssignableTo(Repository.class)
-                        .should().resideInAPackage(pack(DOMAIN_PERSISTENCE_PORT_PACKAGE))
+                        .should().resideInAnyPackage(pack(DOMAIN_PERSISTENCE_PORT_PACKAGE),
+                                pack(APPLICATION_SECONDARY_PORT_PACKAGE))
                         .andShould().beInterfaces().orShould().haveSimpleNameStartingWith(PREFIX_ABSTRACT);
 
         adapterRepositoryInterfacesRule =
@@ -111,7 +115,8 @@ class BoundedContext {
         this.allClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PACKAGE), pack(INFRASTRUCTURE_PACKAGE));
         this.domainClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PACKAGE));
         this.domainModelClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_MODEL_PACKAGE));
-        this.portClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PERSISTENCE_PORT_PACKAGE));
+        this.portClasses = GenericDynamicTestUtils.importClasses(pack(DOMAIN_PERSISTENCE_PORT_PACKAGE),
+                pack(APPLICATION_SECONDARY_PORT_PACKAGE));
         this.adapterClasses = GenericDynamicTestUtils.importClasses(pack(INFRASTRUCTURE_PERSISTENCE_ADAPTER_PACKAGE));
     }
 
@@ -156,7 +161,7 @@ class BoundedContext {
 	@BoundedContextTest
 	private DynamicNode portsShouldHaveAdapters() {
 		return dynamicContainer(name + " defined ports should have adapter implementations",
-				portClasses.stream().filter(JavaClass::isTopLevelClass)
+				portClasses.stream().filter(JavaClass::isTopLevelClass).filter(JavaClass::isInterface)
 						.map(javaClass -> dynamicTest(javaClass.getFullName() + " should have adapter implementation",
 								() -> assertTrue(adapterClasses.stream()
 										.anyMatch(adapterClass -> adapterClass.getAllRawInterfaces().stream()
