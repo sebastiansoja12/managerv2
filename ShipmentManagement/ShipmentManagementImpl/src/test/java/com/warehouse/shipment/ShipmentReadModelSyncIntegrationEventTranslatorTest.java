@@ -2,6 +2,7 @@ package com.warehouse.shipment;
 
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.shipment.api.event.ShipmentPalletReadModelChanged;
@@ -41,7 +42,7 @@ class ShipmentReadModelSyncIntegrationEventTranslatorTest {
         final Shipment shipment = DataTestCreator.shipment();
         final Instant timestamp = Instant.parse("2026-08-31T12:00:00Z");
         final ObjectMapper objectMapper = JsonMapper.builder().configureForJackson2().build();
-        final var message = objectMapper.createObjectNode();
+        final ObjectNode message = objectMapper.createObjectNode();
         message.set("snapshot", objectMapper.valueToTree(shipment.snapshot()));
         message.put("timestamp", timestamp.toString());
 
