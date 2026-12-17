@@ -10,7 +10,6 @@ import com.warehouse.terminal.domain.vo.DevicePairId;
 public interface DevicePairRepository {
     void pair(final DevicePair devicePair);
     void unpair(final Terminal terminal, final DevicePairId devicePairId);
-    DevicePairId findPairIdByDeviceId(final DeviceId deviceId);
     DevicePair findDevicePairByDeviceId(final DeviceId deviceId);
     void update(final DevicePair devicePair);
     Optional<DevicePair> findByDeviceId(final DeviceId deviceId);
