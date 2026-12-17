@@ -17,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -51,7 +52,7 @@ class SupplierConfigurationServiceAdapterTest {
     void shouldLogFetchedConfiguration() {
         when(supplierConfigurationApiService.findByUserId(USER_ID)).thenReturn(Optional.of(
                 new SupplierConfigurationDto(new SupplierId(9L),
-                        Map.of("COPY_DEPARTMENT_CODE_FROM_DEVICE", true, "REQUIRE_RETURN_SCAN", false),
+                        Map.of(SupplierSetting.COPY_DEPARTMENT_CODE_FROM_DEVICE, true, SupplierSetting.REQUIRE_RETURN_SCAN, false),
                         3, 40, null, "PDF", "CREATED_AT")));
 
         assertThat(adapter.isDepartmentCodeCopiedFromDevice(PROCESS_ID)).isTrue();

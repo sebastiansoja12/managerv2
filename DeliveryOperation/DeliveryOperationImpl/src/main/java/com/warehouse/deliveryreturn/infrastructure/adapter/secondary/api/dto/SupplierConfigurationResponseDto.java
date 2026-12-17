@@ -32,7 +32,8 @@ public class SupplierConfigurationResponseDto {
 
     public SupplierConfigurationResponseDto(final SupplierConfigurationDto configuration) {
         this.supplierId = configuration.supplierId().value();
-        this.settings = new TreeMap<>(configuration.settings());
+        this.settings = new TreeMap<>();
+        configuration.settings().forEach((setting, enabled) -> this.settings.put(setting.name(), enabled));
         this.maxDeliveryAttempts = configuration.maxDeliveryAttempts();
         this.maxShipmentsPerRoute = configuration.maxShipmentsPerRoute();
         this.substituteSupplierId = configuration.substituteSupplierId() == null

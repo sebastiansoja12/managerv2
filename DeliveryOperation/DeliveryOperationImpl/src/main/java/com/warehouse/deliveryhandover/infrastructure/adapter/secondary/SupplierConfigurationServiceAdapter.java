@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
@@ -19,8 +20,6 @@ import com.warehouse.supplier.api.dto.SupplierConfigurationDto;
 import com.warehouse.xmlconverter.ObjectConvertToStringService;
 
 public class SupplierConfigurationServiceAdapter implements SupplierConfigurationServicePort {
-
-    private static final String REQUIRE_RECIPIENT_SIGNATURE = "REQUIRE_RECIPIENT_SIGNATURE";
 
     private final SupplierConfigurationApiService supplierConfigurationApiService;
 
@@ -45,7 +44,7 @@ public class SupplierConfigurationServiceAdapter implements SupplierConfiguratio
         return operatorContextProvider.currentContext()
                 .map(OperatorDetails::userId)
                 .flatMap(userId -> findConfiguration(processId, userId))
-                .map(configuration -> configuration.isEnabled(REQUIRE_RECIPIENT_SIGNATURE))
+                .map(configuration -> configuration.isEnabled(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE))
                 .orElse(false);
     }
 
