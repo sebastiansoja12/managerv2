@@ -42,8 +42,7 @@ public class PlatformImpersonationConsentController {
         final String username = platformOwnerAuthenticationPort.getPlatformOwner(platformOwnerId).getUsername();
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ImpersonationConsentResponse.from(impersonationConsentPort.request(platformOwnerId, username,
-                        OperatorId.of(operatorId), request != null ? request.reason() : null),
-                        impersonationConsentPort.now()));
+                        OperatorId.of(operatorId), request != null ? request.reason() : null)));
     }
 
     @GetMapping("/latest")
@@ -52,7 +51,7 @@ public class PlatformImpersonationConsentController {
         return impersonationConsentPort.findLatest(platformOwnerId, OperatorId.of(operatorId))
                 .map(consent -> ResponseEntity.ok()
                         .cacheControl(CacheControl.noStore())
-                        .body(ImpersonationConsentResponse.from(consent, impersonationConsentPort.now())))
+                        .body(ImpersonationConsentResponse.from(consent)))
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 

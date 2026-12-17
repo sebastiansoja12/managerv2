@@ -1,5 +1,7 @@
 package com.warehouse.auth.application.port.primary;
 
+import com.warehouse.auth.application.port.primary.result.ImpersonationConsentView;
+import com.warehouse.auth.domain.enumeration.ImpersonationConsentStatus;
 import com.warehouse.auth.domain.exception.ImpersonationConsentNotFoundException;
 import com.warehouse.auth.domain.exception.ImpersonationConsentRequiredException;
 import com.warehouse.auth.domain.model.ImpersonationConsent;
@@ -41,7 +43,7 @@ class ImpersonationConsentPortImplTest {
 
     @Test
     void shouldNotifyOperatorOnlyWhenConsentsChange() {
-        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, "Problem");
+        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, "Problem").consent();
         port.request(OWNER, "owner", OPERATOR, "Ponownie");
         port.findPending(OPERATOR);
         port.findActive(OPERATOR);
@@ -53,9 +55,9 @@ class ImpersonationConsentPortImplTest {
 
     @Test
     void shouldReuseOpenRequestInsteadOfCreatingDuplicate() {
-        final ImpersonationConsent first = port.request(OWNER, "owner", OPERATOR, "Problem");
+        final ImpersonationConsent first = port.request(OWNER, "owner", OPERATOR, "Problem").consent();
 
-        final ImpersonationConsent second = port.request(OWNER, "owner", OPERATOR, "Inny powód");
+        final ImpersonationConsent second = port.request(OWNER, "owner", OPERATOR, "Inny powód").consent();
 
         assertThat(second.getId()).isEqualTo(first.getId());
         assertThat(port.findPending(OPERATOR)).hasSize(1);
@@ -66,7 +68,7 @@ class ImpersonationConsentPortImplTest {
         assertThat(assertThrows(ImpersonationConsentRequiredException.class,
                 () -> port.requireGrant(OWNER, OPERATOR)).getReason()).isEqualTo("NONE");
 
-        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null);
+        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null).consent();
         assertThat(assertThrows(ImpersonationConsentRequiredException.class,
                 () -> port.requireGrant(OWNER, OPERATOR)).getReason()).isEqualTo("PENDING");
 
@@ -77,7 +79,7 @@ class ImpersonationConsentPortImplTest {
 
     @Test
     void shouldReportRejectedConsent() {
-        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null);
+        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null).consent();
         port.reject(consent.getId(), OPERATOR, SUPERADMIN, "superadmin");
 
         final ImpersonationConsentRequiredException exception = assertThrows(ImpersonationConsentRequiredException.class,
@@ -88,7 +90,7 @@ class ImpersonationConsentPortImplTest {
 
     @Test
     void shouldNotLetOtherOperatorDecide() {
-        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null);
+        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null).consent();
 
         assertThrows(ImpersonationConsentNotFoundException.class,
                 () -> port.approve(consent.getId(), OperatorId.of(21L), SUPERADMIN, "superadmin", 60));
@@ -96,7 +98,7 @@ class ImpersonationConsentPortImplTest {
 
     @Test
     void shouldStopGrantingAfterRevocation() {
-        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null);
+        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null).consent();
         port.approve(consent.getId(), OPERATOR, SUPERADMIN, "superadmin", 60);
         assertThat(port.findActive(OPERATOR)).hasSize(1);
 
@@ -107,8 +109,22 @@ class ImpersonationConsentPortImplTest {
     }
 
     @Test
+    void shouldReturnStatusResolvedAtOperationTime() {
+        final ImpersonationConsentView requested = port.request(OWNER, "owner", OPERATOR, null);
+        assertThat(requested.status()).isEqualTo(ImpersonationConsentStatus.PENDING);
+
+        final Long consentId = requested.consent().getId();
+        assertThat(port.approve(consentId, OPERATOR, SUPERADMIN, "superadmin", 60).status())
+                .isEqualTo(ImpersonationConsentStatus.APPROVED);
+        assertThat(port.findLatest(OWNER, OPERATOR)).map(ImpersonationConsentView::status)
+                .contains(ImpersonationConsentStatus.APPROVED);
+        assertThat(port.revoke(consentId, OPERATOR, SUPERADMIN, "superadmin").status())
+                .isEqualTo(ImpersonationConsentStatus.REVOKED);
+    }
+
+    @Test
     void shouldNotGrantConsentOfAnotherOwner() {
-        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null);
+        final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null).consent();
         port.approve(consent.getId(), OPERATOR, SUPERADMIN, "superadmin", 60);
 
         assertThat(port.isGranted(consent.getId(), new PlatformOwnerId(2L), OPERATOR)).isFalse();

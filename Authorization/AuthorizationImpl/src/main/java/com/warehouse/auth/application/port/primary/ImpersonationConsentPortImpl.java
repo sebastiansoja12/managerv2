@@ -1,10 +1,12 @@
 package com.warehouse.auth.application.port.primary;
 
+import com.warehouse.auth.application.port.primary.result.ImpersonationConsentView;
+import com.warehouse.auth.application.port.secondary.ImpersonationConsentNotificationServicePort;
+import com.warehouse.auth.application.port.secondary.ImpersonationConsentRepository;
+import com.warehouse.auth.domain.enumeration.ImpersonationConsentStatus;
 import com.warehouse.auth.domain.exception.ImpersonationConsentNotFoundException;
 import com.warehouse.auth.domain.exception.ImpersonationConsentRequiredException;
 import com.warehouse.auth.domain.model.ImpersonationConsent;
-import com.warehouse.auth.application.port.secondary.ImpersonationConsentNotificationServicePort;
-import com.warehouse.auth.application.port.secondary.ImpersonationConsentRepository;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -35,85 +37,93 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
     }
 
     @Override
-    public ImpersonationConsent request(final PlatformOwnerId platformOwnerId,
-                                        final String platformOwnerUsername,
-                                        final OperatorId operatorId,
-                                        final String reason) {
-        final Instant now = now();
+    public ImpersonationConsentView request(final PlatformOwnerId platformOwnerId,
+                                            final String platformOwnerUsername,
+                                            final OperatorId operatorId,
+                                            final String reason) {
+        final Instant now = Instant.now(clock);
         final Optional<ImpersonationConsent> open = repository.findLatest(platformOwnerId, operatorId)
                 .filter(consent -> consent.isOpen(now));
         if (open.isPresent()) {
-            return open.get();
+            return ImpersonationConsentView.at(open.get(), now);
         }
         final ImpersonationConsent consent = repository.save(ImpersonationConsent.request(operatorId, platformOwnerId,
                 platformOwnerUsername, reason, now));
         log.info("Platform owner {} requested impersonation consent from operator {}", platformOwnerId.value(),
                 operatorId.value());
         notificationServicePort.notifyConsentsChanged(operatorId);
-        return consent;
+        return ImpersonationConsentView.at(consent, now);
     }
 
     @Override
-    public Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final OperatorId operatorId) {
-        return repository.findLatest(platformOwnerId, operatorId);
+    public Optional<ImpersonationConsentView> findLatest(final PlatformOwnerId platformOwnerId,
+                                                         final OperatorId operatorId) {
+        final Instant now = Instant.now(clock);
+        return repository.findLatest(platformOwnerId, operatorId)
+                .map(consent -> ImpersonationConsentView.at(consent, now));
     }
 
     @Override
-    public List<ImpersonationConsent> findPending(final OperatorId operatorId) {
-        final Instant now = now();
+    public List<ImpersonationConsentView> findPending(final OperatorId operatorId) {
+        final Instant now = Instant.now(clock);
         return repository.findRecent(operatorId)
                 .stream()
-                .filter(consent -> consent.statusAt(now) == com.warehouse.auth.domain.enumeration.ImpersonationConsentStatus.PENDING)
+                .map(consent -> ImpersonationConsentView.at(consent, now))
+                .filter(view -> view.status() == ImpersonationConsentStatus.PENDING)
                 .toList();
     }
 
     @Override
-    public List<ImpersonationConsent> findActive(final OperatorId operatorId) {
-        final Instant now = now();
+    public List<ImpersonationConsentView> findActive(final OperatorId operatorId) {
+        final Instant now = Instant.now(clock);
         return repository.findRecent(operatorId)
                 .stream()
-                .filter(consent -> consent.grantsAccess(now))
+                .map(consent -> ImpersonationConsentView.at(consent, now))
+                .filter(view -> view.status() == ImpersonationConsentStatus.APPROVED)
                 .toList();
     }
 
     @Override
-    public ImpersonationConsent approve(final Long consentId,
-                                        final OperatorId operatorId,
-                                        final UserId userId,
-                                        final String username,
-                                        final int durationMinutes) {
+    public ImpersonationConsentView approve(final Long consentId,
+                                            final OperatorId operatorId,
+                                            final UserId userId,
+                                            final String username,
+                                            final int durationMinutes) {
+        final Instant now = Instant.now(clock);
         final ImpersonationConsent consent = repository.save(load(consentId, operatorId)
-                .approve(userId, username, durationMinutes, now()));
+                .approve(userId, username, durationMinutes, now));
         log.info("User {} approved impersonation consent {} for {} minutes", userId.value(), consentId, durationMinutes);
         notificationServicePort.notifyConsentsChanged(operatorId);
-        return consent;
+        return ImpersonationConsentView.at(consent, now);
     }
 
     @Override
-    public ImpersonationConsent reject(final Long consentId,
-                                       final OperatorId operatorId,
-                                       final UserId userId,
-                                       final String username) {
-        final ImpersonationConsent consent = repository.save(load(consentId, operatorId).reject(userId, username, now()));
+    public ImpersonationConsentView reject(final Long consentId,
+                                           final OperatorId operatorId,
+                                           final UserId userId,
+                                           final String username) {
+        final Instant now = Instant.now(clock);
+        final ImpersonationConsent consent = repository.save(load(consentId, operatorId).reject(userId, username, now));
         log.info("User {} rejected impersonation consent {}", userId.value(), consentId);
         notificationServicePort.notifyConsentsChanged(operatorId);
-        return consent;
+        return ImpersonationConsentView.at(consent, now);
     }
 
     @Override
-    public ImpersonationConsent revoke(final Long consentId,
-                                       final OperatorId operatorId,
-                                       final UserId userId,
-                                       final String username) {
-        final ImpersonationConsent consent = repository.save(load(consentId, operatorId).revoke(userId, username, now()));
+    public ImpersonationConsentView revoke(final Long consentId,
+                                           final OperatorId operatorId,
+                                           final UserId userId,
+                                           final String username) {
+        final Instant now = Instant.now(clock);
+        final ImpersonationConsent consent = repository.save(load(consentId, operatorId).revoke(userId, username, now));
         log.info("User {} revoked impersonation consent {}", userId.value(), consentId);
         notificationServicePort.notifyConsentsChanged(operatorId);
-        return consent;
+        return ImpersonationConsentView.at(consent, now);
     }
 
     @Override
     public ImpersonationConsent requireGrant(final PlatformOwnerId platformOwnerId, final OperatorId operatorId) {
-        final Instant now = now();
+        final Instant now = Instant.now(clock);
         final ImpersonationConsent consent = repository.findLatest(platformOwnerId, operatorId)
                 .orElseThrow(() -> new ImpersonationConsentRequiredException(ImpersonationConsentRequiredException.NONE));
         if (!consent.grantsAccess(now)) {
@@ -127,16 +137,11 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
         if (consentId == null || platformOwnerId == null || operatorId == null) {
             return false;
         }
-        final Instant now = now();
+        final Instant now = Instant.now(clock);
         return repository.findById(consentId)
                 .filter(consent -> consent.belongsTo(platformOwnerId, operatorId))
                 .filter(consent -> consent.grantsAccess(now))
                 .isPresent();
-    }
-
-    @Override
-    public Instant now() {
-        return Instant.now(clock);
     }
 
     private ImpersonationConsent load(final Long consentId, final OperatorId operatorId) {
