@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-17-delivery-history-unique-event" author="s-soja">
+        <sql>
+            DELETE FROM delivery_history duplicate
+            USING delivery_history kept
+            WHERE duplicate.delivery_id = kept.delivery_id
+              AND duplicate.event_type = kept.event_type
+              AND duplicate.occurred_at = kept.occurred_at
+              AND duplicate.id &gt; kept.id
+        </sql>
+        <addUniqueConstraint tableName="delivery_history"
+                             columnNames="delivery_id, event_type, occurred_at"
+                             constraintName="uk_delivery_history_event"/>
+    </changeSet>
+</databaseChangeLog>
