@@ -2,6 +2,7 @@ package com.warehouse.logistics.infrastructure.adapter.secondary;
 
 import com.warehouse.logistics.application.port.primary.command.LogisticsRequest;
 import com.warehouse.logistics.application.port.primary.result.LogisticsResponse;
+import com.warehouse.logistics.application.port.secondary.AssignShipmentSupplierRequest;
 import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.domain.enumeration.DeliverySaveStatus;
 import com.warehouse.logistics.domain.enumeration.DeliveryTargetType;
@@ -10,9 +11,7 @@ import com.warehouse.logistics.domain.vo.DeliveryTarget;
 import com.warehouse.logistics.domain.vo.ShipmentCourierAssignment;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliverySupplierAssignmentRequestDto;
@@ -56,9 +55,10 @@ public class DeliveryServiceAdapter implements DeliveryServicePort {
     }
 
     @Override
-    public void assignShipmentSupplier(final ShipmentId shipmentId, final SupplierId supplierId,
-                                       final VehicleId vehicleId) {
-        this.deliveryApiService.assignShipmentSupplier(
-                new ShipmentDeliverySupplierAssignmentRequestDto(shipmentId, supplierId, vehicleId));
+    public void assignShipmentSupplier(final AssignShipmentSupplierRequest assignShipmentSupplierRequest) {
+        this.deliveryApiService.assignShipmentSupplier(new ShipmentDeliverySupplierAssignmentRequestDto(
+                assignShipmentSupplierRequest.shipmentId(),
+                assignShipmentSupplierRequest.supplierId(),
+                assignShipmentSupplierRequest.vehicleId()));
     }
 }

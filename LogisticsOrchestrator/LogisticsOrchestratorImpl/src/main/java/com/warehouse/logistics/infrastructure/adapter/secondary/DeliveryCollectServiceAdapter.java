@@ -1,34 +1,29 @@
 package com.warehouse.logistics.infrastructure.adapter.secondary;
 
-import com.warehouse.logistics.application.port.primary.command.ShipmentCollectCommand;
-import com.warehouse.logistics.application.port.primary.result.ShipmentCollectDetail;
-import com.warehouse.logistics.application.port.primary.result.ShipmentCollectResult;
-import com.warehouse.logistics.application.port.secondary.DeliveryCollectServicePort;
 import com.warehouse.deliverycollect.api.DeliveryCollectApiService;
 import com.warehouse.deliverycollect.api.dto.DeliveryCollectRequestDto;
 import com.warehouse.deliverycollect.api.dto.DeliveryCollectResponseDto;
-import com.warehouse.deliverycollect.api.dto.DeliveryCollectResultDto;
+import com.warehouse.logistics.application.port.primary.command.DeliveryCollectRequest;
+import com.warehouse.logistics.application.port.primary.result.DeliveryCollectResponse;
+import com.warehouse.logistics.application.port.secondary.DeliveryCollectServicePort;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryCollectDtoMapper;
 
 public class DeliveryCollectServiceAdapter implements DeliveryCollectServicePort {
 
     private final DeliveryCollectApiService deliveryCollectApiService;
 
-    public DeliveryCollectServiceAdapter(final DeliveryCollectApiService deliveryCollectApiService) {
+    private final DeliveryCollectDtoMapper deliveryCollectDtoMapper;
+
+    public DeliveryCollectServiceAdapter(final DeliveryCollectApiService deliveryCollectApiService,
+                                         final DeliveryCollectDtoMapper deliveryCollectDtoMapper) {
         this.deliveryCollectApiService = deliveryCollectApiService;
+        this.deliveryCollectDtoMapper = deliveryCollectDtoMapper;
     }
 
     @Override
-    public ShipmentCollectResult collect(final ShipmentCollectCommand command) {
-        final DeliveryCollectResponseDto response = deliveryCollectApiService.collect(
-                new DeliveryCollectRequestDto(command.processId(), command.trackingNumbers()));
-        return new ShipmentCollectResult(response.results()
-                .stream()
-                .map(this::map)
-                .toList());
-    }
-
-    private ShipmentCollectDetail map(final DeliveryCollectResultDto result) {
-        return new ShipmentCollectDetail(result.trackingNumber(), result.shipmentId(), result.collected(),
-                result.errorMessage());
+    public DeliveryCollectResponse collect(final DeliveryCollectRequest deliveryCollectRequest) {
+        final DeliveryCollectRequestDto request = deliveryCollectDtoMapper.map(deliveryCollectRequest);
+        final DeliveryCollectResponseDto response = deliveryCollectApiService.collect(request);
+        return deliveryCollectDtoMapper.map(response);
     }
 }
