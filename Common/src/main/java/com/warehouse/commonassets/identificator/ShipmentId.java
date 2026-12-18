@@ -40,4 +40,9 @@ public class ShipmentId {
 		return Objects.hashCode(value);
 	}
 
+	@Override
+	public String toString() {
+		return String.valueOf(value);
+	}
+
 }
