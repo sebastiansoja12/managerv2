@@ -27,6 +27,7 @@ import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.DepartmentServicePort;
 import com.warehouse.logistics.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.logistics.application.port.secondary.DeviceAgentServicePort;
+import com.warehouse.logistics.domain.validator.TrackingNumberValidator;
 import com.warehouse.logistics.infrastructure.adapter.secondary.CurrentUserServiceAdapter;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.logistics.application.port.secondary.PalletScanServicePort;
@@ -46,6 +47,7 @@ import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPo
 import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPortImpl;
 import com.warehouse.logistics.application.port.secondary.ShipmentOutForDeliveryServicePort;
 import com.warehouse.logistics.application.service.ShipmentCollectDispatcher;
+import com.warehouse.logistics.application.service.ShipmentCollectValidationService;
 import com.warehouse.logistics.application.service.ShipmentReturnDispatcher;
 import com.warehouse.logistics.application.service.ShipmentOutForDeliveryDispatcher;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.OutForDeliveryMapper;
@@ -95,6 +97,7 @@ import com.warehouse.logistics.infrastructure.adapter.primary.mapper.ReturnMappe
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryMissedServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryRejectServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryReturnServiceAdapter;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryCollectDtoMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryHandoverDtoMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryMissedDtoMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryRejectDtoMapper;
@@ -116,6 +119,7 @@ import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import com.warehouse.terminal.DeviceApiService;
 import com.warehouse.terminal.DeviceEventPublisher;
+import com.warehouse.xmlconverter.ObjectConvertToStringService;
 import com.warehouse.xmlconverter.XmlToStringService;
 import com.warehouse.xmlconverter.XmlToStringServiceImpl;
 
@@ -246,14 +250,17 @@ public class LogisticsConfiguration {
     public ShipmentCollectDispatcher shipmentCollectDispatcher(
             final DeliveryCollectServicePort deliveryCollectServicePort,
             final DeliveryServicePort deliveryServicePort,
-            final ProcessHubServicePort processHubServicePort) {
-        return new ShipmentCollectDispatcher(deliveryCollectServicePort, deliveryServicePort, processHubServicePort);
+            final ProcessHubServicePort processHubServicePort,
+            final ObjectConvertToStringService objectConvertToStringService) {
+        return new ShipmentCollectDispatcher(deliveryCollectServicePort, deliveryServicePort, processHubServicePort,
+                objectConvertToStringService);
     }
 
     @Bean
     public ShipmentCollectPort shipmentCollectPort(final ShipmentCollectDispatcher shipmentCollectDispatcher,
                                                    final SupplierServicePort supplierServicePort) {
-        return new ShipmentCollectPortImpl(shipmentCollectDispatcher, supplierServicePort);
+        return new ShipmentCollectPortImpl(shipmentCollectDispatcher, supplierServicePort,
+                new ShipmentCollectValidationService(new TrackingNumberValidator()));
     }
 
     @Bean
@@ -264,7 +271,7 @@ public class LogisticsConfiguration {
 
     @Bean
     public DeliveryCollectServicePort deliveryCollectServicePort(final DeliveryCollectApiService deliveryCollectApiService) {
-        return new DeliveryCollectServiceAdapter(deliveryCollectApiService);
+        return new DeliveryCollectServiceAdapter(deliveryCollectApiService, new DeliveryCollectDtoMapper());
     }
 
     @Bean

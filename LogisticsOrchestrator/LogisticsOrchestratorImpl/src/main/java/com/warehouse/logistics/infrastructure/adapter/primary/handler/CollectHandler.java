@@ -1,8 +1,9 @@
 package com.warehouse.logistics.infrastructure.adapter.primary.handler;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
+import com.warehouse.logistics.application.port.primary.command.DeliveryCollectRequest;
+import com.warehouse.logistics.application.port.primary.result.DeliveryCollectResponse;
 import com.warehouse.logistics.application.port.primary.ShipmentCollectPort;
-import com.warehouse.logistics.application.port.primary.result.ShipmentCollectResult;
 import com.warehouse.logistics.infrastructure.adapter.primary.TerminalProcessContext;
 import com.warehouse.logistics.infrastructure.adapter.primary.TerminalProcessHandler;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.CollectMapper;
@@ -27,7 +28,8 @@ public class CollectHandler implements TerminalProcessHandler<CollectRequest, Co
 
     @Override
     public CollectResponse handle(final TerminalProcessContext context, final CollectRequest request) {
-        final ShipmentCollectResult result = shipmentCollectPort.collect(collectMapper.map(context.processId(), request));
-        return collectMapper.map(context.processId(), result);
+        final DeliveryCollectRequest deliveryCollectRequest = collectMapper.map(context.processId(), request);
+        final DeliveryCollectResponse response = shipmentCollectPort.collect(deliveryCollectRequest);
+        return collectMapper.map(context.processId(), response);
     }
 }

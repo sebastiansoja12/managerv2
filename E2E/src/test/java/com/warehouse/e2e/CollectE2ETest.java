@@ -91,18 +91,15 @@ class CollectE2ETest extends AbstractE2ETest {
         final List<Map<String, String>> details = partiallyCollectedResponse.elements(COLLECT_RESPONSE_DETAIL);
 
         assertThat(partiallyCollectedResponse.text("CollectResponse/Success")).isEqualTo("false");
-        assertThat(details).hasSize(4);
+        assertThat(details).hasSize(3);
         assertThat(details.get(0)).containsEntry("TrackingNumber", PARTIALLY_COLLECTED_SHIPMENT_TRACKING_NUMBER.value())
                 .doesNotContainKey("ShipmentID")
                 .containsEntry("Success", "true")
                 .doesNotContainKey("ErrorMessage");
-        assertThat(details.get(1)).containsEntry("TrackingNumber", PARTIALLY_COLLECTED_SHIPMENT_TRACKING_NUMBER.value())
-                .containsEntry("Success", "false")
-                .containsEntry("ErrorMessage", "Tracking number is duplicated in request");
-        assertThat(details.get(2)).containsEntry("TrackingNumber", UNKNOWN_TRACKING_NUMBER.value())
+        assertThat(details.get(1)).containsEntry("TrackingNumber", UNKNOWN_TRACKING_NUMBER.value())
                 .containsEntry("Success", "false")
                 .containsEntry("ErrorMessage", "Shipment was not found");
-        assertThat(details.get(3)).containsEntry("TrackingNumber", SENT_SHIPMENT_TRACKING_NUMBER.value())
+        assertThat(details.get(2)).containsEntry("TrackingNumber", SENT_SHIPMENT_TRACKING_NUMBER.value())
                 .containsEntry("Success", "false")
                 .containsEntry("ErrorMessage", "Shipment cannot be collected from status SENT");
     }

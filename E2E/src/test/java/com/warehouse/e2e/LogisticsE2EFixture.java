@@ -55,6 +55,8 @@ public final class LogisticsE2EFixture {
 
     public static final String REJECT_REASON = "Recipient refused to accept the parcel";
 
+    public static final String PICKUP_SCAN_SEED = "sql/pickup-scan-seed.sql";
+
     public static final String COLLECT_SEED = "sql/collect-seed.sql";
 
     public static final ShipmentId CREATED_SHIPMENT_ID = new ShipmentId(900000101L);
@@ -112,6 +114,25 @@ public final class LogisticsE2EFixture {
                 "departmentCode", DEPARTMENT_CODE.value(),
                 "pairKey", TERMINAL_PAIR_KEY,
                 "collectDetails", collectDetails));
+    }
+
+    public static String courierCollectRequest(final String courierNumber, final String collectDetails) {
+        return fillTemplate("soap/collect-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", "TL:e2e-courier-" + courierNumber,
+                "username", "e2e.courier." + courierNumber + "@manager.local",
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "pairKey", "e2e-courier-" + courierNumber + "-pair-key",
+                "collectDetails", collectDetails));
+    }
+
+    public static String collectDetail(final TrackingNumber trackingNumber, final String identificationMethod) {
+        return "<CollectDetail><TrackingNumber>" + trackingNumber.value() + "</TrackingNumber><IdentificationMethod>"
+                + identificationMethod + "</IdentificationMethod></CollectDetail>";
+    }
+
+    public static String collectDetail(final TrackingNumber trackingNumber) {
+        return "<CollectDetail><TrackingNumber>" + trackingNumber.value() + "</TrackingNumber></CollectDetail>";
     }
 
     public static String deliveryRejectRequest() {

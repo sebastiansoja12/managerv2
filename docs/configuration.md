@@ -71,6 +71,10 @@ own values. Consumers read only the result through `SupplierConfigurationApiServ
   every later change of the operator configuration.
 - The operator sorting scans (`requireInboundScan`, `requireSortScan`, `requireOutboundScan`) are warehouse scans
   and are not a baseline for the courier `REQUIRE_PICKUP_SCAN` and `REQUIRE_DELIVERY_SCAN`.
+- `REQUIRE_PICKUP_SCAN` is enforced on terminal collect. A shipment sent with `IdentificationMethod` `MANUAL` is
+  rejected with the `SCAN_REQUIRED` error code. When `SKIP_INVALID_SHIPMENTS` is off, nothing in the request is
+  collected and the other shipments get `REQUEST_REJECTED`; when it is on, only the manual shipment is rejected.
+  Terminals that do not send `IdentificationMethod` are not checked: the shipment is collected and a warning is logged.
 
 ## E-mail Notifications
 
