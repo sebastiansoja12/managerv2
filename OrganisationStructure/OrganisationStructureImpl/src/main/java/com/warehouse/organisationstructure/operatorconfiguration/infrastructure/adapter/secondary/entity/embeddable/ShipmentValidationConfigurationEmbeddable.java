@@ -10,12 +10,6 @@ public class ShipmentValidationConfigurationEmbeddable {
     @Column(name = "shipment_validate_address_data")
     private boolean validateAddressData;
 
-    @Column(name = "shipment_require_recipient_phone")
-    private boolean requireRecipientPhone;
-
-    @Column(name = "shipment_require_recipient_email")
-    private boolean requireRecipientEmail;
-
     @Column(name = "shipment_prevent_duplicate_tracking")
     private boolean preventDuplicateTracking;
 
@@ -36,8 +30,6 @@ public class ShipmentValidationConfigurationEmbeddable {
         final ShipmentValidationConfigurationEmbeddable embeddable =
                 new ShipmentValidationConfigurationEmbeddable();
         embeddable.validateAddressData = source.isValidateAddressData();
-        embeddable.requireRecipientPhone = source.isRequireRecipientPhone();
-        embeddable.requireRecipientEmail = source.isRequireRecipientEmail();
         embeddable.preventDuplicateTracking = source.isPreventDuplicateTracking();
         embeddable.requireSenderReference = source.isRequireSenderReference();
         embeddable.validatePostalCode = source.isValidatePostalCode();
@@ -47,8 +39,6 @@ public class ShipmentValidationConfigurationEmbeddable {
     public ShipmentValidationConfiguration toModel() {
         return new ShipmentValidationConfiguration(
                 validateAddressData,
-                requireRecipientPhone,
-                requireRecipientEmail,
                 preventDuplicateTracking,
                 requireSenderReference,
                 validatePostalCode

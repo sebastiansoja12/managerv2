@@ -32,7 +32,7 @@ class OperatorConfigurationMapperTest {
         assertTrue(configuration.isEnabled(Feature.INSURANCE));
         assertEquals(31.5, configuration.getShipmentLimits().getMaxWeight());
         assertFalse(configuration.getShipmentLimits().isAllowOversized());
-        assertTrue(configuration.getShipmentConfiguration().getValidationConfiguration().isRequireRecipientPhone());
+        assertTrue(configuration.getShipmentConfiguration().getValidationConfiguration().isValidateAddressData());
         assertEquals(LabelFormat.PDF_A6,
                 configuration.getShipmentConfiguration().getLabelConfiguration().getLabelFormat());
         assertEquals(TrackingNumberPrefixMode.CUSTOM,
