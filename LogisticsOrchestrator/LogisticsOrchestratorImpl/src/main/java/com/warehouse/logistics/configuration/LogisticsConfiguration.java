@@ -434,8 +434,9 @@ public class LogisticsConfiguration {
     }
 
     @Bean
-    public ShipmentReturnPort shipmentReturnPort(final ShipmentReturnDispatcher shipmentReturnDispatcher) {
-        return new ShipmentReturnPortImpl(shipmentReturnDispatcher);
+    public ShipmentReturnPort shipmentReturnPort(final ShipmentReturnDispatcher shipmentReturnDispatcher,
+                                                 final LogisticsService logisticsService) {
+        return new ShipmentReturnPortImpl(shipmentReturnDispatcher, logisticsService);
     }
 
     @Bean
