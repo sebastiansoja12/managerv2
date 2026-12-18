@@ -60,6 +60,7 @@ import com.warehouse.process.domain.event.ProcessReturnTokenValidated;
 import com.warehouse.process.domain.event.ProcessShipmentAccepted;
 import com.warehouse.process.domain.event.ProcessShipmentCollected;
 import com.warehouse.process.domain.event.ProcessShipmentHandedOver;
+import com.warehouse.process.domain.event.ProcessShipmentHandoverRejected;
 import com.warehouse.process.domain.event.ProcessShipmentRejected;
 import com.warehouse.process.domain.event.ProcessShipmentReturned;
 import com.warehouse.process.domain.event.ProcessShipmentSentOutForDelivery;
@@ -222,6 +223,9 @@ class ProcessPortImplTest {
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerShipmentHandover(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessShipmentHandedOver.class, USER_ID),
+                arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerShipmentHandoverRejection(
+                                new RegisterServiceExchangeCommand(processId, EXCHANGE)),
+                        ProcessShipmentHandoverRejected.class, USER_ID),
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerHandoverTokenVerification(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessHandoverTokenVerified.class, USER_ID),

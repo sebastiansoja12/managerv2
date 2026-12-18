@@ -195,6 +195,12 @@ public class ProcessLog {
         registerExchange(ExchangeType.SHIPMENT_HANDOVER, exchange, handedOverBy, now);
     }
 
+    public void registerShipmentHandoverRejection(final ServiceExchange exchange,
+                                                  final UserId rejectedBy,
+                                                  final Instant now) {
+        registerExchange(ExchangeType.SHIPMENT_HANDOVER_REJECTION, exchange, rejectedBy, now);
+    }
+
     public void registerHandoverTokenVerification(final ServiceExchange exchange,
                                                   final UserId verifiedBy,
                                                   final Instant now) {

@@ -56,6 +56,8 @@ public interface ProcessPort {
 
     void registerShipmentHandover(final RegisterServiceExchangeCommand command);
 
+    void registerShipmentHandoverRejection(final RegisterServiceExchangeCommand command);
+
     void registerHandoverTokenVerification(final RegisterServiceExchangeCommand command);
 
     void registerReturnTokenValidation(final RegisterServiceExchangeCommand command);

@@ -28,6 +28,7 @@ import com.warehouse.process.domain.event.ProcessReturnTokenValidated;
 import com.warehouse.process.domain.event.ProcessShipmentAccepted;
 import com.warehouse.process.domain.event.ProcessShipmentCollected;
 import com.warehouse.process.domain.event.ProcessShipmentHandedOver;
+import com.warehouse.process.domain.event.ProcessShipmentHandoverRejected;
 import com.warehouse.process.domain.event.ProcessShipmentRejected;
 import com.warehouse.process.domain.event.ProcessShipmentReturned;
 import com.warehouse.process.domain.event.ProcessShipmentSentOutForDelivery;
@@ -260,6 +261,15 @@ public class ProcessPortImpl implements ProcessPort {
                 processLog -> processLog.registerShipmentHandover(command.exchange(),
                         this.currentUserServicePort.getCurrentUserId(), now),
                 processLog -> new ProcessShipmentHandedOver(processLog.snapshot(), command.exchange(), now));
+    }
+
+    @Override
+    public void registerShipmentHandoverRejection(final RegisterServiceExchangeCommand command) {
+        final Instant now = Instant.now(this.clock);
+        this.inFlightProcessService.change(command.processId(),
+                processLog -> processLog.registerShipmentHandoverRejection(command.exchange(),
+                        this.currentUserServicePort.getCurrentUserId(), now),
+                processLog -> new ProcessShipmentHandoverRejected(processLog.snapshot(), command.exchange(), now));
     }
 
     @Override

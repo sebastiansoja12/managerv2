@@ -39,6 +39,7 @@ import com.warehouse.process.infrastructure.event.ServiceCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentAcceptanceCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentCollectCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentHandoverCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentHandoverRejectionCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentOutForDeliveryCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
@@ -120,6 +121,8 @@ class ProcessResourceEventListenerTest {
                         (Consumer<ProcessPort>) port -> port.registerShipmentCollect(COMMAND)),
                 arguments(new ShipmentHandoverCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
                         (Consumer<ProcessPort>) port -> port.registerShipmentHandover(COMMAND)),
+                arguments(new ShipmentHandoverRejectionCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
+                        (Consumer<ProcessPort>) port -> port.registerShipmentHandoverRejection(COMMAND)),
                 arguments(new HandoverTokenVerificationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
                         (Consumer<ProcessPort>) port -> port.registerHandoverTokenVerification(COMMAND)),
                 arguments(new ReturnTokenValidationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
