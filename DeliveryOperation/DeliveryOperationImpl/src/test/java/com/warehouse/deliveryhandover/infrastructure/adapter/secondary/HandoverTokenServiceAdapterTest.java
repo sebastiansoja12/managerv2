@@ -51,6 +51,7 @@ import com.warehouse.deliveryhandover.domain.vo.HandoverCode;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.process.infrastructure.event.HandoverTokenVerificationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ProcessLogEvent;
+import com.warehouse.xmlconverter.ObjectConvertToStringService;
 
 class HandoverTokenServiceAdapterTest {
 
@@ -74,7 +75,7 @@ class HandoverTokenServiceAdapterTest {
         final RestClient.Builder builder = RestClient.builder().baseUrl("http://delivery-protection");
         server = MockRestServiceServer.bindTo(builder).build();
         adapter = new HandoverTokenServiceAdapter(builder.build(), executor(), processHubEventPublisher,
-                currentUserApiService);
+                currentUserApiService, new ObjectConvertToStringService());
     }
 
     @AfterEach
@@ -240,9 +241,10 @@ class HandoverTokenServiceAdapterTest {
         assertThat(event.getTargetServiceType()).isEqualTo(ServiceType.DELIVERY_PROTECTION);
         assertThat(event.getProcessType()).isEqualTo(ProcessType.HANDOVER);
         assertThat(event.getResponse())
-                .isEqualTo("HandoverTokenVerificationResponse{result=INVALID, registeredOffline=true}");
+                .isEqualTo("HandoverTokenVerificationResponseLogDto[result=INVALID, registeredOffline=true]");
         assertThat(event.getFaultDescription()).isNull();
-        assertThat(event.getRequest()).contains(PROCESS_ID.value().toString()).contains("shipmentId=7");
+        assertThat(event.getRequest()).isEqualTo("HandoverTokenVerificationRequestLogDto[processId=" + PROCESS_ID
+                + ", shipmentId=7, codeProvided=true, registeredOffline=true]");
         assertThat(event.getRequest()).doesNotContain(CODE.value());
         assertThat(event.getResponse()).doesNotContain(CODE.value());
     }
@@ -255,7 +257,7 @@ class HandoverTokenServiceAdapterTest {
 
         final HandoverTokenVerificationCommunicationEvent event = publishedEvent();
         assertThat(event.getResponse())
-                .isEqualTo("HandoverTokenVerificationResponse{result=UNAVAILABLE, registeredOffline=true}");
+                .isEqualTo("HandoverTokenVerificationResponseLogDto[result=UNAVAILABLE, registeredOffline=true]");
         assertThat(event.getFaultDescription()).isEqualTo("HTTP 502");
         assertThat(String.join("|", event.getRequest(), event.getResponse(), event.getFaultDescription()))
                 .doesNotContain(CODE.value())
@@ -271,7 +273,7 @@ class HandoverTokenServiceAdapterTest {
         assertThat(check).isEqualTo(HandoverTokenCheck.REFUSED);
         assertThat(publishedEvent().getFaultDescription()).isEqualTo("IllegalStateException");
         assertThat(publishedEvent().getResponse())
-                .isEqualTo("HandoverTokenVerificationResponse{result=REFUSED, registeredOffline=false}");
+                .isEqualTo("HandoverTokenVerificationResponseLogDto[result=REFUSED, registeredOffline=false]");
         server.verify();
     }
 
@@ -304,7 +306,8 @@ class HandoverTokenServiceAdapterTest {
         stubServer.start();
         final HandoverTokenServiceAdapter slowAdapter = (HandoverTokenServiceAdapter) new DeliveryHandoverConfiguration()
                 .handoverTokenServicePort("http://127.0.0.1:" + stubServer.getAddress().getPort(),
-                        Duration.ofMillis(300), executor(), processHubEventPublisher, currentUserApiService);
+                        Duration.ofMillis(300), executor(), processHubEventPublisher, currentUserApiService,
+                        new ObjectConvertToStringService());
 
         final long startedAt = System.nanoTime();
         final HandoverTokenCheck check = slowAdapter.redeem(PROCESS_ID, SHIPMENT_ID, CODE, false);

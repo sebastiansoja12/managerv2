@@ -23,7 +23,9 @@ import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.deliveryhandover.domain.vo.SupplierConfigRequirements;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.SupplierConfigurationRequestDto;
+import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.exception.SupplierConfigurationNotFoundException;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.process.infrastructure.event.SupplierConfigurationCommunicationEvent;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
@@ -53,10 +55,11 @@ class SupplierConfigurationServiceAdapterTest {
     void shouldLogFetchedConfiguration() {
         when(supplierConfigurationApiService.findByUserId(USER_ID)).thenReturn(Optional.of(
                 new SupplierConfigurationDto(new SupplierId(9L),
-                        Map.of(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, true, SupplierSetting.REQUIRE_RETURN_SCAN, false),
+                        Map.of(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, true, SupplierSetting.REQUIRE_DELIVERY_SCAN, false),
                         3, 40, null, "PDF", "CREATED_AT")));
 
-        assertThat(adapter.isRecipientSignatureRequired(PROCESS_ID)).isTrue();
+        assertThat(adapter.getSupplierConfigRequirements(PROCESS_ID))
+                .isEqualTo(new SupplierConfigRequirements(true, false, false));
 
         final SupplierConfigurationCommunicationEvent event = publishedEvent();
         assertThat(event.getServiceType()).isEqualTo(ServiceType.DELIVERY_OPERATION);
@@ -69,10 +72,23 @@ class SupplierConfigurationServiceAdapterTest {
     }
 
     @Test
-    void shouldLogEmptyResponseWhenCourierHasNoConfiguration() {
+    void shouldReadDeliveryScanAndSkipInvalidShipments() {
+        when(supplierConfigurationApiService.findByUserId(USER_ID)).thenReturn(Optional.of(
+                new SupplierConfigurationDto(new SupplierId(9L),
+                        Map.of(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, false, SupplierSetting.REQUIRE_DELIVERY_SCAN, true,
+                                SupplierSetting.SKIP_INVALID_SHIPMENTS, true),
+                        3, 40, null, "PDF", "CREATED_AT")));
+
+        assertThat(adapter.getSupplierConfigRequirements(PROCESS_ID))
+                .isEqualTo(new SupplierConfigRequirements(false, true, true));
+    }
+
+    @Test
+    void shouldLogEmptyResponseAndStopWhenCourierHasNoConfiguration() {
         when(supplierConfigurationApiService.findByUserId(USER_ID)).thenReturn(Optional.empty());
 
-        assertThat(adapter.isRecipientSignatureRequired(PROCESS_ID)).isFalse();
+        assertThatThrownBy(() -> adapter.getSupplierConfigRequirements(PROCESS_ID))
+                .isInstanceOf(SupplierConfigurationNotFoundException.class);
 
         final SupplierConfigurationCommunicationEvent event = publishedEvent();
         assertThat(event.getResponse()).isEqualTo("null");
@@ -84,7 +100,7 @@ class SupplierConfigurationServiceAdapterTest {
         final IllegalStateException exception = new IllegalStateException("Boom");
         when(supplierConfigurationApiService.findByUserId(USER_ID)).thenThrow(exception);
 
-        assertThatThrownBy(() -> adapter.isRecipientSignatureRequired(PROCESS_ID)).isSameAs(exception);
+        assertThatThrownBy(() -> adapter.getSupplierConfigRequirements(PROCESS_ID)).isSameAs(exception);
 
         final SupplierConfigurationCommunicationEvent event = publishedEvent();
         assertThat(event.getResponse()).isNull();
@@ -95,7 +111,8 @@ class SupplierConfigurationServiceAdapterTest {
     void shouldNotAskForConfigurationWithoutLoggedUser() {
         when(operatorContextProvider.currentContext()).thenReturn(Optional.empty());
 
-        assertThat(adapter.isRecipientSignatureRequired(PROCESS_ID)).isFalse();
+        assertThatThrownBy(() -> adapter.getSupplierConfigRequirements(PROCESS_ID))
+                .isInstanceOf(SupplierConfigurationNotFoundException.class);
 
         verifyNoInteractions(supplierConfigurationApiService, processHubEventPublisher);
     }

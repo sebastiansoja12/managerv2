@@ -233,6 +233,7 @@
     <xs:complexType name="HandoverDetailType">
         <xs:sequence>
             <xs:element name="TrackingNumber" type="xs:string"/>
+            <xs:element name="IdentificationMethod" type="IdentificationMethodType" minOccurs="0"/>
             <xs:element name="HandoverCode" type="xs:string" minOccurs="0"/>
         </xs:sequence>
     </xs:complexType>
@@ -247,6 +248,7 @@
         <xs:sequence>
             <xs:element name="TrackingNumber" type="xs:string"/>
             <xs:element name="Success" type="xs:boolean"/>
+            <xs:element name="ErrorCode" type="xs:string" minOccurs="0"/>
             <xs:element name="ErrorMessage" type="xs:string" minOccurs="0"/>
         </xs:sequence>
     </xs:complexType>

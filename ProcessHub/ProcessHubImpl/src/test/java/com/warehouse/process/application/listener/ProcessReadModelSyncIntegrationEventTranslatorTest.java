@@ -27,6 +27,7 @@ import com.warehouse.process.domain.event.ProcessReturnTokenValidated;
 import com.warehouse.process.domain.event.ProcessShipmentAccepted;
 import com.warehouse.process.domain.event.ProcessShipmentCollected;
 import com.warehouse.process.domain.event.ProcessShipmentHandedOver;
+import com.warehouse.process.domain.event.ProcessShipmentHandoverRejected;
 import com.warehouse.process.domain.event.ProcessShipmentRejected;
 import com.warehouse.process.domain.event.ProcessShipmentReturned;
 import com.warehouse.process.domain.event.ProcessShipmentSentOutForDelivery;
@@ -101,6 +102,7 @@ class ProcessReadModelSyncIntegrationEventTranslatorTest {
                 new ProcessShipmentSentOutForDelivery(snapshot, null, CREATED_AT),
                 new ProcessShipmentCollected(snapshot, null, CREATED_AT),
                 new ProcessShipmentHandedOver(snapshot, null, CREATED_AT),
+                new ProcessShipmentHandoverRejected(snapshot, null, CREATED_AT),
                 new ProcessHandoverTokenVerified(snapshot, null, CREATED_AT),
                 new ProcessReturnTokenValidated(snapshot, null, CREATED_AT),
                 new ProcessReturnTokenRedeemed(snapshot, null, CREATED_AT),

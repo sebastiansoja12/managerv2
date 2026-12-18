@@ -35,6 +35,7 @@ import com.warehouse.process.infrastructure.event.ReturnTokenValidationCommunica
 import com.warehouse.process.infrastructure.event.ShipmentAcceptanceCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentCollectCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentHandoverCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentHandoverRejectionCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentOutForDeliveryCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
@@ -195,6 +196,13 @@ public class ProcessResourceEventListener {
     public void handle(final ShipmentHandoverCommunicationEvent event) {
         logEvent(event);
         this.processPort.registerShipmentHandover(RequestMapper.map(event, this.traceIdProvider.currentTraceId()));
+    }
+
+    @EventListener
+    public void handle(final ShipmentHandoverRejectionCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerShipmentHandoverRejection(RequestMapper.map(event,
+                this.traceIdProvider.currentTraceId()));
     }
 
     @EventListener

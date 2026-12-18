@@ -1,17 +1,17 @@
 package com.warehouse.deliveryhandover.application.port.primary;
 
+import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.deliveryhandover.application.port.primary.command.DeliveryHandoverRequest;
 import com.warehouse.deliveryhandover.application.port.primary.result.DeliveryHandoverResponse;
 import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.deliveryhandover.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ShipmentHandoverServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliveryhandover.application.service.HandoverCodeVerifier;
 import com.warehouse.deliveryhandover.domain.enumeration.HandoverFailureReason;
 import com.warehouse.deliveryhandover.domain.model.DeliveryHandover;
-import com.warehouse.deliveryhandover.domain.vo.HandoverRequirements;
-import com.warehouse.deliveryhandover.domain.vo.HandoverResponse;
-import com.warehouse.deliveryhandover.domain.vo.HandoverShipment;
-import com.warehouse.deliveryhandover.domain.vo.RecipientConfirmation;
+import com.warehouse.deliveryhandover.domain.validator.DeliveryScanValidator;
+import com.warehouse.deliveryhandover.domain.vo.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,28 +31,47 @@ public class DeliveryHandoverPortImpl implements DeliveryHandoverPort {
 
     private final HandoverCodeVerifier handoverCodeVerifier;
 
+    private final DeliveryScanValidator deliveryScanValidator;
+
+    private final ProcessHubServicePort processHubServicePort;
+
     public DeliveryHandoverPortImpl(final ShipmentHandoverServicePort shipmentHandoverServicePort,
                                     final SupplierConfigurationServicePort supplierConfigurationServicePort,
                                     final OperatorConfigurationServicePort operatorConfigurationServicePort,
-                                    final HandoverCodeVerifier handoverCodeVerifier) {
+                                    final HandoverCodeVerifier handoverCodeVerifier,
+                                    final DeliveryScanValidator deliveryScanValidator,
+                                    final ProcessHubServicePort processHubServicePort) {
         this.shipmentHandoverServicePort = shipmentHandoverServicePort;
         this.supplierConfigurationServicePort = supplierConfigurationServicePort;
         this.operatorConfigurationServicePort = operatorConfigurationServicePort;
         this.handoverCodeVerifier = handoverCodeVerifier;
+        this.deliveryScanValidator = deliveryScanValidator;
+        this.processHubServicePort = processHubServicePort;
     }
 
     @Override
     public DeliveryHandoverResponse handOver(final DeliveryHandoverRequest request) {
+        final ProcessId processId = request.processId();
         final RecipientConfirmation confirmation = new RecipientConfirmation(request.recipientName(), request.signature());
-        final DeliveryHandover handover = new DeliveryHandover(request.processId(), request.shipments(), confirmation,
+        final DeliveryHandover handover = new DeliveryHandover(processId, request.shipments(), confirmation,
                 request.registeredOffline());
+        final SupplierConfigRequirements supplierRequirements =
+                supplierConfigurationServicePort.getSupplierConfigRequirements(processId);
         final HandoverRequirements requirements = new HandoverRequirements(
-                supplierConfigurationServicePort.isRecipientSignatureRequired(handover.processId()),
-                operatorConfigurationServicePort.isHandoverTokenRequired(handover.processId()));
+                supplierRequirements.signatureRequired(),
+                operatorConfigurationServicePort.isHandoverTokenRequired(processId),
+                supplierRequirements.deliveryScanRequired(),
+                supplierRequirements.skipInvalidShipments());
 
         final List<HandoverResponse> results = new ArrayList<>();
         for (final HandoverShipment shipment : handover.shipments()) {
-            Optional<HandoverFailureReason> refusalReason = handover.refusalReason(shipment, requirements);
+            final Optional<HandoverFailureReason> scanRefusal =
+                    deliveryScanValidator.validate(shipment, handover, requirements);
+            scanRefusal.ifPresent(reason ->
+                    processHubServicePort.registerHandoverRejection(processId, shipment, reason));
+
+            Optional<HandoverFailureReason> refusalReason = scanRefusal
+                    .or(() -> handover.refusalReason(shipment, requirements));
             if (refusalReason.isEmpty() && requirements.handoverToken()) {
                 refusalReason = handoverCodeVerifier.verify(handover, shipment);
             }
@@ -60,12 +79,12 @@ public class DeliveryHandoverPortImpl implements DeliveryHandoverPort {
             if (refusalReason.isPresent()) {
                 results.add(HandoverResponse.failed(shipment.trackingNumber(), refusalReason.get()));
             } else {
-                results.add(shipmentHandoverServicePort.handOver(handover.processId(), shipment.trackingNumber(),
+                results.add(shipmentHandoverServicePort.handOver(processId, shipment.trackingNumber(),
                         confirmation));
             }
         }
 
-        log.info("Handover process {} finished: {} of {} shipments handed over", handover.processId().value(),
+        log.info("Handover process {} finished: {} of {} shipments handed over", processId.value(),
                 results.stream().filter(HandoverResponse::handedOver).count(), results.size());
         return new DeliveryHandoverResponse(results, confirmation.signed());
     }

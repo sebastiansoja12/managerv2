@@ -1,7 +1,8 @@
 package com.warehouse.deliveryhandover.application.port.secondary;
 
 import com.warehouse.commonassets.identificator.ProcessId;
+import com.warehouse.deliveryhandover.domain.vo.SupplierConfigRequirements;
 
 public interface SupplierConfigurationServicePort {
-    boolean isRecipientSignatureRequired(final ProcessId processId);
+    SupplierConfigRequirements getSupplierConfigRequirements(final ProcessId processId);
 }

@@ -11,9 +11,11 @@ import com.warehouse.deliveryhandover.application.port.primary.HandoverRequireme
 import com.warehouse.deliveryhandover.application.port.primary.HandoverRequirementsPortImpl;
 import com.warehouse.deliveryhandover.application.port.secondary.HandoverTokenServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.deliveryhandover.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ShipmentHandoverServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliveryhandover.application.service.HandoverCodeVerifier;
+import com.warehouse.deliveryhandover.domain.validator.DeliveryScanValidator;
 import com.warehouse.deliveryhandover.infrastructure.adapter.primary.DeliveryHandoverApiServiceAdapter;
 import com.warehouse.deliveryhandover.infrastructure.adapter.primary.mapper.DeliveryHandoverApiMapper;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.*;
@@ -48,9 +50,18 @@ public class DeliveryHandoverConfiguration {
             final ShipmentHandoverServicePort shipmentHandoverServicePort,
             final SupplierConfigurationServicePort deliveryHandoverSupplierConfigurationServicePort,
             final OperatorConfigurationServicePort operatorConfigurationServicePort,
-            final HandoverCodeVerifier handoverCodeVerifier) {
+            final HandoverCodeVerifier handoverCodeVerifier,
+            final ProcessHubServicePort deliveryHandoverProcessHubServicePort) {
         return new DeliveryHandoverPortImpl(shipmentHandoverServicePort, deliveryHandoverSupplierConfigurationServicePort,
-                operatorConfigurationServicePort, handoverCodeVerifier);
+                operatorConfigurationServicePort, handoverCodeVerifier, new DeliveryScanValidator(),
+                deliveryHandoverProcessHubServicePort);
+    }
+
+    @Bean
+    public ProcessHubServicePort deliveryHandoverProcessHubServicePort(
+            final ProcessHubEventPublisher processHubEventPublisher,
+            final ObjectConvertToStringService objectConvertToStringService) {
+        return new ProcessHubServiceAdapter(processHubEventPublisher, objectConvertToStringService);
     }
 
     @Bean
@@ -107,7 +118,8 @@ public class DeliveryHandoverConfiguration {
             @Value("${deliveryprotection.timeout:PT3S}") final Duration timeout,
             @Qualifier("deliveryProtectionResilientCallExecutor") final ResilientCallExecutor resilientCallExecutor,
             final ProcessHubEventPublisher processHubEventPublisher,
-            final CurrentUserApiService currentUserApiService) {
+            final CurrentUserApiService currentUserApiService,
+            final ObjectConvertToStringService objectConvertToStringService) {
         final JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(timeout)
@@ -116,13 +128,16 @@ public class DeliveryHandoverConfiguration {
         return new HandoverTokenServiceAdapter(RestClient.builder()
                 .baseUrl(deliveryProtectionUrl)
                 .requestFactory(requestFactory)
-                .build(), resilientCallExecutor, processHubEventPublisher, currentUserApiService);
+                .build(), resilientCallExecutor, processHubEventPublisher, currentUserApiService,
+                objectConvertToStringService);
     }
 
     @Bean
     @ConditionalOnProperty(name = "services.mock", havingValue = "true", matchIfMissing = true)
-    public HandoverTokenServicePort handoverTokenMockServicePort() {
-        return new HandoverTokenServiceMockAdapter();
+    public HandoverTokenServicePort handoverTokenMockServicePort(
+            final ProcessHubEventPublisher processHubEventPublisher,
+            final ObjectConvertToStringService objectConvertToStringService) {
+        return new HandoverTokenServiceMockAdapter(processHubEventPublisher, objectConvertToStringService);
     }
 
     @Bean("deliveryProtectionResilientCallExecutor")

@@ -57,6 +57,8 @@ public final class LogisticsE2EFixture {
 
     public static final String PICKUP_SCAN_SEED = "sql/pickup-scan-seed.sql";
 
+    public static final String DELIVERY_SCAN_SEED = "sql/delivery-scan-seed.sql";
+
     public static final String COLLECT_SEED = "sql/collect-seed.sql";
 
     public static final ShipmentId CREATED_SHIPMENT_ID = new ShipmentId(900000101L);
@@ -133,6 +135,25 @@ public final class LogisticsE2EFixture {
 
     public static String collectDetail(final TrackingNumber trackingNumber) {
         return "<CollectDetail><TrackingNumber>" + trackingNumber.value() + "</TrackingNumber></CollectDetail>";
+    }
+
+    public static String courierHandoverRequest(final String courierNumber, final String handoverDetails) {
+        return fillTemplate("soap/handover-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", "TL:e2e-courier-" + courierNumber,
+                "username", "e2e.courier." + courierNumber + "@manager.local",
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "pairKey", "e2e-courier-" + courierNumber + "-pair-key",
+                "handoverDetails", handoverDetails));
+    }
+
+    public static String handoverDetail(final TrackingNumber trackingNumber, final String identificationMethod) {
+        return "<HandoverDetail><TrackingNumber>" + trackingNumber.value() + "</TrackingNumber><IdentificationMethod>"
+                + identificationMethod + "</IdentificationMethod></HandoverDetail>";
+    }
+
+    public static String handoverDetail(final TrackingNumber trackingNumber) {
+        return "<HandoverDetail><TrackingNumber>" + trackingNumber.value() + "</TrackingNumber></HandoverDetail>";
     }
 
     public static String deliveryRejectRequest() {

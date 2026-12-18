@@ -14,11 +14,16 @@ import org.junit.jupiter.api.Test;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.logistics.application.port.primary.command.ShipmentHandoverRequest;
+import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverDetail;
+import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverResponse;
+import com.warehouse.logistics.domain.enumeration.HandoverType;
 import com.warehouse.logistics.domain.vo.HandoverCode;
 import com.warehouse.logistics.domain.vo.HandoverShipment;
 import com.warehouse.terminal.jaxb.HandoverDetailType;
 import com.warehouse.terminal.jaxb.HandoverDetailsType;
 import com.warehouse.terminal.jaxb.HandoverRequest;
+import com.warehouse.terminal.jaxb.HandoverResponse;
+import com.warehouse.terminal.jaxb.HandoverResponseDetailType;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
@@ -42,9 +47,9 @@ class HandoverMapperTest {
         final ShipmentHandoverRequest command = handoverMapper.map(PROCESS_ID, handoverRequest);
 
         assertEquals(List.of(
-                new HandoverShipment(new TrackingNumber("TRK-001"), new HandoverCode("123456")),
-                new HandoverShipment(new TrackingNumber("TRK-002"), null),
-                new HandoverShipment(new TrackingNumber("TRK-003"), null)), command.shipments());
+                new HandoverShipment(new TrackingNumber("TRK-001"), new HandoverCode("123456"), HandoverType.UNKNOWN),
+                new HandoverShipment(new TrackingNumber("TRK-002"), null, HandoverType.UNKNOWN),
+                new HandoverShipment(new TrackingNumber("TRK-003"), null, HandoverType.UNKNOWN)), command.shipments());
         assertTrue(command.registeredOffline());
     }
 
@@ -66,11 +71,51 @@ class HandoverMapperTest {
 
         final ShipmentHandoverRequest command = handoverMapper.map(PROCESS_ID, handoverRequest);
 
-        assertEquals(List.of(new HandoverShipment(new TrackingNumber("TRK-001"), null)), command.shipments());
+        assertEquals(List.of(new HandoverShipment(new TrackingNumber("TRK-001"), null, HandoverType.UNKNOWN)), command.shipments());
         assertNull(command.shipments().getFirst().code());
         assertFalse(command.registeredOffline());
         assertEquals("Jan Kowalski", command.recipientName());
         assertEquals("signature", command.signature());
+    }
+
+    @Test
+    void shouldMapIdentificationMethodOfEachShipment() throws JAXBException {
+        final String xml = """
+                <HandoverRequest xmlns="http://warehouse.com/logistics/terminal">
+                    <HandoverDetails>
+                        <HandoverDetail>
+                            <TrackingNumber>TRK-001</TrackingNumber>
+                            <IdentificationMethod>SCANNED</IdentificationMethod>
+                            <HandoverCode>123456</HandoverCode>
+                        </HandoverDetail>
+                        <HandoverDetail>
+                            <TrackingNumber>TRK-002</TrackingNumber>
+                            <IdentificationMethod>MANUAL</IdentificationMethod>
+                        </HandoverDetail>
+                    </HandoverDetails>
+                </HandoverRequest>
+                """;
+        final HandoverRequest handoverRequest = (HandoverRequest) JAXBContext.newInstance(HandoverRequest.class)
+                .createUnmarshaller().unmarshal(new StringReader(xml));
+
+        final ShipmentHandoverRequest command = handoverMapper.map(PROCESS_ID, handoverRequest);
+
+        assertEquals(List.of(
+                new HandoverShipment(new TrackingNumber("TRK-001"), new HandoverCode("123456"), HandoverType.SCANNED),
+                new HandoverShipment(new TrackingNumber("TRK-002"), null, HandoverType.MANUAL)), command.shipments());
+    }
+
+    @Test
+    void shouldReturnErrorCodeOfRefusedShipment() {
+        final HandoverResponse response = handoverMapper.map(PROCESS_ID, new ShipmentHandoverResponse(List.of(
+                new ShipmentHandoverDetail(new TrackingNumber("TRK-001"), null, false, "SCAN_REQUIRED",
+                        "Shipment must be scanned at delivery")), false));
+
+        final HandoverResponseDetailType detail =
+                response.getHandoverResponseDetails().getHandoverResponseDetail().getFirst();
+        assertFalse(detail.isSuccess());
+        assertEquals("SCAN_REQUIRED", detail.getErrorCode());
+        assertEquals("Shipment must be scanned at delivery", detail.getErrorMessage());
     }
 
     @Test
@@ -83,7 +128,7 @@ class HandoverMapperTest {
 
     @Test
     void shouldNotExposeHandoverCodeInToString() {
-        final HandoverShipment shipment = new HandoverShipment(new TrackingNumber("TRK-001"), new HandoverCode("123456"));
+        final HandoverShipment shipment = new HandoverShipment(new TrackingNumber("TRK-001"), new HandoverCode("123456"), HandoverType.UNKNOWN);
 
         assertFalse(shipment.toString().contains("123456"));
         assertFalse(new HandoverCode("123456").toString().contains("123456"));

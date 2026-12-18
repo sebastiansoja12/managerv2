@@ -13,9 +13,16 @@ import org.junit.jupiter.api.Test;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverRequestDto;
+import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverResponseDto;
+import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverResultDto;
 import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverShipmentDto;
+import com.warehouse.deliveryhandover.api.dto.HandoverTypeDto;
 import com.warehouse.deliveryhandover.application.port.primary.command.DeliveryHandoverRequest;
+import com.warehouse.deliveryhandover.application.port.primary.result.DeliveryHandoverResponse;
+import com.warehouse.deliveryhandover.domain.enumeration.HandoverFailureReason;
+import com.warehouse.deliveryhandover.domain.enumeration.HandoverType;
 import com.warehouse.deliveryhandover.domain.vo.HandoverCode;
+import com.warehouse.deliveryhandover.domain.vo.HandoverResponse;
 import com.warehouse.deliveryhandover.domain.vo.HandoverShipment;
 
 class DeliveryHandoverApiMapperTest {
@@ -28,15 +35,29 @@ class DeliveryHandoverApiMapperTest {
     void shouldMapShipmentsWithAndWithoutCode() {
         final TrackingNumber withCode = new TrackingNumber("TRK-001");
         final TrackingNumber withoutCode = new TrackingNumber("TRK-002");
+        final TrackingNumber withoutType = new TrackingNumber("TRK-003");
 
         final DeliveryHandoverRequest command = mapper.map(new DeliveryHandoverRequestDto(PROCESS_ID,
-                List.of(new DeliveryHandoverShipmentDto(withCode, "123456"),
-                        new DeliveryHandoverShipmentDto(withoutCode, null)),
+                List.of(new DeliveryHandoverShipmentDto(withCode, "123456", HandoverTypeDto.SCANNED),
+                        new DeliveryHandoverShipmentDto(withoutCode, null, HandoverTypeDto.MANUAL),
+                        new DeliveryHandoverShipmentDto(withoutType, null, HandoverTypeDto.UNKNOWN)),
                 "Jan Kowalski", "signature", false));
 
-        assertEquals(List.of(new HandoverShipment(withCode, new HandoverCode("123456")),
-                new HandoverShipment(withoutCode, null)), command.shipments());
+        assertEquals(List.of(new HandoverShipment(withCode, new HandoverCode("123456"), HandoverType.SCANNED),
+                new HandoverShipment(withoutCode, null, HandoverType.MANUAL),
+                new HandoverShipment(withoutType, null, HandoverType.UNKNOWN)), command.shipments());
         assertFalse(command.registeredOffline());
+    }
+
+    @Test
+    void shouldCarryErrorCodeOfRefusedShipment() {
+        final TrackingNumber trackingNumber = new TrackingNumber("TRK-001");
+
+        final DeliveryHandoverResponseDto response = mapper.map(new DeliveryHandoverResponse(
+                List.of(HandoverResponse.failed(trackingNumber, HandoverFailureReason.SCAN_REQUIRED)), false));
+
+        assertEquals(List.of(new DeliveryHandoverResultDto(trackingNumber, null, false, "SCAN_REQUIRED",
+                "Shipment must be scanned at delivery")), response.results());
     }
 
     @Test
@@ -65,7 +86,8 @@ class DeliveryHandoverApiMapperTest {
 
     @Test
     void shouldNotExposeHandoverCodeInShipmentDtoToString() {
-        final String text = new DeliveryHandoverShipmentDto(new TrackingNumber("TRK-001"), "123456").toString();
+        final String text = new DeliveryHandoverShipmentDto(new TrackingNumber("TRK-001"), "123456",
+                HandoverTypeDto.SCANNED).toString();
 
         assertFalse(text.contains("123456"));
     }
