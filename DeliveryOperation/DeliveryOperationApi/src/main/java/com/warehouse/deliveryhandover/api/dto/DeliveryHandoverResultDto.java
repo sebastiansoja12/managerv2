@@ -6,5 +6,6 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 public record DeliveryHandoverResultDto(TrackingNumber trackingNumber,
                                         ShipmentId shipmentId,
                                         boolean handedOver,
+                                        String errorCode,
                                         String errorMessage) {
 }

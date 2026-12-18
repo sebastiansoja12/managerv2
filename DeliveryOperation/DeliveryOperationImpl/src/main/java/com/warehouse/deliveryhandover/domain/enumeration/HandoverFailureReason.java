@@ -2,7 +2,8 @@ package com.warehouse.deliveryhandover.domain.enumeration;
 
 public enum HandoverFailureReason {
     MISSING_TRACKING_NUMBER("Tracking number is required"),
-    DUPLICATED_TRACKING_NUMBER("Tracking number is duplicated in request"),
+    SCAN_REQUIRED("Shipment must be scanned at delivery"),
+    REQUEST_REJECTED("Shipment was not handed over because another shipment in the request was rejected"),
     MISSING_SIGNATURE("Recipient signature is required"),
     MISSING_RECIPIENT_NAME("Recipient name is required when the recipient signs"),
     SHIPMENT_NOT_FOUND("Shipment not found"),

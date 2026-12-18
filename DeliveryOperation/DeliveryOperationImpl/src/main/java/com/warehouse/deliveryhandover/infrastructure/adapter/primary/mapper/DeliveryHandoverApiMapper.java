@@ -4,8 +4,10 @@ import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverRequestDto;
 import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverResponseDto;
 import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverResultDto;
 import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverShipmentDto;
+import com.warehouse.deliveryhandover.api.dto.HandoverTypeDto;
 import com.warehouse.deliveryhandover.application.port.primary.command.DeliveryHandoverRequest;
 import com.warehouse.deliveryhandover.application.port.primary.result.DeliveryHandoverResponse;
+import com.warehouse.deliveryhandover.domain.enumeration.HandoverType;
 import com.warehouse.deliveryhandover.domain.vo.HandoverCode;
 import com.warehouse.deliveryhandover.domain.vo.HandoverResponse;
 import com.warehouse.deliveryhandover.domain.vo.HandoverShipment;
@@ -36,7 +38,16 @@ public class DeliveryHandoverApiMapper {
 
     private HandoverShipment map(final DeliveryHandoverShipmentDto shipment) {
         return new HandoverShipment(shipment.trackingNumber(),
-                Optional.ofNullable(shipment.handoverCode()).map(HandoverCode::new).orElse(null));
+                Optional.ofNullable(shipment.handoverCode()).map(HandoverCode::new).orElse(null),
+                map(shipment.handoverType()));
+    }
+
+    private HandoverType map(final HandoverTypeDto handoverType) {
+        return switch (handoverType) {
+            case SCANNED -> HandoverType.SCANNED;
+            case MANUAL -> HandoverType.MANUAL;
+            case UNKNOWN -> HandoverType.UNKNOWN;
+        };
     }
 
     private DeliveryHandoverResultDto map(final HandoverResponse handoverResponse) {
@@ -44,6 +55,7 @@ public class DeliveryHandoverApiMapper {
                 handoverResponse.trackingNumber(),
                 handoverResponse.shipmentId(),
                 handoverResponse.handedOver(),
+                handoverResponse.errorCode(),
                 handoverResponse.errorMessage());
     }
 }

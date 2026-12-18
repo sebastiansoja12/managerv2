@@ -8,7 +8,6 @@ import com.warehouse.deliveryhandover.domain.vo.HandoverRequirements;
 import com.warehouse.deliveryhandover.domain.vo.HandoverShipment;
 import com.warehouse.deliveryhandover.domain.vo.RecipientConfirmation;
 
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -32,16 +31,13 @@ public class DeliveryHandover {
             throw new EmptyDeliveryHandoverException("Handover request must contain at least one tracking number");
         }
         this.processId = processId;
-        this.shipments = Collections.unmodifiableSet(new LinkedHashSet<>(shipments));
+        this.shipments = new LinkedHashSet<>(shipments);
         this.recipientConfirmation = recipientConfirmation;
         this.registeredOffline = registeredOffline;
     }
 
     public Optional<HandoverFailureReason> refusalReason(final HandoverShipment shipment,
                                                          final HandoverRequirements requirements) {
-        if (isRepeated(shipment)) {
-            return Optional.of(HandoverFailureReason.DUPLICATED_TRACKING_NUMBER);
-        }
         if (requirements.recipientSignature() && !recipientConfirmation.signed()) {
             return Optional.of(HandoverFailureReason.MISSING_SIGNATURE);
         }
@@ -87,13 +83,5 @@ public class DeliveryHandover {
         return recipientConfirmation.signed()
                 ? Optional.empty()
                 : Optional.of(HandoverFailureReason.MISSING_SIGNATURE_WITHOUT_CODE);
-    }
-
-    private boolean isRepeated(final HandoverShipment shipment) {
-        return shipments.stream()
-                .filter(other -> other.trackingNumber().equals(shipment.trackingNumber()))
-                .findFirst()
-                .filter(first -> !first.equals(shipment))
-                .isPresent();
     }
 }
