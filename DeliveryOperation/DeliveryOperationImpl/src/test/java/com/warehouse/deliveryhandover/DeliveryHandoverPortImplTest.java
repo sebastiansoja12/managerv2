@@ -145,6 +145,17 @@ class DeliveryHandoverPortImplTest {
     }
 
     @Test
+    void shouldHandOverManuallyEnteredShipmentSignedOfflineWhenScanIsRequired() {
+        givenScanRequired(false);
+        givenHandOver(TRACKING_NUMBER, SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command("Jan Kowalski", SIGNATURE, true,
+                new HandoverShipment(TRACKING_NUMBER, null, HandoverType.MANUAL)));
+
+        assertTrue(result.results().getFirst().handedOver());
+    }
+
+    @Test
     void shouldRejectWholeRequestWithManuallyEnteredShipmentWhenInvalidShipmentsAreNotSkipped() {
         givenScanRequired(false);
         final HandoverShipment manual = new HandoverShipment(TRACKING_NUMBER, null, HandoverType.MANUAL);

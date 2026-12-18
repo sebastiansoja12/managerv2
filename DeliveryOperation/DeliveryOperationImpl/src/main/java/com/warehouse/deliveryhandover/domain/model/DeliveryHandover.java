@@ -75,6 +75,10 @@ public class DeliveryHandover {
         return registeredOffline;
     }
 
+    public boolean signedOffline() {
+        return registeredOffline && recipientConfirmation.signed();
+    }
+
     private Optional<HandoverFailureReason> refusedCode(final HandoverFailureReason reason) {
         return registeredOffline ? missingSignature() : Optional.of(reason);
     }
