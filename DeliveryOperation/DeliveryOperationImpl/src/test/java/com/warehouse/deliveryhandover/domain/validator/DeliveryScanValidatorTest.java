@@ -68,6 +68,24 @@ class DeliveryScanValidatorTest {
         assertThat(validator.validate(SCANNED, handover(MANUAL, SCANNED), requirements)).isEmpty();
     }
 
+    @Test
+    void shouldAcceptManualShipmentWhenHandoverWasSignedOffline() {
+        final DeliveryHandover handover = new DeliveryHandover(new ProcessId(UUID.randomUUID()),
+                List.of(MANUAL, SCANNED), new RecipientConfirmation("Jan Kowalski", "<svg/>"), true);
+
+        assertThat(validator.validate(MANUAL, handover, scanRequired(false))).isEmpty();
+        assertThat(validator.validate(SCANNED, handover, scanRequired(false))).isEmpty();
+    }
+
+    @Test
+    void shouldRequireScanWhenOfflineHandoverIsNotSigned() {
+        final DeliveryHandover handover = new DeliveryHandover(new ProcessId(UUID.randomUUID()),
+                List.of(MANUAL), new RecipientConfirmation(null, null), true);
+
+        assertThat(validator.validate(MANUAL, handover, scanRequired(false)))
+                .contains(HandoverFailureReason.SCAN_REQUIRED);
+    }
+
     private static HandoverShipment shipment(final String trackingNumber, final HandoverType handoverType) {
         return new HandoverShipment(new TrackingNumber(trackingNumber), null, handoverType);
     }
