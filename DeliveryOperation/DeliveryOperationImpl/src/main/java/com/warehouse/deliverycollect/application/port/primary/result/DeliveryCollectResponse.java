@@ -4,5 +4,5 @@ import java.util.List;
 
 import com.warehouse.deliverycollect.domain.vo.CollectResult;
 
-public record DeliveryCollectResult(List<CollectResult> results) {
+public record DeliveryCollectResponse(List<CollectResult> results) {
 }

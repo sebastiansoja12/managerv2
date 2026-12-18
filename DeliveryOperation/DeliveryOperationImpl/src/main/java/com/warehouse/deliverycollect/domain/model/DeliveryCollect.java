@@ -1,54 +1,43 @@
 package com.warehouse.deliverycollect.domain.model;
 
-import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.warehouse.commonassets.identificator.ProcessId;
-import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliverycollect.domain.exception.EmptyDeliveryCollectException;
+import com.warehouse.deliverycollect.domain.vo.CollectDetail;
 import com.warehouse.deliverycollect.domain.vo.CollectResult;
 
 public class DeliveryCollect {
 
-    static final String MISSING_TRACKING_NUMBER = "Tracking number is required";
-
-    static final String DUPLICATED_TRACKING_NUMBER = "Tracking number is duplicated in request";
-
     private final ProcessId processId;
 
-    private final List<TrackingNumber> trackingNumbers;
+    private final List<CollectDetail> collectDetails;
 
-    public DeliveryCollect(final ProcessId processId, final List<TrackingNumber> trackingNumbers) {
-        if (trackingNumbers == null || trackingNumbers.isEmpty()) {
+    public DeliveryCollect(final ProcessId processId, final List<CollectDetail> collectDetails) {
+        if (collectDetails == null || collectDetails.isEmpty()) {
             throw new EmptyDeliveryCollectException("Collect request must contain at least one tracking number");
         }
         this.processId = processId;
-        this.trackingNumbers = List.copyOf(trackingNumbers);
+        this.collectDetails = List.copyOf(collectDetails.stream()
+                .collect(Collectors.toMap(CollectDetail::trackingNumber, Function.identity(),
+                        CollectDetail::preferScanned, LinkedHashMap::new))
+                .values());
     }
 
-    public List<CollectResult> collect(final Function<TrackingNumber, CollectResult> shipmentCollector) {
-        final Set<TrackingNumber> handledTrackingNumbers = new HashSet<>();
-        final List<CollectResult> results = new ArrayList<>();
-        for (final TrackingNumber trackingNumber : trackingNumbers) {
-            if (isBlank(trackingNumber)) {
-                results.add(CollectResult.failed(trackingNumber, MISSING_TRACKING_NUMBER));
-            } else if (!handledTrackingNumbers.add(trackingNumber)) {
-                results.add(CollectResult.failed(trackingNumber, DUPLICATED_TRACKING_NUMBER));
-            } else {
-                results.add(shipmentCollector.apply(trackingNumber));
-            }
-        }
-        return results;
+    public List<CollectResult> collect(final Function<CollectDetail, CollectResult> shipmentCollector) {
+        return collectDetails.stream()
+                .map(shipmentCollector)
+                .toList();
+    }
+
+    public List<CollectDetail> collectDetails() {
+        return collectDetails;
     }
 
     public ProcessId processId() {
         return processId;
-    }
-
-    private boolean isBlank(final TrackingNumber trackingNumber) {
-        return trackingNumber.value() == null || trackingNumber.value().isBlank();
     }
 }

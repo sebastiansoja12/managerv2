@@ -1,8 +1,8 @@
 package com.warehouse.deliverycollect.application.port.primary;
 
-import com.warehouse.deliverycollect.application.port.primary.command.DeliveryCollectCommand;
-import com.warehouse.deliverycollect.application.port.primary.result.DeliveryCollectResult;
+import com.warehouse.deliverycollect.application.port.primary.command.DeliveryCollectRequest;
+import com.warehouse.deliverycollect.application.port.primary.result.DeliveryCollectResponse;
 
 public interface DeliveryCollectPort {
-    DeliveryCollectResult collect(final DeliveryCollectCommand command);
+    DeliveryCollectResponse collect(final DeliveryCollectRequest deliveryCollectRequest);
 }
