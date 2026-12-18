@@ -8,6 +8,7 @@ import com.warehouse.supplierconfiguration.application.exception.SupplierConfigu
 import com.warehouse.supplierconfiguration.application.port.primary.command.ResetSupplierConfigurationCommand;
 import com.warehouse.supplierconfiguration.application.port.primary.command.SupplierConfigurationTarget;
 import com.warehouse.supplierconfiguration.application.port.primary.command.UpdateSupplierConfigurationCommand;
+import com.warehouse.supplierconfiguration.application.port.primary.command.UpdateSupplierConfigurationPolicyCommand;
 import com.warehouse.supplierconfiguration.application.port.primary.result.SubstituteSupplierResult;
 import com.warehouse.supplierconfiguration.application.port.primary.result.SupplierConfigurationResult;
 import com.warehouse.supplierconfiguration.application.service.SubstituteSupplierService;
@@ -20,6 +21,7 @@ import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.supplierconfiguration.domain.exception.InvalidSupplierConfigurationException;
 import com.warehouse.supplierconfiguration.domain.model.SupplierConfiguration;
 import com.warehouse.supplierconfiguration.domain.model.SupplierConfigurationPolicy;
+import com.warehouse.supplierconfiguration.domain.vo.OperatorBaseline;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationRevision;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationValues;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -44,6 +47,8 @@ class SupplierConfigurationPortImplTest {
             new SupplierConfigurationFixture.InMemorySupplierConfigurationHistoryRepository();
     private final SupplierConfigurationFixture.FakeCurrentUser currentUser =
             new SupplierConfigurationFixture.FakeCurrentUser();
+    private final SupplierConfigurationFixture.FakeOperatorBaseline operatorBaseline =
+            new SupplierConfigurationFixture.FakeOperatorBaseline();
 
     private final SupplierConfigurationFixture.InMemorySupplierDirectory supplierDirectory =
             new SupplierConfigurationFixture.InMemorySupplierDirectory();
@@ -51,7 +56,8 @@ class SupplierConfigurationPortImplTest {
             new SubstituteSupplierService(supplierDirectory);
 
     private final SupplierConfigurationPortImpl port = new SupplierConfigurationPortImpl(
-            new SupplierConfigurationService(configurationRepository, policyRepository, historyRepository),
+            new SupplierConfigurationService(configurationRepository, policyRepository, historyRepository,
+                    operatorBaseline),
             new SupplierResolutionService(supplierDirectory, currentUser),
             substituteSupplierService,
             new SupplierConfigurationResultFactory(substituteSupplierService),
@@ -250,6 +256,62 @@ class SupplierConfigurationPortImplTest {
     }
 
     @Test
+    void shouldApplyOperatorBaselineToEffectiveConfigurationForProcesses() {
+        operatorBaseline.change(new OperatorBaseline(
+                Set.of(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY, SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE),
+                Map.of(), 2));
+
+        final SupplierConfigurationResult result = port
+                .findEffectiveBySupplierId(SupplierConfigurationFixture.FIRST_SUPPLIER.supplierId())
+                .orElseThrow();
+
+        assertThat(result.values().isEnabled(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE)).isTrue();
+        assertThat(result.values().maxDeliveryAttempts()).isEqualTo(2);
+        assertThat(result.enforcedSettings()).containsEntry(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, true);
+    }
+
+    @Test
+    void shouldNotStoreOperatorBaselineAsCourierValues() {
+        operatorBaseline.change(new OperatorBaseline(
+                Set.of(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY, SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE),
+                Map.of(SupplierSetting.AUTO_GENERATE_LABELS, true), 2));
+        port.get(SupplierConfigurationTarget.currentSupplier());
+
+        operatorBaseline.change(OperatorBaseline.none());
+        final SupplierConfigurationResult result = port.get(SupplierConfigurationTarget.currentSupplier());
+
+        assertThat(result.values()).isEqualTo(SupplierConfigurationValues.defaults());
+    }
+
+    @Test
+    void shouldExposeOperatorRequirementsInSavedPolicy() {
+        operatorBaseline.change(new OperatorBaseline(Set.of(SupplierSetting.REQUIRE_DELIVERY_PHOTO), Map.of(), null));
+
+        final SupplierConfigurationPolicy policy = port.updatePolicy(new UpdateSupplierConfigurationPolicyCommand(
+                null, Map.of(SupplierSetting.NOTIFY_ABOUT_ROUTE_CHANGES, true)));
+
+        assertThat(policy.operatorRequiredSettings()).containsExactly(SupplierSetting.REQUIRE_DELIVERY_PHOTO);
+    }
+
+    @Test
+    void shouldRejectUpdateRelaxingOperatorRequirement() {
+        operatorBaseline.change(new OperatorBaseline(
+                Set.of(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY, SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE),
+                Map.of(), null));
+        final SupplierConfigurationResult current = port.get(SupplierConfigurationTarget.currentSupplier());
+
+        final InvalidSupplierConfigurationException exception = assertThrows(
+                InvalidSupplierConfigurationException.class,
+                () -> port.update(new UpdateSupplierConfigurationCommand(
+                        SupplierConfigurationTarget.currentSupplier(), current.version(),
+                        current.values().withSettings(Map.of(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, false)),
+                        null)));
+
+        assertThat(exception.getViolations()).extracting("code")
+                .containsExactly(SupplierConfigurationViolationCode.RELAXES_OPERATOR_REQUIREMENT);
+    }
+
+    @Test
     void shouldReleaseSubstituteAndRecordHistoryWhenSubstituteIsDeactivated() {
         final SupplierConfigurationResult current = port.get(SupplierConfigurationTarget.currentSupplier());
         port.update(new UpdateSupplierConfigurationCommand(SupplierConfigurationTarget.currentSupplier(),
@@ -271,7 +333,7 @@ class SupplierConfigurationPortImplTest {
         port.update(new UpdateSupplierConfigurationCommand(SupplierConfigurationTarget.currentSupplier(),
                 current.version(), current.values(), SupplierConfigurationFixture.SECOND_SUPPLIER.supplierCode()));
         configurationRepository.save(SupplierConfiguration.createDefault(
-                SupplierConfigurationFixture.SECOND_SUPPLIER.supplierId(), SupplierConfigurationPolicy.empty(),
+                SupplierConfigurationFixture.SECOND_SUPPLIER.supplierId(),
                 Instant.parse("2026-10-22T10:00:00Z")));
 
         port.removeConfiguration(SupplierConfigurationFixture.SECOND_SUPPLIER.supplierId(),

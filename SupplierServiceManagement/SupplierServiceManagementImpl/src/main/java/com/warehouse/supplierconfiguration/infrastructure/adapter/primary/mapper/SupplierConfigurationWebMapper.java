@@ -106,6 +106,11 @@ public final class SupplierConfigurationWebMapper {
     public static SupplierConfigurationPolicyApi map(final SupplierConfigurationPolicy policy) {
         return new SupplierConfigurationPolicyApi(
                 mapSettingNames(policy.getEnforcedSettings()),
+                policy.operatorRequiredSettings()
+                        .stream()
+                        .map(SupplierSetting::name)
+                        .sorted()
+                        .toList(),
                 policy.getVersion(),
                 policy.getUpdatedAt(),
                 userIdValue(policy.getUpdatedBy()));

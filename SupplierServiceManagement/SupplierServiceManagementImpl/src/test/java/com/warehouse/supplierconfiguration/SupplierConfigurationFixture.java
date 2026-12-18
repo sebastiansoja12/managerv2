@@ -5,6 +5,7 @@ import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.supplierconfiguration.application.port.secondary.CurrentUserServicePort;
+import com.warehouse.supplierconfiguration.application.port.secondary.OperatorBaselineServicePort;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationHistoryRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationPolicyRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationRepository;
@@ -13,6 +14,7 @@ import com.warehouse.supplierconfiguration.application.port.secondary.SupplierPr
 import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.supplierconfiguration.domain.model.SupplierConfiguration;
 import com.warehouse.supplierconfiguration.domain.model.SupplierConfigurationPolicy;
+import com.warehouse.supplierconfiguration.domain.vo.OperatorBaseline;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationPolicyId;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationRevision;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationSnapshot;
@@ -80,6 +82,20 @@ public final class SupplierConfigurationFixture {
         @Override
         public void deleteBySupplierId(final SupplierId supplierId) {
             snapshots.remove(supplierId);
+        }
+    }
+
+    public static final class FakeOperatorBaseline implements OperatorBaselineServicePort {
+
+        private OperatorBaseline baseline = OperatorBaseline.none();
+
+        public void change(final OperatorBaseline baseline) {
+            this.baseline = baseline;
+        }
+
+        @Override
+        public OperatorBaseline currentBaseline() {
+            return baseline;
         }
     }
 

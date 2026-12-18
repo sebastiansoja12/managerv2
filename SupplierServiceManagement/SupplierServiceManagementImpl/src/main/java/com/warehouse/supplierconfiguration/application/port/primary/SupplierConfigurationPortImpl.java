@@ -61,7 +61,7 @@ public class SupplierConfigurationPortImpl implements SupplierConfigurationPort 
         final SupplierProfile supplier = this.supplierResolutionService.resolve(target);
         final SupplierConfigurationPolicy policy = this.supplierConfigurationService.currentPolicy();
         final SupplierConfiguration configuration = this.supplierConfigurationService
-                .findOrCreate(supplier.supplierId(), policy, this.clock.instant());
+                .findOrCreate(supplier.supplierId(), this.clock.instant());
         return this.supplierConfigurationResultFactory.create(supplier, configuration, policy);
     }
 
@@ -72,7 +72,7 @@ public class SupplierConfigurationPortImpl implements SupplierConfigurationPort 
         final SupplierConfigurationPolicy policy = this.supplierConfigurationService.currentPolicy();
         final Instant timestamp = this.clock.instant();
         final SupplierConfiguration configuration = this.supplierConfigurationService
-                .findForChange(supplier.supplierId(), policy, command.expectedVersion(), timestamp);
+                .findForChange(supplier.supplierId(), command.expectedVersion(), timestamp);
         final SupplierConfigurationValues requestedValues = command.values().withSubstitute(
                 this.substituteSupplierService.resolveSubstituteId(command.substituteSupplierCode()));
         final UserId changedBy = this.currentUserServicePort.getCurrentUserId();
@@ -90,7 +90,7 @@ public class SupplierConfigurationPortImpl implements SupplierConfigurationPort 
         final SupplierConfigurationPolicy policy = this.supplierConfigurationService.currentPolicy();
         final Instant timestamp = this.clock.instant();
         final SupplierConfiguration configuration = this.supplierConfigurationService
-                .findForChange(supplier.supplierId(), policy, command.expectedVersion(), timestamp);
+                .findForChange(supplier.supplierId(), command.expectedVersion(), timestamp);
         final UserId changedBy = this.currentUserServicePort.getCurrentUserId();
         final List<SupplierConfigurationChange> changes = configuration.resetToDefaults(policy, changedBy, timestamp);
         final SupplierConfiguration storedConfiguration = this.supplierConfigurationService.store(configuration,
@@ -135,7 +135,7 @@ public class SupplierConfigurationPortImpl implements SupplierConfigurationPort 
         final Instant timestamp = this.clock.instant();
         return this.supplierDirectoryServicePort.findBySupplierId(supplierId)
                 .map(supplier -> this.supplierConfigurationResultFactory.create(supplier,
-                        this.supplierConfigurationService.findOrDefault(supplier.supplierId(), policy, timestamp),
+                        this.supplierConfigurationService.findOrDefault(supplier.supplierId(), timestamp),
                         policy));
     }
 
@@ -145,7 +145,7 @@ public class SupplierConfigurationPortImpl implements SupplierConfigurationPort 
         final Instant timestamp = this.clock.instant();
         return this.supplierDirectoryServicePort.findByUserId(userId)
                 .map(supplier -> this.supplierConfigurationResultFactory.create(supplier,
-                        this.supplierConfigurationService.findOrDefault(supplier.supplierId(), policy, timestamp),
+                        this.supplierConfigurationService.findOrDefault(supplier.supplierId(), timestamp),
                         policy));
     }
 

@@ -3,6 +3,7 @@ package com.warehouse.supplierconfiguration.application.service;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.supplierconfiguration.application.exception.SupplierConfigurationConflictException;
+import com.warehouse.supplierconfiguration.application.port.secondary.OperatorBaselineServicePort;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationHistoryRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationPolicyRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationRepository;
@@ -23,19 +24,23 @@ public class SupplierConfigurationService {
     private final SupplierConfigurationRepository supplierConfigurationRepository;
     private final SupplierConfigurationPolicyRepository supplierConfigurationPolicyRepository;
     private final SupplierConfigurationHistoryRepository supplierConfigurationHistoryRepository;
+    private final OperatorBaselineServicePort operatorBaselineServicePort;
 
     public SupplierConfigurationService(
             final SupplierConfigurationRepository supplierConfigurationRepository,
             final SupplierConfigurationPolicyRepository supplierConfigurationPolicyRepository,
-            final SupplierConfigurationHistoryRepository supplierConfigurationHistoryRepository) {
+            final SupplierConfigurationHistoryRepository supplierConfigurationHistoryRepository,
+            final OperatorBaselineServicePort operatorBaselineServicePort) {
         this.supplierConfigurationRepository = supplierConfigurationRepository;
         this.supplierConfigurationPolicyRepository = supplierConfigurationPolicyRepository;
         this.supplierConfigurationHistoryRepository = supplierConfigurationHistoryRepository;
+        this.operatorBaselineServicePort = operatorBaselineServicePort;
     }
 
     public SupplierConfigurationPolicy currentPolicy() {
         return this.supplierConfigurationPolicyRepository.findCurrent()
-                .orElseGet(SupplierConfigurationPolicy::empty);
+                .orElseGet(SupplierConfigurationPolicy::empty)
+                .withOperatorBaseline(this.operatorBaselineServicePort.currentBaseline());
     }
 
     public SupplierConfigurationPolicy findPolicyForChange(final Long expectedVersion) {
@@ -48,29 +53,27 @@ public class SupplierConfigurationService {
     }
 
     public SupplierConfigurationPolicy storePolicy(final SupplierConfigurationPolicy policy) {
-        return this.supplierConfigurationPolicyRepository.save(policy);
+        return this.supplierConfigurationPolicyRepository.save(policy)
+                .withOperatorBaseline(this.operatorBaselineServicePort.currentBaseline());
     }
 
     public SupplierConfiguration findOrDefault(final SupplierId supplierId,
-                                               final SupplierConfigurationPolicy policy,
                                                final Instant timestamp) {
         return this.supplierConfigurationRepository.findBySupplierId(supplierId)
-                .orElseGet(() -> SupplierConfiguration.createDefault(supplierId, policy, timestamp));
+                .orElseGet(() -> SupplierConfiguration.createDefault(supplierId, timestamp));
     }
 
     public SupplierConfiguration findOrCreate(final SupplierId supplierId,
-                                              final SupplierConfigurationPolicy policy,
                                               final Instant timestamp) {
         return this.supplierConfigurationRepository.findBySupplierId(supplierId)
                 .orElseGet(() -> this.supplierConfigurationRepository.save(
-                        SupplierConfiguration.createDefault(supplierId, policy, timestamp)));
+                        SupplierConfiguration.createDefault(supplierId, timestamp)));
     }
 
     public SupplierConfiguration findForChange(final SupplierId supplierId,
-                                               final SupplierConfigurationPolicy policy,
                                                final Long expectedVersion,
                                                final Instant timestamp) {
-        final SupplierConfiguration configuration = findOrDefault(supplierId, policy, timestamp);
+        final SupplierConfiguration configuration = findOrDefault(supplierId, timestamp);
         if (!Objects.equals(configuration.getVersion(), expectedVersion)) {
             throw new SupplierConfigurationConflictException("Supplier configuration was changed by another user");
         }
@@ -82,7 +85,7 @@ public class SupplierConfigurationService {
                                        final SupplierConfigurationChangeType changeType,
                                        final UserId changedBy,
                                        final Instant timestamp) {
-        if (changes.isEmpty() && configuration.getVersion() != null) {
+        if (!configuration.isChanged() && configuration.getVersion() != null) {
             return configuration;
         }
         final SupplierConfiguration savedConfiguration = this.supplierConfigurationRepository.save(configuration);

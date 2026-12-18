@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-18-supplier-inherited-label-setting" author="s-soja">
+        <sql>
+            DELETE FROM supplier_configuration_settings
+            WHERE setting = 'AUTO_GENERATE_LABELS'
+              AND NOT EXISTS (SELECT 1 FROM supplier_configuration_changes
+                              WHERE supplier_configuration_changes.supplier_id = supplier_configuration_settings.supplier_id
+                                AND supplier_configuration_changes.field = 'AUTO_GENERATE_LABELS'
+                                AND supplier_configuration_changes.change_type = 'UPDATED')
+        </sql>
+    </changeSet>
+</databaseChangeLog>

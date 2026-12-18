@@ -4,6 +4,7 @@ import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.supplier.api.SupplierApiService;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
 import com.warehouse.supplierconfiguration.application.port.primary.SupplierConfigurationPort;
@@ -13,12 +14,14 @@ import com.warehouse.supplierconfiguration.application.service.SupplierConfigura
 import com.warehouse.supplierconfiguration.application.service.SupplierConfigurationService;
 import com.warehouse.supplierconfiguration.application.service.SupplierResolutionService;
 import com.warehouse.supplierconfiguration.application.port.secondary.CurrentUserServicePort;
+import com.warehouse.supplierconfiguration.application.port.secondary.OperatorBaselineServicePort;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationHistoryRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationPolicyRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierDirectoryServicePort;
 import com.warehouse.supplierconfiguration.infrastructure.adapter.primary.SupplierConfigurationApiServiceAdapter;
 import com.warehouse.supplierconfiguration.infrastructure.adapter.secondary.CurrentUserServiceAdapter;
+import com.warehouse.supplierconfiguration.infrastructure.adapter.secondary.OperatorBaselineServiceAdapter;
 import com.warehouse.supplierconfiguration.infrastructure.adapter.secondary.SupplierConfigurationHistoryRepositoryImpl;
 import com.warehouse.supplierconfiguration.infrastructure.adapter.secondary.SupplierConfigurationPolicyRepositoryImpl;
 import com.warehouse.supplierconfiguration.infrastructure.adapter.secondary.SupplierConfigurationRepositoryImpl;
@@ -99,13 +102,22 @@ public class SupplierConfigurationContextConfiguration {
         return new CurrentUserServiceAdapter(currentUserApiService);
     }
 
+    @Bean("supplierConfiguration.operatorBaselineServicePort")
+    public OperatorBaselineServicePort operatorBaselineServicePort(
+            final OperatorConfigurationApiService operatorConfigurationApiService) {
+        return new OperatorBaselineServiceAdapter(operatorConfigurationApiService);
+    }
+
     @Bean
     public SupplierConfigurationService supplierConfigurationService(
             final SupplierConfigurationRepository supplierConfigurationRepository,
             final SupplierConfigurationPolicyRepository supplierConfigurationPolicyRepository,
-            final SupplierConfigurationHistoryRepository supplierConfigurationHistoryRepository) {
+            final SupplierConfigurationHistoryRepository supplierConfigurationHistoryRepository,
+            @Qualifier("supplierConfiguration.operatorBaselineServicePort")
+            final OperatorBaselineServicePort operatorBaselineServicePort) {
         return new SupplierConfigurationService(supplierConfigurationRepository,
-                supplierConfigurationPolicyRepository, supplierConfigurationHistoryRepository);
+                supplierConfigurationPolicyRepository, supplierConfigurationHistoryRepository,
+                operatorBaselineServicePort);
     }
 
     @Bean

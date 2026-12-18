@@ -38,7 +38,7 @@ public class SupplierConfigurationPersistenceMapper {
     }
 
     public SupplierConfiguration toModel(final SupplierConfigurationEntity entity) {
-        final SupplierConfigurationValues values = SupplierConfigurationValues.defaults()
+        final SupplierConfigurationValues values = SupplierConfigurationValues.courierDefaults()
                 .withSettings(entity.getSettings());
         return SupplierConfiguration.restore(new SupplierConfigurationSnapshot(
                 entity.getSupplierId(),

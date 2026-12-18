@@ -27,7 +27,7 @@ public class SupplierConfigurationResultFactory {
                 supplier.lastName(),
                 effectiveValues,
                 this.substituteSupplierService.findSubstituteCode(effectiveValues.substituteSupplierId()).orElse(null),
-                policy.getEnforcedSettings(),
+                policy.effectiveEnforcedSettings(),
                 snapshot.version(),
                 snapshot.updatedAt(),
                 snapshot.updatedBy());
