@@ -6,6 +6,21 @@ VALUES (2001, 2101, '2001200120', true, true, true, '+48200100100', 'operator.a@
         'ACTIVE', now(), now())
 ON CONFLICT DO NOTHING;
 
+INSERT INTO operator_configurations (operator_id, max_weight, min_weight, max_length, max_width, max_height,
+                                     max_shipment_value, min_delivery_days, max_delivery_days, express_delivery_days,
+                                     same_day_delivery_hours, international_delivery_days)
+VALUES (2001, 30.0, 0.1, 200.0, 200.0, 200.0, 10000.0, 1, 3, 1, 0, 7),
+       (2002, 30.0, 0.1, 200.0, 200.0, 200.0, 10000.0, 1, 3, 1, 0, 7)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO operator_configuration_features (operator_id, feature)
+SELECT o.operator_id, f.feature
+FROM operators o
+         CROSS JOIN (VALUES ('DOMESTIC_SHIPPING'), ('HOME_DELIVERY'), ('TRACKING'), ('INTERNATIONAL_SHIPPING'),
+                            ('CASH_ON_DELIVERY'), ('PARCEL_LOCKERS')) AS f(feature)
+WHERE o.operator_id IN (2001, 2002)
+ON CONFLICT DO NOTHING;
+
 INSERT INTO department (department_id, department_code, city, street, postal_code, tax_id, telephone_number,
                         opening_hours, active, country_code, status, email, department_type, latitude, longitude,
                         created_at, updated_at, admin_user_id, created_by, last_modified_by, operator_id)

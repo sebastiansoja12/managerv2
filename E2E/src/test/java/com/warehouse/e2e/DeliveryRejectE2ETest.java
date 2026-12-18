@@ -107,7 +107,7 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
                         SELECT source_service, target_service, request, response, fault_description
                         FROM communication_log_details
                         WHERE process_id = :processId
-                          AND service_type = 'DELIVERY_OPERATION'
+                          AND exchange_type = 'SHIPMENT_REJECTION'
                           AND process_type = 'REJECT'
                         """)
                 .param("processId", processId)
@@ -115,7 +115,7 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
                 .singleRow();
 
         assertThat(communication.get("source_service")).isEqualTo("DELIVERY_OPERATION");
-        assertThat(communication.get("target_service")).isEqualTo("SHIPMENT_REJECTION");
+        assertThat(communication.get("target_service")).isEqualTo("SHIPMENT_MANAGEMENT");
         assertThat(communication.get("fault_description")).isNull();
         assertThat((String) communication.get("request")).contains(String.valueOf(REJECTED_SHIPMENT_ID.getValue()));
         assertThat((String) communication.get("response")).isNotBlank();
@@ -233,7 +233,7 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
                         SELECT response
                         FROM communication_log_details
                         WHERE process_id = :processId
-                          AND service_type = 'DELIVERY_OPERATION'
+                          AND exchange_type = 'SHIPMENT_REJECTION'
                         """)
                 .param("processId", processId)
                 .query(String.class)
