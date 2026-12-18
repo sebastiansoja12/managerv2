@@ -52,6 +52,26 @@ They are scheduled by Quartz with a clustered JDBC job store:
   `MANAGER_COURIER_ASSIGNMENT_RUN_MAX_RETRIES`, `MANAGER_COURIER_ASSIGNMENT_RUN_PENDING_RECOVERY_DELAY`,
   `MANAGER_COURIER_ASSIGNMENT_RUN_RETENTION`, `MANAGER_COURIER_ASSIGNMENT_TRANSACTION_TIMEOUT_SECONDS`
 
+## Operator and Courier Settings
+
+Courier settings are resolved in `SupplierConfigurationPolicy` from three levels: the operator shipment
+configuration (OrganisationStructure), the settings enforced for all couriers of the operator, and the courier's
+own values. Consumers read only the result through `SupplierConfigurationApiService`.
+
+- Mandatory requirements: the operator `proofOfDelivery` mode makes `REQUIRE_PROOF_OF_DELIVERY` and,
+  for the photo modes, `REQUIRE_DELIVERY_PHOTO` required. The signature modes do not make
+  `REQUIRE_RECIPIENT_SIGNATURE` required until FFT-145. A courier may only tighten them; saving a
+  courier value that turns one off is rejected with `RELAXES_OPERATOR_REQUIREMENT`, and an enforced setting that
+  relaxes it loses to the operator.
+- Delivery attempts: the operator `maxDeliveryAttempts` is the upper limit. A courier may set the same or fewer;
+  more is rejected with `EXCEEDS_OPERATOR_LIMIT`.
+- Preferences: the operator `autoGenerateLabels` is the `AUTO_GENERATE_LABELS` value of every courier who has not
+  chosen their own, and a courier value overrides it. Resetting a courier configuration restores the operator value.
+- Only values chosen by the courier are stored. Operator and policy values are applied on read, so a courier follows
+  every later change of the operator configuration.
+- The operator sorting scans (`requireInboundScan`, `requireSortScan`, `requireOutboundScan`) are warehouse scans
+  and are not a baseline for the courier `REQUIRE_PICKUP_SCAN` and `REQUIRE_DELIVERY_SCAN`.
+
 ## E-mail Notifications
 
 `MailService` consumes shipment integration events from Kafka in `MailKafkaListener`

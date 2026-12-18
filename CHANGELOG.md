@@ -22,6 +22,7 @@
 - E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, operator isolation, device activation, delivery return, missed delivery and warehouse access.
 
 ### Changed
+- Operator delivery settings take precedence over courier settings: couriers may tighten the operator requirements and delivery attempt limit but not relax them, and follow the operator label preference until they choose their own.
 - Renamed the operator delivery switch to `requireHandoverToken`.
 - A handed-over shipment is saved together with the recipient signature and a `shipment.handed-over` integration event, and the delivery is completed by the consumer of that event instead of a synchronous call.
 - Handover reads of the supplier and operator configuration are recorded in the process log.
