@@ -23,9 +23,12 @@ import com.warehouse.deliveryhandover.domain.enumeration.HandoverTokenCheck;
 import com.warehouse.deliveryhandover.domain.vo.HandoverCode;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.HandoverTokenRedeemRequestDto;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.HandoverTokenRedeemResponseDto;
+import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.HandoverTokenVerificationRequestLogDto;
+import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.HandoverTokenVerificationResponseLogDto;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.HandoverTokenVerificationCommunicationEvent;
+import com.warehouse.xmlconverter.ObjectConvertToStringService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,14 +55,18 @@ public class HandoverTokenServiceAdapter implements HandoverTokenServicePort {
 
     private final CurrentUserApiService currentUserApiService;
 
+    private final ObjectConvertToStringService objectConvertToStringService;
+
     public HandoverTokenServiceAdapter(final RestClient deliveryProtectionClient,
                                        final ResilientCallExecutor resilientCallExecutor,
                                        final ProcessHubEventPublisher processHubEventPublisher,
-                                       final CurrentUserApiService currentUserApiService) {
+                                       final CurrentUserApiService currentUserApiService,
+                                       final ObjectConvertToStringService objectConvertToStringService) {
         this.deliveryProtectionClient = deliveryProtectionClient;
         this.resilientCallExecutor = resilientCallExecutor;
         this.processHubEventPublisher = processHubEventPublisher;
         this.currentUserApiService = currentUserApiService;
+        this.objectConvertToStringService = objectConvertToStringService;
     }
 
     @Override
@@ -131,11 +138,10 @@ public class HandoverTokenServiceAdapter implements HandoverTokenServicePort {
                     ServiceType.DELIVERY_PROTECTION,
                     ProcessType.HANDOVER,
                     ServiceCall.responded(startedAt,
-                            "HandoverTokenVerificationRequest{processId=%s, shipmentId=%s, codeProvided=%s, registeredOffline=%s}"
-                                    .formatted(processId.value(), shipmentId.getValue(), codeProvided,
-                                            registeredOffline),
-                            "HandoverTokenVerificationResponse{result=%s, registeredOffline=%s}"
-                                    .formatted(outcome.check(), registeredOffline),
+                            objectConvertToStringService.convertToString(new HandoverTokenVerificationRequestLogDto(
+                                    processId, shipmentId, codeProvided, registeredOffline)),
+                            objectConvertToStringService.convertToString(new HandoverTokenVerificationResponseLogDto(
+                                    outcome.check(), registeredOffline)),
                             outcome.fault())));
         } catch (final RuntimeException exception) {
             log.warn("Process log entry for the handover code check in process {} could not be published: {}",

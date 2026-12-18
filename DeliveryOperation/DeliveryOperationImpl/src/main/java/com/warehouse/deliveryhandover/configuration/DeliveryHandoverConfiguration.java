@@ -107,7 +107,8 @@ public class DeliveryHandoverConfiguration {
             @Value("${deliveryprotection.timeout:PT3S}") final Duration timeout,
             @Qualifier("deliveryProtectionResilientCallExecutor") final ResilientCallExecutor resilientCallExecutor,
             final ProcessHubEventPublisher processHubEventPublisher,
-            final CurrentUserApiService currentUserApiService) {
+            final CurrentUserApiService currentUserApiService,
+            final ObjectConvertToStringService objectConvertToStringService) {
         final JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(timeout)
@@ -116,13 +117,16 @@ public class DeliveryHandoverConfiguration {
         return new HandoverTokenServiceAdapter(RestClient.builder()
                 .baseUrl(deliveryProtectionUrl)
                 .requestFactory(requestFactory)
-                .build(), resilientCallExecutor, processHubEventPublisher, currentUserApiService);
+                .build(), resilientCallExecutor, processHubEventPublisher, currentUserApiService,
+                objectConvertToStringService);
     }
 
     @Bean
     @ConditionalOnProperty(name = "services.mock", havingValue = "true", matchIfMissing = true)
-    public HandoverTokenServicePort handoverTokenMockServicePort() {
-        return new HandoverTokenServiceMockAdapter();
+    public HandoverTokenServicePort handoverTokenMockServicePort(
+            final ProcessHubEventPublisher processHubEventPublisher,
+            final ObjectConvertToStringService objectConvertToStringService) {
+        return new HandoverTokenServiceMockAdapter(processHubEventPublisher, objectConvertToStringService);
     }
 
     @Bean("deliveryProtectionResilientCallExecutor")
