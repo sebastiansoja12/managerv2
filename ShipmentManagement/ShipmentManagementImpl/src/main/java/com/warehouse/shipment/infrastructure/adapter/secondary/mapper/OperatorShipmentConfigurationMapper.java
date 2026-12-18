@@ -64,8 +64,6 @@ public class OperatorShipmentConfigurationMapper {
 
         return new ShipmentValidationRules(
                 configuration.validateAddressData(),
-                configuration.requireRecipientPhone(),
-                configuration.requireRecipientEmail(),
                 configuration.preventDuplicateTracking(),
                 configuration.requireSenderReference(),
                 configuration.validatePostalCode()
