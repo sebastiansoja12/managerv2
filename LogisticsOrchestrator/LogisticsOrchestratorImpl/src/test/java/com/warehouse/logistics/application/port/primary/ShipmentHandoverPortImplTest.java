@@ -17,6 +17,7 @@ import com.warehouse.logistics.application.port.primary.command.ShipmentHandover
 import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverDetail;
 import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverResponse;
 import com.warehouse.logistics.application.port.secondary.DeliveryHandoverServicePort;
+import com.warehouse.logistics.domain.enumeration.HandoverType;
 import com.warehouse.logistics.domain.vo.HandoverCode;
 import com.warehouse.logistics.domain.vo.HandoverShipment;
 
@@ -34,12 +35,12 @@ class ShipmentHandoverPortImplTest {
     void shouldReturnHandoverResultWithoutWaitingForDeliveryCompletion() {
         final ShipmentHandoverRequest request = new ShipmentHandoverRequest(
                 new ProcessId(UUID.fromString("5a0b7c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d")),
-                List.of(new HandoverShipment(HANDED_OVER, new HandoverCode("123456")),
-                        new HandoverShipment(REJECTED, null)),
+                List.of(new HandoverShipment(HANDED_OVER, new HandoverCode("123456"), HandoverType.SCANNED),
+                        new HandoverShipment(REJECTED, null, HandoverType.MANUAL)),
                 "Jan Kowalski", "<svg/>", false);
         final ShipmentHandoverResponse response = new ShipmentHandoverResponse(List.of(
-                new ShipmentHandoverDetail(HANDED_OVER, new ShipmentId(100L), true, null),
-                new ShipmentHandoverDetail(REJECTED, null, false, "Shipment cannot be handed over from status DELIVERY")),
+                new ShipmentHandoverDetail(HANDED_OVER, new ShipmentId(100L), true, null, null),
+                new ShipmentHandoverDetail(REJECTED, null, false, null, "Shipment cannot be handed over from status DELIVERY")),
                 true);
         when(deliveryHandoverServicePort.handOver(request)).thenReturn(response);
 

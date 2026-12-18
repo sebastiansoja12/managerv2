@@ -22,9 +22,11 @@ import com.warehouse.deliveryhandover.api.DeliveryHandoverApiService;
 import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverRequestDto;
 import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverResponseDto;
 import com.warehouse.deliveryhandover.api.dto.DeliveryHandoverResultDto;
+import com.warehouse.deliveryhandover.api.dto.HandoverTypeDto;
 import com.warehouse.logistics.application.port.primary.command.ShipmentHandoverRequest;
 import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverDetail;
 import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverResponse;
+import com.warehouse.logistics.domain.enumeration.HandoverType;
 import com.warehouse.logistics.domain.vo.HandoverCode;
 import com.warehouse.logistics.domain.vo.HandoverShipment;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryHandoverDtoMapper;
@@ -43,8 +45,8 @@ class DeliveryHandoverServiceAdapterTest {
     @Test
     void shouldMapCommandToRequestWithCodesAndOfflineFlag() {
         final ShipmentHandoverRequest command = new ShipmentHandoverRequest(PROCESS_ID,
-                List.of(new HandoverShipment(WITH_CODE, new HandoverCode("123456")),
-                        new HandoverShipment(WITHOUT_CODE, null)),
+                List.of(new HandoverShipment(WITH_CODE, new HandoverCode("123456"), HandoverType.SCANNED),
+                        new HandoverShipment(WITHOUT_CODE, null, HandoverType.MANUAL)),
                 "Jan Kowalski", "signature", true);
         when(deliveryHandoverApiService.handOver(any(DeliveryHandoverRequestDto.class)))
                 .thenReturn(new DeliveryHandoverResponseDto(List.of(), false));
@@ -59,6 +61,8 @@ class DeliveryHandoverServiceAdapterTest {
         assertEquals("123456", request.getValue().shipments().get(0).handoverCode());
         assertEquals(WITHOUT_CODE, request.getValue().shipments().get(1).trackingNumber());
         assertNull(request.getValue().shipments().get(1).handoverCode());
+        assertEquals(HandoverTypeDto.SCANNED, request.getValue().shipments().get(0).handoverType());
+        assertEquals(HandoverTypeDto.MANUAL, request.getValue().shipments().get(1).handoverType());
         assertEquals("Jan Kowalski", request.getValue().recipientName());
         assertEquals("signature", request.getValue().signature());
         assertTrue(request.getValue().registeredOffline());
@@ -68,17 +72,18 @@ class DeliveryHandoverServiceAdapterTest {
     void shouldMapResponseBackToResult() {
         when(deliveryHandoverApiService.handOver(any(DeliveryHandoverRequestDto.class)))
                 .thenReturn(new DeliveryHandoverResponseDto(List.of(
-                        new DeliveryHandoverResultDto(WITH_CODE, new ShipmentId(100L), true, null),
-                        new DeliveryHandoverResultDto(WITHOUT_CODE, null, false, "Handover code is wrong")), true));
+                        new DeliveryHandoverResultDto(WITH_CODE, new ShipmentId(100L), true, null, null),
+                        new DeliveryHandoverResultDto(WITHOUT_CODE, null, false, "CODE_INVALID", "Handover code is wrong")), true));
 
         final ShipmentHandoverResponse result = adapter.handOver(new ShipmentHandoverRequest(PROCESS_ID,
-                List.of(new HandoverShipment(WITH_CODE, null), new HandoverShipment(WITHOUT_CODE, null)),
+                List.of(new HandoverShipment(WITH_CODE, null, HandoverType.UNKNOWN),
+                        new HandoverShipment(WITHOUT_CODE, null, HandoverType.UNKNOWN)),
                 null, null, false));
 
         assertTrue(result.recipientSigned());
         assertEquals(List.of(
-                new ShipmentHandoverDetail(WITH_CODE, new ShipmentId(100L), true, null),
-                new ShipmentHandoverDetail(WITHOUT_CODE, null, false, "Handover code is wrong")), result.details());
+                new ShipmentHandoverDetail(WITH_CODE, new ShipmentId(100L), true, null, null),
+                new ShipmentHandoverDetail(WITHOUT_CODE, null, false, "CODE_INVALID", "Handover code is wrong")), result.details());
         assertFalse(result.allHandedOver());
     }
 }

@@ -7,6 +7,7 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.logistics.application.port.primary.command.ShipmentHandoverRequest;
 import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverDetail;
 import com.warehouse.logistics.application.port.primary.result.ShipmentHandoverResponse;
+import com.warehouse.logistics.domain.enumeration.HandoverType;
 import com.warehouse.logistics.domain.vo.HandoverCode;
 import com.warehouse.logistics.domain.vo.HandoverShipment;
 import com.warehouse.terminal.jaxb.HandoverDetailType;
@@ -15,6 +16,7 @@ import com.warehouse.terminal.jaxb.HandoverRequest;
 import com.warehouse.terminal.jaxb.HandoverResponse;
 import com.warehouse.terminal.jaxb.HandoverResponseDetailType;
 import com.warehouse.terminal.jaxb.HandoverResponseDetailsType;
+import com.warehouse.terminal.jaxb.IdentificationMethodType;
 
 public class HandoverMapper {
 
@@ -49,13 +51,23 @@ public class HandoverMapper {
     private HandoverShipment map(final HandoverDetailType handoverDetail) {
         final String code = trim(handoverDetail.getHandoverCode());
         return new HandoverShipment(new TrackingNumber(trim(handoverDetail.getTrackingNumber())),
-                code == null || code.isEmpty() ? null : new HandoverCode(code));
+                code == null || code.isEmpty() ? null : new HandoverCode(code),
+                map(handoverDetail.getIdentificationMethod()));
+    }
+
+    private HandoverType map(final IdentificationMethodType type) {
+        return switch (type) {
+            case SCANNED -> HandoverType.SCANNED;
+            case MANUAL -> HandoverType.MANUAL;
+            case null -> HandoverType.UNKNOWN;
+        };
     }
 
     private HandoverResponseDetailType map(final ShipmentHandoverDetail detail) {
         final HandoverResponseDetailType responseDetail = new HandoverResponseDetailType();
         responseDetail.setTrackingNumber(detail.trackingNumber().value());
         responseDetail.setSuccess(detail.handedOver());
+        responseDetail.setErrorCode(detail.errorCode());
         responseDetail.setErrorMessage(detail.errorMessage());
         return responseDetail;
     }
