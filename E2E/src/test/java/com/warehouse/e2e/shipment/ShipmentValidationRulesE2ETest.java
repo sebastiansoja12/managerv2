@@ -110,8 +110,7 @@ class ShipmentValidationRulesE2ETest extends AbstractE2ETest {
 
     private void saveRules(final boolean validateAddressData, final boolean requireSenderReference) {
         final HttpResponse<String> response = superadmin.put("/operator-configurations/shipment/validation", """
-                {"validateAddressData": %s, "preventDuplicateTracking": true,
-                 "requireSenderReference": %s, "validatePostalCode": true}
+                {"validateAddressData": %s, "requireSenderReference": %s, "validatePostalCode": true}
                 """.formatted(validateAddressData, requireSenderReference));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
     }
