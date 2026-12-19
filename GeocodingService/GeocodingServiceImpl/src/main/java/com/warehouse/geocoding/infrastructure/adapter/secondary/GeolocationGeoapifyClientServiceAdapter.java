@@ -1,6 +1,7 @@
 package com.warehouse.geocoding.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
+import com.warehouse.geocoding.api.AddressNotFoundException;
 import com.warehouse.geocoding.domain.vo.Coordinates;
 import com.warehouse.geocoding.application.port.secondary.GeocodingProviderServicePort;
 import com.warehouse.geocoding.domain.vo.GeocodingAddress;
@@ -15,6 +16,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 public class GeolocationGeoapifyClientServiceAdapter extends RestGatewaySupport implements GeocodingProviderServicePort {
 
@@ -71,7 +73,14 @@ public class GeolocationGeoapifyClientServiceAdapter extends RestGatewaySupport 
             }
         }
 
-        throw new CoordinatesTechnicalException("Geoapify returned no coordinates for address: " + requestText);
+        if (isEmpty(response.results()) || isEmpty(response.features())) {
+            throw new AddressNotFoundException("Geoapify returned no coordinates for address: " + requestText);
+        }
+        throw new CoordinatesTechnicalException("Failed to retrieve coordinates from the API.");
+    }
+
+    private boolean isEmpty(final List<?> matches) {
+        return matches != null && matches.isEmpty();
     }
 
     private Coordinates coordinates(final Double lat, final Double lon) {

@@ -1,6 +1,7 @@
 package com.warehouse.geocoding.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
+import com.warehouse.geocoding.api.AddressNotFoundException;
 import com.warehouse.geocoding.domain.vo.Coordinates;
 import com.warehouse.geocoding.application.port.secondary.GeocodingProviderServicePort;
 import com.warehouse.geocoding.domain.vo.GeocodingAddress;
@@ -56,8 +57,11 @@ public class GeolocationOpenCageClientServiceAdapter extends RestGatewaySupport 
     }
 
     private Coordinates getCoordinates(final OpenCageGeocodingResponse response, final String requestText) {
-        if (response.results() == null || response.results().isEmpty()) {
-            throw new CoordinatesTechnicalException("OpenCage returned no coordinates for address: " + requestText);
+        if (response.results() == null) {
+            throw new CoordinatesTechnicalException("Failed to retrieve coordinates from the API.");
+        }
+        if (response.results().isEmpty()) {
+            throw new AddressNotFoundException("OpenCage returned no coordinates for address: " + requestText);
         }
         final OpenCageGeocodingGeometry geometry = response.results().getFirst().geometry();
         if (geometry == null || geometry.lat() == null || geometry.lng() == null) {
