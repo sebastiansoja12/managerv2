@@ -87,7 +87,6 @@ the customer API `POST /external/shipments` returns only the message text.
 | `validateAddressData` | on | The recipient address of a courier shipment must be found by the default geocoding provider of the operator. | `RECIPIENT_ADDRESS_NOT_FOUND` |
 | `validatePostalCode` | on | The sender and recipient cities must match their postal codes in the postal code table. | `SENDER_CITY_POSTAL_CODE_MISMATCH`, `RECIPIENT_CITY_POSTAL_CODE_MISMATCH` |
 | `requireSenderReference` | off | `customerReference` is mandatory. | `SENDER_REFERENCE_REQUIRED` |
-| `preventDuplicateTracking` | on | Stored only. The system generates tracking numbers, so there is nothing to check. | - |
 
 - A missing provider configuration or a provider failure does not block shipment creation: the shipment is created
   without a destination department. An approximate match, for example only the city, counts as found.
