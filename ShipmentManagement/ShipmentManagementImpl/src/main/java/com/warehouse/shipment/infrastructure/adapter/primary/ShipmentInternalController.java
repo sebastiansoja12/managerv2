@@ -14,6 +14,7 @@ import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.shipment.domain.exception.ShipmentCreationRejectedException;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
@@ -68,17 +69,10 @@ public class ShipmentInternalController {
         final ShipmentCreateCommand request = requestMapper.mapCreateRequest(shipmentRequest);
         final Result<ShipmentCreateResponse, ErrorCode> result = shipmentPort.ship(request);
 
-        final ResponseEntity<?> response;
-        if (result.isSuccess()) {
-            response = ResponseEntity
-                    .ok()
-                    .body(responseMapper.map(result.getSuccess()));
-        } else {
-            response = ResponseEntity
-                    .badRequest()
-                    .body(result.getFailure().getMessage());
+        if (result.isFailure()) {
+            throw new ShipmentCreationRejectedException(result.getFailure());
         }
-        return response;
+        return ResponseEntity.ok(responseMapper.map(result.getSuccess()));
     }
 
     @PutMapping("/cancel/{id}")
