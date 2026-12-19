@@ -166,18 +166,24 @@ public class ShipmentConfiguration {
                                      final ShipmentAddressChangeService shipmentAddressChangeService,
                                      final ShipmentFactory shipmentFactory) {
 		final AddressValidationService addressValidationService = new AddressValidationService();
+		final ShipmentFeatureValidationService shipmentFeatureValidationService = new ShipmentFeatureValidationService();
+		final ShipmentCountryService shipmentCountryService =
+				new ShipmentCountryService(postalCodeServicePort, departmentCountryAvailabilityService);
 		final Logger shipmentPortLogger = LOGGER_FACTORY.getLogger(ShipmentPortImpl.class);
 		return new ShipmentPortImpl(shipmentRepository,
 				shipmentPortLogger,
-				departmentCountryAvailabilityService, shipmentResultFactory,
+				shipmentResultFactory,
 				trackingNumberGenerationService,
 				shipmentConfigurationServicePort,
                 shipmentDeliveryStrategyResolver, shipmentStatusChangeStrategyResolver,
                 domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
-                postalCodeServicePort, shipmentOperatorServicePort, shipmentCreationService,
+                shipmentCountryService, shipmentOperatorServicePort,
+                new ShipmentCreationValidationService(shipmentCountryService, addressValidationService,
+                        shipmentFeatureValidationService, new ShipmentStateValidatorServiceImpl()),
+                shipmentCreationService,
                 shipmentAddressChangeService,
                 new ShipmentPaymentService(shipmentRepository, domainEventPublisher, shipmentPortLogger),
-                shipmentFactory, new ShipmentFeatureValidationService());
+                shipmentFactory, shipmentFeatureValidationService);
 	}
 
     @Bean

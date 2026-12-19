@@ -9,6 +9,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.warehouse.commonassets.enumeration.CountryCode;
@@ -55,6 +56,21 @@ class ShipmentRequestValidatorImplTest {
         assertBlankFieldsRejected(request(VALID_PERSON, personWithAll(value), null));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   "})
+    void shouldRejectBlankCustomerReference(final String customerReference) {
+        assertThat(validationErrors(requestWithCustomerReference(customerReference)))
+                .containsExactly("Customer reference cannot be blank");
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = "ZAM-123")
+    void shouldAcceptMissingOrProvidedCustomerReference(final String customerReference) {
+        assertThatCode(() -> this.validator.validateRequest(requestWithCustomerReference(customerReference)))
+                .doesNotThrowAnyException();
+    }
+
     private void assertBlankFieldsRejected(final ShipmentCreateRequestApi request) {
         assertThat(validationErrors(request)).containsExactlyInAnyOrder(
                 "First name is required",
@@ -79,9 +95,18 @@ class ShipmentRequestValidatorImplTest {
 
     private ShipmentCreateRequestApi request(final PersonApi sender, final PersonApi recipient,
                                              final MoneyApi declaredValue) {
+        return request(sender, recipient, declaredValue, null);
+    }
+
+    private ShipmentCreateRequestApi requestWithCustomerReference(final String customerReference) {
+        return request(VALID_PERSON, VALID_PERSON, null, customerReference);
+    }
+
+    private ShipmentCreateRequestApi request(final PersonApi sender, final PersonApi recipient,
+                                             final MoneyApi declaredValue, final String customerReference) {
         return new ShipmentCreateRequestApi(sender, recipient,
                 new DimensionsApi(BigDecimal.TEN, BigDecimal.TEN, BigDecimal.TEN, LengthUnitDto.CM),
-                new WeightApi(BigDecimal.ONE, WeightUnitDto.KG), null, declaredValue, null, null, null, null, null,
-                null, null, null, null);
+                new WeightApi(BigDecimal.ONE, WeightUnitDto.KG), null, declaredValue, customerReference, null, null, null,
+                null, null, null, null, null);
     }
 }

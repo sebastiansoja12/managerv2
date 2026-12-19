@@ -24,7 +24,8 @@ public enum ErrorCode {
     PARCEL_LOCKERS_NOT_ENABLED(400, "Operator does not offer parcel locker shipping"),
     PICKUP_POINTS_NOT_ENABLED(400, "Operator does not offer pickup point shipping"),
     HOME_DELIVERY_NOT_ENABLED(400, "Operator does not offer home delivery"),
-    INSURANCE_NOT_ENABLED(400, "Operator does not offer shipment insurance");
+    INSURANCE_NOT_ENABLED(400, "Operator does not offer shipment insurance"),
+    SENDER_REFERENCE_REQUIRED(400, "Sender reference is required by the operator");
 
     private final int code;
 
