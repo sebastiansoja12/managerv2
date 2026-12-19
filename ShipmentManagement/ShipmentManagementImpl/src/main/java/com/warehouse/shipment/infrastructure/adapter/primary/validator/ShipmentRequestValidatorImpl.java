@@ -1,6 +1,5 @@
 package com.warehouse.shipment.infrastructure.adapter.primary.validator;
 
-import com.warehouse.shipment.domain.vo.conf.ShipmentValidationRules;
 import com.warehouse.shipment.infrastructure.adapter.primary.api.*;
 import com.warehouse.shipment.infrastructure.adapter.primary.exception.EmptyRequestException;
 import com.warehouse.shipment.infrastructure.adapter.primary.exception.ShipmentValidationException;
@@ -12,7 +11,8 @@ import java.util.regex.Pattern;
 
 public class ShipmentRequestValidatorImpl implements ShipmentRequestValidator {
 
-    private void validateRequest(final ShipmentCreateRequestApi request) {
+    @Override
+    public void validateRequest(final ShipmentCreateRequestApi request) {
         validateRequestObj(request);
 
         final List<String> errors = new ArrayList<>();
@@ -64,7 +64,8 @@ public class ShipmentRequestValidatorImpl implements ShipmentRequestValidator {
     }
 
     private boolean validateShipmentPrice(final MoneyApi price) {
-        return price == null || price.getAmount() == null || StringUtils.isBlank(price.getCurrency());
+        return price == null || price.getAmount() == null || price.getAmount().signum() < 0
+                || StringUtils.isBlank(price.getCurrency());
     }
 
     private void validatePositive(final java.math.BigDecimal value, final String fieldName,
@@ -77,20 +78,20 @@ public class ShipmentRequestValidatorImpl implements ShipmentRequestValidator {
     private List<String> validatePerson(final PersonApi person) {
         final Set<String> errors = new HashSet<>();
 
-        if (StringUtils.isEmpty(person.firstName())) {
+        if (StringUtils.isBlank(person.firstName())) {
             errors.add("First name is required");
         }
 
-        if (StringUtils.isEmpty(person.lastName())) {
+        if (StringUtils.isBlank(person.lastName())) {
             errors.add("Last name is required");
         }
 
-        if (StringUtils.isEmpty(person.email())) {
+        if (StringUtils.isBlank(person.email())) {
             errors.add("Email is required");
         }
 
         String telephone = person.telephoneNumber();
-        if (StringUtils.isEmpty(telephone)) {
+        if (StringUtils.isBlank(telephone)) {
             errors.add("Telephone number for sender/recipient is required");
         } else {
             if (telephone.length() != 9) {
@@ -101,25 +102,19 @@ public class ShipmentRequestValidatorImpl implements ShipmentRequestValidator {
             }
         }
 
-        if (StringUtils.isEmpty(person.city())) {
+        if (StringUtils.isBlank(person.city())) {
             errors.add("City is required");
         }
 
-        if (StringUtils.isEmpty(person.street())) {
+        if (StringUtils.isBlank(person.street())) {
             errors.add("Street is required");
         }
 
-        if (StringUtils.isEmpty(person.postalCode())) {
+        if (StringUtils.isBlank(person.postalCode())) {
             errors.add("Postal code is required");
         }
 
         return errors.isEmpty() ? Collections.emptyList() : new ArrayList<>(errors);
-    }
-
-
-    @Override
-    public void validateRequest(final ShipmentCreateRequestApi shipmentRequest, final ShipmentValidationRules validationRules) {
-        validateRequest(shipmentRequest);
     }
 
     @Override

@@ -419,10 +419,8 @@ public class ShipmentConfiguration {
     public ShipmentManagementApiService shipmentManagementApiService(
             final ShipmentPort shipmentPort,
             final ShipmentRequestValidator shipmentRequestValidator,
-            final ShipmentRequestMapper shipmentRequestMapper,
-            final ShipmentConfigurationPort shipmentConfigurationServicePort) {
-        return new ShipmentManagementApiServiceAdapter(shipmentPort, shipmentRequestValidator, shipmentRequestMapper,
-                shipmentConfigurationServicePort);
+            final ShipmentRequestMapper shipmentRequestMapper) {
+        return new ShipmentManagementApiServiceAdapter(shipmentPort, shipmentRequestValidator, shipmentRequestMapper);
     }
 
     @Bean

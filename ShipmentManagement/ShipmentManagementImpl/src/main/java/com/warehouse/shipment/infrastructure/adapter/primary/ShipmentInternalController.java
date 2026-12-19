@@ -19,8 +19,6 @@ import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
-import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPort;
-import com.warehouse.shipment.domain.vo.conf.ShipmentValidationRules;
 import com.warehouse.shipment.infrastructure.adapter.primary.api.*;
 import com.warehouse.shipment.infrastructure.adapter.primary.exception.EmptyRequestException;
 import com.warehouse.shipment.infrastructure.adapter.primary.exception.ShipmentValidationException;
@@ -47,8 +45,6 @@ public class ShipmentInternalController {
 
     private final ShipmentResponseMapper responseMapper;
 
-    private final ShipmentConfigurationPort shipmentConfigurationServicePort;
-
     private final DepartmentServicePort departmentServicePort;
 
 
@@ -56,13 +52,11 @@ public class ShipmentInternalController {
                                       final ShipmentRequestValidator shipmentRequestValidator,
                                       final ShipmentRequestMapper requestMapper,
                                       final ShipmentResponseMapper responseMapper,
-                                      final ShipmentConfigurationPort shipmentConfigurationServicePort,
                                       final DepartmentServicePort departmentServicePort) {
         this.shipmentPort = shipmentPort;
         this.shipmentRequestValidator = shipmentRequestValidator;
         this.requestMapper = requestMapper;
         this.responseMapper = responseMapper;
-        this.shipmentConfigurationServicePort = shipmentConfigurationServicePort;
         this.departmentServicePort = departmentServicePort;
     }
 
@@ -70,9 +64,7 @@ public class ShipmentInternalController {
     @Counted(value = "controller.shipment.create")
     @Timed(value = "controller.shipment.create")
     public ResponseEntity<?> create(@RequestBody final ShipmentCreateRequestApi shipmentRequest) {
-        final ShipmentValidationRules validationRules =
-                this.shipmentConfigurationServicePort.getCurrentOperatorShipmentConfiguration().validationRules();
-        shipmentRequestValidator.validateRequest(shipmentRequest, validationRules);
+        shipmentRequestValidator.validateRequest(shipmentRequest);
         final ShipmentCreateCommand request = requestMapper.mapCreateRequest(shipmentRequest);
         final Result<ShipmentCreateResponse, ErrorCode> result = shipmentPort.ship(request);
 
