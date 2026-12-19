@@ -127,7 +127,8 @@ class ShipmentLifecycleE2ETest extends AbstractE2ETest {
                 E2ERequests.shipment("Mismatch").replace("\"postalCode\": \"40-002\"", "\"postalCode\": \"00-002\""));
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(400);
-        assertThat(response.body()).contains("Recipient city does not match the postal code");
+        assertThat(manager.json(response).get("properties").get("code").asString())
+                .isEqualTo("RECIPIENT_CITY_POSTAL_CODE_MISMATCH");
     }
 
     private JsonNode create(final String recipientLastName) {
