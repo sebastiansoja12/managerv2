@@ -11,7 +11,7 @@
                 <DeviceUserType>SUPPLIER</DeviceUserType>
                 <DeviceType>TERMINAL</DeviceType>
             </DeviceInformation>
-            <HandoverDetails>${handoverDetails}</HandoverDetails>
+            <HandoverDetails>${recipientConfirmation}${handoverDetails}</HandoverDetails>
         </HandoverRequest>
     </soapenv:Body>
 </soapenv:Envelope>

@@ -137,13 +137,25 @@ public final class LogisticsE2EFixture {
         return "<CollectDetail><TrackingNumber>" + trackingNumber.value() + "</TrackingNumber></CollectDetail>";
     }
 
-    public static String courierHandoverRequest(final String courierNumber, final String handoverDetails) {
+    public static String signedHandoverRequest(final String courierNumber, final String handoverDetails) {
+        return handoverRequest(courierNumber,
+                "<RecipientName>Anna Odbiorca</RecipientName><Signature>e2e-recipient-signature</Signature>",
+                handoverDetails);
+    }
+
+    public static String unsignedHandoverRequest(final String courierNumber, final String handoverDetails) {
+        return handoverRequest(courierNumber, "", handoverDetails);
+    }
+
+    private static String handoverRequest(final String courierNumber, final String recipientConfirmation,
+                                          final String handoverDetails) {
         return fillTemplate("soap/handover-request.xml", Map.of(
                 "version", TERMINAL_VERSION,
                 "deviceId", "TL:e2e-courier-" + courierNumber,
                 "username", "e2e.courier." + courierNumber + "@manager.local",
                 "departmentCode", DEPARTMENT_CODE.value(),
                 "pairKey", "e2e-courier-" + courierNumber + "-pair-key",
+                "recipientConfirmation", recipientConfirmation,
                 "handoverDetails", handoverDetails));
     }
 
