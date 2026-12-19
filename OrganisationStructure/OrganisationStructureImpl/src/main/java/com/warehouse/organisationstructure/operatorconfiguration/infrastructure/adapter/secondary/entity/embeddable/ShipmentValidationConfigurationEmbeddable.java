@@ -10,9 +10,6 @@ public class ShipmentValidationConfigurationEmbeddable {
     @Column(name = "shipment_validate_address_data")
     private boolean validateAddressData;
 
-    @Column(name = "shipment_prevent_duplicate_tracking")
-    private boolean preventDuplicateTracking;
-
     @Column(name = "shipment_require_sender_reference")
     private boolean requireSenderReference;
 
@@ -30,7 +27,6 @@ public class ShipmentValidationConfigurationEmbeddable {
         final ShipmentValidationConfigurationEmbeddable embeddable =
                 new ShipmentValidationConfigurationEmbeddable();
         embeddable.validateAddressData = source.isValidateAddressData();
-        embeddable.preventDuplicateTracking = source.isPreventDuplicateTracking();
         embeddable.requireSenderReference = source.isRequireSenderReference();
         embeddable.validatePostalCode = source.isValidatePostalCode();
         return embeddable;
@@ -39,7 +35,6 @@ public class ShipmentValidationConfigurationEmbeddable {
     public ShipmentValidationConfiguration toModel() {
         return new ShipmentValidationConfiguration(
                 validateAddressData,
-                preventDuplicateTracking,
                 requireSenderReference,
                 validatePostalCode
         );
