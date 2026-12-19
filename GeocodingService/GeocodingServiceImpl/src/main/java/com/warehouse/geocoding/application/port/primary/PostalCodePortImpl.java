@@ -4,17 +4,17 @@ import java.util.List;
 import java.util.Optional;
 
 import com.warehouse.commonassets.enumeration.CountryCode;
-import com.warehouse.geocoding.application.port.secondary.PostalCodeRepository;
+import com.warehouse.geocoding.application.service.PostalCodeFinder;
 import com.warehouse.geocoding.domain.vo.PostalCode;
 
 public class PostalCodePortImpl implements PostalCodePort {
 
     private static final int MINIMUM_QUERY_LENGTH = 2;
 
-    private final PostalCodeRepository postalCodeRepository;
+    private final PostalCodeFinder postalCodeFinder;
 
-    public PostalCodePortImpl(final PostalCodeRepository postalCodeRepository) {
-        this.postalCodeRepository = postalCodeRepository;
+    public PostalCodePortImpl(final PostalCodeFinder postalCodeFinder) {
+        this.postalCodeFinder = postalCodeFinder;
     }
 
     @Override
@@ -24,21 +24,14 @@ public class PostalCodePortImpl implements PostalCodePort {
             return List.of();
         }
         if (Character.isDigit(trimmedQuery.charAt(0))) {
-            return postalCodeRepository.findByPostalCodePrefix(withPolishSeparator(trimmedQuery));
+            return postalCodeFinder.findByPostalCodePrefix(trimmedQuery);
         }
-        return postalCodeRepository.findByCityPrefix(trimmedQuery);
+        return postalCodeFinder.findByCityPrefix(trimmedQuery);
     }
 
     @Override
     public Optional<CountryCode> findCountryCode(final String postalCode, final String city) {
-        if (postalCode == null || postalCode.isBlank()) {
-            return Optional.empty();
-        }
-        final String trimmedPostalCode = postalCode.trim();
-        List<PostalCode> postalCodes = postalCodeRepository.findByPostalCode(trimmedPostalCode);
-        if (postalCodes.isEmpty()) {
-            postalCodes = postalCodeRepository.findByPostalCode(withPolishSeparator(trimmedPostalCode));
-        }
+        final List<PostalCode> postalCodes = postalCodeFinder.findByPostalCode(postalCode);
         final List<CountryCode> countryCodes = distinctCountryCodes(postalCodes);
         if (countryCodes.size() == 1) {
             return Optional.of(countryCodes.getFirst());
@@ -52,17 +45,16 @@ public class PostalCodePortImpl implements PostalCodePort {
         return cityCountryCodes.size() == 1 ? Optional.of(cityCountryCodes.getFirst()) : Optional.empty();
     }
 
+    @Override
+    public boolean cityMatches(final String postalCode, final String city) {
+        return postalCodeFinder.findByPostalCode(postalCode).stream()
+                .anyMatch(code -> code.hasCity(city));
+    }
+
     private List<CountryCode> distinctCountryCodes(final List<PostalCode> postalCodes) {
         return postalCodes.stream()
                 .map(PostalCode::countryCode)
                 .distinct()
                 .toList();
-    }
-
-    private String withPolishSeparator(final String postalCode) {
-        if (postalCode.matches("\\d{3,5}")) {
-            return postalCode.substring(0, 2) + "-" + postalCode.substring(2);
-        }
-        return postalCode;
     }
 }
