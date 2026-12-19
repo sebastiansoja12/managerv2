@@ -118,6 +118,53 @@ class DeliveryHandoverPortImplTest {
     }
 
     @Test
+    void shouldRejectHandoverWithoutSignatureAndCodeWhenProofOfDeliveryIsRequired() {
+        givenProofOfDeliveryRequired();
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false, shipment(null)));
+
+        assertEquals(List.of(HandoverResponse.failed(TRACKING_NUMBER, HandoverFailureReason.MISSING_PROOF_OF_DELIVERY)),
+                result.results());
+        verify(shipmentHandoverServicePort, never()).handOver(any(), any(), any());
+    }
+
+    @Test
+    void shouldRejectUncheckedCodeAsProofOfDeliveryWhenOperatorDoesNotRequireCodes() {
+        givenProofOfDeliveryRequired();
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false, shipment(CODE)));
+
+        assertEquals(List.of(HandoverResponse.failed(TRACKING_NUMBER, HandoverFailureReason.MISSING_PROOF_OF_DELIVERY)),
+                result.results());
+        verifyNoInteractions(handoverTokenServicePort);
+    }
+
+    @Test
+    void shouldAcceptSignatureAsProofOfDelivery() {
+        givenProofOfDeliveryRequired();
+        givenHandOver(TRACKING_NUMBER, SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(
+                command("Jan Kowalski", SIGNATURE, false, shipment(null)));
+
+        assertTrue(result.results().getFirst().handedOver());
+    }
+
+    @Test
+    void shouldAcceptConfirmedCodeAsProofOfDelivery() {
+        givenProofOfDeliveryRequired();
+        givenTokenRequired();
+        givenShipment(TRACKING_NUMBER, SHIPMENT_ID);
+        givenRedeem(SHIPMENT_ID, HandoverTokenCheck.CONFIRMED, false);
+        givenHandOver(TRACKING_NUMBER, SHIPMENT_ID);
+
+        final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false, shipment(CODE)));
+
+        assertTrue(result.results().getFirst().handedOver());
+        assertFalse(result.recipientSigned());
+    }
+
+    @Test
     void shouldRequireRecipientNameWhenShipmentIsSigned() {
         givenSignatureRequired(false);
 
@@ -206,7 +253,7 @@ class DeliveryHandoverPortImplTest {
     @Test
     void shouldReportMissingScanBeforeMissingSignature() {
         when(supplierConfigurationServicePort.getSupplierConfigRequirements(PROCESS_ID))
-                .thenReturn(new SupplierConfigRequirements(true, true, true));
+                .thenReturn(new SupplierConfigRequirements(true, true, true, true));
 
         final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false,
                 new HandoverShipment(TRACKING_NUMBER, null, HandoverType.MANUAL),
@@ -493,12 +540,17 @@ class DeliveryHandoverPortImplTest {
 
     private void givenScanRequired(final boolean skipInvalidShipments) {
         when(supplierConfigurationServicePort.getSupplierConfigRequirements(PROCESS_ID))
-                .thenReturn(new SupplierConfigRequirements(false, true, skipInvalidShipments));
+                .thenReturn(new SupplierConfigRequirements(false, true, skipInvalidShipments, false));
     }
 
     private void givenSignatureRequired(final boolean signatureRequired) {
         lenient().when(supplierConfigurationServicePort.getSupplierConfigRequirements(PROCESS_ID))
-                .thenReturn(new SupplierConfigRequirements(signatureRequired, false, false));
+                .thenReturn(new SupplierConfigRequirements(signatureRequired, false, false, false));
+    }
+
+    private void givenProofOfDeliveryRequired() {
+        when(supplierConfigurationServicePort.getSupplierConfigRequirements(PROCESS_ID))
+                .thenReturn(new SupplierConfigRequirements(false, false, false, true));
     }
 
     private void givenTokenRequired() {

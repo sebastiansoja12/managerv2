@@ -48,9 +48,12 @@ public class SupplierConfigurationServiceAdapter implements SupplierConfiguratio
                 .map(OperatorDetails::userId)
                 .flatMap(userId -> findConfiguration(processId, userId))
                 .map(configuration ->
-                        new SupplierConfigRequirements(configuration.isEnabled(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE),
+                        new SupplierConfigRequirements(
+                                configuration.isEnabled(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE),
                                 configuration.isEnabled(SupplierSetting.REQUIRE_DELIVERY_SCAN),
-                                configuration.isEnabled(SupplierSetting.SKIP_INVALID_SHIPMENTS)))
+                                configuration.isEnabled(SupplierSetting.SKIP_INVALID_SHIPMENTS),
+                                configuration.isEnabled(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY))
+                )
                 .orElseThrow(() -> new SupplierConfigurationNotFoundException(ProcessFailureDetails.now(processId,
                         ServiceType.DELIVERY_OPERATION.name(), ServiceType.SUPPLIER_SERVICE_MANAGEMENT.name(),
                                 "Supplier configuration not found")));

@@ -62,7 +62,8 @@ class DeliveryScanValidatorTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void shouldAcceptManualShipmentWhenScanIsNotRequired(final boolean skipInvalidShipments) {
-        final HandoverRequirements requirements = new HandoverRequirements(false, false, false, skipInvalidShipments);
+        final HandoverRequirements requirements = new HandoverRequirements(false, false, false, skipInvalidShipments,
+                false);
 
         assertThat(validator.validate(MANUAL, handover(MANUAL, SCANNED), requirements)).isEmpty();
         assertThat(validator.validate(SCANNED, handover(MANUAL, SCANNED), requirements)).isEmpty();
@@ -91,7 +92,7 @@ class DeliveryScanValidatorTest {
     }
 
     private HandoverRequirements scanRequired(final boolean skipInvalidShipments) {
-        return new HandoverRequirements(false, false, true, skipInvalidShipments);
+        return new HandoverRequirements(false, false, true, skipInvalidShipments, false);
     }
 
     private DeliveryHandover handover(final HandoverShipment... shipments) {

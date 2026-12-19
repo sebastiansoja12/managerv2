@@ -41,6 +41,9 @@ public class DeliveryHandover {
         if (requirements.recipientSignature() && !recipientConfirmation.signed()) {
             return Optional.of(HandoverFailureReason.MISSING_SIGNATURE);
         }
+        if (requirements.proofOfDelivery() && !requirements.handoverToken() && !recipientConfirmation.signed()) {
+            return Optional.of(HandoverFailureReason.MISSING_PROOF_OF_DELIVERY);
+        }
         if (recipientConfirmation.signed() && !recipientConfirmation.hasRecipientName()) {
             return Optional.of(HandoverFailureReason.MISSING_RECIPIENT_NAME);
         }
