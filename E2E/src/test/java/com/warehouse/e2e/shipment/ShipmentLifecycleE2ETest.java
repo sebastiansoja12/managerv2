@@ -121,6 +121,15 @@ class ShipmentLifecycleE2ETest extends AbstractE2ETest {
         assertThat(response.statusCode()).as(response.body()).isEqualTo(400);
     }
 
+    @Test
+    void shouldRejectShipmentWhenRecipientCityDoesNotMatchPostalCode() {
+        final HttpResponse<String> response = manager.post("/shipments",
+                E2ERequests.shipment("Mismatch").replace("\"postalCode\": \"40-002\"", "\"postalCode\": \"00-002\""));
+
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(400);
+        assertThat(response.body()).contains("Recipient city does not match the postal code");
+    }
+
     private JsonNode create(final String recipientLastName) {
         final HttpResponse<String> response = manager.post("/shipments", E2ERequests.shipment(recipientLastName));
         assertThat(response.statusCode()).as("create shipment: %s", response.body()).isEqualTo(200);
