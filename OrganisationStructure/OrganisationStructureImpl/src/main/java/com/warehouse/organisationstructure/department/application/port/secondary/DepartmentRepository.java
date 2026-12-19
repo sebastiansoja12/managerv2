@@ -22,6 +22,8 @@ public interface DepartmentRepository {
 
     List<Department> findAll();
 
+    List<Department> findAllActive();
+
     List<Department> findAllArchived();
 
     Boolean checkExists(final DepartmentCode departmentCode);

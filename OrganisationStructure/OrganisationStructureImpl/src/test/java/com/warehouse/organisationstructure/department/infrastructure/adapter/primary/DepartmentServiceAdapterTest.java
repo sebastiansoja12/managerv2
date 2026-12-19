@@ -3,11 +3,13 @@ package com.warehouse.organisationstructure.department.infrastructure.adapter.pr
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.organisationstructure.department.api.dto.CoordinatesDto;
 import com.warehouse.organisationstructure.department.api.dto.DepartmentDto;
 import com.warehouse.organisationstructure.department.application.port.primary.DepartmentPort;
 import com.warehouse.organisationstructure.department.domain.enumeration.DepartmentType;
 import com.warehouse.organisationstructure.department.domain.model.Department;
 import com.warehouse.organisationstructure.department.domain.vo.Address;
+import com.warehouse.organisationstructure.department.domain.vo.Coordinates;
 import com.warehouse.organisationstructure.department.domain.vo.TaxId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -64,7 +67,22 @@ class DepartmentServiceAdapterTest {
         assertThat(departmentCode).contains(new DepartmentCode("KT1"));
     }
 
+    @Test
+    void shouldReturnActiveDepartments() {
+        when(this.departmentPort.findAllActive()).thenReturn(List.of(
+                department(Department.Status.ACTIVE, new Coordinates(50.29, 18.67))));
+
+        final List<DepartmentDto> departments = this.departmentServiceAdapter.getActiveDepartments();
+
+        assertThat(departments).containsExactly(new DepartmentDto(10L, "KT1", "Gliwice", "Zwycięstwa 1", "44-100",
+                "PL", new CoordinatesDto(50.29, 18.67), "ACTIVE"));
+    }
+
     private static Department departmentWithoutCoordinates() {
+        return department(Department.Status.ARCHIVED, null);
+    }
+
+    private static Department department(final Department.Status status, final Coordinates coordinates) {
         return new Department(
                 DEPARTMENT_ID,
                 new DepartmentCode("KT1"),
@@ -74,8 +92,8 @@ class DepartmentServiceAdapterTest {
                 "08:00-16:00",
                 "kt1@example.com",
                 DepartmentType.BRANCH,
-                Department.Status.ARCHIVED,
-                null,
+                status,
+                coordinates,
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 null,

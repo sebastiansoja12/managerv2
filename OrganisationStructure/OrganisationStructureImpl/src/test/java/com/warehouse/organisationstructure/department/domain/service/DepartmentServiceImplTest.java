@@ -205,6 +205,11 @@ class DepartmentServiceImplTest {
         }
 
         @Override
+        public List<Department> findAllActive() {
+            return List.of();
+        }
+
+        @Override
         public List<Department> findAllArchived() {
             return List.of();
         }

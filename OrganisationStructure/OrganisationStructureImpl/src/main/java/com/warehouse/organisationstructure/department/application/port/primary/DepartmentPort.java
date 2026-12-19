@@ -23,6 +23,8 @@ public interface DepartmentPort {
 
     List<Department> findAll();
 
+    List<Department> findAllActive();
+
     List<Department> findAllArchived();
 
     DepartmentCreateResponse createDepartments(final DepartmentCreateCommand command);

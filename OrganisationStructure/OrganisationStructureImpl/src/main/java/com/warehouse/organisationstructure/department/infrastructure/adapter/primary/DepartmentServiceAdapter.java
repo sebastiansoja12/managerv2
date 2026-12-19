@@ -51,6 +51,14 @@ public class DepartmentServiceAdapter implements DepartmentApiService {
     }
 
     @Override
+    public List<DepartmentDto> getActiveDepartments() {
+        return this.departmentPort.findAllActive()
+                .stream()
+                .map(ResponseMapper::mapToDto)
+                .toList();
+    }
+
+    @Override
     public List<DepartmentDirectoryEntryDto> getDepartmentDirectory() {
         return this.departmentPort.findAll()
                 .stream()

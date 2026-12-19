@@ -78,6 +78,16 @@ public class DepartmentRepositoryImpl implements DepartmentRepository {
     }
 
     @Override
+    public List<Department> findAllActive() {
+        return repository.createCriteria(DepartmentEntity.class)
+                .eq("status", DepartmentEntity.Status.ACTIVE)
+                .list()
+                .stream()
+                .map(DepartmentToModelMapper::map)
+                .toList();
+    }
+
+    @Override
     public List<Department> findAllArchived() {
         final List<DepartmentReadEntity> departments = readRepository.listArchived();
         return departments.stream().map(DepartmentToModelMapper::map).toList();
