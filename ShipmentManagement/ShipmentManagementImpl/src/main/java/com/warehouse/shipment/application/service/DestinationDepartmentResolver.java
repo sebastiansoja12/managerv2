@@ -2,9 +2,9 @@ package com.warehouse.shipment.application.service;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.shipment.application.port.secondary.DestinationDepartmentResolverPort;
+import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
+import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.Address;
-
-import java.util.Optional;
 
 public class DestinationDepartmentResolver {
 
@@ -18,8 +18,12 @@ public class DestinationDepartmentResolver {
         this.destinationCapacityAllocator = destinationCapacityAllocator;
     }
 
-    public Optional<DepartmentId> resolve(final Address recipientAddress) {
-        return this.destinationDepartmentResolverPort.resolve(recipientAddress)
-                .map(this.destinationCapacityAllocator::allocate);
+    public Result<DepartmentId, ErrorCode> resolve(final Address recipientAddress) {
+        final Result<DepartmentId, ErrorCode> department =
+                this.destinationDepartmentResolverPort.resolve(recipientAddress);
+        if (department.isFailure() || department.getSuccess() == null) {
+            return department;
+        }
+        return Result.success(this.destinationCapacityAllocator.allocate(department.getSuccess()));
     }
 }

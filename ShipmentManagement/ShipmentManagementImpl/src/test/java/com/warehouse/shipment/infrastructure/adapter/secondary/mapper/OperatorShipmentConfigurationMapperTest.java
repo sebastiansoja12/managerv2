@@ -41,7 +41,7 @@ class OperatorShipmentConfigurationMapperTest {
     @Test
     void shouldMapShipmentConfigurationDtoToDomainVo() {
         final ShipmentConfigurationDto dto = new ShipmentConfigurationDto(
-                new ShipmentValidationConfigurationDto(false, true, true, false, true, false),
+                new ShipmentValidationConfigurationDto(false, true, false),
                 new ShipmentLabelConfigurationDto(true, true, true, ShipmentLabelFormatDto.ZPL),
                 new ShipmentLimitsDto(50.0, 1.0, 200.0, 100.0, 90.0, 5000.0, true),
                 new ShipmentWorkflowConfigurationDto(
@@ -69,7 +69,7 @@ class OperatorShipmentConfigurationMapperTest {
         final OperatorShipmentConfiguration configuration = mapper.map(dto, new DepartmentCode("PO1"), Set.of());
 
         assertThat(configuration.validationRules().validateAddressData()).isFalse();
-        assertThat(configuration.validationRules().requireRecipientPhone()).isTrue();
+        assertThat(configuration.validationRules().requireSenderReference()).isTrue();
         assertThat(configuration.labelSettings().labelFormat()).isEqualTo(ShipmentLabelFormat.ZPL);
         assertThat(configuration.labelSettings().autoGenerateLabels()).isTrue();
         assertThat(configuration.limits().maxWeight()).isEqualTo(50.0);

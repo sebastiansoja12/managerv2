@@ -149,9 +149,6 @@ public final class OperatorTestFixtures {
         return new ShipmentConfiguration(
                 new ShipmentValidationConfiguration(
                         true,
-                        true,
-                        false,
-                        true,
                         false,
                         true
                 ),
@@ -201,9 +198,6 @@ public final class OperatorTestFixtures {
     public static ShipmentConfiguration updatedShipmentConfiguration() {
         return new ShipmentConfiguration(
                 new ShipmentValidationConfiguration(
-                        false,
-                        true,
-                        true,
                         false,
                         true,
                         false
@@ -364,9 +358,6 @@ public final class OperatorTestFixtures {
     public static ShipmentConfigurationDto shipmentConfigurationDto() {
         return new ShipmentConfigurationDto(
                 new ShipmentValidationConfigurationDto(
-                        true,
-                        true,
-                        false,
                         true,
                         false,
                         true

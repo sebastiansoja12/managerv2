@@ -27,7 +27,6 @@ import com.warehouse.shipment.infrastructure.adapter.primary.validator.ShipmentR
 import com.warehouse.shipment.infrastructure.dto.ShipmentCreateApiRequestDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentCreatedDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentPartyRequestDto;
-import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPort;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
 import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
@@ -41,24 +40,19 @@ public class ShipmentManagementApiServiceAdapter implements ShipmentManagementAp
 
     private final ShipmentRequestMapper requestMapper;
 
-    private final ShipmentConfigurationPort shipmentConfigurationPort;
-
     public ShipmentManagementApiServiceAdapter(final ShipmentPort shipmentPort,
                                                final ShipmentRequestValidator shipmentRequestValidator,
-                                               final ShipmentRequestMapper requestMapper,
-                                               final ShipmentConfigurationPort shipmentConfigurationPort) {
+                                               final ShipmentRequestMapper requestMapper) {
         this.shipmentPort = shipmentPort;
         this.shipmentRequestValidator = shipmentRequestValidator;
         this.requestMapper = requestMapper;
-        this.shipmentConfigurationPort = shipmentConfigurationPort;
     }
 
     @Override
     public ShipmentCreatedDto createShipment(final ShipmentCreateApiRequestDto request) {
         final ShipmentCreateRequestApi shipmentRequest = map(request);
         try {
-            this.shipmentRequestValidator.validateRequest(shipmentRequest,
-                    this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration().validationRules());
+            this.shipmentRequestValidator.validateRequest(shipmentRequest);
         } catch (final ShipmentValidationException exception) {
             throw new IllegalArgumentException(exception.getMessage(), exception);
         }

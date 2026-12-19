@@ -6,10 +6,8 @@ import com.warehouse.shipment.application.port.primary.ShipmentCustomerPort;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
-import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPort;
 import com.warehouse.shipment.domain.exception.BillingCustomerNotActiveException;
 import com.warehouse.shipment.domain.helper.Result;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
 import com.warehouse.shipment.infrastructure.adapter.primary.api.ExternalShipmentCreateRequestApi;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentRequestMapper;
 import com.warehouse.shipment.infrastructure.adapter.primary.validator.ShipmentRequestValidator;
@@ -56,14 +54,11 @@ class ShipmentExternalControllerTest {
         this.shipmentPort = mock(ShipmentPort.class);
         this.shipmentCustomerPort = mock(ShipmentCustomerPort.class);
         this.requestMapper = mock(ShipmentRequestMapper.class);
-        final ShipmentConfigurationPort shipmentConfigurationPort = mock(ShipmentConfigurationPort.class);
-        when(shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration())
-                .thenReturn(OperatorShipmentConfiguration.defaults());
         when(this.shipmentCustomerPort.currentActiveCustomer()).thenReturn(CUSTOMER_ID);
         when(this.requestMapper.mapExternalCreateRequest(any())).thenAnswer(invocation -> new ShipmentCreateCommand());
         this.mockMvc = MockMvcBuilders.standaloneSetup(new ShipmentExternalController(this.shipmentPort,
                         this.shipmentCustomerPort, mock(ShipmentRequestValidator.class), this.requestMapper,
-                        shipmentConfigurationPort, 2, Duration.ofMinutes(10)))
+                        2, Duration.ofMinutes(10)))
                 .build();
     }
 

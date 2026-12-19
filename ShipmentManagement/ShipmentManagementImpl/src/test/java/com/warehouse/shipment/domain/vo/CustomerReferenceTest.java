@@ -15,6 +15,7 @@ class CustomerReferenceTest {
     @Test
     void shouldRejectNullOrBlankValue() {
         assertThrows(IllegalArgumentException.class, () -> new CustomerReference(null));
+        assertThrows(IllegalArgumentException.class, () -> new CustomerReference(""));
         assertThrows(IllegalArgumentException.class, () -> new CustomerReference("  \t"));
     }
 }

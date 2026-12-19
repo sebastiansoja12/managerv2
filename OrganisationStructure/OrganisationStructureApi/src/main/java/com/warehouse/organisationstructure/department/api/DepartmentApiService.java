@@ -15,6 +15,7 @@ import com.warehouse.organisationstructure.department.api.dto.DepartmentAddressD
 
 public interface DepartmentApiService {
     List<DepartmentDto> getAllDepartments();
+    List<DepartmentDto> getActiveDepartments();
 
     int archiveInactiveDepartments();
     List<DepartmentDirectoryEntryDto> getDepartmentDirectory();

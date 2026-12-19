@@ -804,9 +804,6 @@ public final class OperatorMapper {
         }
         return new ShipmentValidationConfiguration(
                 validationConfiguration.validateAddressData(),
-                validationConfiguration.requireRecipientPhone(),
-                validationConfiguration.requireRecipientEmail(),
-                validationConfiguration.preventDuplicateTracking(),
                 validationConfiguration.requireSenderReference(),
                 validationConfiguration.validatePostalCode()
         );
@@ -950,9 +947,6 @@ public final class OperatorMapper {
         }
         return new ShipmentValidationConfigurationDto(
                 configuration.isValidateAddressData(),
-                configuration.isRequireRecipientPhone(),
-                configuration.isRequireRecipientEmail(),
-                configuration.isPreventDuplicateTracking(),
                 configuration.isRequireSenderReference(),
                 configuration.isValidatePostalCode()
         );

@@ -70,6 +70,7 @@ import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentEn
 import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentReadEntity;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.OperatorShipmentConfigurationMapper;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPersistenceMapper;
+import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.DestinationDepartmentRequestMapper;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPricingRequestMapper;
 import com.warehouse.tools.routelog.RouteTrackerLogProperties;
 import com.warehouse.geocoding.api.PostalCodeService;
@@ -166,18 +167,25 @@ public class ShipmentConfiguration {
                                      final ShipmentAddressChangeService shipmentAddressChangeService,
                                      final ShipmentFactory shipmentFactory) {
 		final AddressValidationService addressValidationService = new AddressValidationService();
+		final ShipmentFeatureValidationService shipmentFeatureValidationService = new ShipmentFeatureValidationService();
+		final ShipmentCountryService shipmentCountryService =
+				new ShipmentCountryService(postalCodeServicePort, departmentCountryAvailabilityService);
 		final Logger shipmentPortLogger = LOGGER_FACTORY.getLogger(ShipmentPortImpl.class);
 		return new ShipmentPortImpl(shipmentRepository,
 				shipmentPortLogger,
-				departmentCountryAvailabilityService, shipmentResultFactory,
+				shipmentResultFactory,
 				trackingNumberGenerationService,
 				shipmentConfigurationServicePort,
                 shipmentDeliveryStrategyResolver, shipmentStatusChangeStrategyResolver,
                 domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
-                postalCodeServicePort, shipmentOperatorServicePort, shipmentCreationService,
+                shipmentCountryService, shipmentOperatorServicePort,
+                new ShipmentCreationValidationService(shipmentCountryService, addressValidationService,
+                        shipmentFeatureValidationService, new ShipmentStateValidatorServiceImpl(),
+                        postalCodeServicePort),
+                shipmentCreationService,
                 shipmentAddressChangeService,
                 new ShipmentPaymentService(shipmentRepository, domainEventPublisher, shipmentPortLogger),
-                shipmentFactory, new ShipmentFeatureValidationService());
+                shipmentFactory, shipmentFeatureValidationService);
 	}
 
     @Bean
@@ -221,7 +229,8 @@ public class ShipmentConfiguration {
             final DepartmentApiService departmentApiService,
             final OperatorConfigurationApiService operatorConfigurationApiService) {
         return new DestinationDepartmentResolverAdapter(geocodingCoordinatesService, deliveryAreaApiService,
-                voronoiService, departmentApiService, operatorConfigurationApiService);
+                voronoiService, departmentApiService, operatorConfigurationApiService,
+                new DestinationDepartmentRequestMapper());
     }
 
     @Bean
@@ -419,10 +428,8 @@ public class ShipmentConfiguration {
     public ShipmentManagementApiService shipmentManagementApiService(
             final ShipmentPort shipmentPort,
             final ShipmentRequestValidator shipmentRequestValidator,
-            final ShipmentRequestMapper shipmentRequestMapper,
-            final ShipmentConfigurationPort shipmentConfigurationServicePort) {
-        return new ShipmentManagementApiServiceAdapter(shipmentPort, shipmentRequestValidator, shipmentRequestMapper,
-                shipmentConfigurationServicePort);
+            final ShipmentRequestMapper shipmentRequestMapper) {
+        return new ShipmentManagementApiServiceAdapter(shipmentPort, shipmentRequestValidator, shipmentRequestMapper);
     }
 
     @Bean

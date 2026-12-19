@@ -64,6 +64,17 @@ class ShipmentCreateRequestMapperTest {
     }
 
     @Test
+    void shouldLeaveCustomerReferenceEmptyWhenMissingInCreateRequest() {
+        final ShipmentCreateRequestApi request = new ShipmentCreateRequestApi(
+                person(CountryCode.PL), person(CountryCode.DE), null, null, null, null, null, null, null, null,
+                null, null, null, null, null);
+
+        final ShipmentCreateCommand command = mapper.mapCreateRequest(request);
+
+        assertThat(command.getCustomerReference()).isNull();
+    }
+
+    @Test
     void shouldDeserializeCreateRequestWithPeopleAndServiceOptions() throws JacksonException {
         final String json = """
                 {

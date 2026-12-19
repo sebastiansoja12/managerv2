@@ -18,4 +18,9 @@ public class PostalCodeServiceAdapter implements PostalCodeService {
     public Optional<CountryCode> findCountryCode(final String postalCode, final String city) {
         return postalCodePort.findCountryCode(postalCode, city);
     }
+
+    @Override
+    public boolean cityMatches(final String postalCode, final String city) {
+        return postalCodePort.cityMatches(postalCode, city);
+    }
 }

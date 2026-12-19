@@ -17,6 +17,7 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestTemplate;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
+import com.warehouse.geocoding.api.AddressNotFoundException;
 import com.warehouse.geocoding.domain.vo.Coordinates;
 import com.warehouse.geocoding.domain.vo.GeocodingAddress;
 import com.warehouse.geocoding.domain.vo.GeocodingConfig;
@@ -141,7 +142,7 @@ class GeolocationGeoapifyClientServiceAdapterTest {
                 }
                 """);
 
-        final CoordinatesTechnicalException exception = assertThrows(CoordinatesTechnicalException.class,
+        final AddressNotFoundException exception = assertThrows(AddressNotFoundException.class,
                 () -> adapter.obtainCoordinates(ADDRESS, CONFIG));
 
         assertEquals("Geoapify returned no coordinates for address: Jugosłowiańska 44A, 60-149, Poznań",

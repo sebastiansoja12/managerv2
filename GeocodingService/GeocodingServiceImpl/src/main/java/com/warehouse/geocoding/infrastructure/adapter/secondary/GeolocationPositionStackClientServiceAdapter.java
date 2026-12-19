@@ -8,6 +8,7 @@ import org.springframework.web.client.support.RestGatewaySupport;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
+import com.warehouse.geocoding.api.AddressNotFoundException;
 import com.warehouse.geocoding.domain.vo.Coordinates;
 import com.warehouse.geocoding.application.port.secondary.GeocodingProviderServicePort;
 import com.warehouse.geocoding.domain.vo.GeocodingAddress;
@@ -36,8 +37,12 @@ public class GeolocationPositionStackClientServiceAdapter extends RestGatewaySup
                 getRestTemplate().getForEntity(uri, PositionStackGeocodingResponse.class);
         final PositionStackGeocodingResponse response = responseEntity.getBody();
 
-        if (response == null || response.data() == null || response.data().isEmpty()) {
+        if (response == null || response.data() == null) {
             throw new CoordinatesTechnicalException("Failed to retrieve coordinates from the API.");
+        }
+        if (response.data().isEmpty()) {
+            throw new AddressNotFoundException("PositionStack returned no coordinates for address: "
+                    + address.formattedAddress());
         }
 
         final PositionStackGeocodingResult result = response.data().get(0);
