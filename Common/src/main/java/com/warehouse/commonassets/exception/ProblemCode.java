@@ -211,7 +211,8 @@ public enum ProblemCode {
     VALIDATION_FAILED,
     WRONG_DELIVERY_STATUS,
     WRONG_PROCESS_TYPE,
-    WRONG_USER_ASSIGNED;
+    WRONG_USER_ASSIGNED,
+    SENDER_REFERENCE_REQUIRED;
 
     public static ProblemCode fromName(final String name, final ProblemCode fallback) {
         return Arrays.stream(values())
