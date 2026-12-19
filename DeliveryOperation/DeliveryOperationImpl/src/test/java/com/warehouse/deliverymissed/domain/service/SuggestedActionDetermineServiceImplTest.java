@@ -2,6 +2,7 @@ package com.warehouse.deliverymissed.domain.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 
@@ -21,7 +22,7 @@ class SuggestedActionDetermineServiceImplTest {
     private static final ShipmentId SHIPMENT_ID = new ShipmentId(1L);
     private static final Instant PROPOSED_DATE = Instant.parse("2027-01-10T10:00:00Z");
 
-    private final DeliveryMissedFactory deliveryMissedFactory = new DeliveryMissedFactory();
+    private final DeliveryMissedFactory deliveryMissedFactory = new DeliveryMissedFactory(Clock.systemUTC());
     private final SuggestedActionDetermineServiceImpl suggestedActionDetermineService =
             new SuggestedActionDetermineServiceImpl();
 

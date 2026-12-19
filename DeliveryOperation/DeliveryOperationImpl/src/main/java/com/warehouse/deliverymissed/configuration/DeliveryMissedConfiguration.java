@@ -1,8 +1,6 @@
 package com.warehouse.deliverymissed.configuration;
 
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-
+import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.deliverymissed.application.port.primary.DeliveryMissedPort;
 import com.warehouse.deliverymissed.application.port.primary.DeliveryMissedPortImpl;
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryInstructionServicePort;
@@ -12,13 +10,17 @@ import com.warehouse.deliverymissed.domain.model.DeliveryMissedFactory;
 import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineService;
 import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineServiceImpl;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryInstructionServiceAdapter;
-import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryMissedDetailsReadRepository;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryMissedDetailsRepositoryImpl;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.ShipmentIdentificationServiceAdapter;
+import com.warehouse.deliverymissed.infrastructure.adapter.secondary.entity.DeliveryMissedDetailsEntity;
 import com.warehouse.logisticsdelivery.api.DeliveryManagementApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.xmlconverter.ObjectConvertToStringService;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.time.Clock;
 
 @Configuration
 public class DeliveryMissedConfiguration {
@@ -28,8 +30,9 @@ public class DeliveryMissedConfiguration {
 												 final DeliveryInstructionServicePort deliveryInstructionServicePort,
 												 final DeliveryMissedDetailsRepository deliveryMissedDetailsRepository,
 												 final SuggestedActionDetermineService suggestedActionDetermineService) {
+		final Clock clock = Clock.systemDefaultZone();
 		return new DeliveryMissedPortImpl(shipmentIdentificationServicePort, deliveryInstructionServicePort,
-				deliveryMissedDetailsRepository, new DeliveryMissedFactory(), suggestedActionDetermineService);
+				deliveryMissedDetailsRepository, new DeliveryMissedFactory(clock), suggestedActionDetermineService, clock);
 	}
 
 	@Bean("deliveryMissed.shipmentIdentificationServicePort")
@@ -56,7 +59,7 @@ public class DeliveryMissedConfiguration {
 
 	@Bean
 	public DeliveryMissedDetailsRepository deliveryMissedDetailsRepository(
-			final DeliveryMissedDetailsReadRepository deliveryMissedDetailsReadRepository) {
-		return new DeliveryMissedDetailsRepositoryImpl(deliveryMissedDetailsReadRepository);
+			final OperatorFilteredRepository<DeliveryMissedDetailsEntity> repository) {
+		return new DeliveryMissedDetailsRepositoryImpl(repository);
 	}
 }

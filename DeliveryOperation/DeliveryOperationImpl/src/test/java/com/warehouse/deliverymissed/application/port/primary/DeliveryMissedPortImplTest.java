@@ -2,11 +2,19 @@ package com.warehouse.deliverymissed.application.port.primary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,6 +34,7 @@ import com.warehouse.deliverymissed.application.port.secondary.DeliveryInstructi
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryMissedDetailsRepository;
 import com.warehouse.deliverymissed.application.port.secondary.ShipmentIdentificationServicePort;
 import com.warehouse.deliverymissed.domain.exception.ShipmentNotIdentifiedException;
+import com.warehouse.deliverymissed.domain.model.DeliveryMissed;
 import com.warehouse.deliverymissed.domain.model.DeliveryMissedFactory;
 import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineServiceImpl;
 import com.warehouse.deliverymissed.domain.vo.DeliveryAttemptNumber;
@@ -38,26 +47,64 @@ class DeliveryMissedPortImplTest {
     private static final DeliveryId DELIVERY_ID = new DeliveryId("DLV-MISSED-1");
     private static final ProcessId PROCESS_ID = new ProcessId(UUID.randomUUID());
 
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-20T23:30:00Z"), ZoneId.of("Europe/Warsaw"));
+    private static final Instant START_OF_TODAY = Instant.parse("2026-12-20T23:00:00Z");
+
     private final ShipmentIdentificationServicePort shipmentIdentificationServicePort =
             mock(ShipmentIdentificationServicePort.class);
     private final DeliveryInstructionServicePort deliveryInstructionServicePort = mock(DeliveryInstructionServicePort.class);
     private final DeliveryMissedDetailsRepository deliveryMissedDetailsRepository =
             mock(DeliveryMissedDetailsRepository.class);
+    private final List<DeliveryMissed> savedAttempts = new ArrayList<>();
     private final DeliveryMissedPortImpl deliveryMissedPort = new DeliveryMissedPortImpl(
             shipmentIdentificationServicePort, deliveryInstructionServicePort, deliveryMissedDetailsRepository,
-            new DeliveryMissedFactory(), new SuggestedActionDetermineServiceImpl());
+            new DeliveryMissedFactory(CLOCK), new SuggestedActionDetermineServiceImpl(), CLOCK);
 
     @Test
-    void shouldProcessMissedDeliveryWhenShipmentHasNoDeliveryInstruction() {
-        when(shipmentIdentificationServicePort.findShipmentId(PROCESS_ID, TRACKING_NUMBER)).thenReturn(Optional.of(SHIPMENT_ID));
-        when(deliveryInstructionServicePort.getDeliveryInstructions(PROCESS_ID, List.of(SHIPMENT_ID))).thenReturn(Map.of());
-        when(deliveryMissedDetailsRepository.countAttempts(SHIPMENT_ID)).thenReturn(new DeliveryAttemptNumber(0));
+    void shouldSaveFirstAttemptWhenShipmentHasNoDeliveryInstruction() {
+        givenAttemptsBeforeToday(0);
 
         final DeliveryMissedResponse response = deliveryMissedPort.process(request());
 
         assertEquals(new DeliveryMissedResponse(List.of(new DeliveryMissedResponseDetails(SHIPMENT_ID,
                 SuggestedDeliveryAction.RETRY_NEXT_DAY, new DeliveryAttemptNumber(1), null)), null), response);
-        verify(deliveryMissedDetailsRepository).countAttempts(SHIPMENT_ID);
+        final DeliveryMissed saved = savedAttempts().getFirst();
+        assertEquals(SHIPMENT_ID, saved.shipmentId());
+        assertEquals(new DeliveryAttemptNumber(1), saved.deliveryAttemptNumber());
+        assertEquals(CLOCK.instant(), saved.created());
+    }
+
+    @Test
+    void shouldReturnSameAttemptWithoutSavingWhenReportIsRepeatedTheSameDay() {
+        givenAttemptsBeforeToday(0);
+        when(deliveryMissedDetailsRepository.exists(SHIPMENT_ID, new DeliveryAttemptNumber(1))).thenReturn(true);
+
+        final DeliveryMissedResponse response = deliveryMissedPort.process(request());
+
+        assertEquals(new DeliveryAttemptNumber(1),
+                response.deliveryMissedResponseDetails().getFirst().deliveryAttemptNumber());
+        assertEquals(List.of(), savedAttempts());
+    }
+
+    @Test
+    void shouldSaveNextAttemptWhenPreviousOneWasReportedBeforeToday() {
+        givenAttemptsBeforeToday(1);
+
+        deliveryMissedPort.process(request());
+
+        final List<DeliveryMissed> saved = savedAttempts();
+        assertEquals(1, saved.size());
+        assertEquals(new DeliveryAttemptNumber(2), saved.getFirst().deliveryAttemptNumber());
+    }
+
+    @Test
+    void shouldSaveNothingWhenDeliveryInstructionsCannotBeFetched() {
+        when(shipmentIdentificationServicePort.findShipmentId(PROCESS_ID, TRACKING_NUMBER)).thenReturn(Optional.of(SHIPMENT_ID));
+        when(deliveryInstructionServicePort.getDeliveryInstructions(any(), any())).thenThrow(new IllegalStateException("Boom"));
+
+        assertThrows(IllegalStateException.class, () -> deliveryMissedPort.process(request()));
+
+        verify(deliveryMissedDetailsRepository, never()).saveAll(anyList());
     }
 
     @Test
@@ -67,6 +114,20 @@ class DeliveryMissedPortImplTest {
         assertThrows(ShipmentNotIdentifiedException.class, () -> deliveryMissedPort.process(request()));
 
         verifyNoInteractions(deliveryInstructionServicePort, deliveryMissedDetailsRepository);
+    }
+
+    private void givenAttemptsBeforeToday(final int attempts) {
+        when(shipmentIdentificationServicePort.findShipmentId(PROCESS_ID, TRACKING_NUMBER)).thenReturn(Optional.of(SHIPMENT_ID));
+        when(deliveryInstructionServicePort.getDeliveryInstructions(PROCESS_ID, List.of(SHIPMENT_ID))).thenReturn(Map.of());
+        when(deliveryMissedDetailsRepository.countAttemptsBefore(SHIPMENT_ID, START_OF_TODAY))
+                .thenReturn(new DeliveryAttemptNumber(attempts));
+        doAnswer(invocation -> savedAttempts.addAll(invocation.getArgument(0)))
+                .when(deliveryMissedDetailsRepository).saveAll(anyList());
+    }
+
+    private List<DeliveryMissed> savedAttempts() {
+        verify(deliveryMissedDetailsRepository).saveAll(anyList());
+        return savedAttempts;
     }
 
     private static DeliveryMissedRequest request() {
