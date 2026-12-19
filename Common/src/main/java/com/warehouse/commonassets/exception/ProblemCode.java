@@ -214,7 +214,8 @@ public enum ProblemCode {
     WRONG_USER_ASSIGNED,
     SENDER_REFERENCE_REQUIRED,
     SENDER_CITY_POSTAL_CODE_MISMATCH,
-    RECIPIENT_CITY_POSTAL_CODE_MISMATCH;
+    RECIPIENT_CITY_POSTAL_CODE_MISMATCH,
+    RECIPIENT_ADDRESS_NOT_FOUND;
 
     public static ProblemCode fromName(final String name, final ProblemCode fallback) {
         return Arrays.stream(values())
