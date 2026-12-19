@@ -56,9 +56,11 @@ class ShipmentCreationValidationServiceTest {
                 new ShipmentCountryService(this.postalCodeServicePort,
                         new DepartmentCountryAvailabilityServiceImpl(this.departmentServicePort)),
                 new AddressValidationService(), new ShipmentFeatureValidationService(),
-                new ShipmentStateValidatorServiceImpl());
+                new ShipmentStateValidatorServiceImpl(), this.postalCodeServicePort);
         when(this.postalCodeServicePort.findCountryCode("40-001", "Katowice")).thenReturn(Optional.of(CountryCode.PL));
         when(this.postalCodeServicePort.findCountryCode("10115", "Berlin")).thenReturn(Optional.of(CountryCode.DE));
+        when(this.postalCodeServicePort.cityMatches("40-001", "Katowice")).thenReturn(true);
+        when(this.postalCodeServicePort.cityMatches("10115", "Berlin")).thenReturn(true);
         when(this.departmentServicePort.existsByCountryCode(any())).thenReturn(true);
     }
 
@@ -105,6 +107,32 @@ class ShipmentCreationValidationServiceTest {
         assertThat(failure(configuration(false, OVERSIZED_ALLOWED, ALL_FEATURES)))
                 .isEqualTo(ErrorCode.RECIPIENT_POSTAL_CODE_NOT_FOUND);
         verifyNoInteractions(this.departmentServicePort);
+    }
+
+    @Test
+    void shouldRejectSenderCityNotMatchingPostalCode() {
+        when(this.postalCodeServicePort.cityMatches("40-001", "Katowice")).thenReturn(false);
+
+        assertThat(failure(configuration(false, OVERSIZED_ALLOWED, ALL_FEATURES)))
+                .isEqualTo(ErrorCode.SENDER_CITY_POSTAL_CODE_MISMATCH);
+    }
+
+    @Test
+    void shouldRejectRecipientCityNotMatchingPostalCode() {
+        when(this.postalCodeServicePort.cityMatches("10115", "Berlin")).thenReturn(false);
+
+        assertThat(failure(configuration(false, OVERSIZED_ALLOWED, ALL_FEATURES)))
+                .isEqualTo(ErrorCode.RECIPIENT_CITY_POSTAL_CODE_MISMATCH);
+        verifyNoInteractions(this.departmentServicePort);
+    }
+
+    @Test
+    void shouldAcceptCityNotMatchingPostalCodeWhenRuleIsDisabled() {
+        when(this.postalCodeServicePort.cityMatches(any(), any())).thenReturn(false);
+
+        assertThat(this.service.validate(command(),
+                configuration(new ShipmentValidationRules(true, true, false, false), OVERSIZED_ALLOWED, ALL_FEATURES))
+                .isSuccess()).isTrue();
     }
 
     @Test
@@ -155,9 +183,14 @@ class ShipmentCreationValidationServiceTest {
 
     private OperatorShipmentConfiguration configuration(final boolean requireSenderReference,
                                                         final ShipmentLimits limits, final Set<Feature> features) {
+        return configuration(new ShipmentValidationRules(true, true, requireSenderReference, true), limits, features);
+    }
+
+    private OperatorShipmentConfiguration configuration(final ShipmentValidationRules rules,
+                                                        final ShipmentLimits limits, final Set<Feature> features) {
         final OperatorShipmentConfiguration defaults = OperatorShipmentConfiguration.defaults();
         return new OperatorShipmentConfiguration(
-                new ShipmentValidationRules(true, true, requireSenderReference, true),
+                rules,
                 defaults.labelSettings(), limits, defaults.workflowSettings(), defaults.trackingNumberRule(),
                 defaults.notificationSettings(), defaults.paymentsEnabled(), features);
     }

@@ -1,6 +1,7 @@
 package com.warehouse.shipment.application.service;
 
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
+import com.warehouse.shipment.application.port.secondary.PostalCodeServicePort;
 import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
@@ -21,14 +22,18 @@ public class ShipmentCreationValidationService {
 
     private final ShipmentStateValidatorService shipmentStateValidatorService;
 
+    private final PostalCodeServicePort postalCodeServicePort;
+
     public ShipmentCreationValidationService(final ShipmentCountryService shipmentCountryService,
                                              final AddressValidationService addressValidationService,
                                              final ShipmentFeatureValidationService shipmentFeatureValidationService,
-                                             final ShipmentStateValidatorService shipmentStateValidatorService) {
+                                             final ShipmentStateValidatorService shipmentStateValidatorService,
+                                             final PostalCodeServicePort postalCodeServicePort) {
         this.shipmentCountryService = shipmentCountryService;
         this.addressValidationService = addressValidationService;
         this.shipmentFeatureValidationService = shipmentFeatureValidationService;
         this.shipmentStateValidatorService = shipmentStateValidatorService;
+        this.postalCodeServicePort = postalCodeServicePort;
     }
 
     public Result<ShipmentCandidate, ErrorCode> validate(final ShipmentCreateCommand command,
@@ -49,6 +54,7 @@ public class ShipmentCreationValidationService {
                 command.getRecipient(), ErrorCode.RECIPIENT_POSTAL_CODE_NOT_FOUND);
 
         final ShipmentCandidate shipment = new ShipmentCandidate(command, configuration, sender, recipient);
+        checkPostalCodes(shipment);
         checkAddresses(shipment);
         checkCountries(shipment);
         checkFeatures(shipment);
@@ -59,6 +65,19 @@ public class ShipmentCreationValidationService {
     private void checkSenderReference(final ShipmentCreateCommand command,
                                       final OperatorShipmentConfiguration configuration) {
         rejectOnFailure(configuration.validationRules().validateSenderReference(command.getCustomerReference()));
+    }
+
+    private void checkPostalCodes(final ShipmentCandidate shipment) {
+        if (shipment.configuration().validationRules().validatePostalCode()) {
+            checkCity(shipment.sender(), ErrorCode.SENDER_CITY_POSTAL_CODE_MISMATCH);
+            checkCity(shipment.recipient(), ErrorCode.RECIPIENT_CITY_POSTAL_CODE_MISMATCH);
+        }
+    }
+
+    private void checkCity(final Party party, final ErrorCode mismatch) {
+        if (!this.postalCodeServicePort.cityMatches(party.getPostalCode(), party.getCity())) {
+            throw new ShipmentRequestRejectedException(mismatch);
+        }
     }
 
     private void checkAddresses(final ShipmentCandidate shipment) {

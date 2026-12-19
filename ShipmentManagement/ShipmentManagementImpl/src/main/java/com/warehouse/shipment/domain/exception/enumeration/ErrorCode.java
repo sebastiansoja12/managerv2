@@ -25,7 +25,9 @@ public enum ErrorCode {
     PICKUP_POINTS_NOT_ENABLED(400, "Operator does not offer pickup point shipping"),
     HOME_DELIVERY_NOT_ENABLED(400, "Operator does not offer home delivery"),
     INSURANCE_NOT_ENABLED(400, "Operator does not offer shipment insurance"),
-    SENDER_REFERENCE_REQUIRED(400, "Sender reference is required by the operator");
+    SENDER_REFERENCE_REQUIRED(400, "Sender reference is required by the operator"),
+    SENDER_CITY_POSTAL_CODE_MISMATCH(400, "Sender city does not match the postal code"),
+    RECIPIENT_CITY_POSTAL_CODE_MISMATCH(400, "Recipient city does not match the postal code");
 
     private final int code;
 

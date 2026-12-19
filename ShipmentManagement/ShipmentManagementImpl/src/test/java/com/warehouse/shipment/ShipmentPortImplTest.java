@@ -175,7 +175,8 @@ class ShipmentPortImplTest {
                 this.domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
                 shipmentCountryService, operatorServicePort,
                 new ShipmentCreationValidationService(shipmentCountryService, this.addressValidationService,
-                        shipmentFeatureValidationService, new ShipmentStateValidatorServiceImpl()),
+                        shipmentFeatureValidationService, new ShipmentStateValidatorServiceImpl(),
+                        this.postalCodeServicePort),
                 new ShipmentCreationService(shipmentRepository, new ShipmentFactory(),
                         this.trackingNumberGenerationService, this.shipmentPricingServicePort,
                         this.domainEventPublisher, this.logger),
@@ -187,6 +188,7 @@ class ShipmentPortImplTest {
                 .thenReturn(Result.success(PRICED_SHIPMENT));
         lenient().when(this.postalCodeServicePort.findCountryCode("00-000", "test"))
                 .thenReturn(Optional.of(CountryCode.PL), Optional.of(CountryCode.DE));
+        lenient().when(this.postalCodeServicePort.cityMatches("00-000", "test")).thenReturn(true);
 	}
 
     @Test
