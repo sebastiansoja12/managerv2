@@ -27,7 +27,8 @@ public enum ErrorCode {
     INSURANCE_NOT_ENABLED(400, "Operator does not offer shipment insurance"),
     SENDER_REFERENCE_REQUIRED(400, "Sender reference is required by the operator"),
     SENDER_CITY_POSTAL_CODE_MISMATCH(400, "Sender city does not match the postal code"),
-    RECIPIENT_CITY_POSTAL_CODE_MISMATCH(400, "Recipient city does not match the postal code");
+    RECIPIENT_CITY_POSTAL_CODE_MISMATCH(400, "Recipient city does not match the postal code"),
+    RECIPIENT_ADDRESS_NOT_FOUND(400, "Recipient address not found");
 
     private final int code;
 

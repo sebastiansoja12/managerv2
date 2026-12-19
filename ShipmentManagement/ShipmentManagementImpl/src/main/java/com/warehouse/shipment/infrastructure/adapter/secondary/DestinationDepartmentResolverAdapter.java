@@ -2,23 +2,22 @@ package com.warehouse.shipment.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.geocoding.api.GeocodingAddressDto;
+import com.warehouse.geocoding.api.AddressNotFoundException;
 import com.warehouse.geocoding.api.GeocodingCoordinatesDto;
 import com.warehouse.geocoding.api.GeocodingCoordinatesService;
 import com.warehouse.shipment.application.port.secondary.DestinationDepartmentResolverPort;
+import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
+import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.Address;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.UncoveredPostalCodePolicyDto;
 import com.warehouse.organisationstructure.deliveryarea.api.DeliveryAreaApiService;
-import com.warehouse.organisationstructure.deliveryarea.api.dto.DeliveryLocationDto;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
-import com.warehouse.voronoi.VoronoiRequestDto;
+import com.warehouse.organisationstructure.department.api.dto.DepartmentDto;
+import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.DestinationDepartmentRequestMapper;
 import com.warehouse.voronoi.VoronoiResponseDto;
 import com.warehouse.voronoi.VoronoiService;
-import com.warehouse.voronoi.dto.AddressDto;
-import com.warehouse.voronoi.dto.CoordinatesDto;
-import com.warehouse.voronoi.dto.DepartmentDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,8 +27,6 @@ import java.util.Optional;
 public class DestinationDepartmentResolverAdapter implements DestinationDepartmentResolverPort {
 
     private static final Logger log = LoggerFactory.getLogger(DestinationDepartmentResolverAdapter.class);
-
-    private static final String ACTIVE_STATUS = "ACTIVE";
 
     private final GeocodingCoordinatesService geocodingCoordinatesService;
 
@@ -41,35 +38,42 @@ public class DestinationDepartmentResolverAdapter implements DestinationDepartme
 
     private final OperatorConfigurationApiService operatorConfigurationApiService;
 
+    private final DestinationDepartmentRequestMapper destinationDepartmentRequestMapper;
+
     public DestinationDepartmentResolverAdapter(final GeocodingCoordinatesService geocodingCoordinatesService,
                                                 final DeliveryAreaApiService deliveryAreaApiService,
                                                 final VoronoiService voronoiService,
                                                 final DepartmentApiService departmentApiService,
-                                                final OperatorConfigurationApiService operatorConfigurationApiService) {
+                                                final OperatorConfigurationApiService operatorConfigurationApiService,
+                                                final DestinationDepartmentRequestMapper destinationDepartmentRequestMapper) {
         this.geocodingCoordinatesService = geocodingCoordinatesService;
         this.deliveryAreaApiService = deliveryAreaApiService;
         this.voronoiService = voronoiService;
         this.departmentApiService = departmentApiService;
         this.operatorConfigurationApiService = operatorConfigurationApiService;
+        this.destinationDepartmentRequestMapper = destinationDepartmentRequestMapper;
     }
 
     @Override
-    public Optional<DepartmentId> resolve(final Address recipientAddress) {
+    public Result<DepartmentId, ErrorCode> resolve(final Address recipientAddress) {
         try {
             final GeocodingCoordinatesDto coordinates = this.geocodingCoordinatesService.findCoordinates(
-                    new GeocodingAddressDto(recipientAddress.getCity(), recipientAddress.getStreet(),
-                            recipientAddress.getPostalCode(), recipientAddress.getCountryCode() == null ? null
-                            : recipientAddress.getCountryCode().name()));
+                    this.destinationDepartmentRequestMapper.toGeocodingAddress(recipientAddress));
             if (coordinates == null || coordinates.latitude() == null || coordinates.longitude() == null) {
-                return Optional.empty();
+                return Result.success(null);
             }
-            return this.deliveryAreaApiService.findServingDepartment(
-                            new DeliveryLocationDto(coordinates.latitude(), coordinates.longitude()))
-                    .or(() -> uncoveredAddressDepartment(recipientAddress, coordinates));
+            return Result.success(this.deliveryAreaApiService.findServingDepartment(
+                            this.destinationDepartmentRequestMapper.toDeliveryLocation(coordinates))
+                    .or(() -> uncoveredAddressDepartment(recipientAddress, coordinates))
+                    .orElse(null));
+        } catch (final AddressNotFoundException exception) {
+            log.warn("Recipient address {}, {} was not found", recipientAddress.getPostalCode(),
+                    recipientAddress.getCity());
+            return Result.failure(ErrorCode.RECIPIENT_ADDRESS_NOT_FOUND);
         } catch (final RuntimeException exception) {
             log.error("Destination department lookup failed for {}, {}: {}", recipientAddress.getPostalCode(),
                     recipientAddress.getCity(), exception.getMessage());
-            return Optional.empty();
+            return Result.success(null);
         }
     }
 
@@ -102,29 +106,17 @@ public class DestinationDepartmentResolverAdapter implements DestinationDepartme
 
     private Optional<DepartmentId> nearestDepartment(final Address recipientAddress,
                                                      final GeocodingCoordinatesDto coordinates) {
-        final List<DepartmentDto> departments = this.departmentApiService.getAllDepartments()
-                .stream()
-                .filter(department -> department.status() == null || ACTIVE_STATUS.equals(department.status()))
-                .filter(department -> department.coordinates() != null
-                        && department.coordinates().latitude() != null
-                        && department.coordinates().longitude() != null)
-                .map(department -> new DepartmentDto(department.departmentCode(), department.city(),
-                        department.street(), department.zipCode(), department.countryCode(),
-                        new CoordinatesDto(department.coordinates().latitude(), department.coordinates().longitude())))
-                .toList();
+        final List<DepartmentDto> departments = this.departmentApiService.getActiveDepartments();
         if (departments.isEmpty()) {
             return Optional.empty();
         }
-        final VoronoiResponseDto response = this.voronoiService.findFastestRoute(new VoronoiRequestDto(
-                new AddressDto(recipientAddress.getCity(), recipientAddress.getStreet(), recipientAddress.getPostalCode(),
-                        recipientAddress.getCountryCode()),
-                new CoordinatesDto(coordinates.latitude(), coordinates.longitude()),
-                departments));
+        final VoronoiResponseDto response = this.voronoiService.findFastestRoute(
+                this.destinationDepartmentRequestMapper.toVoronoiRequest(recipientAddress, coordinates, departments));
         if (response == null || response.departmentCode() == null || response.departmentCode().value() == null) {
             return Optional.empty();
         }
         return Optional.ofNullable(this.departmentApiService.getDepartmentByCode(
                         new DepartmentCode(response.departmentCode().value())))
-                .map(department -> department.departmentId() == null ? null : new DepartmentId(department.departmentId()));
+                .map(department -> new DepartmentId(department.departmentId()));
     }
 }

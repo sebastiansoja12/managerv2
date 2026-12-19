@@ -135,7 +135,7 @@ public class ShipmentPortImpl implements ShipmentPort {
 
         final Result<DepartmentId, ErrorCode> targetDepartment =
                 this.shipmentDepartmentResolutionService.resolveTargetDepartmentId(command,
-                        Address.from(shipment.recipient()));
+                        Address.from(shipment.recipient()), shipmentConfiguration.validationRules());
         if (targetDepartment.isFailure()) {
             return Result.failure(targetDepartment.getFailure());
         }

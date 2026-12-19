@@ -70,6 +70,7 @@ import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentEn
 import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentReadEntity;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.OperatorShipmentConfigurationMapper;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPersistenceMapper;
+import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.DestinationDepartmentRequestMapper;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPricingRequestMapper;
 import com.warehouse.tools.routelog.RouteTrackerLogProperties;
 import com.warehouse.geocoding.api.PostalCodeService;
@@ -228,7 +229,8 @@ public class ShipmentConfiguration {
             final DepartmentApiService departmentApiService,
             final OperatorConfigurationApiService operatorConfigurationApiService) {
         return new DestinationDepartmentResolverAdapter(geocodingCoordinatesService, deliveryAreaApiService,
-                voronoiService, departmentApiService, operatorConfigurationApiService);
+                voronoiService, departmentApiService, operatorConfigurationApiService,
+                new DestinationDepartmentRequestMapper());
     }
 
     @Bean

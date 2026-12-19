@@ -189,6 +189,7 @@ class ShipmentPortImplTest {
         lenient().when(this.postalCodeServicePort.findCountryCode("00-000", "test"))
                 .thenReturn(Optional.of(CountryCode.PL), Optional.of(CountryCode.DE));
         lenient().when(this.postalCodeServicePort.cityMatches("00-000", "test")).thenReturn(true);
+        lenient().when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(null));
 	}
 
     @Test
@@ -238,7 +239,7 @@ class ShipmentPortImplTest {
         when(this.departmentCountryAvailabilityService.isCountryAvailable(CountryCode.PL)).thenReturn(true);
         when(this.departmentCountryAvailabilityService.isCountryAvailable(CountryCode.DE)).thenReturn(true);
         when(this.operatorContextProvider.currentDepartmentId()).thenReturn(new DepartmentId(9L));
-        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Optional.of(destinationDepartmentId));
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(destinationDepartmentId));
         when(this.trackingNumberGenerationService.generate(eq(configuration.workflowSettings()),
                 eq(configuration.trackingNumberRule()), any(ShipmentId.class), eq(destinationDepartmentId)))
                 .thenReturn(new TrackingNumber("WR1-100"));
@@ -768,6 +769,22 @@ class ShipmentPortImplTest {
     }
 
     @Test
+    void shouldRejectShipmentWhenRecipientAddressIsNotFound() {
+        when(this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration())
+                .thenReturn(permissiveConfiguration());
+        when(this.departmentCountryAvailabilityService.isCountryAvailable(any())).thenReturn(true);
+        when(this.destinationDepartmentResolver.resolve(any()))
+                .thenReturn(Result.failure(ErrorCode.RECIPIENT_ADDRESS_NOT_FOUND));
+
+        final Result<ShipmentCreateResponse, ErrorCode> result = this.shipmentPort.ship(shipmentCreateCommand());
+
+        assertTrue(result.isFailure());
+        assertEquals(ErrorCode.RECIPIENT_ADDRESS_NOT_FOUND, result.getFailure());
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
+        verifyNoInteractions(this.shipmentPricingServicePort);
+    }
+
+    @Test
     void shouldRejectShipmentWithoutCustomerReferenceWhenSenderReferenceIsRequired() {
         when(this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration())
                 .thenReturn(senderReferenceConfiguration(true));
@@ -900,7 +917,7 @@ class ShipmentPortImplTest {
                 com.warehouse.shipment.domain.vo.Party.builder().firstName("Jan").city("Poznan").build();
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
         when(this.postalCodeServicePort.findCountryCode(null, "Poznan")).thenReturn(Optional.of(CountryCode.PL));
-        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Optional.of(new DepartmentId(8L)));
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(new DepartmentId(8L)));
 
         this.shipmentPort.changePersonTo(newRecipient, PersonType.RECIPIENT, shipmentId());
 
@@ -939,7 +956,7 @@ class ShipmentPortImplTest {
         final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
         final Shipment shipment = shipment();
         when(this.shipmentRepository.findAllByTrackingNumbers(List.of(trackingNumber))).thenReturn(List.of(shipment));
-        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Optional.of(new DepartmentId(3L)));
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(new DepartmentId(3L)));
 
         final ShipmentReturnRequestResult result = this.shipmentPort.findForReturnRequest(trackingNumber).orElseThrow();
 
@@ -951,7 +968,7 @@ class ShipmentPortImplTest {
     void shouldNotFindShipmentForReturnRequestWithoutDestinationDepartment() {
         final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
         when(this.shipmentRepository.findAllByTrackingNumbers(List.of(trackingNumber))).thenReturn(List.of(shipment()));
-        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Optional.empty());
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(null));
 
         assertTrue(this.shipmentPort.findForReturnRequest(trackingNumber).isEmpty());
     }
@@ -1220,7 +1237,7 @@ class ShipmentPortImplTest {
         when(this.departmentServicePort.isActive(archivedOriginDepartmentId)).thenReturn(false);
         final ArgumentCaptor<Address> returnRecipientAddress = ArgumentCaptor.forClass(Address.class);
         when(this.destinationDepartmentResolver.resolve(returnRecipientAddress.capture()))
-                .thenReturn(Optional.of(newDeliveringDepartmentId));
+                .thenReturn(Result.success(newDeliveringDepartmentId));
         when(this.trackingNumberGenerationService.generate(eq(configuration.workflowSettings()),
                 eq(configuration.trackingNumberRule()), any(ShipmentId.class), eq(newDeliveringDepartmentId)))
                 .thenReturn(new TrackingNumber("WR1-RETURN"));
@@ -1247,7 +1264,7 @@ class ShipmentPortImplTest {
         when(this.shipmentReadModelRepository.findDeliveryDetails(shipmentId())).thenReturn(Optional.of(
                 new ShipmentDeliveryDetails(deletedOriginDepartmentId, new DepartmentId(8L), null, null, null)));
         when(this.departmentServicePort.isActive(deletedOriginDepartmentId)).thenReturn(false);
-        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Optional.of(newDeliveringDepartmentId));
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(newDeliveringDepartmentId));
         when(this.trackingNumberGenerationService.generate(eq(configuration.workflowSettings()),
                 eq(configuration.trackingNumberRule()), any(ShipmentId.class), eq(newDeliveringDepartmentId)))
                 .thenReturn(new TrackingNumber("WR1-RETURN"));
@@ -1272,7 +1289,7 @@ class ShipmentPortImplTest {
                 Optional.of(new ShipmentDeliveryDetails(archivedOriginDepartmentId, new DepartmentId(8L), null, null,
                         null)));
         when(this.departmentServicePort.isActive(archivedOriginDepartmentId)).thenReturn(false);
-        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Optional.of(new DepartmentId(9L)));
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(new DepartmentId(9L)));
 
         assertEquals(Optional.of(new DepartmentId(9L)),
                 this.shipmentPort.resolveDerivedDestinationDepartment(returnShipmentId));
