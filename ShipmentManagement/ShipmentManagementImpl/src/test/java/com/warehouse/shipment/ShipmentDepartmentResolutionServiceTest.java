@@ -93,7 +93,7 @@ class ShipmentDepartmentResolutionServiceTest {
                 .thenReturn(Result.failure(ErrorCode.RECIPIENT_ADDRESS_NOT_FOUND));
 
         final Result<DepartmentId, ErrorCode> result = service.resolveTargetDepartmentId(command, RECIPIENT_ADDRESS,
-                new ShipmentValidationRules(false, true, false, true));
+                new ShipmentValidationRules(false, false, true));
 
         assertThat(result.isSuccess()).isTrue();
         assertThat(result.getSuccess()).isNull();

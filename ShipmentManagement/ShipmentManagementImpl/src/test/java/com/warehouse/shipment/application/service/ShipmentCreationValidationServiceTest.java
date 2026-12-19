@@ -131,7 +131,7 @@ class ShipmentCreationValidationServiceTest {
         when(this.postalCodeServicePort.cityMatches(any(), any())).thenReturn(false);
 
         assertThat(this.service.validate(command(),
-                configuration(new ShipmentValidationRules(true, true, false, false), OVERSIZED_ALLOWED, ALL_FEATURES))
+                configuration(new ShipmentValidationRules(true, false, false), OVERSIZED_ALLOWED, ALL_FEATURES))
                 .isSuccess()).isTrue();
     }
 
@@ -183,7 +183,7 @@ class ShipmentCreationValidationServiceTest {
 
     private OperatorShipmentConfiguration configuration(final boolean requireSenderReference,
                                                         final ShipmentLimits limits, final Set<Feature> features) {
-        return configuration(new ShipmentValidationRules(true, true, requireSenderReference, true), limits, features);
+        return configuration(new ShipmentValidationRules(true, requireSenderReference, true), limits, features);
     }
 
     private OperatorShipmentConfiguration configuration(final ShipmentValidationRules rules,

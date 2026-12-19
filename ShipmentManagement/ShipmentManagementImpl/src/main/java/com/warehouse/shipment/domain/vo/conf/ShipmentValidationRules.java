@@ -6,13 +6,12 @@ import com.warehouse.shipment.domain.vo.CustomerReference;
 
 public record ShipmentValidationRules(
         boolean validateAddressData,
-        boolean preventDuplicateTracking,
         boolean requireSenderReference,
         boolean validatePostalCode
 ) {
 
     public static ShipmentValidationRules defaults() {
-        return new ShipmentValidationRules(true, true, false, true);
+        return new ShipmentValidationRules(true, false, true);
     }
 
 

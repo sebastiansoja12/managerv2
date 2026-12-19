@@ -1497,7 +1497,7 @@ class ShipmentPortImplTest {
         final OperatorShipmentConfiguration permissive = permissiveConfiguration();
         final ShipmentValidationRules rules = permissive.validationRules();
         return new OperatorShipmentConfiguration(
-                new ShipmentValidationRules(rules.validateAddressData(), rules.preventDuplicateTracking(),
+                new ShipmentValidationRules(rules.validateAddressData(),
                         requireSenderReference, rules.validatePostalCode()),
                 permissive.labelSettings(),
                 permissive.limits(),

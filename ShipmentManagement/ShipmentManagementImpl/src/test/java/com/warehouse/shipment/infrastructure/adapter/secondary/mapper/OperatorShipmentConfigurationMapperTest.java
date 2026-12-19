@@ -41,7 +41,7 @@ class OperatorShipmentConfigurationMapperTest {
     @Test
     void shouldMapShipmentConfigurationDtoToDomainVo() {
         final ShipmentConfigurationDto dto = new ShipmentConfigurationDto(
-                new ShipmentValidationConfigurationDto(false, false, true, false),
+                new ShipmentValidationConfigurationDto(false, true, false),
                 new ShipmentLabelConfigurationDto(true, true, true, ShipmentLabelFormatDto.ZPL),
                 new ShipmentLimitsDto(50.0, 1.0, 200.0, 100.0, 90.0, 5000.0, true),
                 new ShipmentWorkflowConfigurationDto(
