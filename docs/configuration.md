@@ -72,6 +72,9 @@ own values. Consumers read only the result through `SupplierConfigurationApiServ
   delivery is saved in `delivery_missed_details`, and reports repeated on the same day count as one attempt. The
   response contains the attempt number and the limit. A shipment that has reached the limit is not sent out for
   delivery again; the other shipments in the request are. The courier has to return it to the sender.
+- After a missed delivery the shipment stays `OUT_FOR_DELIVERY` until the department accepts it back on the terminal.
+  Acceptance adds a `DEPOT` step to the delivery and keeps the assigned courier, who can then send the shipment out
+  again. A shipment that has reached the limit can be accepted back too.
 - Preferences: the operator `autoGenerateLabels` is the `AUTO_GENERATE_LABELS` value of every courier who has not
   chosen their own, and a courier value overrides it. Resetting a courier configuration restores the operator value.
 - Only values chosen by the courier are stored. Operator and policy values are applied on read, so a courier follows
