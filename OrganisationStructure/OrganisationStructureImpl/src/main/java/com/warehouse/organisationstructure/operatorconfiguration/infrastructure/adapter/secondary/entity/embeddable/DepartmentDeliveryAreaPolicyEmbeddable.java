@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DeliveryAreaMode;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentDeliveryAreaPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentDeliveryAreaPolicy;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.UncoveredPostalCodePolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Embedded;

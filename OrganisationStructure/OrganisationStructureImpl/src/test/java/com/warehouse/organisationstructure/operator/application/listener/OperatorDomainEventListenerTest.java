@@ -41,7 +41,7 @@ import com.warehouse.organisationstructure.operator.application.port.secondary.O
 import com.warehouse.organisationstructure.operator.application.service.OperatorService;
 import com.warehouse.organisationstructure.operator.application.service.OperatorServiceImpl;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.OperatorConfigurationRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationServiceImpl;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorContextServiceAdapter;

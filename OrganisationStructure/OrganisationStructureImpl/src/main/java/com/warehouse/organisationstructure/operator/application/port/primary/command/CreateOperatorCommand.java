@@ -3,7 +3,7 @@ package com.warehouse.organisationstructure.operator.application.port.primary.co
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorDetails;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorGeocodingConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 
 import java.time.LocalDate;
 

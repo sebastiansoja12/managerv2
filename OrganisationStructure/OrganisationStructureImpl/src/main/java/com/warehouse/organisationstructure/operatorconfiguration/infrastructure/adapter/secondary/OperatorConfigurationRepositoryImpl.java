@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.OperatorConfigurationRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache.OperatorConfigurationCache;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.mapper.OperatorConfigurationMapper;

@@ -9,7 +9,7 @@ import com.warehouse.organisationstructure.api.dto.UncoveredPostalCodePolicyDto;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.mapper.OperatorConfigurationDtoMapper;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DeliveryAreaMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurationOverride;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurations;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfigurations;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DepartmentWorkTransferMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.UncoveredPostalCodePolicy;
 

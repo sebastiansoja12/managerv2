@@ -4,7 +4,7 @@ import com.warehouse.organisationstructure.operator.application.service.Operator
 import com.warehouse.organisationstructure.operator.application.service.OperatorIdAllocator;
 import com.warehouse.organisationstructure.operator.application.service.OperatorProvisioningDetailsAssembler;
 import java.time.Clock;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
 import com.warehouse.organisationstructure.operator.application.service.OperatorConfigurationResolver;

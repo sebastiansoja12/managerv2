@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CourierAssignmentDateField;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CourierAssignmentWindowType;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentCourierAssignmentPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentCourierAssignmentPolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

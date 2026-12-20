@@ -4,7 +4,7 @@ import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.api.dto.OperatorConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLimitsDto;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

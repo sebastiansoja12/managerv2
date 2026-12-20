@@ -1,5 +1,12 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentCapacityPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConnectionPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentCourierAssignmentPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentDeliveryAreaPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentLifecyclePolicy;
+
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DeliveryAreaMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DepartmentWorkTransferMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.UncoveredPostalCodePolicy;

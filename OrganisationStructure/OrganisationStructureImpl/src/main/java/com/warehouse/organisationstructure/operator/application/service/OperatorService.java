@@ -7,7 +7,7 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
 import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 
 public interface OperatorService {
 

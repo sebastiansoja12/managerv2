@@ -17,7 +17,7 @@ import com.warehouse.organisationstructure.operator.domain.event.OperatorCreated
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
 import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 
 public class OperatorServiceImpl implements OperatorService {
 

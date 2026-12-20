@@ -4,9 +4,9 @@ import com.warehouse.organisationstructure.deliveryarea.application.port.seconda
 import com.warehouse.organisationstructure.deliveryarea.domain.vo.DeliveryAreaPolicies;
 import com.warehouse.organisationstructure.deliveryarea.domain.vo.DeliveryAreaRules;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DeliveryAreaMode;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurations;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentDeliveryAreaPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfigurations;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentDeliveryAreaPolicy;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
 
 import java.util.Map;

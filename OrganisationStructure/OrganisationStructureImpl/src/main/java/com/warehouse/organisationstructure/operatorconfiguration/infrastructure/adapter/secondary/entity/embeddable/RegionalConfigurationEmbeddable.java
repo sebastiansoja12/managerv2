@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CurrencyCode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.LengthUnit;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.RegionalConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.RegionalConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.RegionalDateFormat;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.WeightUnit;
 import jakarta.persistence.Column;

@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
 import org.junit.jupiter.api.Test;
 

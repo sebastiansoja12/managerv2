@@ -5,8 +5,8 @@ import com.warehouse.organisationstructure.department.application.port.secondary
 import com.warehouse.organisationstructure.department.domain.model.Department;
 import com.warehouse.organisationstructure.department.domain.vo.Coordinates;
 import com.warehouse.organisationstructure.department.domain.vo.DepartmentCapacity;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentCapacityPolicy;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurations;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentCapacityPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfigurations;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
 
 import java.util.List;

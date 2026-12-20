@@ -3,7 +3,7 @@ package com.warehouse.organisationstructure.operator.application.port.secondary;
 import java.util.Optional;
 
 import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 
 public interface OperatorConfigurationServicePort {
 

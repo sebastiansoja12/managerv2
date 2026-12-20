@@ -4,7 +4,7 @@ import java.util.Optional;
 
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
 
 public class OperatorConfigurationServiceAdapter implements OperatorConfigurationServicePort {

@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DefaultShipmentStatus;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ServiceLevel;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentWorkflowConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentWorkflowConfiguration;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

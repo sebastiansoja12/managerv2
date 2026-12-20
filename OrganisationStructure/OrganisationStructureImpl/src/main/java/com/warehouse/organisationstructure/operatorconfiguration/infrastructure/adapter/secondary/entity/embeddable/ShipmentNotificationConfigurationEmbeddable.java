@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.NotificationChannel;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentNotificationConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentNotificationConfiguration;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

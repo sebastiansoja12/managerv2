@@ -1,11 +1,11 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentDeliveryConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentReturnConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentPaymentConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentSlaConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentDataRetentionConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentDeliveryConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentReturnConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentPaymentConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentSlaConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentDataRetentionConfiguration;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Embeddable;
 

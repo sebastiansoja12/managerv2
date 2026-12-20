@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.PickupPointLifecyclePolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.PickupPointLifecyclePolicy;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.SuspendedPickupPointShipmentPolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

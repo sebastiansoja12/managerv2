@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberDateFormat;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberPrefixMode;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberRule;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.TrackingNumberRule;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberSource;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

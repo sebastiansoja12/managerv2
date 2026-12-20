@@ -3,8 +3,8 @@ package com.warehouse.organisationstructure.department.infrastructure.adapter.se
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.organisationstructure.department.application.port.secondary.DepartmentStatusPolicyServicePort;
 import com.warehouse.organisationstructure.department.domain.vo.DepartmentStatusPolicy;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentLifecyclePolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentLifecyclePolicy;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DepartmentWorkTransferMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
 

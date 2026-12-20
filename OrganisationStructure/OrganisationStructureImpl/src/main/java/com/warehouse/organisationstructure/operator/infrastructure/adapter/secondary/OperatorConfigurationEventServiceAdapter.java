@@ -6,7 +6,7 @@ import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPubl
 import com.warehouse.organisationstructure.api.event.OperatorCreatedIntegrationEvent;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationEventServicePort;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.mapper.OperatorConfigurationDtoMapper;
 
 public class OperatorConfigurationEventServiceAdapter implements OperatorConfigurationEventServicePort {

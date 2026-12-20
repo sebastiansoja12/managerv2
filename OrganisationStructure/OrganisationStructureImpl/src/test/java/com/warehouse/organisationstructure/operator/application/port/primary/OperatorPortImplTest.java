@@ -18,7 +18,7 @@ import com.warehouse.organisationstructure.operator.application.service.Operator
 import com.warehouse.organisationstructure.operator.application.port.primary.command.CreateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.model.OperatorFactory;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorConfigurationServiceAdapter;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorChangedEvent;

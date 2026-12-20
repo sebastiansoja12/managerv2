@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DuplicateScanPolicy;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ScanErrorFeedback;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.SortingConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.SortingConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.UnresolvedDestinationPolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
