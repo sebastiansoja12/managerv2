@@ -286,7 +286,7 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Override
     @Transactional
     public DeliverySnapshot finishDelivery(final DeliveryId deliveryId) {
-        return this.deliveryCompletionService.finish(this.deliveryFinder.get(deliveryId), null);
+        return this.deliveryCompletionService.finish(this.deliveryFinder.get(deliveryId), null, null);
     }
 
     @Override
@@ -303,7 +303,8 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Transactional
     public void completeHandedOverDelivery(final CompleteHandedOverDeliveryCommand command) {
         this.deliveryFinder.findActiveShipmentDelivery(command.shipmentId()).ifPresentOrElse(
-                delivery -> this.deliveryCompletionService.finish(delivery, command.signatureId()),
+                delivery -> this.deliveryCompletionService.finish(delivery, command.signatureId(),
+                        command.handoverReceipt()),
                 () -> log.info("Shipment {} was handed over but has no active delivery to complete",
                         command.shipmentId().getValue()));
     }

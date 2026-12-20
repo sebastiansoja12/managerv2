@@ -1,6 +1,7 @@
 package com.warehouse.logisticsdelivery.domain.model;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryCommentCode;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryDerivationType;
@@ -339,14 +340,14 @@ public class Delivery {
     }
 
     public void complete(final SupplierId supplierId, final UserId userId, final DepartmentId departmentId) {
-        complete(supplierId, userId, departmentId, null);
+        complete(supplierId, userId, departmentId, null, null);
     }
 
     public void complete(final SupplierId supplierId, final UserId userId, final DepartmentId departmentId,
-                         final SignatureId signatureId) {
+                         final SignatureId signatureId, final HandoverReceipt handoverReceipt) {
         ensureCanBeModified();
         final DeliveryStep completionStep = DeliveryStep.complete(deliveryId, supplierId, userId, departmentId,
-                deliverySteps.size());
+                handoverReceipt, deliverySteps.size());
         completionStep.attachSignature(signatureId);
         addStep(completionStep);
         markAsCompleted();

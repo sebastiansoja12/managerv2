@@ -1,6 +1,8 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.kafka;
 
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import tools.jackson.databind.json.JsonMapper;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PickupPointId;
@@ -229,33 +231,37 @@ class ShipmentDeliveryEventListenerTest {
     void shouldCompleteDeliveryWhenShipmentWasHandedOverWithSignature() throws Exception {
         final DeliveryPort deliveryPort = mock(DeliveryPort.class);
 
-        listener(deliveryPort).handle(handedOver("{\"value\": 55}"));
+        listener(deliveryPort).handle(handedOver("{\"value\": 55}",
+                "{\"handoverPlace\": \"NEIGHBOUR\", \"receivedBy\": \"Ewa Sąsiadka\", \"note\": \"nr 5\"}"));
 
         verify(deliveryPort).completeHandedOverDelivery(
-                new CompleteHandedOverDeliveryCommand(new ShipmentId(42L), new SignatureId(55L)));
+                new CompleteHandedOverDeliveryCommand(new ShipmentId(42L), new SignatureId(55L),
+                        new HandoverReceipt(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5")));
     }
 
     @Test
     void shouldCompleteDeliveryWhenShipmentWasHandedOverWithoutSignature() throws Exception {
         final DeliveryPort deliveryPort = mock(DeliveryPort.class);
 
-        listener(deliveryPort).handle(handedOver("null"));
+        listener(deliveryPort).handle(handedOver("null", "null"));
 
         verify(deliveryPort).completeHandedOverDelivery(
-                new CompleteHandedOverDeliveryCommand(new ShipmentId(42L), null));
+                new CompleteHandedOverDeliveryCommand(new ShipmentId(42L), null, null));
     }
 
-    private static ShipmentHandedOverIntegrationEvent handedOver(final String signatureId) throws Exception {
+    private static ShipmentHandedOverIntegrationEvent handedOver(final String signatureId, final String handoverReceipt)
+            throws Exception {
         return JsonMapper.builder().configureForJackson2().build().readValue("""
                 {
                   "shipmentId": {"value": 42},
                   "signatureId": %s,
+                  "handoverReceipt": %s,
                   "handedOverAt": "2026-12-14T10:00:00Z",
                   "operatorId": {"value": 7},
                   "userId": {"value": 42},
                   "departmentId": {"value": 12}
                 }
-                """.formatted(signatureId), ShipmentHandedOverIntegrationEvent.class);
+                """.formatted(signatureId, handoverReceipt), ShipmentHandedOverIntegrationEvent.class);
     }
 
     private static ShipmentDeliveryEventListener listener(final DeliveryPort deliveryPort) {

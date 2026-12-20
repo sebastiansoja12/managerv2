@@ -1,6 +1,8 @@
 package com.warehouse.logisticsdelivery.application.port.primary;
 
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.commonassets.identificator.DeliveryId;
@@ -80,6 +82,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class DeliveryPortImplTest {
+
+    private static final HandoverReceipt NEIGHBOUR_RECEIPT =
+            new HandoverReceipt(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5");
 
     private DeliveryRepository deliveryRepository;
     private ShipmentServicePort shipmentServicePort;
@@ -811,7 +816,7 @@ class DeliveryPortImplTest {
 
         assertThat(snapshot.status()).isEqualTo(DeliveryLifecycleStatus.COMPLETED);
         assertThat(publishedEvent(DeliveryCompleted.class).getSnapshot()).isEqualTo(snapshot);
-        verify(this.shipmentServicePort).markDelivered(new ShipmentId(10L));
+        verify(this.shipmentServicePort).markDelivered(new ShipmentId(10L), null);
     }
 
     @Test
@@ -828,15 +833,17 @@ class DeliveryPortImplTest {
 
         this.deliveryPort.registerRecipientSignature(
                 new RegisterRecipientSignatureCommand(shipmentId, signatureId, "Jan Kowalski", "<svg/>"));
-        this.deliveryPort.completeHandedOverDelivery(new CompleteHandedOverDeliveryCommand(shipmentId, signatureId));
+        this.deliveryPort.completeHandedOverDelivery(new CompleteHandedOverDeliveryCommand(shipmentId, signatureId,
+                NEIGHBOUR_RECEIPT));
 
         verify(this.signatureRepository).save(signature.capture());
         when(this.signatureRepository.findById(signatureId)).thenReturn(Optional.of(signature.getValue()));
         assertThat(signature.getValue().getSignatureId()).isEqualTo(signatureId);
         assertThat(signature.getValue().getSignerName()).isEqualTo("Jan Kowalski");
         assertThat(delivery.getStatus()).isEqualTo(DeliveryLifecycleStatus.COMPLETED);
+        assertThat(delivery.snapshot().deliverySteps().getLast().handoverReceipt()).isEqualTo(NEIGHBOUR_RECEIPT);
         assertThat(this.deliveryPort.findSignature(delivery.getDeliveryId())).contains(signature.getValue());
-        verify(this.shipmentServicePort).markDelivered(shipmentId);
+        verify(this.shipmentServicePort).markDelivered(shipmentId, NEIGHBOUR_RECEIPT);
     }
 
     @Test
@@ -846,10 +853,10 @@ class DeliveryPortImplTest {
         when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
                 .thenReturn(Optional.of(delivery));
 
-        this.deliveryPort.completeHandedOverDelivery(new CompleteHandedOverDeliveryCommand(shipmentId, null));
+        this.deliveryPort.completeHandedOverDelivery(new CompleteHandedOverDeliveryCommand(shipmentId, null, null));
 
         assertThat(delivery.getStatus()).isEqualTo(DeliveryLifecycleStatus.COMPLETED);
-        verify(this.shipmentServicePort).markDelivered(shipmentId);
+        verify(this.shipmentServicePort).markDelivered(shipmentId, null);
     }
 
     @Test
@@ -858,10 +865,10 @@ class DeliveryPortImplTest {
         when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
                 .thenReturn(Optional.empty());
 
-        this.deliveryPort.completeHandedOverDelivery(new CompleteHandedOverDeliveryCommand(shipmentId, null));
+        this.deliveryPort.completeHandedOverDelivery(new CompleteHandedOverDeliveryCommand(shipmentId, null, null));
 
         verify(this.deliveryRepository, never()).createOrUpdate(any());
-        verify(this.shipmentServicePort, never()).markDelivered(any());
+        verify(this.shipmentServicePort, never()).markDelivered(any(), any());
         verifyNoInteractions(this.domainEventPublisher);
     }
 
@@ -889,7 +896,7 @@ class DeliveryPortImplTest {
 
         this.deliveryPort.finishDelivery(delivery.getDeliveryId());
 
-        verify(this.shipmentServicePort, never()).markDelivered(any());
+        verify(this.shipmentServicePort, never()).markDelivered(any(), any());
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.warehouse.logisticsdelivery.domain.model;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryCommentCode;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryStepOutcome;
@@ -26,6 +27,7 @@ public class DeliveryStep {
 	private DeliveryCommentCode commentCode;
 	private String failureReason;
 	private String token;
+	private HandoverReceipt handoverReceipt;
 	private int deliveryStep;
 
 	public DeliveryStep(final DeliveryStepId id, final DeliveryId deliveryId,
@@ -58,7 +60,7 @@ public class DeliveryStep {
 						final SignatureId signatureId, final UserId userId, final SupplierId supplierId,
 						final DepartmentId departmentId, final VehicleId vehicleId,
 						final String comment, final DeliveryCommentCode commentCode, final String failureReason,
-						final String token, final int deliverySteps) {
+						final String token, final HandoverReceipt handoverReceipt, final int deliverySteps) {
 
 		this.id = id;
 		this.deliveryId = deliveryId;
@@ -74,6 +76,7 @@ public class DeliveryStep {
 		this.commentCode = commentCode;
 		this.failureReason = failureReason;
 		this.token = token;
+		this.handoverReceipt = handoverReceipt;
 		this.deliveryStep = deliverySteps + 1;
 	}
 
@@ -81,7 +84,7 @@ public class DeliveryStep {
 			final SignatureId signatureId, final String comment, final UserId userId) {
 
 		return new DeliveryStep(DeliveryStepId.generate(), deliveryId, createdAt, DeliveryStepOutcome.IN_PROGRESS,
-				DeliveryStatus.DEPOT, signatureId, userId, null, null, null, comment, null, null, null, 0);
+				DeliveryStatus.DEPOT, signatureId, userId, null, null, null, comment, null, null, null, null, 0);
 	}
 
 	public static DeliveryStep attempt(final DeliveryId deliveryId, final DeliveryStatus deliveryStatus, final UserId userId,
@@ -92,7 +95,7 @@ public class DeliveryStep {
 		final String failureReason = outcome == DeliveryStepOutcome.FAILED ? comment : null;
 
 		return new DeliveryStep(DeliveryStepId.generate(), deliveryId, LocalDateTime.now(), outcome, deliveryStatus,
-				null, userId, supplierId, departmentId, vehicleId, comment, null, failureReason, token, deliverySteps);
+				null, userId, supplierId, departmentId, vehicleId, comment, null, failureReason, token, null, deliverySteps);
 	}
 
 	public static DeliveryStep attempt(final DeliveryId deliveryId, final DeliveryStatus deliveryStatus, final UserId userId,
@@ -101,7 +104,7 @@ public class DeliveryStep {
 
 		return new DeliveryStep(DeliveryStepId.generate(), deliveryId, LocalDateTime.now(), outcome(deliveryStatus),
 				deliveryStatus, null, userId, supplierId, departmentId, vehicleId, null, commentCode, null, null,
-				deliverySteps);
+				null, deliverySteps);
 	}
 
 	private static DeliveryStepOutcome outcome(final DeliveryStatus deliveryStatus) {
@@ -119,12 +122,12 @@ public class DeliveryStep {
 	}
 
 	public static DeliveryStep complete(final DeliveryId deliveryId, final SupplierId supplierId, final UserId userId,
-			final DepartmentId departmentId, final int deliverySteps) {
+			final DepartmentId departmentId, final HandoverReceipt handoverReceipt, final int deliverySteps) {
 		final DeliveryStepOutcome outcome = outcome(DeliveryStatus.DELIVERED);
 		return new DeliveryStep(DeliveryStepId.generate(), deliveryId, LocalDateTime.now(), outcome,
 				DeliveryStatus.DELIVERED, null, userId,
 				supplierId, departmentId, null, null, null, null, null,
-				deliverySteps);
+				handoverReceipt, deliverySteps);
 	}
 
 	void changeComment(final String comment) {
@@ -173,7 +176,7 @@ public class DeliveryStep {
 
 	public DeliveryStepSnapshot snapshot() {
 		return new DeliveryStepSnapshot(id, deliveryId, deliveryStep, attemptedAt, outcome, deliveryStatus, signatureId,
-				userId, supplierId, departmentId, vehicleId, comment, commentCode, failureReason, token);
+				userId, supplierId, departmentId, vehicleId, comment, commentCode, failureReason, token, handoverReceipt);
 	}
 
 	public DeliveryStepId id() {
@@ -230,6 +233,10 @@ public class DeliveryStep {
 
 	public String token() {
 		return token;
+	}
+
+	public HandoverReceipt handoverReceipt() {
+		return handoverReceipt;
 	}
 
 	public int deliveryStep() {

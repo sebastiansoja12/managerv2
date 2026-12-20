@@ -1,5 +1,7 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.kafka;
 
+import java.util.Optional;
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CompleteHandedOverDeliveryCommand;
@@ -62,7 +64,11 @@ public class ShipmentDeliveryEventListener {
     @IntegrationEventListener(group = "logistics-orchestrator")
     public void handle(final ShipmentHandedOverIntegrationEvent event) {
         deliveryPort.completeHandedOverDelivery(
-                new CompleteHandedOverDeliveryCommand(event.shipmentId(), event.signatureId()));
+                new CompleteHandedOverDeliveryCommand(event.shipmentId(), event.signatureId(),
+                        Optional.ofNullable(event.handoverReceipt())
+                                .map(receipt -> new HandoverReceipt(receipt.handoverPlace(), receipt.receivedBy(),
+                                        receipt.note()))
+                                .orElse(null)));
     }
 
     @IntegrationEventListener(group = "logistics-orchestrator")

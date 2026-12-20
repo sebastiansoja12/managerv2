@@ -93,10 +93,10 @@ public final class CourierAssignmentFixture {
         final DeliveryId id = new DeliveryId(deliveryId);
         final DeliveryStep created = new DeliveryStep(DeliveryStepId.generate(), id, CREATED_AT,
                 DeliveryStepOutcome.IN_PROGRESS, DeliveryStatus.DEPOT, null, USER_ID, null, ORIGIN_DEPARTMENT_ID,
-                null, null, null, null, null, 0);
+                null, null, null, null, null, null, 0);
         final DeliveryStep arrived = new DeliveryStep(DeliveryStepId.generate(), id, ARRIVED_AT,
                 DeliveryStepOutcome.IN_PROGRESS, lastStepStatus, null, USER_ID, null, lastDepartment, null, null,
-                null, null, null, 1);
+                null, null, null, null, 1);
         return new Delivery(id, DeliveryTarget.shipment(shipmentId), shipmentId, DeliveryType.OUTBOUND,
                 List.of(created, arrived), CREATED_AT, supplierId, null, DeliveryStatus.DEPOT,
                 DeliveryLifecycleStatus.MODIFIED, ORIGIN_DEPARTMENT_ID, DESTINATION_DEPARTMENT_ID, lastDepartment,
