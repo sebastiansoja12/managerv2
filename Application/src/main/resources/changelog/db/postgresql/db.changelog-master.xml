@@ -181,4 +181,5 @@
     <include file="changes/2026-12-19-operator-duplicate-tracking-setting-removed.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-20-delivery-missed-details-operator-and-unique-attempt.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-20-delivery-step-handover-place.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-20-delivered-mail-handover-receipt.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

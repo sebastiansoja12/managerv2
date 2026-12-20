@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-20-postgresql-data-mail-templates-delivered-handover-receipt" author="s-soja">
+        <update tableName="mail_templates">
+            <column name="body"><![CDATA[Dzień dobry{{#firstName}} {{firstName}}{{/firstName}},
+
+Twoja przesyłka została doręczona. Dziękujemy!{{#handedToNeighbour}}
+
+Kurier przekazał przesyłkę sąsiadowi: {{handoverReceivedBy}}.{{/handedToNeighbour}}{{#leftInSafePlace}}
+
+Kurier zostawił przesyłkę w bezpiecznym miejscu.{{/leftInSafePlace}}{{#handoverNote}}
+Wskazówka kuriera: {{handoverNote}}{{/handoverNote}}
+
+Numer przesyłki: {{trackingNumber}}{{#trackingUrl}}
+Śledź przesyłkę: {{trackingUrl}}{{/trackingUrl}}
+
+Pozdrawiamy,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <where>template_key = 'shipment.delivered.recipient' AND locale = 'pl'</where>
+        </update>
+        <update tableName="mail_templates">
+            <column name="body"><![CDATA[Hello{{#firstName}} {{firstName}}{{/firstName}},
+
+Your shipment has been delivered. Thank you!{{#handedToNeighbour}}
+
+The courier handed the shipment to your neighbour: {{handoverReceivedBy}}.{{/handedToNeighbour}}{{#leftInSafePlace}}
+
+The courier left the shipment in a safe place.{{/leftInSafePlace}}{{#handoverNote}}
+Courier's note: {{handoverNote}}{{/handoverNote}}
+
+Tracking number: {{trackingNumber}}{{#trackingUrl}}
+Track your shipment: {{trackingUrl}}{{/trackingUrl}}
+
+Kind regards,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <where>template_key = 'shipment.delivered.recipient' AND locale = 'en'</where>
+        </update>
+        <update tableName="mail_templates">
+            <column name="body"><![CDATA[Guten Tag{{#firstName}} {{firstName}}{{/firstName}},
+
+Ihre Sendung wurde zugestellt. Vielen Dank!{{#handedToNeighbour}}
+
+Der Zusteller hat die Sendung Ihrem Nachbarn übergeben: {{handoverReceivedBy}}.{{/handedToNeighbour}}{{#leftInSafePlace}}
+
+Der Zusteller hat die Sendung an einem sicheren Ort abgelegt.{{/leftInSafePlace}}{{#handoverNote}}
+Hinweis des Zustellers: {{handoverNote}}{{/handoverNote}}
+
+Sendungsnummer: {{trackingNumber}}{{#trackingUrl}}
+Sendung verfolgen: {{trackingUrl}}{{/trackingUrl}}
+
+Mit freundlichen Grüßen
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <where>template_key = 'shipment.delivered.recipient' AND locale = 'de'</where>
+        </update>
+        <update tableName="mail_templates">
+            <column name="body"><![CDATA[Dzień dobry{{#firstName}} {{firstName}}{{/firstName}},
+
+Twoja przesyłka została doręczona do odbiorcy {{recipientFirstName}} {{recipientLastName}}.{{#handedToNeighbour}}
+
+Kurier przekazał przesyłkę sąsiadowi odbiorcy: {{handoverReceivedBy}}.{{/handedToNeighbour}}{{#leftInSafePlace}}
+
+Kurier zostawił przesyłkę w bezpiecznym miejscu.{{/leftInSafePlace}}{{#handoverNote}}
+Wskazówka kuriera: {{handoverNote}}{{/handoverNote}}
+
+Numer przesyłki: {{trackingNumber}}{{#trackingUrl}}
+Śledź przesyłkę: {{trackingUrl}}{{/trackingUrl}}
+
+Pozdrawiamy,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <where>template_key = 'shipment.delivered.sender' AND locale = 'pl'</where>
+        </update>
+        <update tableName="mail_templates">
+            <column name="body"><![CDATA[Hello{{#firstName}} {{firstName}}{{/firstName}},
+
+Your shipment has been delivered to the recipient {{recipientFirstName}} {{recipientLastName}}.{{#handedToNeighbour}}
+
+The courier handed the shipment to the recipient's neighbour: {{handoverReceivedBy}}.{{/handedToNeighbour}}{{#leftInSafePlace}}
+
+The courier left the shipment in a safe place.{{/leftInSafePlace}}{{#handoverNote}}
+Courier's note: {{handoverNote}}{{/handoverNote}}
+
+Tracking number: {{trackingNumber}}{{#trackingUrl}}
+Track your shipment: {{trackingUrl}}{{/trackingUrl}}
+
+Kind regards,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <where>template_key = 'shipment.delivered.sender' AND locale = 'en'</where>
+        </update>
+        <update tableName="mail_templates">
+            <column name="body"><![CDATA[Guten Tag{{#firstName}} {{firstName}}{{/firstName}},
+
+Ihre Sendung wurde dem Empfänger {{recipientFirstName}} {{recipientLastName}} zugestellt.{{#handedToNeighbour}}
+
+Der Zusteller hat die Sendung dem Nachbarn des Empfängers übergeben: {{handoverReceivedBy}}.{{/handedToNeighbour}}{{#leftInSafePlace}}
+
+Der Zusteller hat die Sendung an einem sicheren Ort abgelegt.{{/leftInSafePlace}}{{#handoverNote}}
+Hinweis des Zustellers: {{handoverNote}}{{/handoverNote}}
+
+Sendungsnummer: {{trackingNumber}}{{#trackingUrl}}
+Sendung verfolgen: {{trackingUrl}}{{/trackingUrl}}
+
+Mit freundlichen Grüßen
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <where>template_key = 'shipment.delivered.sender' AND locale = 'de'</where>
+        </update>
+    </changeSet>
+</databaseChangeLog>
