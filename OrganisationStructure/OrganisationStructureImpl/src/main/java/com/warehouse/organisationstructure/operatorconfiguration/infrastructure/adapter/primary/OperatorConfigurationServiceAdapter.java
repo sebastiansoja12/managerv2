@@ -10,7 +10,7 @@ import com.warehouse.organisationstructure.api.dto.OperatorConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLimitsDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentNotificationConfigurationDto;
-import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
+import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.mapper.OperatorConfigurationDtoMapper;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
 
@@ -37,7 +37,7 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
     @Override
     public Optional<OperatorConfigurationDto> getCurrent() {
         return operatorConfigurationPort.getCurrent()
-                .map(OperatorMapper::toDtoConfiguration);
+                .map(OperatorConfigurationDtoMapper::toDtoConfiguration);
     }
 
     @Override
@@ -50,50 +50,50 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
     @Override
     public ShipmentConfigurationDto getCurrentShipmentConfiguration() {
         return operatorConfigurationPort.getCurrent()
-                .map(configuration -> OperatorMapper.toDtoShipmentConfiguration(
+                .map(configuration -> OperatorConfigurationDtoMapper.toDtoShipmentConfiguration(
                         configuration.getShipmentConfiguration()))
                 .orElse(null);
     }
 
     @Override
     public ShipmentConfigurationDto updateCurrentShipmentConfiguration(final ShipmentConfigurationDto configuration) {
-        return OperatorMapper.toDtoShipmentConfiguration(operatorConfigurationPort
-                .updateCurrentShipmentConfiguration(OperatorMapper.toModelShipmentConfiguration(configuration))
+        return OperatorConfigurationDtoMapper.toDtoShipmentConfiguration(operatorConfigurationPort
+                .updateCurrentShipmentConfiguration(OperatorConfigurationDtoMapper.toModelShipmentConfiguration(configuration))
                 .getShipmentConfiguration());
     }
 
     @Override
     public ShipmentConfigurationDto updateCurrentPaymentsEnabled(final boolean paymentsEnabled) {
-        return OperatorMapper.toDtoShipmentConfiguration(
+        return OperatorConfigurationDtoMapper.toDtoShipmentConfiguration(
                 operatorConfigurationPort.updateCurrentPaymentsEnabled(paymentsEnabled));
     }
 
     @Override
     public Optional<ShipmentLimitsDto> getCurrentShipmentLimits() {
         return operatorConfigurationPort.getCurrent()
-                .map(OperatorMapper::toDtoCurrentShipmentLimits);
+                .map(OperatorConfigurationDtoMapper::toDtoCurrentShipmentLimits);
     }
 
     @Override
     public ShipmentNotificationConfigurationDto getShipmentNotificationConfiguration(final OperatorId operatorId) {
-        return OperatorMapper.mapShipmentNotificationConfiguration(
+        return OperatorConfigurationDtoMapper.mapShipmentNotificationConfiguration(
                 operatorConfigurationPort.getShipmentNotificationConfiguration(operatorId));
     }
 
     @Override
     public DepartmentConfigurationDto getCurrentDepartmentConfiguration() {
-        return OperatorMapper.toDtoDepartmentConfiguration(operatorConfigurationPort.getCurrentDepartmentConfiguration());
+        return OperatorConfigurationDtoMapper.toDtoDepartmentConfiguration(operatorConfigurationPort.getCurrentDepartmentConfiguration());
     }
 
     @Override
     public DepartmentConfigurationDto updateCurrentDepartmentConfiguration(final DepartmentConfigurationDto configuration) {
-        return OperatorMapper.toDtoDepartmentConfiguration(operatorConfigurationPort.updateCurrentDepartmentConfiguration(
-                OperatorMapper.toModelDepartmentConfiguration(configuration)));
+        return OperatorConfigurationDtoMapper.toDtoDepartmentConfiguration(operatorConfigurationPort.updateCurrentDepartmentConfiguration(
+                OperatorConfigurationDtoMapper.toModelDepartmentConfiguration(configuration)));
     }
 
     @Override
     public DepartmentConfigurationDto getDepartmentConfiguration(final DepartmentId departmentId) {
-        return OperatorMapper.toDtoDepartmentConfiguration(operatorConfigurationPort.getDepartmentConfiguration(departmentId));
+        return OperatorConfigurationDtoMapper.toDtoDepartmentConfiguration(operatorConfigurationPort.getDepartmentConfiguration(departmentId));
     }
 
     @Override
@@ -103,56 +103,56 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
 
     @Override
     public FleetConfigurationDto getCurrentFleetConfiguration() {
-        return OperatorMapper.toDtoFleetConfiguration(operatorConfigurationPort.getCurrentFleetConfiguration());
+        return OperatorConfigurationDtoMapper.toDtoFleetConfiguration(operatorConfigurationPort.getCurrentFleetConfiguration());
     }
 
     @Override
     public FleetConfigurationDto updateCurrentFleetConfiguration(final FleetConfigurationDto configuration) {
-        return OperatorMapper.toDtoFleetConfiguration(operatorConfigurationPort.updateCurrentFleetConfiguration(
-                OperatorMapper.toModelFleetConfiguration(configuration)));
+        return OperatorConfigurationDtoMapper.toDtoFleetConfiguration(operatorConfigurationPort.updateCurrentFleetConfiguration(
+                OperatorConfigurationDtoMapper.toModelFleetConfiguration(configuration)));
     }
 
     @Override
     public CommunicationConfigurationDto getCurrentCommunicationConfiguration() {
-        return OperatorMapper.toDtoCommunicationConfiguration(operatorConfigurationPort.getCurrentCommunicationConfiguration());
+        return OperatorConfigurationDtoMapper.toDtoCommunicationConfiguration(operatorConfigurationPort.getCurrentCommunicationConfiguration());
     }
 
     @Override
     public CommunicationConfigurationDto updateCurrentCommunicationConfiguration(final CommunicationConfigurationDto configuration) {
-        return OperatorMapper.toDtoCommunicationConfiguration(operatorConfigurationPort.updateCurrentCommunicationConfiguration(
-                OperatorMapper.toModelCommunicationConfiguration(configuration)));
+        return OperatorConfigurationDtoMapper.toDtoCommunicationConfiguration(operatorConfigurationPort.updateCurrentCommunicationConfiguration(
+                OperatorConfigurationDtoMapper.toModelCommunicationConfiguration(configuration)));
     }
 
     @Override
     public RegionalConfigurationDto getCurrentRegionalConfiguration() {
-        return OperatorMapper.toDtoRegionalConfiguration(operatorConfigurationPort.getCurrentRegionalConfiguration());
+        return OperatorConfigurationDtoMapper.toDtoRegionalConfiguration(operatorConfigurationPort.getCurrentRegionalConfiguration());
     }
 
     @Override
     public RegionalConfigurationDto updateCurrentRegionalConfiguration(final RegionalConfigurationDto configuration) {
-        return OperatorMapper.toDtoRegionalConfiguration(operatorConfigurationPort.updateCurrentRegionalConfiguration(
-                OperatorMapper.toModelRegionalConfiguration(configuration)));
+        return OperatorConfigurationDtoMapper.toDtoRegionalConfiguration(operatorConfigurationPort.updateCurrentRegionalConfiguration(
+                OperatorConfigurationDtoMapper.toModelRegionalConfiguration(configuration)));
     }
 
     @Override
     public SortingConfigurationDto getCurrentSortingConfiguration() {
-        return OperatorMapper.toDtoSortingConfiguration(operatorConfigurationPort.getCurrentSortingConfiguration());
+        return OperatorConfigurationDtoMapper.toDtoSortingConfiguration(operatorConfigurationPort.getCurrentSortingConfiguration());
     }
 
     @Override
     public SortingConfigurationDto updateCurrentSortingConfiguration(final SortingConfigurationDto configuration) {
-        return OperatorMapper.toDtoSortingConfiguration(operatorConfigurationPort.updateCurrentSortingConfiguration(
-                OperatorMapper.toModelSortingConfiguration(configuration)));
+        return OperatorConfigurationDtoMapper.toDtoSortingConfiguration(operatorConfigurationPort.updateCurrentSortingConfiguration(
+                OperatorConfigurationDtoMapper.toModelSortingConfiguration(configuration)));
     }
 
     @Override
     public PickupPointConfigurationDto getCurrentPickupPointConfiguration() {
-        return OperatorMapper.toDtoPickupPointConfiguration(operatorConfigurationPort.getCurrentPickupPointConfiguration());
+        return OperatorConfigurationDtoMapper.toDtoPickupPointConfiguration(operatorConfigurationPort.getCurrentPickupPointConfiguration());
     }
 
     @Override
     public PickupPointConfigurationDto updateCurrentPickupPointConfiguration(final PickupPointConfigurationDto configuration) {
-        return OperatorMapper.toDtoPickupPointConfiguration(operatorConfigurationPort.updateCurrentPickupPointConfiguration(
-                OperatorMapper.toModelPickupPointConfiguration(configuration)));
+        return OperatorConfigurationDtoMapper.toDtoPickupPointConfiguration(operatorConfigurationPort.updateCurrentPickupPointConfiguration(
+                OperatorConfigurationDtoMapper.toModelPickupPointConfiguration(configuration)));
     }
 }

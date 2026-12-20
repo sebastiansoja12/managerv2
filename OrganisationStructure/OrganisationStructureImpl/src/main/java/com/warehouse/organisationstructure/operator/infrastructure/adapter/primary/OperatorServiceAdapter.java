@@ -5,7 +5,7 @@ import com.warehouse.organisationstructure.api.dto.OperatorDto;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
 import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPort;
-import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
+import com.warehouse.organisationstructure.operator.infrastructure.adapter.primary.mapper.OperatorResponseMapper;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -30,7 +30,7 @@ public class OperatorServiceAdapter implements OperatorApiService {
 
     @Override
     public OperatorDto getById(final OperatorId operatorId) {
-        return OperatorMapper.toDto(operatorPort.getById(operatorId));
+        return OperatorResponseMapper.toDto(operatorPort.getById(operatorId));
     }
 
     @Override

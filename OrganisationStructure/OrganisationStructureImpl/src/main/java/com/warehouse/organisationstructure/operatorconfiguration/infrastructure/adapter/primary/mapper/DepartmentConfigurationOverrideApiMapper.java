@@ -6,7 +6,7 @@ import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationOverri
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationsDto;
 import com.warehouse.organisationstructure.api.dto.DepartmentWorkTransferModeDto;
 import com.warehouse.organisationstructure.api.dto.UncoveredPostalCodePolicyDto;
-import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
+import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.mapper.OperatorConfigurationDtoMapper;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DeliveryAreaMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurationOverride;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurations;
@@ -39,7 +39,7 @@ public class DepartmentConfigurationOverrideApiMapper {
                 new DepartmentConfigurationOverrideDto.CapacityPolicy(override.dailyCapacity(),
                         override.capacityWarningThresholdPercent(), override.redirectOverflowToNeighbour(),
                         override.maxCouriersPerDepartment()),
-                OperatorMapper.toDtoDepartmentCourierAssignmentPolicy(override.courierAssignmentPolicy()));
+                OperatorConfigurationDtoMapper.toDtoDepartmentCourierAssignmentPolicy(override.courierAssignmentPolicy()));
     }
 
     public DepartmentConfigurationOverride toModel(final DepartmentId departmentId,
@@ -72,14 +72,14 @@ public class DepartmentConfigurationOverrideApiMapper {
                 lifecycle.autoArchiveInactiveAfterDays(), capacity.defaultDailyCapacity(),
                 capacity.capacityWarningThresholdPercent(), capacity.redirectOverflowToNeighbour(),
                 capacity.maxCouriersPerDepartment(),
-                OperatorMapper.toModelDepartmentCourierAssignmentPolicy(dto.courierAssignmentPolicy()));
+                OperatorConfigurationDtoMapper.toModelDepartmentCourierAssignmentPolicy(dto.courierAssignmentPolicy()));
     }
 
     public DepartmentConfigurationsDto toDto(final DepartmentConfigurations configurations) {
         return new DepartmentConfigurationsDto(
-                OperatorMapper.toDtoDepartmentConfiguration(configurations.defaults()),
+                OperatorConfigurationDtoMapper.toDtoDepartmentConfiguration(configurations.defaults()),
                 configurations.departments().entrySet().stream()
                         .collect(Collectors.toMap(entry -> entry.getKey().getValue(),
-                                entry -> OperatorMapper.toDtoDepartmentConfiguration(entry.getValue()))));
+                                entry -> OperatorConfigurationDtoMapper.toDtoDepartmentConfiguration(entry.getValue()))));
     }
 }

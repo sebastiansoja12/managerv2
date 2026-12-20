@@ -7,7 +7,7 @@ import com.warehouse.organisationstructure.api.event.OperatorCreatedIntegrationE
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationEventServicePort;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
-import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
+import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.mapper.OperatorConfigurationDtoMapper;
 
 public class OperatorConfigurationEventServiceAdapter implements OperatorConfigurationEventServicePort {
 
@@ -22,7 +22,7 @@ public class OperatorConfigurationEventServiceAdapter implements OperatorConfigu
                                        final Instant timestamp) {
         this.integrationEventPublisher.publish(new OperatorCreatedIntegrationEvent(
                 snapshot.operatorId(),
-                OperatorMapper.toDtoConfiguration(configuration),
+                OperatorConfigurationDtoMapper.toDtoConfiguration(configuration),
                 timestamp
         ));
     }

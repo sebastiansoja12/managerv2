@@ -24,7 +24,7 @@ import com.warehouse.organisationstructure.api.dto.ShipmentValidationConfigurati
 import com.warehouse.organisationstructure.api.dto.ShipmentWorkflowConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.SortingConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
-import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
+import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.mapper.OperatorConfigurationDtoMapper;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
 import org.springframework.http.ResponseEntity;
@@ -51,13 +51,13 @@ public class OperatorConfigurationController {
     @GetMapping
     public ResponseEntity<OperatorConfigurationDto> getCurrent() {
         return ResponseEntity.of(operatorConfigurationPort.getCurrent()
-                .map(OperatorMapper::toDtoConfiguration));
+                .map(OperatorConfigurationDtoMapper::toDtoConfiguration));
     }
 
     @GetMapping("/shipment")
     public ResponseEntity<ShipmentConfigurationDto> getCurrentShipmentConfiguration() {
         return ResponseEntity.of(operatorConfigurationPort.getCurrent()
-                .map(configuration -> OperatorMapper.toDtoShipmentConfiguration(
+                .map(configuration -> OperatorConfigurationDtoMapper.toDtoShipmentConfiguration(
                         configuration.getShipmentConfiguration())));
     }
 
@@ -65,14 +65,14 @@ public class OperatorConfigurationController {
     @AccessUserControl(minimumLevel = AccountLevel.SUPERADMIN)
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentConfiguration(
             @RequestBody final ShipmentConfigurationDto request) {
-        return ResponseEntity.ok(OperatorMapper.toDtoShipmentConfiguration(
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoShipmentConfiguration(
                 operatorConfigurationPort.updateCurrentShipmentConfiguration(
-                        OperatorMapper.toModelShipmentConfiguration(request)).getShipmentConfiguration()));
+                        OperatorConfigurationDtoMapper.toModelShipmentConfiguration(request)).getShipmentConfiguration()));
     }
 
     @GetMapping("/departments")
     public ResponseEntity<DepartmentConfigurationDto> getCurrentDepartmentConfiguration() {
-        return ResponseEntity.ok(OperatorMapper.toDtoDepartmentConfiguration(
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoDepartmentConfiguration(
                 operatorConfigurationPort.getCurrentDepartmentConfiguration()));
     }
 
@@ -80,15 +80,15 @@ public class OperatorConfigurationController {
     @AccessUserControl(minimumLevel = AccountLevel.SUPERADMIN)
     public ResponseEntity<DepartmentConfigurationDto> updateCurrentDepartmentConfiguration(
             @RequestBody final DepartmentConfigurationDto request) {
-        return ResponseEntity.ok(OperatorMapper.toDtoDepartmentConfiguration(
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoDepartmentConfiguration(
                 operatorConfigurationPort.updateCurrentDepartmentConfiguration(
-                        OperatorMapper.toModelDepartmentConfiguration(request))));
+                        OperatorConfigurationDtoMapper.toModelDepartmentConfiguration(request))));
     }
 
     @GetMapping("/departments/{departmentId}")
     public ResponseEntity<DepartmentConfigurationDto> getDepartmentConfiguration(
             @PathVariable final Long departmentId) {
-        return ResponseEntity.ok(OperatorMapper.toDtoDepartmentConfiguration(
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoDepartmentConfiguration(
                 operatorConfigurationPort.getDepartmentConfiguration(new DepartmentId(departmentId))));
     }
 
@@ -111,68 +111,68 @@ public class OperatorConfigurationController {
 
     @GetMapping("/fleet")
     public ResponseEntity<FleetConfigurationDto> getCurrentFleetConfiguration() {
-        return ResponseEntity.ok(OperatorMapper.toDtoFleetConfiguration(operatorConfigurationPort.getCurrentFleetConfiguration()));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoFleetConfiguration(operatorConfigurationPort.getCurrentFleetConfiguration()));
     }
 
     @PutMapping("/fleet")
     @AccessUserControl(minimumLevel = AccountLevel.SUPERADMIN)
     public ResponseEntity<FleetConfigurationDto> updateCurrentFleetConfiguration(@RequestBody final FleetConfigurationDto request) {
-        return ResponseEntity.ok(OperatorMapper.toDtoFleetConfiguration(
-                operatorConfigurationPort.updateCurrentFleetConfiguration(OperatorMapper.toModelFleetConfiguration(request))));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoFleetConfiguration(
+                operatorConfigurationPort.updateCurrentFleetConfiguration(OperatorConfigurationDtoMapper.toModelFleetConfiguration(request))));
     }
 
     @GetMapping("/communication")
     public ResponseEntity<CommunicationConfigurationDto> getCurrentCommunicationConfiguration() {
-        return ResponseEntity.ok(OperatorMapper.toDtoCommunicationConfiguration(operatorConfigurationPort.getCurrentCommunicationConfiguration()));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoCommunicationConfiguration(operatorConfigurationPort.getCurrentCommunicationConfiguration()));
     }
 
     @PutMapping("/communication")
     @AccessUserControl(minimumLevel = AccountLevel.SUPERADMIN)
     public ResponseEntity<CommunicationConfigurationDto> updateCurrentCommunicationConfiguration(@RequestBody final CommunicationConfigurationDto request) {
-        return ResponseEntity.ok(OperatorMapper.toDtoCommunicationConfiguration(
-                operatorConfigurationPort.updateCurrentCommunicationConfiguration(OperatorMapper.toModelCommunicationConfiguration(request))));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoCommunicationConfiguration(
+                operatorConfigurationPort.updateCurrentCommunicationConfiguration(OperatorConfigurationDtoMapper.toModelCommunicationConfiguration(request))));
     }
 
     @GetMapping("/regional")
     public ResponseEntity<RegionalConfigurationDto> getCurrentRegionalConfiguration() {
-        return ResponseEntity.ok(OperatorMapper.toDtoRegionalConfiguration(operatorConfigurationPort.getCurrentRegionalConfiguration()));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoRegionalConfiguration(operatorConfigurationPort.getCurrentRegionalConfiguration()));
     }
 
     @PutMapping("/regional")
     @AccessUserControl(minimumLevel = AccountLevel.SUPERADMIN)
     public ResponseEntity<RegionalConfigurationDto> updateCurrentRegionalConfiguration(@RequestBody final RegionalConfigurationDto request) {
-        return ResponseEntity.ok(OperatorMapper.toDtoRegionalConfiguration(
-                operatorConfigurationPort.updateCurrentRegionalConfiguration(OperatorMapper.toModelRegionalConfiguration(request))));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoRegionalConfiguration(
+                operatorConfigurationPort.updateCurrentRegionalConfiguration(OperatorConfigurationDtoMapper.toModelRegionalConfiguration(request))));
     }
 
     @GetMapping("/sorting")
     public ResponseEntity<SortingConfigurationDto> getCurrentSortingConfiguration() {
-        return ResponseEntity.ok(OperatorMapper.toDtoSortingConfiguration(operatorConfigurationPort.getCurrentSortingConfiguration()));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoSortingConfiguration(operatorConfigurationPort.getCurrentSortingConfiguration()));
     }
 
     @PutMapping("/sorting")
     @AccessUserControl(minimumLevel = AccountLevel.SUPERADMIN)
     public ResponseEntity<SortingConfigurationDto> updateCurrentSortingConfiguration(@RequestBody final SortingConfigurationDto request) {
-        return ResponseEntity.ok(OperatorMapper.toDtoSortingConfiguration(
-                operatorConfigurationPort.updateCurrentSortingConfiguration(OperatorMapper.toModelSortingConfiguration(request))));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoSortingConfiguration(
+                operatorConfigurationPort.updateCurrentSortingConfiguration(OperatorConfigurationDtoMapper.toModelSortingConfiguration(request))));
     }
 
     @GetMapping("/pickup-points")
     public ResponseEntity<PickupPointConfigurationDto> getCurrentPickupPointConfiguration() {
-        return ResponseEntity.ok(OperatorMapper.toDtoPickupPointConfiguration(operatorConfigurationPort.getCurrentPickupPointConfiguration()));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoPickupPointConfiguration(operatorConfigurationPort.getCurrentPickupPointConfiguration()));
     }
 
     @PutMapping("/pickup-points")
     @AccessUserControl(minimumLevel = AccountLevel.SUPERADMIN)
     public ResponseEntity<PickupPointConfigurationDto> updateCurrentPickupPointConfiguration(@RequestBody final PickupPointConfigurationDto request) {
-        return ResponseEntity.ok(OperatorMapper.toDtoPickupPointConfiguration(
-                operatorConfigurationPort.updateCurrentPickupPointConfiguration(OperatorMapper.toModelPickupPointConfiguration(request))));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoPickupPointConfiguration(
+                operatorConfigurationPort.updateCurrentPickupPointConfiguration(OperatorConfigurationDtoMapper.toModelPickupPointConfiguration(request))));
     }
 
     @GetMapping("/shipment/limits")
     public ResponseEntity<ShipmentLimitsDto> getCurrentShipmentLimits() {
         return ResponseEntity.of(operatorConfigurationPort.getCurrent()
-                .map(OperatorMapper::toDtoCurrentShipmentLimits));
+                .map(OperatorConfigurationDtoMapper::toDtoCurrentShipmentLimits));
     }
 
     @PutMapping("/shipment/validation")
@@ -180,7 +180,7 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentValidationConfiguration(
             @RequestBody final ShipmentValidationConfigurationDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentShipmentValidationConfiguration(
-                OperatorMapper.toModelShipmentValidationConfiguration(request)));
+                OperatorConfigurationDtoMapper.toModelShipmentValidationConfiguration(request)));
     }
 
     @PutMapping("/shipment/labels")
@@ -188,7 +188,7 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentLabelConfiguration(
             @RequestBody final ShipmentLabelConfigurationDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentShipmentLabelConfiguration(
-                OperatorMapper.toModelShipmentLabelConfiguration(request)));
+                OperatorConfigurationDtoMapper.toModelShipmentLabelConfiguration(request)));
     }
 
     @PutMapping("/shipment/limits")
@@ -196,7 +196,7 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentLimits(
             @RequestBody final ShipmentLimitsDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentShipmentLimits(
-                OperatorMapper.toModelShipmentLimits(request)));
+                OperatorConfigurationDtoMapper.toModelShipmentLimits(request)));
     }
 
     @PutMapping("/shipment/workflow")
@@ -204,7 +204,7 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentWorkflowConfiguration(
             @RequestBody final ShipmentWorkflowConfigurationDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentShipmentWorkflowConfiguration(
-                OperatorMapper.toModelShipmentWorkflowConfiguration(request)));
+                OperatorConfigurationDtoMapper.toModelShipmentWorkflowConfiguration(request)));
     }
 
     @PutMapping("/shipment/tracking-number-rule")
@@ -212,7 +212,7 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentTrackingNumberRule(
             @RequestBody final TrackingNumberRuleDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentTrackingNumberRule(
-                OperatorMapper.toModelTrackingNumberRule(request)));
+                OperatorConfigurationDtoMapper.toModelTrackingNumberRule(request)));
     }
 
     @PutMapping("/shipment/notifications")
@@ -220,7 +220,7 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentNotificationConfiguration(
             @RequestBody final ShipmentNotificationConfigurationDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentShipmentNotificationConfiguration(
-                OperatorMapper.toModelShipmentNotificationConfiguration(request)));
+                OperatorConfigurationDtoMapper.toModelShipmentNotificationConfiguration(request)));
     }
 
     @PutMapping("/shipment/delivery")
@@ -228,7 +228,7 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentDeliveryConfiguration(
             @RequestBody final ShipmentDeliveryConfigurationDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentShipmentDeliveryConfiguration(
-                OperatorMapper.toModelShipmentDeliveryConfiguration(request)));
+                OperatorConfigurationDtoMapper.toModelShipmentDeliveryConfiguration(request)));
     }
 
     @PutMapping("/shipment/returns")
@@ -236,7 +236,7 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentReturnConfiguration(
             @RequestBody final ShipmentReturnConfigurationDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentShipmentReturnConfiguration(
-                OperatorMapper.toModelShipmentReturnConfiguration(request)));
+                OperatorConfigurationDtoMapper.toModelShipmentReturnConfiguration(request)));
     }
 
     @PutMapping("/shipment/payments")
@@ -244,7 +244,7 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentPaymentConfiguration(
             @RequestBody final ShipmentPaymentConfigurationDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentShipmentPaymentConfiguration(
-                OperatorMapper.toModelShipmentPaymentConfiguration(request)));
+                OperatorConfigurationDtoMapper.toModelShipmentPaymentConfiguration(request)));
     }
 
     @PutMapping("/shipment/sla")
@@ -252,7 +252,7 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentSlaConfiguration(
             @RequestBody final ShipmentSlaConfigurationDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentShipmentSlaConfiguration(
-                OperatorMapper.toModelShipmentSlaConfiguration(request)));
+                OperatorConfigurationDtoMapper.toModelShipmentSlaConfiguration(request)));
     }
 
     @PutMapping("/shipment/data-retention")
@@ -260,11 +260,11 @@ public class OperatorConfigurationController {
     public ResponseEntity<ShipmentConfigurationDto> updateCurrentShipmentDataRetentionConfiguration(
             @RequestBody final ShipmentDataRetentionConfigurationDto request) {
         return shipmentConfigurationResponse(operatorConfigurationPort.updateCurrentShipmentDataRetentionConfiguration(
-                OperatorMapper.toModelShipmentDataRetentionConfiguration(request)));
+                OperatorConfigurationDtoMapper.toModelShipmentDataRetentionConfiguration(request)));
     }
 
     private ResponseEntity<ShipmentConfigurationDto> shipmentConfigurationResponse(
             final ShipmentConfiguration shipmentConfiguration) {
-        return ResponseEntity.ok(OperatorMapper.toDtoShipmentConfiguration(shipmentConfiguration));
+        return ResponseEntity.ok(OperatorConfigurationDtoMapper.toDtoShipmentConfiguration(shipmentConfiguration));
     }
 }
