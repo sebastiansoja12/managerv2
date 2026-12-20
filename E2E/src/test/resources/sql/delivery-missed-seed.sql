@@ -3,20 +3,26 @@ INSERT INTO users (user_id, username, password, first_name, last_name, email, ro
 VALUES (1031, 'e2e.courier.0031@manager.local', '$2a$10$GIi6ypLfEcfc.9Q9R99IAeeZn9cCL0YpG8fUEIKijN.hs4koSdE5y',
         'Kurier', 'E2E', 'e2e.courier.0031@manager.local', 'SUPPLIER', 1, false, now(), now(), 'pl', false, 1),
        (1032, 'e2e.courier.0032@manager.local', '$2a$10$GIi6ypLfEcfc.9Q9R99IAeeZn9cCL0YpG8fUEIKijN.hs4koSdE5y',
-        'Kurier', 'E2E', 'e2e.courier.0032@manager.local', 'SUPPLIER', 1, false, now(), now(), 'pl', false, 1);
+        'Kurier', 'E2E', 'e2e.courier.0032@manager.local', 'SUPPLIER', 1, false, now(), now(), 'pl', false, 1),
+       (1033, 'e2e.warehouse.0033@manager.local', '$2a$10$GIi6ypLfEcfc.9Q9R99IAeeZn9cCL0YpG8fUEIKijN.hs4koSdE5y',
+        'Magazyn', 'E2E', 'e2e.warehouse.0033@manager.local', 'WAREHOUSE', 1, false, now(), now(), 'pl', false, 1);
 
 INSERT INTO terminals (device_id, external_device_id, device_type, status, created_at, updated_at, user_id,
                        department_code, version, last_update, active, operator_id)
 VALUES ('TL:e2e-courier-0031', 'E2E-COURIER-0031', 'TERMINAL', 'ACTIVE', now(), now(), 1031, 'KT1', '1.0.0',
         now(), true, 1),
        ('TL:e2e-courier-0032', 'E2E-COURIER-0032', 'TERMINAL', 'ACTIVE', now(), now(), 1032, 'KT1', '1.0.0',
+        now(), true, 1),
+       ('TL:e2e-warehouse-0033', 'E2E-WAREHOUSE-0033', 'TERMINAL', 'ACTIVE', now(), now(), 1033, 'KT1', '1.0.0',
         now(), true, 1);
 
 INSERT INTO device_pair (device_pair_id, device_id, paired, pair_time, pair_key, pair_key_expires_at)
 VALUES (900031, 'TL:e2e-courier-0031', true, now(),
         encode(sha256(convert_to('e2e-courier-0031-pair-key', 'UTF8')), 'hex'), now() + interval '2 days'),
        (900032, 'TL:e2e-courier-0032', true, now(),
-        encode(sha256(convert_to('e2e-courier-0032-pair-key', 'UTF8')), 'hex'), now() + interval '2 days');
+        encode(sha256(convert_to('e2e-courier-0032-pair-key', 'UTF8')), 'hex'), now() + interval '2 days'),
+       (900033, 'TL:e2e-warehouse-0033', true, now(),
+        encode(sha256(convert_to('e2e-warehouse-0033-pair-key', 'UTF8')), 'hex'), now() + interval '2 days');
 
 INSERT INTO suppliers (supplier_id, supplier_code, department_id, first_name, last_name, status, city, country,
                        created_user_id, created_at, operator_id)
@@ -72,7 +78,11 @@ VALUES (900000501, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'K
        (900000505, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'Katowice', 'Nadawcza 1', '40-001', 'PL',
         'Anna', 'Odbiorca', 'odbiorca@manager.local', '+48444555666', 'Katowice', 'Odbiorcza 2', '40-002', 'PL',
         'OUT_FOR_DELIVERY', 'PARENT', now(), now(), false, 'MEDIUM', 'STANDARD', false, 25.00, 'PLN', 30.000, 20.000, 10.000,
-        'CM', 2.500, 'KG', '3b0f6d1e-6a2c-4f8e-9d5b-2e7a1c9f0505', 'E2E-MISSED-0505', 1, 'NOT_REQUIRED');
+        'CM', 2.500, 'KG', '3b0f6d1e-6a2c-4f8e-9d5b-2e7a1c9f0505', 'E2E-MISSED-0505', 1, 'NOT_REQUIRED'),
+       (900000506, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'Katowice', 'Nadawcza 1', '40-001', 'PL',
+        'Anna', 'Odbiorca', 'odbiorca@manager.local', '+48444555666', 'Katowice', 'Odbiorcza 2', '40-002', 'PL',
+        'ACCEPTED', 'PARENT', now(), now(), false, 'MEDIUM', 'STANDARD', false, 25.00, 'PLN', 30.000, 20.000, 10.000,
+        'CM', 2.500, 'KG', '3b0f6d1e-6a2c-4f8e-9d5b-2e7a1c9f0506', 'E2E-MISSED-0506', 1, 'NOT_REQUIRED');
 
 INSERT INTO delivery (id, shipment_id, target_type, target_id, delivery_type, created, delivery_status, status,
                       supplier_id, origin_department_id, current_department_id, destination_department_id,

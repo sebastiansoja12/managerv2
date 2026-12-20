@@ -4,7 +4,9 @@ import static com.warehouse.e2e.LogisticsE2EFixture.DELIVERY_MISSED_SEED;
 import static com.warehouse.e2e.LogisticsE2EFixture.MISSED_SHIPMENT_TRACKING_NUMBER;
 import static com.warehouse.e2e.LogisticsE2EFixture.TERMINAL_DEVICE_SEED;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -22,9 +24,13 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class DeliveryMissedE2ETest extends AbstractE2ETest {
 
+    private static final Duration ASYNC_TIMEOUT = Duration.ofSeconds(30);
+
     private static final String COURIER_WITH_OPERATOR_LIMIT = "0031";
 
     private static final String COURIER_WITH_SINGLE_ATTEMPT = "0032";
+
+    private static final String WAREHOUSE_WORKER = "0033";
 
     private static final DeviceId COURIER_DEVICE_ID = new DeviceId("TL:e2e-courier-0031");
 
@@ -108,6 +114,67 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
                         Map.of("TrackingNumber", untried.value(), "Success", "true"));
         assertThat(shipmentStatus(exhausted)).isEqualTo("ACCEPTED");
         assertThat(shipmentStatus(untried)).isEqualTo("OUT_FOR_DELIVERY");
+    }
+
+    @Test
+    void shouldSendShipmentOutAgainAfterReturnToDepartmentUntilAttemptLimitIsReached() {
+        final TrackingNumber shipment = new TrackingNumber("E2E-MISSED-0506");
+        final Map<String, String> sentOut = Map.of("TrackingNumber", shipment.value(), "Success", "true");
+
+        assertThat(sendOut(shipment)).isEqualTo(sentOut);
+        awaitDeliverySteps(shipment, "DEPOT", "DELIVERY");
+        assertAttempt(reportMissed(COURIER_WITH_OPERATOR_LIMIT, shipment), shipment, "1", "2");
+        returnToDepartment(shipment);
+        awaitDeliverySteps(shipment, "DEPOT", "DELIVERY", "DEPOT");
+        moveAttemptsToPreviousDay(shipment);
+
+        assertThat(sendOut(shipment)).isEqualTo(sentOut);
+        awaitDeliverySteps(shipment, "DEPOT", "DELIVERY", "DEPOT", "DELIVERY");
+        assertAttempt(reportMissed(COURIER_WITH_OPERATOR_LIMIT, shipment), shipment, "2", "2");
+        returnToDepartment(shipment);
+        awaitDeliverySteps(shipment, "DEPOT", "DELIVERY", "DEPOT", "DELIVERY", "DEPOT");
+
+        assertThat(sendOut(shipment)).containsEntry("Success", "false")
+                .containsEntry("ErrorMessage", "Shipment 900000506 has reached the delivery attempt limit");
+        assertThat(shipmentStatus(shipment)).isEqualTo("ACCEPTED");
+        assertThat(savedAttempts(shipment)).containsExactly(1, 2);
+    }
+
+    private Map<String, String> sendOut(final TrackingNumber trackingNumber) {
+        return terminalSoapClient.sendOutForDeliveryRequest(LogisticsE2EFixture.outForDeliveryRequest(
+                        COURIER_WITH_OPERATOR_LIMIT, List.of(trackingNumber)))
+                .elements("OutForDeliveryResponseDetails/OutForDeliveryResponseDetail")
+                .getFirst();
+    }
+
+    private void returnToDepartment(final TrackingNumber trackingNumber) {
+        final TerminalSoapClient.SoapResponse accepted = terminalSoapClient.sendAcceptRequest(
+                LogisticsE2EFixture.departmentAcceptRequest(WAREHOUSE_WORKER, trackingNumber));
+        assertThat(shipmentStatus(trackingNumber)).as("SOAP response: %s", accepted.body()).isEqualTo("ACCEPTED");
+    }
+
+    private void moveAttemptsToPreviousDay(final TrackingNumber trackingNumber) {
+        jdbcClient.sql("""
+                        UPDATE delivery_missed_details
+                        SET created = created - interval '1 day'
+                        WHERE shipment_id = (SELECT shipment_id FROM shipment WHERE tracking_number = :trackingNumber)
+                        """)
+                .param("trackingNumber", trackingNumber.value())
+                .update();
+    }
+
+    private void awaitDeliverySteps(final TrackingNumber trackingNumber, final String... statuses) {
+        await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> assertThat(jdbcClient.sql("""
+                        SELECT step.delivery_status
+                        FROM delivery_step step
+                        JOIN delivery ON delivery.id = step.delivery_id
+                        JOIN shipment ON shipment.shipment_id = delivery.shipment_id
+                        WHERE shipment.tracking_number = :trackingNumber
+                        ORDER BY step.step_number
+                        """)
+                .param("trackingNumber", trackingNumber.value())
+                .query(String.class)
+                .list()).containsExactly(statuses));
     }
 
     private TerminalSoapClient.SoapResponse reportMissed(final String courierNumber,

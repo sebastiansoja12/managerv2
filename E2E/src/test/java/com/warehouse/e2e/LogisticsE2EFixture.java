@@ -256,13 +256,24 @@ public final class LogisticsE2EFixture {
     }
 
     public static String warehouseAcceptRequest(final TrackingNumber trackingNumber) {
+        return acceptRequest(WAREHOUSE_DEVICE_ID.value(), WAREHOUSE_USERNAME, WAREHOUSE_PAIR_KEY, trackingNumber);
+    }
+
+    public static String departmentAcceptRequest(final String workerNumber, final TrackingNumber trackingNumber) {
+        return acceptRequest("TL:e2e-warehouse-" + workerNumber,
+                "e2e.warehouse." + workerNumber + "@manager.local",
+                "e2e-warehouse-" + workerNumber + "-pair-key", trackingNumber);
+    }
+
+    private static String acceptRequest(final String deviceId, final String username, final String pairKey,
+                                        final TrackingNumber trackingNumber) {
         return fillTemplate("soap/accept-request.xml", Map.of(
                 "version", TERMINAL_VERSION,
-                "deviceId", WAREHOUSE_DEVICE_ID.value(),
-                "username", WAREHOUSE_USERNAME,
+                "deviceId", deviceId,
+                "username", username,
                 "departmentCode", DEPARTMENT_CODE.value(),
                 "deviceUserType", "WAREHOUSE",
-                "pairKey", WAREHOUSE_PAIR_KEY,
+                "pairKey", pairKey,
                 "trackingNumber", trackingNumber.value()));
     }
 
