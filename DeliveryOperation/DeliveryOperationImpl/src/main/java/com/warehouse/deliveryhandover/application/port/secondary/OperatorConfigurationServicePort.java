@@ -1,9 +1,10 @@
 package com.warehouse.deliveryhandover.application.port.secondary;
 
 import com.warehouse.commonassets.identificator.ProcessId;
+import com.warehouse.deliveryhandover.domain.vo.ReceiverPolicy;
 
 public interface OperatorConfigurationServicePort {
-    boolean isHandoverTokenRequired();
+    ReceiverPolicy getReceiverPolicy();
 
-    boolean isHandoverTokenRequired(final ProcessId processId);
+    ReceiverPolicy getReceiverPolicy(final ProcessId processId);
 }

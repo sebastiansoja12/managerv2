@@ -1,6 +1,7 @@
 package com.warehouse.deliveryhandover.infrastructure.adapter.primary;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.warehouse.deliveryhandover.domain.vo.ReceiverPolicy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -25,7 +26,8 @@ class HandoverRequirementsControllerTest {
     void shouldAnswerWhetherHandoverTokenIsRequired(final boolean required) throws Exception {
         final OperatorConfigurationServicePort operatorConfigurationServicePort =
                 mock(OperatorConfigurationServicePort.class);
-        when(operatorConfigurationServicePort.isHandoverTokenRequired()).thenReturn(required);
+        when(operatorConfigurationServicePort.getReceiverPolicy())
+                .thenReturn(new ReceiverPolicy(required, !required, required));
         final HandoverRequirementsPort handoverRequirementsPort =
                 new HandoverRequirementsPortImpl(operatorConfigurationServicePort);
         final MockMvc mockMvc = MockMvcBuilders
@@ -33,7 +35,9 @@ class HandoverRequirementsControllerTest {
 
         mockMvc.perform(get("/terminal/handover/requirements"))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"handoverTokenRequired\":" + required + "}", true));
+                .andExpect(content().json("{\"handoverTokenRequired\":" + required
+                        + ",\"allowNeighbourDelivery\":" + !required
+                        + ",\"allowSafePlaceDelivery\":" + required + "}", true));
     }
 
     @Test

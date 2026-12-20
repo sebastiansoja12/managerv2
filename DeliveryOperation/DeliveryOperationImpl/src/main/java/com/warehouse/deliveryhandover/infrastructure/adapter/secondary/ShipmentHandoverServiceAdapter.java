@@ -17,6 +17,7 @@ import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.ShipmentHandoverCommunicationEvent;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
+import com.warehouse.shipment.infrastructure.dto.HandoverReceiptDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentHandoverRequestDto;
 import com.warehouse.xmlconverter.ObjectConvertToStringService;
 import org.slf4j.Logger;
@@ -62,7 +63,9 @@ public class ShipmentHandoverServiceAdapter implements ShipmentHandoverServicePo
                                      final TrackingNumber trackingNumber,
                                      final RecipientConfirmation recipientConfirmation) {
         final ShipmentHandoverRequestDto request = new ShipmentHandoverRequestDto(trackingNumber,
-                recipientConfirmation.signed() ? SignatureId.nextId() : null);
+                recipientConfirmation.signed() ? SignatureId.nextId() : null,
+                new HandoverReceiptDto(recipientConfirmation.handoverPlace(), recipientConfirmation.receivedBy(),
+                        recipientConfirmation.note()));
         final String requestLog = objectConvertToStringService.convertToString(request);
         final Instant startedAt = Instant.now();
         try {

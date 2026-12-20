@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.deliveryhandover.application.port.primary.HandoverRequirementsPort;
+import com.warehouse.deliveryhandover.domain.vo.ReceiverPolicy;
 import com.warehouse.deliveryhandover.infrastructure.adapter.primary.dto.HandoverRequirementsDto;
 
 @RestController
@@ -21,6 +22,8 @@ public class HandoverRequirementsController {
 
     @GetMapping("/requirements")
     public HandoverRequirementsDto getRequirements() {
-        return new HandoverRequirementsDto(handoverRequirementsPort.isHandoverTokenRequired());
+        final ReceiverPolicy receiverPolicy = handoverRequirementsPort.getReceiverPolicy();
+        return new HandoverRequirementsDto(receiverPolicy.handoverToken(), receiverPolicy.allowNeighbourDelivery(),
+                receiverPolicy.allowSafePlaceDelivery());
     }
 }

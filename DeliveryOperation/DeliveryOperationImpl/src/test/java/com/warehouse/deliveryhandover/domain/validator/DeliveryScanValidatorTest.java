@@ -16,6 +16,7 @@ import com.warehouse.deliveryhandover.domain.enumeration.HandoverFailureReason;
 import com.warehouse.deliveryhandover.domain.enumeration.HandoverType;
 import com.warehouse.deliveryhandover.domain.model.DeliveryHandover;
 import com.warehouse.deliveryhandover.domain.vo.HandoverRequirements;
+import com.warehouse.deliveryhandover.domain.vo.ReceiverPolicy;
 import com.warehouse.deliveryhandover.domain.vo.HandoverShipment;
 import com.warehouse.deliveryhandover.domain.vo.RecipientConfirmation;
 
@@ -62,7 +63,7 @@ class DeliveryScanValidatorTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void shouldAcceptManualShipmentWhenScanIsNotRequired(final boolean skipInvalidShipments) {
-        final HandoverRequirements requirements = new HandoverRequirements(false, false, false, skipInvalidShipments,
+        final HandoverRequirements requirements = new HandoverRequirements(false, ReceiverPolicy.none(), false, skipInvalidShipments,
                 false);
 
         assertThat(validator.validate(MANUAL, handover(MANUAL, SCANNED), requirements)).isEmpty();
@@ -72,7 +73,7 @@ class DeliveryScanValidatorTest {
     @Test
     void shouldAcceptManualShipmentWhenHandoverWasSignedOffline() {
         final DeliveryHandover handover = new DeliveryHandover(new ProcessId(UUID.randomUUID()),
-                List.of(MANUAL, SCANNED), new RecipientConfirmation("Jan Kowalski", "<svg/>"), true);
+                List.of(MANUAL, SCANNED), new RecipientConfirmation("Jan Kowalski", "<svg/>", null, null), true);
 
         assertThat(validator.validate(MANUAL, handover, scanRequired(false))).isEmpty();
         assertThat(validator.validate(SCANNED, handover, scanRequired(false))).isEmpty();
@@ -81,7 +82,7 @@ class DeliveryScanValidatorTest {
     @Test
     void shouldRequireScanWhenOfflineHandoverIsNotSigned() {
         final DeliveryHandover handover = new DeliveryHandover(new ProcessId(UUID.randomUUID()),
-                List.of(MANUAL), new RecipientConfirmation(null, null), true);
+                List.of(MANUAL), new RecipientConfirmation(null, null, null, null), true);
 
         assertThat(validator.validate(MANUAL, handover, scanRequired(false)))
                 .contains(HandoverFailureReason.SCAN_REQUIRED);
@@ -92,11 +93,11 @@ class DeliveryScanValidatorTest {
     }
 
     private HandoverRequirements scanRequired(final boolean skipInvalidShipments) {
-        return new HandoverRequirements(false, false, true, skipInvalidShipments, false);
+        return new HandoverRequirements(false, ReceiverPolicy.none(), true, skipInvalidShipments, false);
     }
 
     private DeliveryHandover handover(final HandoverShipment... shipments) {
         return new DeliveryHandover(new ProcessId(UUID.randomUUID()), List.of(shipments),
-                new RecipientConfirmation(null, null), false);
+                new RecipientConfirmation(null, null, null, null), false);
     }
 }
