@@ -1,6 +1,8 @@
 package com.warehouse.logistics.infrastructure.adapter.primary.mapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.warehouse.terminal.jaxb.HandoverPlaceType;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -41,6 +43,8 @@ class HandoverMapperTest {
         handoverDetails.getHandoverDetail().add(detail("TRK-002", "   "));
         handoverDetails.getHandoverDetail().add(detail("TRK-003", null));
         handoverDetails.setRegisteredOffline(true);
+        handoverDetails.setHandoverPlace(HandoverPlaceType.NEIGHBOUR);
+        handoverDetails.setHandoverNote("nr 5");
         final HandoverRequest handoverRequest = new HandoverRequest();
         handoverRequest.setHandoverDetails(handoverDetails);
 
@@ -51,6 +55,8 @@ class HandoverMapperTest {
                 new HandoverShipment(new TrackingNumber("TRK-002"), null, HandoverType.UNKNOWN),
                 new HandoverShipment(new TrackingNumber("TRK-003"), null, HandoverType.UNKNOWN)), command.shipments());
         assertTrue(command.registeredOffline());
+        assertEquals(HandoverPlace.NEIGHBOUR, command.handoverPlace());
+        assertEquals("nr 5", command.handoverNote());
     }
 
     @Test
@@ -73,6 +79,7 @@ class HandoverMapperTest {
 
         assertEquals(List.of(new HandoverShipment(new TrackingNumber("TRK-001"), null, HandoverType.UNKNOWN)), command.shipments());
         assertNull(command.shipments().getFirst().code());
+        assertEquals(HandoverPlace.RECIPIENT, command.handoverPlace());
         assertFalse(command.registeredOffline());
         assertEquals("Jan Kowalski", command.recipientName());
         assertEquals("signature", command.signature());

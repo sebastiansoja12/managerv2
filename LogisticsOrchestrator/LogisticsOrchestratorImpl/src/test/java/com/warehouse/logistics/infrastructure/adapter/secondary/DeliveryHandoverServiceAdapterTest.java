@@ -1,6 +1,7 @@
 package com.warehouse.logistics.infrastructure.adapter.secondary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,7 +48,7 @@ class DeliveryHandoverServiceAdapterTest {
         final ShipmentHandoverRequest command = new ShipmentHandoverRequest(PROCESS_ID,
                 List.of(new HandoverShipment(WITH_CODE, new HandoverCode("123456"), HandoverType.SCANNED),
                         new HandoverShipment(WITHOUT_CODE, null, HandoverType.MANUAL)),
-                "Jan Kowalski", "signature", true);
+                "Jan Kowalski", "signature", true, HandoverPlace.SAFE_PLACE, "za furtką");
         when(deliveryHandoverApiService.handOver(any(DeliveryHandoverRequestDto.class)))
                 .thenReturn(new DeliveryHandoverResponseDto(List.of(), false));
 
@@ -66,6 +67,8 @@ class DeliveryHandoverServiceAdapterTest {
         assertEquals("Jan Kowalski", request.getValue().recipientName());
         assertEquals("signature", request.getValue().signature());
         assertTrue(request.getValue().registeredOffline());
+        assertEquals(HandoverPlace.SAFE_PLACE, request.getValue().handoverPlace());
+        assertEquals("za furtką", request.getValue().handoverNote());
     }
 
     @Test
@@ -78,7 +81,7 @@ class DeliveryHandoverServiceAdapterTest {
         final ShipmentHandoverResponse result = adapter.handOver(new ShipmentHandoverRequest(PROCESS_ID,
                 List.of(new HandoverShipment(WITH_CODE, null, HandoverType.UNKNOWN),
                         new HandoverShipment(WITHOUT_CODE, null, HandoverType.UNKNOWN)),
-                null, null, false));
+                null, null, false, null, null));
 
         assertTrue(result.recipientSigned());
         assertEquals(List.of(
