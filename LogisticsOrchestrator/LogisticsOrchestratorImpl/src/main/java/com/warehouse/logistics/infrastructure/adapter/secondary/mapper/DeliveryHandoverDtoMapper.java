@@ -19,7 +19,9 @@ public class DeliveryHandoverDtoMapper {
                 request.shipments().stream().map(this::map).toList(),
                 request.recipientName(),
                 request.signature(),
-                request.registeredOffline());
+                request.registeredOffline(),
+                request.handoverPlace(),
+                request.handoverNote());
     }
 
     public ShipmentHandoverResponse map(final DeliveryHandoverResponseDto response) {

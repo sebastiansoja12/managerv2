@@ -2,6 +2,7 @@ package com.warehouse.logistics.infrastructure.adapter.primary.mapper;
 
 import java.util.List;
 
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.logistics.application.port.primary.command.ShipmentHandoverRequest;
@@ -12,6 +13,7 @@ import com.warehouse.logistics.domain.vo.HandoverCode;
 import com.warehouse.logistics.domain.vo.HandoverShipment;
 import com.warehouse.terminal.jaxb.HandoverDetailType;
 import com.warehouse.terminal.jaxb.HandoverDetailsType;
+import com.warehouse.terminal.jaxb.HandoverPlaceType;
 import com.warehouse.terminal.jaxb.HandoverRequest;
 import com.warehouse.terminal.jaxb.HandoverResponse;
 import com.warehouse.terminal.jaxb.HandoverResponseDetailType;
@@ -23,14 +25,16 @@ public class HandoverMapper {
     public ShipmentHandoverRequest map(final ProcessId processId, final HandoverRequest handoverRequest) {
         final HandoverDetailsType handoverDetails = handoverRequest.getHandoverDetails();
         if (handoverDetails == null) {
-            return new ShipmentHandoverRequest(processId, List.of(), null, null, false);
+            return new ShipmentHandoverRequest(processId, List.of(), null, null, false, HandoverPlace.RECIPIENT, null);
         }
         final List<HandoverShipment> shipments = handoverDetails.getHandoverDetail()
                 .stream()
                 .map(this::map)
                 .toList();
         return new ShipmentHandoverRequest(processId, shipments, trim(handoverDetails.getRecipientName()),
-                handoverDetails.getSignature(), Boolean.TRUE.equals(handoverDetails.isRegisteredOffline()));
+                handoverDetails.getSignature(), Boolean.TRUE.equals(handoverDetails.isRegisteredOffline()),
+                map(handoverDetails.getHandoverPlace()),
+                handoverDetails.getHandoverNote());
     }
 
     public HandoverResponse map(final ProcessId processId, final ShipmentHandoverResponse response) {
@@ -60,6 +64,15 @@ public class HandoverMapper {
             case SCANNED -> HandoverType.SCANNED;
             case MANUAL -> HandoverType.MANUAL;
             case null -> HandoverType.UNKNOWN;
+        };
+    }
+
+    private HandoverPlace map(final HandoverPlaceType handoverPlace) {
+        return switch (handoverPlace) {
+            case null -> HandoverPlace.RECIPIENT;
+            case RECIPIENT -> HandoverPlace.RECIPIENT;
+            case NEIGHBOUR -> HandoverPlace.NEIGHBOUR;
+            case SAFE_PLACE -> HandoverPlace.SAFE_PLACE;
         };
     }
 

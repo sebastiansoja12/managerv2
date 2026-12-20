@@ -1,11 +1,13 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryCommentCode;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryStepOutcome;
 import com.warehouse.logisticsdelivery.domain.model.DeliveryStep;
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DeliveryStepEntity;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -29,6 +31,27 @@ class DeliveryEntityMapperTest {
         assertThat(entity.getCommentCode()).isEqualTo(DeliveryCommentCode.REPLACED_BY_PALLET_DELIVERY);
         assertThat(restored.commentCode()).isEqualTo(DeliveryCommentCode.REPLACED_BY_PALLET_DELIVERY);
         assertThat(restored.comment()).isNull();
+    }
+
+    @Test
+    void shouldStoreWhoReceivedShipmentAndCourierNote() {
+        final HandoverReceipt receipt = new HandoverReceipt(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5");
+        final DeliveryStep step = DeliveryStep.complete(DeliveryId.generate(), null, null, null, receipt, 1);
+
+        final DeliveryStepEntity entity = mapper.toEntity(step);
+        final DeliveryStep restored = mapper.toDomain(entity);
+
+        assertThat(entity.getHandoverPlace()).isEqualTo(HandoverPlace.NEIGHBOUR);
+        assertThat(entity.getHandoverReceivedBy()).isEqualTo("Ewa Sąsiadka");
+        assertThat(entity.getHandoverNote()).isEqualTo("nr 5");
+        assertThat(restored.handoverReceipt()).isEqualTo(receipt);
+    }
+
+    @Test
+    void shouldRestoreStepWithoutHandoverReceipt() {
+        final DeliveryStep step = DeliveryStep.complete(DeliveryId.generate(), null, null, null, null, 1);
+
+        assertThat(mapper.toDomain(mapper.toEntity(step)).handoverReceipt()).isNull();
     }
 
     @Test

@@ -26,7 +26,9 @@ public class DeliveryHandoverApiMapper {
                         .orElse(null),
                 deliveryHandoverRequest.recipientName(),
                 deliveryHandoverRequest.signature(),
-                deliveryHandoverRequest.registeredOffline());
+                deliveryHandoverRequest.registeredOffline(),
+                deliveryHandoverRequest.handoverPlace(),
+                deliveryHandoverRequest.handoverNote());
     }
 
     public DeliveryHandoverResponseDto map(final DeliveryHandoverResponse deliveryHandoverResponse) {

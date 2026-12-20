@@ -1,6 +1,7 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryCommentCode;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryStepOutcome;
@@ -68,6 +69,16 @@ public class DeliveryStepEntity {
     @Column(name = "token")
     private String token;
 
+    @Column(name = "handover_place")
+    @Enumerated(EnumType.STRING)
+    private HandoverPlace handoverPlace;
+
+    @Column(name = "handover_received_by")
+    private String handoverReceivedBy;
+
+    @Column(name = "handover_note", length = 200)
+    private String handoverNote;
+
     protected DeliveryStepEntity() {
     }
 
@@ -85,7 +96,10 @@ public class DeliveryStepEntity {
                                final String comment,
                                final DeliveryCommentCode commentCode,
                                final String failureReason,
-                               final String token) {
+                               final String token,
+                               final HandoverPlace handoverPlace,
+                               final String handoverReceivedBy,
+                               final String handoverNote) {
         this.id = id == null ? DeliveryStepId.generate() : id;
         this.deliveryId = deliveryId;
         this.stepNumber = stepNumber;
@@ -101,6 +115,9 @@ public class DeliveryStepEntity {
         this.commentCode = commentCode;
         this.failureReason = failureReason;
         this.token = token;
+        this.handoverPlace = handoverPlace;
+        this.handoverReceivedBy = handoverReceivedBy;
+        this.handoverNote = handoverNote;
     }
 
     public DeliveryStepId getId() { return id; }
@@ -118,6 +135,11 @@ public class DeliveryStepEntity {
     public DeliveryCommentCode getCommentCode() { return commentCode; }
     public String getFailureReason() { return failureReason; }
     public String getToken() { return token; }
+    public HandoverPlace getHandoverPlace() { return handoverPlace; }
+
+    public String getHandoverReceivedBy() { return handoverReceivedBy; }
+
+    public String getHandoverNote() { return handoverNote; }
 
     public static DeliveryStepEntityBuilder builder() {
         return new DeliveryStepEntityBuilder();
@@ -139,7 +161,10 @@ public class DeliveryStepEntity {
                 .comment(this.comment)
                 .commentCode(this.commentCode)
                 .failureReason(this.failureReason)
-                .token(this.token);
+                .token(this.token)
+                .handoverPlace(this.handoverPlace)
+                .handoverReceivedBy(this.handoverReceivedBy)
+                .handoverNote(this.handoverNote);
     }
 
     public static class DeliveryStepEntityBuilder {
@@ -159,6 +184,9 @@ public class DeliveryStepEntity {
         private DeliveryCommentCode commentCode;
         private String failureReason;
         private String token;
+        private HandoverPlace handoverPlace;
+        private String handoverReceivedBy;
+        private String handoverNote;
 
         DeliveryStepEntityBuilder() {
         }
@@ -238,8 +266,23 @@ public class DeliveryStepEntity {
             return this;
         }
 
+        public DeliveryStepEntityBuilder handoverPlace(final HandoverPlace handoverPlace) {
+            this.handoverPlace = handoverPlace;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder handoverReceivedBy(final String handoverReceivedBy) {
+            this.handoverReceivedBy = handoverReceivedBy;
+            return this;
+        }
+
+        public DeliveryStepEntityBuilder handoverNote(final String handoverNote) {
+            this.handoverNote = handoverNote;
+            return this;
+        }
+
         public DeliveryStepEntity build() {
-            return new DeliveryStepEntity(id, deliveryId, stepNumber, attemptedAt, outcome, deliveryStatus, signatureId, userId, supplierId, departmentId, vehicleId, comment, commentCode, failureReason, token);
+            return new DeliveryStepEntity(id, deliveryId, stepNumber, attemptedAt, outcome, deliveryStatus, signatureId, userId, supplierId, departmentId, vehicleId, comment, commentCode, failureReason, token, handoverPlace, handoverReceivedBy, handoverNote);
         }
     }
 }

@@ -52,14 +52,15 @@ public class DeliveryHandoverPortImpl implements DeliveryHandoverPort {
     @Override
     public DeliveryHandoverResponse handOver(final DeliveryHandoverRequest request) {
         final ProcessId processId = request.processId();
-        final RecipientConfirmation confirmation = new RecipientConfirmation(request.recipientName(), request.signature());
+        final RecipientConfirmation confirmation = new RecipientConfirmation(request.recipientName(), request.signature(),
+                request.handoverPlace(), request.handoverNote());
         final DeliveryHandover handover = new DeliveryHandover(processId, request.shipments(), confirmation,
                 request.registeredOffline());
         final SupplierConfigRequirements supplierRequirements =
                 supplierConfigurationServicePort.getSupplierConfigRequirements(processId);
         final HandoverRequirements requirements = new HandoverRequirements(
                 supplierRequirements.signatureRequired(),
-                operatorConfigurationServicePort.isHandoverTokenRequired(processId),
+                operatorConfigurationServicePort.getReceiverPolicy(processId),
                 supplierRequirements.deliveryScanRequired(),
                 supplierRequirements.skipInvalidShipments(),
                 supplierRequirements.proofOfDeliveryRequired());
@@ -73,16 +74,14 @@ public class DeliveryHandoverPortImpl implements DeliveryHandoverPort {
 
             Optional<HandoverFailureReason> refusalReason = scanRefusal
                     .or(() -> handover.refusalReason(shipment, requirements));
-            if (refusalReason.isEmpty() && requirements.handoverToken()) {
+            if (refusalReason.isEmpty() && handover.requiresHandoverToken(requirements)) {
                 refusalReason = handoverCodeVerifier.verify(handover, shipment);
             }
 
-            if (refusalReason.isPresent()) {
-                results.add(HandoverResponse.failed(shipment.trackingNumber(), refusalReason.get()));
-            } else {
-                results.add(shipmentHandoverServicePort.handOver(processId, shipment.trackingNumber(),
-                        confirmation));
-            }
+            refusalReason.ifPresentOrElse(
+                    reason -> results.add(HandoverResponse.failed(shipment.trackingNumber(), reason)),
+                    () -> results.add(shipmentHandoverServicePort.handOver(processId, shipment.trackingNumber(),
+                            confirmation)));
         }
 
         log.info("Handover process {} finished: {} of {} shipments handed over", processId.value(),

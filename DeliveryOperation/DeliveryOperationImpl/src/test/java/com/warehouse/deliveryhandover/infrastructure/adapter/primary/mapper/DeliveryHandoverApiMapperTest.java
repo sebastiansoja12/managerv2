@@ -1,6 +1,7 @@
 package com.warehouse.deliveryhandover.infrastructure.adapter.primary.mapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -41,12 +42,14 @@ class DeliveryHandoverApiMapperTest {
                 List.of(new DeliveryHandoverShipmentDto(withCode, "123456", HandoverTypeDto.SCANNED),
                         new DeliveryHandoverShipmentDto(withoutCode, null, HandoverTypeDto.MANUAL),
                         new DeliveryHandoverShipmentDto(withoutType, null, HandoverTypeDto.UNKNOWN)),
-                "Jan Kowalski", "signature", false));
+                "Jan Kowalski", "signature", false, HandoverPlace.NEIGHBOUR, "nr 5"));
 
         assertEquals(List.of(new HandoverShipment(withCode, new HandoverCode("123456"), HandoverType.SCANNED),
                 new HandoverShipment(withoutCode, null, HandoverType.MANUAL),
                 new HandoverShipment(withoutType, null, HandoverType.UNKNOWN)), command.shipments());
         assertFalse(command.registeredOffline());
+        assertEquals(HandoverPlace.NEIGHBOUR, command.handoverPlace());
+        assertEquals("nr 5", command.handoverNote());
     }
 
     @Test
@@ -63,7 +66,7 @@ class DeliveryHandoverApiMapperTest {
     @Test
     void shouldCarryRegisteredOfflineFlag() {
         final DeliveryHandoverRequest command = mapper.map(
-                new DeliveryHandoverRequestDto(PROCESS_ID, List.of(), null, null, true));
+                new DeliveryHandoverRequestDto(PROCESS_ID, List.of(), null, null, true, null, null));
 
         assertTrue(command.registeredOffline());
     }
@@ -71,7 +74,7 @@ class DeliveryHandoverApiMapperTest {
     @Test
     void shouldKeepNullShipmentsForEmptyHandoverRejection() {
         final DeliveryHandoverRequest command = mapper.map(
-                new DeliveryHandoverRequestDto(PROCESS_ID, null, null, null, false));
+                new DeliveryHandoverRequestDto(PROCESS_ID, null, null, null, false, null, null));
 
         assertNull(command.shipments());
     }
@@ -79,7 +82,7 @@ class DeliveryHandoverApiMapperTest {
     @Test
     void shouldMapEmptyShipmentsToEmptyShipments() {
         final DeliveryHandoverRequest command = mapper.map(
-                new DeliveryHandoverRequestDto(PROCESS_ID, List.of(), null, null, false));
+                new DeliveryHandoverRequestDto(PROCESS_ID, List.of(), null, null, false, null, null));
 
         assertEquals(List.of(), command.shipments());
     }

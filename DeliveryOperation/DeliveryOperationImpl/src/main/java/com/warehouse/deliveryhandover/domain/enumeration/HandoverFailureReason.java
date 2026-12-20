@@ -13,7 +13,11 @@ public enum HandoverFailureReason {
     CODE_EXPIRED("Handover code has expired"),
     CODE_LOCKED("Handover code is locked after too many attempts"),
     CODE_NOT_CHECKED("Handover code could not be checked, try again"),
-    MISSING_PROOF_OF_DELIVERY("Recipient signature or handover code is required");
+    MISSING_PROOF_OF_DELIVERY("Recipient signature or handover code is required"),
+    NEIGHBOUR_DELIVERY_NOT_ALLOWED("Operator does not allow handing shipments over to a neighbour"),
+    SAFE_PLACE_DELIVERY_NOT_ALLOWED("Operator does not allow leaving shipments in a safe place"),
+    MISSING_NEIGHBOUR_SIGNATURE("Neighbour signature is required"),
+    MISSING_SAFE_PLACE_DESCRIPTION("Describe the safe place where the shipment was left");
 
     private final String message;
 

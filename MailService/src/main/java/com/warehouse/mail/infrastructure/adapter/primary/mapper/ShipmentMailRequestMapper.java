@@ -4,6 +4,8 @@ import com.warehouse.mail.domain.model.MailRequest;
 import com.warehouse.mail.domain.vo.EmailAddress;
 import com.warehouse.reroute.api.event.ShipmentRerouteRequestedIntegrationEvent;
 import com.warehouse.reroute.api.event.snapshot.ReroutePartyData;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
+import com.warehouse.shipment.api.event.snapshot.HandoverReceiptData;
 import com.warehouse.shipment.api.event.snapshot.PartySnapshot;
 import com.warehouse.shipment.api.event.snapshot.ShipmentEventData;
 
@@ -51,31 +53,46 @@ public class ShipmentMailRequestMapper {
         return map("shipment.out-for-delivery", shipment, notifyRecipient);
     }
 
-    public List<MailRequest> mapDelivered(final ShipmentEventData shipment, final boolean notifyRecipient) {
-        return map("shipment.delivered", shipment, notifyRecipient);
+    public List<MailRequest> mapDelivered(final ShipmentEventData shipment,
+                                          final HandoverReceiptData handoverReceipt,
+                                          final boolean notifyRecipient) {
+        final HandoverPlace place = handoverReceipt == null ? null : handoverReceipt.handoverPlace();
+        return map("shipment.delivered", shipment, notifyRecipient, Map.of(
+                "handedToNeighbour", place == HandoverPlace.NEIGHBOUR ? "true" : "",
+                "leftInSafePlace", place == HandoverPlace.SAFE_PLACE ? "true" : "",
+                "handoverReceivedBy", handoverReceipt == null ? "" : text(handoverReceipt.receivedBy()),
+                "handoverNote", handoverReceipt == null ? "" : text(handoverReceipt.note())));
     }
 
     public List<MailRequest> mapRerouteRequested(final ShipmentRerouteRequestedIntegrationEvent event) {
-        return forSenderAndRecipient("shipment.reroute.requested", event.trackingNumber(), "",
+        return forSenderAndRecipient("shipment.reroute.requested", Map.of(), event.trackingNumber(), "",
                 party(event.sender()), party(event.recipient()), true);
     }
 
     private List<MailRequest> map(final String templateKeyPrefix,
                                   final ShipmentEventData shipment,
                                   final boolean notifyRecipient) {
-        return forSenderAndRecipient(templateKeyPrefix,
+        return map(templateKeyPrefix, shipment, notifyRecipient, Map.of());
+    }
+
+    private List<MailRequest> map(final String templateKeyPrefix,
+                                  final ShipmentEventData shipment,
+                                  final boolean notifyRecipient,
+                                  final Map<String, String> eventVariables) {
+        return forSenderAndRecipient(templateKeyPrefix, eventVariables,
                 shipment.trackingNumber() == null ? null : shipment.trackingNumber().value(),
                 shipment.shipmentStatus() == null ? "" : shipment.shipmentStatus().name(),
                 party(shipment.sender()), party(shipment.recipient()), notifyRecipient);
     }
 
     private List<MailRequest> forSenderAndRecipient(final String templateKeyPrefix,
+                                                    final Map<String, String> eventVariables,
                                                     final String trackingNumber,
                                                     final String status,
                                                     final MailParty sender,
                                                     final MailParty recipient,
                                                     final boolean notifyRecipient) {
-        final Map<String, String> variables = new HashMap<>();
+        final Map<String, String> variables = new HashMap<>(eventVariables);
         final String normalizedTrackingNumber = text(trackingNumber);
         variables.put("trackingNumber", normalizedTrackingNumber);
         variables.put("status", status);

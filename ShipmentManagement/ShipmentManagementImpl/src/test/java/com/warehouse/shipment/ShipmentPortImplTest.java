@@ -1,6 +1,9 @@
 package com.warehouse.shipment;
 
+import com.warehouse.shipment.domain.event.ShipmentDelivered;
+import com.warehouse.shipment.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.enumeration.Feature;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.enumeration.*;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.*;
@@ -82,6 +85,12 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ShipmentPortImplTest {
+
+    private static final HandoverReceipt NEIGHBOUR_RECEIPT =
+            new HandoverReceipt(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5");
+
+    private static final HandoverReceipt RECIPIENT_RECEIPT =
+            new HandoverReceipt(HandoverPlace.RECIPIENT, "Anna Odbiorca", null);
 
     @Mock
     private RouteLogService routeLogService;
@@ -557,6 +566,40 @@ class ShipmentPortImplTest {
         assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus());
         verify(shipmentRepository).createOrUpdate(shipment);
         verify(domainEventPublisher).publish(any());
+    }
+
+    @Test
+    void shouldPublishHandoverReceiptWhenShipmentIsMarkedDeliveredAfterHandover() {
+        final ShipmentId shipmentId = shipmentId();
+        final Shipment shipment = shipment();
+        doReturn(shipment)
+                .when(shipmentRepository)
+                .findById(shipmentId);
+
+        shipmentPort.markDelivered(shipmentId, NEIGHBOUR_RECEIPT);
+
+        assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus());
+        final ShipmentDelivered event = publishedEvent(ShipmentDelivered.class);
+        assertEquals(NEIGHBOUR_RECEIPT, event.getHandoverReceipt());
+        assertEquals(ShipmentStatus.DELIVERY, event.getSnapshot().shipmentStatus());
+        final InOrder inOrder = inOrder(this.shipmentRepository, this.domainEventPublisher);
+        inOrder.verify(this.shipmentRepository).createOrUpdate(shipment);
+        inOrder.verify(this.domainEventPublisher).publish(event);
+    }
+
+    @Test
+    void shouldNotMarkAlreadyDeliveredShipmentAgainWithHandoverReceipt() {
+        final ShipmentId shipmentId = shipmentId();
+        final Shipment shipment = shipment();
+        shipment.markAsDelivered();
+        doReturn(shipment)
+                .when(shipmentRepository)
+                .findById(shipmentId);
+
+        shipmentPort.markDelivered(shipmentId, NEIGHBOUR_RECEIPT);
+
+        verify(shipmentRepository, never()).createOrUpdate(any());
+        verifyNoInteractions(domainEventPublisher);
     }
 
     @Test
@@ -1325,10 +1368,11 @@ class ShipmentPortImplTest {
         when(this.shipmentRepository.findByTrackingNumber(trackingNumber)).thenReturn(shipment);
 
         final ShipmentResult result = this.shipmentPort.handOverShipment(
-                new ShipmentHandoverCommand(trackingNumber, new SignatureId(55L)));
+                new ShipmentHandoverCommand(trackingNumber, new SignatureId(55L), NEIGHBOUR_RECEIPT));
 
         final ShipmentHandedOver event = publishedEvent(ShipmentHandedOver.class);
         assertEquals(new SignatureId(55L), event.getSignatureId());
+        assertEquals(NEIGHBOUR_RECEIPT, event.getHandoverReceipt());
         assertEquals(ShipmentStatus.HANDOVER, shipment.getShipmentStatus());
         assertEquals(ShipmentStatus.HANDOVER, result.snapshot().shipmentStatus());
         assertEquals(ShipmentStatus.SENT, event.getPreviousSnapshot().orElseThrow().shipmentStatus());
@@ -1346,7 +1390,7 @@ class ShipmentPortImplTest {
         shipment.handOver();
         when(this.shipmentRepository.findByTrackingNumber(trackingNumber)).thenReturn(shipment);
 
-        final ShipmentResult result = this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber, null));
+        final ShipmentResult result = this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber, null, RECIPIENT_RECEIPT));
 
         assertEquals(ShipmentStatus.HANDOVER, result.snapshot().shipmentStatus());
         verify(this.shipmentRepository, never()).createOrUpdate(any());
@@ -1359,7 +1403,7 @@ class ShipmentPortImplTest {
         when(this.shipmentRepository.findByTrackingNumber(trackingNumber)).thenReturn(plannedShipment());
 
         assertThrows(com.warehouse.shipment.domain.exception.ShipmentModificationException.class,
-                () -> this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber, null)));
+                () -> this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber, null, RECIPIENT_RECEIPT)));
 
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verify(this.domainEventPublisher, never()).publish(any(DomainEvent.class));

@@ -1,6 +1,9 @@
 package com.warehouse.shipment;
 
+import com.warehouse.shipment.domain.vo.HandoverReceipt;
+import com.warehouse.shipment.api.event.snapshot.HandoverReceiptData;
 import static org.assertj.core.api.Assertions.assertThat;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -153,6 +156,17 @@ class ShipmentIntegrationEventTranslatorTest {
         this.bridge.onDomainEvent(new ShipmentDelivered(this.shipment.snapshot(), Instant.now()));
 
         assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentDeliveredIntegrationEvent.class);
+        assertNull(((ShipmentDeliveredIntegrationEvent) this.published.get(1)).handoverReceipt());
+    }
+
+    @Test
+    void shouldPublishHandoverReceiptWithDeliveredEvent() {
+        this.bridge.onDomainEvent(new ShipmentDelivered(this.shipment.snapshot(),
+                new HandoverReceipt(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5"), Instant.now()));
+
+        assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentDeliveredIntegrationEvent.class);
+        assertEquals(new HandoverReceiptData(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5"),
+                ((ShipmentDeliveredIntegrationEvent) this.published.get(1)).handoverReceipt());
     }
 
     @Test
@@ -160,13 +174,14 @@ class ShipmentIntegrationEventTranslatorTest {
         final Instant handedOverAt = Instant.parse("2026-12-14T10:00:00Z");
 
         this.bridge.onDomainEvent(new ShipmentHandedOver(this.shipment.snapshot(), this.shipment.snapshot(),
-                new SignatureId(55L), handedOverAt));
+                new SignatureId(55L), new HandoverReceipt(HandoverPlace.SAFE_PLACE, null, "za furtką"), handedOverAt));
 
         assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentHandedOverIntegrationEvent.class);
         final ShipmentHandedOverIntegrationEvent event =
                 (ShipmentHandedOverIntegrationEvent) this.published.get(1);
         assertEquals(this.shipment.getShipmentId(), event.shipmentId());
         assertEquals(new SignatureId(55L), event.signatureId());
+        assertEquals(new HandoverReceiptData(HandoverPlace.SAFE_PLACE, null, "za furtką"), event.handoverReceipt());
         assertEquals(handedOverAt, event.handedOverAt());
     }
 

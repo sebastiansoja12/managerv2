@@ -38,10 +38,23 @@ public class DeliveryHandover {
 
     public Optional<HandoverFailureReason> refusalReason(final HandoverShipment shipment,
                                                          final HandoverRequirements requirements) {
+        final Optional<HandoverFailureReason> placeRefusal =
+                requirements.receiverPolicy().refusalReason(recipientConfirmation.handoverPlace());
+        if (placeRefusal.isPresent()) {
+            return placeRefusal;
+        }
+        if (recipientConfirmation.leftInSafePlace()) {
+            return recipientConfirmation.hasHandoverNote()
+                    ? Optional.empty()
+                    : Optional.of(HandoverFailureReason.MISSING_SAFE_PLACE_DESCRIPTION);
+        }
+        if (recipientConfirmation.handedToNeighbour() && !recipientConfirmation.signed()) {
+            return Optional.of(HandoverFailureReason.MISSING_NEIGHBOUR_SIGNATURE);
+        }
         if (requirements.recipientSignature() && !recipientConfirmation.signed()) {
             return Optional.of(HandoverFailureReason.MISSING_SIGNATURE);
         }
-        if (requirements.proofOfDelivery() && !requirements.handoverToken() && !recipientConfirmation.signed()) {
+        if (requirements.proofOfDelivery() && !requiresHandoverToken(requirements) && !recipientConfirmation.signed()) {
             return Optional.of(HandoverFailureReason.MISSING_PROOF_OF_DELIVERY);
         }
         if (recipientConfirmation.signed() && !recipientConfirmation.hasRecipientName()) {
@@ -60,6 +73,10 @@ public class DeliveryHandover {
             case LOCKED -> refusedCode(HandoverFailureReason.CODE_LOCKED);
             case REFUSED -> refusedCode(HandoverFailureReason.CODE_NOT_CHECKED);
         };
+    }
+
+    public boolean requiresHandoverToken(final HandoverRequirements requirements) {
+        return requirements.receiverPolicy().requiresHandoverToken(recipientConfirmation.handoverPlace());
     }
 
     public ProcessId processId() {

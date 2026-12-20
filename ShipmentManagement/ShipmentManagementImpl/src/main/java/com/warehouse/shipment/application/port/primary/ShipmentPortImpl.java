@@ -1,33 +1,17 @@
 package com.warehouse.shipment.application.port.primary;
 
-import com.warehouse.commonassets.identificator.DepartmentId;
-
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.ShipmentType;
-import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.*;
-import com.warehouse.shipment.domain.service.ShipmentFeatureValidationService;
-import com.warehouse.shipment.domain.vo.ShipmentServiceProfile;
-import com.warehouse.shipment.application.service.ShipmentAddressChangeService;
-import com.warehouse.shipment.application.service.ShipmentCountryService;
-import com.warehouse.shipment.application.service.ShipmentCreation;
-import com.warehouse.shipment.application.service.ShipmentCreationService;
-import com.warehouse.shipment.application.service.ShipmentCreationValidationService;
-import com.warehouse.shipment.application.service.ShipmentPaymentService;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.shipment.application.port.primary.command.*;
-import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
-import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
-import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
-import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
-import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
-import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
-import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
-import com.warehouse.shipment.application.port.secondary.*;
-import com.warehouse.shipment.application.service.ShipmentDepartmentResolutionService;
-import com.warehouse.shipment.application.service.ShipmentResultFactory;
-import com.warehouse.shipment.application.service.TrackingNumberGenerationService;
-import com.warehouse.shipment.application.service.ShipmentCandidate;
+import com.warehouse.shipment.application.port.primary.result.*;
+import com.warehouse.shipment.application.port.secondary.Logger;
+import com.warehouse.shipment.application.port.secondary.OperatorServicePort;
+import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPort;
+import com.warehouse.shipment.application.port.secondary.ShipmentRepository;
+import com.warehouse.shipment.application.service.*;
 import com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrategyResolver;
 import com.warehouse.shipment.application.service.status.ShipmentStatusChangeStrategyResolver;
 import com.warehouse.shipment.domain.enumeration.PackagingType;
@@ -39,26 +23,18 @@ import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.model.ShipmentFactory;
 import com.warehouse.shipment.domain.service.AddressValidationService;
+import com.warehouse.shipment.domain.service.ShipmentFeatureValidationService;
 import com.warehouse.shipment.domain.service.ShipmentStateValidatorService;
 import com.warehouse.shipment.domain.service.ShipmentStateValidatorServiceImpl;
-import com.warehouse.shipment.domain.vo.Address;
-import com.warehouse.shipment.domain.vo.Dimensions;
-import com.warehouse.shipment.domain.vo.Party;
-import com.warehouse.shipment.domain.vo.ShipmentOwnerContext;
-import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
-import com.warehouse.shipment.domain.vo.Weight;
+import com.warehouse.shipment.domain.vo.*;
 import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
 import com.warehouse.shipment.domain.vo.conf.ShipmentWorkflowSettings;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.Collection;
 
 public class ShipmentPortImpl implements ShipmentPort {
 
@@ -333,6 +309,18 @@ public class ShipmentPortImpl implements ShipmentPort {
     }
 
     @Override
+    @Transactional
+    public void markDelivered(final ShipmentId shipmentId, final HandoverReceipt handoverReceipt) {
+        final Shipment shipment = find(shipmentId);
+        if (shipment.isFullyDelivered()) {
+            return;
+        }
+        shipment.markAsDelivered();
+        this.shipmentRepository.createOrUpdate(shipment);
+        this.domainEventPublisher.publish(new ShipmentDelivered(shipment.snapshot(), handoverReceipt, Instant.now()));
+    }
+
+    @Override
     public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
         final Shipment derivedShipment = find(derivedShipmentId);
         final Address derivedRecipientAddress = Address.from(derivedShipment.getRecipient());
@@ -519,7 +507,7 @@ public class ShipmentPortImpl implements ShipmentPort {
         }
         this.shipmentRepository.createOrUpdate(shipment);
         this.domainEventPublisher.publish(new ShipmentHandedOver(previousSnapshot, shipment.snapshot(),
-                command.signatureId(), Instant.now()));
+                command.signatureId(), command.handoverReceipt(), Instant.now()));
         return this.shipmentResultFactory.create(shipment);
     }
 

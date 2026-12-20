@@ -15,6 +15,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class MailTemplateRendererTest {
 
+    private static final String DELIVERED_TEMPLATE = """
+            Doręczono.{{#handedToNeighbour}}
+
+            Kurier przekazał przesyłkę sąsiadowi: {{handoverReceivedBy}}.{{/handedToNeighbour}}{{#leftInSafePlace}}
+
+            Kurier zostawił przesyłkę w bezpiecznym miejscu.{{/leftInSafePlace}}{{#handoverNote}}
+            Wskazówka kuriera: {{handoverNote}}{{/handoverNote}}
+
+            Koniec""";
+
     private final MailTemplateRenderer renderer = new MailTemplateRenderer();
 
     @Test
@@ -38,6 +48,25 @@ class MailTemplateRendererTest {
         final MailMessage message = renderer.render(template, request(Map.of("firstName", "", "trackingUrl", "")));
 
         assertEquals("Dzień dobry,\n\nKoniec", message.body());
+    }
+
+    @Test
+    void shouldTellRecipientWhereCourierLeftShipment() {
+        final MailTemplate template = new MailTemplate("shipment.delivered.recipient", POLISH, "Temat",
+                DELIVERED_TEMPLATE);
+
+        final MailMessage neighbour = renderer.render(template, request(Map.of("handedToNeighbour", "true",
+                "leftInSafePlace", "", "handoverReceivedBy", "Ewa Sąsiadka", "handoverNote", "nr 5")));
+        final MailMessage safePlace = renderer.render(template, request(Map.of("handedToNeighbour", "",
+                "leftInSafePlace", "true", "handoverReceivedBy", "", "handoverNote", "za furtką")));
+        final MailMessage recipient = renderer.render(template, request(Map.of("handedToNeighbour", "",
+                "leftInSafePlace", "", "handoverReceivedBy", "", "handoverNote", "")));
+
+        assertEquals("Doręczono.\n\nKurier przekazał przesyłkę sąsiadowi: Ewa Sąsiadka.\nWskazówka kuriera: nr 5"
+                + "\n\nKoniec", neighbour.body());
+        assertEquals("Doręczono.\n\nKurier zostawił przesyłkę w bezpiecznym miejscu.\nWskazówka kuriera: za furtką"
+                + "\n\nKoniec", safePlace.body());
+        assertEquals("Doręczono.\n\nKoniec", recipient.body());
     }
 
     @Test

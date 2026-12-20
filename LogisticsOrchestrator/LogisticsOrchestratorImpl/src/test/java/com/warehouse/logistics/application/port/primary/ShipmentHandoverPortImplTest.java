@@ -1,6 +1,7 @@
 package com.warehouse.logistics.application.port.primary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -37,7 +38,7 @@ class ShipmentHandoverPortImplTest {
                 new ProcessId(UUID.fromString("5a0b7c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d")),
                 List.of(new HandoverShipment(HANDED_OVER, new HandoverCode("123456"), HandoverType.SCANNED),
                         new HandoverShipment(REJECTED, null, HandoverType.MANUAL)),
-                "Jan Kowalski", "<svg/>", false);
+                "Jan Kowalski", "<svg/>", false, HandoverPlace.RECIPIENT, null);
         final ShipmentHandoverResponse response = new ShipmentHandoverResponse(List.of(
                 new ShipmentHandoverDetail(HANDED_OVER, new ShipmentId(100L), true, null, null),
                 new ShipmentHandoverDetail(REJECTED, null, false, null, "Shipment cannot be handed over from status DELIVERY")),

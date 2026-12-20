@@ -1,6 +1,7 @@
 package com.warehouse.deliveryhandover.infrastructure.adapter.secondary;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.warehouse.deliveryhandover.domain.vo.ReceiverPolicy;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -42,21 +43,29 @@ class OperatorConfigurationServiceAdapterTest {
         when(operatorConfigurationApiService.getCurrentShipmentConfiguration()).thenReturn(configuration(
                 new ShipmentDeliveryConfigurationDto(required, null, 3, false, false, false)));
 
-        assertThat(adapter.isHandoverTokenRequired()).isEqualTo(required);
+        assertThat(adapter.getReceiverPolicy().handoverToken()).isEqualTo(required);
+    }
+
+    @Test
+    void shouldReadNeighbourAndSafePlaceFlagsFromDeliveryConfiguration() {
+        when(operatorConfigurationApiService.getCurrentShipmentConfiguration()).thenReturn(configuration(
+                new ShipmentDeliveryConfigurationDto(false, null, 3, true, false, false)));
+
+        assertThat(adapter.getReceiverPolicy()).isEqualTo(new ReceiverPolicy(false, true, false));
     }
 
     @Test
     void shouldNotRequireTokenWhenOperatorHasNoShipmentConfiguration() {
         when(operatorConfigurationApiService.getCurrentShipmentConfiguration()).thenReturn(null);
 
-        assertThat(adapter.isHandoverTokenRequired()).isFalse();
+        assertThat(adapter.getReceiverPolicy()).isEqualTo(ReceiverPolicy.none());
     }
 
     @Test
     void shouldNotRequireTokenWhenDeliveryConfigurationIsMissing() {
         when(operatorConfigurationApiService.getCurrentShipmentConfiguration()).thenReturn(configuration(null));
 
-        assertThat(adapter.isHandoverTokenRequired()).isFalse();
+        assertThat(adapter.getReceiverPolicy()).isEqualTo(ReceiverPolicy.none());
     }
 
     @Test
@@ -64,7 +73,7 @@ class OperatorConfigurationServiceAdapterTest {
         when(operatorConfigurationApiService.getCurrentShipmentConfiguration())
                 .thenThrow(new IllegalStateException("database down"));
 
-        assertThatThrownBy(adapter::isHandoverTokenRequired).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(adapter::getReceiverPolicy).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -72,7 +81,7 @@ class OperatorConfigurationServiceAdapterTest {
         when(operatorConfigurationApiService.getCurrentShipmentConfiguration()).thenReturn(configuration(
                 new ShipmentDeliveryConfigurationDto(true, null, 3, false, false, false)));
 
-        assertThat(adapter.isHandoverTokenRequired(PROCESS_ID)).isTrue();
+        assertThat(adapter.getReceiverPolicy(PROCESS_ID).handoverToken()).isTrue();
 
         final OperatorConfigurationCommunicationEvent event = publishedEvent();
         assertThat(event.getProcessLogId()).isEqualTo(PROCESS_ID);
@@ -89,7 +98,7 @@ class OperatorConfigurationServiceAdapterTest {
         final IllegalStateException exception = new IllegalStateException("database down");
         when(operatorConfigurationApiService.getCurrentShipmentConfiguration()).thenThrow(exception);
 
-        assertThatThrownBy(() -> adapter.isHandoverTokenRequired(PROCESS_ID)).isSameAs(exception);
+        assertThatThrownBy(() -> adapter.getReceiverPolicy(PROCESS_ID)).isSameAs(exception);
 
         final OperatorConfigurationCommunicationEvent event = publishedEvent();
         assertThat(event.getResponse()).isNull();
@@ -98,7 +107,7 @@ class OperatorConfigurationServiceAdapterTest {
 
     @Test
     void shouldNotLogConfigurationReadOutsideProcess() {
-        adapter.isHandoverTokenRequired();
+        adapter.getReceiverPolicy();
 
         verifyNoInteractions(processHubEventPublisher);
     }

@@ -1,6 +1,7 @@
 package com.warehouse.deliveryhandover.infrastructure.adapter.secondary;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -31,6 +32,7 @@ import com.warehouse.logisticsdelivery.api.dto.RecipientSignatureRequestDto;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
+import com.warehouse.shipment.infrastructure.dto.HandoverReceiptDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentHandoverRequestDto;
 import com.warehouse.xmlconverter.ObjectConvertToStringService;
 
@@ -61,7 +63,7 @@ class ShipmentHandoverServiceAdapterTest {
     @Test
     void shouldRegisterSignatureAndHandOverShipmentInOneTransaction() {
         final HandoverResponse response = adapter.handOver(PROCESS_ID, TRACKING_NUMBER,
-                new RecipientConfirmation("Jan Kowalski", "<svg/>"));
+                new RecipientConfirmation("Jan Kowalski", "<svg/>", null, null));
 
         final ArgumentCaptor<RecipientSignatureRequestDto> signature =
                 ArgumentCaptor.forClass(RecipientSignatureRequestDto.class);
@@ -77,15 +79,39 @@ class ShipmentHandoverServiceAdapterTest {
         assertThat(signature.getValue().signerName()).isEqualTo("Jan Kowalski");
         assertThat(signature.getValue().signature()).isEqualTo("<svg/>");
         assertThat(signature.getValue().signatureId()).isNotNull().isEqualTo(handover.getValue().signatureId());
+        assertThat(handover.getValue().handoverReceipt())
+                .isEqualTo(new HandoverReceiptDto(HandoverPlace.RECIPIENT, "Jan Kowalski", null));
+    }
+
+    @Test
+    void shouldSendNeighbourNameAndCourierNoteWithHandover() {
+        adapter.handOver(PROCESS_ID, TRACKING_NUMBER,
+                new RecipientConfirmation(" Ewa Sąsiadka ", "<svg/>", HandoverPlace.NEIGHBOUR, " nr 5 "));
+
+        final ArgumentCaptor<ShipmentHandoverRequestDto> handover =
+                ArgumentCaptor.forClass(ShipmentHandoverRequestDto.class);
+        verify(shipmentApiService).handOverShipment(handover.capture());
+        assertThat(handover.getValue().handoverReceipt())
+                .isEqualTo(new HandoverReceiptDto(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5"));
+    }
+
+    @Test
+    void shouldNotNameAnyoneWhenShipmentWasLeftInSafePlace() {
+        adapter.handOver(PROCESS_ID, TRACKING_NUMBER,
+                new RecipientConfirmation("Ewa Sąsiadka", null, HandoverPlace.SAFE_PLACE, "za furtką"));
+
+        verify(shipmentApiService).handOverShipment(new ShipmentHandoverRequestDto(TRACKING_NUMBER, null,
+                new HandoverReceiptDto(HandoverPlace.SAFE_PLACE, null, "za furtką")));
     }
 
     @Test
     void shouldHandOverShipmentWithoutSignatureIdWhenRecipientDidNotSign() {
-        adapter.handOver(PROCESS_ID, TRACKING_NUMBER, new RecipientConfirmation(null, null));
+        adapter.handOver(PROCESS_ID, TRACKING_NUMBER, new RecipientConfirmation(null, null, null, null));
 
         verify(deliveryApiService).registerRecipientSignature(
                 new RecipientSignatureRequestDto(SHIPMENT_ID, null, null, null));
-        verify(shipmentApiService).handOverShipment(new ShipmentHandoverRequestDto(TRACKING_NUMBER, null));
+        verify(shipmentApiService).handOverShipment(new ShipmentHandoverRequestDto(TRACKING_NUMBER, null,
+                new HandoverReceiptDto(HandoverPlace.RECIPIENT, null, null)));
     }
 
     @Test
@@ -94,7 +120,7 @@ class ShipmentHandoverServiceAdapterTest {
                 .when(deliveryApiService).registerRecipientSignature(any());
 
         final HandoverResponse response = adapter.handOver(PROCESS_ID, TRACKING_NUMBER,
-                new RecipientConfirmation(null, null));
+                new RecipientConfirmation(null, null, null, null));
 
         assertThat(response).isEqualTo(HandoverResponse.failed(TRACKING_NUMBER,
                 "Recipient signature is required for this delivery"));
@@ -109,7 +135,7 @@ class ShipmentHandoverServiceAdapterTest {
                 .thenThrow(new IllegalStateException("Shipment cannot be handed over from status DELIVERY"));
 
         final HandoverResponse response = adapter.handOver(PROCESS_ID, TRACKING_NUMBER,
-                new RecipientConfirmation("Jan Kowalski", "<svg/>"));
+                new RecipientConfirmation("Jan Kowalski", "<svg/>", null, null));
 
         assertThat(response).isEqualTo(HandoverResponse.failed(TRACKING_NUMBER,
                 "Shipment cannot be handed over from status DELIVERY"));

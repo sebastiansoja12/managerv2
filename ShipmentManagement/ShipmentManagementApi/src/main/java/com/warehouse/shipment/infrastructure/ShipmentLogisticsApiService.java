@@ -1,5 +1,6 @@
 package com.warehouse.shipment.infrastructure;
 
+import com.warehouse.shipment.infrastructure.dto.HandoverReceiptDto;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -30,6 +31,8 @@ public interface ShipmentLogisticsApiService {
     Optional<SourceShipmentDto> findSourceShipment(final ShipmentId shipmentId);
 
     void markDelivered(final ShipmentId shipmentId);
+
+    void markDelivered(final ShipmentId shipmentId, final HandoverReceiptDto handoverReceipt);
 
     Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId);
 

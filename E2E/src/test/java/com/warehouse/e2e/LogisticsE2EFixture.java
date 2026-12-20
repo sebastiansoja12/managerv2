@@ -59,6 +59,8 @@ public final class LogisticsE2EFixture {
 
     public static final String DELIVERY_SCAN_SEED = "sql/delivery-scan-seed.sql";
 
+    public static final String HANDOVER_PLACE_SEED = "sql/handover-place-seed.sql";
+
     public static final String COLLECT_SEED = "sql/collect-seed.sql";
 
     public static final ShipmentId CREATED_SHIPMENT_ID = new ShipmentId(900000101L);
@@ -141,6 +143,17 @@ public final class LogisticsE2EFixture {
         return handoverRequest(courierNumber,
                 "<RecipientName>Anna Odbiorca</RecipientName><Signature>e2e-recipient-signature</Signature>",
                 handoverDetails);
+    }
+
+    public static String handoverRequestAt(final String handoverPlace, final String handoverNote,
+                                           final String courierNumber, final boolean signed,
+                                           final String handoverDetails) {
+        final String confirmation = signed
+                ? "<RecipientName>Ewa Sąsiadka</RecipientName><Signature>e2e-neighbour-signature</Signature>"
+                : "";
+        final String note = handoverNote == null ? "" : "<HandoverNote>" + handoverNote + "</HandoverNote>";
+        return handoverRequest(courierNumber,
+                confirmation + "<HandoverPlace>" + handoverPlace + "</HandoverPlace>" + note, handoverDetails);
     }
 
     public static String unsignedHandoverRequest(final String courierNumber, final String handoverDetails) {

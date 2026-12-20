@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.shipment.api.event.snapshot.HandoverReceiptData;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
@@ -21,14 +22,18 @@ public class ShipmentHandedOverIntegrationEvent extends OperatorAwareContext
 
     private final SignatureId signatureId;
 
+    private final HandoverReceiptData handoverReceipt;
+
     private final Instant handedOverAt;
 
     @JsonCreator
     public ShipmentHandedOverIntegrationEvent(@JsonProperty("shipmentId") final ShipmentId shipmentId,
                                               @JsonProperty("signatureId") final SignatureId signatureId,
+                                              @JsonProperty("handoverReceipt") final HandoverReceiptData handoverReceipt,
                                               @JsonProperty("handedOverAt") final Instant handedOverAt) {
         this.shipmentId = shipmentId;
         this.signatureId = signatureId;
+        this.handoverReceipt = handoverReceipt;
         this.handedOverAt = handedOverAt;
     }
 
@@ -40,6 +45,11 @@ public class ShipmentHandedOverIntegrationEvent extends OperatorAwareContext
     @JsonProperty("signatureId")
     public SignatureId signatureId() {
         return signatureId;
+    }
+
+    @JsonProperty("handoverReceipt")
+    public HandoverReceiptData handoverReceipt() {
+        return handoverReceipt;
     }
 
     @JsonProperty("handedOverAt")

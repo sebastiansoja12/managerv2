@@ -1,20 +1,21 @@
 package com.warehouse.deliveryhandover.infrastructure.adapter.secondary;
 
-import java.time.Instant;
-import java.util.Optional;
-
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.deliveryhandover.domain.vo.ReceiverPolicy;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.OperatorConfigurationRequestDto;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentDeliveryConfigurationDto;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.OperatorConfigurationCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.xmlconverter.ObjectConvertToStringService;
+
+import java.time.Instant;
+import java.util.Optional;
 
 public class OperatorConfigurationServiceAdapter implements OperatorConfigurationServicePort {
 
@@ -33,12 +34,12 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
     }
 
     @Override
-    public boolean isHandoverTokenRequired() {
-        return requiresHandoverToken(findDeliveryConfiguration());
+    public ReceiverPolicy getReceiverPolicy() {
+        return determineReceiverPolicy(findDeliveryConfiguration());
     }
 
     @Override
-    public boolean isHandoverTokenRequired(final ProcessId processId) {
+    public ReceiverPolicy getReceiverPolicy(final ProcessId processId) {
         final String requestLog = objectConvertToStringService.convertToString(
                 new OperatorConfigurationRequestDto(processId));
         final Optional<ShipmentDeliveryConfigurationDto> configuration;
@@ -51,7 +52,7 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
         }
         publishCommunication(processId, ServiceCall.succeeded(startedAt, requestLog,
                 objectConvertToStringService.convertToString(configuration.orElse(null))));
-        return requiresHandoverToken(configuration);
+        return determineReceiverPolicy(configuration);
     }
 
     private Optional<ShipmentDeliveryConfigurationDto> findDeliveryConfiguration() {
@@ -59,8 +60,9 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
                 .map(ShipmentConfigurationDto::deliveryConfiguration);
     }
 
-    private boolean requiresHandoverToken(final Optional<ShipmentDeliveryConfigurationDto> configuration) {
-        return configuration.map(ShipmentDeliveryConfigurationDto::requireHandoverToken).orElse(false);
+    private ReceiverPolicy determineReceiverPolicy(final Optional<ShipmentDeliveryConfigurationDto> configuration) {
+        return configuration.map(config -> new ReceiverPolicy(config.requireHandoverToken(),
+                config.allowNeighbourDelivery(), config.allowSafePlaceDelivery())).orElse(ReceiverPolicy.none());
     }
 
     private void publishCommunication(final ProcessId processId,

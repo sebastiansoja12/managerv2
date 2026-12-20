@@ -1,5 +1,6 @@
 package com.warehouse.logisticsdelivery.application.service;
 
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.logisticsdelivery.application.port.secondary.ShipmentServicePort;
@@ -35,11 +36,12 @@ public class DeliveryCompletionService {
         this.deliveryChangeService = deliveryChangeService;
     }
 
-    public DeliverySnapshot finish(final Delivery delivery, final SignatureId signatureId) {
+    public DeliverySnapshot finish(final Delivery delivery, final SignatureId signatureId,
+                                   final HandoverReceipt handoverReceipt) {
         delivery.complete(delivery.getSupplierId(), this.operatorContextProvider.currentUserId(),
-                this.operatorContextProvider.currentDepartmentId(), signatureId);
+                this.operatorContextProvider.currentDepartmentId(), signatureId, handoverReceipt);
         if (delivery.getTarget().type() == DeliveryTargetType.SHIPMENT && delivery.getShipmentId() != null) {
-            this.shipmentServicePort.markDelivered(delivery.getShipmentId());
+            this.shipmentServicePort.markDelivered(delivery.getShipmentId(), handoverReceipt);
         }
         return this.deliveryChangeService.save(delivery, DeliveryCompleted::new);
     }
