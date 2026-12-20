@@ -2,6 +2,7 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.kafka;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.logisticsdelivery.api.event.DeliveryAcceptedIntegrationEvent;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryReadModelPort;
 import com.warehouse.logisticsdelivery.domain.model.Delivery;
@@ -25,7 +26,7 @@ class DeliveryReadModelEventListenerTest {
     @Test
     void shouldSyncReadModelFromEventSnapshot() {
         final Delivery delivery = shipmentDelivery(new ShipmentId(10L));
-        delivery.acceptAtDepartment(new DepartmentId(99L));
+        delivery.acceptAtDepartment(new DepartmentId(99L), new UserId(7L));
         final Instant occurredAt = Instant.parse("2026-11-27T10:00:00Z");
 
         listener.handle(new DeliveryAcceptedIntegrationEvent(

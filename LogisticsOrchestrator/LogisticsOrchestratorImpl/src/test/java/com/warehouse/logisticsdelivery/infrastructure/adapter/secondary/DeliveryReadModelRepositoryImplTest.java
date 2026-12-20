@@ -74,7 +74,7 @@ class DeliveryReadModelRepositoryImplTest {
     void shouldUpdateReadModelWithNewerEvent() {
         final Delivery delivery = shipmentDelivery(new ShipmentId(11L));
         sync(delivery.snapshot(), OCCURRED_AT);
-        delivery.acceptAtDepartment(new DepartmentId(99L));
+        delivery.acceptAtDepartment(new DepartmentId(99L), new UserId(7L));
 
         sync(delivery.snapshot(), OCCURRED_AT.plusSeconds(1));
 

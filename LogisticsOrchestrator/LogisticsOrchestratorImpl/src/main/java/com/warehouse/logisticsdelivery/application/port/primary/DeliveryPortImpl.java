@@ -184,7 +184,7 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Transactional
     public void acceptDelivery(final AcceptDeliveryCommand command) {
         this.deliveryFinder.findActiveShipmentDelivery(command.shipmentId()).ifPresent(delivery -> {
-            delivery.acceptAtDepartment(command.currentDepartmentId());
+            delivery.acceptAtDepartment(command.currentDepartmentId(), command.userId());
             this.deliveryChangeService.save(delivery, DeliveryAccepted::new);
         });
     }
