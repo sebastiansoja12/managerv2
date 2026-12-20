@@ -48,4 +48,12 @@ public class DeliveryMissedDetailsRepositoryImpl implements DeliveryMissedDetail
             this.deliveryMissedDetailsRepository.create(entity);
         }
     }
+
+    @Override
+    public DeliveryAttemptNumber countAttempts(final ShipmentId shipmentId) {
+        final long count = this.deliveryMissedDetailsRepository.createCriteria(DeliveryMissedDetailsEntity.class)
+                .eq("shipmentId.value", shipmentId.getValue())
+                .count();
+        return new DeliveryAttemptNumber((int) count);
+    }
 }

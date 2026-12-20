@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliverymissed.domain.enumeration.DeliveryInstruction;
 import com.warehouse.deliverymissed.domain.model.DeliveryMissed;
 import com.warehouse.deliverymissed.domain.model.DeliveryMissedFactory;
@@ -52,7 +53,7 @@ class DeliveryMissedDetailsEntityMapperTest {
     }
 
     private DeliveryMissed deliveryMissed(final DeliveryInstruction instruction) {
-        return deliveryMissedFactory.create(SHIPMENT_ID, new DeliveryAttemptNumber(1),
-                new DeliveryMissedInstruction(instruction, "Call before delivery", SHIPMENT_ID, PROPOSED_DATE));
+        return deliveryMissedFactory.create(SHIPMENT_ID, new TrackingNumber("TRK-1"), new DeliveryAttemptNumber(1),
+                new DeliveryMissedInstruction(instruction, "Call before delivery", SHIPMENT_ID, PROPOSED_DATE), 3);
     }
 }

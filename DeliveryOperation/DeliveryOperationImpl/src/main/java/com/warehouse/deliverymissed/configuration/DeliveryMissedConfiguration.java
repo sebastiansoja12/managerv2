@@ -1,21 +1,25 @@
 package com.warehouse.deliverymissed.configuration;
 
+import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.deliverymissed.application.port.primary.DeliveryMissedPort;
 import com.warehouse.deliverymissed.application.port.primary.DeliveryMissedPortImpl;
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryInstructionServicePort;
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryMissedDetailsRepository;
 import com.warehouse.deliverymissed.application.port.secondary.ShipmentIdentificationServicePort;
+import com.warehouse.deliverymissed.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliverymissed.domain.model.DeliveryMissedFactory;
 import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineService;
 import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineServiceImpl;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryInstructionServiceAdapter;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryMissedDetailsRepositoryImpl;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.ShipmentIdentificationServiceAdapter;
+import com.warehouse.deliverymissed.infrastructure.adapter.secondary.SupplierConfigurationServiceAdapter;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.entity.DeliveryMissedDetailsEntity;
 import com.warehouse.logisticsdelivery.api.DeliveryManagementApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.supplier.api.SupplierConfigurationApiService;
 import com.warehouse.xmlconverter.ObjectConvertToStringService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,10 +33,12 @@ public class DeliveryMissedConfiguration {
 	public DeliveryMissedPort deliveryMissedPort(final ShipmentIdentificationServicePort shipmentIdentificationServicePort,
 												 final DeliveryInstructionServicePort deliveryInstructionServicePort,
 												 final DeliveryMissedDetailsRepository deliveryMissedDetailsRepository,
-												 final SuggestedActionDetermineService suggestedActionDetermineService) {
+												 final SuggestedActionDetermineService suggestedActionDetermineService,
+												 final SupplierConfigurationServicePort supplierConfigurationServicePort) {
 		final Clock clock = Clock.systemDefaultZone();
 		return new DeliveryMissedPortImpl(shipmentIdentificationServicePort, deliveryInstructionServicePort,
-				deliveryMissedDetailsRepository, new DeliveryMissedFactory(clock), suggestedActionDetermineService, clock);
+				deliveryMissedDetailsRepository, new DeliveryMissedFactory(clock), suggestedActionDetermineService,
+				supplierConfigurationServicePort, clock);
 	}
 
 	@Bean("deliveryMissed.shipmentIdentificationServicePort")
@@ -61,5 +67,15 @@ public class DeliveryMissedConfiguration {
 	public DeliveryMissedDetailsRepository deliveryMissedDetailsRepository(
 			final OperatorFilteredRepository<DeliveryMissedDetailsEntity> repository) {
 		return new DeliveryMissedDetailsRepositoryImpl(repository);
+	}
+
+	@Bean("deliveryMissed.supplierConfigurationServicePort")
+	public SupplierConfigurationServicePort supplierConfigurationServicePort(
+			final SupplierConfigurationApiService supplierConfigurationApiService,
+			final OperatorContextProvider operatorContextProvider,
+			final ProcessHubEventPublisher processHubEventPublisher,
+			final ObjectConvertToStringService objectConvertToStringService) {
+		return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, operatorContextProvider,
+				processHubEventPublisher, objectConvertToStringService);
 	}
 }

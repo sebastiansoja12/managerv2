@@ -14,4 +14,6 @@ public interface DeliveryMissedDetailsRepository {
     boolean exists(final ShipmentId shipmentId, final DeliveryAttemptNumber deliveryAttemptNumber);
 
     void saveAll(final List<DeliveryMissed> deliveryMisses);
+
+    DeliveryAttemptNumber countAttempts(final ShipmentId shipmentId);
 }

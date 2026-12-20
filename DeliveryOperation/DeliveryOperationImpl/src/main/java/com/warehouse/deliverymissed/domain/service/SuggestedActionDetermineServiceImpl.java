@@ -11,7 +11,8 @@ public class SuggestedActionDetermineServiceImpl implements SuggestedActionDeter
     public List<DeliveryMissedResponseDetails> determineSuggestedActions(final List<DeliveryMissed> deliveryMisses) {
         return deliveryMisses.stream()
                 .map(deliveryMissed -> new DeliveryMissedResponseDetails(deliveryMissed.shipmentId(),
-                        deliveryMissed.suggestedAction(), deliveryMissed.deliveryAttemptNumber(),
+                        deliveryMissed.trackingNumber(), deliveryMissed.suggestedAction(),
+                        deliveryMissed.deliveryAttemptNumber(), deliveryMissed.maxDeliveryAttempts(),
                         deliveryMissed.newProposedDate()))
                 .toList();
     }
