@@ -39,6 +39,7 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
         assertThat(response.statusCode()).as("SOAP response: %s", response.body()).isEqualTo(200);
         assertThat(response.count("Fault")).isZero();
         assertThat(response.text("MissedResponse/ProcessId")).isNotBlank();
+        assertThat(response.count("DeliveryMissedResponseDetail")).isEqualTo(1);
     }
 
     @Test
