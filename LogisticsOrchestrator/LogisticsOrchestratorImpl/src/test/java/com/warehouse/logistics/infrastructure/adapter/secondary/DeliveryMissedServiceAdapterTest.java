@@ -13,20 +13,26 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
+import com.warehouse.commonassets.enumeration.SuggestedDeliveryAction;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliverymissed.DeliveryMissedService;
 import com.warehouse.deliverymissed.dto.DeliveryMissedRequestDto;
+import com.warehouse.deliverymissed.dto.DeliveryMissedResponseDto;
+import com.warehouse.deliverymissed.dto.DeliveryMissedSuggestionDto;
 import com.warehouse.logistics.application.port.primary.command.ShipmentMissedCommand;
 import com.warehouse.logistics.application.port.primary.command.ShipmentMissedItem;
+import com.warehouse.logistics.application.port.primary.result.ShipmentMissedDetail;
+import com.warehouse.logistics.application.port.primary.result.ShipmentMissedResult;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryMissedDtoMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeviceInformationDtoMapper;
 import com.warehouse.process.ProcessHubEventPublisher;
@@ -55,6 +61,19 @@ class DeliveryMissedServiceAdapterTest {
     private final DeliveryMissedServiceAdapter adapter = new DeliveryMissedServiceAdapter(deliveryMissedService,
             new DeliveryMissedDtoMapper(mock(DeviceInformationDtoMapper.class)), processHubEventPublisher,
             new XmlToStringServiceImpl());
+
+    @BeforeEach
+    void setUp() {
+        when(deliveryMissedService.processDeliveryMiss(any())).thenReturn(new DeliveryMissedResponseDto(List.of(
+                new DeliveryMissedSuggestionDto(null, new TrackingNumber("TRK-1"),
+                        SuggestedDeliveryAction.RETURN_TO_SENDER, 2, 2, null))));
+    }
+
+    @Test
+    void shouldReturnAttemptNumberAndLimitOfEachShipment() {
+        assertEquals(new ShipmentMissedResult(List.of(new ShipmentMissedDetail(new TrackingNumber("TRK-1"), 2, 2))),
+                adapter.reportMissed(command()));
+    }
 
     @Test
     void shouldPublishCommunicationWithDeliveryOperation() {
