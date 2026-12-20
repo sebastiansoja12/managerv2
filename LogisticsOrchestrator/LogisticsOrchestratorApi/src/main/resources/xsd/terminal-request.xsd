@@ -83,7 +83,11 @@
     <xs:element name="MissedResponse">
         <xs:complexType>
             <xs:complexContent>
-                <xs:extension base="ProcessResponseType"/>
+                <xs:extension base="ProcessResponseType">
+                    <xs:sequence>
+                        <xs:element name="DeliveryMissedResponseDetails" type="DeliveryMissedResponseDetailsType" minOccurs="0"/>
+                    </xs:sequence>
+                </xs:extension>
             </xs:complexContent>
         </xs:complexType>
     </xs:element>
@@ -420,6 +424,20 @@
             <xs:element name="DepartmentCode" type="xs:string" minOccurs="0"/>
             <xs:element name="SupplierCode" type="xs:string" minOccurs="0"/>
             <xs:element name="ReturnToken" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="DeliveryMissedResponseDetailsType">
+        <xs:sequence>
+            <xs:element name="DeliveryMissedResponseDetail" type="DeliveryMissedResponseDetailType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="DeliveryMissedResponseDetailType">
+        <xs:sequence>
+            <xs:element name="TrackingNumber" type="xs:string"/>
+            <xs:element name="DeliveryAttemptNumber" type="xs:int"/>
+            <xs:element name="MaxDeliveryAttempts" type="xs:int"/>
         </xs:sequence>
     </xs:complexType>
 

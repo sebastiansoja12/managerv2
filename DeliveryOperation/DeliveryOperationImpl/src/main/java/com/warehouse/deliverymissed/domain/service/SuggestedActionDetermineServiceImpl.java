@@ -10,9 +10,10 @@ public class SuggestedActionDetermineServiceImpl implements SuggestedActionDeter
     @Override
     public List<DeliveryMissedResponseDetails> determineSuggestedActions(final List<DeliveryMissed> deliveryMisses) {
         return deliveryMisses.stream()
-                .map(deliveryMissed -> new DeliveryMissedResponseDetails(deliveryMissed.state().shipmentId(),
-                        deliveryMissed.suggestedAction(), deliveryMissed.state().deliveryAttemptNumber(),
-                        deliveryMissed.state().newProposedDate()))
+                .map(deliveryMissed -> new DeliveryMissedResponseDetails(deliveryMissed.shipmentId(),
+                        deliveryMissed.trackingNumber(), deliveryMissed.suggestedAction(),
+                        deliveryMissed.deliveryAttemptNumber(), deliveryMissed.maxDeliveryAttempts(),
+                        deliveryMissed.newProposedDate()))
                 .toList();
     }
 }

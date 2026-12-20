@@ -12,7 +12,8 @@ public enum HandoverFailureReason {
     CODE_INVALID("Handover code is invalid"),
     CODE_EXPIRED("Handover code has expired"),
     CODE_LOCKED("Handover code is locked after too many attempts"),
-    CODE_NOT_CHECKED("Handover code could not be checked, try again");
+    CODE_NOT_CHECKED("Handover code could not be checked, try again"),
+    MISSING_PROOF_OF_DELIVERY("Recipient signature or handover code is required");
 
     private final String message;
 

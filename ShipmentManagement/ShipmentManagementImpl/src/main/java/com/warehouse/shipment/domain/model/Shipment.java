@@ -855,7 +855,8 @@ public class Shipment {
     }
 
     private List<ShipmentStatus> departmentAcceptableStatuses() {
-        return List.of(ShipmentStatus.CREATED, ShipmentStatus.PREPARED, ShipmentStatus.COLLECTED, ShipmentStatus.SENT);
+        return List.of(ShipmentStatus.CREATED, ShipmentStatus.PREPARED, ShipmentStatus.COLLECTED, ShipmentStatus.SENT,
+                ShipmentStatus.REROUTE, ShipmentStatus.OUT_FOR_DELIVERY);
     }
 
     private List<ShipmentStatus> reroutableStatuses() {

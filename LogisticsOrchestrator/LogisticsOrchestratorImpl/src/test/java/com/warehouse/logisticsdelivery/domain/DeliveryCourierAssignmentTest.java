@@ -82,7 +82,7 @@ class DeliveryCourierAssignmentTest {
     void shouldAwaitCourierWhenShipmentWasAcceptedAtDestinationDepartment() {
         final Delivery delivery = localCourierShipmentDelivery(new ShipmentId(1L));
 
-        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID);
+        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID, USER_ID);
 
         assertThat(delivery.isAwaitingCourierAtDestination()).isTrue();
         assertThat(delivery.getCurrentDepartmentSince()).isEqualTo(delivery.getCurrentDepartmentAcceptedAt());
@@ -92,7 +92,7 @@ class DeliveryCourierAssignmentTest {
     void shouldKeepFirstAcceptanceTimeWhenAcceptedAgainInSameDepartment() {
         final Delivery delivery = awaitingCourierAtDestination("d-1", new ShipmentId(1L));
 
-        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID);
+        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID, USER_ID);
 
         assertThat(delivery.getCurrentDepartmentAcceptedAt()).isEqualTo(ARRIVED_AT);
     }
@@ -101,7 +101,7 @@ class DeliveryCourierAssignmentTest {
     void shouldRecordNewAcceptanceWhenAcceptedInAnotherDepartment() {
         final Delivery delivery = awaitingCourierAtDestination("d-1", new ShipmentId(1L));
 
-        delivery.acceptAtDepartment(new DepartmentId(78L));
+        delivery.acceptAtDepartment(new DepartmentId(78L), USER_ID);
 
         assertThat(delivery.getCurrentDepartmentAcceptedAt()).isAfter(ARRIVED_AT);
         assertThat(delivery.isAwaitingCourierAtDestination()).isFalse();
@@ -129,6 +129,48 @@ class DeliveryCourierAssignmentTest {
         final int steps = delivery.getDeliverySteps().size();
 
         delivery.sendOut(USER_ID);
+
+        assertThat(delivery.getDeliverySteps()).hasSize(steps);
+    }
+
+    @Test
+    void shouldRecordReturnToDepartmentWhenSentOutDeliveryIsAccepted() {
+        final Delivery delivery = assignedTo("d-1", new ShipmentId(1L), SUPPLIER_ID);
+        delivery.sendOut(USER_ID);
+        final int steps = delivery.getDeliverySteps().size();
+
+        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID, USER_ID);
+
+        assertThat(delivery.getDeliverySteps()).hasSize(steps + 1).last()
+                .satisfies(step -> {
+                    assertThat(step.deliveryStatus()).isEqualTo(DeliveryStatus.DEPOT);
+                    assertThat(step.departmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
+                    assertThat(step.userId()).isEqualTo(USER_ID);
+                    assertThat(step.token()).isNull();
+                });
+        assertThat(delivery.getSupplierId()).isEqualTo(SUPPLIER_ID);
+        assertThat(delivery.getCurrentDepartmentAcceptedAt()).isAfter(ARRIVED_AT);
+    }
+
+    @Test
+    void shouldRecordSecondSendOutAfterReturnToDepartment() {
+        final Delivery delivery = assignedTo("d-1", new ShipmentId(1L), SUPPLIER_ID);
+        delivery.sendOut(USER_ID);
+        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID, USER_ID);
+
+        delivery.sendOut(USER_ID);
+
+        assertThat(delivery.getDeliverySteps())
+                .filteredOn(step -> step.deliveryStatus() == DeliveryStatus.DELIVERY)
+                .hasSize(2);
+    }
+
+    @Test
+    void shouldNotRecordStepWhenDeliveryWasNotSentOut() {
+        final Delivery delivery = awaitingCourierAtDestination("d-1", new ShipmentId(1L));
+        final int steps = delivery.getDeliverySteps().size();
+
+        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID, USER_ID);
 
         assertThat(delivery.getDeliverySteps()).hasSize(steps);
     }

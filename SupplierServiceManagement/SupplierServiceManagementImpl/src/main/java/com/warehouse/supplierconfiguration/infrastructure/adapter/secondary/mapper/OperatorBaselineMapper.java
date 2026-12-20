@@ -35,8 +35,10 @@ public final class OperatorBaselineMapper {
     private static Set<SupplierSetting> requiredSettings(final ProofOfDeliveryModeDto proofOfDelivery) {
         return switch (proofOfDelivery) {
             case NONE -> Set.of();
-            case SIGNATURE -> Set.of(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY);
-            case PHOTO, SIGNATURE_AND_PHOTO -> Set.of(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY,
+            case SIGNATURE -> Set.of(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY, SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE);
+            case PHOTO -> Set.of(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY, SupplierSetting.REQUIRE_DELIVERY_PHOTO);
+            case SIGNATURE_AND_PHOTO -> Set.of(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY,
+                    SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE,
                     SupplierSetting.REQUIRE_DELIVERY_PHOTO);
         };
     }

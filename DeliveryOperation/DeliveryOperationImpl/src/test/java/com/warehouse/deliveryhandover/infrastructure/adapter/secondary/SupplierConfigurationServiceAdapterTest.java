@@ -55,11 +55,12 @@ class SupplierConfigurationServiceAdapterTest {
     void shouldLogFetchedConfiguration() {
         when(supplierConfigurationApiService.findByUserId(USER_ID)).thenReturn(Optional.of(
                 new SupplierConfigurationDto(new SupplierId(9L),
-                        Map.of(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, true, SupplierSetting.REQUIRE_DELIVERY_SCAN, false),
+                        Map.of(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, true, SupplierSetting.REQUIRE_DELIVERY_SCAN, false,
+                                SupplierSetting.REQUIRE_PROOF_OF_DELIVERY, false),
                         3, 40, null, "PDF", "CREATED_AT")));
 
         assertThat(adapter.getSupplierConfigRequirements(PROCESS_ID))
-                .isEqualTo(new SupplierConfigRequirements(true, false, false));
+                .isEqualTo(new SupplierConfigRequirements(true, false, false, false));
 
         final SupplierConfigurationCommunicationEvent event = publishedEvent();
         assertThat(event.getServiceType()).isEqualTo(ServiceType.DELIVERY_OPERATION);
@@ -72,15 +73,16 @@ class SupplierConfigurationServiceAdapterTest {
     }
 
     @Test
-    void shouldReadDeliveryScanAndSkipInvalidShipments() {
+    void shouldReadDeliveryScanSkipInvalidShipmentsAndProofOfDelivery() {
         when(supplierConfigurationApiService.findByUserId(USER_ID)).thenReturn(Optional.of(
                 new SupplierConfigurationDto(new SupplierId(9L),
                         Map.of(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, false, SupplierSetting.REQUIRE_DELIVERY_SCAN, true,
-                                SupplierSetting.SKIP_INVALID_SHIPMENTS, true),
+                                SupplierSetting.SKIP_INVALID_SHIPMENTS, true,
+                                SupplierSetting.REQUIRE_PROOF_OF_DELIVERY, true),
                         3, 40, null, "PDF", "CREATED_AT")));
 
         assertThat(adapter.getSupplierConfigRequirements(PROCESS_ID))
-                .isEqualTo(new SupplierConfigRequirements(false, true, true));
+                .isEqualTo(new SupplierConfigRequirements(false, true, true, true));
     }
 
     @Test

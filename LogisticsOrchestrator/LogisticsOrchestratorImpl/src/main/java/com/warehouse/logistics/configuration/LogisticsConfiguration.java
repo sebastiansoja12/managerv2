@@ -305,9 +305,10 @@ public class LogisticsConfiguration {
     public ShipmentOutForDeliveryDispatcher shipmentOutForDeliveryDispatcher(
             final ShipmentOutForDeliveryServicePort shipmentOutForDeliveryServicePort,
             final DeliveryServicePort deliveryServicePort,
-            final ProcessHubServicePort processHubServicePort) {
+            final ProcessHubServicePort processHubServicePort,
+            final DeliveryMissedServicePort deliveryMissedServicePort) {
         return new ShipmentOutForDeliveryDispatcher(shipmentOutForDeliveryServicePort, deliveryServicePort,
-                processHubServicePort);
+                processHubServicePort, deliveryMissedServicePort);
     }
 
     @Bean

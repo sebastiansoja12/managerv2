@@ -27,6 +27,7 @@ class OperatorBaselineMapperTest {
 
         assertThat(baseline.requiredSettings()).containsExactlyInAnyOrder(
                 SupplierSetting.REQUIRE_PROOF_OF_DELIVERY,
+                SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE,
                 SupplierSetting.REQUIRE_DELIVERY_PHOTO);
         assertThat(baseline.maxDeliveryAttempts()).isEqualTo(2);
         assertThat(baseline.preferenceDefaults()).containsEntry(SupplierSetting.AUTO_GENERATE_LABELS, true);
@@ -50,8 +51,16 @@ class OperatorBaselineMapperTest {
     }
 
     @ParameterizedTest
-    @EnumSource(ProofOfDeliveryModeDto.class)
-    void shouldNotRequireRecipientSignatureWhenOperatorSetsProofOfDelivery(final ProofOfDeliveryModeDto mode) {
+    @EnumSource(value = ProofOfDeliveryModeDto.class, names = {"SIGNATURE", "SIGNATURE_AND_PHOTO"})
+    void shouldRequireRecipientSignatureForSignatureModes(final ProofOfDeliveryModeDto mode) {
+        final OperatorBaseline baseline = OperatorBaselineMapper.map(configuration(mode, 3, false));
+
+        assertThat(baseline.requires(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE)).isTrue();
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ProofOfDeliveryModeDto.class, names = {"NONE", "PHOTO"})
+    void shouldNotRequireRecipientSignatureForOtherModes(final ProofOfDeliveryModeDto mode) {
         final OperatorBaseline baseline = OperatorBaselineMapper.map(configuration(mode, 3, false));
 
         assertThat(baseline.requires(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE)).isFalse();

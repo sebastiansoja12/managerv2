@@ -61,7 +61,8 @@ public class DeliveryHandoverPortImpl implements DeliveryHandoverPort {
                 supplierRequirements.signatureRequired(),
                 operatorConfigurationServicePort.isHandoverTokenRequired(processId),
                 supplierRequirements.deliveryScanRequired(),
-                supplierRequirements.skipInvalidShipments());
+                supplierRequirements.skipInvalidShipments(),
+                supplierRequirements.proofOfDeliveryRequired());
 
         final List<HandoverResponse> results = new ArrayList<>();
         for (final HandoverShipment shipment : handover.shipments()) {

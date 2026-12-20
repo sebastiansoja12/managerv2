@@ -19,7 +19,8 @@ public interface DeliveryMissedResponseMapper {
     }
 
     default DeliveryMissedSuggestionDto map(final DeliveryMissedResponseDetails details) {
-        return new DeliveryMissedSuggestionDto(ShipmentIdDto.from(details.shipmentId()), details.suggestedAction(),
-                details.deliveryAttemptNumber().value(), details.proposedDeliveryDate());
+        return new DeliveryMissedSuggestionDto(ShipmentIdDto.from(details.shipmentId()), details.trackingNumber(),
+                details.suggestedAction(), details.deliveryAttemptNumber().value(), details.maxDeliveryAttempts(),
+                details.proposedDeliveryDate());
     }
 }

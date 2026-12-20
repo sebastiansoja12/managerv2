@@ -548,7 +548,7 @@ public class Delivery {
 
     private DeliveryStatus lastStepStatus() {
         return this.deliverySteps.isEmpty() ? this.deliveryStatus
-                : this.deliverySteps.get(this.deliverySteps.size() - 1).deliveryStatus();
+                : this.deliverySteps.getLast().deliveryStatus();
     }
 
     private DepartmentId resolveCurrentDepartmentId() {
@@ -575,9 +575,14 @@ public class Delivery {
         }
     }
 
-    public void acceptAtDepartment(final DepartmentId departmentId) {
+    public void acceptAtDepartment(final DepartmentId departmentId, final UserId userId) {
         ensureCanBeModified();
         relocateTo(departmentId);
+        if (lastStepStatus() == DeliveryStatus.DELIVERY) {
+            addStep(DeliveryStep.attempt(deliveryId, DeliveryStatus.DEPOT, userId, supplierId, departmentId, vehicleId,
+                    null, null, deliverySteps.size()));
+            this.currentDepartmentAcceptedAt = null;
+        }
         if (this.currentDepartmentAcceptedAt == null) {
             this.currentDepartmentAcceptedAt = LocalDateTime.now();
         }

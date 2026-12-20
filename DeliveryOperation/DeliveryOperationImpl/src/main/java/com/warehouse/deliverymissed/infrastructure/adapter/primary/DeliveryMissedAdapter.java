@@ -1,9 +1,7 @@
 package com.warehouse.deliverymissed.infrastructure.adapter.primary;
 
-import static org.mapstruct.factory.Mappers.getMapper;
-
-import org.springframework.stereotype.Component;
-
+import com.warehouse.commonassets.identificator.ProcessId;
+import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.deliverymissed.DeliveryMissedService;
 import com.warehouse.deliverymissed.application.port.primary.DeliveryMissedPort;
 import com.warehouse.deliverymissed.application.port.primary.command.DeliveryMissedRequest;
@@ -12,9 +10,11 @@ import com.warehouse.deliverymissed.dto.DeliveryMissedRequestDto;
 import com.warehouse.deliverymissed.dto.DeliveryMissedResponseDto;
 import com.warehouse.deliverymissed.infrastructure.adapter.primary.mapper.DeliveryMissedRequestMapper;
 import com.warehouse.deliverymissed.infrastructure.adapter.primary.mapper.DeliveryMissedResponseMapper;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import static org.mapstruct.factory.Mappers.getMapper;
 
 @Component
 public class DeliveryMissedAdapter implements DeliveryMissedService {
@@ -36,5 +36,10 @@ public class DeliveryMissedAdapter implements DeliveryMissedService {
         final DeliveryMissedRequest request = requestMapper.map(deliveryMissedRequest);
         final DeliveryMissedResponse response = deliveryMissedPort.process(request);
         return responseMapper.map(response);
+    }
+
+    @Override
+    public boolean isAttemptLimitReached(final ProcessId processId, final ShipmentId shipmentId) {
+        return deliveryMissedPort.isAttemptLimitReached(processId, shipmentId);
     }
 }

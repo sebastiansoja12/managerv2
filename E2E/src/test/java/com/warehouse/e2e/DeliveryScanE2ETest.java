@@ -106,9 +106,25 @@ class DeliveryScanE2ETest extends AbstractE2ETest {
         assertDelivered(unknown);
     }
 
+    @Test
+    void shouldRejectUnsignedHandoverWhenOperatorRequiresSignature() {
+        final TrackingNumber unsigned = new TrackingNumber("E2E-HANDOVER-0408");
+
+        final TerminalSoapClient.SoapResponse response = sendHandover(LogisticsE2EFixture.unsignedHandoverRequest(
+                COURIER_WITH_DEFAULT_SETTINGS, handoverDetail(unsigned, "SCANNED")));
+
+        assertThat(details(response)).containsExactly(
+                Map.of("TrackingNumber", unsigned.value(), "Success", "false", "ErrorCode", "MISSING_SIGNATURE",
+                        "ErrorMessage", "Recipient signature is required"));
+        assertThat(shipmentStatus(unsigned)).isEqualTo("OUT_FOR_DELIVERY");
+    }
+
     private TerminalSoapClient.SoapResponse handOver(final String courierNumber, final String handoverDetails) {
-        final TerminalSoapClient.SoapResponse response = terminalSoapClient.sendHandoverRequest(
-                LogisticsE2EFixture.courierHandoverRequest(courierNumber, handoverDetails));
+        return sendHandover(LogisticsE2EFixture.signedHandoverRequest(courierNumber, handoverDetails));
+    }
+
+    private TerminalSoapClient.SoapResponse sendHandover(final String request) {
+        final TerminalSoapClient.SoapResponse response = terminalSoapClient.sendHandoverRequest(request);
         assertThat(response.statusCode()).as("SOAP response: %s", response.body()).isEqualTo(200);
         return response;
     }

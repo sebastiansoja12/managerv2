@@ -431,6 +431,29 @@ class ShipmentTest {
     }
 
     @Test
+    void shouldSendShipmentOutAgainAfterItReturnedToDepartment() {
+        final Shipment shipment = shipment(null);
+        shipment.acceptInDepartment();
+        shipment.sendOutForDelivery();
+
+        shipment.acceptInDepartment();
+        assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
+
+        shipment.sendOutForDelivery();
+        assertEquals(ShipmentStatus.OUT_FOR_DELIVERY, shipment.getShipmentStatus());
+    }
+
+    @Test
+    void shouldAcceptReroutedShipmentInDepartment() {
+        final Shipment shipment = shipment(null);
+        shipment.reroute(sender(), recipient());
+
+        shipment.acceptInDepartment();
+
+        assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
+    }
+
+    @Test
     void shouldRejectSendingOutForDeliveryWhenShipmentIsNotAccepted() {
         final Shipment shipment = shipment(null);
         shipment.notifyShipmentSent();
