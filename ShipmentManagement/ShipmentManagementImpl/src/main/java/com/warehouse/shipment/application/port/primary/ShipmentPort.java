@@ -1,5 +1,6 @@
 package com.warehouse.shipment.application.port.primary;
 
+import com.warehouse.shipment.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.identificator.DepartmentId;
 
 import java.util.Map;
@@ -43,6 +44,8 @@ public interface ShipmentPort {
     void changeShipmentStatusTo(final ShipmentStatusRequest request);
 
     void markDelivered(final ShipmentId shipmentId);
+
+    void markDelivered(final ShipmentId shipmentId, final HandoverReceipt handoverReceipt);
 
     Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId);
 

@@ -82,7 +82,8 @@ public class ShipmentIntegrationEventTranslator {
     public List<IntegrationEvent> translate(final ShipmentDelivered event) {
         return List.of(
                 new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot())),
-                new ShipmentDeliveredIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot())));
+                new ShipmentDeliveredIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
+                        shipmentEventDataMapper.map(event.getHandoverReceipt())));
     }
 
     @IntegrationEventTranslation
@@ -90,7 +91,7 @@ public class ShipmentIntegrationEventTranslator {
         return List.of(
                 new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot())),
                 new ShipmentHandedOverIntegrationEvent(event.shipmentId(), event.getSignatureId(),
-                        event.getTimestamp()));
+                        shipmentEventDataMapper.map(event.getHandoverReceipt()), event.getTimestamp()));
     }
 
     @IntegrationEventTranslation

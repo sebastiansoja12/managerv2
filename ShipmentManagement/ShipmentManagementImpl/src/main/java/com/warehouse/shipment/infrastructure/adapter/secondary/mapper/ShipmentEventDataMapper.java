@@ -1,12 +1,14 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary.mapper;
 
 import com.warehouse.commonassets.model.Money;
+import com.warehouse.shipment.api.event.snapshot.HandoverReceiptData;
 import com.warehouse.shipment.api.event.snapshot.MoneySnapshot;
 import com.warehouse.shipment.api.event.snapshot.PartySnapshot;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
 import com.warehouse.shipment.api.event.snapshot.ShipmentDeliveryData;
 import com.warehouse.shipment.api.event.snapshot.ShipmentEventData;
 import com.warehouse.shipment.application.port.secondary.ShipmentEventDataMapperPort;
+import com.warehouse.shipment.domain.vo.HandoverReceipt;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
@@ -14,6 +16,12 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ShipmentEventDataMapper implements ShipmentEventDataMapperPort {
+
+    @Override
+    public HandoverReceiptData map(final HandoverReceipt handoverReceipt) {
+        return handoverReceipt == null ? null : new HandoverReceiptData(handoverReceipt.handoverPlace(),
+                handoverReceipt.receivedBy(), handoverReceipt.note());
+    }
 
     @Override
     public ShipmentEventData map(final ShipmentSnapshot shipment) {

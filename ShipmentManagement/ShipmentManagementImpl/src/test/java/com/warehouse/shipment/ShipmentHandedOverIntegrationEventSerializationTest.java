@@ -1,6 +1,8 @@
 package com.warehouse.shipment;
 
+import com.warehouse.shipment.api.event.snapshot.HandoverReceiptData;
 import static org.assertj.core.api.Assertions.assertThat;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
@@ -49,7 +51,8 @@ class ShipmentHandedOverIntegrationEventSerializationTest {
 
     @Test
     void shouldCarryOnlySignatureIdAndOperatorContextThroughOutbox() {
-        publish(new ShipmentHandedOverIntegrationEvent(new ShipmentId(1L), new SignatureId(55L), HANDED_OVER_AT));
+        publish(new ShipmentHandedOverIntegrationEvent(new ShipmentId(1L), new SignatureId(55L),
+                new HandoverReceiptData(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5"), HANDED_OVER_AT));
 
         final OutboxEvent stored = stored();
         assertThat(stored.getTopic()).isEqualTo("shipment.handed-over");
@@ -60,13 +63,17 @@ class ShipmentHandedOverIntegrationEventSerializationTest {
                 .readValue(stored.getPayload(), ShipmentHandedOverIntegrationEvent.class);
         assertThat(received.shipmentId()).isEqualTo(new ShipmentId(1L));
         assertThat(received.signatureId()).isEqualTo(new SignatureId(55L));
+        assertThat(received.handoverReceipt())
+                .isEqualTo(new HandoverReceiptData(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5"));
         assertThat(received.handedOverAt()).isEqualTo(HANDED_OVER_AT);
         assertThat(received.userId()).isEqualTo(new UserId(3L));
     }
 
     @Test
     void shouldReadEventWithoutSignature() {
-        publish(new ShipmentHandedOverIntegrationEvent(new ShipmentId(1L), null, HANDED_OVER_AT));
+        publish(new ShipmentHandedOverIntegrationEvent(new ShipmentId(1L), null,
+                new HandoverReceiptData(HandoverPlace.SAFE_PLACE, null, "za furtką"),
+                HANDED_OVER_AT));
 
         assertThat(JsonMapper.builder().configureForJackson2().build()
                 .readValue(stored().getPayload(), ShipmentHandedOverIntegrationEvent.class).signatureId()).isNull();
