@@ -43,7 +43,7 @@ public class MailKafkaListener {
     @IntegrationEventListener(group = "manager-mail-shipment-delivered")
     public void handle(final ShipmentDeliveredIntegrationEvent event) {
         final ShipmentNotificationPolicy policy = policyFor(event);
-        this.mailPort.send(this.shipmentMailRequestMapper.mapDelivered(event.payload(),
+        this.mailPort.send(this.shipmentMailRequestMapper.mapDelivered(event.payload(), event.handoverReceipt(),
                 policy.notifyRecipientOnDelivered()));
     }
 
