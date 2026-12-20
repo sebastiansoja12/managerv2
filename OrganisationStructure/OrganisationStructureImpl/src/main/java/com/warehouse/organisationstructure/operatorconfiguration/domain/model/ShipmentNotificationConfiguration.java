@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.NotificationChannel;
+
 public class ShipmentNotificationConfiguration {
     private boolean notifyRecipientOnCreated;
     private boolean notifyRecipientOnDispatched;

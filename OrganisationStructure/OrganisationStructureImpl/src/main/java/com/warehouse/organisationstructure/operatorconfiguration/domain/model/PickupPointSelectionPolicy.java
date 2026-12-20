@@ -1,5 +1,8 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.FullPickupPointPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.PickupPointPreference;
+
 public class PickupPointSelectionPolicy {
 
     private final int maxDistanceKm;

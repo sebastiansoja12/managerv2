@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CustomerLanguage;
+
 public class CommunicationConfiguration {
 
     private final String senderName;

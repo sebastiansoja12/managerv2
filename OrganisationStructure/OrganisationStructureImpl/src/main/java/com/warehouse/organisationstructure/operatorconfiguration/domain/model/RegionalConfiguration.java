@@ -1,5 +1,10 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CurrencyCode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.LengthUnit;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.RegionalDateFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.WeightUnit;
+
 public class RegionalConfiguration {
 
     private final String timeZone;

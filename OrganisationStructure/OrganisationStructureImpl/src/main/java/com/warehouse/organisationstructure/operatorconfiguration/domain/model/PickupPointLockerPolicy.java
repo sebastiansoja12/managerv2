@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.OversizedLockerShipmentPolicy;
+
 public class PickupPointLockerPolicy {
 
     private final int courierCompartmentHoldMinutes;

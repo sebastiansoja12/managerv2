@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DefaultShipmentStatus;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ServiceLevel;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DefaultShipmentStatus;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ServiceLevel;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentWorkflowConfiguration;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

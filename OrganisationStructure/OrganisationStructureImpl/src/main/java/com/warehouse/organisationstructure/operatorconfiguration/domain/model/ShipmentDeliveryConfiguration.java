@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ProofOfDeliveryMode;
+
 public class ShipmentDeliveryConfiguration {
     private boolean requireHandoverToken;
     private ProofOfDeliveryMode proofOfDelivery;

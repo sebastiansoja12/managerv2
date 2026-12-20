@@ -7,11 +7,11 @@ import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationsDto;
 import com.warehouse.organisationstructure.api.dto.DepartmentWorkTransferModeDto;
 import com.warehouse.organisationstructure.api.dto.UncoveredPostalCodePolicyDto;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.mapper.OperatorConfigurationDtoMapper;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DeliveryAreaMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DeliveryAreaMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurationOverride;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurations;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentWorkTransferMode;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.UncoveredPostalCodePolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DepartmentWorkTransferMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.UncoveredPostalCodePolicy;
 
 import java.util.stream.Collectors;
 

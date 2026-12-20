@@ -1,9 +1,9 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberDateFormat;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberPrefixMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberDateFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberPrefixMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberRule;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberSource;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberSource;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

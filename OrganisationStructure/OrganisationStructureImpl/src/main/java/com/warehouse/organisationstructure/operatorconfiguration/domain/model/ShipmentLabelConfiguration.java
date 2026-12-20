@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.LabelFormat;
+
 public class ShipmentLabelConfiguration {
     private boolean autoGenerateLabels;
     private boolean includeReturnLabel;

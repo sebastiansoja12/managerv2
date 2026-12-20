@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.RecipientVerificationMethod;
+
 public class PickupPointCollectionPolicy {
 
     private final RecipientVerificationMethod verificationMethod;

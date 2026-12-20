@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.SuspendedPickupPointShipmentPolicy;
+
 public class PickupPointLifecyclePolicy {
 
     private final boolean requireStatusChangeReason;

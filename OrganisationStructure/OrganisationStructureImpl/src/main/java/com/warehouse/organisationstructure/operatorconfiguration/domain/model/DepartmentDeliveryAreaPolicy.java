@@ -1,5 +1,8 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DeliveryAreaMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.UncoveredPostalCodePolicy;
+
 public class DepartmentDeliveryAreaPolicy {
 
     private final DeliveryAreaMode deliveryAreaMode;

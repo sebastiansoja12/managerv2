@@ -1,5 +1,9 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.LabelFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.NotificationChannel;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberSource;
+
 import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 import static org.junit.jupiter.api.Assertions.assertEquals;

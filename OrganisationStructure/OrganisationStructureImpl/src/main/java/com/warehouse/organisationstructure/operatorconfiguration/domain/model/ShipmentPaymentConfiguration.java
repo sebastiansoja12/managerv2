@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CashOnDeliveryPaymentMethod;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 

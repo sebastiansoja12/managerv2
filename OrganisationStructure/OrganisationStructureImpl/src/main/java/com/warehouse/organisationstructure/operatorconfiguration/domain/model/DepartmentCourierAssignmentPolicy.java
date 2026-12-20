@@ -1,5 +1,8 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CourierAssignmentWindowType;
+
 import java.time.LocalTime;
 import java.time.ZoneId;
 

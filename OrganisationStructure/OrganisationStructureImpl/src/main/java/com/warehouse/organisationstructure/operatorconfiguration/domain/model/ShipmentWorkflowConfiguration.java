@@ -1,5 +1,8 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DefaultShipmentStatus;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ServiceLevel;
+
 public class ShipmentWorkflowConfiguration {
     private DefaultShipmentStatus defaultStatus;
     private ServiceLevel defaultServiceLevel;

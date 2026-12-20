@@ -1,8 +1,8 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DefaultPickupPointType;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DefaultPickupPointType;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.PickupPointDefaultsPolicy;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.PickupPointMaxShipmentSize;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.PickupPointMaxShipmentSize;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

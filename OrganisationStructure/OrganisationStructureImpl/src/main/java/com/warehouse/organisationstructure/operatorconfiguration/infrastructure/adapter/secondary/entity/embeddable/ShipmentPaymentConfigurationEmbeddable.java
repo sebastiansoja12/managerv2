@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import java.math.BigDecimal;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CashOnDeliveryPaymentMethod;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CashOnDeliveryPaymentMethod;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentPaymentConfiguration;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

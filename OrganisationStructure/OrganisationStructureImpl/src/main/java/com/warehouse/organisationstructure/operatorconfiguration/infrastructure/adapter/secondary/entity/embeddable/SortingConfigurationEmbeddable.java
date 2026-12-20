@@ -1,9 +1,9 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DuplicateScanPolicy;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ScanErrorFeedback;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DuplicateScanPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ScanErrorFeedback;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.SortingConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.UnresolvedDestinationPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.UnresolvedDestinationPolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

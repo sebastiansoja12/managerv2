@@ -1,5 +1,9 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberDateFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberPrefixMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberSource;
+
 public class TrackingNumberRule {
     private TrackingNumberPrefixMode prefixMode;
     private String key;

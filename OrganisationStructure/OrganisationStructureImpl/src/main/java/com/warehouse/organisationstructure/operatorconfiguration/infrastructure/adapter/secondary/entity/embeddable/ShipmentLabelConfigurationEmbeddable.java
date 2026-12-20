@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.LabelFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.LabelFormat;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentLabelConfiguration;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

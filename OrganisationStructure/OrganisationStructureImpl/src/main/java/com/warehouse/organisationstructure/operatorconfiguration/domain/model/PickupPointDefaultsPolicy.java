@@ -1,5 +1,8 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DefaultPickupPointType;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.PickupPointMaxShipmentSize;
+
 public class PickupPointDefaultsPolicy {
 
     private final DefaultPickupPointType defaultType;

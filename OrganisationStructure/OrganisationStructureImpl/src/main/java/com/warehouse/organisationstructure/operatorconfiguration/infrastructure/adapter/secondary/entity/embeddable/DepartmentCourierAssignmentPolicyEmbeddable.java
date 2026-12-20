@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CourierAssignmentDateField;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CourierAssignmentWindowType;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CourierAssignmentWindowType;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentCourierAssignmentPolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

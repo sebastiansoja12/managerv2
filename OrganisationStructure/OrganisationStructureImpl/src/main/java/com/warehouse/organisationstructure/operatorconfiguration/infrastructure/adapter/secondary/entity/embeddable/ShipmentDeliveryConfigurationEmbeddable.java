@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ProofOfDeliveryMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ProofOfDeliveryMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentDeliveryConfiguration;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

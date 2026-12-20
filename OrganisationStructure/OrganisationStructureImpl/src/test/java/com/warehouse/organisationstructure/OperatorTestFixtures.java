@@ -46,21 +46,21 @@ import com.warehouse.organisationstructure.operator.domain.vo.OperatorState;
 import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorProvisioningDetails;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorGeocodingConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DefaultShipmentStatus;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DefaultShipmentStatus;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DeliveryTimeConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.LabelFormat;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.NotificationChannel;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.LabelFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.NotificationChannel;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ServiceLevel;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ServiceLevel;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentLabelConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentLimits;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentNotificationConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentValidationConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentWorkflowConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberDateFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberDateFormat;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberRule;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberSource;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberSource;
 
 public final class OperatorTestFixtures {
 

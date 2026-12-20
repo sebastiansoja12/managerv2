@@ -1,5 +1,9 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DuplicateScanPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ScanErrorFeedback;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.UnresolvedDestinationPolicy;
+
 public class SortingConfiguration {
 
     private final boolean requireInboundScan;

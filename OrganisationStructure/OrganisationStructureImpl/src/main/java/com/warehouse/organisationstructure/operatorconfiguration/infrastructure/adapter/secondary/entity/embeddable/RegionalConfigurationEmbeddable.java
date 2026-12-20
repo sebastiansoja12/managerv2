@@ -1,10 +1,10 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CurrencyCode;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.LengthUnit;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CurrencyCode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.LengthUnit;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.RegionalConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.RegionalDateFormat;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.WeightUnit;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.RegionalDateFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.WeightUnit;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
