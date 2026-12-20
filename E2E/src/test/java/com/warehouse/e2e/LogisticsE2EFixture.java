@@ -194,14 +194,39 @@ public final class LogisticsE2EFixture {
     }
 
     public static String deliveryMissedRequest(final TrackingNumber trackingNumber) {
+        return deliveryMissedRequest(TERMINAL_DEVICE_ID.value(), TERMINAL_USERNAME, TERMINAL_PAIR_KEY, trackingNumber);
+    }
+
+    public static String courierMissedRequest(final String courierNumber, final TrackingNumber trackingNumber) {
+        return deliveryMissedRequest("TL:e2e-courier-" + courierNumber,
+                "e2e.courier." + courierNumber + "@manager.local",
+                "e2e-courier-" + courierNumber + "-pair-key", trackingNumber);
+    }
+
+    private static String deliveryMissedRequest(final String deviceId, final String username, final String pairKey,
+                                                final TrackingNumber trackingNumber) {
         return fillTemplate("soap/delivery-missed-request.xml", Map.of(
                 "version", TERMINAL_VERSION,
-                "deviceId", TERMINAL_DEVICE_ID.value(),
-                "username", TERMINAL_USERNAME,
+                "deviceId", deviceId,
+                "username", username,
                 "departmentCode", DEPARTMENT_CODE.value(),
-                "pairKey", TERMINAL_PAIR_KEY,
+                "pairKey", pairKey,
                 "trackingNumber", trackingNumber.value(),
                 "supplierCode", SUPPLIER_CODE.value()));
+    }
+
+    public static String outForDeliveryRequest(final String courierNumber, final List<TrackingNumber> trackingNumbers) {
+        final String outForDeliveryDetails = trackingNumbers.stream()
+                .map(trackingNumber -> "<OutForDeliveryDetail><TrackingNumber>" + trackingNumber.value()
+                        + "</TrackingNumber></OutForDeliveryDetail>")
+                .collect(Collectors.joining());
+        return fillTemplate("soap/out-for-delivery-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", "TL:e2e-courier-" + courierNumber,
+                "username", "e2e.courier." + courierNumber + "@manager.local",
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "pairKey", "e2e-courier-" + courierNumber + "-pair-key",
+                "outForDeliveryDetails", outForDeliveryDetails));
     }
 
     public static String deliveryRejectRequest(final TrackingNumber trackingNumber) {
