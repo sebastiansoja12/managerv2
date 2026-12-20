@@ -1,8 +1,8 @@
-package com.warehouse.organisationstructure.operatorconfiguration.domain.service;
+package com.warehouse.organisationstructure.operatorconfiguration.application.service;
 
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.OperatorConfigurationRepository;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.OperatorConfigurationRepository;
 
 import java.util.Optional;
 

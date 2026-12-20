@@ -1,13 +1,14 @@
-package com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary;
+package com.warehouse.organisationstructure.operatorconfiguration.application.port.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurationOverride;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfigurations;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.DepartmentConfigurationOverrideRepository;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.DepartmentConfigurationOverrideRepository;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 import com.warehouse.auth.CurrentOperatorService;
 import com.warehouse.auth.CurrentUserApiService;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.CurrentShipmentConfigurationUpdater;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.exception.DepartmentConfigurationAccessDeniedException;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
@@ -29,10 +30,9 @@ import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.Shipm
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentPaymentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentSlaConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentDataRetentionConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.OperatorConfigurationService;
 
 import java.util.Optional;
-import java.util.function.UnaryOperator;
 
 public class OperatorConfigurationPortImpl implements OperatorConfigurationPort {
 
@@ -40,15 +40,18 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
     private final CurrentOperatorService currentOperatorService;
     private final DepartmentConfigurationOverrideRepository departmentConfigurationOverrideRepository;
     private final CurrentUserApiService currentUserApiService;
+    private final CurrentShipmentConfigurationUpdater currentShipmentConfigurationUpdater;
 
     public OperatorConfigurationPortImpl(final OperatorConfigurationService operatorConfigurationService,
                                          final CurrentOperatorService currentOperatorService,
                                          final DepartmentConfigurationOverrideRepository departmentConfigurationOverrideRepository,
-                                         final CurrentUserApiService currentUserApiService) {
+                                         final CurrentUserApiService currentUserApiService,
+                                         final CurrentShipmentConfigurationUpdater currentShipmentConfigurationUpdater) {
         this.operatorConfigurationService = operatorConfigurationService;
         this.currentOperatorService = currentOperatorService;
         this.departmentConfigurationOverrideRepository = departmentConfigurationOverrideRepository;
         this.currentUserApiService = currentUserApiService;
+        this.currentShipmentConfigurationUpdater = currentShipmentConfigurationUpdater;
     }
 
     @Override
@@ -59,69 +62,69 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
 
     @Override
     public OperatorConfiguration updateCurrentShipmentConfiguration(final ShipmentConfiguration shipmentConfiguration) {
-        return updateCurrentShipmentConfiguration(currentShipmentConfiguration -> shipmentConfiguration
+        return currentShipmentConfigurationUpdater.update(currentShipmentConfiguration -> shipmentConfiguration
                 .withPaymentsEnabled(currentShipmentConfiguration.isPaymentsEnabled()));
     }
 
     @Override
     public ShipmentConfiguration updateCurrentShipmentValidationConfiguration(final ShipmentValidationConfiguration validationConfiguration) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withValidationConfiguration(validationConfiguration))
                 .getShipmentConfiguration();
     }
 
     @Override
     public ShipmentConfiguration updateCurrentShipmentLabelConfiguration(final ShipmentLabelConfiguration labelConfiguration) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withLabelConfiguration(labelConfiguration))
                 .getShipmentConfiguration();
     }
 
     @Override
     public ShipmentConfiguration updateCurrentShipmentLimits(final ShipmentLimits shipmentLimits) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withShipmentLimits(shipmentLimits))
                 .getShipmentConfiguration();
     }
 
     @Override
     public ShipmentConfiguration updateCurrentShipmentWorkflowConfiguration(final ShipmentWorkflowConfiguration workflowConfiguration) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withWorkflowConfiguration(workflowConfiguration))
                 .getShipmentConfiguration();
     }
 
     @Override
     public ShipmentConfiguration updateCurrentTrackingNumberRule(final TrackingNumberRule trackingNumberRule) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withTrackingNumberRule(trackingNumberRule))
                 .getShipmentConfiguration();
     }
 
     @Override
     public ShipmentConfiguration updateCurrentShipmentNotificationConfiguration(final ShipmentNotificationConfiguration notificationConfiguration) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withNotificationConfiguration(notificationConfiguration))
                 .getShipmentConfiguration();
     }
 
     @Override
     public ShipmentConfiguration updateCurrentShipmentDeliveryConfiguration(final ShipmentDeliveryConfiguration deliveryConfiguration) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withDeliveryConfiguration(deliveryConfiguration))
                 .getShipmentConfiguration();
     }
 
     @Override
     public ShipmentConfiguration updateCurrentShipmentReturnConfiguration(final ShipmentReturnConfiguration returnConfiguration) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withReturnConfiguration(returnConfiguration))
                 .getShipmentConfiguration();
     }
 
     @Override
     public ShipmentConfiguration updateCurrentShipmentPaymentConfiguration(final ShipmentPaymentConfiguration paymentConfiguration) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withPaymentConfiguration(paymentConfiguration)
                         .withPaymentsEnabled(shipmentConfiguration.isPaymentsEnabled()))
                 .getShipmentConfiguration();
@@ -129,21 +132,21 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
 
     @Override
     public ShipmentConfiguration updateCurrentPaymentsEnabled(final boolean paymentsEnabled) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withPaymentsEnabled(paymentsEnabled))
                 .getShipmentConfiguration();
     }
 
     @Override
     public ShipmentConfiguration updateCurrentShipmentSlaConfiguration(final ShipmentSlaConfiguration slaConfiguration) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withSlaConfiguration(slaConfiguration))
                 .getShipmentConfiguration();
     }
 
     @Override
     public ShipmentConfiguration updateCurrentShipmentDataRetentionConfiguration(final ShipmentDataRetentionConfiguration dataRetentionConfiguration) {
-        return updateCurrentShipmentConfiguration(
+        return currentShipmentConfigurationUpdater.update(
                 shipmentConfiguration -> shipmentConfiguration.withDataRetentionConfiguration(dataRetentionConfiguration))
                 .getShipmentConfiguration();
     }
@@ -302,17 +305,5 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
                 .map(OperatorConfiguration::getShipmentConfiguration)
                 .map(ShipmentConfiguration::getNotificationConfiguration)
                 .orElseGet(ShipmentNotificationConfiguration::defaultConfiguration);
-    }
-
-    private OperatorConfiguration updateCurrentShipmentConfiguration(
-            final UnaryOperator<ShipmentConfiguration> shipmentConfigurationChange) {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
-        final OperatorConfiguration currentConfiguration = operatorConfigurationService.getByOperatorId(operatorId)
-                .orElseGet(() -> OperatorConfiguration.defaultFor(false, false, false));
-        final ShipmentConfiguration currentShipmentConfiguration = Optional
-                .ofNullable(currentConfiguration.getShipmentConfiguration())
-                .orElseGet(ShipmentConfiguration::defaultConfiguration);
-        return operatorConfigurationService.create(operatorId, currentConfiguration.withShipmentConfiguration(
-                shipmentConfigurationChange.apply(currentShipmentConfiguration)));
     }
 }

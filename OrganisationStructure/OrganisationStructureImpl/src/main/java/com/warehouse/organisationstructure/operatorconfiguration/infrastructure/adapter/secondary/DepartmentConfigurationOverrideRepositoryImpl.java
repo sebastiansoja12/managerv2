@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.repository.Criteria;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurationOverride;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.DepartmentConfigurationOverrideRepository;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.DepartmentConfigurationOverrideRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.DepartmentConfigurationOverrideEntity;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.mapper.DepartmentConfigurationOverrideMapper;
 import org.springframework.transaction.annotation.Transactional;

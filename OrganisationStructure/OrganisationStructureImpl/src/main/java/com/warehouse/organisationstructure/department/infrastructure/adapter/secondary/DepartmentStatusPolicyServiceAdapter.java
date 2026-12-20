@@ -6,7 +6,7 @@ import com.warehouse.organisationstructure.department.domain.vo.DepartmentStatus
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentLifecyclePolicy;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DepartmentWorkTransferMode;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPort;
 
 public class DepartmentStatusPolicyServiceAdapter implements DepartmentStatusPolicyServicePort {
 

@@ -1,7 +1,8 @@
-package com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary;
+package com.warehouse.organisationstructure.operatorconfiguration.application.port.primary;
 
 import com.warehouse.auth.CurrentOperatorService;
 import com.warehouse.auth.CurrentUserApiService;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.CurrentShipmentConfigurationUpdater;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CurrencyCode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DuplicateScanPolicy;
@@ -21,8 +22,8 @@ import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.Shipm
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentPaymentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.NotificationChannel;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentNotificationConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.DepartmentConfigurationOverrideRepository;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.OperatorConfigurationService;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.DepartmentConfigurationOverrideRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurationOverride;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfigurations;
 import com.warehouse.commonassets.identificator.DepartmentId;
@@ -71,7 +72,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final Optional<OperatorConfiguration> configuration = operatorConfigurationPort.getCurrent();
 
@@ -88,7 +89,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final Optional<OperatorConfiguration> configuration = operatorConfigurationPort.getCurrent();
 
@@ -101,7 +102,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final Optional<OperatorConfiguration> configuration = operatorConfigurationPort.getCurrent();
 
@@ -116,7 +117,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final ShipmentNotificationConfiguration notificationConfiguration =
                 operatorConfigurationPort.getShipmentNotificationConfiguration(OperatorTestFixtures.OPERATOR_ID);
@@ -132,7 +133,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final ShipmentNotificationConfiguration notificationConfiguration =
                 operatorConfigurationPort.getShipmentNotificationConfiguration(OperatorTestFixtures.OPERATOR_ID);
@@ -154,7 +155,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final ShipmentConfiguration shipmentConfiguration =
                 operatorConfigurationPort.updateCurrentShipmentLimits(shipmentLimits);
@@ -174,7 +175,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         operatorConfigurationPort.create(OperatorTestFixtures.OPERATOR_ID, configuration);
 
@@ -199,7 +200,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final OperatorConfiguration result =
                 operatorConfigurationPort.updateCurrentShipmentConfiguration(
@@ -236,7 +237,7 @@ class OperatorConfigurationPortImplTest {
         when(operatorConfigurationService.create(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
-                        departmentConfigurationOverrideRepository, currentUserApiService);
+                        departmentConfigurationOverrideRepository, currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final OperatorConfiguration result = operatorConfigurationPort.updateCurrentShipmentConfiguration(
                 OperatorTestFixtures.updatedShipmentConfiguration().withPaymentsEnabled(false));
@@ -254,7 +255,7 @@ class OperatorConfigurationPortImplTest {
         when(operatorConfigurationService.create(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
-                        departmentConfigurationOverrideRepository, currentUserApiService);
+                        departmentConfigurationOverrideRepository, currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final ShipmentConfiguration result = operatorConfigurationPort.updateCurrentShipmentPaymentConfiguration(
                 ShipmentPaymentConfiguration.defaultConfiguration());
@@ -270,7 +271,7 @@ class OperatorConfigurationPortImplTest {
         when(operatorConfigurationService.create(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
-                        departmentConfigurationOverrideRepository, currentUserApiService);
+                        departmentConfigurationOverrideRepository, currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final ShipmentConfiguration result = operatorConfigurationPort.updateCurrentPaymentsEnabled(true);
 
@@ -291,7 +292,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final RegionalConfiguration updated =
                 operatorConfigurationPort.updateCurrentRegionalConfiguration(regionalConfiguration);
@@ -310,7 +311,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final FleetConfiguration configuration = operatorConfigurationPort.getCurrentFleetConfiguration();
 
@@ -332,7 +333,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final SortingConfiguration updated =
                 operatorConfigurationPort.updateCurrentSortingConfiguration(sortingConfiguration);
@@ -351,7 +352,7 @@ class OperatorConfigurationPortImplTest {
         final OperatorConfigurationPort operatorConfigurationPort =
                 new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
                         departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final PickupPointConfiguration configuration = operatorConfigurationPort.getCurrentPickupPointConfiguration();
 
@@ -371,7 +372,7 @@ class OperatorConfigurationPortImplTest {
         when(departmentConfigurationOverrideRepository.findAll()).thenReturn(List.of(override));
         final OperatorConfigurationPort operatorConfigurationPort = new OperatorConfigurationPortImpl(
                 operatorConfigurationService, currentOperatorService, departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         final DepartmentConfigurations configurations = operatorConfigurationPort.getDepartmentConfigurations();
 
@@ -389,7 +390,7 @@ class OperatorConfigurationPortImplTest {
         when(currentUserApiService.canAccessDepartment(departmentId)).thenReturn(true);
         final OperatorConfigurationPort operatorConfigurationPort = new OperatorConfigurationPortImpl(
                 operatorConfigurationService, currentOperatorService, departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         operatorConfigurationPort.updateDepartmentConfigurationOverride(DepartmentConfigurationOverride.empty(departmentId));
 
@@ -403,7 +404,7 @@ class OperatorConfigurationPortImplTest {
         when(currentUserApiService.canAccessDepartment(departmentId)).thenReturn(false);
         final OperatorConfigurationPort operatorConfigurationPort = new OperatorConfigurationPortImpl(
                 operatorConfigurationService, currentOperatorService, departmentConfigurationOverrideRepository,
-                currentUserApiService);
+                currentUserApiService, new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
 
         assertThrows(DepartmentConfigurationAccessDeniedException.class, () -> operatorConfigurationPort
                 .updateDepartmentConfigurationOverride(DepartmentConfigurationOverride.empty(departmentId)));

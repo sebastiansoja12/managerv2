@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.organisationstructure.api.event.OperatorCreatedIntegrationEvent;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPort;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.mapper.OperatorConfigurationEventMapper;
 
 @Component

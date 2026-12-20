@@ -7,7 +7,7 @@ import com.warehouse.organisationstructure.department.domain.vo.Coordinates;
 import com.warehouse.organisationstructure.department.domain.vo.DepartmentCapacity;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentCapacityPolicy;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfigurations;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPort;
 
 import java.util.List;
 

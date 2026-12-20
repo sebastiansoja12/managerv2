@@ -1,4 +1,4 @@
-package com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary;
+package com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary;
 
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;

@@ -1,4 +1,4 @@
-package com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary;
+package com.warehouse.organisationstructure.operatorconfiguration.application.port.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurationOverride;

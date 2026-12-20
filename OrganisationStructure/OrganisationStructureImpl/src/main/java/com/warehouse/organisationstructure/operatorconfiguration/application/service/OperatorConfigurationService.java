@@ -1,4 +1,4 @@
-package com.warehouse.organisationstructure.operatorconfiguration.domain.service;
+package com.warehouse.organisationstructure.operatorconfiguration.application.service;
 
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;

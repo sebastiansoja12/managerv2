@@ -37,7 +37,7 @@ import com.warehouse.organisationstructure.operator.infrastructure.adapter.secon
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorReadRepository;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorRepositoryImpl;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorUserNotifyAdapter;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.OperatorConfigurationService;
 
 @Configuration
 public class OrganisationStructureConfiguration {

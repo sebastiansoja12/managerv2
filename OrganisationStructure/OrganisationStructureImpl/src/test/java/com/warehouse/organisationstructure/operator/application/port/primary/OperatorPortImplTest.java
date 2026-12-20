@@ -28,9 +28,9 @@ import com.warehouse.organisationstructure.operator.application.port.primary.com
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
 import com.warehouse.organisationstructure.operator.application.service.OperatorService;
 import com.warehouse.organisationstructure.operator.application.service.OperatorServiceImpl;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.OperatorConfigurationRepository;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationServiceImpl;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.OperatorConfigurationRepository;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.OperatorConfigurationService;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.OperatorConfigurationServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
