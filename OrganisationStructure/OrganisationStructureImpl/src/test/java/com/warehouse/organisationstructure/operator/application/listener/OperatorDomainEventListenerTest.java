@@ -1,12 +1,15 @@
-package com.warehouse.organisationstructure.operator.domain.listener;
+package com.warehouse.organisationstructure.operator.application.listener;
 
+import com.warehouse.organisationstructure.operator.application.service.OperatorCommandValidator;
+import com.warehouse.organisationstructure.operator.application.service.OperatorIdAllocator;
+import com.warehouse.organisationstructure.operator.application.service.OperatorProvisioningDetailsAssembler;
 import java.time.Clock;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
 import com.warehouse.organisationstructure.operator.application.service.OperatorConfigurationResolver;
 import com.warehouse.organisationstructure.operator.domain.model.OperatorFactory;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPortImpl;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPort;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPortImpl;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorConfigurationServiceAdapter;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -29,14 +32,14 @@ import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToke
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorCreatedEvent;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorConfigurationEventServicePort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorContextServicePort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorDepartmentNotifyPort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorGeocodingConfigurationEventServicePort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorRepository;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorUserNotifyPort;
-import com.warehouse.organisationstructure.operator.domain.service.OperatorService;
-import com.warehouse.organisationstructure.operator.domain.service.OperatorServiceImpl;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationEventServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorContextServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorDepartmentNotifyPort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorGeocodingConfigurationEventServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorUserNotifyPort;
+import com.warehouse.organisationstructure.operator.application.service.OperatorService;
+import com.warehouse.organisationstructure.operator.application.service.OperatorServiceImpl;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.OperatorConfigurationRepository;
@@ -60,7 +63,9 @@ class OperatorDomainEventListenerTest {
                 configurationResolver,
                 clock
         );
-        final OperatorPort operatorPort = new OperatorPortImpl(operatorService, new OperatorFactory(clock));
+        final OperatorPort operatorPort = new OperatorPortImpl(operatorService, new OperatorFactory(clock),
+                new OperatorCommandValidator(), new OperatorProvisioningDetailsAssembler(),
+                new OperatorIdAllocator(operatorRepository));
         final List<String> provisioningInvocations = new ArrayList<>();
         final TestDepartmentNotifyPort departmentNotifyPort = new TestDepartmentNotifyPort(provisioningInvocations);
         final TestGeocodingConfigurationEventServicePort geocodingConfigurationEventServicePort =

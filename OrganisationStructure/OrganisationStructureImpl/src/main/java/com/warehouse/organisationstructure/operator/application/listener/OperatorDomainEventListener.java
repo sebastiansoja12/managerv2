@@ -1,10 +1,10 @@
-package com.warehouse.organisationstructure.operator.domain.listener;
+package com.warehouse.organisationstructure.operator.application.listener;
 
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorCreatedEvent;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.*;
+import com.warehouse.organisationstructure.operator.application.port.secondary.*;
 import com.warehouse.organisationstructure.operator.application.service.OperatorConfigurationResolver;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPort;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;

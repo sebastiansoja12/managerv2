@@ -4,7 +4,7 @@ import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.dto.OperatorDto;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPort;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
 
 import java.util.Set;

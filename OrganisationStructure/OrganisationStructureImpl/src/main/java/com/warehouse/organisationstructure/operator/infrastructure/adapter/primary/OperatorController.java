@@ -10,9 +10,9 @@ import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.api.dto.CreateOperatorApiRequest;
 import com.warehouse.organisationstructure.api.dto.OperatorDto;
 import com.warehouse.organisationstructure.api.dto.UpdateOperatorApiRequest;
-import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.CreateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPort;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.primary.mapper.OperatorRequestMapper;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
 

@@ -38,12 +38,12 @@ import com.warehouse.organisationstructure.api.dto.TrackingNumberDateFormatDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
 import com.warehouse.organisationstructure.api.dto.UpdateOperatorApiRequest;
-import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.CreateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
 import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorDetails;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorState;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorProvisioningDetails;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorGeocodingConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DefaultShipmentStatus;
@@ -318,6 +318,16 @@ public final class OperatorTestFixtures {
                         department.departmentType()
                 )
         );
+    }
+
+    public static CreateOperatorCommand createCommand(final OperatorGeocodingConfiguration geocodingConfiguration,
+                                                      final CreateOperatorCommand.FirstDepartment firstDepartment) {
+        final CreateOperatorCommand source = createCommand();
+        return new CreateOperatorCommand(source.userFirstName(), source.userLastName(), source.username(),
+                source.password(), source.language(), source.email(), source.taxId(), source.supportsLockers(),
+                source.supportsInternationalShipping(), source.supportsCashOnDelivery(), source.contactPhone(),
+                source.contactEmail(), source.companyName(), source.contractStartDate(), source.contractEndDate(),
+                source.foundedDate(), source.configuration(), geocodingConfiguration, firstDepartment);
     }
 
     public static UpdateOperatorCommand updateCommand() {

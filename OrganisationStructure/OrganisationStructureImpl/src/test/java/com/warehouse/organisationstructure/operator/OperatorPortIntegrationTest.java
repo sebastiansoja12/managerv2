@@ -1,5 +1,8 @@
 package com.warehouse.organisationstructure.operator;
 
+import com.warehouse.organisationstructure.operator.application.service.OperatorCommandValidator;
+import com.warehouse.organisationstructure.operator.application.service.OperatorIdAllocator;
+import com.warehouse.organisationstructure.operator.application.service.OperatorProvisioningDetailsAssembler;
 import java.time.Clock;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
@@ -36,20 +39,20 @@ import com.warehouse.commonassets.context.OperatorContext;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
-import com.warehouse.organisationstructure.operator.domain.listener.OperatorDomainEventListener;
+import com.warehouse.organisationstructure.operator.application.listener.OperatorDomainEventListener;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPortImpl;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorConfigurationEventServicePort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorContextServicePort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorDepartmentNotifyPort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorGeocodingConfigurationEventServicePort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorRepository;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorUserNotifyPort;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPort;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPortImpl;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationEventServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorContextServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorDepartmentNotifyPort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorGeocodingConfigurationEventServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorUserNotifyPort;
 import com.warehouse.organisationstructure.operator.domain.registry.DomainContext;
-import com.warehouse.organisationstructure.operator.domain.service.OperatorService;
-import com.warehouse.organisationstructure.operator.domain.service.OperatorServiceImpl;
+import com.warehouse.organisationstructure.operator.application.service.OperatorService;
+import com.warehouse.organisationstructure.operator.application.service.OperatorServiceImpl;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorReadRepository;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorContextServiceAdapter;
@@ -204,8 +207,10 @@ class OperatorPortIntegrationTest {
         }
 
         @Bean
-        OperatorPort operatorPort(final OperatorService operatorService) {
-            return new OperatorPortImpl(operatorService, new OperatorFactory(Clock.systemUTC()));
+        OperatorPort operatorPort(final OperatorService operatorService, final OperatorRepository operatorRepository) {
+            return new OperatorPortImpl(operatorService, new OperatorFactory(Clock.systemUTC()),
+                new OperatorCommandValidator(), new OperatorProvisioningDetailsAssembler(),
+                new OperatorIdAllocator(operatorRepository));
         }
 
         @Bean

@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operator.domain.registry;
 
-import com.warehouse.organisationstructure.operator.domain.service.OperatorService;
+import com.warehouse.organisationstructure.operator.application.service.OperatorService;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,4 +1,4 @@
-package com.warehouse.organisationstructure.operator.domain.service;
+package com.warehouse.organisationstructure.operator.application.service;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -14,15 +14,12 @@ import com.warehouse.organisationstructure.operator.application.service.Operator
 import com.warehouse.organisationstructure.operator.domain.event.OperatorChangedEvent;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorCreatedEvent;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorRepository;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
 import com.warehouse.organisationstructure.operator.domain.registry.DomainContext;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 
 public class OperatorServiceImpl implements OperatorService {
-
-    private static final long MIN_OPERATOR_ID = 10000L;
-    private static final long MAX_OPERATOR_ID = 99999L;
 
     private final OperatorRepository operatorRepository;
     private final OperatorConfigurationServicePort operatorConfigurationServicePort;
@@ -84,21 +81,6 @@ public class OperatorServiceImpl implements OperatorService {
         this.operatorConfigurationServicePort.save(operatorId, command.configuration());
         DomainContext.eventPublisher().publishEvent(new OperatorChangedEvent(operator.snapshot(), clock.instant()));
         return getById(operatorId);
-    }
-
-    @Override
-    public synchronized OperatorId nextOperatorId() {
-        long nextValue = operatorRepository.findMaxOperatorIdValue()
-                .map(value -> Math.max(value + 1, MIN_OPERATOR_ID))
-                .orElse(MIN_OPERATOR_ID);
-        while (nextValue <= MAX_OPERATOR_ID) {
-            final OperatorId operatorId = OperatorId.of(nextValue);
-            if (!operatorRepository.existsById(operatorId)) {
-                return operatorId;
-            }
-            nextValue++;
-        }
-        throw new IllegalStateException("No available 5 digit operator id");
     }
 
     @Override

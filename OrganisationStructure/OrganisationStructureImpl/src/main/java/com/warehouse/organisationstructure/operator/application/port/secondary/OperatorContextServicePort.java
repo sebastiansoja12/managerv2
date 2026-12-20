@@ -1,4 +1,4 @@
-package com.warehouse.organisationstructure.operator.domain.port.secondary;
+package com.warehouse.organisationstructure.operator.application.port.secondary;
 
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;

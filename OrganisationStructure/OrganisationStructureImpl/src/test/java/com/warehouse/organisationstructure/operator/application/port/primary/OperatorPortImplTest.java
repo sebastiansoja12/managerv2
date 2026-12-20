@@ -1,5 +1,8 @@
-package com.warehouse.organisationstructure.operator.domain.port.primary;
+package com.warehouse.organisationstructure.operator.application.port.primary;
 
+import com.warehouse.organisationstructure.operator.application.service.OperatorCommandValidator;
+import com.warehouse.organisationstructure.operator.application.service.OperatorIdAllocator;
+import com.warehouse.organisationstructure.operator.application.service.OperatorProvisioningDetailsAssembler;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -12,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
 import com.warehouse.organisationstructure.operator.application.service.OperatorConfigurationResolver;
-import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.CreateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.model.OperatorFactory;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorConfigurationServiceAdapter;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
@@ -21,11 +24,11 @@ import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorChangedEvent;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorCreatedEvent;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorRepository;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
 import com.warehouse.organisationstructure.operator.domain.registry.DomainContext;
-import com.warehouse.organisationstructure.operator.domain.service.OperatorService;
-import com.warehouse.organisationstructure.operator.domain.service.OperatorServiceImpl;
+import com.warehouse.organisationstructure.operator.application.service.OperatorService;
+import com.warehouse.organisationstructure.operator.application.service.OperatorServiceImpl;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.OperatorConfigurationRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationServiceImpl;
@@ -70,7 +73,9 @@ class OperatorPortImplTest {
                 new OperatorConfigurationServiceAdapter(configurationService);
         final OperatorService operatorService = new OperatorServiceImpl(operatorRepository, configurationPort,
                 new OperatorConfigurationResolver(configurationPort), CLOCK);
-        operatorPort = new OperatorPortImpl(operatorService, new OperatorFactory(CLOCK));
+        operatorPort = new OperatorPortImpl(operatorService, new OperatorFactory(CLOCK),
+                new OperatorCommandValidator(), new OperatorProvisioningDetailsAssembler(),
+                new OperatorIdAllocator(operatorRepository));
         setEventPublisher(eventPublisher);
     }
 

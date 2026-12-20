@@ -1,4 +1,4 @@
-package com.warehouse.organisationstructure.operator.domain.model;
+package com.warehouse.organisationstructure.operator.application.port.primary.command;
 
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorDetails;
