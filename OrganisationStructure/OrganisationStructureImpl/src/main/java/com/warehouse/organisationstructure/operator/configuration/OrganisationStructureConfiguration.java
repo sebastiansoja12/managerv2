@@ -4,6 +4,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import java.time.Clock;
 
 import org.springframework.context.annotation.Bean;
+
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import org.springframework.context.annotation.Configuration;
 
 import com.warehouse.organisationstructure.operator.application.service.OperatorCommandValidator;
@@ -48,9 +50,10 @@ public class OrganisationStructureConfiguration {
     @Bean
     public OperatorService operatorService(final OperatorRepository operatorRepository,
                                            final OperatorConfigurationServicePort operatorConfigurationServicePort,
-                                           final OperatorConfigurationResolver operatorConfigurationResolver) {
+                                           final OperatorConfigurationResolver operatorConfigurationResolver,
+                                           final DomainEventPublisher domainEventPublisher) {
         return new OperatorServiceImpl(operatorRepository, operatorConfigurationServicePort,
-                operatorConfigurationResolver, Clock.systemUTC());
+                operatorConfigurationResolver, domainEventPublisher, Clock.systemUTC());
     }
 
     @Bean

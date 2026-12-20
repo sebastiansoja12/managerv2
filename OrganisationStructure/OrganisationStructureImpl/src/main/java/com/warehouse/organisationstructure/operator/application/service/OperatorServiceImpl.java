@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
@@ -16,7 +17,6 @@ import com.warehouse.organisationstructure.operator.domain.event.OperatorCreated
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
 import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
-import com.warehouse.organisationstructure.operator.domain.registry.DomainContext;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 
 public class OperatorServiceImpl implements OperatorService {
@@ -24,15 +24,18 @@ public class OperatorServiceImpl implements OperatorService {
     private final OperatorRepository operatorRepository;
     private final OperatorConfigurationServicePort operatorConfigurationServicePort;
     private final OperatorConfigurationResolver operatorConfigurationResolver;
+    private final DomainEventPublisher domainEventPublisher;
     private final Clock clock;
 
     public OperatorServiceImpl(final OperatorRepository operatorRepository,
                                final OperatorConfigurationServicePort operatorConfigurationServicePort,
                                final OperatorConfigurationResolver operatorConfigurationResolver,
+                               final DomainEventPublisher domainEventPublisher,
                                final Clock clock) {
         this.operatorRepository = operatorRepository;
         this.operatorConfigurationServicePort = operatorConfigurationServicePort;
         this.operatorConfigurationResolver = operatorConfigurationResolver;
+        this.domainEventPublisher = domainEventPublisher;
         this.clock = clock;
     }
 
@@ -69,7 +72,7 @@ public class OperatorServiceImpl implements OperatorService {
         this.operatorRepository.save(operator);
         this.operatorConfigurationServicePort.save(operator.getOperatorId(),
                 operatorConfigurationResolver.requestedOrDefault(configuration, operator.snapshot()));
-        DomainContext.eventPublisher().publishEvent(new OperatorCreatedEvent(operator.snapshot(), clock.instant()));
+        this.domainEventPublisher.publish(new OperatorCreatedEvent(operator.snapshot(), clock.instant()));
     }
 
     @Override
@@ -79,7 +82,7 @@ public class OperatorServiceImpl implements OperatorService {
         operator.update(command.details(), command.status(), clock.instant());
         this.operatorRepository.save(operator);
         this.operatorConfigurationServicePort.save(operatorId, command.configuration());
-        DomainContext.eventPublisher().publishEvent(new OperatorChangedEvent(operator.snapshot(), clock.instant()));
+        this.domainEventPublisher.publish(new OperatorChangedEvent(operator.snapshot(), clock.instant()));
         return getById(operatorId);
     }
 

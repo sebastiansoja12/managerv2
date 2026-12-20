@@ -61,6 +61,7 @@ class OperatorDomainEventListenerTest {
                 operatorRepository,
                 configurationPort,
                 configurationResolver,
+                event -> { },
                 clock
         );
         final OperatorPort operatorPort = new OperatorPortImpl(operatorService, new OperatorFactory(clock),

@@ -26,21 +26,18 @@ import com.warehouse.organisationstructure.operator.domain.event.OperatorCreated
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
 import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
-import com.warehouse.organisationstructure.operator.domain.registry.DomainContext;
 import com.warehouse.organisationstructure.operator.application.service.OperatorService;
 import com.warehouse.organisationstructure.operator.application.service.OperatorServiceImpl;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.OperatorConfigurationRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationServiceImpl;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.context.ApplicationEventPublisher;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 
-import java.lang.reflect.Field;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -61,7 +58,7 @@ class OperatorPortImplTest {
     private OperatorConfigurationRepository operatorConfigurationRepository;
 
     @Mock
-    private ApplicationEventPublisher eventPublisher;
+    private DomainEventPublisher eventPublisher;
 
     private OperatorPort operatorPort;
 
@@ -72,16 +69,10 @@ class OperatorPortImplTest {
         final OperatorConfigurationServicePort configurationPort =
                 new OperatorConfigurationServiceAdapter(configurationService);
         final OperatorService operatorService = new OperatorServiceImpl(operatorRepository, configurationPort,
-                new OperatorConfigurationResolver(configurationPort), CLOCK);
+                new OperatorConfigurationResolver(configurationPort), eventPublisher, CLOCK);
         operatorPort = new OperatorPortImpl(operatorService, new OperatorFactory(CLOCK),
                 new OperatorCommandValidator(), new OperatorProvisioningDetailsAssembler(),
                 new OperatorIdAllocator(operatorRepository));
-        setEventPublisher(eventPublisher);
-    }
-
-    @AfterEach
-    void tearDown() {
-        setEventPublisher(null);
     }
 
     @Test
@@ -98,7 +89,7 @@ class OperatorPortImplTest {
                         && operator.getProvisioningDetails() != null
                         && "WRO-1".equals(operator.getProvisioningDetails().firstDepartment().departmentCode())
         ));
-        verify(eventPublisher).publishEvent(org.mockito.ArgumentMatchers.<Object>argThat(event ->
+        verify(eventPublisher).publish(org.mockito.ArgumentMatchers.argThat(event ->
                 event instanceof OperatorCreatedEvent createdEvent
                         && createdEvent.getSnapshot().operatorId().equals(operatorId)
         ));
@@ -122,7 +113,7 @@ class OperatorPortImplTest {
         assertSame(command.configuration(), updatedOperator.configuration());
         verify(operatorRepository).save(existingOperator);
         verify(operatorConfigurationRepository).save(OperatorTestFixtures.OPERATOR_ID, command.configuration());
-        verify(eventPublisher).publishEvent(org.mockito.ArgumentMatchers.<Object>argThat(event ->
+        verify(eventPublisher).publish(org.mockito.ArgumentMatchers.argThat(event ->
                 event instanceof OperatorChangedEvent changedEvent
                         && changedEvent.getSnapshot().operatorId().equals(OperatorTestFixtures.OPERATOR_ID)
         ));
@@ -157,7 +148,7 @@ class OperatorPortImplTest {
 
         final InOrder inOrder = inOrder(operatorConfigurationRepository, eventPublisher);
         inOrder.verify(operatorConfigurationRepository).save(operatorId, command.configuration());
-        inOrder.verify(eventPublisher).publishEvent(org.mockito.ArgumentMatchers.<Object>argThat(
+        inOrder.verify(eventPublisher).publish(org.mockito.ArgumentMatchers.argThat(
                 event -> event instanceof OperatorCreatedEvent));
     }
 
@@ -205,13 +196,4 @@ class OperatorPortImplTest {
         assertEquals("First department data is required to create operator", exception.getMessage());
     }
 
-    private void setEventPublisher(final ApplicationEventPublisher publisher) {
-        try {
-            final Field field = DomainContext.class.getDeclaredField("eventPublisher");
-            field.setAccessible(true);
-            field.set(null, publisher);
-        } catch (final ReflectiveOperationException exception) {
-            throw new IllegalStateException(exception);
-        }
-    }
 }

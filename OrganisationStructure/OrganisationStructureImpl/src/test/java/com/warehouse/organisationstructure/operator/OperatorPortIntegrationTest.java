@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.lang.reflect.Field;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +49,7 @@ import com.warehouse.organisationstructure.operator.application.port.secondary.O
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorGeocodingConfigurationEventServicePort;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorUserNotifyPort;
-import com.warehouse.organisationstructure.operator.domain.registry.DomainContext;
+import com.warehouse.eventoutbox.infrastructure.adapter.secondary.SpringDomainEventPublisher;
 import com.warehouse.organisationstructure.operator.application.service.OperatorService;
 import com.warehouse.organisationstructure.operator.application.service.OperatorServiceImpl;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
@@ -94,17 +93,8 @@ class OperatorPortIntegrationTest {
     @Autowired
     private TestUserNotifyPort userNotifyPort;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
-
-    @BeforeEach
-    void setUp() {
-        setEventPublisher(applicationEventPublisher);
-    }
-
     @AfterEach
     void tearDown() {
-        setEventPublisher(null);
         departmentNotifyPort.snapshots.clear();
         configurationEventServicePort.snapshots.clear();
         userNotifyPort.snapshots.clear();
@@ -142,15 +132,6 @@ class OperatorPortIntegrationTest {
                 .isEnabled(Feature.INTERNATIONAL_SHIPPING));
     }
 
-    private void setEventPublisher(final ApplicationEventPublisher publisher) {
-        try {
-            final Field field = DomainContext.class.getDeclaredField("eventPublisher");
-            field.setAccessible(true);
-            field.set(null, publisher);
-        } catch (final ReflectiveOperationException exception) {
-            throw new IllegalStateException(exception);
-        }
-    }
 
     @SpringBootConfiguration
     @EnableAutoConfiguration
@@ -163,11 +144,6 @@ class OperatorPortIntegrationTest {
             OperatorConfigurationEntity.class
     })
     static class OperatorPortIntegrationTestConfiguration {
-
-        @Bean
-        DomainContext domainContext() {
-            return new DomainContext();
-        }
 
         @Bean
         OperatorRepository operatorRepository(final OperatorReadRepository operatorReadRepository) {
@@ -201,9 +177,11 @@ class OperatorPortIntegrationTest {
         @Bean
         OperatorService operatorService(final OperatorRepository operatorRepository,
                                         final OperatorConfigurationServicePort operatorConfigurationServicePort,
-                                        final OperatorConfigurationResolver operatorConfigurationResolver) {
+                                        final OperatorConfigurationResolver operatorConfigurationResolver,
+                                        final ApplicationEventPublisher applicationEventPublisher) {
             return new OperatorServiceImpl(operatorRepository, operatorConfigurationServicePort,
-                    operatorConfigurationResolver, Clock.systemUTC());
+                    operatorConfigurationResolver, new SpringDomainEventPublisher(applicationEventPublisher),
+                    Clock.systemUTC());
         }
 
         @Bean
