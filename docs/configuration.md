@@ -58,13 +58,20 @@ Courier settings are resolved in `SupplierConfigurationPolicy` from three levels
 configuration (OrganisationStructure), the settings enforced for all couriers of the operator, and the courier's
 own values. Consumers read only the result through `SupplierConfigurationApiService`.
 
-- Mandatory requirements: the operator `proofOfDelivery` mode makes `REQUIRE_PROOF_OF_DELIVERY` and,
-  for the photo modes, `REQUIRE_DELIVERY_PHOTO` required. The signature modes do not make
-  `REQUIRE_RECIPIENT_SIGNATURE` required until FFT-145. A courier may only tighten them; saving a
-  courier value that turns one off is rejected with `RELAXES_OPERATOR_REQUIREMENT`, and an enforced setting that
-  relaxes it loses to the operator.
+- Mandatory requirements: the operator `proofOfDelivery` mode makes `REQUIRE_PROOF_OF_DELIVERY` required, together
+  with `REQUIRE_RECIPIENT_SIGNATURE` for the signature modes and `REQUIRE_DELIVERY_PHOTO` for the photo modes. A
+  courier may only tighten them; saving a courier value that turns one off is rejected with
+  `RELAXES_OPERATOR_REQUIREMENT`, and an enforced setting that relaxes it loses to the operator.
+- The signature and the proof of delivery are enforced on terminal handover. Without a required signature the shipment
+  is rejected with `MISSING_SIGNATURE`. When only a proof of delivery is required, a signature or the handover code is
+  enough; without either the shipment is rejected with `MISSING_PROOF_OF_DELIVERY`. The delivery photo is not checked
+  yet, because the terminal does not send one.
 - Delivery attempts: the operator `maxDeliveryAttempts` is the upper limit. A courier may set the same or fewer;
   more is rejected with `EXCEEDS_OPERATOR_LIMIT`.
+- The attempt limit is enforced in the terminal processes with the settings of the signed-in courier. Each missed
+  delivery is saved in `delivery_missed_details`, and reports repeated on the same day count as one attempt. The
+  response contains the attempt number and the limit. A shipment that has reached the limit is not sent out for
+  delivery again; the other shipments in the request are. The courier has to return it to the sender.
 - Preferences: the operator `autoGenerateLabels` is the `AUTO_GENERATE_LABELS` value of every courier who has not
   chosen their own, and a courier value overrides it. Resetting a courier configuration restores the operator value.
 - Only values chosen by the courier are stored. Operator and policy values are applied on read, so a courier follows
