@@ -1,6 +1,7 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.resilience.ServiceUnavailableException;
 import com.warehouse.exceptionhandler.exception.RestException;
 import com.warehouse.returning.api.ReturningApiService;
 import com.warehouse.returning.api.dto.ReturnDetailsDto;
@@ -25,7 +26,7 @@ public class ReturningServiceClient implements ReturningServicePort {
     public Optional<ReturnDetailsDto> findReturnByShipmentId(final ShipmentId shipmentId) {
         try {
             return returningApiService.findByShipmentId(shipmentId);
-        } catch (final RestException | RestClientException exception) {
+        } catch (final RestException | RestClientException | ServiceUnavailableException exception) {
             log.warn("Return details unavailable for shipment {}: {}", shipmentId.getValue(), exception.getMessage());
             throw new ReturnDetailsUnavailableException("Return details are unavailable", exception);
         }
