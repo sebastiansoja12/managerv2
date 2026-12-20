@@ -1,5 +1,13 @@
 package com.warehouse.organisationstructure.operator.domain.listener;
 
+import java.time.Clock;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.organisationstructure.operator.application.service.OperatorConfigurationResolver;
+import com.warehouse.organisationstructure.operator.domain.model.OperatorFactory;
+import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
+import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPortImpl;
+import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorConfigurationServiceAdapter;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -42,10 +50,17 @@ class OperatorDomainEventListenerTest {
         final InMemoryOperatorRepository operatorRepository = new InMemoryOperatorRepository();
         final InMemoryOperatorConfigurationRepository configurationRepository =
                 new InMemoryOperatorConfigurationRepository();
+        final OperatorConfigurationServicePort configurationPort = new OperatorConfigurationServiceAdapter(
+                new OperatorConfigurationServiceImpl(configurationRepository));
+        final OperatorConfigurationResolver configurationResolver = new OperatorConfigurationResolver(configurationPort);
+        final Clock clock = Clock.systemUTC();
         final OperatorService operatorService = new OperatorServiceImpl(
                 operatorRepository,
-                new OperatorConfigurationServiceImpl(configurationRepository)
+                configurationPort,
+                configurationResolver,
+                clock
         );
+        final OperatorPort operatorPort = new OperatorPortImpl(operatorService, new OperatorFactory(clock));
         final List<String> provisioningInvocations = new ArrayList<>();
         final TestDepartmentNotifyPort departmentNotifyPort = new TestDepartmentNotifyPort(provisioningInvocations);
         final TestGeocodingConfigurationEventServicePort geocodingConfigurationEventServicePort =
@@ -58,6 +73,8 @@ class OperatorDomainEventListenerTest {
         );
         final Operator operator = OperatorTestFixtures.operator();
         operatorRepository.save(operator);
+        final OperatorConfiguration storedConfiguration = OperatorTestFixtures.configuration();
+        configurationRepository.save(operator.getOperatorId(), storedConfiguration);
         final Instant timestamp = Instant.now();
         final OperatorDomainEventListener listener =
                 new OperatorDomainEventListener(
@@ -65,8 +82,9 @@ class OperatorDomainEventListenerTest {
                         geocodingConfigurationEventServicePort,
                         configurationEventServicePort,
                         userNotifyPort,
-                        operatorService,
-                        operatorContextServicePort()
+                        operatorPort,
+                        operatorContextServicePort(),
+                        configurationResolver
                 );
 
         listener.handle(new OperatorCreatedEvent(operator.snapshot(), timestamp));
@@ -78,6 +96,7 @@ class OperatorDomainEventListenerTest {
         assertEquals(operator.getOperatorId(), configurationEventServicePort.operatorIds.getFirst());
         assertEquals(new UserId(3333L), configurationEventServicePort.userIds.getFirst());
         assertEquals(timestamp, configurationEventServicePort.timestamps.getFirst());
+        assertSame(storedConfiguration, configurationEventServicePort.configurations.getFirst());
         assertEquals(1, userNotifyPort.snapshots.size());
         assertEquals(new UserId(3333L), operatorRepository.findById(operator.getOperatorId())
                 .orElseThrow()
@@ -126,10 +145,13 @@ class OperatorDomainEventListenerTest {
         private final List<OperatorId> operatorIds = new ArrayList<>();
         private final List<UserId> userIds = new ArrayList<>();
         private final List<Instant> timestamps = new ArrayList<>();
+        private final List<OperatorConfiguration> configurations = new ArrayList<>();
 
         @Override
-        public void publishOperatorCreated(final OperatorSnapshot snapshot, final Instant timestamp) {
+        public void publishOperatorCreated(final OperatorSnapshot snapshot, final OperatorConfiguration configuration,
+                                           final Instant timestamp) {
             snapshots.add(snapshot);
+            configurations.add(configuration);
             timestamps.add(timestamp);
             final UsernameTenantPasswordAuthenticationToken authentication =
                     (UsernameTenantPasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();

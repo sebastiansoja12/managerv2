@@ -3,14 +3,15 @@ package com.warehouse.organisationstructure.operator.domain.port.primary;
 import com.warehouse.commonassets.enumeration.GeocodingProvider.ConfigurationField;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
+import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.model.OperatorStatus;
+import com.warehouse.organisationstructure.operator.domain.model.OperatorFactory;
 import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.service.OperatorService;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorGeocodingConfiguration;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorProvisioningDetails;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -18,18 +19,20 @@ import java.util.stream.Collectors;
 public class OperatorPortImpl implements OperatorPort {
 
     private final OperatorService operatorService;
+    private final OperatorFactory operatorFactory;
 
-    public OperatorPortImpl(final OperatorService operatorService) {
+    public OperatorPortImpl(final OperatorService operatorService, final OperatorFactory operatorFactory) {
         this.operatorService = operatorService;
+        this.operatorFactory = operatorFactory;
     }
 
     @Override
-    public List<Operator> getAll() {
+    public List<OperatorView> getAll() {
         return operatorService.getAll();
     }
 
     @Override
-    public Operator getById(final OperatorId operatorId) {
+    public OperatorView getById(final OperatorId operatorId) {
         return operatorService.getById(operatorId);
     }
 
@@ -46,26 +49,29 @@ public class OperatorPortImpl implements OperatorPort {
     @Override
     public OperatorId create(final CreateOperatorCommand command) {
         validateCreateCommand(command);
-        final Instant now = Instant.now();
         final OperatorId operatorId = operatorService.nextOperatorId();
         final OperatorProvisioningDetails provisioningDetails = toProvisioningDetails(command);
-        final Operator operator = new Operator(operatorId, null, command.taxId(), command.supportsLockers(),
-                command.supportsInternationalShipping(), command.supportsCashOnDelivery(), command.contactPhone(),
-                command.contactEmail(), command.companyName(), command.contractStartDate(), command.contractEndDate(),
-                command.foundedDate(), command.configuration(), provisioningDetails, OperatorStatus.ACTIVE, now, now);
-        operatorService.create(operator);
+        final Operator operator = operatorFactory.create(operatorId, command.details(), provisioningDetails);
+        operatorService.create(operator, command.configuration());
         return operatorId;
     }
 
     @Override
-    public Operator update(final OperatorId operatorId, final UpdateOperatorCommand command) {
+    public OperatorView update(final OperatorId operatorId, final UpdateOperatorCommand command) {
         validateUpdateCommand(command);
         return operatorService.update(operatorId, command);
     }
 
     @Override
     public Set<OperatorId> findAllActive() {
-        return operatorService.getAll().stream().map(Operator::getOperatorId).collect(Collectors.toSet());
+        return operatorService.getAll().stream()
+                .map(view -> view.operator().operatorId())
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    public void assignRegisteringUser(final OperatorId operatorId, final UserId userId) {
+        operatorService.assignRegisteringUser(operatorId, userId);
     }
 
     private void validateCreateCommand(final CreateOperatorCommand command) {

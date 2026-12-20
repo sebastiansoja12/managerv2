@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.model.OperatorStatus;
+import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
 import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
 
 class OperatorRequestMapperTest {

@@ -68,8 +68,12 @@ import com.warehouse.organisationstructure.api.dto.TrackingNumberDateFormatDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberPrefixModeDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
+import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.model.OperatorStatus;
+import com.warehouse.organisationstructure.operator.domain.vo.OperatorDetails;
+import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
+import com.warehouse.organisationstructure.operator.domain.vo.OperatorState;
+import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.entity.OperatorEntity;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DefaultShipmentStatus;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DeliveryTimeConfiguration;
@@ -138,24 +142,26 @@ public final class OperatorMapper {
         if (entity == null) {
             return null;
         }
-        return new Operator(
+        return Operator.rehydrate(new OperatorState(
                 entity.getOperatorId(),
                 entity.getRegisteringUserId(),
-                entity.getTaxId(),
-                entity.isSupportsLockers(),
-                entity.isSupportsInternationalShipping(),
-                entity.isSupportsCashOnDelivery(),
-                entity.getContactPhone(),
-                entity.getContactEmail(),
-                entity.getCompanyName(),
-                entity.getContractStartDate(),
-                entity.getContractEndDate(),
-                entity.getFoundedDate(),
+                new OperatorDetails(
+                        entity.getTaxId(),
+                        entity.isSupportsLockers(),
+                        entity.isSupportsInternationalShipping(),
+                        entity.isSupportsCashOnDelivery(),
+                        entity.getContactPhone(),
+                        entity.getContactEmail(),
+                        entity.getCompanyName(),
+                        entity.getContractStartDate(),
+                        entity.getContractEndDate(),
+                        entity.getFoundedDate()
+                ),
                 null,
                 entity.getStatus(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
-        );
+        ));
     }
 
     public static OperatorEntity toEntity(final Operator operator) {
@@ -178,27 +184,28 @@ public final class OperatorMapper {
         );
     }
 
-    public static OperatorDto toDto(final Operator operator) {
-        if (operator == null) {
+    public static OperatorDto toDto(final OperatorView view) {
+        if (view == null) {
             return null;
         }
+        final OperatorSnapshot operator = view.operator();
         return new OperatorDto(
-                operator.getOperatorId(),
-                operator.getRegisteringUserId(),
-                operator.getTaxId(),
-                operator.isSupportsLockers(),
-                operator.isSupportsInternationalShipping(),
-                operator.isSupportsCashOnDelivery(),
-                operator.getContactPhone(),
-                operator.getContactEmail(),
-                operator.getCompanyName(),
-                operator.getContractStartDate(),
-                operator.getContractEndDate(),
-                operator.getFoundedDate(),
-                toDtoConfiguration(operator.getConfiguration()),
-                toDtoStatus(operator.getStatus()),
-                operator.getCreatedAt(),
-                operator.getUpdatedAt()
+                operator.operatorId(),
+                operator.registeringUserId(),
+                operator.taxId(),
+                operator.supportsLockers(),
+                operator.supportsInternationalShipping(),
+                operator.supportsCashOnDelivery(),
+                operator.contactPhone(),
+                operator.contactEmail(),
+                operator.companyName(),
+                operator.contractStartDate(),
+                operator.contractEndDate(),
+                operator.foundedDate(),
+                toDtoConfiguration(view.configuration()),
+                toDtoStatus(operator.status()),
+                operator.createdAt(),
+                operator.updatedAt()
         );
     }
 

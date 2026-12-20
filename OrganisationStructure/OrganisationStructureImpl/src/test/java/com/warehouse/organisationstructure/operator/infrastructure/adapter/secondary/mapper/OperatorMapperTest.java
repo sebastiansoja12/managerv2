@@ -1,5 +1,7 @@
 package com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
 import com.warehouse.commonassets.enumeration.Feature;
 import java.math.BigDecimal;
 
@@ -70,20 +72,21 @@ class OperatorMapperTest {
     }
 
     @Test
-    void shouldMapEntityToOperatorWithDefaultConfiguration() {
+    void shouldMapEntityToOperatorAndBack() {
         final OperatorEntity entity = OperatorMapper.toEntity(OperatorTestFixtures.operator());
 
         final Operator operator = OperatorMapper.toModel(entity);
 
         assertEquals(OperatorTestFixtures.OPERATOR_ID, operator.getOperatorId());
         assertEquals("Example Logistics", operator.getCompanyName());
-        assertNotNull(operator.getConfiguration());
         assertEquals(entity.getStatus(), operator.getStatus());
+        assertThat(OperatorMapper.toEntity(operator)).isEqualToComparingFieldByField(entity);
     }
 
     @Test
     void shouldMapOperatorToDtoWithConfiguration() {
-        final OperatorDto dto = OperatorMapper.toDto(OperatorTestFixtures.operator());
+        final OperatorDto dto = OperatorMapper.toDto(new OperatorView(OperatorTestFixtures.operator().snapshot(),
+                OperatorTestFixtures.configuration()));
 
         assertEquals(OperatorTestFixtures.OPERATOR_ID, dto.operatorId());
         assertEquals(OperatorStatusDto.ACTIVE, dto.status());

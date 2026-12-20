@@ -1,5 +1,21 @@
 package com.warehouse.organisationstructure.operator.domain.port.primary;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.mockito.InOrder;
+import org.mockito.ArgumentCaptor;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.organisationstructure.operator.application.service.OperatorConfigurationResolver;
+import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
+import com.warehouse.organisationstructure.operator.domain.model.OperatorFactory;
+import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorConfigurationServiceAdapter;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorChangedEvent;
@@ -33,6 +49,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class OperatorPortImplTest {
 
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-21T09:00:00Z"), ZoneOffset.UTC);
+
     @Mock
     private OperatorRepository operatorRepository;
 
@@ -48,9 +66,11 @@ class OperatorPortImplTest {
     void setUp() {
         final OperatorConfigurationService configurationService =
                 new OperatorConfigurationServiceImpl(operatorConfigurationRepository);
-        final OperatorService operatorService =
-                new OperatorServiceImpl(operatorRepository, configurationService);
-        operatorPort = new OperatorPortImpl(operatorService);
+        final OperatorConfigurationServicePort configurationPort =
+                new OperatorConfigurationServiceAdapter(configurationService);
+        final OperatorService operatorService = new OperatorServiceImpl(operatorRepository, configurationPort,
+                new OperatorConfigurationResolver(configurationPort), CLOCK);
+        operatorPort = new OperatorPortImpl(operatorService, new OperatorFactory(CLOCK));
         setEventPublisher(eventPublisher);
     }
 
@@ -89,11 +109,12 @@ class OperatorPortImplTest {
         when(operatorConfigurationRepository.save(OperatorTestFixtures.OPERATOR_ID, command.configuration()))
                 .thenReturn(command.configuration());
 
-        final Operator updatedOperator = operatorPort.update(OperatorTestFixtures.OPERATOR_ID, command);
+        final OperatorView updatedOperator = operatorPort.update(OperatorTestFixtures.OPERATOR_ID, command);
 
-        assertEquals("Updated Logistics", updatedOperator.getCompanyName());
-        assertEquals(command.taxId(), updatedOperator.getTaxId());
-        assertEquals(command.status(), updatedOperator.getStatus());
+        assertEquals("Updated Logistics", updatedOperator.operator().companyName());
+        assertEquals(command.taxId(), updatedOperator.operator().taxId());
+        assertEquals(command.status(), updatedOperator.operator().status());
+        assertSame(command.configuration(), updatedOperator.configuration());
         verify(operatorRepository).save(existingOperator);
         verify(operatorConfigurationRepository).save(OperatorTestFixtures.OPERATOR_ID, command.configuration());
         verify(eventPublisher).publishEvent(org.mockito.ArgumentMatchers.<Object>argThat(event ->
@@ -103,10 +124,57 @@ class OperatorPortImplTest {
     }
 
     @Test
+    void shouldSaveDefaultConfigurationWhenCreateCommandHasNone() {
+        final CreateOperatorCommand source = OperatorTestFixtures.createCommand();
+        final CreateOperatorCommand command = new CreateOperatorCommand(source.userFirstName(), source.userLastName(),
+                source.username(), source.password(), source.language(), source.email(), source.taxId(),
+                source.supportsLockers(), source.supportsInternationalShipping(), source.supportsCashOnDelivery(),
+                source.contactPhone(), source.contactEmail(), source.companyName(), source.contractStartDate(),
+                source.contractEndDate(), source.foundedDate(), null, source.geocodingConfiguration(),
+                source.firstDepartment());
+        when(operatorRepository.findMaxOperatorIdValue()).thenReturn(Optional.empty());
+
+        final OperatorId operatorId = operatorPort.create(command);
+
+        final ArgumentCaptor<OperatorConfiguration> saved = ArgumentCaptor.forClass(OperatorConfiguration.class);
+        verify(operatorConfigurationRepository).save(eq(operatorId), saved.capture());
+        assertThat(saved.getValue()).isEqualToComparingFieldByFieldRecursively(OperatorConfiguration.defaultFor(
+                source.supportsInternationalShipping(), source.supportsCashOnDelivery(), source.supportsLockers()));
+    }
+
+    @Test
+    void shouldSaveConfigurationBeforePublishingCreatedEvent() {
+        when(operatorRepository.findMaxOperatorIdValue()).thenReturn(Optional.empty());
+
+        final CreateOperatorCommand command = OperatorTestFixtures.createCommand();
+
+        final OperatorId operatorId = operatorPort.create(command);
+
+        final InOrder inOrder = inOrder(operatorConfigurationRepository, eventPublisher);
+        inOrder.verify(operatorConfigurationRepository).save(operatorId, command.configuration());
+        inOrder.verify(eventPublisher).publishEvent(org.mockito.ArgumentMatchers.<Object>argThat(
+                event -> event instanceof OperatorCreatedEvent));
+    }
+
+    @Test
+    void shouldReturnDefaultConfigurationInViewWhenNoneStored() {
+        final Operator operator = OperatorTestFixtures.operator();
+        when(operatorRepository.findById(OperatorTestFixtures.OPERATOR_ID)).thenReturn(Optional.of(operator));
+        when(operatorConfigurationRepository.findByOperatorId(OperatorTestFixtures.OPERATOR_ID))
+                .thenReturn(Optional.empty());
+
+        final OperatorView view = operatorPort.getById(OperatorTestFixtures.OPERATOR_ID);
+
+        assertThat(view.configuration()).isEqualToComparingFieldByFieldRecursively(OperatorConfiguration.defaultFor(
+                operator.isSupportsInternationalShipping(), operator.isSupportsCashOnDelivery(),
+                operator.isSupportsLockers()));
+    }
+
+    @Test
     void shouldRejectCreateCommandWithoutFirstDepartment() {
         final IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> operatorPort.create(new com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand(
+                () -> operatorPort.create(new CreateOperatorCommand(
                         "Jan",
                         "Kowalski",
                         "j.kowalski",

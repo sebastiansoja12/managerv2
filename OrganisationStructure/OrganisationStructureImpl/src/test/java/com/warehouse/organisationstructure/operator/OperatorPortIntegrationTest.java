@@ -1,5 +1,12 @@
 package com.warehouse.organisationstructure.operator;
 
+import java.time.Clock;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.organisationstructure.operator.application.service.OperatorConfigurationResolver;
+import com.warehouse.organisationstructure.operator.domain.model.OperatorFactory;
+import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorConfigurationServiceAdapter;
 import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache.NoOpOperatorConfigurationCache;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -112,6 +119,9 @@ class OperatorPortIntegrationTest {
         assertEquals(1, configurationEventServicePort.snapshots.size());
         assertEquals(1, userNotifyPort.snapshots.size());
         assertEquals(operatorId, configurationEventServicePort.snapshots.getFirst().operatorId());
+        assertEquals(operatorConfigurationRepository.findByOperatorId(operatorId).orElseThrow()
+                        .isEnabled(Feature.INTERNATIONAL_SHIPPING),
+                configurationEventServicePort.configurations.getFirst().isEnabled(Feature.INTERNATIONAL_SHIPPING));
     }
 
     @Test
@@ -119,10 +129,10 @@ class OperatorPortIntegrationTest {
         final OperatorId operatorId = operatorPort.create(OperatorTestFixtures.createCommand());
         final UpdateOperatorCommand command = OperatorTestFixtures.updateCommand();
 
-        final Operator updated = operatorPort.update(operatorId, command);
+        final OperatorView updated = operatorPort.update(operatorId, command);
 
-        assertEquals("Updated Logistics", updated.getCompanyName());
-        assertEquals(command.status(), updated.getStatus());
+        assertEquals("Updated Logistics", updated.operator().companyName());
+        assertEquals(command.status(), updated.operator().status());
         assertTrue(operatorConfigurationRepository.findByOperatorId(operatorId).isPresent());
         assertFalse(operatorConfigurationRepository.findByOperatorId(operatorId)
                 .orElseThrow()
@@ -174,14 +184,28 @@ class OperatorPortIntegrationTest {
         }
 
         @Bean
+        OperatorConfigurationServicePort operatorConfigurationServicePort(
+                final OperatorConfigurationService operatorConfigurationService) {
+            return new OperatorConfigurationServiceAdapter(operatorConfigurationService);
+        }
+
+        @Bean
+        OperatorConfigurationResolver operatorConfigurationResolver(
+                final OperatorConfigurationServicePort operatorConfigurationServicePort) {
+            return new OperatorConfigurationResolver(operatorConfigurationServicePort);
+        }
+
+        @Bean
         OperatorService operatorService(final OperatorRepository operatorRepository,
-                                        final OperatorConfigurationService operatorConfigurationService) {
-            return new OperatorServiceImpl(operatorRepository, operatorConfigurationService);
+                                        final OperatorConfigurationServicePort operatorConfigurationServicePort,
+                                        final OperatorConfigurationResolver operatorConfigurationResolver) {
+            return new OperatorServiceImpl(operatorRepository, operatorConfigurationServicePort,
+                    operatorConfigurationResolver, Clock.systemUTC());
         }
 
         @Bean
         OperatorPort operatorPort(final OperatorService operatorService) {
-            return new OperatorPortImpl(operatorService);
+            return new OperatorPortImpl(operatorService, new OperatorFactory(Clock.systemUTC()));
         }
 
         @Bean
@@ -215,15 +239,17 @@ class OperatorPortIntegrationTest {
                 final TestGeocodingConfigurationEventServicePort geocodingConfigurationEventServicePort,
                 final TestOperatorConfigurationEventServicePort configurationEventServicePort,
                 final TestUserNotifyPort userNotifyPort,
-                final OperatorService operatorService,
-                final OperatorContextServicePort operatorContextServicePort) {
+                final OperatorPort operatorPort,
+                final OperatorContextServicePort operatorContextServicePort,
+                final OperatorConfigurationResolver operatorConfigurationResolver) {
             return new OperatorDomainEventListener(
                     departmentNotifyPort,
                     geocodingConfigurationEventServicePort,
                     configurationEventServicePort,
                     userNotifyPort,
-                    operatorService,
-                    operatorContextServicePort
+                    operatorPort,
+                    operatorContextServicePort,
+                    operatorConfigurationResolver
             );
         }
     }
@@ -249,10 +275,13 @@ class OperatorPortIntegrationTest {
 
     static class TestOperatorConfigurationEventServicePort implements OperatorConfigurationEventServicePort {
         private final List<OperatorSnapshot> snapshots = new ArrayList<>();
+        private final List<OperatorConfiguration> configurations = new ArrayList<>();
 
         @Override
-        public void publishOperatorCreated(final OperatorSnapshot snapshot, final Instant timestamp) {
+        public void publishOperatorCreated(final OperatorSnapshot snapshot, final OperatorConfiguration configuration,
+                                           final Instant timestamp) {
             snapshots.add(snapshot);
+            configurations.add(configuration);
         }
     }
 

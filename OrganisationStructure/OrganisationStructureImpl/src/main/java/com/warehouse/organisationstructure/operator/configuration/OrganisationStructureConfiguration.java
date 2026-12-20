@@ -1,6 +1,8 @@
 package com.warehouse.organisationstructure.operator.configuration;
 
 import org.springframework.context.ApplicationEventPublisher;
+import java.time.Clock;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -8,7 +10,11 @@ import com.warehouse.auth.OperatorUserEventPublisher;
 import com.warehouse.commonassets.context.OperatorContext;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.organisationstructure.api.OperatorApiService;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.organisationstructure.operator.application.service.OperatorConfigurationResolver;
+import com.warehouse.organisationstructure.operator.domain.model.OperatorFactory;
 import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
+import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorConfigurationServiceAdapter;
 import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPortImpl;
 import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorConfigurationEventServicePort;
 import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorContextServicePort;
@@ -38,8 +44,27 @@ public class OrganisationStructureConfiguration {
 
     @Bean
     public OperatorService operatorService(final OperatorRepository operatorRepository,
-                                           final OperatorConfigurationService operatorConfigurationService) {
-        return new OperatorServiceImpl(operatorRepository, operatorConfigurationService);
+                                           final OperatorConfigurationServicePort operatorConfigurationServicePort,
+                                           final OperatorConfigurationResolver operatorConfigurationResolver) {
+        return new OperatorServiceImpl(operatorRepository, operatorConfigurationServicePort,
+                operatorConfigurationResolver, Clock.systemUTC());
+    }
+
+    @Bean
+    public OperatorConfigurationServicePort operatorConfigurationServicePort(
+            final OperatorConfigurationService operatorConfigurationService) {
+        return new OperatorConfigurationServiceAdapter(operatorConfigurationService);
+    }
+
+    @Bean
+    public OperatorConfigurationResolver operatorConfigurationResolver(
+            final OperatorConfigurationServicePort operatorConfigurationServicePort) {
+        return new OperatorConfigurationResolver(operatorConfigurationServicePort);
+    }
+
+    @Bean
+    public OperatorFactory operatorFactory() {
+        return new OperatorFactory(Clock.systemUTC());
     }
 
     @Bean
@@ -71,8 +96,8 @@ public class OrganisationStructureConfiguration {
     }
 
     @Bean
-    public OperatorPort operatorPort(final OperatorService operatorService) {
-        return new OperatorPortImpl(operatorService);
+    public OperatorPort operatorPort(final OperatorService operatorService, final OperatorFactory operatorFactory) {
+        return new OperatorPortImpl(operatorService, operatorFactory);
     }
 
     @Bean

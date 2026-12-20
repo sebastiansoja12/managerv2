@@ -6,7 +6,7 @@ import com.warehouse.organisationstructure.api.dto.FirstDepartmentDto;
 import com.warehouse.organisationstructure.api.dto.OperatorGeocodingConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.UpdateOperatorApiRequest;
 import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.model.OperatorStatus;
+import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
 import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorGeocodingConfiguration;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;

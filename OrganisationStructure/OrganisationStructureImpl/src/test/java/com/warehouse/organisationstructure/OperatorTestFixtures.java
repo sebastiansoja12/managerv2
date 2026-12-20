@@ -40,7 +40,9 @@ import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
 import com.warehouse.organisationstructure.api.dto.UpdateOperatorApiRequest;
 import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.model.OperatorStatus;
+import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
+import com.warehouse.organisationstructure.operator.domain.vo.OperatorDetails;
+import com.warehouse.organisationstructure.operator.domain.vo.OperatorState;
 import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorProvisioningDetails;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorGeocodingConfiguration;
@@ -79,9 +81,19 @@ public final class OperatorTestFixtures {
     }
 
     public static Operator operator(final OperatorId operatorId) {
-        return new Operator(
+        return Operator.rehydrate(new OperatorState(
                 operatorId,
                 REGISTERING_USER_ID,
+                details(),
+                provisioningDetails(),
+                OperatorStatus.ACTIVE,
+                CREATED_AT,
+                UPDATED_AT
+        ));
+    }
+
+    public static OperatorDetails details() {
+        return new OperatorDetails(
                 TAX_ID,
                 true,
                 true,
@@ -91,12 +103,7 @@ public final class OperatorTestFixtures {
                 "Example Logistics",
                 CONTRACT_START,
                 CONTRACT_END,
-                FOUNDED_DATE,
-                configuration(),
-                provisioningDetails(),
-                OperatorStatus.ACTIVE,
-                CREATED_AT,
-                UPDATED_AT
+                FOUNDED_DATE
         );
     }
 

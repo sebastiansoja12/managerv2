@@ -1,6 +1,7 @@
 package com.warehouse.organisationstructure.operator.domain.model;
 
 import com.warehouse.commonassets.identificator.TaxId;
+import com.warehouse.organisationstructure.operator.domain.vo.OperatorDetails;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorGeocodingConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 
@@ -27,6 +28,11 @@ public record CreateOperatorCommand(
         OperatorGeocodingConfiguration geocodingConfiguration,
         FirstDepartment firstDepartment
 ) {
+
+    public OperatorDetails details() {
+        return new OperatorDetails(taxId, supportsLockers, supportsInternationalShipping, supportsCashOnDelivery,
+                contactPhone, contactEmail, companyName, contractStartDate, contractEndDate, foundedDate);
+    }
 
     public record FirstDepartment(String departmentCode,
                                   String city,

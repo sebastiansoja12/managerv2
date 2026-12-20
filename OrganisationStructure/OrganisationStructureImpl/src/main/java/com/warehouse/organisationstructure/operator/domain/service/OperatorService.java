@@ -1,20 +1,29 @@
 package com.warehouse.organisationstructure.operator.domain.service;
 
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
-
 import java.util.List;
 
+import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
+import com.warehouse.organisationstructure.operator.domain.model.Operator;
+import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+
 public interface OperatorService {
-    List<Operator> getAll();
-    Operator getById(OperatorId operatorId);
-    boolean exists(OperatorId operatorId);
-    boolean isActive(OperatorId operatorId);
-    void create(final Operator operator);
-    Operator update(final OperatorId operatorId, final UpdateOperatorCommand command);
+
+    List<OperatorView> getAll();
+
+    OperatorView getById(final OperatorId operatorId);
+
+    boolean exists(final OperatorId operatorId);
+
+    boolean isActive(final OperatorId operatorId);
+
+    void create(final Operator operator, final OperatorConfiguration configuration);
+
+    OperatorView update(final OperatorId operatorId, final UpdateOperatorCommand command);
+
     OperatorId nextOperatorId();
 
-    void assignRegisteringUser(final OperatorId operatorId, final UserId user);
+    void assignRegisteringUser(final OperatorId operatorId, final UserId userId);
 }

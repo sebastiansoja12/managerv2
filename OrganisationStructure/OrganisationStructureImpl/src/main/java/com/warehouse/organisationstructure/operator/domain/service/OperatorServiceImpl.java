@@ -1,20 +1,23 @@
 package com.warehouse.organisationstructure.operator.domain.service;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
 
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.organisationstructure.operator.application.service.OperatorConfigurationResolver;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorChangedEvent;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorCreatedEvent;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
 import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorRepository;
 import com.warehouse.organisationstructure.operator.domain.registry.DomainContext;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
-
-import java.util.List;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
 
 public class OperatorServiceImpl implements OperatorService {
 
@@ -22,27 +25,33 @@ public class OperatorServiceImpl implements OperatorService {
     private static final long MAX_OPERATOR_ID = 99999L;
 
     private final OperatorRepository operatorRepository;
-    private final OperatorConfigurationService operatorConfigurationService;
+    private final OperatorConfigurationServicePort operatorConfigurationServicePort;
+    private final OperatorConfigurationResolver operatorConfigurationResolver;
+    private final Clock clock;
 
     public OperatorServiceImpl(final OperatorRepository operatorRepository,
-                               final OperatorConfigurationService operatorConfigurationService) {
+                               final OperatorConfigurationServicePort operatorConfigurationServicePort,
+                               final OperatorConfigurationResolver operatorConfigurationResolver,
+                               final Clock clock) {
         this.operatorRepository = operatorRepository;
-        this.operatorConfigurationService = operatorConfigurationService;
+        this.operatorConfigurationServicePort = operatorConfigurationServicePort;
+        this.operatorConfigurationResolver = operatorConfigurationResolver;
+        this.clock = clock;
     }
 
     @Override
-    public List<Operator> getAll() {
+    public List<OperatorView> getAll() {
         return operatorRepository.findAll()
                 .stream()
-                .map(this::withConfiguration)
+                .map(Operator::snapshot)
+                .map(snapshot -> new OperatorView(snapshot, operatorConfigurationResolver.resolve(snapshot)))
                 .toList();
     }
 
     @Override
-    public Operator getById(final OperatorId operatorId) {
-        return operatorRepository.findById(operatorId)
-                .map(this::withConfiguration)
-                .orElseThrow(() -> new IllegalArgumentException("Operator not found: " + operatorId));
+    public OperatorView getById(final OperatorId operatorId) {
+        final Operator operator = load(operatorId);
+        return new OperatorView(operator.snapshot(), operatorConfigurationResolver.resolve(operator.snapshot()));
     }
 
     @Override
@@ -59,32 +68,21 @@ public class OperatorServiceImpl implements OperatorService {
 
     @Override
     @Transactional
-    public void create(final Operator operator) {
+    public void create(final Operator operator, final OperatorConfiguration configuration) {
         this.operatorRepository.save(operator);
-        DomainContext.eventPublisher().publishEvent(new OperatorCreatedEvent(operator.snapshot(), Instant.now()));
+        this.operatorConfigurationServicePort.save(operator.getOperatorId(),
+                operatorConfigurationResolver.requestedOrDefault(configuration, operator.snapshot()));
+        DomainContext.eventPublisher().publishEvent(new OperatorCreatedEvent(operator.snapshot(), clock.instant()));
     }
 
     @Override
     @Transactional
-    public Operator update(final OperatorId operatorId, final UpdateOperatorCommand command) {
-        final Operator operator = getById(operatorId);
-        operator.setTaxId(command.taxId());
-        operator.setSupportsLockers(command.supportsLockers());
-        operator.setSupportsInternationalShipping(command.supportsInternationalShipping());
-        operator.setSupportsCashOnDelivery(command.supportsCashOnDelivery());
-        operator.setContactPhone(command.contactPhone());
-        operator.setContactEmail(command.contactEmail());
-        operator.setCompanyName(command.companyName());
-        operator.setContractStartDate(command.contractStartDate());
-        operator.setContractEndDate(command.contractEndDate());
-        operator.setFoundedDate(command.foundedDate());
-        operator.setConfiguration(command.configuration());
-        operator.setStatus(command.status());
-        operator.setUpdatedAt(Instant.now());
-
+    public OperatorView update(final OperatorId operatorId, final UpdateOperatorCommand command) {
+        final Operator operator = load(operatorId);
+        operator.update(command.details(), command.status(), clock.instant());
         this.operatorRepository.save(operator);
-        operatorConfigurationService.create(operatorId, command.configuration());
-        DomainContext.eventPublisher().publishEvent(new OperatorChangedEvent(operator.snapshot(), Instant.now()));
+        this.operatorConfigurationServicePort.save(operatorId, command.configuration());
+        DomainContext.eventPublisher().publishEvent(new OperatorChangedEvent(operator.snapshot(), clock.instant()));
         return getById(operatorId);
     }
 
@@ -93,7 +91,6 @@ public class OperatorServiceImpl implements OperatorService {
         long nextValue = operatorRepository.findMaxOperatorIdValue()
                 .map(value -> Math.max(value + 1, MIN_OPERATOR_ID))
                 .orElse(MIN_OPERATOR_ID);
-
         while (nextValue <= MAX_OPERATOR_ID) {
             final OperatorId operatorId = OperatorId.of(nextValue);
             if (!operatorRepository.existsById(operatorId)) {
@@ -101,20 +98,18 @@ public class OperatorServiceImpl implements OperatorService {
             }
             nextValue++;
         }
-
         throw new IllegalStateException("No available 5 digit operator id");
     }
 
     @Override
     public void assignRegisteringUser(final OperatorId operatorId, final UserId userId) {
-        final Operator operator = getById(operatorId);
-        operator.assignRegisteringUser(userId);
+        final Operator operator = load(operatorId);
+        operator.assignRegisteringUser(userId, clock.instant());
         this.operatorRepository.save(operator);
     }
 
-    private Operator withConfiguration(final Operator operator) {
-        operatorConfigurationService.getByOperatorId(operator.getOperatorId())
-                .ifPresent(operator::setConfiguration);
-        return operator;
+    private Operator load(final OperatorId operatorId) {
+        return operatorRepository.findById(operatorId)
+                .orElseThrow(() -> new IllegalArgumentException("Operator not found: " + operatorId));
     }
 }

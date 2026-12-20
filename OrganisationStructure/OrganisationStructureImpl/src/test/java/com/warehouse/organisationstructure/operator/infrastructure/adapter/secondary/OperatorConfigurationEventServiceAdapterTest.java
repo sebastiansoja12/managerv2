@@ -28,7 +28,8 @@ class OperatorConfigurationEventServiceAdapterTest {
                 new OperatorConfigurationEventServiceAdapter(integrationEventPublisher);
         final Instant timestamp = Instant.now();
 
-        adapter.publishOperatorCreated(OperatorTestFixtures.operator().snapshot(), timestamp);
+        adapter.publishOperatorCreated(OperatorTestFixtures.operator().snapshot(),
+                OperatorTestFixtures.configuration(), timestamp);
 
         final ArgumentCaptor<IntegrationEvent> eventCaptor = ArgumentCaptor.forClass(IntegrationEvent.class);
         verify(integrationEventPublisher).publish(eventCaptor.capture());
