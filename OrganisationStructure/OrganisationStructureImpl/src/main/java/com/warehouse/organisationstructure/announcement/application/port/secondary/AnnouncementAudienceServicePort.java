@@ -1,4 +1,4 @@
-package com.warehouse.organisationstructure.announcement.domain.port.secondary;
+package com.warehouse.organisationstructure.announcement.application.port.secondary;
 
 import com.warehouse.organisationstructure.announcement.domain.vo.AnnouncementAudience;
 

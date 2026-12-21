@@ -3,9 +3,10 @@ package com.warehouse.organisationstructure.announcement.infrastructure.adapter.
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.organisationstructure.announcement.domain.model.Announcement;
-import com.warehouse.organisationstructure.announcement.domain.model.AnnouncementSeverity;
-import com.warehouse.organisationstructure.announcement.domain.service.AnnouncementService;
+import com.warehouse.organisationstructure.announcement.application.port.primary.AnnouncementPort;
+import com.warehouse.organisationstructure.announcement.application.port.primary.result.AnnouncementResult;
+import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
+import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,13 +28,13 @@ class AnnouncementControllerTest {
 
     private static final Instant NOW = Instant.parse("2026-10-17T10:00:00Z");
 
-    private final AnnouncementService announcementService = mock(AnnouncementService.class);
+    private final AnnouncementPort announcementPort = mock(AnnouncementPort.class);
 
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = standaloneSetup(new AnnouncementController(announcementService)).build();
+        mockMvc = standaloneSetup(new AnnouncementController(announcementPort)).build();
     }
 
     @Test
@@ -44,7 +45,7 @@ class AnnouncementControllerTest {
 
     @Test
     void shouldReturnAnnouncementsVisibleToCurrentUser() throws Exception {
-        when(announcementService.findVisible()).thenReturn(List.of(announcement()));
+        when(announcementPort.findVisible()).thenReturn(List.of(announcement()));
 
         mockMvc.perform(get("/announcements/current"))
                 .andExpect(status().isOk())
@@ -55,14 +56,15 @@ class AnnouncementControllerTest {
 
     @Test
     void shouldReturnNoContentWithoutActiveAnnouncement() throws Exception {
-        when(announcementService.findActive()).thenReturn(Optional.empty());
+        when(announcementPort.findActive()).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/announcements/active"))
                 .andExpect(status().isNoContent());
     }
 
-    private Announcement announcement() {
-        return Announcement.restore(AnnouncementId.of(3L), "Przestój", "Planowany przestój o 22:00",
-                AnnouncementSeverity.CRITICAL, null, null, Set.of(), Set.of(), "owner", NOW, NOW);
+    private AnnouncementResult announcement() {
+        return new AnnouncementResult(AnnouncementId.of(3L), "Przestój", "Planowany przestój o 22:00",
+                AnnouncementSeverity.CRITICAL, AnnouncementStatus.ACTIVE, null, null, Set.of(), Set.of(), "owner",
+                NOW, NOW);
     }
 }

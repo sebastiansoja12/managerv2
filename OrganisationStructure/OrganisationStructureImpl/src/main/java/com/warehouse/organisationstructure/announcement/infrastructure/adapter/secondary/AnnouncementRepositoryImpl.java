@@ -1,8 +1,8 @@
 package com.warehouse.organisationstructure.announcement.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
+import com.warehouse.organisationstructure.announcement.application.port.secondary.AnnouncementRepository;
 import com.warehouse.organisationstructure.announcement.domain.model.Announcement;
-import com.warehouse.organisationstructure.announcement.domain.port.secondary.AnnouncementRepository;
 import com.warehouse.organisationstructure.announcement.infrastructure.adapter.secondary.entity.AnnouncementEntity;
 
 import java.util.List;
@@ -20,18 +20,19 @@ public class AnnouncementRepositoryImpl implements AnnouncementRepository {
     public List<Announcement> findAll() {
         return repository.findAll()
                 .stream()
-                .map(AnnouncementEntity::toModel)
+                .map(entity -> Announcement.rehydrate(entity.state()))
                 .toList();
     }
 
     @Override
     public Optional<Announcement> findById(final AnnouncementId announcementId) {
-        return repository.findById(announcementId.getValue()).map(AnnouncementEntity::toModel);
+        return repository.findById(announcementId.getValue())
+                .map(entity -> Announcement.rehydrate(entity.state()));
     }
 
     @Override
     public Announcement save(final Announcement announcement) {
-        return repository.save(AnnouncementEntity.from(announcement)).toModel();
+        return Announcement.rehydrate(repository.save(new AnnouncementEntity(announcement.state())).state());
     }
 
     @Override

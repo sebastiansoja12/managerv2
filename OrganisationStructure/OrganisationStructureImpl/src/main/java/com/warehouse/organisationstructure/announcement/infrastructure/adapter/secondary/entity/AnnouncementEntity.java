@@ -1,8 +1,9 @@
 package com.warehouse.organisationstructure.announcement.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.organisationstructure.announcement.domain.model.Announcement;
-import com.warehouse.organisationstructure.announcement.domain.model.AnnouncementSeverity;
+import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
+import com.warehouse.organisationstructure.announcement.domain.vo.AnnouncementState;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -19,6 +20,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity(name = "organisationstructure.AnnouncementEntity")
 @Table(name = "announcements")
@@ -66,28 +68,25 @@ public class AnnouncementEntity {
     protected AnnouncementEntity() {
     }
 
-    public static AnnouncementEntity from(final Announcement announcement) {
-        final AnnouncementEntity entity = new AnnouncementEntity();
-        entity.id = announcement.getAnnouncementId() != null ? announcement.getAnnouncementId().getValue() : null;
-        entity.title = announcement.getTitle();
-        entity.message = announcement.getMessage();
-        entity.severity = announcement.getSeverity();
-        entity.validFrom = announcement.getValidFrom();
-        entity.validTo = announcement.getValidTo();
-        entity.targetOperatorIds = new LinkedHashSet<>(announcement.getTargetOperatorIds());
-        entity.targetRoles = new LinkedHashSet<>(announcement.getTargetRoles());
-        entity.createdBy = announcement.getCreatedBy();
-        entity.createdAt = announcement.getCreatedAt();
-        entity.updatedAt = announcement.getUpdatedAt();
-        return entity;
+    public AnnouncementEntity(final AnnouncementState state) {
+        this.id = state.announcementId() != null ? state.announcementId().getValue() : null;
+        this.title = state.title();
+        this.message = state.message();
+        this.severity = state.severity();
+        this.validFrom = state.validFrom();
+        this.validTo = state.validTo();
+        this.targetOperatorIds = state.targetOperatorIds().stream()
+                .map(OperatorId::value)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        this.targetRoles = new LinkedHashSet<>(state.targetRoles());
+        this.createdBy = state.createdBy();
+        this.createdAt = state.createdAt();
+        this.updatedAt = state.updatedAt();
     }
 
-    public Announcement toModel() {
-        return Announcement.restore(AnnouncementId.of(id), title, message, severity, validFrom, validTo,
-                targetOperatorIds, targetRoles, createdBy, createdAt, updatedAt);
-    }
-
-    public Long getId() {
-        return id;
+    public AnnouncementState state() {
+        return new AnnouncementState(AnnouncementId.of(id), title, message, severity, validFrom, validTo,
+                targetOperatorIds.stream().map(OperatorId::of).collect(Collectors.toCollection(LinkedHashSet::new)),
+                new LinkedHashSet<>(targetRoles), createdBy, createdAt, updatedAt);
     }
 }

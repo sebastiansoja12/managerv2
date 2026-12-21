@@ -1,16 +1,19 @@
 package com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
+import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.exceptionhandler.ExceptionHandler;
+import com.warehouse.organisationstructure.announcement.application.port.primary.AnnouncementPort;
+import com.warehouse.organisationstructure.announcement.application.port.primary.command.PublishAnnouncementCommand;
+import com.warehouse.organisationstructure.announcement.application.port.primary.command.ReviseAnnouncementCommand;
+import com.warehouse.organisationstructure.announcement.application.port.primary.result.AnnouncementResult;
+import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
+import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementStatus;
 import com.warehouse.organisationstructure.announcement.domain.exception.AnnouncementNotFoundException;
-import com.warehouse.organisationstructure.announcement.domain.model.Announcement;
-import com.warehouse.organisationstructure.announcement.domain.model.AnnouncementSeverity;
-import com.warehouse.organisationstructure.announcement.domain.model.AnnouncementStatus;
-import com.warehouse.organisationstructure.announcement.domain.service.AnnouncementService;
-import com.warehouse.organisationstructure.announcement.domain.vo.AnnouncementDraft;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.format.support.DefaultFormattingConversionService;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
@@ -29,6 +32,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup;
@@ -37,24 +41,24 @@ class PlatformAnnouncementControllerTest {
 
     private static final Instant NOW = Instant.parse("2026-10-17T10:00:00Z");
 
-    private final AnnouncementService announcementService = mock(AnnouncementService.class);
+    private final AnnouncementPort announcementPort = mock(AnnouncementPort.class);
 
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = standaloneSetup(new PlatformAnnouncementController(announcementService))
+        final DefaultFormattingConversionService conversionService = new DefaultFormattingConversionService();
+        conversionService.addConverter(new AnnouncementIdPathConverter());
+        mockMvc = standaloneSetup(new PlatformAnnouncementController(announcementPort))
                 .setControllerAdvice(new ExceptionHandler())
                 .setMessageConverters(new JacksonJsonHttpMessageConverter())
+                .setConversionService(conversionService)
                 .build();
     }
 
     @Test
     void shouldListAnnouncementsWithStatus() throws Exception {
-        final Announcement announcement = Announcement.restore(AnnouncementId.of(1L), null, "Przyszłe ogłoszenie",
-                AnnouncementSeverity.INFO, NOW.plusSeconds(60), null, Set.of(20L), Set.of("ADMIN"), "owner", NOW, NOW);
-        when(announcementService.findAll()).thenReturn(List.of(announcement));
-        when(announcementService.statusOf(announcement)).thenReturn(AnnouncementStatus.SCHEDULED);
+        when(announcementPort.findAll()).thenReturn(List.of(result(AnnouncementStatus.SCHEDULED)));
 
         mockMvc.perform(get("/platform/announcements"))
                 .andExpect(status().isOk())
@@ -64,9 +68,8 @@ class PlatformAnnouncementControllerTest {
     }
 
     @Test
-    void shouldCreateTargetedAnnouncement() throws Exception {
-        when(announcementService.create(any())).thenAnswer(invocation -> Announcement.create(invocation.getArgument(0),
-                "owner", NOW));
+    void shouldPublishTargetedAnnouncement() throws Exception {
+        when(announcementPort.publish(any())).thenReturn(result(AnnouncementStatus.SCHEDULED));
 
         mockMvc.perform(post("/platform/announcements")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -77,11 +80,28 @@ class PlatformAnnouncementControllerTest {
                                 """))
                 .andExpect(status().isCreated());
 
-        final ArgumentCaptor<AnnouncementDraft> draft = ArgumentCaptor.forClass(AnnouncementDraft.class);
-        verify(announcementService).create(draft.capture());
-        assertThat(draft.getValue().severity()).isEqualTo(AnnouncementSeverity.WARNING);
-        assertThat(draft.getValue().targetOperatorIds()).containsExactly(20L);
-        assertThat(draft.getValue().validFrom()).isEqualTo(Instant.parse("2026-10-17T20:00:00Z"));
+        final ArgumentCaptor<PublishAnnouncementCommand> command =
+                ArgumentCaptor.forClass(PublishAnnouncementCommand.class);
+        verify(announcementPort).publish(command.capture());
+        assertThat(command.getValue().draft().severity()).isEqualTo(AnnouncementSeverity.WARNING);
+        assertThat(command.getValue().draft().targetOperatorIds()).containsExactly(OperatorId.of(20L));
+        assertThat(command.getValue().draft().validFrom()).isEqualTo(Instant.parse("2026-10-17T20:00:00Z"));
+    }
+
+    @Test
+    void shouldReviseAnnouncementIdentifiedByPath() throws Exception {
+        when(announcementPort.revise(any())).thenReturn(result(AnnouncementStatus.ACTIVE));
+
+        mockMvc.perform(put("/platform/announcements/7")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"Nowa treść\"}"))
+                .andExpect(status().isOk());
+
+        final ArgumentCaptor<ReviseAnnouncementCommand> command =
+                ArgumentCaptor.forClass(ReviseAnnouncementCommand.class);
+        verify(announcementPort).revise(command.capture());
+        assertThat(command.getValue().announcementId()).isEqualTo(AnnouncementId.of(7L));
+        assertThat(command.getValue().draft().message()).isEqualTo("Nowa treść");
     }
 
     @Test
@@ -91,7 +111,7 @@ class PlatformAnnouncementControllerTest {
                         .content("{\"message\":\"  \"}"))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(announcementService);
+        verifyNoInteractions(announcementPort);
     }
 
     @Test
@@ -104,11 +124,16 @@ class PlatformAnnouncementControllerTest {
 
     @Test
     void shouldReturnNotFoundWhenDeletingUnknownAnnouncement() throws Exception {
-        doThrow(new AnnouncementNotFoundException(AnnouncementId.of(9L))).when(announcementService)
+        doThrow(new AnnouncementNotFoundException(AnnouncementId.of(9L))).when(announcementPort)
                 .delete(AnnouncementId.of(9L));
 
         mockMvc.perform(delete("/platform/announcements/9"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.properties.code").value("ANNOUNCEMENT_NOT_FOUND"));
+    }
+
+    private AnnouncementResult result(final AnnouncementStatus status) {
+        return new AnnouncementResult(AnnouncementId.of(1L), null, "Przyszłe ogłoszenie", AnnouncementSeverity.INFO,
+                status, NOW.plusSeconds(60), null, Set.of(OperatorId.of(20L)), Set.of("ADMIN"), "owner", NOW, NOW);
     }
 }

@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.announcement.infrastructure.adapter.
 
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.organisationstructure.announcement.domain.service.AnnouncementService;
+import com.warehouse.organisationstructure.announcement.application.port.primary.AnnouncementPort;
 import com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.api.VisibleAnnouncementResponse;
 import com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.mapper.AnnouncementResponseMapper;
 import com.warehouse.organisationstructure.api.dto.AnnouncementDto;
@@ -19,15 +19,15 @@ import java.util.List;
 @AccessUserControl(audience = AccessAudience.ANY_ACCOUNT)
 public class AnnouncementController {
 
-    private final AnnouncementService announcementService;
+    private final AnnouncementPort announcementPort;
 
-    public AnnouncementController(final AnnouncementService announcementService) {
-        this.announcementService = announcementService;
+    public AnnouncementController(final AnnouncementPort announcementPort) {
+        this.announcementPort = announcementPort;
     }
 
     @GetMapping("/active")
     public ResponseEntity<AnnouncementDto> getActive() {
-        return announcementService.findActive()
+        return announcementPort.findActive()
                 .map(announcement -> ResponseEntity.ok(AnnouncementResponseMapper.toDto(announcement)))
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
@@ -36,7 +36,7 @@ public class AnnouncementController {
     public ResponseEntity<List<VisibleAnnouncementResponse>> getCurrent() {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(announcementService.findVisible()
+                .body(announcementPort.findVisible()
                         .stream()
                         .map(AnnouncementResponseMapper::toVisibleResponse)
                         .toList());

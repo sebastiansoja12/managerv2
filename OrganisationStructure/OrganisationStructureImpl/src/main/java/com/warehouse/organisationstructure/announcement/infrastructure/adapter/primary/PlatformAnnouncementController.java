@@ -3,8 +3,7 @@ package com.warehouse.organisationstructure.announcement.infrastructure.adapter.
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.organisationstructure.announcement.domain.model.Announcement;
-import com.warehouse.organisationstructure.announcement.domain.service.AnnouncementService;
+import com.warehouse.organisationstructure.announcement.application.port.primary.AnnouncementPort;
 import com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.api.AnnouncementRequest;
 import com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.api.PlatformAnnouncementResponse;
 import com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.mapper.AnnouncementResponseMapper;
@@ -28,42 +27,39 @@ import java.util.List;
 @AccessUserControl(audience = AccessAudience.PLATFORM_OWNER)
 public class PlatformAnnouncementController {
 
-    private final AnnouncementService announcementService;
+    private final AnnouncementPort announcementPort;
 
-    public PlatformAnnouncementController(final AnnouncementService announcementService) {
-        this.announcementService = announcementService;
+    public PlatformAnnouncementController(final AnnouncementPort announcementPort) {
+        this.announcementPort = announcementPort;
     }
 
     @GetMapping
     public ResponseEntity<List<PlatformAnnouncementResponse>> findAll() {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(announcementService.findAll()
+                .body(announcementPort.findAll()
                         .stream()
-                        .map(this::toResponse)
+                        .map(AnnouncementResponseMapper::toPlatformResponse)
                         .toList());
     }
 
     @PostMapping
     public ResponseEntity<PlatformAnnouncementResponse> create(@Valid @RequestBody final AnnouncementRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(toResponse(announcementService.create(AnnouncementResponseMapper.toDraft(request))));
+                .body(AnnouncementResponseMapper.toPlatformResponse(
+                        announcementPort.publish(AnnouncementResponseMapper.toPublishCommand(request))));
     }
 
     @PutMapping("/{announcementId}")
-    public ResponseEntity<PlatformAnnouncementResponse> update(@PathVariable final Long announcementId,
+    public ResponseEntity<PlatformAnnouncementResponse> update(@PathVariable final AnnouncementId announcementId,
                                                                @Valid @RequestBody final AnnouncementRequest request) {
-        return ResponseEntity.ok(toResponse(announcementService.update(AnnouncementId.of(announcementId),
-                AnnouncementResponseMapper.toDraft(request))));
+        return ResponseEntity.ok(AnnouncementResponseMapper.toPlatformResponse(
+                announcementPort.revise(AnnouncementResponseMapper.toReviseCommand(announcementId, request))));
     }
 
     @DeleteMapping("/{announcementId}")
-    public ResponseEntity<Void> delete(@PathVariable final Long announcementId) {
-        announcementService.delete(AnnouncementId.of(announcementId));
+    public ResponseEntity<Void> delete(@PathVariable final AnnouncementId announcementId) {
+        announcementPort.delete(announcementId);
         return ResponseEntity.noContent().build();
-    }
-
-    private PlatformAnnouncementResponse toResponse(final Announcement announcement) {
-        return AnnouncementResponseMapper.toPlatformResponse(announcement, announcementService.statusOf(announcement));
     }
 }

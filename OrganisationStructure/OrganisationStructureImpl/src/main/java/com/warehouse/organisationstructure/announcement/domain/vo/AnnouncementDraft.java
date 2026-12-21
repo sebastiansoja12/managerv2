@@ -1,6 +1,7 @@
 package com.warehouse.organisationstructure.announcement.domain.vo;
 
-import com.warehouse.organisationstructure.announcement.domain.model.AnnouncementSeverity;
+import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
 
 import java.time.Instant;
 import java.util.Set;
@@ -10,6 +11,6 @@ public record AnnouncementDraft(String title,
                                 AnnouncementSeverity severity,
                                 Instant validFrom,
                                 Instant validTo,
-                                Set<Long> targetOperatorIds,
+                                Set<OperatorId> targetOperatorIds,
                                 Set<String> targetRoles) {
 }

@@ -1,6 +1,8 @@
-package com.warehouse.organisationstructure.announcement.domain.model;
+package com.warehouse.organisationstructure.announcement.domain.enumeration;
 
-public enum AnnouncementSeverity {
+import com.warehouse.commonassets.enumeration.EnumValue;
+
+public enum AnnouncementSeverity implements EnumValue {
     INFO(0),
     WARNING(1),
     CRITICAL(2);

@@ -50,6 +50,7 @@ class BoundedContext {
             INFRASTRUCTURE_PRIMARY_ADAPTER_PACKAGE + "..";
     private static final String SUFFIX_REPOSITORY = "Repository";
     private static final String PREFIX_ABSTRACT = "Abstract";
+    private static final String COMMON_ENUM_VALUE = "com.warehouse.commonassets.enumeration.EnumValue";
 
 
 
@@ -118,7 +119,8 @@ class BoundedContext {
         enumsInProperPackageRule =
                 classes().that().areEnums()
                         .and().resideInAPackage(pack(DOMAIN_PACKAGE + ".."))
-                        .should().beAssignableTo(pack(DOMAIN_ENUM_PACKAGE) + ".EnumValue");
+                        .should().beAssignableTo(COMMON_ENUM_VALUE)
+                        .orShould().beAssignableTo(pack(DOMAIN_ENUM_PACKAGE) + ".EnumValue");
     }
 
     private void setUpClasses() {

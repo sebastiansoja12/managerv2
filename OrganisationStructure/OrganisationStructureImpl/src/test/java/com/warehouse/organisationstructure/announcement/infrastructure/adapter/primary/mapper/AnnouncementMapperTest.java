@@ -1,9 +1,10 @@
 package com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.mapper;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.organisationstructure.announcement.domain.model.Announcement;
-import com.warehouse.organisationstructure.announcement.domain.model.AnnouncementSeverity;
-import com.warehouse.organisationstructure.announcement.domain.model.AnnouncementStatus;
+import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.organisationstructure.announcement.application.port.primary.result.AnnouncementResult;
+import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
+import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementStatus;
 import com.warehouse.organisationstructure.announcement.domain.vo.AnnouncementDraft;
 import com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.api.AnnouncementRequest;
 import com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.api.PlatformAnnouncementResponse;
@@ -30,8 +31,7 @@ class AnnouncementMapperTest {
 
     @Test
     void shouldMapTargetsAndStatusForPanel() {
-        final PlatformAnnouncementResponse response = AnnouncementResponseMapper.toPlatformResponse(announcement(),
-                AnnouncementStatus.ACTIVE);
+        final PlatformAnnouncementResponse response = AnnouncementResponseMapper.toPlatformResponse(announcement());
 
         assertThat(response.status()).isEqualTo("ACTIVE");
         assertThat(response.targetOperatorIds()).containsExactly(20L);
@@ -49,17 +49,19 @@ class AnnouncementMapperTest {
         assertThat(defaultDraft.severity()).isEqualTo(AnnouncementSeverity.INFO);
         assertThat(defaultDraft.targetOperatorIds()).isNull();
         assertThat(criticalDraft.severity()).isEqualTo(AnnouncementSeverity.CRITICAL);
-        assertThat(criticalDraft.targetOperatorIds()).containsExactly(20L);
+        assertThat(criticalDraft.targetOperatorIds()).containsExactly(OperatorId.of(20L));
     }
 
     @Test
     void shouldRejectUnknownSeverity() {
-        assertThrows(IllegalArgumentException.class, () -> AnnouncementResponseMapper.toDraft(new AnnouncementRequest(
-                null, "Treść", "PANIC", null, null, null, null)));
+        final AnnouncementRequest request = new AnnouncementRequest(null, "Treść", "PANIC", null, null, null, null);
+
+        assertThrows(IllegalArgumentException.class, () -> AnnouncementResponseMapper.toDraft(request));
     }
 
-    private Announcement announcement() {
-        return Announcement.restore(AnnouncementId.of(1L), "Przestój", "Planowany przestój",
-                AnnouncementSeverity.WARNING, null, null, Set.of(20L), Set.of("ADMIN"), "owner", NOW, NOW);
+    private AnnouncementResult announcement() {
+        return new AnnouncementResult(AnnouncementId.of(1L), "Przestój", "Planowany przestój",
+                AnnouncementSeverity.WARNING, AnnouncementStatus.ACTIVE, null, null, Set.of(OperatorId.of(20L)),
+                Set.of("ADMIN"), "owner", NOW, NOW);
     }
 }
