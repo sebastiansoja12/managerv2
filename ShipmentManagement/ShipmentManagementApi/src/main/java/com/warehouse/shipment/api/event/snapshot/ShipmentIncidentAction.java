@@ -5,5 +5,6 @@ public enum ShipmentIncidentAction {
     RETURN_TO_SENDER,
     CANCEL,
     MARK_DELIVERED,
-    REPACK
+    REPACK,
+    RESTORE
 }
