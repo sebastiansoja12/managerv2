@@ -56,7 +56,7 @@ public class ShipmentFactory {
                 contentDescription, declaredValue, serviceLevel, packagingType,
                 source == null ? ShipmentSource.WEB : source,
                 paymentRequired ? PaymentState.UNPAID : PaymentState.NOT_REQUIRED,
-                paymentRequired ? pricedShipment.quoteId() : null, billingCustomerId, null);
+                paymentRequired ? pricedShipment.quoteId() : null, billingCustomerId, false, null);
     }
 
     public Shipment createSplitParent(final Shipment childShipment,
@@ -71,7 +71,7 @@ public class ShipmentFactory {
                 Boolean.TRUE.equals(childShipment.getSignatureRequired()), childShipment.getShipmentPriority(),
                 trackingNumber, ExternalId.randomUUID(), null, null, null, null, null, null, null, null,
                 ShipmentServiceLevel.STANDARD, null, ShipmentSource.WEB, PaymentState.NOT_REQUIRED, null, null,
-                null);
+                false, null);
     }
 
     private void ensureNewShipmentData(final ShipmentId shipmentId,

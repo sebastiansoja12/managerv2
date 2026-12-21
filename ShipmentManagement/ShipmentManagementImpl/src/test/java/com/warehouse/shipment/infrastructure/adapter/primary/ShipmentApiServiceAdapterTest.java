@@ -157,7 +157,7 @@ class ShipmentApiServiceAdapterTest {
                 new Party("Jan", "Kowalski", "jan@example.com", "500600700", "Kraków", "31-147", "Długa 1",
                         CountryCode.PL), null, ShipmentStatus.CREATED, null, null, null, null, null, false, false,
                 null, new TrackingNumber("TRK-INV"), null, null, null, null, null, null, null, null, null, null,
-                null, null, PaymentState.PAID, new PriceQuoteId(20L), new BillingCustomerId(7L), null);
+                null, null, PaymentState.PAID, new PriceQuoteId(20L), new BillingCustomerId(7L), false, null);
         when(shipmentPort.findByPriceQuote(new PriceQuoteId(20L)))
                 .thenReturn(Optional.of(new ShipmentResult(shipment.snapshot())));
 
@@ -181,7 +181,7 @@ class ShipmentApiServiceAdapterTest {
         final TrackingNumber trackingNumber = new TrackingNumber("TRK-PAY");
         final Shipment shipment = Shipment.rehydrate(new ShipmentId(1L), null, null, ShipmentStatus.CREATED, null,
                 null, null, null, null, false, false, null, trackingNumber, null, null, null, null, null, null, null,
-                null, null, null, null, null, PaymentState.UNPAID, new PriceQuoteId(20L), new BillingCustomerId(55L), null);
+                null, null, null, null, null, PaymentState.UNPAID, new PriceQuoteId(20L), new BillingCustomerId(55L), false, null);
         when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.of(OperatorId.of(10L)));
         when(shipmentPort.loadShipment(trackingNumber)).thenReturn(new ShipmentResult(shipment.snapshot()));
 
@@ -198,7 +198,7 @@ class ShipmentApiServiceAdapterTest {
         final TrackingNumber trackingNumber = new TrackingNumber("TRK-LEGACY");
         final Shipment shipment = Shipment.rehydrate(new ShipmentId(1L), null, null, ShipmentStatus.CREATED, null,
                 null, null, null, null, false, false, null, trackingNumber, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, false, null);
         when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.of(OperatorId.of(10L)));
         when(shipmentPort.loadShipment(trackingNumber)).thenReturn(new ShipmentResult(shipment.snapshot()));
 

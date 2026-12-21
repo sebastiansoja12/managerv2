@@ -54,22 +54,13 @@ public class ShipmentReadModelRepositoryImpl implements ShipmentReadModelReposit
                 this.persistenceMapper.withIncidentReported(
                         this.persistenceMapper.withDeliveryDetails(this.persistenceMapper.toReadEntity(snapshot),
                                 deliveryDetails),
-                        currentEntity.map(this.persistenceMapper::incidentReported).orElse(false)),
+                        snapshot.incidentOpen()),
                 currentEntity.map(this.persistenceMapper::palletTrackingNumber).orElse(null));
         if (currentEntity.isPresent()) {
             this.repository.update(entity);
         } else {
             this.repository.create(entity);
         }
-    }
-
-    @Override
-    public void changeIncidentReported(final ShipmentId shipmentId, final boolean incidentReported) {
-        this.repository.createCriteria(ShipmentReadEntity.class)
-                .eq("shipmentId.value", shipmentId.getValue())
-                .one()
-                .ifPresent(entity -> this.repository.update(
-                        this.persistenceMapper.withIncidentReported(entity, incidentReported)));
     }
 
     @Override
@@ -94,15 +85,6 @@ public class ShipmentReadModelRepositoryImpl implements ShipmentReadModelReposit
                 .eq("shipmentId.value", shipmentId.getValue())
                 .one()
                 .map(this.persistenceMapper::deliveryDetails);
-    }
-
-    @Override
-    public boolean isIncidentReported(final ShipmentId shipmentId) {
-        return shipmentId != null && this.repository.createCriteria(ShipmentReadEntity.class)
-                .eq("shipmentId.value", shipmentId.getValue())
-                .one()
-                .map(this.persistenceMapper::incidentReported)
-                .orElse(false);
     }
 
     @Override

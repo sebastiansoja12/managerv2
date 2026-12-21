@@ -106,7 +106,7 @@ class ShipmentQueryPortImplTest {
         return Shipment.rehydrate(new ShipmentId(shipmentId), null, null, ShipmentStatus.CREATED, null,
                 relatedShipmentId == null ? null : new ShipmentId(relatedShipmentId), null, null, null, false, false,
                 null, new TrackingNumber("TRK-" + shipmentId), null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, 0L);
+                null, null, null, null, null, null, false, 0L);
     }
 
     private ShipmentSearchCriteria criteria(final Integer page, final Integer size) {

@@ -50,6 +50,7 @@ public class ShipmentPersistenceMapper {
                 entity.getPaymentState(),
                 entity.getPriceQuoteId(),
                 entity.getBillingCustomerId(),
+                Boolean.TRUE.equals(entity.getIncidentOpen()),
                 entity.getVersion()
         );
     }
@@ -83,7 +84,8 @@ public class ShipmentPersistenceMapper {
                 entity.getSource(),
                 entity.getPaymentState(),
                 entity.getPriceQuoteId(),
-                entity.getBillingCustomerId()
+                entity.getBillingCustomerId(),
+                incidentReported(entity)
         );
     }
 
@@ -117,6 +119,7 @@ public class ShipmentPersistenceMapper {
                 .signatureRequired(shipment.getSignatureRequired())
                 .externalId(new ExternalId<>(shipment.getExternalShipmentId().value().toString()))
                 .trackingNumber(shipment.getTrackingNumber())
+                .incidentOpen(shipment.isIncidentOpen())
                 .version(shipment.getVersion())
                 .build();
         return entity;

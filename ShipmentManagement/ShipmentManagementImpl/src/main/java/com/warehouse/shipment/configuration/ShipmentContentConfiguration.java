@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Configuration;
 import com.warehouse.shipment.application.port.primary.ShipmentIncidentPort;
 import com.warehouse.shipment.application.port.primary.ShipmentIncidentPortImpl;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
-import com.warehouse.shipment.application.port.primary.ShipmentReadModelSyncPort;
 
 @Configuration
 public class ShipmentContentConfiguration {
@@ -30,9 +29,8 @@ public class ShipmentContentConfiguration {
 
     @Bean
     public ShipmentIncidentPort shipmentIncidentPort(final ShipmentPort shipmentPort,
-                                                     final ShipmentReadModelSyncPort shipmentReadModelSyncPort,
                                                      final ShipmentContentPort shipmentContentPort) {
-        return new ShipmentIncidentPortImpl(shipmentPort, shipmentReadModelSyncPort, shipmentContentPort);
+        return new ShipmentIncidentPortImpl(shipmentPort, shipmentContentPort);
     }
 
     @Bean

@@ -167,7 +167,8 @@ class ShipmentPortImplTest {
 						new ShipmentDeliveredStatusChangeStrategy(),
 						new ShipmentReturnedStatusChangeStrategy(),
 						new ShipmentPreparedStatusChangeStrategy(),
-						new ShipmentCanceledStatusChangeStrategy()));
+						new ShipmentCanceledStatusChangeStrategy(),
+						new ShipmentLostStatusChangeStrategy()));
 		final ShipmentResultFactory shipmentResultFactory = new ShipmentResultFactory(
 				departmentServicePort, routeLogService, returningServicePort, mock(ShipmentReadModelRepository.class));
 		final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService =
@@ -1126,6 +1127,103 @@ class ShipmentPortImplTest {
 
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verify(this.domainEventPublisher, never()).publish(any());
+    }
+
+    @Test
+    void shouldAcceptFoundLostShipmentInDepartmentAndPublishStatusChange() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentId(shipmentId())
+                .shipmentStatus(ShipmentStatus.LOST).build();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+
+        this.shipmentPort.notifyAcceptedAfterFound(shipmentId());
+
+        assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
+        verify(this.shipmentRepository).createOrUpdate(shipment);
+        final ArgumentCaptor<com.warehouse.shipment.domain.event.ShipmentStatusChanged> event =
+                ArgumentCaptor.forClass(com.warehouse.shipment.domain.event.ShipmentStatusChanged.class);
+        verify(this.domainEventPublisher).publish(event.capture());
+        assertEquals(ShipmentStatus.LOST, event.getValue().getPreviousSnapshot().orElseThrow().shipmentStatus());
+        assertEquals(ShipmentStatus.ACCEPTED, event.getValue().getSnapshot().shipmentStatus());
+    }
+
+    @Test
+    void shouldRejectManualStatusChangeWhileIncidentIsOpen() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentId(shipmentId())
+                .shipmentStatus(ShipmentStatus.ACCEPTED).incidentOpen(true).build();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+
+        assertThrows(com.warehouse.shipment.domain.exception.ShipmentModificationException.class,
+                () -> this.shipmentPort.changeShipmentStatusManually(
+                        new ShipmentStatusRequest(shipmentId(), ShipmentStatus.LOST)));
+
+        assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
+    }
+
+    @Test
+    void shouldChangeStatusManuallyWithoutOpenIncident() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentId(shipmentId())
+                .shipmentStatus(ShipmentStatus.ACCEPTED).build();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+
+        this.shipmentPort.changeShipmentStatusManually(new ShipmentStatusRequest(shipmentId(), ShipmentStatus.LOST));
+
+        assertEquals(ShipmentStatus.LOST, shipment.getShipmentStatus());
+        verify(this.shipmentRepository).createOrUpdate(shipment);
+    }
+
+    @Test
+    void shouldOpenIncidentOnShipment() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentId(shipmentId()).build();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+
+        this.shipmentPort.notifyIncidentOpened(shipmentId());
+
+        assertTrue(shipment.isIncidentOpen());
+        verify(this.shipmentRepository).createOrUpdate(shipment);
+        final ArgumentCaptor<com.warehouse.shipment.domain.event.ShipmentIncidentOpened> event =
+                ArgumentCaptor.forClass(com.warehouse.shipment.domain.event.ShipmentIncidentOpened.class);
+        verify(this.domainEventPublisher).publish(event.capture());
+        assertTrue(event.getValue().getSnapshot().incidentOpen());
+    }
+
+    @Test
+    void shouldIgnoreOpeningIncidentThatIsAlreadyOpen() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentId(shipmentId()).incidentOpen(true).build();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+
+        this.shipmentPort.notifyIncidentOpened(shipmentId());
+
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
+        verifyNoInteractions(this.domainEventPublisher);
+    }
+
+    @Test
+    void shouldCloseIncidentOnShipment() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentId(shipmentId()).incidentOpen(true).build();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+
+        this.shipmentPort.notifyIncidentClosed(shipmentId());
+
+        assertFalse(shipment.isIncidentOpen());
+        verify(this.shipmentRepository).createOrUpdate(shipment);
+        final ArgumentCaptor<com.warehouse.shipment.domain.event.ShipmentIncidentClosed> event =
+                ArgumentCaptor.forClass(com.warehouse.shipment.domain.event.ShipmentIncidentClosed.class);
+        verify(this.domainEventPublisher).publish(event.capture());
+        assertFalse(event.getValue().getSnapshot().incidentOpen());
+    }
+
+    @Test
+    void shouldIgnoreFoundShipmentThatWasNotLost() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentId(shipmentId())
+                .shipmentStatus(ShipmentStatus.OUT_FOR_DELIVERY).build();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+
+        this.shipmentPort.notifyAcceptedAfterFound(shipmentId());
+
+        assertEquals(ShipmentStatus.OUT_FOR_DELIVERY, shipment.getShipmentStatus());
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
+        verifyNoInteractions(this.domainEventPublisher);
     }
 
     @Test

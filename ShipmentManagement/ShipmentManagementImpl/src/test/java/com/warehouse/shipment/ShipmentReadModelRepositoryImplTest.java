@@ -100,6 +100,30 @@ class ShipmentReadModelRepositoryImplTest {
     }
 
     @Test
+    void shouldWriteOpenIncidentFromShipmentSnapshot() {
+        final var shipment = DataTestCreator.shipment();
+        shipment.notifyIncidentOpened();
+        when(criteria.one()).thenReturn(Optional.of(mapper.toReadEntity(snapshot)));
+
+        readModelRepository.sync(shipment.snapshot());
+
+        final ArgumentCaptor<ShipmentReadEntity> entity = ArgumentCaptor.forClass(ShipmentReadEntity.class);
+        verify(repository).update(entity.capture());
+        assertEquals(true, mapper.incidentReported(entity.getValue()));
+    }
+
+    @Test
+    void shouldClearIncidentWhenShipmentSnapshotHasNoOpenIncident() {
+        when(criteria.one()).thenReturn(Optional.of(mapper.withIncidentReported(mapper.toReadEntity(snapshot), true)));
+
+        readModelRepository.sync(snapshot);
+
+        final ArgumentCaptor<ShipmentReadEntity> entity = ArgumentCaptor.forClass(ShipmentReadEntity.class);
+        verify(repository).update(entity.capture());
+        assertEquals(false, mapper.incidentReported(entity.getValue()));
+    }
+
+    @Test
     void shouldKeepPalletTrackingNumberWhenShipmentStateIsSynced() {
         final ShipmentReadEntity current = mapper.withPalletTrackingNumber(mapper.toReadEntity(snapshot),
                 palletTrackingNumber);

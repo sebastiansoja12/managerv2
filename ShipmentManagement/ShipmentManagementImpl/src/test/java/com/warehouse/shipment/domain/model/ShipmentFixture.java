@@ -112,9 +112,15 @@ public final class ShipmentFixture {
         private PaymentState paymentState = PaymentState.NOT_REQUIRED;
         private PriceQuoteId priceQuoteId;
         private BillingCustomerId billingCustomerId;
+        private boolean incidentOpen;
         private Long version;
 
         private Builder() {
+        }
+
+        public Builder incidentOpen(final boolean incidentOpen) {
+            this.incidentOpen = incidentOpen;
+            return this;
         }
 
         public Builder shipmentId(final ShipmentId shipmentId) {
@@ -249,7 +255,7 @@ public final class ShipmentFixture {
                     shipmentRelatedId, price, createdAt, createdAt, locked, signatureRequired, shipmentPriority,
                     trackingNumber, externalShipmentId, acceptedAt, null, null, dimensions, weight,
                     customerReference, contentDescription, declaredValue, serviceLevel, packagingType, source,
-                    paymentState, priceQuoteId, billingCustomerId, version);
+                    paymentState, priceQuoteId, billingCustomerId, incidentOpen, version);
         }
     }
 }

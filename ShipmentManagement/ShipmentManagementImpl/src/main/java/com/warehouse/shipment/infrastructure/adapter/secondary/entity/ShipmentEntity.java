@@ -154,6 +154,9 @@ public class ShipmentEntity extends BelongsToOperator {
     @AttributeOverride(name = "value", column = @Column(name = "tracking_number"))
     private TrackingNumber trackingNumber;
 
+    @Column(name = "incident_open", nullable = false)
+    private Boolean incidentOpen;
+
     @Version
     @Column(name = "version", nullable = false)
     private Long version;
@@ -189,6 +192,7 @@ public class ShipmentEntity extends BelongsToOperator {
                           final Boolean signatureRequired,
                           final ExternalId<String> externalId,
                           final TrackingNumber trackingNumber,
+                          final Boolean incidentOpen,
                           final Long version) {
         this.shipmentId = shipmentId;
         this.sender = sender;
@@ -218,6 +222,7 @@ public class ShipmentEntity extends BelongsToOperator {
         this.signatureRequired = signatureRequired;
         this.externalId = externalId;
         this.trackingNumber = trackingNumber;
+        this.incidentOpen = incidentOpen;
         this.version = version;
     }
 
@@ -341,6 +346,10 @@ public class ShipmentEntity extends BelongsToOperator {
         return version;
     }
 
+    public Boolean getIncidentOpen() {
+        return incidentOpen;
+    }
+
     public static class ShipmentEntityBuilder {
 
         private ShipmentId shipmentId;
@@ -371,6 +380,8 @@ public class ShipmentEntity extends BelongsToOperator {
         private Boolean signatureRequired;
         private ExternalId<String> externalId;
         private TrackingNumber trackingNumber;
+        private Boolean incidentOpen;
+
         private Long version;
 
         ShipmentEntityBuilder() {
@@ -516,13 +527,18 @@ public class ShipmentEntity extends BelongsToOperator {
             return this;
         }
 
+        public ShipmentEntityBuilder incidentOpen(final Boolean incidentOpen) {
+            this.incidentOpen = incidentOpen;
+            return this;
+        }
+
         public ShipmentEntityBuilder version(final Long version) {
             this.version = version;
             return this;
         }
 
         public ShipmentEntity build() {
-            return new ShipmentEntity(shipmentId, sender, recipient, shipmentStatus, shipmentType, shipmentRelatedId, createdAt, updatedAt, dimensions, weight, customerReference, contentDescription, declaredValue, acceptedAt, cancelledAt, cancellationReason, locked, shipmentPriority, serviceLevel, packagingType, source, paymentState, priceQuoteId, billingCustomerId, price, signatureRequired, externalId, trackingNumber, version);
+            return new ShipmentEntity(shipmentId, sender, recipient, shipmentStatus, shipmentType, shipmentRelatedId, createdAt, updatedAt, dimensions, weight, customerReference, contentDescription, declaredValue, acceptedAt, cancelledAt, cancellationReason, locked, shipmentPriority, serviceLevel, packagingType, source, paymentState, priceQuoteId, billingCustomerId, price, signatureRequired, externalId, trackingNumber, incidentOpen, version);
         }
     }
 }

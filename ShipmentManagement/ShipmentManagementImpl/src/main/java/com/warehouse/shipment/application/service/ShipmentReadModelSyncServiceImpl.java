@@ -49,12 +49,6 @@ public class ShipmentReadModelSyncServiceImpl implements ShipmentReadModelSyncPo
 
     @Transactional
     @Override
-    public void syncIncidentReported(final ShipmentId shipmentId, final boolean incidentReported) {
-        this.readModelRepository.changeIncidentReported(shipmentId, incidentReported);
-    }
-
-    @Transactional
-    @Override
     public void syncPalletTrackingNumber(final ShipmentId shipmentId,
                                          final PalletTrackingNumber palletTrackingNumber) {
         this.readModelRepository.changePalletTrackingNumber(shipmentId, palletTrackingNumber);

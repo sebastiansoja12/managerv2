@@ -23,9 +23,7 @@ public interface ShipmentReadModelRepository {
 
     Optional<ShipmentDeliveryDetails> findDeliveryDetails(final ShipmentId shipmentId);
 
-    void changeIncidentReported(final ShipmentId shipmentId, final boolean incidentReported);
 
-    boolean isIncidentReported(final ShipmentId shipmentId);
 
     void changePalletTrackingNumber(final ShipmentId shipmentId, final PalletTrackingNumber palletTrackingNumber);
 

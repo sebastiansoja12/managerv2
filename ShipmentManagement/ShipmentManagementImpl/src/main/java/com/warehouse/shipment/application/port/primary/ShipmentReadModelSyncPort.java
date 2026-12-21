@@ -14,7 +14,6 @@ public interface ShipmentReadModelSyncPort {
 
     void syncReadModel(final ShipmentId shipmentId, final ShipmentDeliveryDetails deliveryDetails);
 
-    void syncIncidentReported(final ShipmentId shipmentId, final boolean incidentReported);
 
     void syncPalletTrackingNumber(final ShipmentId shipmentId, final PalletTrackingNumber palletTrackingNumber);
 }

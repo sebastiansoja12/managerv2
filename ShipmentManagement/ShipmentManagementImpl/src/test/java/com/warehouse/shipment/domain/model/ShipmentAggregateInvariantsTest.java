@@ -141,7 +141,7 @@ class ShipmentAggregateInvariantsTest {
                 ShipmentStatus.CANCELED, ShipmentType.PARENT, null, PRICE, createdAt, updatedAt, true, true,
                 ShipmentPriority.HIGH, TRACKING_NUMBER, externalId, null, cancelledAt,
                 CancellationReason.CUSTOMER_REQUEST, null, null, null, null, null, ShipmentServiceLevel.EXPRESS,
-                PackagingType.BOX, ShipmentSource.EXTERNAL, PaymentState.PAID, PRICE_QUOTE_ID, null, 7L);
+                PackagingType.BOX, ShipmentSource.EXTERNAL, PaymentState.PAID, PRICE_QUOTE_ID, null, false, 7L);
 
         assertThat(shipment.getShipmentStatus()).isEqualTo(ShipmentStatus.CANCELED);
         assertThat(shipment.getCreatedAt()).isEqualTo(createdAt);

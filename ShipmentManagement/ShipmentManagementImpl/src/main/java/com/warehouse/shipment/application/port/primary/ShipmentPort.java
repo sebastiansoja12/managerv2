@@ -1,36 +1,19 @@
 package com.warehouse.shipment.application.port.primary;
 
-import com.warehouse.shipment.domain.vo.HandoverReceipt;
-import com.warehouse.commonassets.identificator.DepartmentId;
-
-import java.util.Map;
-import java.util.Set;
-
-import java.util.Collection;
-
-import com.warehouse.shipment.domain.vo.Dimensions;
-
-import com.warehouse.shipment.domain.vo.Weight;
-
-import com.warehouse.shipment.domain.enumeration.PackagingType;
-
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.shipment.application.port.primary.command.*;
-import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
-import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
-import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
-import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
-import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
-import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
-import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
+import com.warehouse.shipment.application.port.primary.result.*;
+import com.warehouse.shipment.domain.enumeration.PackagingType;
 import com.warehouse.shipment.domain.enumeration.PersonType;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
-import com.warehouse.shipment.domain.vo.Party;
-import com.warehouse.shipment.domain.vo.ShipmentOwnerContext;
+import com.warehouse.shipment.domain.vo.*;
 
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 
 public interface ShipmentPort {
@@ -42,6 +25,8 @@ public interface ShipmentPort {
     void changeShipmentTypeTo(final ChangeShipmentTypeRequest request);
 
     void changeShipmentStatusTo(final ShipmentStatusRequest request);
+
+    void changeShipmentStatusManually(final ShipmentStatusRequest request);
 
     void markDelivered(final ShipmentId shipmentId);
 
@@ -145,4 +130,10 @@ public interface ShipmentPort {
     boolean isOperatorActive(final OperatorId operatorId);
 
     ShipmentOwnerContext findContext(final TrackingNumber trackingNumber);
+
+    void notifyAcceptedAfterFound(final ShipmentId shipmentId);
+
+    void notifyIncidentOpened(final ShipmentId shipmentId);
+
+    void notifyIncidentClosed(final ShipmentId shipmentId);
 }

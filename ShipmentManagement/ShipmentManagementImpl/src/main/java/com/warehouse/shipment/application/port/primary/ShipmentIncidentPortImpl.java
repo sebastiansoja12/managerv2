@@ -10,22 +10,18 @@ public class ShipmentIncidentPortImpl implements ShipmentIncidentPort {
 
     private final ShipmentPort shipmentPort;
 
-    private final ShipmentReadModelSyncPort shipmentReadModelSyncPort;
-
     private final ShipmentContentPort shipmentContentPort;
 
     public ShipmentIncidentPortImpl(final ShipmentPort shipmentPort,
-                                    final ShipmentReadModelSyncPort shipmentReadModelSyncPort,
                                     final ShipmentContentPort shipmentContentPort) {
         this.shipmentPort = shipmentPort;
-        this.shipmentReadModelSyncPort = shipmentReadModelSyncPort;
         this.shipmentContentPort = shipmentContentPort;
     }
 
     @Override
     @Transactional
     public void reportIncident(final ShipmentIncidentNoteCommand command) {
-        this.shipmentReadModelSyncPort.syncIncidentReported(command.shipmentId(), true);
+        this.shipmentPort.notifyIncidentOpened(command.shipmentId());
         addNote(command);
     }
 
@@ -39,6 +35,7 @@ public class ShipmentIncidentPortImpl implements ShipmentIncidentPort {
     @Transactional
     public void resolveIncident(final ShipmentIncidentResolutionCommand command) {
         final ShipmentId shipmentId = command.note().shipmentId();
+        this.shipmentPort.notifyIncidentClosed(shipmentId);
         if (command.action() != null) {
             switch (command.action()) {
                 case MARK_LOST -> this.shipmentPort.markLost(shipmentId);
@@ -46,16 +43,16 @@ public class ShipmentIncidentPortImpl implements ShipmentIncidentPort {
                 case CANCEL -> this.shipmentPort.cancelAfterIncident(shipmentId);
                 case MARK_DELIVERED -> this.shipmentPort.markDelivered(shipmentId);
                 case REPACK -> repack(shipmentId, command.repackaging());
+                case RESTORE -> this.shipmentPort.notifyAcceptedAfterFound(shipmentId);
             }
         }
-        this.shipmentReadModelSyncPort.syncIncidentReported(shipmentId, false);
         addNote(command.note());
     }
 
     @Override
     @Transactional
     public void reopenIncident(final ShipmentIncidentNoteCommand command) {
-        this.shipmentReadModelSyncPort.syncIncidentReported(command.shipmentId(), true);
+        this.shipmentPort.notifyIncidentOpened(command.shipmentId());
         addNote(command);
     }
 

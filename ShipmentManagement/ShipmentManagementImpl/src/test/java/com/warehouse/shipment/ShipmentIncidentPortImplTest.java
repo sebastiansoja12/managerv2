@@ -6,7 +6,6 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.shipment.application.port.primary.ShipmentContentPort;
 import com.warehouse.shipment.application.port.primary.ShipmentIncidentPortImpl;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
-import com.warehouse.shipment.application.port.primary.ShipmentReadModelSyncPort;
 import com.warehouse.shipment.application.port.primary.command.ShipmentIncidentNoteCommand;
 import com.warehouse.shipment.application.port.primary.command.ShipmentIncidentResolutionCommand;
 import com.warehouse.shipment.domain.enumeration.IncidentNoteType;
@@ -21,12 +20,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
 
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 @ExtendWith(MockitoExtension.class)
 class ShipmentIncidentPortImplTest {
@@ -38,16 +35,13 @@ class ShipmentIncidentPortImplTest {
     private ShipmentPort shipmentPort;
 
     @Mock
-    private ShipmentReadModelSyncPort shipmentReadModelSyncPort;
-
-    @Mock
     private ShipmentContentPort shipmentContentPort;
 
     private ShipmentIncidentPortImpl shipmentIncidentPort;
 
     @BeforeEach
     void setUp() {
-        shipmentIncidentPort = new ShipmentIncidentPortImpl(shipmentPort, shipmentReadModelSyncPort, shipmentContentPort);
+        shipmentIncidentPort = new ShipmentIncidentPortImpl(shipmentPort, shipmentContentPort);
     }
 
     @Test
@@ -56,9 +50,18 @@ class ShipmentIncidentPortImplTest {
 
         shipmentIncidentPort.reportIncident(command);
 
-        verify(shipmentReadModelSyncPort).syncIncidentReported(SHIPMENT_ID, true);
+        verify(shipmentPort).notifyIncidentOpened(SHIPMENT_ID);
         verifyNote(command);
-        verifyNoInteractions(shipmentPort);
+    }
+
+    @Test
+    void shouldOpenIncidentOnShipmentWhenReopened() {
+        final ShipmentIncidentNoteCommand command = note(IncidentNoteType.REOPENED, null, "Still missing");
+
+        shipmentIncidentPort.reopenIncident(command);
+
+        verify(shipmentPort).notifyIncidentOpened(SHIPMENT_ID);
+        verifyNote(command);
     }
 
     @Test
@@ -67,22 +70,32 @@ class ShipmentIncidentPortImplTest {
 
         shipmentIncidentPort.commentIncident(command);
 
-        verify(shipmentReadModelSyncPort, never()).syncIncidentReported(eq(SHIPMENT_ID), anyBoolean());
+        verifyNoInteractions(shipmentPort);
         verifyNote(command);
     }
 
     @Test
-    void shouldApplyResolutionActionThenClearIncidentThenAddNote() {
+    void shouldCloseIncidentThenApplyResolutionActionThenAddNote() {
         final ShipmentIncidentNoteCommand note = note(IncidentNoteType.RESOLVED, "WRITTEN_OFF", "Not found");
 
         shipmentIncidentPort.resolveIncident(new ShipmentIncidentResolutionCommand(note,
                 IncidentShipmentAction.MARK_LOST, null));
 
-        final InOrder order = inOrder(shipmentPort, shipmentReadModelSyncPort, shipmentContentPort);
+        final InOrder order = inOrder(shipmentPort, shipmentContentPort);
+        order.verify(shipmentPort).notifyIncidentClosed(SHIPMENT_ID);
         order.verify(shipmentPort).markLost(SHIPMENT_ID);
-        order.verify(shipmentReadModelSyncPort).syncIncidentReported(SHIPMENT_ID, false);
         order.verify(shipmentContentPort).addIncidentNote(SHIPMENT_ID, note.incidentSource(), "Not found",
                 note.authorUserId(), OCCURRED_AT);
+    }
+
+    @Test
+    void shouldAcceptShipmentInDepartmentWhenResolvedAsFound() {
+        final ShipmentIncidentNoteCommand note = note(IncidentNoteType.RESOLVED, "FOUND", "Department KT1");
+
+        shipmentIncidentPort.resolveIncident(new ShipmentIncidentResolutionCommand(note,
+                IncidentShipmentAction.RESTORE, null));
+
+        verify(shipmentPort).notifyAcceptedAfterFound(SHIPMENT_ID);
     }
 
     @Test
@@ -91,8 +104,8 @@ class ShipmentIncidentPortImplTest {
 
         shipmentIncidentPort.resolveIncident(new ShipmentIncidentResolutionCommand(note, null, null));
 
-        verifyNoInteractions(shipmentPort);
-        verify(shipmentReadModelSyncPort).syncIncidentReported(SHIPMENT_ID, false);
+        verify(shipmentPort).notifyIncidentClosed(SHIPMENT_ID);
+        verifyNoMoreInteractions(shipmentPort);
         verifyNote(note);
     }
 

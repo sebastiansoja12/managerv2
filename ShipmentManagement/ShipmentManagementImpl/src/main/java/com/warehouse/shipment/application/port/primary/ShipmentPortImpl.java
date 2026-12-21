@@ -300,6 +300,18 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     @Transactional
+    public void changeShipmentStatusManually(final ShipmentStatusRequest request) {
+        final Shipment shipment = find(request.shipmentId());
+        shipment.ensureStatusCanBeChangedManually();
+        final ShipmentEvent event = this.shipmentStatusChangeStrategyResolver
+                .resolve(request.shipmentStatus())
+                .process(shipment);
+        this.shipmentRepository.createOrUpdate(shipment);
+        this.domainEventPublisher.publish(event);
+    }
+
+    @Override
+    @Transactional
     public void markDelivered(final ShipmentId shipmentId) {
         final Shipment shipment = find(shipmentId);
         if (shipment.isFullyDelivered()) {
@@ -694,6 +706,47 @@ public class ShipmentPortImpl implements ShipmentPort {
     @Override
     public ShipmentOwnerContext findContext(final TrackingNumber trackingNumber) {
         return this.shipmentRepository.findContext(trackingNumber);
+    }
+
+    @Override
+    @Transactional
+    public void notifyIncidentOpened(final ShipmentId shipmentId) {
+        final Shipment shipment = find(shipmentId);
+        final ShipmentSnapshot previousSnapshot = shipment.snapshot();
+        shipment.notifyIncidentOpened();
+        if (previousSnapshot.incidentOpen() == shipment.isIncidentOpen()) {
+            return;
+        }
+        this.shipmentRepository.createOrUpdate(shipment);
+        this.domainEventPublisher.publish(new ShipmentIncidentOpened(previousSnapshot, shipment.snapshot(),
+                Instant.now()));
+    }
+
+    @Override
+    @Transactional
+    public void notifyIncidentClosed(final ShipmentId shipmentId) {
+        final Shipment shipment = find(shipmentId);
+        final ShipmentSnapshot previousSnapshot = shipment.snapshot();
+        shipment.notifyIncidentClosed();
+        if (previousSnapshot.incidentOpen() == shipment.isIncidentOpen()) {
+            return;
+        }
+        this.shipmentRepository.createOrUpdate(shipment);
+        this.domainEventPublisher.publish(new ShipmentIncidentClosed(previousSnapshot, shipment.snapshot(),
+                Instant.now()));
+    }
+
+    @Override
+    @Transactional
+    public void notifyAcceptedAfterFound(final ShipmentId shipmentId) {
+        final Shipment shipment = find(shipmentId);
+        final ShipmentSnapshot previousSnapshot = shipment.snapshot();
+        shipment.acceptAfterFound();
+        if (previousSnapshot.shipmentStatus() == shipment.getShipmentStatus()) {
+            return;
+        }
+        this.shipmentRepository.createOrUpdate(shipment);
+        publishStatusChanged(previousSnapshot, shipment);
     }
 
     private Shipment find(final ShipmentId shipmentId) {

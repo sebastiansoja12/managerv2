@@ -75,6 +75,8 @@ public class Shipment {
 
     private BillingCustomerId billingCustomerId;
 
+    private boolean incidentOpen;
+
     private Long version;
 
     Shipment(final ShipmentId shipmentId,
@@ -105,6 +107,7 @@ public class Shipment {
              final PaymentState paymentState,
              final PriceQuoteId priceQuoteId,
              final BillingCustomerId billingCustomerId,
+             final boolean incidentOpen,
              final Long version) {
         this.shipmentId = Objects.requireNonNull(shipmentId, "shipmentId is required");
         this.shipmentStatus = Objects.requireNonNull(shipmentStatus, "shipmentStatus is required");
@@ -141,6 +144,7 @@ public class Shipment {
         this.paymentState = paymentState;
         this.priceQuoteId = priceQuoteId;
         this.billingCustomerId = billingCustomerId;
+        this.incidentOpen = incidentOpen;
         this.version = version;
     }
 
@@ -172,12 +176,13 @@ public class Shipment {
                                      final PaymentState paymentState,
                                      final PriceQuoteId priceQuoteId,
                                      final BillingCustomerId billingCustomerId,
+                                     final boolean incidentOpen,
                                      final Long version) {
         return new Shipment(shipmentId, sender, recipient, shipmentStatus, shipmentType, shipmentRelatedId, price,
                 createdAt, updatedAt, locked, signatureRequired, shipmentPriority, trackingNumber,
                 externalShipmentId, acceptedAt, cancelledAt, cancellationReason, dimensions, weight,
                 customerReference, contentDescription, declaredValue, serviceLevel, packagingType, source,
-                paymentState, priceQuoteId, billingCustomerId, version);
+                paymentState, priceQuoteId, billingCustomerId, incidentOpen, version);
     }
 
 	public ShipmentSnapshot snapshot() {
@@ -185,7 +190,7 @@ public class Shipment {
 				shipmentStatus, shipmentType, shipmentRelatedId, price, createdAt, updatedAt, locked, signatureRequired,
 				shipmentPriority, trackingNumber, externalShipmentId, acceptedAt, cancelledAt, cancellationReason, dimensions, weight, customerReference,
 				contentDescription, declaredValue, serviceLevel, packagingType, source, paymentState, priceQuoteId,
-				billingCustomerId);
+				billingCustomerId, incidentOpen);
 	}
 
     public Party getSender() {
@@ -302,6 +307,10 @@ public class Shipment {
 
     public Long getVersion() {
         return version;
+    }
+
+    public boolean isIncidentOpen() {
+        return incidentOpen;
     }
 
     public void applyPersistedVersion(final Long persistedVersion) {
@@ -438,6 +447,38 @@ public class Shipment {
             throw new ShipmentModificationException("Cannot mark shipment as lost in current status");
         }
         this.shipmentStatus = ShipmentStatus.LOST;
+        markAsModified();
+    }
+
+    public void notifyIncidentOpened() {
+        if (this.incidentOpen) {
+            return;
+        }
+        this.incidentOpen = true;
+        markAsModified();
+    }
+
+    public void notifyIncidentClosed() {
+        if (!this.incidentOpen) {
+            return;
+        }
+        this.incidentOpen = false;
+        markAsModified();
+    }
+
+    public void ensureStatusCanBeChangedManually() {
+        if (this.incidentOpen) {
+            throw new ShipmentModificationException(
+                    "Shipment status cannot be changed manually while an incident is open");
+        }
+    }
+
+    public void acceptAfterFound() {
+        if (!ShipmentStatus.LOST.equals(this.shipmentStatus)) {
+            return;
+        }
+        this.shipmentStatus = ShipmentStatus.ACCEPTED;
+        this.acceptedAt = LocalDateTime.now();
         markAsModified();
     }
 
@@ -704,7 +745,7 @@ public class Shipment {
                 shipmentRelatedId, this.price, now, now, false, Boolean.TRUE.equals(this.signatureRequired), shipmentPriority,
                 trackingNumber, externalShipmentId, null, null, null, this.dimensions, this.weight,
                 this.customerReference, this.contentDescription, this.declaredValue, this.serviceLevel,
-                this.packagingType, this.source, PaymentState.NOT_REQUIRED, null, null, null);
+                this.packagingType, this.source, PaymentState.NOT_REQUIRED, null, null, false, null);
     }
 
     public void markAsPaid() {
@@ -747,6 +788,13 @@ public class Shipment {
         this.locked = true;
         this.shipmentStatus = ShipmentStatus.CANCELED;
         recordCancellation(currentTime, cancellationReason);
+        markAsModified();
+    }
+
+    public void markAsSent() {
+        ensurePaid();
+        ensureShipmentIsNotDelivered();
+        this.shipmentStatus = ShipmentStatus.SENT;
         markAsModified();
     }
 

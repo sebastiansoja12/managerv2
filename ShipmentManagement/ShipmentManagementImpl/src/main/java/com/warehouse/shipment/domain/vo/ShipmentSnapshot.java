@@ -44,5 +44,6 @@ public record ShipmentSnapshot(ShipmentId shipmentId,
                                ShipmentSource source,
                                PaymentState paymentState,
                                PriceQuoteId priceQuoteId,
-                               BillingCustomerId billingCustomerId) {
+                               BillingCustomerId billingCustomerId,
+                               boolean incidentOpen) {
 }

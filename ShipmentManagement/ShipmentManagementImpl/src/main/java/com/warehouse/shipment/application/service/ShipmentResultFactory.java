@@ -44,7 +44,7 @@ public class ShipmentResultFactory {
     public ShipmentResult createWithDeliveryDetails(final Shipment shipment) {
         return new ShipmentResult(shipment.snapshot(), this.shipmentReadModelRepository
                 .findDeliveryDetails(shipment.getShipmentId())
-                .orElse(null), this.shipmentReadModelRepository.isIncidentReported(shipment.getShipmentId()),
+                .orElse(null), shipment.isIncidentOpen(),
                 this.shipmentReadModelRepository.findPalletTrackingNumber(shipment.getShipmentId()).orElse(null),
                 relatedTrackingNumber(shipment));
     }

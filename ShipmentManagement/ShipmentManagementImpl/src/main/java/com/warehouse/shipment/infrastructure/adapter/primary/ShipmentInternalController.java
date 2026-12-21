@@ -139,7 +139,7 @@ public class ShipmentInternalController {
     public ResponseEntity<?> updateStatus(@RequestBody final ShipmentStatusRequestApi shipmentStatusRequest) {
         shipmentRequestValidator.validateBody(shipmentStatusRequest);
         final ShipmentStatusRequest request = requestMapper.map(shipmentStatusRequest);
-        shipmentPort.changeShipmentStatusTo(request);
+        shipmentPort.changeShipmentStatusManually(request);
         return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
     }
 
@@ -153,7 +153,7 @@ public class ShipmentInternalController {
                 ShipmentIdDto.from(shipmentPort.findShipmentId(new TrackingNumber(trackingNumber))),
                 statusRequest == null ? null : statusRequest.shipmentStatus());
         shipmentRequestValidator.validateBody(shipmentStatusRequest);
-        shipmentPort.changeShipmentStatusTo(requestMapper.map(shipmentStatusRequest));
+        shipmentPort.changeShipmentStatusManually(requestMapper.map(shipmentStatusRequest));
         return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
     }
 
