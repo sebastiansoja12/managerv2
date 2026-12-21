@@ -56,7 +56,7 @@ public class OrganisationStructureConfiguration {
                 operatorConfigurationResolver, domainEventPublisher, Clock.systemUTC());
     }
 
-    @Bean
+    @Bean("organisationstructure.operatorConfigurationServicePort")
     public OperatorConfigurationServicePort operatorConfigurationServicePort(
             final OperatorConfigurationService operatorConfigurationService) {
         return new OperatorConfigurationServiceAdapter(operatorConfigurationService);
