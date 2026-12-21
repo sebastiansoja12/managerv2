@@ -21,8 +21,8 @@ mvn_in() {
 }
 
 echo "==> building jars"
-mvn_in "$ROOT" -pl Application,ReturningTrackManager/ReturningTrackManagerImpl,Common,EventOutbox,JwtSecurity -am install
-mvn_in "$ROOT/DeliveryProtection" package spring-boot:repackage
+mvn_in "$ROOT" -pl Application,ReturningTrackManager/ReturningTrackManagerImpl,Common,EventOutbox,JwtSecurity -am clean install
+mvn_in "$ROOT/DeliveryProtection" clean package spring-boot:repackage
 mvn_in "$ROOT/RouteTrackerFlow" -pl RouteTrackerFlowImpl -am package
 mvn_in "$ROOT/PalletHandlingManager" -pl PalletHandlingManagerCore -am package spring-boot:repackage
 
