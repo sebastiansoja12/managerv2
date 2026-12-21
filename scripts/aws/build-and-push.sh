@@ -21,7 +21,8 @@ mvn_in() {
 }
 
 echo "==> building jars"
-mvn_in "$ROOT" -pl Application,ReturningTrackManager/ReturningTrackManagerImpl,Common -am install
+mvn_in "$ROOT" -pl Application,ReturningTrackManager/ReturningTrackManagerImpl,Common,EventOutbox,JwtSecurity -am install
+mvn_in "$ROOT/DeliveryProtection" package spring-boot:repackage
 mvn_in "$ROOT/RouteTrackerFlow" -pl RouteTrackerFlowImpl -am package
 mvn_in "$ROOT/PalletHandlingManager" -pl PalletHandlingManagerCore -am package spring-boot:repackage
 
@@ -38,6 +39,7 @@ push_service application "$ROOT/Application/target" Application-2027.1-SNAPSHOT.
 push_service returning-manager "$ROOT/ReturningTrackManager/ReturningTrackManagerImpl/target" ReturningTrackManagerImpl-2027.1-SNAPSHOT.jar
 push_service route-tracker "$ROOT/RouteTrackerFlow/RouteTrackerFlowImpl/target" RouteTrackerFlowImpl-2027.1-SNAPSHOT.jar
 push_service pallet-handling-manager "$ROOT/PalletHandlingManager/PalletHandlingManagerCore/target" PalletHandlingManagerCore-2027.1-SNAPSHOT.jar
+push_service delivery-protection "$ROOT/DeliveryProtection/target" DeliveryProtection-2027.1-SNAPSHOT.jar
 
 echo "==> gui image $TAG"
 GUI_DIR="$ROOT/../managerv2gui"

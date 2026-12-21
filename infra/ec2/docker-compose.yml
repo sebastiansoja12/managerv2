@@ -36,6 +36,7 @@ services:
       ROUTELOG_URL: http://route-tracker:8082/v1/api/routes
       RETURNING_SERVICE_URL: http://returning-manager:8070
       PALLET_HANDLING_MANAGER_URL: http://pallet-handling-manager:8071
+      DELIVERY_PROTECTION_URL: http://delivery-protection:8060
     mem_limit: 3g
     depends_on:
       redis:
@@ -63,6 +64,24 @@ services:
     environment:
       <<: [*service-env, *iam-datasource]
       SPRING_DATASOURCE_URL: jdbc:aws-wrapper:postgresql://${DB_ENDPOINT}:5432/rt?wrapperPlugins=iam&sslmode=require
+    mem_limit: 768m
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  delivery-protection:
+    image: ${REGISTRY}/manager-delivery-protection:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      <<: [*service-env, *iam-datasource]
+      # Own schema in the manager database: manager_app cannot create databases.
+      SPRING_DATASOURCE_URL: jdbc:aws-wrapper:postgresql://${DB_ENDPOINT}:5432/manager?wrapperPlugins=iam&sslmode=require&currentSchema=dp
+      SPRING_LIQUIBASE_DEFAULT_SCHEMA: dp
+      SPRING_LIQUIBASE_LIQUIBASE_SCHEMA: dp
+      SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA: dp
+      RETURN_TOKEN_CODE_SECRET: ${RETURN_TOKEN_CODE_SECRET}
+      HANDOVER_TOKEN_CODE_SECRET: ${HANDOVER_TOKEN_CODE_SECRET}
+      SHIPMENT_URL: http://application:8080/v1/api/%s
     mem_limit: 768m
     depends_on:
       kafka:
@@ -96,6 +115,7 @@ services:
       - returning-manager
       - route-tracker
       - pallet-handling-manager
+      - delivery-protection
 
   redis:
     image: redis:7.4-alpine

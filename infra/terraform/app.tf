@@ -7,7 +7,7 @@ locals {
 # ---------- ECR ----------
 
 resource "aws_ecr_repository" "app" {
-  for_each = toset(["application", "gui", "returning-manager", "route-tracker", "pallet-handling-manager"])
+  for_each = toset(["application", "gui", "returning-manager", "route-tracker", "pallet-handling-manager", "delivery-protection"])
 
   name                 = "${var.project}-${each.key}"
   image_tag_mutability = "MUTABLE"
@@ -47,7 +47,7 @@ resource "random_password" "redis" {
 }
 
 resource "random_id" "key" {
-  for_each    = toset(["CREDENTIALS_ENCRYPTION_KEY", "REFRESH_TOKEN_KEY", "API_KEY_SECRET", "DEVICE_PAIR_KEY"])
+  for_each    = toset(["CREDENTIALS_ENCRYPTION_KEY", "REFRESH_TOKEN_KEY", "API_KEY_SECRET", "DEVICE_PAIR_KEY", "RETURN_TOKEN_CODE_SECRET", "HANDOVER_TOKEN_CODE_SECRET"])
   byte_length = 32
 }
 
