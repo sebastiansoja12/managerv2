@@ -15,6 +15,7 @@ import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.vo.Address;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
+import com.warehouse.shipment.domain.vo.conf.ShipmentValidationRules;
 
 import java.util.Optional;
 
@@ -61,16 +62,24 @@ public class ShipmentDepartmentResolutionService {
     }
 
     public Result<DepartmentId, ErrorCode> resolveTargetDepartmentId(final ShipmentCreateCommand command,
-                                                                     final Address recipientAddress) {
+                                                                     final Address recipientAddress,
+                                                                     final ShipmentValidationRules validationRules) {
         if (command.getDeliveryMethod().isPickupPointBased()) {
             return resolvePickupPointDepartmentId(
                     command.getDeliveryPickupPointId(), ErrorCode.DESTINATION_DEPARTMENT_NOT_AVAILABLE);
         }
-        return Result.success(resolveCourierDestinationDepartmentId(recipientAddress).orElse(null));
+        final Result<DepartmentId, ErrorCode> department =
+                this.destinationDepartmentResolver.resolve(recipientAddress);
+        if (department.isFailure() && !validationRules.validateAddressData()) {
+            return Result.success(null);
+        }
+        return department;
     }
 
     public Optional<DepartmentId> resolveCourierDestinationDepartmentId(final Address recipientAddress) {
-        return this.destinationDepartmentResolver.resolve(recipientAddress);
+        final Result<DepartmentId, ErrorCode> department =
+                this.destinationDepartmentResolver.resolve(recipientAddress);
+        return department.isFailure() ? Optional.empty() : Optional.ofNullable(department.getSuccess());
     }
 
     public Optional<DepartmentId> resolveChangedDestinationDepartmentId(final Shipment shipment, final Party recipient) {

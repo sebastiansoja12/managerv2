@@ -83,6 +83,11 @@ public class DepartmentPortImpl implements DepartmentPort {
     }
 
     @Override
+    public List<Department> findAllActive() {
+        return this.departmentRepository.findAllActive();
+    }
+
+    @Override
     public List<Department> findAllArchived() {
         return this.departmentRepository.findAllArchived();
     }

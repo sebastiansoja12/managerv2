@@ -1,7 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.port.secondary.UserRepository;
+import com.warehouse.auth.application.port.secondary.UserRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.UserEntity;
 import com.warehouse.auth.infrastructure.adapter.secondary.exception.UserNotFoundException;
 import com.warehouse.auth.infrastructure.adapter.secondary.mapper.UserToEntityMapper;

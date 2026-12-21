@@ -14,13 +14,12 @@ import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.shipment.domain.exception.ShipmentCreationRejectedException;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
-import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPort;
-import com.warehouse.shipment.domain.vo.conf.ShipmentValidationRules;
 import com.warehouse.shipment.infrastructure.adapter.primary.api.*;
 import com.warehouse.shipment.infrastructure.adapter.primary.exception.EmptyRequestException;
 import com.warehouse.shipment.infrastructure.adapter.primary.exception.ShipmentValidationException;
@@ -47,8 +46,6 @@ public class ShipmentInternalController {
 
     private final ShipmentResponseMapper responseMapper;
 
-    private final ShipmentConfigurationPort shipmentConfigurationServicePort;
-
     private final DepartmentServicePort departmentServicePort;
 
 
@@ -56,13 +53,11 @@ public class ShipmentInternalController {
                                       final ShipmentRequestValidator shipmentRequestValidator,
                                       final ShipmentRequestMapper requestMapper,
                                       final ShipmentResponseMapper responseMapper,
-                                      final ShipmentConfigurationPort shipmentConfigurationServicePort,
                                       final DepartmentServicePort departmentServicePort) {
         this.shipmentPort = shipmentPort;
         this.shipmentRequestValidator = shipmentRequestValidator;
         this.requestMapper = requestMapper;
         this.responseMapper = responseMapper;
-        this.shipmentConfigurationServicePort = shipmentConfigurationServicePort;
         this.departmentServicePort = departmentServicePort;
     }
 
@@ -70,23 +65,14 @@ public class ShipmentInternalController {
     @Counted(value = "controller.shipment.create")
     @Timed(value = "controller.shipment.create")
     public ResponseEntity<?> create(@RequestBody final ShipmentCreateRequestApi shipmentRequest) {
-        final ShipmentValidationRules validationRules =
-                this.shipmentConfigurationServicePort.getCurrentOperatorShipmentConfiguration().validationRules();
-        shipmentRequestValidator.validateRequest(shipmentRequest, validationRules);
+        shipmentRequestValidator.validateRequest(shipmentRequest);
         final ShipmentCreateCommand request = requestMapper.mapCreateRequest(shipmentRequest);
         final Result<ShipmentCreateResponse, ErrorCode> result = shipmentPort.ship(request);
 
-        final ResponseEntity<?> response;
-        if (result.isSuccess()) {
-            response = ResponseEntity
-                    .ok()
-                    .body(responseMapper.map(result.getSuccess()));
-        } else {
-            response = ResponseEntity
-                    .badRequest()
-                    .body(result.getFailure().getMessage());
+        if (result.isFailure()) {
+            throw new ShipmentCreationRejectedException(result.getFailure());
         }
-        return response;
+        return ResponseEntity.ok(responseMapper.map(result.getSuccess()));
     }
 
     @PutMapping("/cancel/{id}")
@@ -137,6 +123,7 @@ public class ShipmentInternalController {
     }
 
     @PutMapping("/deliveries")
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
     @Counted(value = "controller.shipment.delivery")
     @Timed(value = "controller.shipment.delivery")
     public ResponseEntity<?> deliverShipment(@RequestBody final ShipmentDeliveryRequestApiDto deliveryRequest) {
@@ -146,6 +133,7 @@ public class ShipmentInternalController {
     }
     
     @PutMapping("/status")
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
     @Counted(value = "controller.shipment.status.update")
     @Timed(value = "controller.shipment.status.update")
     public ResponseEntity<?> updateStatus(@RequestBody final ShipmentStatusRequestApi shipmentStatusRequest) {
@@ -156,6 +144,7 @@ public class ShipmentInternalController {
     }
 
     @PutMapping("/tracking-numbers/{trackingNumber}/status")
+    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
     @Counted(value = "controller.shipment.trackingnumber.status.update")
     @Timed(value = "controller.shipment.trackingnumber.status.update")
     public ResponseEntity<?> updateStatusByTrackingNumber(@PathVariable final String trackingNumber,

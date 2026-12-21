@@ -1,5 +1,7 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
+import com.warehouse.shipment.domain.vo.HandoverReceipt;
+import com.warehouse.shipment.infrastructure.dto.HandoverReceiptDto;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -67,6 +69,13 @@ public class ShipmentLogisticsApiServiceAdapter implements ShipmentLogisticsApiS
     @Override
     public void markDelivered(final ShipmentId shipmentId) {
         shipmentPort.markDelivered(shipmentId);
+    }
+
+    @Override
+    public void markDelivered(final ShipmentId shipmentId, final HandoverReceiptDto handoverReceipt) {
+        shipmentPort.markDelivered(shipmentId, handoverReceipt == null ? null
+                : new HandoverReceipt(handoverReceipt.handoverPlace(), handoverReceipt.receivedBy(),
+                        handoverReceipt.note()));
     }
 
     @Override

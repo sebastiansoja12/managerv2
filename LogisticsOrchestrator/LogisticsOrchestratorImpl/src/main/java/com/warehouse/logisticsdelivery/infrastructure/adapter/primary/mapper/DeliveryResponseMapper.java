@@ -110,6 +110,9 @@ public class DeliveryResponseMapper {
                 step.supplierId() == null ? null : String.valueOf(step.supplierId().value()),
                 step.vehicleId() == null ? null : String.valueOf(step.vehicleId().value()),
                 step.signatureId() == null ? null : String.valueOf(step.signatureId().getValue()),
-                step.comment(), step.commentCode() == null ? null : step.commentCode().name(), step.failureReason());
+                step.comment(), step.commentCode() == null ? null : step.commentCode().name(), step.failureReason(),
+                step.handoverReceipt() == null ? null : step.handoverReceipt().handoverPlace(),
+                step.handoverReceipt() == null ? null : step.handoverReceipt().receivedBy(),
+                step.handoverReceipt() == null ? null : step.handoverReceipt().note());
     }
 }

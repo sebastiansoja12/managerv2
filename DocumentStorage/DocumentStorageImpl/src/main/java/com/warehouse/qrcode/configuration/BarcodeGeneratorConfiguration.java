@@ -9,15 +9,15 @@ import org.springframework.http.converter.BufferedImageHttpMessageConverter;
 import org.springframework.http.converter.HttpMessageConverter;
 
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
-import com.warehouse.qrcode.domain.port.primary.QrCodePort;
-import com.warehouse.qrcode.domain.port.primary.QrCodePortImpl;
-import com.warehouse.qrcode.domain.port.secondary.LabelConfigurationServicePort;
-import com.warehouse.qrcode.domain.port.secondary.ShipmentServicePort;
-import com.warehouse.qrcode.domain.service.BarcodeGeneratorService;
-import com.warehouse.qrcode.domain.service.BarcodeGeneratorServiceImpl;
-import com.warehouse.qrcode.domain.service.PdfShipmentLabelGenerator;
-import com.warehouse.qrcode.domain.service.ShipmentLabelGeneratorFactory;
-import com.warehouse.qrcode.domain.service.ZplShipmentLabelGenerator;
+import com.warehouse.qrcode.application.port.primary.QrCodePort;
+import com.warehouse.qrcode.application.port.primary.QrCodePortImpl;
+import com.warehouse.qrcode.application.port.secondary.LabelConfigurationServicePort;
+import com.warehouse.qrcode.application.port.secondary.ShipmentServicePort;
+import com.warehouse.qrcode.application.service.BarcodeGeneratorService;
+import com.warehouse.qrcode.application.service.BarcodeGeneratorServiceImpl;
+import com.warehouse.qrcode.application.service.PdfShipmentLabelGenerator;
+import com.warehouse.qrcode.application.service.ShipmentLabelGeneratorFactory;
+import com.warehouse.qrcode.application.service.ZplShipmentLabelGenerator;
 import com.warehouse.qrcode.infrastructure.adapter.secondary.LabelConfigurationServiceAdapter;
 import com.warehouse.qrcode.infrastructure.adapter.secondary.ShipmentServiceAdapter;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
@@ -56,7 +56,7 @@ public class BarcodeGeneratorConfiguration {
     }
 
     @Bean
-    public QrCodePort parcelService(final ShipmentServicePort shipmentServicePort,
+    public QrCodePort qrCodePort(final ShipmentServicePort shipmentServicePort,
                                     final LabelConfigurationServicePort labelConfigurationServicePort,
                                     final ShipmentLabelGeneratorFactory shipmentLabelGeneratorFactory) {
         return new QrCodePortImpl(shipmentServicePort, labelConfigurationServicePort, shipmentLabelGeneratorFactory);

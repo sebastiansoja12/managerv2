@@ -1,7 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.domain.model.PlatformOwner;
-import com.warehouse.auth.domain.port.secondary.PlatformOwnerRepository;
+import com.warehouse.auth.application.port.secondary.PlatformOwnerRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.mapper.PlatformOwnerToEntityMapper;
 import com.warehouse.auth.infrastructure.adapter.secondary.mapper.PlatformOwnerToModelMapper;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;

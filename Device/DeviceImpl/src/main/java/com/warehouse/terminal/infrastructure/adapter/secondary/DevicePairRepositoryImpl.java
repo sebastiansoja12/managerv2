@@ -40,12 +40,6 @@ public class DevicePairRepositoryImpl implements DevicePairRepository {
     }
 
     @Override
-    public DevicePairId findPairIdByDeviceId(final DeviceId deviceId) {
-        final Optional<DevicePairEntity> devicePairEntity = this.repository.findByDeviceId(deviceId);
-        return devicePairEntity.map(DevicePairId::from).orElseThrow();
-    }
-
-    @Override
     public DevicePair findDevicePairByDeviceId(final DeviceId deviceId) {
         final Optional<DevicePairEntity> devicePairEntity = this.repository.findByDeviceId(deviceId);
         return devicePairEntity.map(DevicePair::from).orElse(new DevicePair(false));

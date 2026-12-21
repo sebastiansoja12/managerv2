@@ -1,7 +1,6 @@
 package com.warehouse.mcpkey.configuration;
 
 import com.warehouse.auth.CurrentUserApiService;
-import com.warehouse.auth.domain.service.UserService;
 import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
 import com.warehouse.commonassets.repository.NoOperatorContextBaseRepository;
@@ -24,6 +23,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
+import com.warehouse.auth.application.port.primary.UserPort;
 
 @Configuration
 public class McpKeyConfiguration {
@@ -45,19 +45,19 @@ public class McpKeyConfiguration {
 
     @Bean
     public McpAccessPort mcpAccessPort(final McpAccessRepository accessRepository,
-                                      final McpKeyRepository keyRepository, final UserService userService,
+                                      final McpKeyRepository keyRepository, final UserPort userPort,
                                       final CurrentUserApiService currentUserApiService) {
         return new McpAccessPortImpl(accessRepository, keyRepository,
-                new UserMcpKeyServiceAdapter(userService, currentUserApiService), Clock.systemUTC());
+                new UserMcpKeyServiceAdapter(userPort, currentUserApiService), Clock.systemUTC());
     }
 
     @Bean
     public McpKeyPort mcpKeyPort(final McpKeyRepository mcpKeyRepository,
                                  final CurrentUserApiService currentUserApiService,
-                                 final UserService userService, final McpAccessPort mcpAccessPort) {
+                                 final UserPort userPort, final McpAccessPort mcpAccessPort) {
         final Clock clock = Clock.systemUTC();
         return new McpKeyPortImpl(mcpKeyRepository, new McpKeyFactory(clock),
-                new CurrentUserServiceAdapter(currentUserApiService), new UserMcpKeyServiceAdapter(userService, currentUserApiService),
+                new CurrentUserServiceAdapter(currentUserApiService), new UserMcpKeyServiceAdapter(userPort, currentUserApiService),
                 clock, mcpAccessPort);
     }
 }

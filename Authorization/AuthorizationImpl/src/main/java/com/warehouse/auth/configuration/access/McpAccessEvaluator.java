@@ -4,7 +4,6 @@ import com.warehouse.auth.Mcp;
 import com.warehouse.auth.McpModule;
 import com.warehouse.auth.configuration.McpKeyAuthenticationFilter;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.service.UserService;
 import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
@@ -12,16 +11,17 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
+import com.warehouse.auth.application.port.primary.UserPort;
 
 @Component
 public class McpAccessEvaluator {
 
-    private final UserService userService;
+    private final UserPort userPort;
 
     private final McpAccessPort accessPort;
 
-    public McpAccessEvaluator(final UserService userService, final McpAccessPort accessPort) {
-        this.userService = userService;
+    public McpAccessEvaluator(final UserPort userPort, final McpAccessPort accessPort) {
+        this.userPort = userPort;
         this.accessPort = accessPort;
     }
 
@@ -39,7 +39,7 @@ public class McpAccessEvaluator {
         if (!(authentication.getPrincipal() instanceof final UserId userId)) {
             throw new AccessDeniedException("Authenticated user identifier is missing");
         }
-        final OrganizationUser user = this.userService.findUserById(userId);
+        final OrganizationUser user = this.userPort.findUser(userId);
         if (user == null || Boolean.TRUE.equals(user.isDeleted())) {
             throw new AccessDeniedException("User is inactive or deleted");
         }

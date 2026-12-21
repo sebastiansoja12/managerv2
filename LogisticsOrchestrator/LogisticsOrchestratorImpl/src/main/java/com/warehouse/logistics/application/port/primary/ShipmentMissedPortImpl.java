@@ -1,6 +1,7 @@
 package com.warehouse.logistics.application.port.primary;
 
 import com.warehouse.logistics.application.port.primary.command.ShipmentMissedCommand;
+import com.warehouse.logistics.application.port.primary.result.ShipmentMissedResult;
 import com.warehouse.logistics.application.port.secondary.DeliveryMissedServicePort;
 
 public class ShipmentMissedPortImpl implements ShipmentMissedPort {
@@ -12,7 +13,7 @@ public class ShipmentMissedPortImpl implements ShipmentMissedPort {
     }
 
     @Override
-    public void reportMissed(final ShipmentMissedCommand command) {
-        deliveryMissedServicePort.reportMissed(command);
+    public ShipmentMissedResult reportMissed(final ShipmentMissedCommand command) {
+        return deliveryMissedServicePort.reportMissed(command);
     }
 }

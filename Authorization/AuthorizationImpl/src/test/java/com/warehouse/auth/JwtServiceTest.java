@@ -1,10 +1,10 @@
 package com.warehouse.auth;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.provider.JwtProvider;
-import com.warehouse.auth.domain.port.secondary.DepartmentServicePort;
-import com.warehouse.auth.domain.service.JwtService;
-import com.warehouse.auth.domain.service.JwtServiceImpl;
+import com.warehouse.auth.configuration.JwtProvider;
+import com.warehouse.auth.application.port.secondary.DepartmentServicePort;
+import com.warehouse.auth.application.service.JwtService;
+import com.warehouse.auth.application.service.JwtServiceImpl;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;

@@ -1,5 +1,6 @@
 package com.warehouse.logisticsdelivery.application.service;
 
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
 import com.warehouse.logisticsdelivery.application.port.secondary.ShipmentServicePort;
@@ -13,6 +14,7 @@ import com.warehouse.logisticsdelivery.domain.model.Signature;
 import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 public class DeliveryCompletionService {
 
@@ -34,22 +36,22 @@ public class DeliveryCompletionService {
         this.deliveryChangeService = deliveryChangeService;
     }
 
-    public DeliverySnapshot finish(final Delivery delivery, final SignatureId signatureId) {
+    public DeliverySnapshot finish(final Delivery delivery, final SignatureId signatureId,
+                                   final HandoverReceipt handoverReceipt) {
         delivery.complete(delivery.getSupplierId(), this.operatorContextProvider.currentUserId(),
-                this.operatorContextProvider.currentDepartmentId(), signatureId);
+                this.operatorContextProvider.currentDepartmentId(), signatureId, handoverReceipt);
         if (delivery.getTarget().type() == DeliveryTargetType.SHIPMENT && delivery.getShipmentId() != null) {
-            this.shipmentServicePort.markDelivered(delivery.getShipmentId());
+            this.shipmentServicePort.markDelivered(delivery.getShipmentId(), handoverReceipt);
         }
         return this.deliveryChangeService.save(delivery, DeliveryCompleted::new);
     }
 
-    public SignatureId createRecipientSignature(final String recipientName, final String signature) {
+    public void saveRecipientSignature(final SignatureId signatureId, final String signerName,
+                                       final String signature) {
         if (signature == null || signature.isBlank()) {
             throw new DeliveryModificationException("Recipient signature content is required");
         }
-        final Signature recipientSignature = new Signature(recipientName, SignatureMethod.HANDWRITTEN, null,
-                signature.getBytes(StandardCharsets.UTF_8));
-        this.signatureRepository.save(recipientSignature);
-        return recipientSignature.getSignatureId();
+        this.signatureRepository.save(new Signature(signatureId, signerName, Instant.now(),
+                SignatureMethod.HANDWRITTEN, null, signature.getBytes(StandardCharsets.UTF_8)));
     }
 }

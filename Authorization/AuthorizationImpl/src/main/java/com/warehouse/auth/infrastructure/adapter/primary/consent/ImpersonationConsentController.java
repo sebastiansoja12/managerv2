@@ -1,11 +1,10 @@
 package com.warehouse.auth.infrastructure.adapter.primary.consent;
 
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.auth.domain.model.ImpersonationConsent;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.port.primary.ImpersonationConsentPort;
-import com.warehouse.auth.domain.service.AuthenticationService;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.port.primary.ImpersonationConsentPort;
+import com.warehouse.auth.application.port.primary.result.ImpersonationConsentView;
+import com.warehouse.auth.application.service.AuthenticationService;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticationFilter;
 import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.OperatorId;
@@ -22,8 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
 import java.util.List;
+import com.warehouse.auth.application.port.primary.UserPort;
 
 @RestController
 @RequestMapping("/impersonation-consents")
@@ -34,14 +33,14 @@ public class ImpersonationConsentController {
 
     private final AuthenticationService authenticationService;
 
-    private final UserService userService;
+    private final UserPort userPort;
 
     public ImpersonationConsentController(final ImpersonationConsentPort impersonationConsentPort,
                                           final AuthenticationService authenticationService,
-                                          final UserService userService) {
+                                          final UserPort userPort) {
         this.impersonationConsentPort = impersonationConsentPort;
         this.authenticationService = authenticationService;
-        this.userService = userService;
+        this.userPort = userPort;
     }
 
     @GetMapping("/pending")
@@ -92,21 +91,20 @@ public class ImpersonationConsentController {
     }
 
     private OrganizationUser currentUser() {
-        return userService.findUserById(authenticationService.currentUserId());
+        return userPort.findUser(authenticationService.currentUserId());
     }
 
     private OperatorId operatorId() {
         return authenticationService.currentOperatorId();
     }
 
-    private ResponseEntity<List<ImpersonationConsentResponse>> list(final List<ImpersonationConsent> consents) {
-        final Instant now = impersonationConsentPort.now();
+    private ResponseEntity<List<ImpersonationConsentResponse>> list(final List<ImpersonationConsentView> consents) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(consents.stream().map(consent -> ImpersonationConsentResponse.from(consent, now)).toList());
+                .body(consents.stream().map(ImpersonationConsentResponse::from).toList());
     }
 
-    private ResponseEntity<ImpersonationConsentResponse> respond(final ImpersonationConsent consent) {
-        return ResponseEntity.ok(ImpersonationConsentResponse.from(consent, impersonationConsentPort.now()));
+    private ResponseEntity<ImpersonationConsentResponse> respond(final ImpersonationConsentView consent) {
+        return ResponseEntity.ok(ImpersonationConsentResponse.from(consent));
     }
 }

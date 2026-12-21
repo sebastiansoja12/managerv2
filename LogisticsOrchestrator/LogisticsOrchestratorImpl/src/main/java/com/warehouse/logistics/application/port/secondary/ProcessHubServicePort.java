@@ -6,5 +6,11 @@ import com.warehouse.terminal.DeviceInformation;
 
 public interface ProcessHubServicePort {
     ProcessId initialize(final DeviceInformation deviceInformation, final String request);
-    void registerCommunication(final ProcessCommunication communication);
+    void registerDeliveryCollect(final ProcessCommunication communication);
+
+    void registerSupplierAssignment(final ProcessCommunication communication);
+
+    void registerShipmentOutForDelivery(final ProcessCommunication communication);
+
+    void registerShipmentAcceptance(final ProcessCommunication communication);
 }

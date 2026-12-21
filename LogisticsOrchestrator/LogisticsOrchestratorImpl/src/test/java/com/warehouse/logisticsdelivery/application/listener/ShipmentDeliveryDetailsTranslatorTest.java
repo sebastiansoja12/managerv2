@@ -12,6 +12,7 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.VehicleId;
+import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.logisticsdelivery.application.port.secondary.CourierServicePort;
 import com.warehouse.logisticsdelivery.domain.vo.AssignedCourier;
 import com.warehouse.logisticsdelivery.domain.event.DeliveryAccepted;
@@ -57,7 +58,7 @@ class ShipmentDeliveryDetailsTranslatorTest {
     @Test
     void shouldPublishCurrentDepartmentWhenShipmentDeliveryAccepted() {
         final Delivery delivery = shipmentDelivery(new ShipmentId(13L));
-        delivery.acceptAtDepartment(new DepartmentId(99L));
+        delivery.acceptAtDepartment(new DepartmentId(99L), new UserId(7L));
 
         bridge.onDomainEvent(new DeliveryAccepted(delivery.snapshot(), Instant.now()));
 

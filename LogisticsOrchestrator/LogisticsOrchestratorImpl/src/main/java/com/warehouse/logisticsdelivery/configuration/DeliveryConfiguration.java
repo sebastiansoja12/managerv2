@@ -238,9 +238,8 @@ public class DeliveryConfiguration {
     }
 
     @Bean
-    public DeliveryHistoryPort deliveryHistoryPort(final DeliveryHistoryRepository deliveryHistoryRepository,
-                                                   final OperatorContextProvider operatorContextProvider) {
-        return new DeliveryHistoryPortImpl(deliveryHistoryRepository, operatorContextProvider);
+    public DeliveryHistoryPort deliveryHistoryPort(final DeliveryHistoryRepository deliveryHistoryRepository) {
+        return new DeliveryHistoryPortImpl(deliveryHistoryRepository);
     }
 
     @Bean

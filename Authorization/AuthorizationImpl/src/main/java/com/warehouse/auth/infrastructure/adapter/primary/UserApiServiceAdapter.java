@@ -3,10 +3,9 @@ package com.warehouse.auth.infrastructure.adapter.primary;
 import com.warehouse.auth.infrastructure.dto.UserApiKeyDto;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.model.CreateBusinessCustomerUserCommand;
-import com.warehouse.auth.domain.port.primary.AuthenticationPort;
-import com.warehouse.auth.domain.port.primary.UserPort;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.port.primary.command.CreateBusinessCustomerUserCommand;
+import com.warehouse.auth.application.port.primary.AuthenticationPort;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.OperatorUserRequestMapper;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.ResponseMapper;
 import com.warehouse.auth.infrastructure.dto.CreateBusinessCustomerUserApiRequest;
@@ -20,19 +19,15 @@ import java.util.List;
 
 public class UserApiServiceAdapter implements UserApiService {
 
-    private final UserService userService;
-
     private final ResponseMapper responseMapper;
 
     private final AuthenticationPort authenticationPort;
 
     private final UserPort userPort;
 
-    public UserApiServiceAdapter(final UserService userService,
-                                 final ResponseMapper responseMapper,
+    public UserApiServiceAdapter(final ResponseMapper responseMapper,
                                  final AuthenticationPort authenticationPort,
                                  final UserPort userPort) {
-        this.userService = userService;
         this.responseMapper = responseMapper;
         this.authenticationPort = authenticationPort;
         this.userPort = userPort;
@@ -40,25 +35,25 @@ public class UserApiServiceAdapter implements UserApiService {
 
     @Override
     public UserDto findById(final UserId userId) {
-        final OrganizationUser user = userService.findUserById(userId);
+        final OrganizationUser user = userPort.findUser(userId);
         return map(user);
     }
 
     @Override
     public UserDto findByUsername(final String username) {
-        final OrganizationUser user = userService.findUser(username);
+        final OrganizationUser user = userPort.findUser(username);
         return map(user);
     }
 
     @Override
     public UserIdDto findInitialUserForOperator() {
-        final UserId userId = userService.findInitialUser();
+        final UserId userId = userPort.findInitialUser();
         return new UserIdDto(userId.getValue());
     }
 
     @Override
     public List<UserDto> findAll() {
-        return userService.findAll()
+        return userPort.findAll()
                 .stream()
                 .map(this::map)
                 .toList();
@@ -74,7 +69,7 @@ public class UserApiServiceAdapter implements UserApiService {
     public UserDto createBusinessCustomerUser(final CreateBusinessCustomerUserApiRequest request) {
         final UserId userId = authenticationPort.createBusinessCustomerUser(new CreateBusinessCustomerUserCommand(
                 request.username(), request.name(), request.email(), request.language()));
-        return map(userService.findUserById(userId));
+        return map(userPort.findUser(userId));
     }
 
     @Override
@@ -84,14 +79,14 @@ public class UserApiServiceAdapter implements UserApiService {
 
     @Override
     public List<UserApiKeyDto> findApiKeys() {
-        return userService.findAll()
+        return userPort.findAll()
                 .stream()
                 .filter(OrganizationUser::hasApiKey)
                 .filter(user -> !user.isBusinessCustomer())
                 .filter(user -> !Boolean.TRUE.equals(user.isDeleted()))
                 .map(user -> {
                     final com.warehouse.commonassets.identificator.DepartmentCode departmentCode =
-                            user.getDepartmentId() != null ? userService.getDepartmentCode(user.getDepartmentId()) : null;
+                            user.getDepartmentId() != null ? userPort.getDepartmentCode(user.getDepartmentId()) : null;
                     return new UserApiKeyDto(new UserIdDto(user.getUserId().value()), user.getUsername(),
                             user.getFirstName(), user.getLastName(), user.getRole().name(),
                             departmentCode != null ? departmentCode.getValue() : null);
@@ -101,24 +96,22 @@ public class UserApiServiceAdapter implements UserApiService {
 
     @Override
     public void revokeApiKey(final UserId userId) {
-        final OrganizationUser user = userService.findUserById(userId);
+        final OrganizationUser user = userPort.findUser(userId);
         if (user == null) {
             throw new IllegalArgumentException("User " + userId.value() + " was not found");
         }
-        userService.changeApiKey(userId, null);
+        userPort.deleteApiKey(userId);
     }
 
     @Override
     public int anonymizeOperatorUsers() {
-        final List<OrganizationUser> users = userService.findAll();
-        users.forEach(user -> userService.anonymize(user.getUserId()));
-        return users.size();
+        return userPort.anonymizeAll();
     }
 
     private UserDto map(final OrganizationUser user) {
         if (user == null) {
             return null;
         }
-        return responseMapper.map(user, userService.getDepartmentCode(user.getDepartmentId()));
+        return responseMapper.map(user, userPort.getDepartmentCode(user.getDepartmentId()));
     }
 }

@@ -8,7 +8,7 @@ RUN cd DeliveryProtection && mvn package spring-boot:repackage -DskipTests
 
 FROM eclipse-temurin:21-jre
 
-COPY --from=build /workspace/DeliveryProtection/target/DeliveryProtection-1.0.0-RC-SNAPSHOT.jar /app.jar
+COPY --from=build /workspace/DeliveryProtection/target/DeliveryProtection-2027.1-SNAPSHOT.jar /app.jar
 
 EXPOSE 8060
 

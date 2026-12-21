@@ -1,12 +1,12 @@
 package com.warehouse.auth.configuration;
 
 import com.warehouse.auth.OperatorSessionApiService;
-import com.warehouse.auth.domain.port.primary.OperatorSessionPort;
-import com.warehouse.auth.domain.port.primary.OperatorSessionPortImpl;
-import com.warehouse.auth.domain.port.secondary.OperatorSessionRepository;
-import com.warehouse.auth.domain.port.secondary.OperatorStatusServicePort;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.OperatorAccessPolicyImpl;
+import com.warehouse.auth.application.port.primary.OperatorSessionPort;
+import com.warehouse.auth.application.port.primary.OperatorSessionPortImpl;
+import com.warehouse.auth.application.port.secondary.OperatorSessionRepository;
+import com.warehouse.auth.application.port.secondary.OperatorStatusServicePort;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.OperatorAccessPolicyImpl;
 import com.warehouse.auth.infrastructure.adapter.primary.OperatorSessionApiServiceAdapter;
 import com.warehouse.auth.infrastructure.adapter.secondary.OperatorSessionRepositoryImpl;
 import com.warehouse.auth.infrastructure.adapter.secondary.OperatorSessionRevocationReadRepository;

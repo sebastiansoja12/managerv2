@@ -41,6 +41,11 @@ public class TerminalSoapClient {
 
     private static final String COLLECT_SOAP_ACTION = "\"http://warehouse.com/logistics/terminal/processCollect\"";
 
+    private static final String HANDOVER_SOAP_ACTION = "\"http://warehouse.com/logistics/terminal/processHandover\"";
+
+    private static final String OUT_FOR_DELIVERY_SOAP_ACTION =
+            "\"http://warehouse.com/logistics/terminal/processOutForDelivery\"";
+
     private final String baseUrl;
 
     private final CookieManager cookieManager = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
@@ -74,6 +79,14 @@ public class TerminalSoapClient {
 
     public SoapResponse sendCollectRequest(final String envelope) {
         return sendSoapRequest(COLLECT_SOAP_ACTION, envelope);
+    }
+
+    public SoapResponse sendHandoverRequest(final String envelope) {
+        return sendSoapRequest(HANDOVER_SOAP_ACTION, envelope);
+    }
+
+    public SoapResponse sendOutForDeliveryRequest(final String envelope) {
+        return sendSoapRequest(OUT_FOR_DELIVERY_SOAP_ACTION, envelope);
     }
 
     private SoapResponse sendSoapRequest(final String soapAction, final String envelope) {

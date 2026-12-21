@@ -197,7 +197,7 @@ class ReturnTokenIssuanceIntegrationTest {
     void shouldValidateCodeRedeemedByDeliveryProtection() {
         DELIVERY_PROTECTION.respond(REDEEM, 200, "");
 
-        assertThat(returnPort.validateReturnToken(FIRST_SHIPMENT, new ReturnToken("654321")).valid()).isTrue();
+        assertThat(returnPort.validateReturnToken(null, FIRST_SHIPMENT, new ReturnToken("654321")).valid()).isTrue();
         assertThat(DELIVERY_PROTECTION.requests(REDEEM).getFirst().body())
                 .isEqualTo("{\"shipmentId\":{\"value\":9101},\"token\":\"654321\"}");
     }
@@ -206,7 +206,7 @@ class ReturnTokenIssuanceIntegrationTest {
     void shouldRejectCodeRefusedByDeliveryProtectionWithoutRetrying() {
         DELIVERY_PROTECTION.respond(REDEEM, 409, "");
 
-        assertThat(returnPort.validateReturnToken(FIRST_SHIPMENT, new ReturnToken("000000")).valid()).isFalse();
+        assertThat(returnPort.validateReturnToken(null, FIRST_SHIPMENT, new ReturnToken("000000")).valid()).isFalse();
         assertThat(DELIVERY_PROTECTION.requests(REDEEM)).hasSize(1);
     }
 
@@ -214,7 +214,7 @@ class ReturnTokenIssuanceIntegrationTest {
     void shouldStartProcessingOnceWhenReturnIsAuthorized() {
         transactions.executeWithoutResult(status ->
                 returns.createOrUpdate(ReturnProcessingFixture.returning(ReturnStatus.CREATED)));
-        final ShipmentId shipmentId = new ShipmentId(456L);
+        final ShipmentId shipmentId = ReturnProcessingFixture.RETURN_SHIPMENT_ID;
 
         returnPort.authorize(shipmentId, OPERATOR);
         returnPort.authorize(shipmentId, OPERATOR);
@@ -229,7 +229,7 @@ class ReturnTokenIssuanceIntegrationTest {
         transactions.executeWithoutResult(status ->
                 returns.createOrUpdate(ReturnProcessingFixture.returning(ReturnStatus.CREATED)));
 
-        returnPort.authorize(new ShipmentId(456L), new OperatorId(99L));
+        returnPort.authorize(ReturnProcessingFixture.RETURN_SHIPMENT_ID, new OperatorId(99L));
 
         assertThat(returns.findDetailsById(new ReturnPackageId(123L)).getReturnStatus())
                 .isEqualTo(ReturnStatus.CREATED);

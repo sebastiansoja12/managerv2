@@ -34,16 +34,20 @@ public class TerminalProcessExecutor {
 
     private final XmlToStringService xmlToStringService;
 
+    private final TerminalRequestLogFormatter terminalRequestLogFormatter;
+
     public TerminalProcessExecutor(final ProcessInitializerPort processInitializerPort,
                                    final DeviceValidatorPort deviceValidatorPort,
                                    final DeviceAgentPort deviceAgentPort,
                                    final ProcessHubEventPublisher processHubEventPublisher,
-                                   final XmlToStringService xmlToStringService) {
+                                   final XmlToStringService xmlToStringService,
+                                   final TerminalRequestLogFormatter terminalRequestLogFormatter) {
         this.processInitializerPort = processInitializerPort;
         this.deviceValidatorPort = deviceValidatorPort;
         this.deviceAgentPort = deviceAgentPort;
         this.processHubEventPublisher = processHubEventPublisher;
         this.xmlToStringService = xmlToStringService;
+        this.terminalRequestLogFormatter = terminalRequestLogFormatter;
     }
 
     public <R extends TerminalProcessRequestType, S extends ProcessResponseType> S execute(
@@ -55,7 +59,7 @@ public class TerminalProcessExecutor {
                 deviceInformation.getUsername(), deviceInformation.getDepartmentCode().value());
 
         final ProcessId processId = processInitializerPort.initializeProcess(deviceInformation,
-                xmlToStringService.convertToString(request));
+                terminalRequestLogFormatter.format(request));
         log.info("{} process initialized in orchestrator flow: {}", handler.processType(), processId.value());
 
         try {

@@ -1,6 +1,7 @@
 package com.warehouse.geocoding.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
+import com.warehouse.geocoding.api.AddressNotFoundException;
 import com.warehouse.geocoding.domain.vo.Coordinates;
 import com.warehouse.geocoding.application.port.secondary.GeocodingProviderServicePort;
 import com.warehouse.geocoding.domain.vo.GeocodingAddress;
@@ -67,9 +68,11 @@ public class GeolocationGeocodifyClientServiceAdapter extends RestGatewaySupport
 
     private Coordinates getCoordinates(final GeocodifyGeocodingFeatureCollection featureCollection,
                                        final String requestText) {
-        if (featureCollection == null || featureCollection.features() == null
-                || featureCollection.features().isEmpty()) {
-            throw new CoordinatesTechnicalException("Geocodify returned no coordinates for address: " + requestText);
+        if (featureCollection == null || featureCollection.features() == null) {
+            throw new CoordinatesTechnicalException("Failed to retrieve coordinates from the API.");
+        }
+        if (featureCollection.features().isEmpty()) {
+            throw new AddressNotFoundException("Geocodify returned no coordinates for address: " + requestText);
         }
         final GeocodifyGeocodingFeature feature = featureCollection.features().stream()
                 .min(Comparator.comparing(this::approximate))

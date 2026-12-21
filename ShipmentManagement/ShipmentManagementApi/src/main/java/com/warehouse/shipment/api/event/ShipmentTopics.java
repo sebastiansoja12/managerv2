@@ -7,6 +7,8 @@ public final class ShipmentTopics {
     public static final String CANCELED = "shipment.canceled";
     public static final String DELIVERED = "shipment.delivered";
     public static final String OUT_FOR_DELIVERY = "shipment.out-for-delivery";
+    public static final String HANDED_OVER = "shipment.handed-over";
+    public static final String HANDOVER_TOKEN_REQUESTED = "handover-token.requested";
     public static final String RETURN_SHIPMENT_DELIVERED = "return.shipment.delivered";
     public static final String READ_MODEL_SYNC = "shipment.read-model.sync";
     public static final String DELIVERY_READ_MODEL_SYNC = "shipment.read-model.delivery-sync";

@@ -1,5 +1,7 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary;
 
+import com.warehouse.shipment.infrastructure.dto.HandoverReceiptDto;
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -62,13 +64,15 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
     }
 
     @Override
-    public void markDelivered(final ShipmentId shipmentId) {
-        this.shipmentLogisticsApiService.markDelivered(shipmentId);
+    public void markDelivered(final ShipmentId shipmentId, final HandoverReceipt handoverReceipt) {
+        this.shipmentLogisticsApiService.markDelivered(shipmentId, handoverReceipt == null ? null
+                : new HandoverReceiptDto(handoverReceipt.handoverPlace(), handoverReceipt.receivedBy(),
+                        handoverReceipt.note()));
     }
 
     private DeliveryDerivationType derivationType(final ShipmentStatus sourceShipmentStatus) {
         return switch (sourceShipmentStatus) {
-            case RETURN -> DeliveryDerivationType.RETURN;
+            case RETURN, DELIVERY -> DeliveryDerivationType.RETURN;
             case REDIRECT -> DeliveryDerivationType.REDIRECT;
             default -> DeliveryDerivationType.SPLIT;
         };

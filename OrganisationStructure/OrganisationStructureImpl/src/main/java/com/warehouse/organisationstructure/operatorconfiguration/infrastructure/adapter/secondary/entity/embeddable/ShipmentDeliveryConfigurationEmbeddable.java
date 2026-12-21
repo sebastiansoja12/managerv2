@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ProofOfDeliveryMode;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentDeliveryConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ProofOfDeliveryMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentDeliveryConfiguration;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
@@ -10,8 +10,8 @@ import jakarta.persistence.Enumerated;
 @Embeddable
 public class ShipmentDeliveryConfigurationEmbeddable {
 
-    @Column(name = "shipment_require_delivery_token")
-    private boolean requireDeliveryToken;
+    @Column(name = "shipment_require_handover_token")
+    private boolean requireHandoverToken;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "shipment_proof_of_delivery")
@@ -37,7 +37,7 @@ public class ShipmentDeliveryConfigurationEmbeddable {
                 ? configuration
                 : ShipmentDeliveryConfiguration.defaultConfiguration();
         final ShipmentDeliveryConfigurationEmbeddable embeddable = new ShipmentDeliveryConfigurationEmbeddable();
-        embeddable.requireDeliveryToken = source.isRequireDeliveryToken();
+        embeddable.requireHandoverToken = source.isRequireHandoverToken();
         embeddable.proofOfDelivery = source.getProofOfDelivery();
         embeddable.maxDeliveryAttempts = source.getMaxDeliveryAttempts();
         embeddable.allowNeighbourDelivery = source.isAllowNeighbourDelivery();
@@ -48,7 +48,7 @@ public class ShipmentDeliveryConfigurationEmbeddable {
 
     public ShipmentDeliveryConfiguration toModel() {
         return new ShipmentDeliveryConfiguration(
-                requireDeliveryToken,
+                requireHandoverToken,
                 proofOfDelivery,
                 maxDeliveryAttempts,
                 allowNeighbourDelivery,

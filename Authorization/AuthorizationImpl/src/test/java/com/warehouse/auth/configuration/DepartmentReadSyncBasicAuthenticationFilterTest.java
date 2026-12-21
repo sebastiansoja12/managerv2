@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -69,9 +70,9 @@ class DepartmentReadSyncBasicAuthenticationFilterTest {
         when(passwordEncoder.matches("secret", "encoded-secret")).thenReturn(true);
 
         filter.doFilter(request, response, (servletRequest, servletResponse) -> {
-            final var authentication = SecurityContextHolder.getContext().getAuthentication();
+            final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             assertThat(authentication).isInstanceOf(UsernameTenantPasswordAuthenticationToken.class);
-            final var tenantAuthentication = (UsernameTenantPasswordAuthenticationToken) authentication;
+            final UsernameTenantPasswordAuthenticationToken tenantAuthentication = (UsernameTenantPasswordAuthenticationToken) authentication;
             assertThat(tenantAuthentication.getPrincipal()).isEqualTo(new UserId(11L));
             assertThat(tenantAuthentication.getOperatorId()).isEqualTo(OperatorId.of(10001L));
             assertThat(tenantAuthentication.getAuthorities())

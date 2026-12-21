@@ -1,5 +1,8 @@
 package com.warehouse.mail.infrastructure.adapter.primary.mapper;
 
+import java.util.Map;
+import com.warehouse.shipment.api.event.snapshot.HandoverReceiptData;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.mail.domain.model.MailRequest;
@@ -46,7 +49,7 @@ class ShipmentMailRequestMapperTest {
     @Test
     void shouldUseUnmappedCountryLocaleForForeignRecipient() {
         final List<MailRequest> requests = mapper.mapDelivered(shipment(ShipmentStatus.DELIVERY,
-                party("Jan", null, "PL"), party("Marie", "marie@example.fr", "FR")), true);
+                party("Jan", null, "PL"), party("Marie", "marie@example.fr", "FR")), null, true);
 
         assertEquals(1, requests.size());
         assertEquals("shipment.delivered.recipient", requests.get(0).templateKey());
@@ -85,9 +88,47 @@ class ShipmentMailRequestMapperTest {
     @Test
     void shouldSkipRecipientWhenOperatorDoesNotNotifyRecipient() {
         final List<MailRequest> requests = mapper.mapDelivered(shipment(ShipmentStatus.DELIVERY,
-                party("Jan", "jan@example.com", "PL"), party("Anna", "anna@example.com", "PL")), false);
+                party("Jan", "jan@example.com", "PL"), party("Anna", "anna@example.com", "PL")), null, false);
 
         assertEquals(List.of("shipment.delivered.sender"), requests.stream().map(MailRequest::templateKey).toList());
+    }
+
+    @Test
+    void shouldTellRecipientWhichNeighbourReceivedShipment() {
+        final List<MailRequest> requests = mapper.mapDelivered(shipment(ShipmentStatus.DELIVERY,
+                        party("Jan", "jan@example.com", "PL"), party("Anna", "anna@example.com", "PL")),
+                new HandoverReceiptData(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5"), true);
+
+        assertEquals(Map.of("handedToNeighbour", "true", "leftInSafePlace", "", "handoverReceivedBy", "Ewa Sąsiadka",
+                        "handoverNote", "nr 5"),
+                handoverVariables(requests.get(1)));
+    }
+
+    @Test
+    void shouldTellRecipientWhereShipmentWasLeft() {
+        final List<MailRequest> requests = mapper.mapDelivered(shipment(ShipmentStatus.DELIVERY,
+                        party("Jan", "jan@example.com", "PL"), party("Anna", "anna@example.com", "PL")),
+                new HandoverReceiptData(HandoverPlace.SAFE_PLACE, null, "za furtką"), true);
+
+        assertEquals(Map.of("handedToNeighbour", "", "leftInSafePlace", "true", "handoverReceivedBy", "",
+                        "handoverNote", "za furtką"),
+                handoverVariables(requests.get(1)));
+    }
+
+    @Test
+    void shouldLeaveHandoverVariablesEmptyWithoutHandoverReceipt() {
+        final List<MailRequest> requests = mapper.mapDelivered(shipment(ShipmentStatus.DELIVERY,
+                party("Jan", "jan@example.com", "PL"), party("Anna", "anna@example.com", "PL")), null, true);
+
+        assertEquals(Map.of("handedToNeighbour", "", "leftInSafePlace", "", "handoverReceivedBy", "",
+                "handoverNote", ""), handoverVariables(requests.get(1)));
+    }
+
+    private static Map<String, String> handoverVariables(final MailRequest request) {
+        return Map.of("handedToNeighbour", request.variables().get("handedToNeighbour"),
+                "leftInSafePlace", request.variables().get("leftInSafePlace"),
+                "handoverReceivedBy", request.variables().get("handoverReceivedBy"),
+                "handoverNote", request.variables().get("handoverNote"));
     }
 
     @Test

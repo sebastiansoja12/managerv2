@@ -57,4 +57,10 @@
             CREATE UNIQUE INDEX ux_return_tokens_active_shipment ON return_tokens (shipment_id) WHERE status = 'ISSUED'
         </sql>
     </changeSet>
+    <changeSet id="2026-12-10-dp-return-tokens-active-department-digest" author="s-soja" dbms="postgresql">
+        <comment>One active return token code per department.</comment>
+        <sql>
+            CREATE UNIQUE INDEX ux_return_tokens_active_department_digest ON return_tokens (department_id, token_digest) WHERE status = 'ISSUED'
+        </sql>
+    </changeSet>
 </databaseChangeLog>

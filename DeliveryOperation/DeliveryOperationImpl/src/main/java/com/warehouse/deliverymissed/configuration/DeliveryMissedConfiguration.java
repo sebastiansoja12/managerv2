@@ -1,65 +1,81 @@
 package com.warehouse.deliverymissed.configuration;
 
+import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.deliverymissed.application.port.primary.DeliveryMissedPort;
+import com.warehouse.deliverymissed.application.port.primary.DeliveryMissedPortImpl;
+import com.warehouse.deliverymissed.application.port.secondary.DeliveryInstructionServicePort;
+import com.warehouse.deliverymissed.application.port.secondary.DeliveryMissedDetailsRepository;
+import com.warehouse.deliverymissed.application.port.secondary.ShipmentIdentificationServicePort;
+import com.warehouse.deliverymissed.application.port.secondary.SupplierConfigurationServicePort;
+import com.warehouse.deliverymissed.domain.model.DeliveryMissedFactory;
+import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineService;
+import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineServiceImpl;
+import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryInstructionServiceAdapter;
+import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryMissedDetailsRepositoryImpl;
+import com.warehouse.deliverymissed.infrastructure.adapter.secondary.ShipmentIdentificationServiceAdapter;
+import com.warehouse.deliverymissed.infrastructure.adapter.secondary.SupplierConfigurationServiceAdapter;
+import com.warehouse.deliverymissed.infrastructure.adapter.secondary.entity.DeliveryMissedDetailsEntity;
+import com.warehouse.logisticsdelivery.api.DeliveryManagementApiService;
+import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.supplier.api.SupplierConfigurationApiService;
+import com.warehouse.xmlconverter.ObjectConvertToStringService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.warehouse.deliverymissed.domain.port.primary.DeliveryMissedPort;
-import com.warehouse.deliverymissed.domain.port.primary.DeliveryMissedPortImpl;
-import com.warehouse.deliverymissed.domain.port.secondary.*;
-import com.warehouse.deliverymissed.domain.service.DeliveryMissedService;
-import com.warehouse.deliverymissed.domain.service.DeliveryMissedServiceImpl;
-import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineService;
-import com.warehouse.deliverymissed.infrastructure.adapter.secondary.*;
-import com.warehouse.shipment.infrastructure.ShipmentApiService;
-import com.warehouse.tools.parcelstatus.ShipmentStatusProperties;
+import java.time.Clock;
 
 @Configuration
 public class DeliveryMissedConfiguration {
 
 	@Bean
-	public DeliveryMissedPort deliveryMissedPort(final DeliveryMissedService deliveryMissedService,
+	public DeliveryMissedPort deliveryMissedPort(final ShipmentIdentificationServicePort shipmentIdentificationServicePort,
 												 final DeliveryInstructionServicePort deliveryInstructionServicePort,
+												 final DeliveryMissedDetailsRepository deliveryMissedDetailsRepository,
 												 final SuggestedActionDetermineService suggestedActionDetermineService,
-												 final ShipmentIdentificationServicePort shipmentIdentificationServicePort) {
-		return new DeliveryMissedPortImpl(deliveryMissedService, deliveryInstructionServicePort,
-				suggestedActionDetermineService, shipmentIdentificationServicePort);
+												 final SupplierConfigurationServicePort supplierConfigurationServicePort) {
+		final Clock clock = Clock.systemDefaultZone();
+		return new DeliveryMissedPortImpl(shipmentIdentificationServicePort, deliveryInstructionServicePort,
+				deliveryMissedDetailsRepository, new DeliveryMissedFactory(clock), suggestedActionDetermineService,
+				supplierConfigurationServicePort, clock);
 	}
 
 	@Bean("deliveryMissed.shipmentIdentificationServicePort")
-	public ShipmentIdentificationServicePort shipmentIdentificationServicePort(final ShipmentApiService shipmentApiService) {
-		return new ShipmentIdentificationServiceAdapter(shipmentApiService);
+	public ShipmentIdentificationServicePort shipmentIdentificationServicePort(final ShipmentApiService shipmentApiService,
+			final ProcessHubEventPublisher processHubEventPublisher,
+			final ObjectConvertToStringService objectConvertToStringService) {
+		return new ShipmentIdentificationServiceAdapter(shipmentApiService, processHubEventPublisher,
+				objectConvertToStringService);
 	}
 
 	@Bean
-	public DeliveryInstructionServicePort deliveryInstructionServicePort() {
-		return new DeliveryInstructionServiceAdapter();
+	public DeliveryInstructionServicePort deliveryInstructionServicePort(
+			final DeliveryManagementApiService deliveryManagementApiService,
+			final ProcessHubEventPublisher processHubEventPublisher,
+			final ObjectConvertToStringService objectConvertToStringService) {
+		return new DeliveryInstructionServiceAdapter(deliveryManagementApiService, processHubEventPublisher,
+				objectConvertToStringService);
 	}
 
 	@Bean
-	public DeliveryMissedService deliveryMissedService(DeliveryMissedRepository deliveryMissedRepository,
-			ShipmentUpdateServicePort shipmentUpdateServicePort, final DeliveryMissedDetailsRepository detailsRepository) {
-		return new DeliveryMissedServiceImpl(deliveryMissedRepository, shipmentUpdateServicePort, detailsRepository);
-	}
-
-	@Bean
-	public ShipmentUpdateServicePort parcelStatusServicePort() {
-		return new ShipmentUpdateServiceAdapter(parcelStatusProperties());
+	public SuggestedActionDetermineService suggestedActionDetermineService() {
+		return new SuggestedActionDetermineServiceImpl();
 	}
 
 	@Bean
 	public DeliveryMissedDetailsRepository deliveryMissedDetailsRepository(
-			final DeliveryMissedDetailsReadRepository deliveryMissedDetailsReadRepository) {
-		return new DeliveryMissedDetailsRepositoryImpl(deliveryMissedDetailsReadRepository);
+			final OperatorFilteredRepository<DeliveryMissedDetailsEntity> repository) {
+		return new DeliveryMissedDetailsRepositoryImpl(repository);
 	}
 
-	@Bean("deliveryMissed.parcelStatusProperties")
-	public ShipmentStatusProperties parcelStatusProperties() {
-		return new ShipmentStatusProperties();
-	}
-
-	@Bean
-	public DeliveryMissedRepository deliveryMissedRepository(
-			DeliveryMissedReadRepository deliveryMissedReadRepository) {
-		return new DeliveryMissedRepositoryImpl(deliveryMissedReadRepository);
+	@Bean("deliveryMissed.supplierConfigurationServicePort")
+	public SupplierConfigurationServicePort supplierConfigurationServicePort(
+			final SupplierConfigurationApiService supplierConfigurationApiService,
+			final OperatorContextProvider operatorContextProvider,
+			final ProcessHubEventPublisher processHubEventPublisher,
+			final ObjectConvertToStringService objectConvertToStringService) {
+		return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, operatorContextProvider,
+				processHubEventPublisher, objectConvertToStringService);
 	}
 }

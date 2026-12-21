@@ -10,7 +10,7 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.warehouse</groupId>
-    <version>1.0.0-RC-SNAPSHOT</version>
+    <version>2027.1-SNAPSHOT</version>
     <artifactId>DeliveryProtection</artifactId>
     <packaging>jar</packaging>
 

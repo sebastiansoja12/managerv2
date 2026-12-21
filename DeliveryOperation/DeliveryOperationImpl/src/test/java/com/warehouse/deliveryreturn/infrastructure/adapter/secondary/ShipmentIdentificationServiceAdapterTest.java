@@ -1,53 +1,80 @@
 package com.warehouse.deliveryreturn.infrastructure.adapter.secondary;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.deliveryreturn.domain.vo.ReturnShipmentIdentity;
+import com.warehouse.deliveryreturn.domain.vo.IdentifiedShipment;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 
 class ShipmentIdentificationServiceAdapterTest {
 
-    private static final TrackingNumber RETURN_TRACKING_NUMBER = new TrackingNumber("RET-77");
-    private static final ShipmentId RETURN_SHIPMENT_ID = new ShipmentId(77L);
-    private static final ShipmentId ORIGINAL_SHIPMENT_ID = new ShipmentId(1L);
+    private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("RET-77");
+    private static final ShipmentId SHIPMENT_ID = new ShipmentId(77L);
+    private static final ShipmentId SOURCE_SHIPMENT_ID = new ShipmentId(1L);
 
     private final ShipmentApiService shipmentApiService = mock(ShipmentApiService.class);
     private final ShipmentIdentificationServiceAdapter adapter =
             new ShipmentIdentificationServiceAdapter(shipmentApiService);
 
     @Test
-    void shouldIdentifyReturnShipmentWithItsOriginalShipment() {
-        when(shipmentApiService.getShipment(RETURN_TRACKING_NUMBER)).thenReturn(details(ORIGINAL_SHIPMENT_ID));
+    void shouldIdentifyShipmentWithItsSourceShipment() {
+        whenShipmentExists();
+        when(shipmentApiService.findSourceShipment(SHIPMENT_ID)).thenReturn(Optional.of(
+                new ShipmentDetailsDto(SOURCE_SHIPMENT_ID, ShipmentStatus.DELIVERY, SHIPMENT_ID, null)));
 
-        assertThat(adapter.identifyReturnShipment(RETURN_TRACKING_NUMBER))
-                .contains(new ReturnShipmentIdentity(ORIGINAL_SHIPMENT_ID, RETURN_SHIPMENT_ID));
+        assertThat(adapter.identify(new TrackingNumber(" RET-77 ")))
+                .contains(new IdentifiedShipment(SHIPMENT_ID, ShipmentStatus.PLANNED, SOURCE_SHIPMENT_ID));
     }
 
     @Test
-    void shouldNotIdentifyShipmentThatIsNotAReturnShipment() {
-        when(shipmentApiService.getShipment(RETURN_TRACKING_NUMBER)).thenReturn(details(null));
+    void shouldIdentifyShipmentWithoutSourceShipment() {
+        whenShipmentExists();
+        when(shipmentApiService.findSourceShipment(SHIPMENT_ID)).thenReturn(Optional.empty());
 
-        assertThat(adapter.identifyReturnShipment(RETURN_TRACKING_NUMBER)).isEmpty();
+        assertThat(adapter.identify(TRACKING_NUMBER))
+                .contains(new IdentifiedShipment(SHIPMENT_ID, ShipmentStatus.PLANNED, null));
     }
 
     @Test
     void shouldNotIdentifyUnknownTrackingNumber() {
-        when(shipmentApiService.getShipment(RETURN_TRACKING_NUMBER))
-                .thenThrow(new IllegalStateException("Shipment not found"));
+        when(shipmentApiService.findShipmentIds(List.of(TRACKING_NUMBER))).thenReturn(Map.of());
 
-        assertThat(adapter.identifyReturnShipment(RETURN_TRACKING_NUMBER)).isEmpty();
+        assertThat(adapter.identify(TRACKING_NUMBER)).isEmpty();
     }
 
-    private ShipmentDetailsDto details(final ShipmentId relatedShipmentId) {
-        return new ShipmentDetailsDto(RETURN_SHIPMENT_ID, ShipmentStatus.PLANNED, relatedShipmentId, null);
+    @Test
+    void shouldNotIdentifyMissingTrackingNumber() {
+        assertThat(adapter.identify(null)).isEmpty();
+        assertThat(adapter.identify(new TrackingNumber(null))).isEmpty();
+
+        verifyNoInteractions(shipmentApiService);
+    }
+
+    @Test
+    void shouldNotHideShipmentServiceFailure() {
+        final IllegalStateException failure = new IllegalStateException("Database is down");
+        when(shipmentApiService.findShipmentIds(List.of(TRACKING_NUMBER))).thenThrow(failure);
+
+        assertThatThrownBy(() -> adapter.identify(TRACKING_NUMBER)).isSameAs(failure);
+    }
+
+    private void whenShipmentExists() {
+        when(shipmentApiService.findShipmentIds(List.of(TRACKING_NUMBER)))
+                .thenReturn(Map.of(TRACKING_NUMBER, SHIPMENT_ID));
+        when(shipmentApiService.getShipment(SHIPMENT_ID))
+                .thenReturn(new ShipmentDetailsDto(SHIPMENT_ID, ShipmentStatus.PLANNED, null, null));
     }
 }

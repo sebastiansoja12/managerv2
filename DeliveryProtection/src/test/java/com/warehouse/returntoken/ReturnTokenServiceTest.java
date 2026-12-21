@@ -15,21 +15,31 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.warehouse.deliveryprotection.identificator.DepartmentId;
+import com.warehouse.deliveryprotection.identificator.DeviceId;
 import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokenCommand;
 import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokensCommand;
+import com.warehouse.returntoken.application.port.primary.command.ReturnTokenLookupCommand;
 import com.warehouse.returntoken.application.port.primary.command.RevokeReturnTokensCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnPackageRequest;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
 import com.warehouse.returntoken.application.port.primary.result.ReturnPackageResponse;
 import com.warehouse.returntoken.application.service.ReturnTokenService;
+import com.warehouse.returntoken.domain.enumeration.DeliveryStatus;
+import com.warehouse.returntoken.domain.enumeration.ReturnTokenLookupOutcome;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
 import com.warehouse.returntoken.domain.enumeration.RevocationReason;
@@ -44,15 +54,24 @@ import com.warehouse.returntoken.domain.model.ReturnToken;
 import com.warehouse.returntoken.domain.service.ReturnTokenCodeGenerator;
 import com.warehouse.returntoken.domain.model.ReturnTokenFactory;
 import com.warehouse.returntoken.domain.vo.ReturnTokenCode;
+import com.warehouse.returntoken.domain.vo.ReturnTokenLookup;
+import com.warehouse.returntoken.domain.vo.ReturnTokenLookupPolicy;
 
 class ReturnTokenServiceTest {
 
+    private static final ReturnTokenLookupPolicy LOOKUP_POLICY = new ReturnTokenLookupPolicy(5,
+            Duration.ofMinutes(15));
+    private static final DeviceId DEVICE_ID = new DeviceId("TL:1");
+    private static final DeviceId OTHER_DEVICE_ID = new DeviceId("TL:2");
+
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final InMemoryReturnTokenRepository returnTokenRepository = new InMemoryReturnTokenRepository();
+    private final InMemoryReturnTokenLookupFailureRepository lookupFailureRepository =
+            new InMemoryReturnTokenLookupFailureRepository();
     private final List<DomainEvent> publishedEvents = new ArrayList<>();
     private final ReturnTokenService returnTokenService = new ReturnTokenService(returnTokenRepository,
             new ReturnTokenFactory(clock, LIFETIME, new ReturnTokenCodeGenerator(), CODE_HASHER), CODE_HASHER,
-            publishedEvents::add, clock, MAX_FAILED_ATTEMPTS);
+            publishedEvents::add, clock, MAX_FAILED_ATTEMPTS, lookupFailureRepository, LOOKUP_POLICY);
 
     @Test
     void shouldReturnCodeAndStoreOnlyDigestWhenSigning() {
@@ -61,6 +80,26 @@ class ReturnTokenServiceTest {
         assertThat(response.code().value()).matches("\\d{6}");
         assertThat(response.returnToken().getTokenDigest()).isEqualTo(CODE_HASHER.hash(response.code()));
         assertThat(publishedEventTypes()).containsExactly(ReturnTokenIssued.class);
+    }
+
+    @Test
+    void shouldIssueCodeUniqueWithinDepartment() {
+        final Deque<String> codes = new ArrayDeque<>(List.of(CODE.value(), OTHER_CODE.value()));
+        final ReturnTokenService service = new ReturnTokenService(returnTokenRepository,
+                new ReturnTokenFactory(clock, LIFETIME, new ReturnTokenCodeGenerator() {
+                    @Override
+                    public ReturnTokenCode generate() {
+                        return new ReturnTokenCode(codes.poll());
+                    }
+                }, CODE_HASHER), CODE_HASHER, publishedEvents::add, clock, MAX_FAILED_ATTEMPTS,
+                lookupFailureRepository, LOOKUP_POLICY);
+        returnTokenRepository.createOrUpdate(ReturnTokenFixture.issued(OTHER_SHIPMENT_ID, CODE, NOW.plusSeconds(60)));
+
+        final ReturnPackageResponse response = service.sign(
+                new ReturnPackageRequest(SHIPMENT_ID, DEPARTMENT_ID, DeliveryStatus.RETURN, false), OPERATOR_ID,
+                USER_ID);
+
+        assertThat(response.returnToken().getTokenDigest()).isEqualTo(CODE_HASHER.hash(OTHER_CODE));
     }
 
     @Test
@@ -214,6 +253,125 @@ class ReturnTokenServiceTest {
         returnTokenService.revokeAll(command);
 
         assertThat(publishedEvents).isEmpty();
+    }
+
+    @Test
+    void shouldFindActiveTokenInCallerDepartment() {
+        final ReturnToken returnToken = ReturnTokenFixture.issued();
+        returnTokenRepository.createOrUpdate(returnToken);
+
+        final ReturnTokenLookup lookup = returnTokenService.lookup(lookupCommand(CODE, DEPARTMENT_ID, USER_ID,
+                DEVICE_ID));
+
+        assertThat(lookup.outcome()).isEqualTo(ReturnTokenLookupOutcome.FOUND);
+        assertThat(lookup.shipmentId()).isEqualTo(SHIPMENT_ID);
+        assertThat(returnToken.getFailedAttempts()).isZero();
+        assertThat(returnToken.getStatus()).isEqualTo(ReturnTokenStatus.ISSUED);
+        assertThat(lookupFailureRepository.all()).isEmpty();
+    }
+
+    @Test
+    void shouldNotFindTokenFromOtherDepartment() {
+        returnTokenRepository.createOrUpdate(ReturnTokenFixture.issued());
+
+        final ReturnTokenLookup lookup = returnTokenService.lookup(lookupCommand(CODE, new DepartmentId(99L),
+                USER_ID, DEVICE_ID));
+
+        assertThat(lookup.outcome()).isEqualTo(ReturnTokenLookupOutcome.NOT_FOUND);
+        assertThat(lookup.shipmentId()).isNull();
+        assertThat(lookupFailureRepository.all()).containsExactly(
+                new InMemoryReturnTokenLookupFailureRepository.Failure(USER_ID, DEVICE_ID, OPERATOR_ID, NOW));
+    }
+
+    @Test
+    void shouldNotFindExpiredTokenWithoutCountingFailure() {
+        returnTokenRepository.createOrUpdate(ReturnTokenFixture.issued(SHIPMENT_ID, CODE, NOW));
+
+        final ReturnTokenLookup lookup = returnTokenService.lookup(lookupCommand(CODE, DEPARTMENT_ID, USER_ID,
+                DEVICE_ID));
+
+        assertThat(lookup.outcome()).isEqualTo(ReturnTokenLookupOutcome.NOT_FOUND);
+        assertThat(lookup.shipmentId()).isNull();
+        assertThat(lookupFailureRepository.all()).isEmpty();
+    }
+
+    @Test
+    void shouldRecordFailureByUserOnlyWhenDeviceIsBlank() {
+        final ReturnTokenLookup lookup = returnTokenService.lookup(lookupCommand(CODE, DEPARTMENT_ID, USER_ID, new DeviceId(" ")));
+
+        assertThat(lookup.outcome()).isEqualTo(ReturnTokenLookupOutcome.NOT_FOUND);
+        assertThat(lookupFailureRepository.all()).containsExactly(
+                new InMemoryReturnTokenLookupFailureRepository.Failure(USER_ID, null, OPERATOR_ID, NOW));
+    }
+
+    @Test
+    void shouldReportAlreadyRedeemedWithoutCountingFailure() {
+        final ReturnToken returnToken = ReturnTokenFixture.issued();
+        returnToken.redeem(SHIPMENT_ID, ReturnTokenFixture.digest(CODE), NOW, USER_ID);
+        returnTokenRepository.createOrUpdate(returnToken);
+
+        final ReturnTokenLookup lookup = returnTokenService.lookup(lookupCommand(CODE, DEPARTMENT_ID, USER_ID,
+                DEVICE_ID));
+
+        assertThat(lookup.outcome()).isEqualTo(ReturnTokenLookupOutcome.ALREADY_REDEEMED);
+        assertThat(lookup.shipmentId()).isNull();
+        assertThat(lookupFailureRepository.all()).isEmpty();
+    }
+
+    @Test
+    void shouldRefuseAfterFiveFailuresByUser() {
+        returnTokenRepository.createOrUpdate(ReturnTokenFixture.issued());
+        recordFailures(5, USER_ID, OTHER_DEVICE_ID, NOW.minusSeconds(60));
+
+        final ReturnTokenLookup lookup = lookupWithoutHashing(lookupCommand(CODE, DEPARTMENT_ID, USER_ID,
+                DEVICE_ID));
+
+        assertThat(lookup.outcome()).isEqualTo(ReturnTokenLookupOutcome.TOO_MANY_ATTEMPTS);
+        assertThat(lookupFailureRepository.all()).hasSize(5);
+    }
+
+    @Test
+    void shouldRefuseAfterFiveFailuresByDevice() {
+        returnTokenRepository.createOrUpdate(ReturnTokenFixture.issued());
+        recordFailures(5, new UserId(99L), DEVICE_ID, NOW.minusSeconds(60));
+
+        final ReturnTokenLookup lookup = lookupWithoutHashing(lookupCommand(CODE, DEPARTMENT_ID, USER_ID,
+                DEVICE_ID));
+
+        assertThat(lookup.outcome()).isEqualTo(ReturnTokenLookupOutcome.TOO_MANY_ATTEMPTS);
+        assertThat(lookupFailureRepository.all()).hasSize(5);
+    }
+
+    @Test
+    void shouldForgetFailuresOlderThanWindow() {
+        returnTokenRepository.createOrUpdate(ReturnTokenFixture.issued());
+        recordFailures(5, USER_ID, DEVICE_ID, NOW.minus(Duration.ofMinutes(16)));
+
+        final ReturnTokenLookup lookup = returnTokenService.lookup(lookupCommand(CODE, DEPARTMENT_ID, USER_ID,
+                DEVICE_ID));
+
+        assertThat(lookup.outcome()).isEqualTo(ReturnTokenLookupOutcome.FOUND);
+    }
+
+    private void recordFailures(final int count, final UserId userId, final DeviceId deviceId,
+                                final Instant failedAt) {
+        for (int index = 0; index < count; index++) {
+            lookupFailureRepository.record(userId, deviceId, OPERATOR_ID, failedAt);
+        }
+    }
+
+    private ReturnTokenLookup lookupWithoutHashing(final ReturnTokenLookupCommand command) {
+        final ReturnTokenService service = new ReturnTokenService(returnTokenRepository,
+                new ReturnTokenFactory(clock, LIFETIME, new ReturnTokenCodeGenerator(), CODE_HASHER),
+                code -> {
+                    throw new AssertionError("Code must not be checked");
+                }, publishedEvents::add, clock, MAX_FAILED_ATTEMPTS, lookupFailureRepository, LOOKUP_POLICY);
+        return service.lookup(command);
+    }
+
+    private ReturnTokenLookupCommand lookupCommand(final ReturnTokenCode code, final DepartmentId departmentId,
+                                                   final UserId userId, final DeviceId deviceId) {
+        return new ReturnTokenLookupCommand(code, departmentId, OPERATOR_ID, userId, deviceId);
     }
 
     private ReturnPackageResponse sign() {

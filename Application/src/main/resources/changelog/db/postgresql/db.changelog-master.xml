@@ -172,4 +172,14 @@
     <include file="changes/2026-12-09-return-request-code.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-09-return-request-mail-templates.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-09-return-processing-operator.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-13-operator-require-handover-token.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-13-handover-code-mail-templates.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-16-communication-log-exchange-details.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-17-delivery-history-unique-event.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-18-supplier-inherited-label-setting.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-18-operator-recipient-contact-settings-removed.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-19-operator-duplicate-tracking-setting-removed.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-20-delivery-missed-details-operator-and-unique-attempt.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-20-delivery-step-handover-place.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-20-delivered-mail-handover-receipt.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

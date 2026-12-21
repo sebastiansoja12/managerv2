@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-13-operator-require-handover-token" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="operator_configurations" columnName="shipment_require_delivery_token"/>
+        </preConditions>
+        <renameColumn tableName="operator_configurations" oldColumnName="shipment_require_delivery_token"
+                      newColumnName="shipment_require_handover_token" columnDataType="BOOLEAN"/>
+    </changeSet>
+
+    <changeSet id="2026-12-13-operator-require-handover-token-aud" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="operator_configurations_aud" columnName="shipment_require_delivery_token"/>
+        </preConditions>
+        <renameColumn tableName="operator_configurations_aud" oldColumnName="shipment_require_delivery_token"
+                      newColumnName="shipment_require_handover_token" columnDataType="BOOLEAN"/>
+    </changeSet>
+</databaseChangeLog>

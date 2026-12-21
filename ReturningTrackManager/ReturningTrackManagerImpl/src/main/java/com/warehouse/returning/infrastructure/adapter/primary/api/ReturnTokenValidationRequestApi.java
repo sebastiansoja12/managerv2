@@ -1,4 +1,6 @@
 package com.warehouse.returning.infrastructure.adapter.primary.api;
 
-public record ReturnTokenValidationRequestApi(Long shipmentId, String returnToken) {
+import java.util.UUID;
+
+public record ReturnTokenValidationRequestApi(Long shipmentId, String returnToken, UUID processId) {
 }

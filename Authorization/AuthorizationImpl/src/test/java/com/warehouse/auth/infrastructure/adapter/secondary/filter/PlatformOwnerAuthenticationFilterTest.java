@@ -4,8 +4,8 @@ import com.warehouse.auth.configuration.ApiExposureProperties;
 import com.warehouse.auth.configuration.AuthCookieService;
 import com.warehouse.auth.configuration.AuthProperties;
 import com.warehouse.auth.domain.model.PlatformOwner;
-import com.warehouse.auth.domain.port.primary.PlatformOwnerAuthenticationPort;
-import com.warehouse.auth.domain.provider.JwtProvider;
+import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPort;
+import com.warehouse.auth.configuration.JwtProvider;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
@@ -24,6 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import com.warehouse.auth.domain.model.PlatformOwnerFactory;
+import java.time.Clock;
 
 class PlatformOwnerAuthenticationFilterTest {
 
@@ -39,7 +41,7 @@ class PlatformOwnerAuthenticationFilterTest {
         filter = new PlatformOwnerAuthenticationFilter(platformOwnerAuthenticationPort,
                 new AuthCookieService(authProperties, new JwtProvider()), new ApiExposureProperties());
         when(platformOwnerAuthenticationPort.authenticate(PLATFORM_TOKEN)).thenReturn(Optional.of(
-                PlatformOwner.create(new PlatformOwnerId(3L), "owner", "encoded", "Platform", "Owner", "owner@test.pl")));
+                new PlatformOwnerFactory(Clock.systemUTC()).create(new PlatformOwnerId(3L), "owner", "encoded", "Platform", "Owner", "owner@test.pl")));
         SecurityContextHolder.clearContext();
     }
 

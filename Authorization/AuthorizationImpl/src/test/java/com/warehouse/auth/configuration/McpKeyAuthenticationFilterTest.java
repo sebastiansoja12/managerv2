@@ -6,11 +6,10 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.provider.ApiKeyProvider;
-import com.warehouse.auth.domain.service.ApiEncoderImpl;
-import com.warehouse.auth.domain.service.ApiKeyEncoder;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.service.ApiEncoderImpl;
+import com.warehouse.auth.application.service.ApiKeyEncoder;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
@@ -47,11 +46,11 @@ class McpKeyAuthenticationFilterTest {
 
     private final McpAccessPort accessPort = mock(McpAccessPort.class);
     private final McpKeyPort mcpKeyPort = mock(McpKeyPort.class);
-    private final UserService userService = mock(UserService.class);
+    private final UserPort userPort = mock(UserPort.class);
     private final OperatorAccessPolicy operatorAccessPolicy = mock(OperatorAccessPolicy.class);
     private final ApiKeyEncoder apiKeyEncoder = apiKeyEncoder();
     private final ApiExposureProperties apiExposureProperties = new ApiExposureProperties();
-    private final McpKeyAuthenticationFilter filter = new McpKeyAuthenticationFilter(mcpKeyPort, userService,
+    private final McpKeyAuthenticationFilter filter = new McpKeyAuthenticationFilter(mcpKeyPort, userPort,
             operatorAccessPolicy, apiKeyEncoder, apiExposureProperties, accessPort);
 
     @BeforeEach
@@ -119,7 +118,7 @@ class McpKeyAuthenticationFilterTest {
         assertThat(chainCalled.get()).isFalse();
         assertThat(response.getStatus()).isEqualTo(401);
         assertThat(response.getHeader(HttpHeaders.WWW_AUTHENTICATE)).isEqualTo(McpKeyAuthenticationFilter.BEARER_REALM);
-        verifyNoInteractions(mcpKeyPort, userService, operatorAccessPolicy);
+        verifyNoInteractions(mcpKeyPort, userPort, operatorAccessPolicy);
     }
 
     @Test
@@ -177,7 +176,7 @@ class McpKeyAuthenticationFilterTest {
         });
 
         assertThat(response.getStatus()).isEqualTo(401);
-        verifyNoInteractions(mcpKeyPort, userService);
+        verifyNoInteractions(mcpKeyPort, userPort);
     }
 
     @Test
@@ -185,7 +184,7 @@ class McpKeyAuthenticationFilterTest {
         apiExposureProperties.setMcpLegacyApiKeyEnabled(true);
         final OrganizationUser user = userWithMcpKey(null);
         user.issueApiKey(hash(LEGACY_API_KEY), ISSUED_AT);
-        when(userService.findByApiKeyHash(hash(LEGACY_API_KEY))).thenReturn(Optional.of(user));
+        when(userPort.findByApiKeyHash(hash(LEGACY_API_KEY))).thenReturn(Optional.of(user));
         when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(true);
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean chainCalled = new AtomicBoolean(false);
@@ -203,7 +202,7 @@ class McpKeyAuthenticationFilterTest {
                 "faktury@sklep.pl", OrganizationUser.Role.BUSINESS_CUSTOMER, new DepartmentId(10L), null);
         user.assignOperator(OPERATOR_ID);
         user.issueApiKey(hash(LEGACY_API_KEY), ISSUED_AT);
-        when(userService.findByApiKeyHash(hash(LEGACY_API_KEY))).thenReturn(Optional.of(user));
+        when(userPort.findByApiKeyHash(hash(LEGACY_API_KEY))).thenReturn(Optional.of(user));
         when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(true);
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean chainCalled = new AtomicBoolean(false);
@@ -217,7 +216,7 @@ class McpKeyAuthenticationFilterTest {
     private void givenActiveMcpKey(final OrganizationUser user) {
         when(mcpKeyPort.authenticate(SECRET)).thenReturn(Optional.of(
                 new McpKeyAuthentication(MCP_KEY_ID, USER_ID, OPERATOR_ID, ISSUED_AT)));
-        when(userService.findByIdInOperator(USER_ID, OPERATOR_ID)).thenReturn(Optional.of(user));
+        when(userPort.findUserInOperator(USER_ID, OPERATOR_ID)).thenReturn(Optional.of(user));
         when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(true);
     }
 

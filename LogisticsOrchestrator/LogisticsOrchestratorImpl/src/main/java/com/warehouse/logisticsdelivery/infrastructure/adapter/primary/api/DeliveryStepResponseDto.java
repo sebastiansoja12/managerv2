@@ -2,6 +2,8 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api;
 
 import java.time.LocalDateTime;
 
+import com.warehouse.commonassets.enumeration.HandoverPlace;
+
 public record DeliveryStepResponseDto(int stepNumber,
                                       LocalDateTime attemptedAt,
                                       String outcome,
@@ -13,5 +15,8 @@ public record DeliveryStepResponseDto(int stepNumber,
                                       String signatureId,
                                       String comment,
                                       String commentCode,
-                                      String failureReason) {
+                                      String failureReason,
+                                      HandoverPlace handoverPlace,
+                                      String handoverReceivedBy,
+                                      String handoverNote) {
 }

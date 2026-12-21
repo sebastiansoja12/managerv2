@@ -5,11 +5,11 @@ import com.warehouse.organisationstructure.api.dto.CreateOperatorApiRequest;
 import com.warehouse.organisationstructure.api.dto.FirstDepartmentDto;
 import com.warehouse.organisationstructure.api.dto.OperatorGeocodingConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.UpdateOperatorApiRequest;
-import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.model.OperatorStatus;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.CreateOperatorCommand;
+import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorGeocodingConfiguration;
-import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
+import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.mapper.OperatorConfigurationDtoMapper;
 
 public final class OperatorRequestMapper {
 
@@ -34,7 +34,7 @@ public final class OperatorRequestMapper {
                 request.contractStartDate(),
                 request.contractEndDate(),
                 request.foundedDate(),
-                OperatorMapper.toModelConfiguration(request.configuration()),
+                OperatorConfigurationDtoMapper.toModelConfiguration(request.configuration()),
                 toGeocodingConfiguration(request.geocodingConfiguration()),
                 toFirstDepartment(request.firstDepartment())
         );
@@ -52,7 +52,7 @@ public final class OperatorRequestMapper {
                 request.contractStartDate(),
                 request.contractEndDate(),
                 request.foundedDate(),
-                OperatorMapper.toModelConfiguration(request.configuration()),
+                OperatorConfigurationDtoMapper.toModelConfiguration(request.configuration()),
                 request.status() == null ? OperatorStatus.ACTIVE : OperatorStatus.valueOf(request.status().name())
         );
     }

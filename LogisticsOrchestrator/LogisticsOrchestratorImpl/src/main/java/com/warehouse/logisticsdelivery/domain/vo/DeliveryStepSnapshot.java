@@ -27,5 +27,6 @@ public record DeliveryStepSnapshot(DeliveryStepId id,
                                    String comment,
                                    DeliveryCommentCode commentCode,
                                    String failureReason,
-                                   String token) {
+                                   String token,
+                                   HandoverReceipt handoverReceipt) {
 }

@@ -1,10 +1,13 @@
 package com.warehouse.logistics.infrastructure.adapter.primary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -17,6 +20,7 @@ import static org.mockito.Mockito.when;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
@@ -32,9 +36,14 @@ import com.warehouse.process.infrastructure.event.ProcessResponseChangedEvent;
 import com.warehouse.terminal.DeviceInformation;
 import com.warehouse.terminal.jaxb.DeviceType;
 import com.warehouse.terminal.jaxb.DeviceUserTypeEnum;
+import com.warehouse.terminal.jaxb.HandoverDetailType;
+import com.warehouse.terminal.jaxb.HandoverDetailsType;
+import com.warehouse.terminal.jaxb.HandoverRequest;
+import com.warehouse.terminal.jaxb.HandoverResponse;
 import com.warehouse.terminal.jaxb.MissedRequest;
 import com.warehouse.terminal.jaxb.MissedResponse;
 import com.warehouse.xmlconverter.XmlToStringService;
+import com.warehouse.xmlconverter.XmlToStringServiceImpl;
 
 class TerminalProcessExecutorTest {
 
@@ -47,7 +56,8 @@ class TerminalProcessExecutorTest {
     private final XmlToStringService xmlToStringService = mock(XmlToStringService.class);
 
     private final TerminalProcessExecutor executor = new TerminalProcessExecutor(processInitializerPort,
-            deviceValidatorPort, deviceAgentPort, processHubEventPublisher, xmlToStringService);
+            deviceValidatorPort, deviceAgentPort, processHubEventPublisher, xmlToStringService,
+            new TerminalRequestLogFormatter(xmlToStringService));
 
     @Test
     void shouldRunCommonFlowAroundHandlerAndPublishResponse() {
@@ -96,6 +106,37 @@ class TerminalProcessExecutorTest {
         verify(processHubEventPublisher, never()).publish(any(ProcessResponseChangedEvent.class));
     }
 
+    @Test
+    void shouldInitializeProcessWithMaskedRequest() {
+        final XmlToStringService realXmlToStringService = new XmlToStringServiceImpl();
+        final TerminalProcessExecutor handoverExecutor = new TerminalProcessExecutor(processInitializerPort,
+                deviceValidatorPort, deviceAgentPort, processHubEventPublisher, realXmlToStringService,
+                new TerminalRequestLogFormatter(realXmlToStringService));
+        final HandoverDetailType emptyCodeDetail = new HandoverDetailType();
+        emptyCodeDetail.setTrackingNumber("TRK-001");
+        emptyCodeDetail.setHandoverCode("");
+        final HandoverDetailType handoverDetail = new HandoverDetailType();
+        handoverDetail.setTrackingNumber("TRK-002");
+        handoverDetail.setHandoverCode("123456");
+        final HandoverDetailsType handoverDetails = new HandoverDetailsType();
+        handoverDetails.getHandoverDetail().add(emptyCodeDetail);
+        handoverDetails.getHandoverDetail().add(handoverDetail);
+        final HandoverRequest request = new HandoverRequest();
+        request.setDeviceInformation(device());
+        request.setHandoverDetails(handoverDetails);
+        when(processInitializerPort.initializeProcess(any(DeviceInformation.class), anyString())).thenReturn(PROCESS_ID);
+
+        handoverExecutor.execute(request, new HandoverRecordingHandler());
+
+        final ArgumentCaptor<String> storedRequest = ArgumentCaptor.forClass(String.class);
+        verify(processInitializerPort).initializeProcess(any(DeviceInformation.class), storedRequest.capture());
+        assertFalse(storedRequest.getValue().contains("123456"));
+        assertTrue(storedRequest.getValue().contains("HandoverCode>******</"));
+        assertTrue(storedRequest.getValue().contains("TRK-001"));
+        assertTrue(storedRequest.getValue().contains("TRK-002"));
+        assertEquals("123456", handoverDetail.getHandoverCode());
+    }
+
     private static DeviceType device() {
         final DeviceType device = new DeviceType();
         device.setDeviceID("TL:1");
@@ -105,6 +146,19 @@ class TerminalProcessExecutorTest {
         device.setDeviceType("TERMINAL");
         device.setDeviceUserType(DeviceUserTypeEnum.SUPPLIER);
         return device;
+    }
+
+    private static final class HandoverRecordingHandler implements TerminalProcessHandler<HandoverRequest, HandoverResponse> {
+
+        @Override
+        public ProcessType processType() {
+            return ProcessType.HANDOVER;
+        }
+
+        @Override
+        public HandoverResponse handle(final TerminalProcessContext context, final HandoverRequest request) {
+            return new HandoverResponse();
+        }
     }
 
     private static final class RecordingHandler implements TerminalProcessHandler<MissedRequest, MissedResponse> {

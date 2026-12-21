@@ -1,10 +1,10 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary;
 
 import com.warehouse.organisationstructure.OperatorTestFixtures;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CommunicationConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.FleetConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.RegionalConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.CommunicationConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.FleetConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.RegionalConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache.OperatorConfigurationCache;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.OperatorConfigurationEntity;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.mapper.OperatorConfigurationMapper;

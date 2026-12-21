@@ -10,11 +10,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.returning.ReturnTokenServiceStub;
 import com.warehouse.returning.application.service.ReturnProcessingFixture;
+import com.warehouse.returning.application.service.ReturnLookupService;
 import com.warehouse.returning.application.service.ReturnProcessingService;
 import com.warehouse.returning.application.service.ReturnRegistrationService;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
@@ -23,14 +25,17 @@ import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnPackageRequest;
 import com.warehouse.returning.domain.model.ReturnRequest;
 import com.warehouse.returning.domain.model.ReturnStatus;
+import com.warehouse.returning.domain.port.secondary.ProcessCommunicationServicePort;
 import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
 import com.warehouse.returning.domain.service.ReturnPackageIdGenerator;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.ProcessId;
 import com.warehouse.returning.domain.vo.ProcessReturn;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.domain.vo.ReturnResponse;
+import com.warehouse.returning.domain.vo.ReturnTokenValidation;
 import com.warehouse.returning.domain.vo.ShipmentId;
 import com.warehouse.returning.domain.vo.UserId;
 
@@ -43,8 +48,23 @@ class ReturnPortImplTest {
     private final ReturnProcessingService returnProcessingService = mock(ReturnProcessingService.class);
     private final ReturnTokenServicePort returnTokenServicePort = new ReturnTokenServiceStub();
     private final ReturnRegistrationService returnRegistrationService = mock(ReturnRegistrationService.class);
+    private final ProcessCommunicationServicePort processCommunicationServicePort =
+            mock(ProcessCommunicationServicePort.class);
     private final ReturnPortImpl returnPort = new ReturnPortImpl(returnRepository, returnPackageIdGenerator, returnProcessingService,
-            returnTokenServicePort, returnRegistrationService);
+            returnTokenServicePort, returnRegistrationService, processCommunicationServicePort,
+            mock(ReturnLookupService.class));
+
+    @Test
+    void shouldRecordRedemptionForProcess() {
+        final ProcessId processId = new ProcessId(UUID.fromString("6f1c2b8e-3d4a-4f5b-9c6d-7e8f9a0b1c2d"));
+
+        final ReturnTokenValidation validation = returnPort.validateReturnToken(processId, NEW_SHIPMENT_ID,
+                ReturnTokenServiceStub.RETURN_TOKEN);
+
+        assertThat(validation).isEqualTo(ReturnTokenValidation.valid(NEW_SHIPMENT_ID));
+        verify(processCommunicationServicePort).recordRedemption(processId, NEW_SHIPMENT_ID,
+                ReturnTokenServiceStub.RETURN_TOKEN, validation);
+    }
 
     @Test
     void shouldReturnIssuedTokenForNewReturnAndNoneForExistingOne() {

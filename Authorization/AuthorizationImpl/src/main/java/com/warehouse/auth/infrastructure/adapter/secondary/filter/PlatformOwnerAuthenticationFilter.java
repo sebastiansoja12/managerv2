@@ -2,7 +2,7 @@ package com.warehouse.auth.infrastructure.adapter.secondary.filter;
 
 import com.warehouse.auth.configuration.ApiExposureProperties;
 import com.warehouse.auth.configuration.AuthCookieService;
-import com.warehouse.auth.domain.port.primary.PlatformOwnerAuthenticationPort;
+import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPort;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -8,17 +8,15 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.port.primary.PlatformOwnerAuthenticationPort;
-import com.warehouse.auth.domain.port.secondary.DepartmentServicePort;
-import com.warehouse.auth.domain.provider.ApiKeyProvider;
-import com.warehouse.auth.domain.provider.JwtProvider;
-import com.warehouse.auth.domain.service.ApiEncoderImpl;
-import com.warehouse.auth.domain.service.ApiKeyEncoder;
-import com.warehouse.auth.domain.service.DepartmentService;
-import com.warehouse.auth.domain.service.JwtService;
+import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPort;
+import com.warehouse.auth.application.port.secondary.DepartmentServicePort;
+import com.warehouse.auth.application.service.ApiEncoderImpl;
+import com.warehouse.auth.application.service.ApiKeyEncoder;
+import com.warehouse.auth.application.service.DepartmentService;
+import com.warehouse.auth.application.service.JwtService;
 import com.warehouse.auth.domain.service.LoginThrottle;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.auth.infrastructure.adapter.secondary.UserReadRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticationFilter;
@@ -59,18 +57,18 @@ class ExternalSecurityConfigurationTest {
     private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
 
     private final Filter springSecurityFilterChain;
-    private final UserService userService;
+    private final UserPort userPort;
     private final OperatorAccessPolicy operatorAccessPolicy;
     private final JwtService jwtService;
     private final ApiKeyEncoder apiKeyEncoder;
 
     ExternalSecurityConfigurationTest(@Qualifier("springSecurityFilterChain") final Filter springSecurityFilterChain,
-                                      final UserService userService,
+                                      final UserPort userPort,
                                       final OperatorAccessPolicy operatorAccessPolicy,
                                       final JwtService jwtService,
                                       final ApiKeyEncoder apiKeyEncoder) {
         this.springSecurityFilterChain = springSecurityFilterChain;
-        this.userService = userService;
+        this.userPort = userPort;
         this.operatorAccessPolicy = operatorAccessPolicy;
         this.jwtService = jwtService;
         this.apiKeyEncoder = apiKeyEncoder;
@@ -78,12 +76,12 @@ class ExternalSecurityConfigurationTest {
 
     @BeforeEach
     void setUp() {
-        reset(userService, operatorAccessPolicy, jwtService);
+        reset(userPort, operatorAccessPolicy, jwtService);
         final OrganizationUser shop = user(new UserId(7L), "shop-1234567890",
                 OrganizationUser.Role.BUSINESS_CUSTOMER, SHOP_API_KEY);
         final OrganizationUser admin = user(new UserId(8L), "admin", OrganizationUser.Role.ADMIN, ADMIN_API_KEY);
-        when(userService.findByApiKeyHash(hash(SHOP_API_KEY))).thenReturn(Optional.of(shop));
-        when(userService.findByApiKeyHash(hash(ADMIN_API_KEY))).thenReturn(Optional.of(admin));
+        when(userPort.findByApiKeyHash(hash(SHOP_API_KEY))).thenReturn(Optional.of(shop));
+        when(userPort.findByApiKeyHash(hash(ADMIN_API_KEY))).thenReturn(Optional.of(admin));
         when(operatorAccessPolicy.allowsAccess(any(), any(), anyBoolean())).thenReturn(true);
         givenJwt(SHOP_JWT, shop);
         givenJwt(ADMIN_JWT, admin);
@@ -209,7 +207,7 @@ class ExternalSecurityConfigurationTest {
 
     private void givenJwt(final String jwt, final OrganizationUser user) {
         when(jwtService.extractUsername(jwt)).thenReturn(user.getUsername());
-        when(userService.findUser(user.getUsername())).thenReturn(user);
+        when(userPort.findUser(user.getUsername())).thenReturn(user);
         when(jwtService.extractImpersonation(jwt)).thenReturn(Optional.empty());
         when(jwtService.isTokenValid(jwt, user)).thenReturn(true);
         when(jwtService.extractIssuedAt(jwt)).thenReturn(Optional.of(ISSUED_AT));
@@ -234,8 +232,8 @@ class ExternalSecurityConfigurationTest {
     static class TestSecurityConfiguration {
 
         @Bean
-        UserService userService() {
-            return mock(UserService.class);
+        UserPort userPort() {
+            return mock(UserPort.class);
         }
 
         @Bean
@@ -282,11 +280,11 @@ class ExternalSecurityConfigurationTest {
 
         @Bean
         JwtAuthenticationFilter jwtAuthenticationFilter(final JwtService jwtService,
-                                                        final UserService userService,
+                                                        final UserPort userPort,
                                                         final AuthCookieService authCookieService,
                                                         final OperatorAccessPolicy operatorAccessPolicy,
                                                         final ApiExposureProperties apiExposureProperties) {
-            return new JwtAuthenticationFilter(jwtService, userService, authCookieService,
+            return new JwtAuthenticationFilter(jwtService, userPort, authCookieService,
                     mock(PlatformOwnerAuthenticationPort.class), operatorAccessPolicy, apiExposureProperties,
                     new DepartmentService(mock(DepartmentServicePort.class)));
         }

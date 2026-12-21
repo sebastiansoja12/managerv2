@@ -5,6 +5,8 @@ import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.identificator.VehicleId;
 
 import java.time.LocalDateTime;
 
@@ -28,6 +30,9 @@ public record DeliveryEventData(
         @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDateTime plannedAt,
         @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDateTime deliveredAt,
         int stepCount,
-        DeliveryStepEventData lastStep
+        DeliveryStepEventData lastStep,
+        SupplierId supplierId,
+        VehicleId vehicleId,
+        String instructions
 ) {
 }

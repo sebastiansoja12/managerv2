@@ -1,5 +1,6 @@
 package com.warehouse.logisticsdelivery.application.port.secondary;
 
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.DepartmentId;
@@ -25,7 +26,7 @@ public interface ShipmentServicePort {
 
     Set<ShipmentId> findCanceled(final Collection<ShipmentId> shipmentIds);
 
-    void markDelivered(final ShipmentId shipmentId);
+    void markDelivered(final ShipmentId shipmentId, final HandoverReceipt handoverReceipt);
 
     Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds);
 }

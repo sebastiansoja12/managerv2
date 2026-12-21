@@ -6,11 +6,10 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.provider.ApiKeyProvider;
-import com.warehouse.auth.domain.service.ApiEncoderImpl;
-import com.warehouse.auth.domain.service.ApiKeyEncoder;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.service.ApiEncoderImpl;
+import com.warehouse.auth.application.service.ApiKeyEncoder;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.OperatorId;
@@ -40,11 +39,11 @@ class ExternalApiKeyAuthenticationFilterTest {
     private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
     private static final DepartmentId DEPARTMENT_ID = new DepartmentId(10L);
 
-    private final UserService userService = mock(UserService.class);
+    private final UserPort userPort = mock(UserPort.class);
     private final OperatorAccessPolicy operatorAccessPolicy = mock(OperatorAccessPolicy.class);
     private final ApiKeyEncoder apiKeyEncoder = apiKeyEncoder();
     private final ApiExposureProperties apiExposureProperties = new ApiExposureProperties();
-    private final ExternalApiKeyAuthenticationFilter filter = new ExternalApiKeyAuthenticationFilter(userService,
+    private final ExternalApiKeyAuthenticationFilter filter = new ExternalApiKeyAuthenticationFilter(userPort,
             operatorAccessPolicy, apiKeyEncoder, apiExposureProperties);
 
     @AfterEach
@@ -110,7 +109,7 @@ class ExternalApiKeyAuthenticationFilterTest {
 
     @Test
     void shouldRejectUnknownKey() throws Exception {
-        when(userService.findByApiKeyHash(hash("unknown"))).thenReturn(Optional.empty());
+        when(userPort.findByApiKeyHash(hash("unknown"))).thenReturn(Optional.empty());
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean reached = new AtomicBoolean(false);
 
@@ -128,14 +127,14 @@ class ExternalApiKeyAuthenticationFilterTest {
                 (servletRequest, servletResponse) -> reached.set(true));
 
         assertUnauthorized(response, reached);
-        verifyNoInteractions(userService, operatorAccessPolicy);
+        verifyNoInteractions(userPort, operatorAccessPolicy);
     }
 
     @Test
     void shouldRejectKeyThatWasNeverIssued() throws Exception {
         final OrganizationUser user = user(OrganizationUser.Role.BUSINESS_CUSTOMER);
         user.changeApiKey(hash(API_KEY));
-        when(userService.findByApiKeyHash(hash(API_KEY))).thenReturn(Optional.of(user));
+        when(userPort.findByApiKeyHash(hash(API_KEY))).thenReturn(Optional.of(user));
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean reached = new AtomicBoolean(false);
 
@@ -179,7 +178,7 @@ class ExternalApiKeyAuthenticationFilterTest {
     private OrganizationUser givenUserWithKey(final OrganizationUser.Role role) {
         final OrganizationUser user = user(role);
         user.issueApiKey(hash(API_KEY), ISSUED_AT);
-        when(userService.findByApiKeyHash(hash(API_KEY))).thenReturn(Optional.of(user));
+        when(userPort.findByApiKeyHash(hash(API_KEY))).thenReturn(Optional.of(user));
         when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(true);
         return user;
     }

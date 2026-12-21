@@ -10,10 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.organisationstructure.OperatorTestFixtures;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.LabelFormat;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberDateFormat;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberPrefixMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.LabelFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberDateFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberPrefixMode;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.OperatorConfigurationEntity;
 
 class OperatorConfigurationMapperTest {
@@ -32,7 +32,7 @@ class OperatorConfigurationMapperTest {
         assertTrue(configuration.isEnabled(Feature.INSURANCE));
         assertEquals(31.5, configuration.getShipmentLimits().getMaxWeight());
         assertFalse(configuration.getShipmentLimits().isAllowOversized());
-        assertTrue(configuration.getShipmentConfiguration().getValidationConfiguration().isRequireRecipientPhone());
+        assertTrue(configuration.getShipmentConfiguration().getValidationConfiguration().isValidateAddressData());
         assertEquals(LabelFormat.PDF_A6,
                 configuration.getShipmentConfiguration().getLabelConfiguration().getLabelFormat());
         assertEquals(TrackingNumberPrefixMode.CUSTOM,

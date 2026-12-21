@@ -3,6 +3,7 @@ package com.warehouse.tracking.infrastructure.adapter.primary.api;
 import java.util.Map;
 import java.util.Set;
 
+import com.warehouse.tracking.application.port.primary.result.TrackingIntegrationResult;
 import com.warehouse.tracking.domain.enumeration.TrackingProviderId;
 import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
 import com.warehouse.tracking.domain.model.TrackingIntegrationDefinition;
@@ -14,6 +15,10 @@ public record TrackingIntegrationApiResponse(TrackingProviderId provider,
                                              boolean enabled,
                                              Map<String, String> values,
                                              Set<String> configuredSecretFields) {
+
+    public static TrackingIntegrationApiResponse from(final TrackingIntegrationResult result) {
+        return from(result.definition(), result.configuration());
+    }
 
     public static TrackingIntegrationApiResponse from(final TrackingIntegrationDefinition definition,
                                                       final TrackingIntegrationConfiguration configuration) {

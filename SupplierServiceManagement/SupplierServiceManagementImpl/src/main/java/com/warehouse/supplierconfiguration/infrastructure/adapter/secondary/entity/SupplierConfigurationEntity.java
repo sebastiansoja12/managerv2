@@ -5,7 +5,7 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.BelongsToOperator;
 import com.warehouse.supplierconfiguration.domain.enumeration.LabelFormat;
 import com.warehouse.supplierconfiguration.domain.enumeration.ShipmentSortOrder;
-import com.warehouse.supplierconfiguration.domain.enumeration.SupplierSetting;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;

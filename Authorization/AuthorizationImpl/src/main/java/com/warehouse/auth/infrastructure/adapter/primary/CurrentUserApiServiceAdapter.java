@@ -2,8 +2,8 @@ package com.warehouse.auth.infrastructure.adapter.primary;
 
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.port.primary.CurrentUserAuthenticationPort;
-import com.warehouse.auth.domain.vo.CurrentUserAuthentication;
+import com.warehouse.auth.application.port.primary.CurrentUserAuthenticationPort;
+import com.warehouse.auth.application.port.primary.result.CurrentUserAuthentication;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.ResponseMapper;
 import com.warehouse.auth.infrastructure.dto.CurrentUserAuthenticationDto;
 import com.warehouse.auth.infrastructure.dto.UserDto;

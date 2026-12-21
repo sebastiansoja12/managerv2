@@ -3,8 +3,7 @@ package com.warehouse.organisationstructure.operator.domain.vo;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.organisationstructure.operator.domain.model.OperatorStatus;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -22,7 +21,6 @@ public record OperatorSnapshot(
         LocalDate contractStartDate,
         LocalDate contractEndDate,
         LocalDate foundedDate,
-        OperatorConfiguration configuration,
         OperatorProvisioningDetails provisioningDetails,
         OperatorStatus status,
         Instant createdAt,

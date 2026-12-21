@@ -14,7 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.warehouse.commonassets.enumeration.ShipmentPriority;
 import com.warehouse.qrcode.domain.model.Shipment;
 import com.warehouse.qrcode.domain.vo.LabelParty;
-import com.warehouse.qrcode.domain.vo.ShipmentId;
+import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.qrcode.infrastructure.adapter.secondary.ShipmentServiceAdapter;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDimensionsDto;
@@ -32,8 +32,7 @@ class ShipmentServiceAdapterTest {
 
     @Test
     void shouldMapShipmentDocumentWithoutPersonalData() {
-        final com.warehouse.commonassets.identificator.ShipmentId shipmentId =
-                new com.warehouse.commonassets.identificator.ShipmentId(1L);
+        final ShipmentId shipmentId = new ShipmentId(1L);
         final ShipmentPartyDto sender = new ShipmentPartyDto("Jan", "Kowalski", "jan@test.pl", "111",
                 "Katowice", "40-000", "Mariacka 1", "PL");
         final ShipmentPartyDto recipient = new ShipmentPartyDto("Anna", "Nowak", "anna@test.pl", "222",
@@ -43,7 +42,7 @@ class ShipmentServiceAdapterTest {
                         sender, recipient, ShipmentPriority.HIGH, "EXPRESS",
                         new ShipmentDimensionsDto(BigDecimal.TEN, BigDecimal.TEN, BigDecimal.ONE, "CM")));
 
-        final Shipment shipment = adapter.find(new ShipmentId(1L));
+        final Shipment shipment = adapter.find(shipmentId);
 
         assertThat(shipment.shipmentId().getValue()).isEqualTo(1L);
         assertThat(shipment.trackingNumber().value()).isEqualTo("INP000000001");

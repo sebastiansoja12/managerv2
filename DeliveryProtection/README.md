@@ -8,7 +8,7 @@ The module contains four distinct domains:
 
 | Domain | Meaning | Issuer | Redemption context |
 | --- | --- | --- | --- |
-| `handovertoken` | Confirmation of delivery to the addressee or an authorized recipient | DeliveryProtection after an authorized handover request | One handover process, shipment, and recipient context |
+| `handovertoken` | Confirmation of delivery to the addressee or an authorized recipient | DeliveryProtection after the `handover-token.requested` event from ShipmentManagement | One shipment and operator |
 | `deliverytoken` | Code for the addressee to **collect** a shipment at a parcel locker or staffed pickup point | Carrier or pickup provider; DeliveryProtection stores and controls its use | One shipment, provider, collection location, and channel (`LOCKER` or `POINT`) |
 | `returntoken` | Authorization to hand a shipment back into the return flow | DeliveryProtection after a valid return request | One return operation and shipment |
 | `pickuptoken` | Code for **sending** a parcel at a parcel locker or staffed drop-off point | Carrier or pickup provider; DeliveryProtection stores and controls its use | One shipment, provider, drop-off location, and channel (`LOCKER` or `POINT`) |
@@ -47,10 +47,12 @@ flowchart LR
 
 ### HandoverToken
 
-- Issue for a concrete `ProcessId` and `ShipmentId` when DeliveryOperation reports that the shipment is ready for handover to the addressee. Existing handover requests can contain several tracking numbers and produce partial results, so token state is per shipment within the process.
-- Verify the token only for that process and shipment. Atomic `confirm` consumes it once and records the confirmation time. It does not replace a recipient signature or name when supplier policy requires them. A repeated confirmation for the same process and shipment is idempotent; another process fails.
-- Reissue revokes the previous active token. Cancellation of the recipient handover revokes it.
-- Publish `HandoverConfirmed` after persistence so DeliveryOperation can complete delivery to the addressee through its existing shipment handover flow.
+- Issue for a concrete `ShipmentId` when ShipmentManagement publishes `handover-token.requested` as the shipment goes out for delivery and the operator requires a handover token. The token is bound to the shipment, not to a `ProcessId`: the handover process does not exist yet when the code is sent. The request carries a `requestId`; the same request delivered twice yields one token and one e-mail, while sending the shipment out for delivery again produces a new request and a new token.
+- Redeem the token only for that shipment and operator through `POST /handover-tokens/redeem`. Atomic `redeem` consumes it once and records the consumption time. It does not replace a recipient signature or name when supplier policy requires them. A correct code for an already consumed token still answers `CONFIRMED`, so a courier can repeat a handover whose save failed after the code was consumed, even in a new process. Simultaneous redemptions are guarded by the version column; the loser gets HTTP 409 with an empty body.
+- The code has six digits. It is valid for `handovertoken.lifetime` (`PT24H`) counted from `requestedAt`. After `handovertoken.max-failed-attempts` (`5`) wrong codes the token is `LOCKED`.
+- Reissue is the only revocation: a newer request revokes the previous token. A request older than the latest token of the shipment is ignored.
+- The code hash needs the secret `HANDOVER_TOKEN_CODE_SECRET`; it has no default and the service does not start without it.
+- No `HandoverConfirmed` event is published: DeliveryOperation receives the redemption result synchronously and completes delivery to the addressee through its existing shipment handover flow, so nobody would consume such an event.
 
 ### DeliveryToken
 
@@ -78,7 +80,7 @@ flowchart LR
 - Identity is typed: reuse `ProcessId`, `ShipmentId`, and existing identifiers; add domain-specific identifiers only where the owning context has no suitable one. Avoid raw `Long` identifiers in domain contracts.
 - Every verification is scoped to its operation and shipment. The code alone never identifies an operation. Each domain allows at most one active token for an operation or shipment-specific provider reference.
 - Generated short codes use a cryptographically secure random generator. Store a keyed digest for verification, compare in constant time, limit failed attempts, and rate-limit the inbound endpoint. Persist only a token fingerprint in audit and integration events.
-- PickupToken and DeliveryToken codes may need redisplay to the sender or addressee. Store their recoverable value encrypted, with the encryption key outside the database; use a digest for matching. Do not put codes in logs, URLs, Kafka messages, or routine read models.
+- PickupToken and DeliveryToken codes may need redisplay to the sender or addressee. Store their recoverable value encrypted, with the encryption key outside the database; use a digest for matching. Do not put codes in logs, URLs, Kafka messages, or routine read models. The only exception is the `handover-token.issued` event, which carries the HandoverToken code to MailService so that it can e-mail the addressee; MailService does not store or log it, and the event-journal pipeline (`docker/event-journal/pipeline/events.conf`) removes the code, the raw message and the exception headers of that event, its retry and dead-letter topics and `outbox.dead` before indexing.
 - Expiry is evaluated using an injected `Clock` at use time. State transitions are `ISSUED -> CONSUMED`, `ISSUED -> REVOKED`, or `ISSUED -> LOCKED`; expiry does not require a scheduled database update. Provider confirmation for DeliveryToken and PickupToken is represented separately from local code presentation.
 - Commands carry an idempotency key. Repository writes use a version column or a conditional update so simultaneous redemptions cannot both succeed. Issuance, redemption, and outbox insert run in one transaction.
 - Caller authorization uses the existing JWT or device API-key mechanism and checks the actor's permission for the specific operation. Provider callbacks require an authenticated integration identity already supported by the platform. Public unauthenticated token verification is not part of this design.
@@ -92,7 +94,7 @@ Use one Liquibase-managed table per domain (`handover_tokens`, `delivery_tokens`
 ## Migration from the current service
 
 1. Introduce the four domain packages/ports, their persistence and endpoints without removing the current `/return-tokens` contract. Wire all four packages into component, entity, repository, and configuration scans.
-2. Integrate HandoverToken with DeliveryOperation's existing `DeliveryHandover` process and its per-shipment results. Integrate DeliveryToken with the delivery pickup-point plan and collection confirmation from the provider. Move the old supplier-protection behavior behind a compatibility adapter, and remove `DeliveryTokenMockAdapter` from production configuration. Move the existing delivery and return port interfaces out of `domain.port` into `application.port` as their callers migrate.
+2. Integrate HandoverToken with ShipmentManagement's out-for-delivery event and with DeliveryOperation's existing `DeliveryHandover` process and its per-shipment results. Integrate DeliveryToken with the delivery pickup-point plan and collection confirmation from the provider. Move the old supplier-protection behavior behind a compatibility adapter, and remove `DeliveryTokenMockAdapter` from production configuration. Move the existing delivery and return port interfaces out of `domain.port` into `application.port` as their callers migrate.
 3. Route return issuance and validation through one authority. Today DeliveryProtection issues return tokens while ReturningTrackManager also owns return-token generation and validation; choose DeliveryProtection as the authority and make ReturningTrackManager consume its result through a secondary service port. Migrate existing active return tokens without extending their validity.
 4. Migrate DeliveryOperation and other callers one at a time using compatibility adapters. Preserve response shapes during transition, then remove the old endpoints and tables in a later release after usage reaches zero.
 5. Add unit tests for all four aggregates' expiry, reissue, wrong-context rejection, lockout, and single redemption; persistence tests for concurrent redemption and active-token uniqueness; contract tests for existing clients; and provider callback idempotency tests for DeliveryToken and PickupToken.

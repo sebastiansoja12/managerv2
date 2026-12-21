@@ -83,7 +83,11 @@
     <xs:element name="MissedResponse">
         <xs:complexType>
             <xs:complexContent>
-                <xs:extension base="ProcessResponseType"/>
+                <xs:extension base="ProcessResponseType">
+                    <xs:sequence>
+                        <xs:element name="DeliveryMissedResponseDetails" type="DeliveryMissedResponseDetailsType" minOccurs="0"/>
+                    </xs:sequence>
+                </xs:extension>
             </xs:complexContent>
         </xs:complexType>
     </xs:element>
@@ -121,8 +125,30 @@
     <xs:complexType name="CollectDetailType">
         <xs:sequence>
             <xs:element name="TrackingNumber" type="xs:string"/>
+            <xs:element name="IdentificationMethod" type="IdentificationMethodType" minOccurs="0"/>
         </xs:sequence>
     </xs:complexType>
+
+    <xs:simpleType name="HandoverPlaceType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="RECIPIENT"/>
+            <xs:enumeration value="NEIGHBOUR"/>
+            <xs:enumeration value="SAFE_PLACE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="HandoverNoteType">
+        <xs:restriction base="xs:string">
+            <xs:maxLength value="200"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="IdentificationMethodType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="SCANNED"/>
+            <xs:enumeration value="MANUAL"/>
+        </xs:restriction>
+    </xs:simpleType>
 
     <xs:complexType name="CollectResponseDetailsType">
         <xs:sequence>
@@ -134,6 +160,7 @@
         <xs:sequence>
             <xs:element name="TrackingNumber" type="xs:string"/>
             <xs:element name="Success" type="xs:boolean"/>
+            <xs:element name="ErrorCode" type="xs:string" minOccurs="0"/>
             <xs:element name="ErrorMessage" type="xs:string" minOccurs="0"/>
         </xs:sequence>
     </xs:complexType>
@@ -216,6 +243,9 @@
         <xs:sequence>
             <xs:element name="RecipientName" type="xs:string" minOccurs="0"/>
             <xs:element name="Signature" type="xs:string" minOccurs="0"/>
+            <xs:element name="RegisteredOffline" type="xs:boolean" minOccurs="0"/>
+            <xs:element name="HandoverPlace" type="HandoverPlaceType" minOccurs="0"/>
+            <xs:element name="HandoverNote" type="HandoverNoteType" minOccurs="0"/>
             <xs:element name="HandoverDetail" type="HandoverDetailType" maxOccurs="unbounded"/>
         </xs:sequence>
     </xs:complexType>
@@ -223,6 +253,8 @@
     <xs:complexType name="HandoverDetailType">
         <xs:sequence>
             <xs:element name="TrackingNumber" type="xs:string"/>
+            <xs:element name="IdentificationMethod" type="IdentificationMethodType" minOccurs="0"/>
+            <xs:element name="HandoverCode" type="xs:string" minOccurs="0"/>
         </xs:sequence>
     </xs:complexType>
 
@@ -236,6 +268,7 @@
         <xs:sequence>
             <xs:element name="TrackingNumber" type="xs:string"/>
             <xs:element name="Success" type="xs:boolean"/>
+            <xs:element name="ErrorCode" type="xs:string" minOccurs="0"/>
             <xs:element name="ErrorMessage" type="xs:string" minOccurs="0"/>
         </xs:sequence>
     </xs:complexType>
@@ -407,6 +440,20 @@
             <xs:element name="DepartmentCode" type="xs:string" minOccurs="0"/>
             <xs:element name="SupplierCode" type="xs:string" minOccurs="0"/>
             <xs:element name="ReturnToken" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="DeliveryMissedResponseDetailsType">
+        <xs:sequence>
+            <xs:element name="DeliveryMissedResponseDetail" type="DeliveryMissedResponseDetailType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="DeliveryMissedResponseDetailType">
+        <xs:sequence>
+            <xs:element name="TrackingNumber" type="xs:string"/>
+            <xs:element name="DeliveryAttemptNumber" type="xs:int"/>
+            <xs:element name="MaxDeliveryAttempts" type="xs:int"/>
         </xs:sequence>
     </xs:complexType>
 

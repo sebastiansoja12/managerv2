@@ -1,6 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.primary.mapper;
 
-import com.warehouse.auth.domain.model.CreateOperatorUserCommand;
+import com.warehouse.auth.application.port.primary.command.CreateOperatorUserCommand;
 import com.warehouse.auth.infrastructure.dto.CreateOperatorUserApiRequest;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.OperatorId;

@@ -3,7 +3,7 @@ package com.warehouse.organisationstructure.operator.infrastructure.adapter.seco
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.organisationstructure.operator.domain.model.OperatorStatus;
+import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;

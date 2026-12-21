@@ -1,8 +1,7 @@
 package com.warehouse.auth.configuration;
 
-import com.warehouse.auth.domain.service.ApiKeyEncoder;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.service.ApiKeyEncoder;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
 import com.warehouse.mcpkey.application.port.primary.McpKeyPort;
 import jakarta.servlet.http.HttpServletResponse;
@@ -17,6 +16,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import com.warehouse.auth.application.port.primary.UserPort;
 
 @Configuration
 public class McpSecurityConfiguration {
@@ -25,13 +25,13 @@ public class McpSecurityConfiguration {
     @Order(1)
     public SecurityFilterChain mcpSecurityFilterChain(final HttpSecurity http,
                                                       final McpKeyPort mcpKeyPort,
-                                                      final UserService userService,
+                                                      final UserPort userPort,
                                                       final OperatorAccessPolicy operatorAccessPolicy,
                                                       final ApiKeyEncoder apiKeyEncoder,
                                                       final ApiExposureProperties apiExposureProperties, final McpAccessPort accessPort)
             throws Exception {
         final McpKeyAuthenticationFilter mcpKeyAuthenticationFilter = new McpKeyAuthenticationFilter(mcpKeyPort,
-                userService, operatorAccessPolicy, apiKeyEncoder, apiExposureProperties, accessPort);
+                userPort, operatorAccessPolicy, apiKeyEncoder, apiExposureProperties, accessPort);
 
         http
                 .securityMatcher(apiExposureProperties.mcpSecurityMatchers())

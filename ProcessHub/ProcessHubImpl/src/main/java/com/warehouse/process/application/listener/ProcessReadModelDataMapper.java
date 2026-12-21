@@ -26,9 +26,10 @@ public abstract class ProcessReadModelDataMapper {
     }
 
     private static CommunicationLogReadModelData map(final CommunicationLogState log) {
-        return new CommunicationLogReadModelData(log.communicationLogId(), log.deviceId(), log.processType(),
-                log.serviceType(), log.createdBy(), log.updatedBy(), log.departmentCode(), log.sourceService(),
-                log.targetService(), log.request(), log.response(), log.createdAt(), log.updatedAt(),
-                log.faultDescription());
+        return new CommunicationLogReadModelData(log.communicationLogId(), log.exchangeType(), log.processType(),
+                log.sourceService(), log.targetService(), log.deviceId(), log.departmentCode(), log.createdBy(),
+                log.updatedBy(), log.request(), log.response(), log.contentFormat(), log.outcome(), log.problemCode(),
+                log.faultDescription(), log.startedAt(), log.finishedAt(), log.createdAt(), log.updatedAt(),
+                log.traceId());
     }
 }

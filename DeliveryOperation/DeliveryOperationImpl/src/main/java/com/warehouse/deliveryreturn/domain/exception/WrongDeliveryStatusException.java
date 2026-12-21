@@ -1,10 +1,11 @@
 package com.warehouse.deliveryreturn.domain.exception;
 
-import com.warehouse.commonassets.exception.ProblemCode;
-import com.warehouse.exceptionhandler.exception.RestException;
+import com.warehouse.commonassets.exception.ProcessException;
+import com.warehouse.commonassets.exception.ProcessFailureDetails;
 
-public class WrongDeliveryStatusException extends RestException {
-    public WrongDeliveryStatusException(int code, String exMessage) {
-        super(ProblemCode.WRONG_DELIVERY_STATUS, code, exMessage);
+public class WrongDeliveryStatusException extends ProcessException {
+
+    public WrongDeliveryStatusException(final ProcessFailureDetails processFailureDetails) {
+        super(processFailureDetails);
     }
 }

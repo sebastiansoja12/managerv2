@@ -1,6 +1,6 @@
 package com.warehouse.auth.domain.enumeration;
 
-public enum DepartmentType {
+public enum DepartmentType implements EnumValue {
     HEADQUARTERS,
     BRANCH,
     WAREHOUSE,

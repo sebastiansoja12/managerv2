@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.warehouse</groupId>
         <artifactId>ProcessHub</artifactId>
-        <version>1.0.0-RC-SNAPSHOT</version>
+        <version>2027.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>ProcessHubImpl</artifactId>
@@ -120,6 +120,10 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing</artifactId>
         </dependency>
         <dependency>
             <groupId>io.jsonwebtoken</groupId>

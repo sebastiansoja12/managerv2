@@ -1,5 +1,6 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper;
 
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DeliveryStepId;
@@ -36,7 +37,10 @@ public interface DeliveryEntityMapper {
         return new DeliveryStep(entity.getId(), entity.getDeliveryId(), entity.getAttemptedAt(),
                 entity.getOutcome(), entity.getDeliveryStatus(), entity.getSignatureId(), entity.getUserId(), entity.getSupplierId(),
                 entity.getDepartmentId(), entity.getVehicleId(),
-                entity.getComment(), entity.getCommentCode(), entity.getFailureReason(), entity.getToken(), entity.getStepNumber() - 1);
+                entity.getComment(), entity.getCommentCode(), entity.getFailureReason(), entity.getToken(),
+                entity.getHandoverPlace() == null ? null : new HandoverReceipt(entity.getHandoverPlace(),
+                        entity.getHandoverReceivedBy(), entity.getHandoverNote()),
+                entity.getStepNumber() - 1);
     }
 
     default DeliveryEntity toEntity(final Delivery delivery) {
@@ -92,6 +96,9 @@ public interface DeliveryEntityMapper {
                 .commentCode(step.commentCode())
                 .failureReason(step.failureReason())
                 .token(step.token())
+                .handoverPlace(step.handoverReceipt() == null ? null : step.handoverReceipt().handoverPlace())
+                .handoverReceivedBy(step.handoverReceipt() == null ? null : step.handoverReceipt().receivedBy())
+                .handoverNote(step.handoverReceipt() == null ? null : step.handoverReceipt().note())
                 .build();
     }
 

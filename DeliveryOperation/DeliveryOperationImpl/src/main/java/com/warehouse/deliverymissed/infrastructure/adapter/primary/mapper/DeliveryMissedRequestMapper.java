@@ -8,8 +8,7 @@ import org.mapstruct.Mapper;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.delivery.dto.*;
-import com.warehouse.deliverymissed.domain.model.DeliveryMissedDetails;
-import com.warehouse.deliverymissed.domain.model.DeliveryMissedRequest;
+import com.warehouse.deliverymissed.application.port.primary.command.DeliveryMissedRequest;
 import com.warehouse.deliverymissed.dto.DeliveryMissedDetailsDto;
 import com.warehouse.deliverymissed.dto.DeliveryMissedRequestDto;
 import com.warehouse.terminal.DeviceInformation;
@@ -19,18 +18,16 @@ import com.warehouse.terminal.DeviceUserType;
 public interface DeliveryMissedRequestMapper {
 
     default DeliveryMissedRequest map(final DeliveryMissedRequestDto deliveryMissedRequest) {
-        final DeviceInformationDto deviceInformation = deliveryMissedRequest.getDeviceInformation();
-        final Set<DeliveryMissedDetails> deliveryMissedDetails = deliveryMissedRequest.getDeliveryMissedDetails()
+        final Set<TrackingNumber> trackingNumbers = deliveryMissedRequest.getDeliveryMissedDetails()
                 .stream()
-                .map(this::map)
+                .map(DeliveryMissedDetailsDto::trackingNumber)
                 .collect(Collectors.toSet());
-        final DeliveryId deliveryId = map(deliveryMissedRequest.getDeliveryId());
-        return new DeliveryMissedRequest(deliveryId, deliveryMissedDetails, map(deviceInformation));
+        return new DeliveryMissedRequest(deliveryMissedRequest.getProcessId(),
+                map(deliveryMissedRequest.getDeliveryId()), trackingNumbers,
+                map(deliveryMissedRequest.getDeviceInformation()));
     }
 
     DeliveryId map(final DeliveryIdDto deliveryId);
-
-    DeliveryMissedDetails map(final DeliveryMissedDetailsDto deliveryMissedDetailsDto);
 
     default DeviceInformation map(final DeviceInformationDto deviceInformation) {
         return DeviceInformation.builder()

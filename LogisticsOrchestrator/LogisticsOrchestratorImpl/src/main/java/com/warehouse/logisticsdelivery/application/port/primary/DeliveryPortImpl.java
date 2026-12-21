@@ -184,7 +184,7 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Transactional
     public void acceptDelivery(final AcceptDeliveryCommand command) {
         this.deliveryFinder.findActiveShipmentDelivery(command.shipmentId()).ifPresent(delivery -> {
-            delivery.acceptAtDepartment(command.currentDepartmentId());
+            delivery.acceptAtDepartment(command.currentDepartmentId(), command.userId());
             this.deliveryChangeService.save(delivery, DeliveryAccepted::new);
         });
     }
@@ -286,18 +286,27 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Override
     @Transactional
     public DeliverySnapshot finishDelivery(final DeliveryId deliveryId) {
-        return this.deliveryCompletionService.finish(this.deliveryFinder.get(deliveryId), null);
+        return this.deliveryCompletionService.finish(this.deliveryFinder.get(deliveryId), null, null);
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot completeShipmentDelivery(final ShipmentId shipmentId, final boolean recipientSigned,
-                                                     final String recipientName, final String signature) {
-        final Delivery delivery = this.deliveryFinder.getShipmentDelivery(shipmentId);
-        delivery.ensureRecipientSignature(recipientSigned);
-        return this.deliveryCompletionService.finish(delivery, recipientSigned
-                ? this.deliveryCompletionService.createRecipientSignature(recipientName, signature)
-                : null);
+    public void registerRecipientSignature(final RegisterRecipientSignatureCommand command) {
+        this.deliveryFinder.getShipmentDelivery(command.shipmentId()).ensureRecipientSignature(command.signed());
+        if (command.signed()) {
+            this.deliveryCompletionService.saveRecipientSignature(command.signatureId(), command.signerName(),
+                    command.signature());
+        }
+    }
+
+    @Override
+    @Transactional
+    public void completeHandedOverDelivery(final CompleteHandedOverDeliveryCommand command) {
+        this.deliveryFinder.findActiveShipmentDelivery(command.shipmentId()).ifPresentOrElse(
+                delivery -> this.deliveryCompletionService.finish(delivery, command.signatureId(),
+                        command.handoverReceipt()),
+                () -> log.info("Shipment {} was handed over but has no active delivery to complete",
+                        command.shipmentId().getValue()));
     }
 
     @Override

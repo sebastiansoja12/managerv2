@@ -8,10 +8,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.qrcode.domain.enumeration.LabelFormat;
-import com.warehouse.qrcode.domain.service.BarcodeGeneratorServiceImpl;
-import com.warehouse.qrcode.domain.service.PdfShipmentLabelGenerator;
-import com.warehouse.qrcode.domain.service.ShipmentLabelGeneratorFactory;
-import com.warehouse.qrcode.domain.service.ZplShipmentLabelGenerator;
+import com.warehouse.qrcode.application.service.BarcodeGeneratorServiceImpl;
+import com.warehouse.qrcode.application.service.PdfShipmentLabelGenerator;
+import com.warehouse.qrcode.application.service.ShipmentLabelGeneratorFactory;
+import com.warehouse.qrcode.application.service.ZplShipmentLabelGenerator;
 
 class ShipmentLabelGeneratorFactoryTest {
 

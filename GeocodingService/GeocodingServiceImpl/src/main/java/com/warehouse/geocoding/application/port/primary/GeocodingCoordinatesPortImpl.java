@@ -1,5 +1,6 @@
 package com.warehouse.geocoding.application.port.primary;
 
+import com.warehouse.geocoding.api.AddressNotFoundException;
 import com.warehouse.geocoding.application.port.secondary.GeocodingAddressRepository;
 import com.warehouse.geocoding.application.port.secondary.GeocodingProviderServicePort;
 import com.warehouse.geocoding.domain.model.GeocodingConfiguration;
@@ -49,6 +50,10 @@ public class GeocodingCoordinatesPortImpl implements GeocodingCoordinatesPort {
         final Coordinates coordinates;
         try {
             coordinates = provider.obtainCoordinates(address, geocodingConfig);
+        } catch (final AddressNotFoundException exception) {
+            log.warn("Geocoding provider {} did not find address '{}'", configuration.getProvider(),
+                    address.formattedAddress());
+            throw exception;
         } catch (final RuntimeException exception) {
             log.error("Geocoding provider {} failed for address '{}': {}", configuration.getProvider(),
                     address.formattedAddress(), exception.getMessage());

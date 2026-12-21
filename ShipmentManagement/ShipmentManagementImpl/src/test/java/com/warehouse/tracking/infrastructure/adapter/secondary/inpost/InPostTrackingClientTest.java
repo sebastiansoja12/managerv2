@@ -11,7 +11,6 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import java.time.Duration;
 import java.util.List;
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -27,6 +26,7 @@ import com.warehouse.tracking.domain.enumeration.TrackingEnvironment;
 import com.warehouse.tracking.domain.enumeration.TrackingProviderId;
 import com.warehouse.tracking.domain.exception.TrackingException;
 import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
+import com.warehouse.tracking.domain.model.TrackingIntegrationConfigurationFactory;
 
 import io.github.resilience4j.retry.RetryConfig;
 
@@ -117,7 +117,7 @@ class InPostTrackingClientTest {
     }
 
     private TrackingIntegrationConfiguration configuration() {
-        return new TrackingIntegrationConfiguration(UUID.randomUUID(), TrackingProviderId.INPOST, true,
+        return new TrackingIntegrationConfigurationFactory().create(TrackingProviderId.INPOST, true,
                 java.util.Map.of("environment", TrackingEnvironment.STAGE.name(),
                         "clientId", "client-id", "clientSecret", "client-secret"));
     }

@@ -1,10 +1,10 @@
 package com.warehouse.auth.configuration;
 
-import com.warehouse.auth.domain.port.primary.ImpersonationConsentPort;
-import com.warehouse.auth.domain.port.primary.ImpersonationConsentPortImpl;
-import com.warehouse.auth.domain.port.secondary.ImpersonationConsentNotificationServicePort;
-import com.warehouse.auth.domain.port.secondary.ImpersonationConsentRepository;
-import com.warehouse.auth.domain.port.secondary.UserRepository;
+import com.warehouse.auth.application.port.primary.ImpersonationConsentPort;
+import com.warehouse.auth.application.port.primary.ImpersonationConsentPortImpl;
+import com.warehouse.auth.application.port.secondary.ImpersonationConsentNotificationServicePort;
+import com.warehouse.auth.application.port.secondary.ImpersonationConsentRepository;
+import com.warehouse.auth.application.port.secondary.UserRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.ImpersonationConsentNotificationServiceAdapter;
 import com.warehouse.auth.infrastructure.adapter.secondary.ImpersonationConsentReadRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.ImpersonationConsentRepositoryImpl;

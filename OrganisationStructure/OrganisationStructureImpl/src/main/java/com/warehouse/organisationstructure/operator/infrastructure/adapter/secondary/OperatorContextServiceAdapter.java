@@ -3,7 +3,7 @@ package com.warehouse.organisationstructure.operator.infrastructure.adapter.seco
 import com.warehouse.commonassets.context.OperatorContext;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorContextServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorContextServicePort;
 
 public class OperatorContextServiceAdapter implements OperatorContextServicePort {
 

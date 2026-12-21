@@ -9,7 +9,9 @@ import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.organisationstructure.api.dto.DefaultShipmentStatusDto;
 import com.warehouse.organisationstructure.api.dto.CashOnDeliveryPaymentMethodDto;
+import com.warehouse.organisationstructure.api.dto.ProofOfDeliveryModeDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
+import com.warehouse.organisationstructure.api.dto.ShipmentDeliveryConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentPaymentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLabelConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLabelFormatDto;
@@ -39,7 +41,7 @@ class OperatorShipmentConfigurationMapperTest {
     @Test
     void shouldMapShipmentConfigurationDtoToDomainVo() {
         final ShipmentConfigurationDto dto = new ShipmentConfigurationDto(
-                new ShipmentValidationConfigurationDto(false, true, true, false, true, false),
+                new ShipmentValidationConfigurationDto(false, true, false),
                 new ShipmentLabelConfigurationDto(true, true, true, ShipmentLabelFormatDto.ZPL),
                 new ShipmentLimitsDto(50.0, 1.0, 200.0, 100.0, 90.0, 5000.0, true),
                 new ShipmentWorkflowConfigurationDto(
@@ -67,7 +69,7 @@ class OperatorShipmentConfigurationMapperTest {
         final OperatorShipmentConfiguration configuration = mapper.map(dto, new DepartmentCode("PO1"), Set.of());
 
         assertThat(configuration.validationRules().validateAddressData()).isFalse();
-        assertThat(configuration.validationRules().requireRecipientPhone()).isTrue();
+        assertThat(configuration.validationRules().requireSenderReference()).isTrue();
         assertThat(configuration.labelSettings().labelFormat()).isEqualTo(ShipmentLabelFormat.ZPL);
         assertThat(configuration.labelSettings().autoGenerateLabels()).isTrue();
         assertThat(configuration.limits().maxWeight()).isEqualTo(50.0);
@@ -97,6 +99,22 @@ class OperatorShipmentConfigurationMapperTest {
         assertThat(mapper.map(configurationWithPayments(null), null, Set.of()).paymentsEnabled()).isFalse();
         assertThat(mapper.map(new ShipmentConfigurationDto(null, null, null, null, null, null), null, Set.of())
                 .paymentsEnabled()).isFalse();
+    }
+
+    @Test
+    void shouldExposeHandoverTokenRequirementFromDeliveryConfiguration() {
+        assertThat(mapper.map(configurationWithHandoverToken(true), null, Set.of()).handoverTokenRequired()).isTrue();
+        assertThat(mapper.map(configurationWithHandoverToken(false), null, Set.of()).handoverTokenRequired())
+                .isFalse();
+        assertThat(mapper.map(new ShipmentConfigurationDto(null, null, null, null, null, null), null, Set.of())
+                .handoverTokenRequired()).isFalse();
+    }
+
+    private ShipmentConfigurationDto configurationWithHandoverToken(final boolean requireHandoverToken) {
+        return new ShipmentConfigurationDto(null, null, null, null, null, null,
+                new ShipmentDeliveryConfigurationDto(requireHandoverToken, ProofOfDeliveryModeDto.SIGNATURE, 3,
+                        false, false, false),
+                null, null, null, null);
     }
 
     private ShipmentConfigurationDto configurationWithPayments(final Boolean paymentsEnabled) {

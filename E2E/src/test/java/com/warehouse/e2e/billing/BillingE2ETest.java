@@ -125,7 +125,11 @@ class BillingE2ETest extends AbstractE2ETest {
         assertThat(shipment.get("paymentState").asString()).isEqualTo("UNPAID");
         assertThat(shipment.get("price").get("amount").decimalValue()).isEqualByComparingTo("24.60");
         paidPriceQuoteId = shipment.get("priceQuoteId").get("value").asString();
-        await().atMost(EVENT_TIMEOUT).untilAsserted(() -> assertThat(payment().get("status").asString()).isEqualTo("PENDING"));
+        await().atMost(EVENT_TIMEOUT).untilAsserted(() -> {
+            final JsonNode payment = payment();
+            assertThat(payment).isNotNull();
+            assertThat(payment.get("status").asString()).isEqualTo("PENDING");
+        });
         final JsonNode invoice = invoice(paidPriceQuoteId);
         assertThat(invoice.get("status").asString()).isEqualTo("UNPAID");
         assertThat(invoice.get("buyer").get("taxId").asString()).isEqualTo("5250000000");

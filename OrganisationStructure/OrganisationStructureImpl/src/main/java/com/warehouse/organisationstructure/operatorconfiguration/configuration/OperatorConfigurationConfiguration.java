@@ -1,12 +1,13 @@
 package com.warehouse.organisationstructure.operatorconfiguration.configuration;
 
 import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.CurrentShipmentConfigurationUpdater;
 import com.warehouse.auth.CurrentUserApiService;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPortImpl;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.OperatorConfigurationRepository;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationServiceImpl;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPort;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPortImpl;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.OperatorConfigurationRepository;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.OperatorConfigurationService;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.OperatorConfigurationServiceImpl;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.OperatorConfigurationServiceAdapter;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.OperatorConfigurationReadRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.OperatorConfigurationRepositoryImpl;
@@ -15,7 +16,7 @@ import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache.RedisOperatorConfigurationCache;
 import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.DepartmentConfigurationOverrideRepository;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.DepartmentConfigurationOverrideRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.DepartmentConfigurationOverrideRepositoryImpl;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.DepartmentConfigurationOverrideEntity;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.mapper.DepartmentConfigurationOverrideMapper;
@@ -62,7 +63,8 @@ public class OperatorConfigurationConfiguration {
             final DepartmentConfigurationOverrideRepository departmentConfigurationOverrideRepository,
             @Lazy final CurrentUserApiService currentUserApiService) {
         return new OperatorConfigurationPortImpl(operatorConfigurationService, currentOperatorService,
-                departmentConfigurationOverrideRepository, currentUserApiService);
+                departmentConfigurationOverrideRepository, currentUserApiService,
+                new CurrentShipmentConfigurationUpdater(operatorConfigurationService, currentOperatorService));
     }
 
     @Bean

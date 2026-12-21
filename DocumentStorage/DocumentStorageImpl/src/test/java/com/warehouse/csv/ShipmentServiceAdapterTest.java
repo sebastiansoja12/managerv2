@@ -10,7 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.csv.domain.vo.ParcelCsv;
+import com.warehouse.csv.domain.vo.ShipmentCsv;
 import com.warehouse.csv.infrastructure.adapter.secondary.ShipmentServiceAdapter;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDocumentDto;
@@ -35,13 +35,13 @@ class ShipmentServiceAdapterTest {
         when(shipmentApiService.getShipmentDocument(shipmentId))
                 .thenReturn(new ShipmentDocumentDto(shipmentId, null, null, null, null, sender, recipient, null, null, null));
 
-        final ParcelCsv parcel = adapter.find(1L);
+        final ShipmentCsv shipmentCsv = adapter.find(shipmentId);
 
-        assertThat(parcel.getShipmentId()).isEqualTo(1L);
-        assertThat(parcel.getFirstName()).isEqualTo("Jan");
-        assertThat(parcel.getSenderTelephoneNumber()).isEqualTo("111");
-        assertThat(parcel.getRecipientLastName()).isEqualTo("Nowak");
-        assertThat(parcel.getRecipientTelephoneNumber()).isEqualTo("222");
-        assertThat(parcel.getRecipientStreet()).isEqualTo("Florianska 2");
+        assertThat(shipmentCsv.getShipmentId()).isEqualTo(shipmentId);
+        assertThat(shipmentCsv.getFirstName()).isEqualTo("Jan");
+        assertThat(shipmentCsv.getSenderTelephoneNumber()).isEqualTo("111");
+        assertThat(shipmentCsv.getRecipientLastName()).isEqualTo("Nowak");
+        assertThat(shipmentCsv.getRecipientTelephoneNumber()).isEqualTo("222");
+        assertThat(shipmentCsv.getRecipientStreet()).isEqualTo("Florianska 2");
     }
 }

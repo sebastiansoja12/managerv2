@@ -27,6 +27,7 @@ import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.DepartmentServicePort;
 import com.warehouse.logistics.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.logistics.application.port.secondary.DeviceAgentServicePort;
+import com.warehouse.logistics.domain.validator.TrackingNumberValidator;
 import com.warehouse.logistics.infrastructure.adapter.secondary.CurrentUserServiceAdapter;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.logistics.application.port.secondary.PalletScanServicePort;
@@ -46,6 +47,8 @@ import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPo
 import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPortImpl;
 import com.warehouse.logistics.application.port.secondary.ShipmentOutForDeliveryServicePort;
 import com.warehouse.logistics.application.service.ShipmentCollectDispatcher;
+import com.warehouse.logistics.application.service.ShipmentCollectValidationService;
+import com.warehouse.logistics.application.service.ShipmentReturnDispatcher;
 import com.warehouse.logistics.application.service.ShipmentOutForDeliveryDispatcher;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.OutForDeliveryMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentOutForDeliveryServiceAdapter;
@@ -77,6 +80,7 @@ import com.warehouse.logistics.application.port.secondary.DeliveryMissedServiceP
 import com.warehouse.logistics.application.port.secondary.DeliveryRejectServicePort;
 import com.warehouse.logistics.application.port.secondary.DeliveryReturnServicePort;
 import com.warehouse.logistics.infrastructure.adapter.primary.TerminalProcessExecutor;
+import com.warehouse.logistics.infrastructure.adapter.primary.TerminalRequestLogFormatter;
 import com.warehouse.logistics.infrastructure.adapter.primary.handler.AcceptHandler;
 import com.warehouse.logistics.infrastructure.adapter.primary.handler.CollectHandler;
 import com.warehouse.logistics.infrastructure.adapter.primary.handler.HandoverHandler;
@@ -93,6 +97,8 @@ import com.warehouse.logistics.infrastructure.adapter.primary.mapper.ReturnMappe
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryMissedServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryRejectServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryReturnServiceAdapter;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryCollectDtoMapper;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryHandoverDtoMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryMissedDtoMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryRejectDtoMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryReturnDtoMapper;
@@ -113,6 +119,7 @@ import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import com.warehouse.terminal.DeviceApiService;
 import com.warehouse.terminal.DeviceEventPublisher;
+import com.warehouse.xmlconverter.ObjectConvertToStringService;
 import com.warehouse.xmlconverter.XmlToStringService;
 import com.warehouse.xmlconverter.XmlToStringServiceImpl;
 
@@ -243,14 +250,17 @@ public class LogisticsConfiguration {
     public ShipmentCollectDispatcher shipmentCollectDispatcher(
             final DeliveryCollectServicePort deliveryCollectServicePort,
             final DeliveryServicePort deliveryServicePort,
-            final ProcessHubServicePort processHubServicePort) {
-        return new ShipmentCollectDispatcher(deliveryCollectServicePort, deliveryServicePort, processHubServicePort);
+            final ProcessHubServicePort processHubServicePort,
+            final ObjectConvertToStringService objectConvertToStringService) {
+        return new ShipmentCollectDispatcher(deliveryCollectServicePort, deliveryServicePort, processHubServicePort,
+                objectConvertToStringService);
     }
 
     @Bean
     public ShipmentCollectPort shipmentCollectPort(final ShipmentCollectDispatcher shipmentCollectDispatcher,
                                                    final SupplierServicePort supplierServicePort) {
-        return new ShipmentCollectPortImpl(shipmentCollectDispatcher, supplierServicePort);
+        return new ShipmentCollectPortImpl(shipmentCollectDispatcher, supplierServicePort,
+                new ShipmentCollectValidationService(new TrackingNumberValidator()));
     }
 
     @Bean
@@ -261,7 +271,7 @@ public class LogisticsConfiguration {
 
     @Bean
     public DeliveryCollectServicePort deliveryCollectServicePort(final DeliveryCollectApiService deliveryCollectApiService) {
-        return new DeliveryCollectServiceAdapter(deliveryCollectApiService);
+        return new DeliveryCollectServiceAdapter(deliveryCollectApiService, new DeliveryCollectDtoMapper());
     }
 
     @Bean
@@ -295,9 +305,10 @@ public class LogisticsConfiguration {
     public ShipmentOutForDeliveryDispatcher shipmentOutForDeliveryDispatcher(
             final ShipmentOutForDeliveryServicePort shipmentOutForDeliveryServicePort,
             final DeliveryServicePort deliveryServicePort,
-            final ProcessHubServicePort processHubServicePort) {
+            final ProcessHubServicePort processHubServicePort,
+            final DeliveryMissedServicePort deliveryMissedServicePort) {
         return new ShipmentOutForDeliveryDispatcher(shipmentOutForDeliveryServicePort, deliveryServicePort,
-                processHubServicePort);
+                processHubServicePort, deliveryMissedServicePort);
     }
 
     @Bean
@@ -314,10 +325,8 @@ public class LogisticsConfiguration {
 
     @Bean
     public ShipmentHandoverPort shipmentHandoverPort(
-            final DeliveryHandoverServicePort deliveryHandoverServicePort,
-            final DeliveryServicePort deliveryServicePort,
-            final ProcessHubServicePort processHubServicePort) {
-        return new ShipmentHandoverPortImpl(deliveryHandoverServicePort, deliveryServicePort, processHubServicePort);
+            final DeliveryHandoverServicePort deliveryHandoverServicePort) {
+        return new ShipmentHandoverPortImpl(deliveryHandoverServicePort);
     }
 
     @Bean
@@ -334,7 +343,7 @@ public class LogisticsConfiguration {
     @Bean
     public DeliveryHandoverServicePort deliveryHandoverServicePort(
             final DeliveryHandoverApiService deliveryHandoverApiService) {
-        return new DeliveryHandoverServiceAdapter(deliveryHandoverApiService);
+        return new DeliveryHandoverServiceAdapter(deliveryHandoverApiService, new DeliveryHandoverDtoMapper());
     }
 
     @Bean
@@ -342,9 +351,15 @@ public class LogisticsConfiguration {
                                                            final DeviceValidatorPort deviceValidatorPort,
                                                            final DeviceAgentPort deviceAgentPort,
                                                            final ProcessHubEventPublisher processHubEventPublisher,
-                                                           final XmlToStringService xmlToStringService) {
+                                                           final XmlToStringService xmlToStringService,
+                                                           final TerminalRequestLogFormatter terminalRequestLogFormatter) {
         return new TerminalProcessExecutor(processInitializerPort, deviceValidatorPort, deviceAgentPort,
-                processHubEventPublisher, xmlToStringService);
+                processHubEventPublisher, xmlToStringService, terminalRequestLogFormatter);
+    }
+
+    @Bean
+    public TerminalRequestLogFormatter terminalRequestLogFormatter(final XmlToStringService xmlToStringService) {
+        return new TerminalRequestLogFormatter(xmlToStringService);
     }
 
     @Bean
@@ -427,9 +442,14 @@ public class LogisticsConfiguration {
     }
 
     @Bean
-    public ShipmentReturnPort shipmentReturnPort(final DeliveryReturnServicePort deliveryReturnServicePort,
+    public ShipmentReturnPort shipmentReturnPort(final ShipmentReturnDispatcher shipmentReturnDispatcher,
                                                  final LogisticsService logisticsService) {
-        return new ShipmentReturnPortImpl(deliveryReturnServicePort, logisticsService);
+        return new ShipmentReturnPortImpl(shipmentReturnDispatcher, logisticsService);
+    }
+
+    @Bean
+    public ShipmentReturnDispatcher shipmentReturnDispatcher(final DeliveryReturnServicePort deliveryReturnServicePort) {
+        return new ShipmentReturnDispatcher(deliveryReturnServicePort);
     }
 
     @Bean
@@ -444,22 +464,28 @@ public class LogisticsConfiguration {
 
     @Bean
     public DeliveryRejectServicePort deliveryRejectServicePort(final DeliveryRejectService deliveryRejectService,
-                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper) {
+                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper,
+                                                               final ProcessHubEventPublisher processHubEventPublisher,
+                                                               final XmlToStringService xmlToStringService) {
         return new DeliveryRejectServiceAdapter(deliveryRejectService,
-                new DeliveryRejectDtoMapper(deviceInformationDtoMapper));
+                new DeliveryRejectDtoMapper(deviceInformationDtoMapper), processHubEventPublisher, xmlToStringService);
     }
 
     @Bean
     public DeliveryReturnServicePort deliveryReturnServicePort(final DeliveryReturnService deliveryReturnService,
-                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper) {
+                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper,
+                                                               final ProcessHubEventPublisher processHubEventPublisher,
+                                                               final XmlToStringService xmlToStringService) {
         return new DeliveryReturnServiceAdapter(deliveryReturnService,
-                new DeliveryReturnDtoMapper(deviceInformationDtoMapper));
+                new DeliveryReturnDtoMapper(deviceInformationDtoMapper), processHubEventPublisher, xmlToStringService);
     }
 
     @Bean
     public DeliveryMissedServicePort deliveryMissedServicePort(final DeliveryMissedService deliveryMissedService,
-                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper) {
+                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper,
+                                                               final ProcessHubEventPublisher processHubEventPublisher,
+                                                               final XmlToStringService xmlToStringService) {
         return new DeliveryMissedServiceAdapter(deliveryMissedService,
-                new DeliveryMissedDtoMapper(deviceInformationDtoMapper));
+                new DeliveryMissedDtoMapper(deviceInformationDtoMapper), processHubEventPublisher, xmlToStringService);
     }
 }

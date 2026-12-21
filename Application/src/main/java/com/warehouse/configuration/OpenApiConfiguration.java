@@ -24,7 +24,7 @@ import io.swagger.v3.oas.annotations.servers.Server;
                 ),
                 description = "OpenApi documentation for Spring Security",
                 title = "OpenApi specification - Manager Spring Boot Project",
-                version = "1.0.0-RC",
+                version = "2027.1",
                 license = @License(
                         name = "Licence name",
                         url = ""

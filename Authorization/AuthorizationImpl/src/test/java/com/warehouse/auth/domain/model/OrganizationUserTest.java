@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.warehouse.auth.domain.vo.PlatformOwnerState;
 
 class OrganizationUserTest {
 
@@ -94,8 +95,8 @@ class OrganizationUserTest {
 
     @Test
     void shouldGivePlatformOwnerAccessToOperatorPanelOnly() {
-        final PlatformOwner platformOwner = new PlatformOwner(null, "owner", "password", "Platform", "Owner",
-                "owner@test.pl", false, null, null);
+        final PlatformOwner platformOwner = PlatformOwner.rehydrate(new PlatformOwnerState(null, "owner", "password",
+                "Platform", "Owner", "owner@test.pl", false, null, null));
 
         assertThat(platformOwner.canAccessOperatorPanel()).isTrue();
         assertThat(platformOwner.getLevel()).isEqualTo(AccountLevel.PLATFORM_OWNER);

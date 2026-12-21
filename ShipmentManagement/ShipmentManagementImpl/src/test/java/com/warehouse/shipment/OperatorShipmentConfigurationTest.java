@@ -54,4 +54,37 @@ class OperatorShipmentConfigurationTest {
         assertThat(defaults.notificationSettings().notificationChannel()).isEqualTo(ShipmentNotificationChannel.SMS);
         assertThat(defaults.limits().maxWeight()).isEqualTo(31.5);
     }
+
+    @Test
+    void shouldNotRequireHandoverTokenByDefault() {
+        final OperatorShipmentConfiguration shorterConstructor = new OperatorShipmentConfiguration(
+                null, null, null, null, null, null);
+
+        assertThat(OperatorShipmentConfiguration.defaults().handoverTokenRequired()).isFalse();
+        assertThat(shorterConstructor.handoverTokenRequired()).isFalse();
+        assertThat(new OperatorShipmentConfiguration(null, null, null, null, null, null, true, null)
+                .handoverTokenRequired()).isFalse();
+    }
+
+    @Test
+    void shouldEnableNoFeaturesWhenFeatureSetIsMissing() {
+        final OperatorShipmentConfiguration configuration = new OperatorShipmentConfiguration(
+                null, null, null, null, null, null, false, null);
+
+        assertThat(configuration.features()).isEmpty();
+        assertThat(new OperatorShipmentConfiguration(null, null, null, null, null, null).features()).isEmpty();
+    }
+
+    @Test
+    void shouldEnableNoFeaturesByDefault() {
+        assertThat(OperatorShipmentConfiguration.defaults().features()).isEmpty();
+    }
+
+    @Test
+    void shouldRequireHandoverTokenWhenConfigured() {
+        final OperatorShipmentConfiguration configuration = new OperatorShipmentConfiguration(
+                null, null, null, null, null, null, false, null, true);
+
+        assertThat(configuration.handoverTokenRequired()).isTrue();
+    }
 }

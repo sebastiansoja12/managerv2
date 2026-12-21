@@ -10,12 +10,14 @@ import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokensCommand;
 import com.warehouse.returntoken.application.port.primary.command.RevokeReturnTokensCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenCodeCommand;
+import com.warehouse.returntoken.application.port.primary.command.ReturnTokenLookupCommand;
 import com.warehouse.returntoken.application.port.primary.command.ReturnTokenRequest;
 import com.warehouse.returntoken.application.port.primary.result.ReturnPackageResponse;
 import com.warehouse.returntoken.application.port.primary.result.ReturnTokenResponse;
 import com.warehouse.returntoken.application.service.ReturnTokenService;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenVerification;
 import com.warehouse.returntoken.domain.model.ReturnToken;
+import com.warehouse.returntoken.domain.vo.ReturnTokenLookup;
 
 public class ReturnTokenPortImpl implements ReturnTokenPort {
 
@@ -42,6 +44,11 @@ public class ReturnTokenPortImpl implements ReturnTokenPort {
     @Override
     public ReturnTokenVerification verify(final ReturnTokenCodeCommand command) {
         return returnTokenService.verify(command);
+    }
+
+    @Override
+    public ReturnTokenLookup lookup(final ReturnTokenLookupCommand command) {
+        return returnTokenService.lookup(command);
     }
 
     @Override

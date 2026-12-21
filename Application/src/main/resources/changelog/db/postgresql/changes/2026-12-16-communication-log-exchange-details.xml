@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-16-communication-log-exchange-details" author="s-soja">
+        <addColumn tableName="communication_log_details">
+            <column name="exchange_type" type="VARCHAR(64)"/>
+            <column name="content_format" type="VARCHAR(16)"/>
+            <column name="outcome" type="VARCHAR(16)"/>
+            <column name="problem_code" type="VARCHAR(128)"/>
+            <column name="started_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="finished_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="trace_id" type="VARCHAR(64)"/>
+        </addColumn>
+        <sql>UPDATE communication_log_details SET exchange_type = 'SHIPMENT_REJECTION', target_service = 'SHIPMENT_MANAGEMENT' WHERE target_service = 'SHIPMENT_REJECTION'</sql>
+        <sql>UPDATE communication_log_details SET source_service = NULL WHERE source_service NOT IN ('INITIAL', 'APPLICATION', 'ARCHITECTURE_TEST', 'ASSET_CONVERTER', 'AUTHORIZATION', 'CROSS_LOGISTICS', 'DELIVERY_OPERATION', 'DELIVERY_PROTECTION', 'DEPARTMENT_SERVICE', 'DESTINATION_DETERMINATION', 'DOCUMENT_MANAGER', 'DRIVER_HUB', 'LOGISTICS_ORCHESTRATOR', 'MAIL_SERVICE', 'MANAGER_TOOLS', 'MESSAGE_PROVIDER', 'ORGANISATION_STRUCTURE', 'PALLET_HANDLING_MANAGER', 'PATH_FINDER', 'PAYMENT_MANAGEMENT', 'PROCESS_HUB', 'PROPERTIES', 'RETURNING_TRACK_MANAGER', 'ROUTE_LOGGER', 'ROUTE_TRACKER_FLOW', 'SHIPMENT_MANAGEMENT', 'SOFTWARE_CONFIGURATION', 'SUPPLIER_SERVICE_MANAGEMENT', 'TERMINAL', 'TRANSPORT_ASSETS', 'FAILURE')</sql>
+        <sql>UPDATE communication_log_details SET target_service = NULL WHERE target_service NOT IN ('INITIAL', 'APPLICATION', 'ARCHITECTURE_TEST', 'ASSET_CONVERTER', 'AUTHORIZATION', 'CROSS_LOGISTICS', 'DELIVERY_OPERATION', 'DELIVERY_PROTECTION', 'DEPARTMENT_SERVICE', 'DESTINATION_DETERMINATION', 'DOCUMENT_MANAGER', 'DRIVER_HUB', 'LOGISTICS_ORCHESTRATOR', 'MAIL_SERVICE', 'MANAGER_TOOLS', 'MESSAGE_PROVIDER', 'ORGANISATION_STRUCTURE', 'PALLET_HANDLING_MANAGER', 'PATH_FINDER', 'PAYMENT_MANAGEMENT', 'PROCESS_HUB', 'PROPERTIES', 'RETURNING_TRACK_MANAGER', 'ROUTE_LOGGER', 'ROUTE_TRACKER_FLOW', 'SHIPMENT_MANAGEMENT', 'SOFTWARE_CONFIGURATION', 'SUPPLIER_SERVICE_MANAGEMENT', 'TERMINAL', 'TRANSPORT_ASSETS', 'FAILURE')</sql>
+        <sql>UPDATE communication_log_details SET outcome = CASE WHEN fault_description IS NULL THEN 'SUCCESS' ELSE 'FAILURE' END, started_at = created_at, finished_at = created_at</sql>
+        <dropColumn tableName="communication_log_details" columnName="service_type"/>
+    </changeSet>
+    <changeSet id="2026-12-16-communication-log-exchange-details-rd" author="s-soja">
+        <addColumn tableName="communication_log_details_rd">
+            <column name="exchange_type" type="VARCHAR(64)"/>
+            <column name="content_format" type="VARCHAR(16)"/>
+            <column name="outcome" type="VARCHAR(16)"/>
+            <column name="problem_code" type="VARCHAR(128)"/>
+            <column name="started_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="finished_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="trace_id" type="VARCHAR(64)"/>
+        </addColumn>
+        <sql>UPDATE communication_log_details_rd SET exchange_type = 'SHIPMENT_REJECTION', target_service = 'SHIPMENT_MANAGEMENT' WHERE target_service = 'SHIPMENT_REJECTION'</sql>
+        <sql>UPDATE communication_log_details_rd SET source_service = NULL WHERE source_service NOT IN ('INITIAL', 'APPLICATION', 'ARCHITECTURE_TEST', 'ASSET_CONVERTER', 'AUTHORIZATION', 'CROSS_LOGISTICS', 'DELIVERY_OPERATION', 'DELIVERY_PROTECTION', 'DEPARTMENT_SERVICE', 'DESTINATION_DETERMINATION', 'DOCUMENT_MANAGER', 'DRIVER_HUB', 'LOGISTICS_ORCHESTRATOR', 'MAIL_SERVICE', 'MANAGER_TOOLS', 'MESSAGE_PROVIDER', 'ORGANISATION_STRUCTURE', 'PALLET_HANDLING_MANAGER', 'PATH_FINDER', 'PAYMENT_MANAGEMENT', 'PROCESS_HUB', 'PROPERTIES', 'RETURNING_TRACK_MANAGER', 'ROUTE_LOGGER', 'ROUTE_TRACKER_FLOW', 'SHIPMENT_MANAGEMENT', 'SOFTWARE_CONFIGURATION', 'SUPPLIER_SERVICE_MANAGEMENT', 'TERMINAL', 'TRANSPORT_ASSETS', 'FAILURE')</sql>
+        <sql>UPDATE communication_log_details_rd SET target_service = NULL WHERE target_service NOT IN ('INITIAL', 'APPLICATION', 'ARCHITECTURE_TEST', 'ASSET_CONVERTER', 'AUTHORIZATION', 'CROSS_LOGISTICS', 'DELIVERY_OPERATION', 'DELIVERY_PROTECTION', 'DEPARTMENT_SERVICE', 'DESTINATION_DETERMINATION', 'DOCUMENT_MANAGER', 'DRIVER_HUB', 'LOGISTICS_ORCHESTRATOR', 'MAIL_SERVICE', 'MANAGER_TOOLS', 'MESSAGE_PROVIDER', 'ORGANISATION_STRUCTURE', 'PALLET_HANDLING_MANAGER', 'PATH_FINDER', 'PAYMENT_MANAGEMENT', 'PROCESS_HUB', 'PROPERTIES', 'RETURNING_TRACK_MANAGER', 'ROUTE_LOGGER', 'ROUTE_TRACKER_FLOW', 'SHIPMENT_MANAGEMENT', 'SOFTWARE_CONFIGURATION', 'SUPPLIER_SERVICE_MANAGEMENT', 'TERMINAL', 'TRANSPORT_ASSETS', 'FAILURE')</sql>
+        <sql>UPDATE communication_log_details_rd SET outcome = CASE WHEN fault_description IS NULL THEN 'SUCCESS' ELSE 'FAILURE' END, started_at = created_at, finished_at = created_at</sql>
+        <dropColumn tableName="communication_log_details_rd" columnName="service_type"/>
+    </changeSet>
+</databaseChangeLog>

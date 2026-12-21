@@ -3,7 +3,7 @@ package com.warehouse.auth.infrastructure.adapter.secondary;
 import java.util.Set;
 
 import com.warehouse.auth.domain.model.RolePermission;
-import com.warehouse.auth.domain.port.secondary.RolePermissionRepository;
+import com.warehouse.auth.application.port.secondary.RolePermissionRepository;
 import com.warehouse.auth.domain.vo.RolePermissionId;
 import com.warehouse.commonassets.enumeration.UserPermission;
 

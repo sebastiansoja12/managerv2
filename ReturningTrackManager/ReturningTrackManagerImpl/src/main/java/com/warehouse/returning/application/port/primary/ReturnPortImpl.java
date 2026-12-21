@@ -1,5 +1,6 @@
 package com.warehouse.returning.application.port.primary;
 
+import com.warehouse.returning.application.service.ReturnLookupService;
 import com.warehouse.returning.application.service.ReturnProcessingService;
 import com.warehouse.returning.application.service.ReturnRegistrationService;
 
@@ -8,6 +9,7 @@ import com.warehouse.returning.domain.vo.OperatorId;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnPackageRequest;
 import com.warehouse.returning.domain.model.ReturnRequest;
+import com.warehouse.returning.domain.port.secondary.ProcessCommunicationServicePort;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
 import com.warehouse.returning.domain.service.ReturnPackageIdGenerator;
 import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
@@ -33,18 +35,26 @@ public class ReturnPortImpl implements ReturnPort {
 
     private final ReturnRegistrationService returnRegistrationService;
 
+    private final ProcessCommunicationServicePort processCommunicationServicePort;
+
+    private final ReturnLookupService returnLookupService;
+
     private final Logger log = LoggerFactory.getLogger(ReturnPort.class);
 
     public ReturnPortImpl(final ReturnRepository returnRepository,
                           final ReturnPackageIdGenerator returnPackageIdGenerator,
                           final ReturnProcessingService returnProcessingService,
                           final ReturnTokenServicePort returnTokenServicePort,
-                          final ReturnRegistrationService returnRegistrationService) {
+                          final ReturnRegistrationService returnRegistrationService,
+                          final ProcessCommunicationServicePort processCommunicationServicePort,
+                          final ReturnLookupService returnLookupService) {
         this.returnRepository = returnRepository;
         this.returnPackageIdGenerator = returnPackageIdGenerator;
         this.returnProcessingService = returnProcessingService;
         this.returnTokenServicePort = returnTokenServicePort;
         this.returnRegistrationService = returnRegistrationService;
+        this.processCommunicationServicePort = processCommunicationServicePort;
+        this.returnLookupService = returnLookupService;
     }
 
     @Override
@@ -112,8 +122,16 @@ public class ReturnPortImpl implements ReturnPort {
     }
 
     @Override
-    public ReturnTokenValidation validateReturnToken(final ShipmentId shipmentId, final ReturnToken returnToken) {
-        return this.returnTokenServicePort.redeem(shipmentId, returnToken);
+    public ReturnTokenValidation validateReturnToken(final ProcessId processId, final ShipmentId shipmentId,
+                                                     final ReturnToken returnToken) {
+        final ReturnTokenValidation validation = this.returnTokenServicePort.redeem(shipmentId, returnToken);
+        this.processCommunicationServicePort.recordRedemption(processId, shipmentId, returnToken, validation);
+        return validation;
+    }
+
+    @Override
+    public ReturnLookupResult lookup(final ReturnLookupQuery query) {
+        return this.returnLookupService.lookup(query);
     }
 
     @Override

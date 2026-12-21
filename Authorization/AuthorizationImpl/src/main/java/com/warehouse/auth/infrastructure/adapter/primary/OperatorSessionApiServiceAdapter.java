@@ -1,7 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.primary;
 
 import com.warehouse.auth.OperatorSessionApiService;
-import com.warehouse.auth.domain.port.primary.OperatorSessionPort;
+import com.warehouse.auth.application.port.primary.OperatorSessionPort;
 import com.warehouse.commonassets.identificator.OperatorId;
 
 public class OperatorSessionApiServiceAdapter implements OperatorSessionApiService {

@@ -3,8 +3,7 @@ package com.warehouse.logisticsdelivery.api;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptResultDto;
-import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryCompletionRequestDto;
-import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryCompletionResultDto;
+import com.warehouse.logisticsdelivery.api.dto.RecipientSignatureRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryDto;
 import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliverySupplierAssignmentRequestDto;
 
@@ -14,8 +13,7 @@ public interface DeliveryApiService {
 
     ShipmentDeliveryDto getShipmentDelivery(final ShipmentId shipmentId);
 
-    ShipmentDeliveryCompletionResultDto completeShipmentDelivery(
-            final ShipmentDeliveryCompletionRequestDto shipmentDeliveryCompletionRequest);
+    void registerRecipientSignature(final RecipientSignatureRequestDto recipientSignatureRequest);
 
     void assignShipmentSupplier(final ShipmentDeliverySupplierAssignmentRequestDto supplierAssignmentRequest);
 }

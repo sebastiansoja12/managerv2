@@ -18,6 +18,7 @@ import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.Address;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
+import com.warehouse.shipment.domain.vo.conf.ShipmentValidationRules;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -51,9 +52,10 @@ class ShipmentDepartmentResolutionServiceTest {
     @Test
     void shouldResolveTargetDepartmentOfCourierShipmentFromRecipientAddress() {
         when(command.getDeliveryMethod()).thenReturn(DeliveryMethod.COURIER);
-        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS)).thenReturn(Optional.of(new DepartmentId(8L)));
+        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS)).thenReturn(Result.success(new DepartmentId(8L)));
 
-        final Result<DepartmentId, ErrorCode> result = service.resolveTargetDepartmentId(command, RECIPIENT_ADDRESS);
+        final Result<DepartmentId, ErrorCode> result = service.resolveTargetDepartmentId(command, RECIPIENT_ADDRESS,
+                ShipmentValidationRules.defaults());
 
         assertThat(result.isSuccess()).isTrue();
         assertThat(result.getSuccess()).isEqualTo(new DepartmentId(8L));
@@ -63,12 +65,46 @@ class ShipmentDepartmentResolutionServiceTest {
     @Test
     void shouldLeaveTargetDepartmentOfCourierShipmentEmptyWhenItCannotBeResolved() {
         when(command.getDeliveryMethod()).thenReturn(DeliveryMethod.COURIER);
-        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS)).thenReturn(Optional.empty());
+        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS)).thenReturn(Result.success(null));
 
-        final Result<DepartmentId, ErrorCode> result = service.resolveTargetDepartmentId(command, RECIPIENT_ADDRESS);
+        final Result<DepartmentId, ErrorCode> result = service.resolveTargetDepartmentId(command, RECIPIENT_ADDRESS,
+                ShipmentValidationRules.defaults());
 
         assertThat(result.isSuccess()).isTrue();
         assertThat(result.getSuccess()).isNull();
+    }
+
+    @Test
+    void shouldRejectCourierShipmentWhenRecipientAddressIsNotFound() {
+        when(command.getDeliveryMethod()).thenReturn(DeliveryMethod.COURIER);
+        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS))
+                .thenReturn(Result.failure(ErrorCode.RECIPIENT_ADDRESS_NOT_FOUND));
+
+        final Result<DepartmentId, ErrorCode> result = service.resolveTargetDepartmentId(command, RECIPIENT_ADDRESS,
+                ShipmentValidationRules.defaults());
+
+        assertThat(result.getFailure()).isEqualTo(ErrorCode.RECIPIENT_ADDRESS_NOT_FOUND);
+    }
+
+    @Test
+    void shouldAcceptNotFoundRecipientAddressWhenAddressValidationIsDisabled() {
+        when(command.getDeliveryMethod()).thenReturn(DeliveryMethod.COURIER);
+        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS))
+                .thenReturn(Result.failure(ErrorCode.RECIPIENT_ADDRESS_NOT_FOUND));
+
+        final Result<DepartmentId, ErrorCode> result = service.resolveTargetDepartmentId(command, RECIPIENT_ADDRESS,
+                new ShipmentValidationRules(false, false, true));
+
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.getSuccess()).isNull();
+    }
+
+    @Test
+    void shouldLeaveDepartmentEmptyOutsideCreationWhenAddressIsNotFound() {
+        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS))
+                .thenReturn(Result.failure(ErrorCode.RECIPIENT_ADDRESS_NOT_FOUND));
+
+        assertThat(service.resolveCourierDestinationDepartmentId(RECIPIENT_ADDRESS)).isEmpty();
     }
 
     @Test
@@ -78,7 +114,8 @@ class ShipmentDepartmentResolutionServiceTest {
         when(command.getDeliveryPickupPointId()).thenReturn(pickupPointId);
         when(pickupPointServicePort.findDepartmentId(pickupPointId)).thenReturn(Optional.of(new DepartmentId(5L)));
 
-        final Result<DepartmentId, ErrorCode> result = service.resolveTargetDepartmentId(command, RECIPIENT_ADDRESS);
+        final Result<DepartmentId, ErrorCode> result = service.resolveTargetDepartmentId(command, RECIPIENT_ADDRESS,
+                ShipmentValidationRules.defaults());
 
         assertThat(result.getSuccess()).isEqualTo(new DepartmentId(5L));
         verifyNoInteractions(destinationDepartmentResolver);
@@ -117,7 +154,7 @@ class ShipmentDepartmentResolutionServiceTest {
         when(shipmentReadModelRepository.findDeliveryDetails(sourceShipmentId)).thenReturn(Optional.of(
                 new ShipmentDeliveryDetails(archivedOriginDepartmentId, new DepartmentId(8L), null, null, null)));
         when(departmentServicePort.isActive(archivedOriginDepartmentId)).thenReturn(false);
-        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS)).thenReturn(Optional.of(new DepartmentId(9L)));
+        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS)).thenReturn(Result.success(new DepartmentId(9L)));
 
         final DepartmentId returnDepartmentId =
                 service.resolveReversedRouteDestinationDepartmentId(sourceShipmentId, RECIPIENT_ADDRESS);
@@ -131,7 +168,7 @@ class ShipmentDepartmentResolutionServiceTest {
         when(shipmentReadModelRepository.findDeliveryDetails(sourceShipmentId)).thenReturn(Optional.of(
                 new ShipmentDeliveryDetails(new DepartmentId(4L), new DepartmentId(8L), null, null, null)));
         when(departmentServicePort.isActive(new DepartmentId(4L))).thenReturn(false);
-        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS)).thenReturn(Optional.empty());
+        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS)).thenReturn(Result.success(null));
 
         assertThat(service.resolveReversedRouteDestinationDepartmentId(sourceShipmentId, RECIPIENT_ADDRESS)).isNull();
     }

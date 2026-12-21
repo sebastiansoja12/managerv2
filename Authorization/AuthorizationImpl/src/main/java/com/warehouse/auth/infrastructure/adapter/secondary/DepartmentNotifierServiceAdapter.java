@@ -1,6 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
-import com.warehouse.auth.domain.port.secondary.DepartmentNotifierServicePort;
+import com.warehouse.auth.application.port.secondary.DepartmentNotifierServicePort;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.UserId;
 import org.springframework.context.ApplicationEventPublisher;

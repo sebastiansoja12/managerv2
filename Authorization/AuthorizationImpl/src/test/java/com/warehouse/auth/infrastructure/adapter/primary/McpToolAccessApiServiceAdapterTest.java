@@ -3,7 +3,7 @@ package com.warehouse.auth.infrastructure.adapter.primary;
 import com.warehouse.auth.Mcp;
 import com.warehouse.auth.McpModule;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.port.primary.CurrentUserAuthenticationPort;
+import com.warehouse.auth.application.port.primary.CurrentUserAuthenticationPort;
 import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.mcpkey.McpAccessFixture;

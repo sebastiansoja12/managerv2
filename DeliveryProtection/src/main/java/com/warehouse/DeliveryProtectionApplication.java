@@ -13,14 +13,16 @@ import com.warehouse.eventoutbox.configuration.EventOutboxConfiguration;
 
 @EnableConfigurationProperties
 @EnableDiscoveryClient
-@SpringBootApplication(scanBasePackages = {"com.warehouse.security", "com.warehouse.returntoken",
-        "com.warehouse.deliverytoken"})
-@EntityScan(basePackages = {"com.warehouse.returntoken", "com.warehouse.deliverytoken", "com.warehouse.eventoutbox.outbox"})
-@EnableJpaRepositories(basePackages = {"com.warehouse.returntoken", "com.warehouse.deliverytoken",
-        "com.warehouse.eventoutbox.outbox"})
+@SpringBootApplication(scanBasePackages = {"com.warehouse.security", "com.warehouse.deliveryprotection.event",
+        "com.warehouse.deliveryprotection.configuration",
+        "com.warehouse.returntoken", "com.warehouse.handovertoken", "com.warehouse.deliverytoken"})
+@EntityScan(basePackages = {"com.warehouse.returntoken", "com.warehouse.handovertoken",
+        "com.warehouse.deliverytoken", "com.warehouse.eventoutbox.outbox"})
+@EnableJpaRepositories(basePackages = {"com.warehouse.returntoken", "com.warehouse.handovertoken",
+        "com.warehouse.deliverytoken", "com.warehouse.eventoutbox.outbox"})
 @Import(EventOutboxConfiguration.class)
 @ConfigurationPropertiesScan(basePackages = {"com.warehouse.security", "com.warehouse.returntoken",
-        "com.warehouse.deliverytoken"})
+        "com.warehouse.handovertoken", "com.warehouse.deliverytoken"})
 public class DeliveryProtectionApplication {
 
     public static void main(final String[] args) {

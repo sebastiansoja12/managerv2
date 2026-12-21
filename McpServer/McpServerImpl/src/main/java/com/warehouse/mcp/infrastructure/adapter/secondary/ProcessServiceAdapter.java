@@ -34,8 +34,9 @@ public class ProcessServiceAdapter implements ProcessServicePort {
     }
 
     private ProcessStep map(final ProcessStepDto step) {
-        return new ProcessStep(step.createdAt(), step.processType(), step.serviceType(), step.sourceService(),
-                step.targetService(), value(step.departmentCode()), step.faultDescription());
+        return new ProcessStep(step.startedAt(), step.createdAt(), step.exchangeType(), step.processType(),
+                step.sourceService(), step.targetService(), value(step.departmentCode()), step.outcome(),
+                step.problemCode(), step.faultDescription());
     }
 
     private String value(final DepartmentCodeDto departmentCode) {

@@ -3,6 +3,7 @@ package com.warehouse.tracking.domain.model;
 import java.util.List;
 import java.util.Optional;
 
+import com.warehouse.tracking.domain.enumeration.TrackingIntegrationFieldType;
 import com.warehouse.tracking.domain.exception.TrackingErrorCode;
 import com.warehouse.tracking.domain.exception.TrackingException;
 

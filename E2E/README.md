@@ -8,6 +8,7 @@ call it from outside over its real protocols. They are skipped in the normal bui
 | --- | --- | --- |
 | `com.warehouse.e2e` | Terminal SOAP | `CollectE2ETest`, `DeliveryRejectE2ETest` |
 | `com.warehouse.e2e.mcp` | MCP (streamable HTTP) | `McpE2ETest` |
+| `com.warehouse.e2e.shipment` | REST | `ShipmentLifecycleE2ETest`, `ShipmentValidationRulesE2ETest` (local stub of the geocoding provider) |
 
 ## MCP
 

@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Set;
+import com.warehouse.auth.domain.enumeration.ImpersonationConsentStatus;
 
 public final class ImpersonationConsent {
 

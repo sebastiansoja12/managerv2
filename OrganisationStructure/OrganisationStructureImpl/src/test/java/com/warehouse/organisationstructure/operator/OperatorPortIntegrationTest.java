@@ -1,12 +1,21 @@
 package com.warehouse.organisationstructure.operator;
 
+import com.warehouse.organisationstructure.operator.application.service.OperatorCommandValidator;
+import com.warehouse.organisationstructure.operator.application.service.OperatorIdAllocator;
+import com.warehouse.organisationstructure.operator.application.service.OperatorProvisioningDetailsAssembler;
+import java.time.Clock;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
+import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.organisationstructure.operator.application.service.OperatorConfigurationResolver;
+import com.warehouse.organisationstructure.operator.domain.model.OperatorFactory;
+import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorConfigurationServiceAdapter;
 import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache.NoOpOperatorConfigurationCache;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.lang.reflect.Field;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,28 +38,28 @@ import com.warehouse.commonassets.context.OperatorContext;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
-import com.warehouse.organisationstructure.operator.domain.listener.OperatorDomainEventListener;
+import com.warehouse.organisationstructure.operator.application.listener.OperatorDomainEventListener;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPortImpl;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorConfigurationEventServicePort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorContextServicePort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorDepartmentNotifyPort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorGeocodingConfigurationEventServicePort;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorRepository;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorUserNotifyPort;
-import com.warehouse.organisationstructure.operator.domain.registry.DomainContext;
-import com.warehouse.organisationstructure.operator.domain.service.OperatorService;
-import com.warehouse.organisationstructure.operator.domain.service.OperatorServiceImpl;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPort;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPortImpl;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationEventServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorContextServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorDepartmentNotifyPort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorGeocodingConfigurationEventServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorUserNotifyPort;
+import com.warehouse.eventoutbox.infrastructure.adapter.secondary.SpringDomainEventPublisher;
+import com.warehouse.organisationstructure.operator.application.service.OperatorService;
+import com.warehouse.organisationstructure.operator.application.service.OperatorServiceImpl;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorReadRepository;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorContextServiceAdapter;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorRepositoryImpl;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.entity.OperatorEntity;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.secondary.OperatorConfigurationRepository;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationService;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.service.OperatorConfigurationServiceImpl;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.OperatorConfigurationRepository;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.OperatorConfigurationService;
+import com.warehouse.organisationstructure.operatorconfiguration.application.service.OperatorConfigurationServiceImpl;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.OperatorConfigurationReadRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.OperatorConfigurationRepositoryImpl;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.OperatorConfigurationEntity;
@@ -84,17 +93,8 @@ class OperatorPortIntegrationTest {
     @Autowired
     private TestUserNotifyPort userNotifyPort;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
-
-    @BeforeEach
-    void setUp() {
-        setEventPublisher(applicationEventPublisher);
-    }
-
     @AfterEach
     void tearDown() {
-        setEventPublisher(null);
         departmentNotifyPort.snapshots.clear();
         configurationEventServicePort.snapshots.clear();
         userNotifyPort.snapshots.clear();
@@ -112,6 +112,9 @@ class OperatorPortIntegrationTest {
         assertEquals(1, configurationEventServicePort.snapshots.size());
         assertEquals(1, userNotifyPort.snapshots.size());
         assertEquals(operatorId, configurationEventServicePort.snapshots.getFirst().operatorId());
+        assertEquals(operatorConfigurationRepository.findByOperatorId(operatorId).orElseThrow()
+                        .isEnabled(Feature.INTERNATIONAL_SHIPPING),
+                configurationEventServicePort.configurations.getFirst().isEnabled(Feature.INTERNATIONAL_SHIPPING));
     }
 
     @Test
@@ -119,25 +122,16 @@ class OperatorPortIntegrationTest {
         final OperatorId operatorId = operatorPort.create(OperatorTestFixtures.createCommand());
         final UpdateOperatorCommand command = OperatorTestFixtures.updateCommand();
 
-        final Operator updated = operatorPort.update(operatorId, command);
+        final OperatorView updated = operatorPort.update(operatorId, command);
 
-        assertEquals("Updated Logistics", updated.getCompanyName());
-        assertEquals(command.status(), updated.getStatus());
+        assertEquals("Updated Logistics", updated.operator().companyName());
+        assertEquals(command.status(), updated.operator().status());
         assertTrue(operatorConfigurationRepository.findByOperatorId(operatorId).isPresent());
         assertFalse(operatorConfigurationRepository.findByOperatorId(operatorId)
                 .orElseThrow()
                 .isEnabled(Feature.INTERNATIONAL_SHIPPING));
     }
 
-    private void setEventPublisher(final ApplicationEventPublisher publisher) {
-        try {
-            final Field field = DomainContext.class.getDeclaredField("eventPublisher");
-            field.setAccessible(true);
-            field.set(null, publisher);
-        } catch (final ReflectiveOperationException exception) {
-            throw new IllegalStateException(exception);
-        }
-    }
 
     @SpringBootConfiguration
     @EnableAutoConfiguration
@@ -150,11 +144,6 @@ class OperatorPortIntegrationTest {
             OperatorConfigurationEntity.class
     })
     static class OperatorPortIntegrationTestConfiguration {
-
-        @Bean
-        DomainContext domainContext() {
-            return new DomainContext();
-        }
 
         @Bean
         OperatorRepository operatorRepository(final OperatorReadRepository operatorReadRepository) {
@@ -174,14 +163,32 @@ class OperatorPortIntegrationTest {
         }
 
         @Bean
-        OperatorService operatorService(final OperatorRepository operatorRepository,
-                                        final OperatorConfigurationService operatorConfigurationService) {
-            return new OperatorServiceImpl(operatorRepository, operatorConfigurationService);
+        OperatorConfigurationServicePort operatorConfigurationServicePort(
+                final OperatorConfigurationService operatorConfigurationService) {
+            return new OperatorConfigurationServiceAdapter(operatorConfigurationService);
         }
 
         @Bean
-        OperatorPort operatorPort(final OperatorService operatorService) {
-            return new OperatorPortImpl(operatorService);
+        OperatorConfigurationResolver operatorConfigurationResolver(
+                final OperatorConfigurationServicePort operatorConfigurationServicePort) {
+            return new OperatorConfigurationResolver(operatorConfigurationServicePort);
+        }
+
+        @Bean
+        OperatorService operatorService(final OperatorRepository operatorRepository,
+                                        final OperatorConfigurationServicePort operatorConfigurationServicePort,
+                                        final OperatorConfigurationResolver operatorConfigurationResolver,
+                                        final ApplicationEventPublisher applicationEventPublisher) {
+            return new OperatorServiceImpl(operatorRepository, operatorConfigurationServicePort,
+                    operatorConfigurationResolver, new SpringDomainEventPublisher(applicationEventPublisher),
+                    Clock.systemUTC());
+        }
+
+        @Bean
+        OperatorPort operatorPort(final OperatorService operatorService, final OperatorRepository operatorRepository) {
+            return new OperatorPortImpl(operatorService, new OperatorFactory(Clock.systemUTC()),
+                new OperatorCommandValidator(), new OperatorProvisioningDetailsAssembler(),
+                new OperatorIdAllocator(operatorRepository));
         }
 
         @Bean
@@ -215,15 +222,17 @@ class OperatorPortIntegrationTest {
                 final TestGeocodingConfigurationEventServicePort geocodingConfigurationEventServicePort,
                 final TestOperatorConfigurationEventServicePort configurationEventServicePort,
                 final TestUserNotifyPort userNotifyPort,
-                final OperatorService operatorService,
-                final OperatorContextServicePort operatorContextServicePort) {
+                final OperatorPort operatorPort,
+                final OperatorContextServicePort operatorContextServicePort,
+                final OperatorConfigurationResolver operatorConfigurationResolver) {
             return new OperatorDomainEventListener(
                     departmentNotifyPort,
                     geocodingConfigurationEventServicePort,
                     configurationEventServicePort,
                     userNotifyPort,
-                    operatorService,
-                    operatorContextServicePort
+                    operatorPort,
+                    operatorContextServicePort,
+                    operatorConfigurationResolver
             );
         }
     }
@@ -249,10 +258,13 @@ class OperatorPortIntegrationTest {
 
     static class TestOperatorConfigurationEventServicePort implements OperatorConfigurationEventServicePort {
         private final List<OperatorSnapshot> snapshots = new ArrayList<>();
+        private final List<OperatorConfiguration> configurations = new ArrayList<>();
 
         @Override
-        public void publishOperatorCreated(final OperatorSnapshot snapshot, final Instant timestamp) {
+        public void publishOperatorCreated(final OperatorSnapshot snapshot, final OperatorConfiguration configuration,
+                                           final Instant timestamp) {
             snapshots.add(snapshot);
+            configurations.add(configuration);
         }
     }
 

@@ -11,7 +11,7 @@ import com.warehouse.supplierconfiguration.application.port.primary.result.Subst
 import com.warehouse.supplierconfiguration.application.port.primary.result.SupplierConfigurationResult;
 import com.warehouse.supplierconfiguration.domain.enumeration.LabelFormat;
 import com.warehouse.supplierconfiguration.domain.enumeration.ShipmentSortOrder;
-import com.warehouse.supplierconfiguration.domain.enumeration.SupplierSetting;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.supplierconfiguration.domain.model.SupplierConfigurationPolicy;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationRevision;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationValues;
@@ -106,6 +106,11 @@ public final class SupplierConfigurationWebMapper {
     public static SupplierConfigurationPolicyApi map(final SupplierConfigurationPolicy policy) {
         return new SupplierConfigurationPolicyApi(
                 mapSettingNames(policy.getEnforcedSettings()),
+                policy.operatorRequiredSettings()
+                        .stream()
+                        .map(SupplierSetting::name)
+                        .sorted()
+                        .toList(),
                 policy.getVersion(),
                 policy.getUpdatedAt(),
                 userIdValue(policy.getUpdatedBy()));
@@ -115,7 +120,7 @@ public final class SupplierConfigurationWebMapper {
         final SupplierConfigurationValues values = result.values();
         return new SupplierConfigurationDto(
                 result.supplierId(),
-                mapSettingNames(values.settings()),
+                Map.copyOf(values.settings()),
                 values.maxDeliveryAttempts(),
                 values.maxShipmentsPerRoute(),
                 values.substituteSupplierId(),

@@ -17,6 +17,7 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestTemplate;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
+import com.warehouse.geocoding.api.AddressNotFoundException;
 import com.warehouse.geocoding.domain.vo.Coordinates;
 import com.warehouse.geocoding.domain.vo.GeocodingAddress;
 import com.warehouse.geocoding.domain.vo.GeocodingConfig;
@@ -230,7 +231,7 @@ class GeolocationGeocodifyClientServiceAdapterTest {
                 }
                 """);
 
-        final CoordinatesTechnicalException exception = assertThrows(CoordinatesTechnicalException.class,
+        final AddressNotFoundException exception = assertThrows(AddressNotFoundException.class,
                 () -> adapter.obtainCoordinates(ADDRESS, CONFIG));
 
         assertEquals("Geocodify returned no coordinates for address: Pappelallee 78/79, 10437, Berlin",

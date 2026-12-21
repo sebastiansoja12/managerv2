@@ -12,7 +12,7 @@
 
     <groupId>com.warehouse</groupId>
     <artifactId>JwtSecurity</artifactId>
-    <version>1.0.0-RC-SNAPSHOT</version>
+    <version>2027.1-SNAPSHOT</version>
     <description>Stateless JWT authentication shared by the standalone services</description>
 
     <properties>

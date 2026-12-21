@@ -1,4 +1,6 @@
 package com.warehouse.deliverymissed.dto;
 
-public class DeliveryMissedResponseDto {
+import java.util.List;
+
+public record DeliveryMissedResponseDto(List<DeliveryMissedSuggestionDto> suggestions) {
 }

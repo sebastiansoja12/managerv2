@@ -15,9 +15,11 @@ import com.warehouse.palletmanagement.api.dto.PalletScanResponseDto;
 import com.warehouse.palletmanagement.api.dto.PalletUnloadRequestDto;
 import com.warehouse.palletmanagement.api.dto.PalletUnloadResponseDto;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ServiceCall;
+import com.warehouse.process.infrastructure.event.PalletScanCommunicationEvent;
+import com.warehouse.process.infrastructure.event.PalletUnloadCommunicationEvent;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public class PalletScanServiceAdapter implements PalletScanServicePort {
 
@@ -32,18 +34,20 @@ public class PalletScanServiceAdapter implements PalletScanServicePort {
 
     @Override
     public PalletScanOutcome scan(final PalletScanCommand command) {
+        final Instant startedAt = Instant.now();
         final PalletScanResponseDto response = this.palletApiService.scan(
                 new PalletScanRequestDto(command.trackingNumber()));
-        this.processHubEventPublisher.publish(new ProcessCommunicationEvent(
+        this.processHubEventPublisher.publish(new PalletScanCommunicationEvent(
                 command.processId(),
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 ServiceType.PALLET_HANDLING_MANAGER,
                 ProcessType.PALLET_SCAN,
-                LocalDateTime.now(),
-                "PalletScanRequest{trackingNumber=%s}".formatted(command.trackingNumber()),
-                "PalletScanResponse{palletId=%s, status=%s, success=%s, shipments=%s}".formatted(
-                        response.palletId(), response.palletStatus(), response.success(), response.shipments().size()),
-                response.success() ? null : response.errorMessage()));
+                ServiceCall.responded(startedAt,
+                        "PalletScanRequest{trackingNumber=%s}".formatted(command.trackingNumber()),
+                        "PalletScanResponse{palletId=%s, status=%s, success=%s, shipments=%s}".formatted(
+                                response.palletId(), response.palletStatus(), response.success(), response.shipments(
+                                        ).size()),
+                        response.success() ? null : response.errorMessage())));
         return new PalletScanOutcome(
                 response.trackingNumber(),
                 response.palletId(),
@@ -60,19 +64,21 @@ public class PalletScanServiceAdapter implements PalletScanServicePort {
 
     @Override
     public PalletUnloadOutcome unload(final PalletUnloadCommand command) {
+        final Instant startedAt = Instant.now();
         final PalletUnloadResponseDto response = this.palletApiService.unload(
                 new PalletUnloadRequestDto(command.trackingNumber()));
-        this.processHubEventPublisher.publish(new ProcessCommunicationEvent(
+        this.processHubEventPublisher.publish(new PalletUnloadCommunicationEvent(
                 command.processId(),
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 ServiceType.PALLET_HANDLING_MANAGER,
                 ProcessType.PALLET_UNLOAD,
-                LocalDateTime.now(),
-                "PalletUnloadRequest{trackingNumber=%s}".formatted(value(command.trackingNumber())),
-                "PalletUnloadResponse{palletId=%s, status=%s, success=%s, shipments=%s}".formatted(
-                        response.palletId() == null ? null : response.palletId().value(), response.palletStatus(),
-                        response.success(), response.shipments().size()),
-                response.success() ? null : response.errorMessage()));
+                ServiceCall.responded(startedAt,
+                        "PalletUnloadRequest{trackingNumber=%s}".formatted(value(command.trackingNumber())),
+                        "PalletUnloadResponse{palletId=%s, status=%s, success=%s, shipments=%s}".formatted(
+                                response.palletId() == null ? null : response.palletId().value(),
+                                        response.palletStatus(),
+                                response.success(), response.shipments().size()),
+                        response.success() ? null : response.errorMessage())));
         return new PalletUnloadOutcome(
                 response.trackingNumber(),
                 response.palletId(),

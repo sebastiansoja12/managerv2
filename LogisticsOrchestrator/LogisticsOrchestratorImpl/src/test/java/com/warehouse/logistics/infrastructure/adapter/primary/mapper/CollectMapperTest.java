@@ -1,8 +1,10 @@
 package com.warehouse.logistics.infrastructure.adapter.primary.mapper;
 
-import com.warehouse.logistics.application.port.primary.command.ShipmentCollectCommand;
+import com.warehouse.logistics.application.port.primary.command.DeliveryCollectRequest;
+import com.warehouse.logistics.application.port.primary.result.DeliveryCollectResponse;
 import com.warehouse.logistics.application.port.primary.result.ShipmentCollectDetail;
-import com.warehouse.logistics.application.port.primary.result.ShipmentCollectResult;
+import com.warehouse.logistics.domain.enumeration.CollectType;
+import com.warehouse.logistics.domain.vo.CollectDetail;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,6 +23,7 @@ import com.warehouse.terminal.jaxb.CollectDetailsType;
 import com.warehouse.terminal.jaxb.CollectRequest;
 import com.warehouse.terminal.jaxb.CollectResponse;
 import com.warehouse.terminal.jaxb.CollectResponseDetailType;
+import com.warehouse.terminal.jaxb.IdentificationMethodType;
 
 class CollectMapperTest {
 
@@ -32,24 +35,39 @@ class CollectMapperTest {
     void shouldMapTrimmedTrackingNumbersFromCollectRequest() {
         final CollectDetailType collectDetail = new CollectDetailType();
         collectDetail.setTrackingNumber(" TRK-001 ");
+        collectDetail.setIdentificationMethod(IdentificationMethodType.SCANNED);
         final CollectDetailsType collectDetails = new CollectDetailsType();
         collectDetails.getCollectDetail().add(collectDetail);
         final CollectRequest collectRequest = new CollectRequest();
         collectRequest.setCollectDetails(collectDetails);
 
-        final ShipmentCollectCommand command = collectMapper.map(PROCESS_ID, collectRequest);
+        final DeliveryCollectRequest command = collectMapper.map(PROCESS_ID, collectRequest);
 
         assertAll(
                 () -> assertEquals(PROCESS_ID, command.processId()),
-                () -> assertEquals(List.of(new TrackingNumber("TRK-001")), command.trackingNumbers())
+                () -> assertEquals(List.of(new CollectDetail(new TrackingNumber("TRK-001"), CollectType.SCANNED)),
+                        command.trackingNumbers())
         );
     }
 
     @Test
+    void shouldMarkShipmentWithoutIdentificationMethodAsUnknown() {
+        final CollectDetailType collectDetail = new CollectDetailType();
+        collectDetail.setTrackingNumber("TRK-001");
+        final CollectDetailsType collectDetails = new CollectDetailsType();
+        collectDetails.getCollectDetail().add(collectDetail);
+        final CollectRequest collectRequest = new CollectRequest();
+        collectRequest.setCollectDetails(collectDetails);
+
+        assertEquals(List.of(new CollectDetail(new TrackingNumber("TRK-001"), CollectType.UNKNOWN)),
+                collectMapper.map(PROCESS_ID, collectRequest).trackingNumbers());
+    }
+
+    @Test
     void shouldReportPartialFailureInCollectResponse() {
-        final ShipmentCollectResult result = new ShipmentCollectResult(List.of(
-                new ShipmentCollectDetail(new TrackingNumber("TRK-001"), new ShipmentId(100L), true, null),
-                new ShipmentCollectDetail(new TrackingNumber("TRK-002"), null, false, "Shipment was not found")));
+        final DeliveryCollectResponse result = new DeliveryCollectResponse(List.of(
+                new ShipmentCollectDetail(new TrackingNumber("TRK-001"), new ShipmentId(100L), true, null, null),
+                new ShipmentCollectDetail(new TrackingNumber("TRK-002"), null, false, "SCAN_REQUIRED", "Shipment was not found")));
 
         final CollectResponse collectResponse = collectMapper.map(PROCESS_ID, result);
 
@@ -63,7 +81,8 @@ class CollectMapperTest {
                 () -> assertEquals("TRK-001", details.get(0).getTrackingNumber()),
                 () -> assertFalse(details.get(1).isSuccess()),
                 () -> assertEquals("TRK-002", details.get(1).getTrackingNumber()),
-                () -> assertEquals("Shipment was not found", details.get(1).getErrorMessage())
+                () -> assertEquals("Shipment was not found", details.get(1).getErrorMessage()),
+                () -> assertEquals("SCAN_REQUIRED", details.get(1).getErrorCode())
         );
     }
 }

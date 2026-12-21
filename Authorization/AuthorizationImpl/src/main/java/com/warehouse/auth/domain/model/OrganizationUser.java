@@ -1,5 +1,6 @@
 package com.warehouse.auth.domain.model;
 
+import com.warehouse.auth.domain.enumeration.EnumValue;
 import com.warehouse.auth.domain.exception.UserAccessDeniedException;
 import com.warehouse.auth.domain.exception.UserDeletedException;
 import com.warehouse.auth.domain.vo.UserDepartmentUpdateRequest;
@@ -10,15 +11,14 @@ import com.warehouse.commonassets.identificator.McpKeyId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.BelongsToOperator;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.Instant;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import com.warehouse.auth.domain.vo.FullNameChangeCommand;
+import com.warehouse.auth.domain.vo.UpdateUserCommand;
 
 
 public abstract class OrganizationUser extends BelongsToOperator implements Account {
@@ -319,16 +319,13 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         return new UserSnapshot(userId, username, password, email, getRole(), departmentId);
     }
 
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-
-        final Set<SimpleGrantedAuthority> authorities = new HashSet<>();
-
-        if (permissions != null) {
-            authorities.addAll(
-                    permissions.stream().map(p -> new SimpleGrantedAuthority(p.getPermission().name())).collect(Collectors.toSet()));
+    public Set<String> permissionNames() {
+        if (permissions == null) {
+            return Set.of();
         }
-
-        return authorities;
+        return permissions.stream()
+                .map(permission -> permission.getPermission().name())
+                .collect(Collectors.toSet());
     }
 
     public void changeFullName(final FullNameChangeCommand request) {
@@ -500,7 +497,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         markAsModified();
     }
 
-    public enum Role {
+    public enum Role implements EnumValue {
         USER(AccountLevel.USER),
         SUPPLIER(AccountLevel.USER),
         WAREHOUSE(AccountLevel.USER),

@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.supplierconfiguration.domain.enumeration.SupplierConfigurationParameter;
 import com.warehouse.supplierconfiguration.domain.enumeration.SupplierConfigurationViolationCode;
-import com.warehouse.supplierconfiguration.domain.enumeration.SupplierSetting;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.supplierconfiguration.domain.exception.InvalidSupplierConfigurationException;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationChange;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationSnapshot;
@@ -26,6 +26,7 @@ public class SupplierConfiguration {
     private final Instant createdAt;
     private Instant updatedAt;
     private UserId updatedBy;
+    private boolean changed;
 
     private SupplierConfiguration(final SupplierId supplierId,
                                   final SupplierConfigurationValues values,
@@ -41,11 +42,9 @@ public class SupplierConfiguration {
         this.updatedBy = updatedBy;
     }
 
-    public static SupplierConfiguration createDefault(final SupplierId supplierId,
-                                                      final SupplierConfigurationPolicy policy,
-                                                      final Instant timestamp) {
-        final SupplierConfigurationValues values = normalize(policy.applyTo(SupplierConfigurationValues.defaults()));
-        return new SupplierConfiguration(supplierId, values, null, timestamp, timestamp, null);
+    public static SupplierConfiguration createDefault(final SupplierId supplierId, final Instant timestamp) {
+        return new SupplierConfiguration(supplierId, SupplierConfigurationValues.courierDefaults(), null, timestamp,
+                timestamp, null);
     }
 
     public static SupplierConfiguration restore(final SupplierConfigurationSnapshot snapshot) {
@@ -57,8 +56,9 @@ public class SupplierConfiguration {
                                                     final SupplierConfigurationPolicy policy,
                                                     final UserId changedBy,
                                                     final Instant timestamp) {
+        final SupplierConfigurationValues visibleValues = effectiveValues(policy);
         final SupplierConfigurationValues mergedValues = new SupplierConfigurationValues(
-                policy.applyTo(values).withSettings(requestedValues.settings()).settings(),
+                visibleValues.withSettings(requestedValues.settings()).settings(),
                 requestedValues.maxDeliveryAttempts(),
                 requestedValues.maxShipmentsPerRoute(),
                 requestedValues.substituteSupplierId(),
@@ -66,17 +66,20 @@ public class SupplierConfiguration {
                 requestedValues.defaultShipmentSortOrder());
         final SupplierConfigurationValues normalizedValues = normalize(mergedValues);
         validate(normalizedValues, policy);
-        return apply(normalizedValues, changedBy, timestamp);
+        return apply(values.withChanges(visibleValues, normalizedValues), policy, changedBy, timestamp);
     }
 
     public List<SupplierConfigurationChange> resetToDefaults(final SupplierConfigurationPolicy policy,
                                                              final UserId changedBy,
                                                              final Instant timestamp) {
-        return apply(normalize(policy.applyTo(SupplierConfigurationValues.defaults())), changedBy, timestamp);
+        return apply(SupplierConfigurationValues.courierDefaults(), policy, changedBy, timestamp);
     }
 
     public List<SupplierConfigurationChange> releaseSubstitute(final UserId changedBy, final Instant timestamp) {
-        return apply(values.withSubstitute(null), changedBy, timestamp);
+        final SupplierConfigurationValues nextValues = values.withSubstitute(null);
+        final List<SupplierConfigurationChange> changes = differences(values, nextValues);
+        store(nextValues, changedBy, timestamp);
+        return changes;
     }
 
     public SupplierConfigurationValues effectiveValues(final SupplierConfigurationPolicy policy) {
@@ -97,6 +100,10 @@ public class SupplierConfiguration {
 
     public Long getVersion() {
         return version;
+    }
+
+    public boolean isChanged() {
+        return changed;
     }
 
     private static SupplierConfigurationValues normalize(final SupplierConfigurationValues candidate) {
@@ -143,15 +150,23 @@ public class SupplierConfiguration {
     }
 
     private List<SupplierConfigurationChange> apply(final SupplierConfigurationValues nextValues,
+                                                    final SupplierConfigurationPolicy policy,
                                                     final UserId changedBy,
                                                     final Instant timestamp) {
-        final List<SupplierConfigurationChange> changes = differences(values, nextValues);
-        if (!changes.isEmpty()) {
-            this.values = nextValues;
-            this.updatedBy = changedBy;
-            this.updatedAt = timestamp;
-        }
+        final List<SupplierConfigurationChange> changes = differences(policy.resolve(values),
+                policy.resolve(nextValues));
+        store(nextValues, changedBy, timestamp);
         return changes;
+    }
+
+    private void store(final SupplierConfigurationValues nextValues, final UserId changedBy, final Instant timestamp) {
+        if (nextValues.equals(values)) {
+            return;
+        }
+        this.values = nextValues;
+        this.updatedBy = changedBy;
+        this.updatedAt = timestamp;
+        this.changed = true;
     }
 
     private static List<SupplierConfigurationChange> differences(final SupplierConfigurationValues previous,

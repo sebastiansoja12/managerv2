@@ -1,7 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.primary.mapper;
 
-import com.warehouse.auth.domain.model.CreateUserCommand;
-import com.warehouse.auth.domain.model.UpdateUserCommand;
+import com.warehouse.auth.application.port.primary.command.CreateUserCommand;
+import com.warehouse.auth.domain.vo.UpdateUserCommand;
 import com.warehouse.auth.infrastructure.dto.CreateUserApiRequest;
 import com.warehouse.auth.infrastructure.dto.UpdateUserApiRequest;
 import com.warehouse.commonassets.identificator.DepartmentCode;

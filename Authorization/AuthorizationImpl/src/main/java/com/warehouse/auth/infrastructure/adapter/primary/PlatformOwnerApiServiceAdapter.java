@@ -1,9 +1,9 @@
 package com.warehouse.auth.infrastructure.adapter.primary;
 
 import com.warehouse.auth.PlatformOwnerApiService;
-import com.warehouse.auth.domain.model.CreatePlatformOwnerCommand;
+import com.warehouse.auth.application.port.primary.command.CreatePlatformOwnerCommand;
 import com.warehouse.auth.domain.model.PlatformOwner;
-import com.warehouse.auth.domain.port.primary.PlatformOwnerManagementPort;
+import com.warehouse.auth.application.port.primary.PlatformOwnerManagementPort;
 import com.warehouse.auth.infrastructure.dto.CreatePlatformOwnerApiRequest;
 import com.warehouse.auth.infrastructure.dto.PlatformOwnerDto;
 import com.warehouse.auth.infrastructure.dto.PlatformOwnerIdDto;

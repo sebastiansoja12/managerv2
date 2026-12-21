@@ -1,6 +1,6 @@
 package com.warehouse.deliverycollect.infrastructure.adapter.secondary;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
@@ -9,7 +9,8 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.deliverycollect.application.port.secondary.ShipmentCollectServicePort;
 import com.warehouse.deliverycollect.domain.vo.CollectResult;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ServiceCall;
+import com.warehouse.process.infrastructure.event.ShipmentCollectCommunicationEvent;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 
@@ -33,33 +34,28 @@ public class ShipmentCollectServiceAdapter implements ShipmentCollectServicePort
     @Override
     public CollectResult collect(final ProcessId processId, final TrackingNumber trackingNumber) {
         final String requestLog = "CollectShipmentRequest{trackingNumber=%s}".formatted(trackingNumber.value());
+        final Instant startedAt = Instant.now();
         try {
             final ShipmentDetailsDto shipment = shipmentApiService.collectShipment(trackingNumber);
-            publishCommunication(processId, requestLog, formatResponse(shipment), null);
+            publishCommunication(processId, ServiceCall.succeeded(startedAt, requestLog, formatResponse(shipment)));
             log.info("Shipment {} collected from client", shipment.shipmentId().getValue());
             return CollectResult.collected(trackingNumber, shipment.shipmentId());
         } catch (final RuntimeException exception) {
             log.warn("Shipment with tracking number {} could not be collected: {}",
                     trackingNumber.value(), exception.getMessage());
-            publishCommunication(processId, requestLog, null, exception.getMessage());
+            publishCommunication(processId, ServiceCall.failed(startedAt, requestLog, exception));
             return CollectResult.failed(trackingNumber, exception.getMessage());
         }
     }
 
     private void publishCommunication(final ProcessId processId,
-                                      final String requestLog,
-                                      final String responseLog,
-                                      final String faultDescription) {
-        processHubEventPublisher.publish(new ProcessCommunicationEvent(
+                                      final ServiceCall serviceCall) {
+        processHubEventPublisher.publish(new ShipmentCollectCommunicationEvent(
                 processId,
                 ServiceType.DELIVERY_OPERATION,
                 ServiceType.SHIPMENT_MANAGEMENT,
                 ProcessType.COLLECT,
-                LocalDateTime.now(),
-                requestLog,
-                responseLog,
-                faultDescription
-        ));
+                serviceCall));
     }
 
     private String formatResponse(final ShipmentDetailsDto shipment) {

@@ -10,11 +10,9 @@ import com.warehouse.shipment.application.port.primary.ShipmentCustomerPort;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
-import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPort;
 import com.warehouse.shipment.domain.exception.BillingCustomerNotActiveException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
-import com.warehouse.shipment.domain.vo.conf.ShipmentValidationRules;
 import com.warehouse.shipment.infrastructure.adapter.primary.api.ExternalShipmentCreateRequestApi;
 import com.warehouse.shipment.infrastructure.adapter.primary.api.ExternalShipmentCreateResponseApi;
 import com.warehouse.shipment.infrastructure.adapter.primary.exception.EmptyRequestException;
@@ -41,15 +39,12 @@ public class ShipmentExternalController {
 
     private final ShipmentRequestMapper requestMapper;
 
-    private final ShipmentConfigurationPort shipmentConfigurationServicePort;
-
     private final AttemptLimiter customerRequestLimiter;
 
     public ShipmentExternalController(final ShipmentPort shipmentPort,
                                       final ShipmentCustomerPort shipmentCustomerPort,
                                       final ShipmentRequestValidator shipmentRequestValidator,
                                       final ShipmentRequestMapper requestMapper,
-                                      final ShipmentConfigurationPort shipmentConfigurationServicePort,
                                       @Value("${shipment.external.max-requests-per-client:30}")
                                       final int maxRequestsPerCustomer,
                                       @Value("${shipment.external.rate-window:PT10M}") final Duration rateWindow) {
@@ -57,7 +52,6 @@ public class ShipmentExternalController {
         this.shipmentCustomerPort = shipmentCustomerPort;
         this.shipmentRequestValidator = shipmentRequestValidator;
         this.requestMapper = requestMapper;
-        this.shipmentConfigurationServicePort = shipmentConfigurationServicePort;
         this.customerRequestLimiter = new InMemoryAttemptLimiter(maxRequestsPerCustomer, rateWindow,
                 Clock.systemUTC());
     }
@@ -72,9 +66,7 @@ public class ShipmentExternalController {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body("Too many requests. Try again later");
         }
         this.customerRequestLimiter.recordAttempt(limiterKey);
-        final ShipmentValidationRules validationRules =
-                this.shipmentConfigurationServicePort.getCurrentOperatorShipmentConfiguration().validationRules();
-        this.shipmentRequestValidator.validateRequest(externalShipmentRequest.shipment(), validationRules);
+        this.shipmentRequestValidator.validateRequest(externalShipmentRequest.shipment());
         final ShipmentCreateCommand command = this.requestMapper.mapExternalCreateRequest(
                 externalShipmentRequest.shipment());
         command.setBillingCustomerId(billingCustomerId);

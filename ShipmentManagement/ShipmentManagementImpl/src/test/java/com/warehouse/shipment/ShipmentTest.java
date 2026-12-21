@@ -431,6 +431,29 @@ class ShipmentTest {
     }
 
     @Test
+    void shouldSendShipmentOutAgainAfterItReturnedToDepartment() {
+        final Shipment shipment = shipment(null);
+        shipment.acceptInDepartment();
+        shipment.sendOutForDelivery();
+
+        shipment.acceptInDepartment();
+        assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
+
+        shipment.sendOutForDelivery();
+        assertEquals(ShipmentStatus.OUT_FOR_DELIVERY, shipment.getShipmentStatus());
+    }
+
+    @Test
+    void shouldAcceptReroutedShipmentInDepartment() {
+        final Shipment shipment = shipment(null);
+        shipment.reroute(sender(), recipient());
+
+        shipment.acceptInDepartment();
+
+        assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
+    }
+
+    @Test
     void shouldRejectSendingOutForDeliveryWhenShipmentIsNotAccepted() {
         final Shipment shipment = shipment(null);
         shipment.notifyShipmentSent();
@@ -729,8 +752,10 @@ class ShipmentTest {
 
         assertAll(
                 () -> assertEquals(returnShipmentId, returnShipment.getShipmentId()),
-                () -> assertEquals(ShipmentType.CHILD, returnShipment.getShipmentType()),
-                () -> assertEquals(shipment.getShipmentId(), returnShipment.getShipmentRelatedId()),
+                () -> assertEquals(ShipmentType.PARENT, returnShipment.getShipmentType()),
+                () -> assertNull(returnShipment.getShipmentRelatedId()),
+                () -> assertEquals(ShipmentType.CHILD, shipment.getShipmentType()),
+                () -> assertEquals(returnShipmentId, shipment.getShipmentRelatedId()),
                 () -> assertEquals(ShipmentStatus.CREATED, returnShipment.getShipmentStatus()),
                 () -> assertEquals(returnTrackingNumber, returnShipment.getTrackingNumber()),
                 () -> assertEquals(originalSender.getFirstName(), returnShipment.getRecipient().getFirstName()),
@@ -755,8 +780,42 @@ class ShipmentTest {
                 () -> assertEquals(draftTrackingNumber, draft.getTrackingNumber()),
                 () -> assertEquals(originalSender.getFirstName(), draft.getRecipient().getFirstName()),
                 () -> assertFalse(draft.getLocked()),
-                () -> assertEquals(ShipmentType.CHILD, draft.getShipmentType()),
-                () -> assertEquals(shipment.getShipmentId(), draft.getShipmentRelatedId())
+                () -> assertEquals(ShipmentType.PARENT, draft.getShipmentType()),
+                () -> assertNull(draft.getShipmentRelatedId()),
+                () -> assertEquals(ShipmentType.CHILD, shipment.getShipmentType()),
+                () -> assertEquals(draftShipmentId, shipment.getShipmentRelatedId()),
+                () -> assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus())
+        );
+    }
+
+    @Test
+    void shouldUnlinkDeliveredShipmentWhenReturnIsCanceledBeforePickup() {
+        final Shipment shipment = shipment(null);
+        shipment.markAsDelivered();
+        shipment.prepareReturnShipmentDraft(new ShipmentId(21L), new TrackingNumber("RETURN-DRAFT-TRACKING-NUMBER"),
+                ShipmentWorkflowSettings.defaults(), ExternalId.randomUUID());
+
+        shipment.notifyShipmentReturnCanceled();
+
+        assertAll(
+                () -> assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus()),
+                () -> assertEquals(ShipmentType.PARENT, shipment.getShipmentType()),
+                () -> assertNull(shipment.getShipmentRelatedId())
+        );
+    }
+
+    @Test
+    void shouldRestoreReturnedShipmentAsParentWhenReturnIsCanceled() {
+        final Shipment shipment = shipment(null);
+        shipment.markAsDelivered();
+        shipment.notifyShipmentReturned(new ShipmentId(21L));
+
+        shipment.notifyShipmentReturnCanceled();
+
+        assertAll(
+                () -> assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus()),
+                () -> assertEquals(ShipmentType.PARENT, shipment.getShipmentType()),
+                () -> assertNull(shipment.getShipmentRelatedId())
         );
     }
 

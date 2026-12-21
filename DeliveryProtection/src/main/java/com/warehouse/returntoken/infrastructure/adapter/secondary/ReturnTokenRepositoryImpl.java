@@ -2,6 +2,7 @@ package com.warehouse.returntoken.infrastructure.adapter.secondary;
 
 import java.util.Optional;
 
+import com.warehouse.deliveryprotection.identificator.DepartmentId;
 import com.warehouse.deliveryprotection.identificator.OperatorId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.returntoken.application.port.secondary.ReturnTokenRepository;
@@ -30,6 +31,32 @@ public class ReturnTokenRepositoryImpl implements ReturnTokenRepository {
     @Override
     public Optional<ReturnToken> findLatestByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId) {
         return repository.findFirstByShipmentIdAndOperatorIdOrderByCreatedAtDesc(shipmentId, operatorId)
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public boolean existsActiveByDigest(final DepartmentId departmentId, final String tokenDigest,
+                                        final OperatorId operatorId) {
+        return repository.existsByDepartmentIdAndTokenDigestAndStatusAndOperatorId(departmentId, tokenDigest,
+                ReturnTokenStatus.ISSUED, operatorId);
+    }
+
+    @Override
+    public Optional<ReturnToken> findActiveByDigest(final DepartmentId departmentId, final String tokenDigest,
+                                                    final OperatorId operatorId) {
+        return repository
+                .findFirstByDepartmentIdAndTokenDigestAndStatusAndOperatorIdOrderByConsumedAtDesc(departmentId,
+                        tokenDigest, ReturnTokenStatus.ISSUED, operatorId)
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public Optional<ReturnToken> findLatestRedeemedByDigest(final DepartmentId departmentId,
+                                                            final String tokenDigest,
+                                                            final OperatorId operatorId) {
+        return repository
+                .findFirstByDepartmentIdAndTokenDigestAndStatusAndOperatorIdOrderByConsumedAtDesc(departmentId,
+                        tokenDigest, ReturnTokenStatus.CONSUMED, operatorId)
                 .map(mapper::toDomain);
     }
 

@@ -1,18 +1,16 @@
 package com.warehouse.deliveryreturn.infrastructure.adapter.secondary;
 
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.deliveryreturn.application.port.secondary.ShipmentIdentificationServicePort;
+import com.warehouse.deliveryreturn.domain.vo.IdentifiedShipment;
+import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
+
+import java.util.List;
 import java.util.Optional;
 
-import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.deliveryreturn.domain.port.secondary.ShipmentIdentificationServicePort;
-import com.warehouse.deliveryreturn.domain.vo.ReturnShipmentIdentity;
-import com.warehouse.shipment.infrastructure.ShipmentApiService;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 public class ShipmentIdentificationServiceAdapter implements ShipmentIdentificationServicePort {
-
-    private static final Logger log = LoggerFactory.getLogger(ShipmentIdentificationServiceAdapter.class);
 
     private final ShipmentApiService shipmentApiService;
 
@@ -21,21 +19,24 @@ public class ShipmentIdentificationServiceAdapter implements ShipmentIdentificat
     }
 
     @Override
-    public Optional<ReturnShipmentIdentity> identifyReturnShipment(final TrackingNumber returnTrackingNumber) {
-        if (returnTrackingNumber == null || returnTrackingNumber.value() == null
-                || returnTrackingNumber.value().isBlank()) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.ofNullable(shipmentApiService.getShipment(
-                            new TrackingNumber(returnTrackingNumber.value().trim())))
-                    .filter(returnShipment -> returnShipment.relatedShipmentId() != null)
-                    .map(returnShipment -> new ReturnShipmentIdentity(returnShipment.relatedShipmentId(),
-                            returnShipment.shipmentId()));
-        } catch (final RuntimeException exception) {
-            log.warn("Return shipment with tracking number {} could not be identified: {}",
-                    returnTrackingNumber.value(), exception.getMessage());
-            return Optional.empty();
-        }
+    public Optional<IdentifiedShipment> identify(final TrackingNumber trackingNumber) {
+        return Optional.ofNullable(trackingNumber)
+                .map(TrackingNumber::value)
+                .map(String::trim)
+                .map(TrackingNumber::new)
+                .flatMap(this::findShipmentId)
+                .map(this::loadShipment);
+    }
+
+    private Optional<ShipmentId> findShipmentId(final TrackingNumber trackingNumber) {
+        return shipmentApiService.findShipmentIds(List.of(trackingNumber)).values().stream().findFirst();
+    }
+
+    private IdentifiedShipment loadShipment(final ShipmentId shipmentId) {
+        final ShipmentDetailsDto shipment = shipmentApiService.getShipment(shipmentId);
+        final ShipmentId sourceShipmentId = shipmentApiService.findSourceShipment(shipmentId)
+                .map(ShipmentDetailsDto::shipmentId)
+                .orElse(null);
+        return new IdentifiedShipment(shipment.shipmentId(), shipment.status(), sourceShipmentId);
     }
 }

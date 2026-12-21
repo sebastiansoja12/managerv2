@@ -14,10 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.enumeration.UserPermission;
+import com.warehouse.tracking.application.port.primary.TrackingPort;
+import com.warehouse.tracking.application.port.primary.command.TrackingIntegrationCommand;
 import com.warehouse.tracking.domain.enumeration.TrackingProviderId;
-import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
-import com.warehouse.tracking.domain.service.TrackingIntegrationService;
-import com.warehouse.tracking.domain.service.TrackingProviderRegistry;
 import com.warehouse.tracking.infrastructure.adapter.primary.api.ExternalTrackingApiResponse;
 import com.warehouse.tracking.infrastructure.adapter.primary.api.TrackingIntegrationApiRequest;
 import com.warehouse.tracking.infrastructure.adapter.primary.api.TrackingIntegrationApiResponse;
@@ -32,18 +31,15 @@ import jakarta.validation.Valid;
 @PreAuthorize("@operatorFeaturePolicy.isEnabled('TRACKING')")
 public class TrackingController {
 
-    private final TrackingProviderRegistry providerRegistry;
-    private final TrackingIntegrationService integrationService;
+    private final TrackingPort trackingPort;
 
-    public TrackingController(final TrackingProviderRegistry providerRegistry,
-                              final TrackingIntegrationService integrationService) {
-        this.providerRegistry = providerRegistry;
-        this.integrationService = integrationService;
+    public TrackingController(final TrackingPort trackingPort) {
+        this.trackingPort = trackingPort;
     }
 
     @GetMapping("/providers")
     public ResponseEntity<List<TrackingProviderApiResponse>> availableProviders() {
-        return ResponseEntity.ok(providerRegistry.availableProviders().stream()
+        return ResponseEntity.ok(trackingPort.availableProviders().stream()
                 .map(TrackingProviderApiResponse::from)
                 .toList());
     }
@@ -51,7 +47,7 @@ public class TrackingController {
     @PostMapping("/search")
     public ResponseEntity<List<ExternalTrackingApiResponse>> search(
             @Valid @RequestBody final TrackingSearchApiRequest request) {
-        return ResponseEntity.ok(providerRegistry.track(request.provider(), request.trackingNumbers()).stream()
+        return ResponseEntity.ok(trackingPort.track(request.provider(), request.trackingNumbers()).stream()
                 .map(ExternalTrackingApiResponse::from)
                 .toList());
     }
@@ -59,9 +55,8 @@ public class TrackingController {
     @GetMapping("/integrations")
     @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_READ, UserPermission.ROLE_MANAGER_READ})
     public ResponseEntity<List<TrackingIntegrationApiResponse>> integrations() {
-        return ResponseEntity.ok(providerRegistry.integrationDefinitions().stream()
-                .map(definition -> TrackingIntegrationApiResponse.from(definition,
-                        integrationService.find(definition.provider()).orElse(null)))
+        return ResponseEntity.ok(trackingPort.integrations().stream()
+                .map(TrackingIntegrationApiResponse::from)
                 .toList());
     }
 
@@ -69,16 +64,14 @@ public class TrackingController {
     @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_READ, UserPermission.ROLE_MANAGER_READ})
     public ResponseEntity<TrackingIntegrationApiResponse> integration(
             @PathVariable final TrackingProviderId providerId) {
-        final TrackingIntegrationConfiguration configuration = integrationService.find(providerId).orElse(null);
-        return ResponseEntity.ok(TrackingIntegrationApiResponse.from(
-                providerRegistry.integrationDefinition(providerId), configuration));
+        return ResponseEntity.ok(TrackingIntegrationApiResponse.from(trackingPort.integration(providerId)));
     }
 
     @PutMapping("/integrations/{providerId}")
     @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
     public ResponseEntity<Void> saveIntegration(@PathVariable final TrackingProviderId providerId,
                                                 @Valid @RequestBody final TrackingIntegrationApiRequest request) {
-        integrationService.save(providerId, request.enabled(), request.values());
+        trackingPort.saveIntegration(new TrackingIntegrationCommand(providerId, request.enabled(), request.values()));
         return ResponseEntity.noContent().build();
     }
 
@@ -87,7 +80,7 @@ public class TrackingController {
     public ResponseEntity<Void> testIntegration(
             @PathVariable final TrackingProviderId providerId,
             @Valid @RequestBody final TrackingIntegrationApiRequest request) {
-        integrationService.testConnection(providerId, request.values());
+        trackingPort.testIntegration(new TrackingIntegrationCommand(providerId, request.enabled(), request.values()));
         return ResponseEntity.noContent().build();
     }
 }

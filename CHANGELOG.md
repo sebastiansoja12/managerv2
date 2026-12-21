@@ -1,6 +1,8 @@
-## [1.0.0] - 2027-01-01
+## [2027.1] - 2027-01-01
 
 ### Added
+- Courier pickup scan requirement enforced on terminal collect: manually entered shipments are rejected with an error code, alone or with the whole request depending on the skip invalid shipments setting.
+- Handover token: when the operator requires it, ShipmentManagement requests a one-time code as a shipment goes out for delivery, DeliveryProtection issues it and e-mails it to the recipient, and the courier enters it at handover, with a signature fallback when it cannot be checked.
 - Public client return request flow in ShipmentManagement: the client enters the tracking number, receives a six-digit confirmation code by e-mail and confirms it to register the return, with code expiry, failed-attempt lockout, issuance limits per shipment and a scheduled cleanup of expired codes.
 - Service tokens issued by Authorization for internal calls from the manager to ReturningTrackManager.
 - Problem codes for client return request confirmation codes.
@@ -21,6 +23,11 @@
 - E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, operator isolation, device activation, delivery return, missed delivery and warehouse access.
 
 ### Changed
+- Operator delivery settings take precedence over courier settings: couriers may tighten the operator requirements and delivery attempt limit but not relax them, and follow the operator label preference until they choose their own.
+- Renamed the operator delivery switch to `requireHandoverToken`.
+- A handed-over shipment is saved together with the recipient signature and a `shipment.handed-over` integration event, and the delivery is completed by the consumer of that event instead of a synchronous call.
+- Handover reads of the supplier and operator configuration are recorded in the process log.
+- Manual shipment status changes and shipment delivery updates over REST require the administrator or manager update permission.
 - Return tokens are keyed on the return shipment instead of the shipment the return was created from; the terminal validates the token on the scanned return shipment and links it to the original one.
 - Returned, redirected and return draft shipments are created as child shipment aggregates of the original through `ShipmentFactory`, with guarded type, relation and canceled-state invariants and optimistic locking.
 - Return event deduplication and return processing state use operator-scoped JPA repositories with row locks instead of JDBC.

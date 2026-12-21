@@ -24,6 +24,7 @@ import com.warehouse.geocoding.application.port.primary.PostalCodePortImpl;
 import com.warehouse.geocoding.application.port.secondary.GeocodingAddressRepository;
 import com.warehouse.geocoding.application.port.secondary.GeocodingRepository;
 import com.warehouse.geocoding.application.port.secondary.PostalCodeRepository;
+import com.warehouse.geocoding.application.service.PostalCodeFinder;
 import com.warehouse.geocoding.application.service.GeocodingService;
 import com.warehouse.geocoding.application.service.GeocodingServiceImpl;
 import com.warehouse.geocoding.infrastructure.adapter.primary.GeocodingServiceAdapter;
@@ -200,7 +201,7 @@ public class GeocodingConfig {
 
     @Bean
     public PostalCodePort postalCodePort(final PostalCodeRepository postalCodeRepository) {
-        return new PostalCodePortImpl(postalCodeRepository);
+        return new PostalCodePortImpl(new PostalCodeFinder(postalCodeRepository));
     }
 
     @Bean

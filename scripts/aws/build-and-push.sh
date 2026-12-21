@@ -34,10 +34,10 @@ push_service() {
     -t "$REGISTRY/manager-$name:$TAG" -t "$REGISTRY/manager-$name:latest" --push "$target"
 }
 
-push_service application "$ROOT/Application/target" Application-1.0.0-RC-SNAPSHOT.jar
-push_service returning-manager "$ROOT/ReturningTrackManager/ReturningTrackManagerImpl/target" ReturningTrackManagerImpl-1.0.0-RC-SNAPSHOT.jar
-push_service route-tracker "$ROOT/RouteTrackerFlow/RouteTrackerFlowImpl/target" RouteTrackerFlowImpl-1.0.0-RC-SNAPSHOT.jar
-push_service pallet-handling-manager "$ROOT/PalletHandlingManager/PalletHandlingManagerCore/target" PalletHandlingManagerCore-1.0.0-RC-SNAPSHOT.jar
+push_service application "$ROOT/Application/target" Application-2027.1-SNAPSHOT.jar
+push_service returning-manager "$ROOT/ReturningTrackManager/ReturningTrackManagerImpl/target" ReturningTrackManagerImpl-2027.1-SNAPSHOT.jar
+push_service route-tracker "$ROOT/RouteTrackerFlow/RouteTrackerFlowImpl/target" RouteTrackerFlowImpl-2027.1-SNAPSHOT.jar
+push_service pallet-handling-manager "$ROOT/PalletHandlingManager/PalletHandlingManagerCore/target" PalletHandlingManagerCore-2027.1-SNAPSHOT.jar
 
 echo "==> gui image $TAG"
 GUI_DIR="$ROOT/../managerv2gui"

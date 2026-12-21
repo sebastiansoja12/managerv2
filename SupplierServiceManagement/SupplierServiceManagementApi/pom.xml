@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.warehouse</groupId>
         <artifactId>SupplierServiceManagement</artifactId>
-        <version>1.0.0-RC-SNAPSHOT</version>
+        <version>2027.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>SupplierServiceManagementApi</artifactId>

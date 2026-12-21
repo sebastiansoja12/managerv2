@@ -9,6 +9,7 @@ import tools.jackson.databind.ObjectMapper;
 import com.warehouse.commonassets.security.CredentialCipher;
 import com.warehouse.tracking.domain.enumeration.TrackingEnvironment;
 import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
+import com.warehouse.tracking.domain.vo.TrackingIntegrationConfigurationState;
 import com.warehouse.tracking.infrastructure.adapter.secondary.entity.TrackingIntegrationConfigurationEntity;
 
 public final class TrackingIntegrationConfigurationMapper {
@@ -41,11 +42,12 @@ public final class TrackingIntegrationConfigurationMapper {
             final TrackingIntegrationConfigurationEntity entity,
             final CredentialCipher credentialCipher,
             final ObjectMapper objectMapper) {
-        final TrackingIntegrationConfiguration configuration = new TrackingIntegrationConfiguration(
-                entity.getConfigurationId(),
-                entity.getProvider(),
-                entity.isEnabled(),
-                readValues(entity, credentialCipher, objectMapper));
+        final TrackingIntegrationConfiguration configuration = TrackingIntegrationConfiguration.rehydrate(
+                new TrackingIntegrationConfigurationState(
+                        entity.getConfigurationId(),
+                        entity.getProvider(),
+                        entity.isEnabled(),
+                        readValues(entity, credentialCipher, objectMapper)));
         configuration.assignOperator(entity.operatorId());
         return configuration;
     }

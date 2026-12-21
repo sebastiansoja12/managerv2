@@ -4,7 +4,7 @@ import org.springframework.context.ApplicationEventPublisher;
 
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.department.api.event.OperatorInitialDepartmentCreateEvent;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorDepartmentNotifyPort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorDepartmentNotifyPort;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorDepartmentNotifyMapper;
 

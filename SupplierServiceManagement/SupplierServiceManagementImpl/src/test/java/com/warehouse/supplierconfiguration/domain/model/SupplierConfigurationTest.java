@@ -6,7 +6,7 @@ import com.warehouse.supplierconfiguration.SupplierConfigurationFixture;
 import com.warehouse.supplierconfiguration.domain.enumeration.LabelFormat;
 import com.warehouse.supplierconfiguration.domain.enumeration.ShipmentSortOrder;
 import com.warehouse.supplierconfiguration.domain.enumeration.SupplierConfigurationViolationCode;
-import com.warehouse.supplierconfiguration.domain.enumeration.SupplierSetting;
+import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.supplierconfiguration.domain.exception.InvalidSupplierConfigurationException;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationChange;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationValues;
@@ -29,8 +29,7 @@ class SupplierConfigurationTest {
 
     @Test
     void shouldCreateConfigurationWithDefaultValues() {
-        final SupplierConfiguration configuration = SupplierConfiguration.createDefault(SUPPLIER_ID,
-                SupplierConfigurationPolicy.empty(), CREATED_AT);
+        final SupplierConfiguration configuration = SupplierConfiguration.createDefault(SUPPLIER_ID, CREATED_AT);
 
         final SupplierConfigurationValues values = configuration.getValues();
         assertThat(values.isEnabled(SupplierSetting.REQUIRE_PICKUP_SCAN)).isTrue();
@@ -167,9 +166,10 @@ class SupplierConfigurationTest {
         final List<SupplierConfigurationChange> changes = configuration.resetToDefaults(policy, CHANGED_BY,
                 CHANGED_AT);
 
-        assertThat(changes).containsExactlyInAnyOrder(
-                new SupplierConfigurationChange("AUTO_GENERATE_LABELS", "true", "false"),
-                new SupplierConfigurationChange("ALLOW_DELIVERY_REORDERING", "true", "false"));
+        assertThat(changes).containsExactly(
+                new SupplierConfigurationChange("AUTO_GENERATE_LABELS", "true", "false"));
+        assertThat(configuration.effectiveValues(policy).isEnabled(SupplierSetting.ALLOW_DELIVERY_REORDERING))
+                .isFalse();
     }
 
     @Test
@@ -186,7 +186,7 @@ class SupplierConfigurationTest {
     }
 
     private SupplierConfiguration defaultConfiguration() {
-        return SupplierConfiguration.createDefault(SUPPLIER_ID, SupplierConfigurationPolicy.empty(), CREATED_AT);
+        return SupplierConfiguration.createDefault(SUPPLIER_ID, CREATED_AT);
     }
 
     private SupplierConfigurationValues withParameters(final Integer maxDeliveryAttempts,

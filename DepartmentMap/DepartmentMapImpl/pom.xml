@@ -7,7 +7,7 @@
     <parent>
         <groupId>com.warehouse</groupId>
         <artifactId>DepartmentMap</artifactId>
-        <version>1.0.0-RC-SNAPSHOT</version>
+        <version>2027.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>DepartmentMapImpl</artifactId>
@@ -16,7 +16,7 @@
         <dependency>
             <groupId>com.warehouse</groupId>
             <artifactId>ExceptionHandler</artifactId>
-            <version>1.0.0-RC-SNAPSHOT</version>
+            <version>2027.1-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
         <dependency>

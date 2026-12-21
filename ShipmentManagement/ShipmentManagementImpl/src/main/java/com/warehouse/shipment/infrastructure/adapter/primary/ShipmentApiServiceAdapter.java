@@ -1,5 +1,6 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
+import com.warehouse.shipment.domain.vo.HandoverReceipt;
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnRequestDetailsDto;
 import com.warehouse.commonassets.identificator.OperatorId;
 import java.util.Collection;
@@ -45,6 +46,11 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
+    public Optional<ShipmentDetailsDto> findSourceShipment(final ShipmentId shipmentId) {
+        return shipmentPort.findSourceShipment(shipmentId).map(mapper::map);
+    }
+
+    @Override
     public Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
         return shipmentPort.loadTrackingNumbers(shipmentIds);
     }
@@ -77,7 +83,10 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public ShipmentDetailsDto handOverShipment(final ShipmentHandoverRequestDto shipmentHandoverRequest) {
         return mapper.map(shipmentPort.handOverShipment(new ShipmentHandoverCommand(
-                shipmentHandoverRequest.trackingNumber())));
+                shipmentHandoverRequest.trackingNumber(), shipmentHandoverRequest.signatureId(),
+                new HandoverReceipt(shipmentHandoverRequest.handoverReceipt().handoverPlace(),
+                        shipmentHandoverRequest.handoverReceipt().receivedBy(),
+                        shipmentHandoverRequest.handoverReceipt().note()))));
     }
 
     @Override

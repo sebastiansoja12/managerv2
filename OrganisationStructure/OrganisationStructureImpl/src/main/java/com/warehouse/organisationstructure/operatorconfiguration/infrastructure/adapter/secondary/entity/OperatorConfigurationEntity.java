@@ -2,13 +2,13 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CommunicationConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.FleetConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.PickupPointConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.RegionalConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.SortingConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.CommunicationConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.FleetConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.PickupPointConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.RegionalConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.SortingConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable.CommunicationConfigurationEmbeddable;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable.DeliveryTimeConfigurationEmbeddable;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable.DepartmentConfigurationEmbeddable;

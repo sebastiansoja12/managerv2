@@ -14,7 +14,7 @@ import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.deliveryreturn.domain.vo.ReturnShipmentIdentity;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnResponseDto;
 import com.warehouse.xmlconverter.XmlToStringServiceImpl;
@@ -37,7 +37,7 @@ class ReturnShipmentServiceAdapterTest {
 
         adapter.returnShipment(new ProcessId(UUID.randomUUID()), IDENTITY);
 
-        final ProcessCommunicationEvent event = publishedEvent();
+        final ShipmentReturnCommunicationEvent event = publishedEvent();
         assertThat(event.getRequest()).contains("<ReturnShipmentRequest>",
                 "<shipmentId>", "<value>1</value>", "<returnShipmentId>", "<value>77</value>");
         assertThat(event.getResponse()).contains("<ReturnShipmentResponse>",
@@ -52,14 +52,14 @@ class ReturnShipmentServiceAdapterTest {
 
         adapter.returnShipment(new ProcessId(UUID.randomUUID()), IDENTITY);
 
-        final ProcessCommunicationEvent event = publishedEvent();
+        final ShipmentReturnCommunicationEvent event = publishedEvent();
         assertThat(event.getRequest()).contains("<ReturnShipmentRequest>", "<value>77</value>");
         assertThat(event.getResponse()).isNull();
         assertThat(event.getFaultDescription()).isEqualTo("Cannot return shipment in current status");
     }
 
-    private ProcessCommunicationEvent publishedEvent() {
-        final ArgumentCaptor<ProcessCommunicationEvent> event = ArgumentCaptor.forClass(ProcessCommunicationEvent.class);
+    private ShipmentReturnCommunicationEvent publishedEvent() {
+        final ArgumentCaptor<ShipmentReturnCommunicationEvent> event = ArgumentCaptor.forClass(ShipmentReturnCommunicationEvent.class);
         verify(processHubEventPublisher).publish(event.capture());
         return event.getValue();
     }

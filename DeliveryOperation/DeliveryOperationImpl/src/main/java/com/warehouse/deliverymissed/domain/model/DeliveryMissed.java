@@ -1,167 +1,125 @@
 package com.warehouse.deliverymissed.domain.model;
 
+import com.warehouse.commonassets.enumeration.SuggestedDeliveryAction;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.deliverymissed.domain.enumeration.DeliveryInstruction;
+import com.warehouse.deliverymissed.domain.vo.DeliveryAttemptNumber;
+import com.warehouse.deliverymissed.domain.vo.DeliveryMissedDetailId;
+import com.warehouse.deliverymissed.domain.vo.DeliveryMissedInstruction;
+import com.warehouse.deliverymissed.domain.vo.IncidentReport;
+
 import java.time.Instant;
 
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.deliverymissed.domain.vo.DeliveryAttemptNumber;
-import com.warehouse.deliverymissed.domain.vo.IncidentReport;
-import com.warehouse.deliverymissed.domain.vo.PenaltyFee;
-import com.warehouse.deliverymissed.domain.vo.SuggestedAction;
-import com.warehouse.deliverymissed.infrastructure.adapter.secondary.entity.id.DeliveryMissedDetailId;
-
 public class DeliveryMissed {
-    private DeliveryMissedDetailId deliveryMissedDetailId;
-    private Instant plannedDeliveryDate;
-    private Instant deliveryDate;
-    private Instant created;
-    private Instant newProposedDate;
-    private Boolean addressChanged;
-    private DeliveryAttemptNumber deliveryAttemptNumber;
-    private PenaltyFee penaltyFee;
-    private SuggestedAction suggestedAction;
-    private IncidentReport incidentReport;
-    private ShipmentId shipmentId;
 
-	public DeliveryMissed(final DeliveryMissedDetailId deliveryMissedDetailId, final Instant plannedDeliveryDate,
-			final Instant deliveryDate, final Instant created, final Instant newProposedDate,
-			final Boolean addressChanged, final DeliveryAttemptNumber deliveryAttemptNumber,
-			final PenaltyFee penaltyFee, final SuggestedAction suggestedAction, final IncidentReport incidentReport,
-			final ShipmentId shipmentId) {
+    private final DeliveryMissedDetailId deliveryMissedDetailId;
+
+    private final ShipmentId shipmentId;
+
+    private final TrackingNumber trackingNumber;
+
+    private final DeliveryAttemptNumber deliveryAttemptNumber;
+
+    private final DeliveryInstruction deliveryInstruction;
+
+    private final IncidentReport incidentReport;
+
+    private final Instant plannedDeliveryDate;
+
+    private final Instant newProposedDate;
+
+    private final Instant created;
+
+    private final int maxDeliveryAttempts;
+
+    private DeliveryMissed(final DeliveryMissedDetailId deliveryMissedDetailId,
+                           final ShipmentId shipmentId,
+                           final TrackingNumber trackingNumber,
+                           final DeliveryAttemptNumber deliveryAttemptNumber,
+                           final DeliveryInstruction deliveryInstruction,
+                           final IncidentReport incidentReport,
+                           final Instant plannedDeliveryDate,
+                           final Instant newProposedDate,
+                           final Instant created,
+                           final int maxDeliveryAttempts) {
         this.deliveryMissedDetailId = deliveryMissedDetailId;
-        this.plannedDeliveryDate = plannedDeliveryDate;
-        this.deliveryDate = deliveryDate;
-        this.created = created;
-        this.newProposedDate = newProposedDate;
-        this.addressChanged = addressChanged;
-        this.deliveryAttemptNumber = deliveryAttemptNumber;
-        this.penaltyFee = penaltyFee;
-        this.suggestedAction = suggestedAction;
-        this.incidentReport = incidentReport;
         this.shipmentId = shipmentId;
+        this.trackingNumber = trackingNumber;
+        this.deliveryAttemptNumber = deliveryAttemptNumber;
+        this.deliveryInstruction = deliveryInstruction;
+        this.incidentReport = incidentReport;
+        this.plannedDeliveryDate = plannedDeliveryDate;
+        this.newProposedDate = newProposedDate;
+        this.created = created;
+        this.maxDeliveryAttempts = maxDeliveryAttempts;
     }
 
-    public DeliveryMissedDetailId getDeliveryMissedDetailId() {
+    static DeliveryMissed register(final DeliveryMissedDetailId deliveryMissedDetailId,
+                                   final ShipmentId shipmentId,
+                                   final TrackingNumber trackingNumber,
+                                   final DeliveryAttemptNumber previousAttempts,
+                                   final DeliveryMissedInstruction instruction,
+                                   final Instant registeredAt,
+                                   final int maxDeliveryAttempts) {
+        return new DeliveryMissed(deliveryMissedDetailId, shipmentId, trackingNumber, previousAttempts.next(),
+                instruction.deliveryInstruction(), new IncidentReport(instruction.instruction()), registeredAt,
+                instruction.proposedDate(), registeredAt, maxDeliveryAttempts);
+    }
+
+    public SuggestedDeliveryAction suggestedAction() {
+        if (deliveryAttemptNumber.reached(maxDeliveryAttempts)) {
+            return SuggestedDeliveryAction.RETURN_TO_SENDER;
+        }
+        if (deliveryInstruction == DeliveryInstruction.NEW_ADDRESS) {
+            return SuggestedDeliveryAction.REDIRECT_TO_NEW_ADDRESS;
+        }
+        if (newProposedDate != null) {
+            return SuggestedDeliveryAction.RESCHEDULE;
+        }
+        if (deliveryInstruction == DeliveryInstruction.NO_CONFIRMATION) {
+            return SuggestedDeliveryAction.CONTACT_RECIPIENT;
+        }
+        return SuggestedDeliveryAction.RETRY_NEXT_DAY;
+    }
+
+    public DeliveryMissedDetailId deliveryMissedDetailId() {
         return deliveryMissedDetailId;
     }
 
-    public Instant getPlannedDeliveryDate() {
-        return plannedDeliveryDate;
-    }
-
-    public Instant getDeliveryDate() {
-        return deliveryDate;
-    }
-
-    public Instant getCreated() {
-        return created;
-    }
-
-    public Instant getNewProposedDate() {
-        return newProposedDate;
-    }
-
-    public Boolean getAddressChanged() {
-        return addressChanged;
-    }
-
-    public DeliveryAttemptNumber getDeliveryAttemptNumber() {
-        return deliveryAttemptNumber;
-    }
-
-    public PenaltyFee getPenaltyFee() {
-        return penaltyFee;
-    }
-
-    public SuggestedAction getSuggestedAction() {
-        return suggestedAction;
-    }
-
-    public IncidentReport getIncidentReport() {
-        return incidentReport;
-    }
-
-    public ShipmentId getShipmentId() {
+    public ShipmentId shipmentId() {
         return shipmentId;
     }
 
-    public static DeliveryMissedBuilder builder() {
-        return new DeliveryMissedBuilder();
+    public TrackingNumber trackingNumber() {
+        return trackingNumber;
     }
 
-    public static class DeliveryMissedBuilder {
+    public DeliveryAttemptNumber deliveryAttemptNumber() {
+        return deliveryAttemptNumber;
+    }
 
-        private DeliveryMissedDetailId deliveryMissedDetailId;
-        private Instant plannedDeliveryDate;
-        private Instant deliveryDate;
-        private Instant created;
-        private Instant newProposedDate;
-        private Boolean addressChanged;
-        private DeliveryAttemptNumber deliveryAttemptNumber;
-        private PenaltyFee penaltyFee;
-        private SuggestedAction suggestedAction;
-        private IncidentReport incidentReport;
-        private ShipmentId shipmentId;
+    public DeliveryInstruction deliveryInstruction() {
+        return deliveryInstruction;
+    }
 
-        DeliveryMissedBuilder() {
-        }
+    public IncidentReport incidentReport() {
+        return incidentReport;
+    }
 
-        public DeliveryMissedBuilder deliveryMissedDetailId(final DeliveryMissedDetailId deliveryMissedDetailId) {
-            this.deliveryMissedDetailId = deliveryMissedDetailId;
-            return this;
-        }
+    public Instant plannedDeliveryDate() {
+        return plannedDeliveryDate;
+    }
 
-        public DeliveryMissedBuilder plannedDeliveryDate(final Instant plannedDeliveryDate) {
-            this.plannedDeliveryDate = plannedDeliveryDate;
-            return this;
-        }
+    public Instant newProposedDate() {
+        return newProposedDate;
+    }
 
-        public DeliveryMissedBuilder deliveryDate(final Instant deliveryDate) {
-            this.deliveryDate = deliveryDate;
-            return this;
-        }
+    public Instant created() {
+        return created;
+    }
 
-        public DeliveryMissedBuilder created(final Instant created) {
-            this.created = created;
-            return this;
-        }
-
-        public DeliveryMissedBuilder newProposedDate(final Instant newProposedDate) {
-            this.newProposedDate = newProposedDate;
-            return this;
-        }
-
-        public DeliveryMissedBuilder addressChanged(final Boolean addressChanged) {
-            this.addressChanged = addressChanged;
-            return this;
-        }
-
-        public DeliveryMissedBuilder deliveryAttemptNumber(final DeliveryAttemptNumber deliveryAttemptNumber) {
-            this.deliveryAttemptNumber = deliveryAttemptNumber;
-            return this;
-        }
-
-        public DeliveryMissedBuilder penaltyFee(final PenaltyFee penaltyFee) {
-            this.penaltyFee = penaltyFee;
-            return this;
-        }
-
-        public DeliveryMissedBuilder suggestedAction(final SuggestedAction suggestedAction) {
-            this.suggestedAction = suggestedAction;
-            return this;
-        }
-
-        public DeliveryMissedBuilder incidentReport(final IncidentReport incidentReport) {
-            this.incidentReport = incidentReport;
-            return this;
-        }
-
-        public DeliveryMissedBuilder shipmentId(final ShipmentId shipmentId) {
-            this.shipmentId = shipmentId;
-            return this;
-        }
-
-        public DeliveryMissed build() {
-            return new DeliveryMissed(deliveryMissedDetailId, plannedDeliveryDate, deliveryDate, created, newProposedDate, addressChanged, deliveryAttemptNumber, penaltyFee, suggestedAction, incidentReport, shipmentId);
-        }
+    public int maxDeliveryAttempts() {
+        return maxDeliveryAttempts;
     }
 }

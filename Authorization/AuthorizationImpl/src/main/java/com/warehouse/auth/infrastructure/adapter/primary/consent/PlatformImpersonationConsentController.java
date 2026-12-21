@@ -2,8 +2,8 @@ package com.warehouse.auth.infrastructure.adapter.primary.consent;
 
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.auth.domain.port.primary.ImpersonationConsentPort;
-import com.warehouse.auth.domain.port.primary.PlatformOwnerAuthenticationPort;
+import com.warehouse.auth.application.port.primary.ImpersonationConsentPort;
+import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPort;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import jakarta.validation.Valid;
@@ -42,8 +42,7 @@ public class PlatformImpersonationConsentController {
         final String username = platformOwnerAuthenticationPort.getPlatformOwner(platformOwnerId).getUsername();
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ImpersonationConsentResponse.from(impersonationConsentPort.request(platformOwnerId, username,
-                        OperatorId.of(operatorId), request != null ? request.reason() : null),
-                        impersonationConsentPort.now()));
+                        OperatorId.of(operatorId), request != null ? request.reason() : null)));
     }
 
     @GetMapping("/latest")
@@ -52,7 +51,7 @@ public class PlatformImpersonationConsentController {
         return impersonationConsentPort.findLatest(platformOwnerId, OperatorId.of(operatorId))
                 .map(consent -> ResponseEntity.ok()
                         .cacheControl(CacheControl.noStore())
-                        .body(ImpersonationConsentResponse.from(consent, impersonationConsentPort.now())))
+                        .body(ImpersonationConsentResponse.from(consent)))
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 

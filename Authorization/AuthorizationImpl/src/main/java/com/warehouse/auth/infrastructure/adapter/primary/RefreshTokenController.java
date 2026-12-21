@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.enumeration.UserPermission;
-import com.warehouse.auth.domain.service.RefreshTokenService;
+import com.warehouse.auth.application.service.RefreshTokenService;
 
 import java.time.LocalDateTime;
 

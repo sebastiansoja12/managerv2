@@ -1,6 +1,6 @@
 package com.warehouse.logistics.infrastructure.adapter.secondary;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Locale;
 
 import com.warehouse.auth.UserApiService;
@@ -12,8 +12,12 @@ import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.logistics.domain.vo.ProcessCommunication;
 import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
+import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.dto.*;
-import com.warehouse.process.infrastructure.event.ProcessCommunicationEvent;
+import com.warehouse.process.infrastructure.event.DeliveryCollectCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentAcceptanceCommunicationEvent;
+import com.warehouse.process.infrastructure.event.ShipmentOutForDeliveryCommunicationEvent;
+import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
 import com.warehouse.terminal.DeviceInformation;
 import com.warehouse.terminal.DeviceUserType;
 
@@ -39,16 +43,48 @@ public class ProcessHubServiceAdapter implements ProcessHubServicePort {
     }
 
     @Override
-    public void registerCommunication(final ProcessCommunication communication) {
-        this.processHubEventPublisher.publish(new ProcessCommunicationEvent(
+    public void registerDeliveryCollect(final ProcessCommunication communication) {
+        this.processHubEventPublisher.publish(new DeliveryCollectCommunicationEvent(
                 communication.processId(),
                 ServiceType.LOGISTICS_ORCHESTRATOR,
                 communication.targetService(),
                 communication.processType(),
-                LocalDateTime.now(),
-                communication.request(),
-                communication.response(),
-                communication.faultDescription()));
+                serviceCall(communication)));
+    }
+
+    @Override
+    public void registerSupplierAssignment(final ProcessCommunication communication) {
+        this.processHubEventPublisher.publish(new SupplierAssignmentCommunicationEvent(
+                communication.processId(),
+                ServiceType.LOGISTICS_ORCHESTRATOR,
+                communication.targetService(),
+                communication.processType(),
+                serviceCall(communication)));
+    }
+
+    @Override
+    public void registerShipmentOutForDelivery(final ProcessCommunication communication) {
+        this.processHubEventPublisher.publish(new ShipmentOutForDeliveryCommunicationEvent(
+                communication.processId(),
+                ServiceType.LOGISTICS_ORCHESTRATOR,
+                communication.targetService(),
+                communication.processType(),
+                serviceCall(communication)));
+    }
+
+    @Override
+    public void registerShipmentAcceptance(final ProcessCommunication communication) {
+        this.processHubEventPublisher.publish(new ShipmentAcceptanceCommunicationEvent(
+                communication.processId(),
+                ServiceType.LOGISTICS_ORCHESTRATOR,
+                communication.targetService(),
+                communication.processType(),
+                serviceCall(communication)));
+    }
+
+    private ServiceCall serviceCall(final ProcessCommunication communication) {
+        return new ServiceCall(communication.startedAt(), Instant.now(), communication.request(),
+                communication.response(), communication.faultDescription(), communication.problemCode());
     }
 
     @Override

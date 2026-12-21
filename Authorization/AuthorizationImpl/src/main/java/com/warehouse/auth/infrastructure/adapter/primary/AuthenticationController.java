@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.*;
 
 import com.warehouse.auth.configuration.AuthCookieService;
 import com.warehouse.auth.domain.exception.AuthenticationErrorException;
-import com.warehouse.auth.domain.model.RegisterRequest;
-import com.warehouse.auth.domain.port.primary.AuthenticationPort;
-import com.warehouse.auth.domain.vo.AuthenticationResponse;
-import com.warehouse.auth.domain.vo.LoginRequest;
-import com.warehouse.auth.domain.vo.RegisterResponse;
+import com.warehouse.auth.application.port.primary.command.RegisterRequest;
+import com.warehouse.auth.application.port.primary.AuthenticationPort;
+import com.warehouse.auth.application.port.primary.result.AuthenticationResponse;
+import com.warehouse.auth.application.port.primary.command.LoginRequest;
+import com.warehouse.auth.application.port.primary.result.RegisterResponse;
 import com.warehouse.auth.infrastructure.dto.LoginRequestDto;
 import com.warehouse.auth.infrastructure.dto.RegisterRequestDto;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.AuthenticationResponseMapper;

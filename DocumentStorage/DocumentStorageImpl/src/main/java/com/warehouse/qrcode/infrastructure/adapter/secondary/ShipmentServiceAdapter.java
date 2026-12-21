@@ -2,10 +2,10 @@ package com.warehouse.qrcode.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.qrcode.domain.model.Shipment;
-import com.warehouse.qrcode.domain.port.secondary.ShipmentServicePort;
+import com.warehouse.qrcode.application.port.secondary.ShipmentServicePort;
 import com.warehouse.qrcode.domain.vo.LabelParty;
-import com.warehouse.qrcode.domain.vo.ParcelDimensions;
-import com.warehouse.qrcode.domain.vo.ShipmentId;
+import com.warehouse.qrcode.domain.vo.ShipmentDimensions;
+import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDimensionsDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDocumentDto;
@@ -26,10 +26,9 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
 
     @Override
     public Shipment find(final ShipmentId shipmentId) {
-        final ShipmentDocumentDto document = shipmentApiService.getShipmentDocument(
-                new com.warehouse.commonassets.identificator.ShipmentId(shipmentId.getValue()));
+        final ShipmentDocumentDto document = shipmentApiService.getShipmentDocument(shipmentId);
         return new Shipment(
-                new ShipmentId(document.shipmentId().getValue()),
+                document.shipmentId(),
                 document.trackingNumber() == null ? null : new TrackingNumber(document.trackingNumber()),
                 party(document.sender()),
                 party(document.recipient()),
@@ -46,10 +45,10 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
         return LabelParty.of(party.firstName(), party.lastName(), party.city(), party.postalCode());
     }
 
-    private ParcelDimensions dimensions(final ShipmentDimensionsDto dimensions) {
+    private ShipmentDimensions dimensions(final ShipmentDimensionsDto dimensions) {
         if (dimensions == null) {
             return null;
         }
-        return new ParcelDimensions(dimensions.length(), dimensions.width(), dimensions.height(), dimensions.unit());
+        return new ShipmentDimensions(dimensions.length(), dimensions.width(), dimensions.height(), dimensions.unit());
     }
 }

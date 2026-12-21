@@ -49,6 +49,6 @@ class ShipmentAcceptPortImplTest {
                 ShipmentAcceptDetail.failed(FAILED, "Shipment cannot be accepted in department from status DELIVERY")),
                 result.details());
         assertFalse(result.allAccepted());
-        verify(processHubServicePort, times(2)).registerCommunication(any(ProcessCommunication.class));
+        verify(processHubServicePort, times(2)).registerShipmentAcceptance(any(ProcessCommunication.class));
     }
 }

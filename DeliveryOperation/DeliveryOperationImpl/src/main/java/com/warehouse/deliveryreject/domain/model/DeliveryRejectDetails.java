@@ -9,7 +9,7 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.deliveryreject.domain.vo.Person;
 import com.warehouse.deliveryreject.domain.vo.RejectReason;
-import com.warehouse.deliveryreturn.domain.exception.WrongDeliveryStatusException;
+import com.warehouse.deliveryreject.domain.exception.WrongDeliveryStatusException;
 
 public class DeliveryRejectDetails {
     private TrackingNumber trackingNumber;

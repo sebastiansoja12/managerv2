@@ -34,19 +34,25 @@ public class ProcessLogEntityMapper {
         state.communicationLogs().forEach(log -> parent.addCommunicationLog(CommunicationLogWriteEntity.builder()
                 .processLog(parent)
                 .communicationLogId(log.communicationLogId())
-                .deviceId(log.deviceId())
+                .exchangeType(log.exchangeType())
                 .processType(log.processType())
-                .serviceType(log.serviceType())
-                .createdBy(log.createdBy())
-                .updatedBy(log.updatedBy())
-                .departmentCode(log.departmentCode())
                 .sourceService(log.sourceService())
                 .targetService(log.targetService())
+                .deviceId(log.deviceId())
+                .departmentCode(log.departmentCode())
+                .createdBy(log.createdBy())
+                .updatedBy(log.updatedBy())
                 .request(log.request())
                 .response(log.response())
+                .contentFormat(log.contentFormat())
+                .outcome(log.outcome())
+                .problemCode(log.problemCode())
+                .faultDescription(log.faultDescription())
+                .startedAt(log.startedAt())
+                .finishedAt(log.finishedAt())
                 .createdAt(log.createdAt())
                 .updatedAt(log.updatedAt())
-                .faultDescription(log.faultDescription())
+                .traceId(log.traceId())
                 .build()));
         return parent;
     }
@@ -72,19 +78,25 @@ public class ProcessLogEntityMapper {
         snapshot.communicationLogs().forEach(log -> parent.addCommunicationLog(CommunicationLogReadEntity.builder()
                 .processLog(parent)
                 .communicationLogId(log.communicationLogId())
-                .deviceId(log.deviceId())
+                .exchangeType(log.exchangeType())
                 .processType(log.processType())
-                .serviceType(log.serviceType())
-                .createdBy(log.createdBy())
-                .updatedBy(log.updatedBy())
-                .departmentCode(log.departmentCode())
                 .sourceService(log.sourceService())
                 .targetService(log.targetService())
+                .deviceId(log.deviceId())
+                .departmentCode(log.departmentCode())
+                .createdBy(log.createdBy())
+                .updatedBy(log.updatedBy())
                 .request(log.request())
                 .response(log.response())
+                .contentFormat(log.contentFormat())
+                .outcome(log.outcome())
+                .problemCode(log.problemCode())
+                .faultDescription(log.faultDescription())
+                .startedAt(log.startedAt())
+                .finishedAt(log.finishedAt())
                 .createdAt(log.createdAt())
                 .updatedAt(log.updatedAt())
-                .faultDescription(log.faultDescription())
+                .traceId(log.traceId())
                 .build()));
         return parent;
     }
@@ -100,10 +112,12 @@ public class ProcessLogEntityMapper {
         return entities.stream()
                 .sorted(Comparator.comparing(CommunicationLogBaseEntity::getCreatedAt,
                         Comparator.nullsLast(Comparator.naturalOrder())))
-                .map(log -> new CommunicationLogState(log.getCommunicationLogId(), log.getDeviceId(),
-                        log.getProcessType(), log.getServiceType(), log.getCreatedBy(), log.getUpdatedBy(),
-                        log.getDepartmentCode(), log.getSourceService(), log.getTargetService(), log.getRequest(),
-                        log.getResponse(), log.getCreatedAt(), log.getUpdatedAt(), log.getFaultDescription()))
+                .map(log -> new CommunicationLogState(log.getCommunicationLogId(), log.getExchangeType(),
+                        log.getProcessType(), log.getSourceService(), log.getTargetService(), log.getDeviceId(),
+                        log.getDepartmentCode(), log.getCreatedBy(), log.getUpdatedBy(), log.getRequest(),
+                        log.getResponse(), log.getContentFormat(), log.getOutcome(), log.getProblemCode(),
+                        log.getFaultDescription(), log.getStartedAt(), log.getFinishedAt(), log.getCreatedAt(),
+                        log.getUpdatedAt(), log.getTraceId()))
                 .toList();
     }
 

@@ -24,6 +24,7 @@ import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.logistics.application.port.primary.command.ShipmentOutForDeliveryCommand;
 import com.warehouse.logistics.application.port.primary.result.ShipmentOutForDeliveryDetail;
 import com.warehouse.logistics.application.port.primary.result.ShipmentOutForDeliveryResult;
+import com.warehouse.logistics.application.port.secondary.DeliveryMissedServicePort;
 import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.logistics.application.port.secondary.ShipmentOutForDeliveryServicePort;
@@ -48,10 +49,11 @@ class ShipmentOutForDeliveryPortImplTest {
             mock(ShipmentOutForDeliveryServicePort.class);
     private final DeliveryServicePort deliveryServicePort = mock(DeliveryServicePort.class);
     private final ProcessHubServicePort processHubServicePort = mock(ProcessHubServicePort.class);
+    private final DeliveryMissedServicePort deliveryMissedServicePort = mock(DeliveryMissedServicePort.class);
 
     private final ShipmentOutForDeliveryPortImpl shipmentOutForDeliveryPort = new ShipmentOutForDeliveryPortImpl(
             supplierServicePort, new ShipmentOutForDeliveryDispatcher(shipmentOutForDeliveryServicePort,
-            deliveryServicePort, processHubServicePort));
+            deliveryServicePort, processHubServicePort, deliveryMissedServicePort));
 
     @Test
     void shouldSendOutOnlyShipmentsAssignedToCurrentCourier() {
@@ -75,7 +77,29 @@ class ShipmentOutForDeliveryPortImplTest {
         assertFalse(result.allSentOut());
         verify(shipmentOutForDeliveryServicePort).sendOutForDelivery(ASSIGNED);
         verify(shipmentOutForDeliveryServicePort, never()).sendOutForDelivery(FOREIGN);
-        verify(processHubServicePort, times(2)).registerCommunication(any(ProcessCommunication.class));
+        verify(processHubServicePort, times(2)).registerShipmentOutForDelivery(any(ProcessCommunication.class));
+    }
+
+    @Test
+    void shouldRefuseOnlyShipmentThatReachedDeliveryAttemptLimit() {
+        when(supplierServicePort.findCurrentSupplier())
+                .thenReturn(Optional.of(new SupplierAssignment(COURIER_ID, new VehicleId(21L))));
+        when(shipmentOutForDeliveryServicePort.findShipmentId(ASSIGNED)).thenReturn(ASSIGNED_SHIPMENT_ID);
+        when(shipmentOutForDeliveryServicePort.findShipmentId(FOREIGN)).thenReturn(FOREIGN_SHIPMENT_ID);
+        when(deliveryServicePort.getCourierAssignment(ASSIGNED_SHIPMENT_ID)).thenReturn(
+                new ShipmentCourierAssignment(ASSIGNED_SHIPMENT_ID, COURIER_ID, DEPARTMENT_ID, DEPARTMENT_ID));
+        when(deliveryServicePort.getCourierAssignment(FOREIGN_SHIPMENT_ID)).thenReturn(
+                new ShipmentCourierAssignment(FOREIGN_SHIPMENT_ID, COURIER_ID, DEPARTMENT_ID, DEPARTMENT_ID));
+        when(deliveryMissedServicePort.isAttemptLimitReached(PROCESS_ID, FOREIGN_SHIPMENT_ID)).thenReturn(true);
+
+        final ShipmentOutForDeliveryResult result = shipmentOutForDeliveryPort.sendOutForDelivery(
+                new ShipmentOutForDeliveryCommand(PROCESS_ID, List.of(FOREIGN, ASSIGNED)));
+
+        assertEquals(List.of(
+                ShipmentOutForDeliveryDetail.failed(FOREIGN, "Shipment 200 has reached the delivery attempt limit"),
+                ShipmentOutForDeliveryDetail.sentOut(ASSIGNED, ASSIGNED_SHIPMENT_ID)), result.details());
+        verify(shipmentOutForDeliveryServicePort, never()).sendOutForDelivery(FOREIGN);
+        verify(shipmentOutForDeliveryServicePort).sendOutForDelivery(ASSIGNED);
     }
 
     @Test

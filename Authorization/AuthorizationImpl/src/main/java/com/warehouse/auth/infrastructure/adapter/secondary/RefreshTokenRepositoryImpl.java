@@ -1,8 +1,8 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.domain.model.RefreshToken;
-import com.warehouse.auth.domain.port.secondary.RefreshTokenRepository;
-import com.warehouse.auth.domain.provider.JwtProvider;
+import com.warehouse.auth.application.port.secondary.RefreshTokenRepository;
+import com.warehouse.auth.configuration.JwtProvider;
 import com.warehouse.auth.domain.vo.Token;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.RefreshTokenEntity;
 import com.warehouse.auth.infrastructure.adapter.secondary.mapper.RefreshTokenMapper;

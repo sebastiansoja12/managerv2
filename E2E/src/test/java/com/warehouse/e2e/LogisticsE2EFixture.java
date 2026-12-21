@@ -55,6 +55,12 @@ public final class LogisticsE2EFixture {
 
     public static final String REJECT_REASON = "Recipient refused to accept the parcel";
 
+    public static final String PICKUP_SCAN_SEED = "sql/pickup-scan-seed.sql";
+
+    public static final String DELIVERY_SCAN_SEED = "sql/delivery-scan-seed.sql";
+
+    public static final String HANDOVER_PLACE_SEED = "sql/handover-place-seed.sql";
+
     public static final String COLLECT_SEED = "sql/collect-seed.sql";
 
     public static final ShipmentId CREATED_SHIPMENT_ID = new ShipmentId(900000101L);
@@ -114,6 +120,67 @@ public final class LogisticsE2EFixture {
                 "collectDetails", collectDetails));
     }
 
+    public static String courierCollectRequest(final String courierNumber, final String collectDetails) {
+        return fillTemplate("soap/collect-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", "TL:e2e-courier-" + courierNumber,
+                "username", "e2e.courier." + courierNumber + "@manager.local",
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "pairKey", "e2e-courier-" + courierNumber + "-pair-key",
+                "collectDetails", collectDetails));
+    }
+
+    public static String collectDetail(final TrackingNumber trackingNumber, final String identificationMethod) {
+        return "<CollectDetail><TrackingNumber>" + trackingNumber.value() + "</TrackingNumber><IdentificationMethod>"
+                + identificationMethod + "</IdentificationMethod></CollectDetail>";
+    }
+
+    public static String collectDetail(final TrackingNumber trackingNumber) {
+        return "<CollectDetail><TrackingNumber>" + trackingNumber.value() + "</TrackingNumber></CollectDetail>";
+    }
+
+    public static String signedHandoverRequest(final String courierNumber, final String handoverDetails) {
+        return handoverRequest(courierNumber,
+                "<RecipientName>Anna Odbiorca</RecipientName><Signature>e2e-recipient-signature</Signature>",
+                handoverDetails);
+    }
+
+    public static String handoverRequestAt(final String handoverPlace, final String handoverNote,
+                                           final String courierNumber, final boolean signed,
+                                           final String handoverDetails) {
+        final String confirmation = signed
+                ? "<RecipientName>Ewa Sąsiadka</RecipientName><Signature>e2e-neighbour-signature</Signature>"
+                : "";
+        final String note = handoverNote == null ? "" : "<HandoverNote>" + handoverNote + "</HandoverNote>";
+        return handoverRequest(courierNumber,
+                confirmation + "<HandoverPlace>" + handoverPlace + "</HandoverPlace>" + note, handoverDetails);
+    }
+
+    public static String unsignedHandoverRequest(final String courierNumber, final String handoverDetails) {
+        return handoverRequest(courierNumber, "", handoverDetails);
+    }
+
+    private static String handoverRequest(final String courierNumber, final String recipientConfirmation,
+                                          final String handoverDetails) {
+        return fillTemplate("soap/handover-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", "TL:e2e-courier-" + courierNumber,
+                "username", "e2e.courier." + courierNumber + "@manager.local",
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "pairKey", "e2e-courier-" + courierNumber + "-pair-key",
+                "recipientConfirmation", recipientConfirmation,
+                "handoverDetails", handoverDetails));
+    }
+
+    public static String handoverDetail(final TrackingNumber trackingNumber, final String identificationMethod) {
+        return "<HandoverDetail><TrackingNumber>" + trackingNumber.value() + "</TrackingNumber><IdentificationMethod>"
+                + identificationMethod + "</IdentificationMethod></HandoverDetail>";
+    }
+
+    public static String handoverDetail(final TrackingNumber trackingNumber) {
+        return "<HandoverDetail><TrackingNumber>" + trackingNumber.value() + "</TrackingNumber></HandoverDetail>";
+    }
+
     public static String deliveryRejectRequest() {
         return fillTemplate("soap/delivery-reject-request.xml", Map.of(
                 "version", TERMINAL_VERSION,
@@ -140,14 +207,39 @@ public final class LogisticsE2EFixture {
     }
 
     public static String deliveryMissedRequest(final TrackingNumber trackingNumber) {
+        return deliveryMissedRequest(TERMINAL_DEVICE_ID.value(), TERMINAL_USERNAME, TERMINAL_PAIR_KEY, trackingNumber);
+    }
+
+    public static String courierMissedRequest(final String courierNumber, final TrackingNumber trackingNumber) {
+        return deliveryMissedRequest("TL:e2e-courier-" + courierNumber,
+                "e2e.courier." + courierNumber + "@manager.local",
+                "e2e-courier-" + courierNumber + "-pair-key", trackingNumber);
+    }
+
+    private static String deliveryMissedRequest(final String deviceId, final String username, final String pairKey,
+                                                final TrackingNumber trackingNumber) {
         return fillTemplate("soap/delivery-missed-request.xml", Map.of(
                 "version", TERMINAL_VERSION,
-                "deviceId", TERMINAL_DEVICE_ID.value(),
-                "username", TERMINAL_USERNAME,
+                "deviceId", deviceId,
+                "username", username,
                 "departmentCode", DEPARTMENT_CODE.value(),
-                "pairKey", TERMINAL_PAIR_KEY,
+                "pairKey", pairKey,
                 "trackingNumber", trackingNumber.value(),
                 "supplierCode", SUPPLIER_CODE.value()));
+    }
+
+    public static String outForDeliveryRequest(final String courierNumber, final List<TrackingNumber> trackingNumbers) {
+        final String outForDeliveryDetails = trackingNumbers.stream()
+                .map(trackingNumber -> "<OutForDeliveryDetail><TrackingNumber>" + trackingNumber.value()
+                        + "</TrackingNumber></OutForDeliveryDetail>")
+                .collect(Collectors.joining());
+        return fillTemplate("soap/out-for-delivery-request.xml", Map.of(
+                "version", TERMINAL_VERSION,
+                "deviceId", "TL:e2e-courier-" + courierNumber,
+                "username", "e2e.courier." + courierNumber + "@manager.local",
+                "departmentCode", DEPARTMENT_CODE.value(),
+                "pairKey", "e2e-courier-" + courierNumber + "-pair-key",
+                "outForDeliveryDetails", outForDeliveryDetails));
     }
 
     public static String deliveryRejectRequest(final TrackingNumber trackingNumber) {
@@ -177,13 +269,24 @@ public final class LogisticsE2EFixture {
     }
 
     public static String warehouseAcceptRequest(final TrackingNumber trackingNumber) {
+        return acceptRequest(WAREHOUSE_DEVICE_ID.value(), WAREHOUSE_USERNAME, WAREHOUSE_PAIR_KEY, trackingNumber);
+    }
+
+    public static String departmentAcceptRequest(final String workerNumber, final TrackingNumber trackingNumber) {
+        return acceptRequest("TL:e2e-warehouse-" + workerNumber,
+                "e2e.warehouse." + workerNumber + "@manager.local",
+                "e2e-warehouse-" + workerNumber + "-pair-key", trackingNumber);
+    }
+
+    private static String acceptRequest(final String deviceId, final String username, final String pairKey,
+                                        final TrackingNumber trackingNumber) {
         return fillTemplate("soap/accept-request.xml", Map.of(
                 "version", TERMINAL_VERSION,
-                "deviceId", WAREHOUSE_DEVICE_ID.value(),
-                "username", WAREHOUSE_USERNAME,
+                "deviceId", deviceId,
+                "username", username,
                 "departmentCode", DEPARTMENT_CODE.value(),
                 "deviceUserType", "WAREHOUSE",
-                "pairKey", WAREHOUSE_PAIR_KEY,
+                "pairKey", pairKey,
                 "trackingNumber", trackingNumber.value()));
     }
 

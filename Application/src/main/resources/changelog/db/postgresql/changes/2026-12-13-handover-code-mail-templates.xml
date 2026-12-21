@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-13-postgresql-data-mail-templates-handover-code" author="s-soja">
+        <insert tableName="mail_templates">
+            <column name="template_id" value="aad1b7cf-b974-4555-b9d8-bd12a4f292fe"/>
+            <column name="template_key" value="shipment.handover.code"/>
+            <column name="locale" value="pl"/>
+            <column name="subject" value="Kod doręczenia przesyłki {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Dzień dobry{{#firstName}} {{firstName}}{{/firstName}},
+
+przesyłka {{trackingNumber}} jest w drodze do Ciebie.
+
+Kod doręczenia: {{code}}
+
+Podaj go kurierowi dopiero przy odbiorze przesyłki. Kod jest ważny do {{validUntil}}.
+
+Pozdrawiamy,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="857233cf-30df-4662-b4ce-1682898c1b49"/>
+            <column name="template_key" value="shipment.handover.code"/>
+            <column name="locale" value="en"/>
+            <column name="subject" value="Delivery code for shipment {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Hello{{#firstName}} {{firstName}}{{/firstName}},
+
+shipment {{trackingNumber}} is on its way to you.
+
+Delivery code: {{code}}
+
+Give it to the courier only when you receive the shipment. The code is valid until {{validUntil}}.
+
+Kind regards,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="33e78820-514b-4ad3-b909-a2f8ddff5551"/>
+            <column name="template_key" value="shipment.handover.code"/>
+            <column name="locale" value="de"/>
+            <column name="subject" value="Zustellcode für die Sendung {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Guten Tag{{#firstName}} {{firstName}}{{/firstName}},
+
+die Sendung {{trackingNumber}} ist auf dem Weg zu Ihnen.
+
+Zustellcode: {{code}}
+
+Nennen Sie ihn dem Kurier erst bei der Übergabe der Sendung. Der Code ist gültig bis {{validUntil}}.
+
+Mit freundlichen Grüßen,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

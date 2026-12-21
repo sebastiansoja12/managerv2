@@ -2,7 +2,7 @@ package com.warehouse.auth.infrastructure.adapter.secondary;
 
 import org.springframework.context.ApplicationEventPublisher;
 
-import com.warehouse.auth.domain.port.secondary.MailServicePort;
+import com.warehouse.auth.application.port.secondary.MailServicePort;
 import com.warehouse.auth.domain.vo.EmailNotification;
 import com.warehouse.mail.infrastructure.adapter.primary.event.NotificationEvent;
 

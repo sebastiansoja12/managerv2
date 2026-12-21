@@ -3,7 +3,7 @@ package com.warehouse.auth.infrastructure.adapter.primary;
 import com.warehouse.auth.Mcp;
 import com.warehouse.auth.McpToolAccessApiService;
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.port.primary.CurrentUserAuthenticationPort;
+import com.warehouse.auth.application.port.primary.CurrentUserAuthenticationPort;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
 import com.warehouse.mcpkey.domain.model.McpAccessPolicy;
 import org.springframework.stereotype.Component;

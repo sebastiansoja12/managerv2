@@ -6,7 +6,7 @@ import org.springframework.context.ApplicationEventPublisher;
 
 import com.warehouse.infrastructure.dto.GeocodingConfigurationCreateDto;
 import com.warehouse.infrastructure.event.OperatorGeocodingConfigurationCreateEvent;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorGeocodingConfigurationEventServicePort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorGeocodingConfigurationEventServicePort;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorGeocodingConfiguration;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
 

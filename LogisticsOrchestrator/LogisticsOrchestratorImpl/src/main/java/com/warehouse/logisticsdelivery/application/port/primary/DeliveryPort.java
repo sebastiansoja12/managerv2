@@ -51,8 +51,9 @@ public interface DeliveryPort {
 
     DeliverySnapshot finishDelivery(final DeliveryId deliveryId);
 
-    DeliverySnapshot completeShipmentDelivery(final ShipmentId shipmentId, final boolean recipientSigned,
-                                              final String recipientName, final String signature);
+    void registerRecipientSignature(final RegisterRecipientSignatureCommand command);
+
+    void completeHandedOverDelivery(final CompleteHandedOverDeliveryCommand command);
 
     Optional<Signature> findSignature(final DeliveryId deliveryId);
 

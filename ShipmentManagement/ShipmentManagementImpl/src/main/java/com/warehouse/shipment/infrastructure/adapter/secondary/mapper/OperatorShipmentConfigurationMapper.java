@@ -51,7 +51,9 @@ public class OperatorShipmentConfigurationMapper {
                 map(configuration.notificationConfiguration()),
                 configuration.paymentConfiguration() != null
                         && Boolean.TRUE.equals(configuration.paymentConfiguration().paymentsEnabled()),
-                features
+                features,
+                configuration.deliveryConfiguration() != null
+                        && configuration.deliveryConfiguration().requireHandoverToken()
         );
     }
 
@@ -62,9 +64,6 @@ public class OperatorShipmentConfigurationMapper {
 
         return new ShipmentValidationRules(
                 configuration.validateAddressData(),
-                configuration.requireRecipientPhone(),
-                configuration.requireRecipientEmail(),
-                configuration.preventDuplicateTracking(),
                 configuration.requireSenderReference(),
                 configuration.validatePostalCode()
         );

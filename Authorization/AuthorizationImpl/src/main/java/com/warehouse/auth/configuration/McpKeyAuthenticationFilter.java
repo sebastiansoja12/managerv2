@@ -1,9 +1,8 @@
 package com.warehouse.auth.configuration;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.service.ApiKeyEncoder;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.service.ApiKeyEncoder;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
@@ -31,6 +30,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import com.warehouse.auth.infrastructure.adapter.secondary.mapper.GrantedAuthorityMapper;
+import com.warehouse.auth.application.port.primary.UserPort;
 
 public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
 
@@ -44,7 +45,7 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
     private final McpKeyPort mcpKeyPort;
     private final McpAccessPort accessPort;
 
-    private final UserService userService;
+    private final UserPort userPort;
 
     private final OperatorAccessPolicy operatorAccessPolicy;
 
@@ -53,13 +54,13 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
     private final ApiExposureProperties apiExposureProperties;
 
     public McpKeyAuthenticationFilter(final McpKeyPort mcpKeyPort,
-                                      final UserService userService,
+                                      final UserPort userPort,
                                       final OperatorAccessPolicy operatorAccessPolicy,
                                       final ApiKeyEncoder apiKeyEncoder,
                                       final ApiExposureProperties apiExposureProperties, final McpAccessPort accessPort) {
         this.mcpKeyPort = mcpKeyPort;
         this.accessPort = accessPort;
-        this.userService = userService;
+        this.userPort = userPort;
         this.operatorAccessPolicy = operatorAccessPolicy;
         this.apiKeyEncoder = apiKeyEncoder;
         this.apiExposureProperties = apiExposureProperties;
@@ -77,7 +78,7 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
         }
 
         final OrganizationUser user = authenticatedUser.get();
-        final List<GrantedAuthority> authorities = new ArrayList<>(user.getAuthorities());
+        final List<GrantedAuthority> authorities = new ArrayList<>(GrantedAuthorityMapper.map(user));
         authorities.add(new SimpleGrantedAuthority(MCP_AUTHORITY));
         final SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(new UsernameTenantPasswordAuthenticationToken(
@@ -119,7 +120,7 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private Optional<OrganizationUser> resolveMcpKeyOwner(final McpKeyAuthentication authentication) {
-        return this.userService.findByIdInOperator(authentication.ownerId(), authentication.operatorId())
+        return this.userPort.findUserInOperator(authentication.ownerId(), authentication.operatorId())
                 .filter(user -> !user.isBusinessCustomer())
                 .filter(user -> user.canAuthenticateWithMcpKey(authentication.mcpKeyId()))
                 .filter(user -> this.operatorAccessPolicy.allowsAccess(authentication.operatorId(),
@@ -127,7 +128,7 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private Optional<OrganizationUser> authenticateLegacyApiKey(final String credential) {
-        final Optional<OrganizationUser> user = this.userService.findByApiKeyHash(
+        final Optional<OrganizationUser> user = this.userPort.findByApiKeyHash(
                         this.apiKeyEncoder.decode(new ApiKey(null, credential)).key())
                 .filter(OrganizationUser::canAuthenticateWithApiKey)
                 .filter(candidate -> !candidate.isBusinessCustomer())

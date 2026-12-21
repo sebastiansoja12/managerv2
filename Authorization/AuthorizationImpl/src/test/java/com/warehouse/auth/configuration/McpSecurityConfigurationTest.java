@@ -6,9 +6,9 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.service.ApiKeyEncoder;
-import com.warehouse.auth.domain.service.OperatorAccessPolicy;
-import com.warehouse.auth.domain.service.UserService;
+import com.warehouse.auth.application.service.ApiKeyEncoder;
+import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
 import com.warehouse.commonassets.identificator.OperatorId;
@@ -56,29 +56,29 @@ class McpSecurityConfigurationTest {
 
     private final Filter springSecurityFilterChain;
     private final McpKeyPort mcpKeyPort;
-    private final UserService userService;
+    private final UserPort userPort;
     private final OperatorAccessPolicy operatorAccessPolicy;
 
     McpSecurityConfigurationTest(@Qualifier("springSecurityFilterChain") final Filter springSecurityFilterChain,
                                  final McpKeyPort mcpKeyPort,
-                                 final UserService userService,
+                                 final UserPort userPort,
                                  final OperatorAccessPolicy operatorAccessPolicy) {
         this.springSecurityFilterChain = springSecurityFilterChain;
         this.mcpKeyPort = mcpKeyPort;
-        this.userService = userService;
+        this.userPort = userPort;
         this.operatorAccessPolicy = operatorAccessPolicy;
     }
 
     @BeforeEach
     void setUp() {
-        reset(mcpKeyPort, userService, operatorAccessPolicy);
+        reset(mcpKeyPort, userPort, operatorAccessPolicy);
         final OrganizationUser user = OrganizationUser.of(USER_ID, "manager", "password", "Jan", "Nowak",
                 "manager@test.pl", OrganizationUser.Role.MANAGER, new DepartmentId(10L), null);
         user.assignOperator(OPERATOR_ID);
         user.setMcpKeyId(MCP_KEY_ID);
         when(mcpKeyPort.authenticate(SECRET)).thenReturn(Optional.of(
                 new McpKeyAuthentication(MCP_KEY_ID, USER_ID, OPERATOR_ID, ISSUED_AT)));
-        when(userService.findByIdInOperator(USER_ID, OPERATOR_ID)).thenReturn(Optional.of(user));
+        when(userPort.findUserInOperator(USER_ID, OPERATOR_ID)).thenReturn(Optional.of(user));
         when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(true);
     }
 
@@ -151,8 +151,8 @@ class McpSecurityConfigurationTest {
         }
 
         @Bean
-        UserService userService() {
-            return mock(UserService.class);
+        UserPort userPort() {
+            return mock(UserPort.class);
         }
 
         @Bean

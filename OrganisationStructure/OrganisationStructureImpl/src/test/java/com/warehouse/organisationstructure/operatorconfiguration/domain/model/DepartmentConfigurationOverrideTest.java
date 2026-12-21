@@ -1,5 +1,10 @@
 package com.warehouse.organisationstructure.operatorconfiguration.domain.model;
 
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
+
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DeliveryAreaMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DepartmentWorkTransferMode;
+
 import com.warehouse.commonassets.identificator.DepartmentId;
 import org.junit.jupiter.api.Test;
 

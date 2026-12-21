@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 import com.lowagie.text.Image;
-import com.warehouse.qrcode.domain.service.BarcodeGeneratorService;
-import com.warehouse.qrcode.domain.service.BarcodeGeneratorServiceImpl;
+import com.warehouse.qrcode.application.service.BarcodeGeneratorService;
+import com.warehouse.qrcode.application.service.BarcodeGeneratorServiceImpl;
 
 public class BarcodeGeneratorServiceImplTest {
 

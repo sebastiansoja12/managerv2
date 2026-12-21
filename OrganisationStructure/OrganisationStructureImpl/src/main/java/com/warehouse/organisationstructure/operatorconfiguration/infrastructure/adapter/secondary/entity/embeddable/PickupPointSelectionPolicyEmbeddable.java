@@ -1,8 +1,8 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.FullPickupPointPolicy;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.PickupPointPreference;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.PickupPointSelectionPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.FullPickupPointPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.PickupPointPreference;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.PickupPointSelectionPolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

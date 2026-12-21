@@ -9,7 +9,6 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -25,6 +24,7 @@ import com.warehouse.tracking.domain.enumeration.TrackingEnvironment;
 import com.warehouse.tracking.domain.enumeration.TrackingProviderId;
 import com.warehouse.tracking.domain.exception.TrackingErrorCode;
 import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
+import com.warehouse.tracking.domain.model.TrackingIntegrationConfigurationFactory;
 
 class InPostOAuthClientTest {
 
@@ -72,7 +72,7 @@ class InPostOAuthClientTest {
     }
 
     private TrackingIntegrationConfiguration configuration() {
-        return new TrackingIntegrationConfiguration(UUID.randomUUID(), TrackingProviderId.INPOST, true,
+        return new TrackingIntegrationConfigurationFactory().create(TrackingProviderId.INPOST, true,
                 java.util.Map.of("environment", TrackingEnvironment.STAGE.name(),
                         "clientId", "client-id", "clientSecret", "client-secret"));
     }

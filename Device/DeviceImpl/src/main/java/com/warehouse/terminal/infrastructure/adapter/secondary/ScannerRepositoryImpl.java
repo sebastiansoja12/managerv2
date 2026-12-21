@@ -11,6 +11,7 @@ import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.NoOperatorContextRepository;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.terminal.domain.exception.DeviceNotFoundException;
 import com.warehouse.terminal.domain.model.device.Scanner;
 import com.warehouse.terminal.domain.port.secondary.DeviceRepository;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.ScannerEntity;
@@ -43,7 +44,7 @@ public class ScannerRepositoryImpl implements DeviceRepository<Scanner> {
     public Scanner findById(final DeviceId deviceId) {
         return findEntity(deviceId)
                 .map(toModelMapper::map)
-                .orElseThrow();
+                .orElseThrow(() -> DeviceNotFoundException.forDeviceId(deviceId));
     }
 
     @Override

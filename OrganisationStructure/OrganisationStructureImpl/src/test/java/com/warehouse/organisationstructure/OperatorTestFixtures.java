@@ -38,27 +38,29 @@ import com.warehouse.organisationstructure.api.dto.TrackingNumberDateFormatDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
 import com.warehouse.organisationstructure.api.dto.UpdateOperatorApiRequest;
-import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.CreateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.model.OperatorStatus;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
+import com.warehouse.organisationstructure.operator.domain.vo.OperatorDetails;
+import com.warehouse.organisationstructure.operator.domain.vo.OperatorState;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorProvisioningDetails;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorGeocodingConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DefaultShipmentStatus;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DeliveryTimeConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.LabelFormat;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.NotificationChannel;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ServiceLevel;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentLabelConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentLimits;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentNotificationConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentValidationConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.ShipmentWorkflowConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberDateFormat;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberRule;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.TrackingNumberSource;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DefaultShipmentStatus;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DeliveryTimeConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.LabelFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.NotificationChannel;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.ServiceLevel;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentLabelConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentLimits;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentNotificationConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentValidationConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentWorkflowConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberDateFormat;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.TrackingNumberRule;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.TrackingNumberSource;
 
 public final class OperatorTestFixtures {
 
@@ -79,9 +81,19 @@ public final class OperatorTestFixtures {
     }
 
     public static Operator operator(final OperatorId operatorId) {
-        return new Operator(
+        return Operator.rehydrate(new OperatorState(
                 operatorId,
                 REGISTERING_USER_ID,
+                details(),
+                provisioningDetails(),
+                OperatorStatus.ACTIVE,
+                CREATED_AT,
+                UPDATED_AT
+        ));
+    }
+
+    public static OperatorDetails details() {
+        return new OperatorDetails(
                 TAX_ID,
                 true,
                 true,
@@ -91,12 +103,7 @@ public final class OperatorTestFixtures {
                 "Example Logistics",
                 CONTRACT_START,
                 CONTRACT_END,
-                FOUNDED_DATE,
-                configuration(),
-                provisioningDetails(),
-                OperatorStatus.ACTIVE,
-                CREATED_AT,
-                UPDATED_AT
+                FOUNDED_DATE
         );
     }
 
@@ -149,9 +156,6 @@ public final class OperatorTestFixtures {
         return new ShipmentConfiguration(
                 new ShipmentValidationConfiguration(
                         true,
-                        true,
-                        false,
-                        true,
                         false,
                         true
                 ),
@@ -201,9 +205,6 @@ public final class OperatorTestFixtures {
     public static ShipmentConfiguration updatedShipmentConfiguration() {
         return new ShipmentConfiguration(
                 new ShipmentValidationConfiguration(
-                        false,
-                        true,
-                        true,
                         false,
                         true,
                         false
@@ -319,6 +320,16 @@ public final class OperatorTestFixtures {
         );
     }
 
+    public static CreateOperatorCommand createCommand(final OperatorGeocodingConfiguration geocodingConfiguration,
+                                                      final CreateOperatorCommand.FirstDepartment firstDepartment) {
+        final CreateOperatorCommand source = createCommand();
+        return new CreateOperatorCommand(source.userFirstName(), source.userLastName(), source.username(),
+                source.password(), source.language(), source.email(), source.taxId(), source.supportsLockers(),
+                source.supportsInternationalShipping(), source.supportsCashOnDelivery(), source.contactPhone(),
+                source.contactEmail(), source.companyName(), source.contractStartDate(), source.contractEndDate(),
+                source.foundedDate(), source.configuration(), geocodingConfiguration, firstDepartment);
+    }
+
     public static UpdateOperatorCommand updateCommand() {
         return new UpdateOperatorCommand(
                 TaxId.of("5259998877"),
@@ -364,9 +375,6 @@ public final class OperatorTestFixtures {
     public static ShipmentConfigurationDto shipmentConfigurationDto() {
         return new ShipmentConfigurationDto(
                 new ShipmentValidationConfigurationDto(
-                        true,
-                        true,
-                        false,
                         true,
                         false,
                         true
