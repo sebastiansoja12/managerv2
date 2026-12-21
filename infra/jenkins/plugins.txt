@@ -1,0 +1,9 @@
+configuration-as-code
+job-dsl
+workflow-aggregator
+workflow-multibranch
+git
+config-file-provider
+junit
+timestamper
+pipeline-graph-view

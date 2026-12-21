@@ -1,0 +1,66 @@
+# Jenkins configuration as code. ${VAR} values come from infra/jenkins/.env through docker-compose.yml.
+jenkins:
+  systemMessage: "managerv2 CI (configured by infra/jenkins/jenkins.yaml, changes made in the UI are lost on restart)"
+  numExecutors: 2
+  mode: NORMAL
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_USER:-admin}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "http://localhost:${JENKINS_PORT:-8095}/"
+  globalConfigFiles:
+    configs:
+      - mavenSettings:
+          id: manager-mvn-settings
+          name: manager-mvn-settings
+          comment: "Same as ~/.m2/manager_settings.xml"
+          isReplaceAll: false
+          content: |
+            <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+                <localRepository>^${user.home}/.m2/repository</localRepository>
+                <interactiveMode>false</interactiveMode>
+                <offline>false</offline>
+            </settings>
+
+jobs:
+  - script: |
+      multibranchPipelineJob('managerv2') {
+        displayName('managerv2')
+        description('Backend, GUI, architecture and E2E pipeline from Jenkinsfile.')
+        branchSources {
+          branchSource {
+            source {
+              git {
+                id('managerv2-git')
+                remote('${MANAGER_GIT_URL:-https://github.com/sebastiansoja12/managerv2.git}')
+                traits {
+                  gitBranchDiscovery()
+                  headWildcardFilter {
+                    includes('${MANAGER_BRANCHES:-2027.1}')
+                    excludes('')
+                  }
+                }
+              }
+            }
+          }
+        }
+        triggers {
+          periodicFolderTrigger {
+            interval('${MANAGER_SCAN_INTERVAL:-5m}')
+          }
+        }
+        orphanedItemStrategy {
+          discardOldItems {
+            numToKeep(5)
+          }
+        }
+      }

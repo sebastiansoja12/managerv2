@@ -1,0 +1,32 @@
+# Local Jenkins for managerv2: cd infra/jenkins && cp .env.example .env && docker compose up -d --build
+# UI on http://localhost:${JENKINS_PORT}; the managerv2 multibranch job is created by jenkins.yaml.
+name: manager-jenkins
+
+services:
+  jenkins:
+    build: .
+    image: manager-jenkins:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${JENKINS_PORT:-8095}:8080"
+    environment:
+      JENKINS_ADMIN_USER: ${JENKINS_ADMIN_USER:-admin}
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?set JENKINS_ADMIN_PASSWORD in infra/jenkins/.env}
+      JENKINS_PORT: ${JENKINS_PORT:-8095}
+      MANAGER_GIT_URL: ${MANAGER_GIT_URL:-https://github.com/sebastiansoja12/managerv2.git}
+      MANAGER_BRANCHES: ${MANAGER_BRANCHES:-2027.1}
+      MANAGER_SCAN_INTERVAL: ${MANAGER_SCAN_INTERVAL:-5m}
+      GUI_GIT_URL: ${GUI_GIT_URL:-https://github.com/sebastiansoja12/managerv2gui.git}
+      # Testcontainers runs its containers on the host daemon through the socket and reaches their ports via the host.
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+      TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE: /var/run/docker.sock
+      MAVEN_OPTS: -Xmx2g
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./jenkins.yaml:/var/jenkins_conf/jenkins.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:
