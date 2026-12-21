@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-22-shipment-incident-open" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="shipment" columnName="incident_open"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="shipment">
+            <column name="incident_open" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <sql>
+            UPDATE shipment s
+            SET incident_open = TRUE
+            WHERE EXISTS (SELECT 1
+                          FROM incident i
+                          WHERE i.shipment_id = s.shipment_id AND i.status &lt;&gt; 'RESOLVED')
+        </sql>
+    </changeSet>
+    <changeSet id="2026-12-22-shipment-aud-incident-open" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="shipment_aud"/>
+            <not>
+                <columnExists tableName="shipment_aud" columnName="incident_open"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="shipment_aud">
+            <column name="incident_open" type="BOOLEAN"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>
