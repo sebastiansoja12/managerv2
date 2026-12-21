@@ -65,10 +65,11 @@ public class IncidentShipmentServiceAdapter implements IncidentShipmentServicePo
             case WRITTEN_OFF, DESTROYED_DISPOSED, STOLEN -> ShipmentIncidentAction.MARK_LOST;
             case RETURN_CREATED, REFUSED_BY_RECIPIENT -> ShipmentIncidentAction.RETURN_TO_SENDER;
             case CANCELED -> ShipmentIncidentAction.CANCEL;
+            case FOUND -> ShipmentIncidentAction.RESTORE;
             case DELIVERED_WITHOUT_SCAN -> ShipmentIncidentAction.MARK_DELIVERED;
             case REPACKED -> repackaging == null ? null : ShipmentIncidentAction.REPACK;
             case EXPLAINED, DATA_CORRECTED, DUPLICATE, INVALID_REPORT, COSMETIC_DAMAGE_ACCEPTED,
-                 DAMAGE_CLAIM_FILED, FOUND, MISSORTED_REDIRECTED, ADDRESS_CORRECTED, ADDRESS_OBTAINED,
+                 DAMAGE_CLAIM_FILED, MISSORTED_REDIRECTED, ADDRESS_CORRECTED, ADDRESS_OBTAINED,
                  REDIRECTED_TO_PICKUP_POINT, LABEL_REPRINTED, MANUALLY_LABELED, WEIGHT_CORRECTED,
                  WEIGHT_CORRECTED_SURCHARGE, DOCUMENTS_RECEIVED, DOCUMENTS_REGENERATED, REROUTED -> null;
         };
