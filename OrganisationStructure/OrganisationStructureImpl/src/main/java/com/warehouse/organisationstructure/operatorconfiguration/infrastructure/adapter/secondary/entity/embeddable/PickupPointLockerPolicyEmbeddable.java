@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OversizedLockerShipmentPolicy;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.PickupPointLockerPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.OversizedLockerShipmentPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.PickupPointLockerPolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

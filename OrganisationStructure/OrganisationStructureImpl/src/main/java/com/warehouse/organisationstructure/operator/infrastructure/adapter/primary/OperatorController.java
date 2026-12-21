@@ -10,11 +10,11 @@ import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.api.dto.CreateOperatorApiRequest;
 import com.warehouse.organisationstructure.api.dto.OperatorDto;
 import com.warehouse.organisationstructure.api.dto.UpdateOperatorApiRequest;
-import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.CreateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPort;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.primary.mapper.OperatorRequestMapper;
-import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
+import com.warehouse.organisationstructure.operator.infrastructure.adapter.primary.mapper.OperatorResponseMapper;
 
 import java.util.List;
 
@@ -33,26 +33,26 @@ public class OperatorController {
     public ResponseEntity<List<OperatorDto>> getAll() {
         return ResponseEntity.ok(operatorPort.getAll()
                 .stream()
-                .map(OperatorMapper::toDto)
+                .map(OperatorResponseMapper::toDto)
                 .toList());
     }
 
     @GetMapping("/{operatorId}")
     public ResponseEntity<OperatorDto> getById(@PathVariable final Long operatorId) {
-        return ResponseEntity.ok(OperatorMapper.toDto(operatorPort.getById(OperatorId.of(operatorId))));
+        return ResponseEntity.ok(OperatorResponseMapper.toDto(operatorPort.getById(OperatorId.of(operatorId))));
     }
 
     @PostMapping
     public ResponseEntity<OperatorIdDto> create(@RequestBody final CreateOperatorApiRequest request) {
         final CreateOperatorCommand command = OperatorRequestMapper.toCommand(request);
         final OperatorId operatorId = operatorPort.create(command);
-        return ResponseEntity.ok(OperatorMapper.toDtoId(operatorId));
+        return ResponseEntity.ok(OperatorResponseMapper.toDtoId(operatorId));
     }
 
     @PutMapping("/{operatorId}")
     public ResponseEntity<OperatorDto> update(@PathVariable final Long operatorId,
                                               @RequestBody final UpdateOperatorApiRequest request) {
         final UpdateOperatorCommand command = OperatorRequestMapper.toCommand(request);
-        return ResponseEntity.ok(OperatorMapper.toDto(operatorPort.update(OperatorId.of(operatorId), command)));
+        return ResponseEntity.ok(OperatorResponseMapper.toDto(operatorPort.update(OperatorId.of(operatorId), command)));
     }
 }

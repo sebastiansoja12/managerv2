@@ -22,7 +22,7 @@ import com.warehouse.organisationstructure.deliveryarea.infrastructure.adapter.s
 import com.warehouse.organisationstructure.deliveryarea.infrastructure.adapter.secondary.entity.DeliveryAreaEntity;
 import com.warehouse.organisationstructure.deliveryarea.infrastructure.adapter.secondary.mapper.DeliveryAreaPersistenceMapper;
 import com.warehouse.organisationstructure.department.application.port.primary.DepartmentPort;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPort;
 import jakarta.persistence.EntityManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

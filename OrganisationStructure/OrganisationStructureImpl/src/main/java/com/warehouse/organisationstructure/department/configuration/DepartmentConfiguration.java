@@ -37,7 +37,7 @@ import com.warehouse.organisationstructure.department.infrastructure.adapter.sec
 import com.warehouse.organisationstructure.department.infrastructure.adapter.secondary.entity.DepartmentEntity;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.secondary.entity.readmodel.DepartmentReadEntity;
 import com.warehouse.geocoding.api.GeocodingCoordinatesService;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.port.primary.OperatorConfigurationPort;
+import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPort;
 
 @Configuration
 public class DepartmentConfiguration {

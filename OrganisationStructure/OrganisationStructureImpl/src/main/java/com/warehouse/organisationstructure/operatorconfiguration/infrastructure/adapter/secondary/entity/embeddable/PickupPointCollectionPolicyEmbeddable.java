@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.PickupPointCollectionPolicy;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.RecipientVerificationMethod;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.PickupPointCollectionPolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.RecipientVerificationMethod;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operator.infrastructure.adapter.seco
 
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorRepository;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
 
 import java.util.List;

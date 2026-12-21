@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility;
 import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.OperatorConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;

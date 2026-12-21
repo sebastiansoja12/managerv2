@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 import com.warehouse.auth.OperatorUserEventPublisher;
 import com.warehouse.auth.event.OperatorCreatedEvent;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.organisationstructure.operator.domain.port.secondary.OperatorUserNotifyPort;
+import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorUserNotifyPort;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorSnapshot;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorUserNotifyMapper;
 

@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operator.infrastructure.adapter.prim
 
 import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
-import com.warehouse.organisationstructure.operator.domain.port.primary.OperatorPort;
+import com.warehouse.organisationstructure.operator.application.port.primary.OperatorPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;

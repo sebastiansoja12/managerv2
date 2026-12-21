@@ -1,5 +1,7 @@
 package com.warehouse;
 
+import java.util.function.Predicate;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -42,29 +44,31 @@ class GenericDynamicTestUtils {
                 javaClass.getFullName() + " should not have dependencies to package " + notAllowedPackage,
                 () -> {
                     final ConditionEvents events = ConditionEvents.Factory.create();
+                    final String segment = "." + notAllowedPackage + ".";
+                    final Predicate<String> isNotAllowed = packageName -> ("." + packageName + ".").contains(segment);
                     javaClass.getDirectDependenciesFromSelf()
                             .stream()
-                            .filter(d -> d.getTargetClass().getPackageName().contains(notAllowedPackage))
+                            .filter(d -> isNotAllowed.test(d.getTargetClass().getPackageName()))
                             .forEach(d -> events.add(SimpleConditionEvent.violated(d, d.getDescription())));
 
                     javaClass.getAllAccessesFromSelf()
                             .stream()
-                            .filter(d -> d.getTargetOwner().getPackageName().contains(notAllowedPackage))
+                            .filter(d -> isNotAllowed.test(d.getTargetOwner().getPackageName()))
                             .forEach(d -> events.add(SimpleConditionEvent.violated(d, d.getDescription())));
 
                     javaClass.getFieldAccessesFromSelf()
                             .stream()
-                            .filter(d -> d.getTargetOwner().getPackageName().contains(notAllowedPackage))
+                            .filter(d -> isNotAllowed.test(d.getTargetOwner().getPackageName()))
                             .forEach(d -> events.add(SimpleConditionEvent.violated(d, d.getDescription())));
 
                     javaClass.getMethodCallsFromSelf()
                             .stream()
-                            .filter(d -> d.getTargetOwner().getPackageName().contains(notAllowedPackage))
+                            .filter(d -> isNotAllowed.test(d.getTargetOwner().getPackageName()))
                             .forEach(d -> events.add(SimpleConditionEvent.violated(d, d.getDescription())));
 
                     javaClass.getConstructorCallsFromSelf()
                             .stream()
-                            .filter(d -> d.getTargetOwner().getPackageName().contains(notAllowedPackage))
+                            .filter(d -> isNotAllowed.test(d.getTargetOwner().getPackageName()))
                             .forEach(d -> events.add(SimpleConditionEvent.violated(d, d.getDescription())));
 
                     assertFalse(events.containViolation(),

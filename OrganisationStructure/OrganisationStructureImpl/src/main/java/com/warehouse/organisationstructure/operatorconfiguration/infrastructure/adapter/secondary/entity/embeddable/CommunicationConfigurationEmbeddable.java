@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable;
 
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CommunicationConfiguration;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.CustomerLanguage;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.CommunicationConfiguration;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.CustomerLanguage;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

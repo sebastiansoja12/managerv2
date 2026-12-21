@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.organisationstructure.OperatorTestFixtures;
-import com.warehouse.organisationstructure.operator.domain.model.CreateOperatorCommand;
-import com.warehouse.organisationstructure.operator.domain.model.OperatorStatus;
-import com.warehouse.organisationstructure.operator.domain.model.UpdateOperatorCommand;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.CreateOperatorCommand;
+import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
+import com.warehouse.organisationstructure.operator.application.port.primary.command.UpdateOperatorCommand;
 
 class OperatorRequestMapperTest {
 

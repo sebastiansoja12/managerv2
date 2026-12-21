@@ -2,9 +2,9 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.model.BelongsToOperator;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DeliveryAreaMode;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentWorkTransferMode;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.model.UncoveredPostalCodePolicy;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DeliveryAreaMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DepartmentWorkTransferMode;
+import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.UncoveredPostalCodePolicy;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.embeddable.DepartmentCourierAssignmentPolicyEmbeddable;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
