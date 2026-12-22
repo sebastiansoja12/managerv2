@@ -58,8 +58,10 @@ pipeline {
                     git url: env.GUI_REPOSITORY, branch: params.GUI_BRANCH
                     sh 'npm ci --no-audit --no-fund'
                     sh 'npm run check:styles'
-                    // Fewer Jest workers: the default (CPUs - 1) starves the Docker VM and async tests hit their 5 s timeout.
-                    sh 'CI=true npm test -- --watchAll=false --maxWorkers=2'
+                    // One process: Jest workers starve or hang in the shared Docker VM; the timeout stops a hang early.
+                    timeout(time: 20, unit: 'MINUTES') {
+                        sh 'CI=true npm test -- --watchAll=false --runInBand'
+                    }
                     sh '''
                         GENERATE_SOURCEMAP=false \
                         REACT_APP_SERVER_URL=/v1/api \
