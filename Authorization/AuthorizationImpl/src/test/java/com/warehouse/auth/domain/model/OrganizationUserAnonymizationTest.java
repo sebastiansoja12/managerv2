@@ -12,7 +12,6 @@ class OrganizationUserAnonymizationTest {
     void shouldRemovePersonalDataAndDisableAccount() {
         final OrganizationUser user = OrganizationUser.of(new UserId(5L), "jkowalski", "hash", "Jan", "Kowalski",
                 "jan@acme.pl", OrganizationUser.Role.ADMIN, new DepartmentId(10L), "api-key");
-        user.setDeleted(false);
 
         user.anonymize("{erased}");
 

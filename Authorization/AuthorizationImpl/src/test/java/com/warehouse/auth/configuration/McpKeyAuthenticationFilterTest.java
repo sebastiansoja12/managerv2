@@ -146,7 +146,7 @@ class McpKeyAuthenticationFilterTest {
     @Test
     void shouldRejectMcpKeyOfDeletedUser() throws Exception {
         final OrganizationUser user = userWithMcpKey(MCP_KEY_ID);
-        user.setDeleted(true);
+        user.markAsDeleted();
         givenActiveMcpKey(user);
         final MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -224,7 +224,7 @@ class McpKeyAuthenticationFilterTest {
         final OrganizationUser user = OrganizationUser.of(USER_ID, "manager", "password", "Jan", "Nowak",
                 "manager@test.pl", OrganizationUser.Role.MANAGER, new DepartmentId(10L), null);
         user.assignOperator(OPERATOR_ID);
-        user.setMcpKeyId(mcpKeyId);
+        user.assignMcpKey(mcpKeyId);
         return user;
     }
 

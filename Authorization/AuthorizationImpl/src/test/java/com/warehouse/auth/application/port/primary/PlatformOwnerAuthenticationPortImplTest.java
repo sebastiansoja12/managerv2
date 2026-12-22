@@ -158,7 +158,6 @@ class PlatformOwnerAuthenticationPortImplTest {
         final OrganizationUser user = OrganizationUser.of(new UserId(5L), "superadmin", "password", "Super", "Admin",
                 "superadmin@test.pl", OrganizationUser.Role.SUPERADMIN, new DepartmentId(10L), "api-key");
         user.assignOperator(OperatorId.of(10L));
-        user.setDeleted(false);
         return user;
     }
 }

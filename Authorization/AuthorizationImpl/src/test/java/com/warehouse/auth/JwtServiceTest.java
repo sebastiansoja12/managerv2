@@ -69,7 +69,6 @@ public class JwtServiceTest {
     @Test
     void shouldCheckIfTokenIsValid() {
         final OrganizationUser user = user(new UserId(2L), "test", OrganizationUser.Role.ADMIN);
-        user.setDeleted(false);
 
         doReturn(EXPIRATION)
                 .when(jwtProvider)

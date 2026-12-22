@@ -22,10 +22,10 @@ class UserMapperTest {
     void shouldMapUserToEntityWithOperatorAndFlags() {
         final OrganizationUser user = OrganizationUser.of(new UserId(7L), "supplier", "password", "Supplier", "User",
                 "supplier@test.pl", OrganizationUser.Role.SUPPLIER, new DepartmentId(10L), "api-key");
-        user.setLanguage("PL");
-        user.setPermissions(Set.of(new RolePermission(new RolePermissionId(5L), UserPermission.ROLE_SUPPLIER_READ)));
+        user.changeLanguage("PL");
+        user.addPermission(new RolePermission(new RolePermissionId(5L), UserPermission.ROLE_SUPPLIER_READ));
         user.assignOperator(OperatorId.of(200L));
-        user.setInitial(true);
+        user.markAsInitial();
 
         final UserEntity entity = UserToEntityMapper.map(user);
 

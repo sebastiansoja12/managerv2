@@ -86,7 +86,7 @@ class McpAccessAspectTest {
     @Test
     void shouldRejectDeletedUser() {
         final OrganizationUser user = authenticate(OrganizationUser.Role.SUPERADMIN, true);
-        user.setDeleted(true);
+        user.markAsDeleted();
 
         assertThatThrownBy(tools::read)
                 .isInstanceOf(AccessDeniedException.class)

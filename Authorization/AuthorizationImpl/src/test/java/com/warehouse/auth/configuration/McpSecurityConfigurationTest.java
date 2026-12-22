@@ -75,7 +75,7 @@ class McpSecurityConfigurationTest {
         final OrganizationUser user = OrganizationUser.of(USER_ID, "manager", "password", "Jan", "Nowak",
                 "manager@test.pl", OrganizationUser.Role.MANAGER, new DepartmentId(10L), null);
         user.assignOperator(OPERATOR_ID);
-        user.setMcpKeyId(MCP_KEY_ID);
+        user.assignMcpKey(MCP_KEY_ID);
         when(mcpKeyPort.authenticate(SECRET)).thenReturn(Optional.of(
                 new McpKeyAuthentication(MCP_KEY_ID, USER_ID, OPERATOR_ID, ISSUED_AT)));
         when(userPort.findUserInOperator(USER_ID, OPERATOR_ID)).thenReturn(Optional.of(user));

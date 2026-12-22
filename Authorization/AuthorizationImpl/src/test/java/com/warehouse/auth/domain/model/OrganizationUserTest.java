@@ -1,15 +1,21 @@
 package com.warehouse.auth.domain.model;
 
+import com.warehouse.auth.domain.vo.OrganizationUserState;
+import com.warehouse.auth.domain.vo.PlatformOwnerState;
+import com.warehouse.auth.domain.vo.RolePermissionId;
 import com.warehouse.commonassets.enumeration.AccountLevel;
+import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.McpKeyId;
 import com.warehouse.commonassets.identificator.OperatorId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import com.warehouse.auth.domain.vo.PlatformOwnerState;
 
 class OrganizationUserTest {
 
@@ -83,7 +89,6 @@ class OrganizationUserTest {
     @Test
     void shouldChangeClassWhenRoleChanges() {
         final OrganizationUser manager = user(1L, OrganizationUser.Role.MANAGER, OWN_DEPARTMENT);
-        manager.setDeleted(false);
 
         final OrganizationUser admin = manager.changeRole(OrganizationUser.Role.ADMIN, Set.of());
 
@@ -101,6 +106,40 @@ class OrganizationUserTest {
         assertThat(platformOwner.canAccessOperatorPanel()).isTrue();
         assertThat(platformOwner.getLevel()).isEqualTo(AccountLevel.PLATFORM_OWNER);
         assertThat(user(1L, OrganizationUser.Role.SUPERADMIN, OWN_DEPARTMENT).canAccessOperatorPanel()).isFalse();
+    }
+
+    @Test
+    void shouldRehydrateFullStateWithoutLettingDeletedUserAuthenticate() {
+        final McpKeyId mcpKeyId = new McpKeyId(UUID.fromString("7c0f3c0e-5a59-4b1c-9a53-2f1f2a6c9d10"));
+        final Instant issuedAt = Instant.parse("2026-07-18T09:15:30Z");
+        final Instant createdAt = Instant.parse("2026-07-18T10:15:30Z");
+        final Instant updatedAt = Instant.parse("2026-07-18T11:15:30Z");
+        final RolePermission permission = new RolePermission(new RolePermissionId(3L), UserPermission.ROLE_MANAGER_READ);
+
+        final OrganizationUser user = OrganizationUser.rehydrate(new OrganizationUserState(new UserId(1L), OPERATOR_ID,
+                "manager", "hash", "Jan", "Nowak", "manager@test.pl", OrganizationUser.Role.MANAGER, OWN_DEPARTMENT,
+                "en", "key-hash", issuedAt, mcpKeyId, Set.of(permission), true, true, createdAt, updatedAt));
+
+        assertThat(user).isInstanceOf(Manager.class);
+        assertThat(user.getUserId()).isEqualTo(new UserId(1L));
+        assertThat(user.operatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(user.getUsername()).isEqualTo("manager");
+        assertThat(user.getPassword()).isEqualTo("hash");
+        assertThat(user.getFirstName()).isEqualTo("Jan");
+        assertThat(user.getLastName()).isEqualTo("Nowak");
+        assertThat(user.getEmail()).isEqualTo("manager@test.pl");
+        assertThat(user.getDepartmentId()).isEqualTo(OWN_DEPARTMENT);
+        assertThat(user.getLanguage()).isEqualTo("en");
+        assertThat(user.getApiKey()).isEqualTo("key-hash");
+        assertThat(user.getApiKeyIssuedAt()).isEqualTo(issuedAt);
+        assertThat(user.getMcpKeyId()).isEqualTo(mcpKeyId);
+        assertThat(user.getPermissions()).containsExactly(permission);
+        assertThat(user.isDeleted()).isTrue();
+        assertThat(user.isInitial()).isTrue();
+        assertThat(user.createdAt()).isEqualTo(createdAt);
+        assertThat(user.updatedAt()).isEqualTo(updatedAt);
+        assertThat(user.canAuthenticateWithApiKey()).isFalse();
+        assertThat(user.canAuthenticateWithMcpKey(mcpKeyId)).isFalse();
     }
 
     private OrganizationUser user(final Long userId, final OrganizationUser.Role role, final DepartmentId departmentId) {

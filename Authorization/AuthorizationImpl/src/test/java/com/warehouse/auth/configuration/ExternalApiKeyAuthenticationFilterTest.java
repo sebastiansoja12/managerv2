@@ -158,7 +158,7 @@ class ExternalApiKeyAuthenticationFilterTest {
     @Test
     void shouldRejectKeyOfDeletedBusinessCustomer() throws Exception {
         final OrganizationUser user = givenUserWithKey(OrganizationUser.Role.BUSINESS_CUSTOMER);
-        user.setDeleted(true);
+        user.markAsDeleted();
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean reached = new AtomicBoolean(false);
 

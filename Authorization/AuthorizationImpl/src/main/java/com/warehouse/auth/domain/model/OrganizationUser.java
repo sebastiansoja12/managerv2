@@ -3,6 +3,7 @@ package com.warehouse.auth.domain.model;
 import com.warehouse.auth.domain.enumeration.EnumValue;
 import com.warehouse.auth.domain.exception.UserAccessDeniedException;
 import com.warehouse.auth.domain.exception.UserDeletedException;
+import com.warehouse.auth.domain.vo.OrganizationUserState;
 import com.warehouse.auth.domain.vo.UserDepartmentUpdateRequest;
 import com.warehouse.auth.domain.vo.UserSnapshot;
 import com.warehouse.commonassets.enumeration.AccountLevel;
@@ -60,7 +61,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
 
     public abstract Role getRole();
 
-    public static OrganizationUser forRole(final Role role) {
+    private static OrganizationUser forRole(final Role role) {
         return switch (role) {
             case USER -> new User();
             case SUPPLIER -> new Supplier();
@@ -70,6 +71,28 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
             case SUPERADMIN -> new Superadmin();
             case BUSINESS_CUSTOMER -> new BusinessCustomer();
         };
+    }
+
+    public static OrganizationUser rehydrate(final OrganizationUserState state) {
+        final OrganizationUser user = forRole(state.role());
+        user.userId = state.userId();
+        user.username = state.username();
+        user.password = state.password();
+        user.firstName = state.firstName();
+        user.lastName = state.lastName();
+        user.email = state.email();
+        user.departmentId = state.departmentId();
+        user.language = state.language();
+        user.apiKey = state.apiKey();
+        user.apiKeyIssuedAt = state.apiKeyIssuedAt();
+        user.mcpKeyId = state.mcpKeyId();
+        user.permissions = new HashSet<>(state.permissions());
+        user.deleted = state.deleted();
+        user.initial = state.initial();
+        user.createdAt = state.createdAt();
+        user.updatedAt = state.updatedAt();
+        user.assignOperator(state.operatorId());
+        return user;
     }
 
     public static OrganizationUser of(final UserId userId,
@@ -182,17 +205,9 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         return departmentId;
     }
 
-    public void setDepartmentId(final DepartmentId departmentId) {
-        this.departmentId = departmentId;
-    }
-
     @Override
     public String getEmail() {
         return email;
-    }
-
-    public void setEmail(final String email) {
-        this.email = email;
     }
 
     @Override
@@ -200,17 +215,9 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         return firstName;
     }
 
-    public void setFirstName(final String firstName) {
-        this.firstName = firstName;
-    }
-
     @Override
     public String getLastName() {
         return lastName;
-    }
-
-    public void setLastName(final String lastName) {
-        this.lastName = lastName;
     }
 
     @Override
@@ -218,16 +225,8 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         return password;
     }
 
-    public void setPassword(final String password) {
-        this.password = password;
-    }
-
     public UserId getUserId() {
         return userId;
-    }
-
-    public void setUserId(final UserId userId) {
-        this.userId = userId;
     }
 
     @Override
@@ -235,52 +234,16 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         return username;
     }
 
-    public void setUsername(final String username) {
-        this.username = username;
-    }
-
     public String getApiKey() {
         return apiKey;
-    }
-
-    public void setApiKey(final String apiKey) {
-        this.apiKey = apiKey;
     }
 
     public Instant getApiKeyIssuedAt() {
         return apiKeyIssuedAt;
     }
 
-    public void setApiKeyIssuedAt(final Instant apiKeyIssuedAt) {
-        this.apiKeyIssuedAt = apiKeyIssuedAt;
-    }
-
     public String getLanguage() {
         return language == null || language.isBlank() ? "pl" : language;
-    }
-
-    public void setLanguage(final String language) {
-        this.language = language;
-    }
-
-    public void setPermissions(final Set<RolePermission> permissions) {
-        this.permissions = permissions;
-    }
-
-    public void setCreatedAt(final Instant createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public void setDeleted(final Boolean deleted) {
-        this.deleted = deleted;
-    }
-
-    public void setInitial(final Boolean initial) {
-        this.initial = initial;
-    }
-
-    public void setUpdatedAt(final Instant updatedAt) {
-        this.updatedAt = updatedAt;
     }
 
     @Override
@@ -444,10 +407,6 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
 
     public McpKeyId getMcpKeyId() {
         return mcpKeyId;
-    }
-
-    public void setMcpKeyId(final McpKeyId mcpKeyId) {
-        this.mcpKeyId = mcpKeyId;
     }
 
     public void assignMcpKey(final McpKeyId mcpKeyId) {

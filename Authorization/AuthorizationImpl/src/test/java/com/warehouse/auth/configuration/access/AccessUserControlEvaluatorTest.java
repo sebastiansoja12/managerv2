@@ -108,7 +108,7 @@ class AccessUserControlEvaluatorTest {
     @Test
     void shouldRejectDeletedUser() {
         final OrganizationUser user = user(OrganizationUser.Role.ADMIN);
-        user.setDeleted(true);
+        user.markAsDeleted();
         when(userPort.findUser(USER_ID)).thenReturn(user);
 
         final ProblemDetailsException exception = assertThrows(ProblemDetailsException.class,

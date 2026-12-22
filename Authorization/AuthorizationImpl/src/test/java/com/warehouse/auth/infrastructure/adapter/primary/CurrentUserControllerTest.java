@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.Optional;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
-import com.warehouse.auth.domain.model.User;
 import com.warehouse.auth.application.port.primary.CurrentUserAuthenticationPort;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.ResponseMapper;
@@ -56,7 +55,7 @@ class CurrentUserControllerTest {
         final DepartmentId departmentId = new DepartmentId(11L);
         final OrganizationUser user = OrganizationUser.of(userId, "profile-user", "password", "Profile", "User",
                 "profile@example.com", OrganizationUser.Role.USER, departmentId, "mgr_existing-key");
-        user.setLanguage("pl");
+        user.changeLanguage("pl");
         user.assignOperator(new OperatorId(1L));
         when(currentUserAuthenticationPort.getCurrentUser()).thenReturn(user);
         when(userPort.getDepartmentCode(departmentId)).thenReturn(new DepartmentCode("KT1"));
@@ -79,8 +78,7 @@ class CurrentUserControllerTest {
     @Test
     void shouldRegenerateApiKeyForCurrentUserWithoutCachingTheSecret() throws Exception {
         final UserId userId = new UserId(17L);
-        final OrganizationUser user = new User();
-        user.setUserId(userId);
+        final OrganizationUser user = user(userId);
         when(currentUserAuthenticationPort.getCurrentUser()).thenReturn(user);
         when(userPort.regenerateApiKey(userId)).thenReturn("mgr_generated-key");
 
@@ -95,8 +93,7 @@ class CurrentUserControllerTest {
     @Test
     void shouldDeleteApiKeyForCurrentUser() throws Exception {
         final UserId userId = new UserId(17L);
-        final OrganizationUser user = new User();
-        user.setUserId(userId);
+        final OrganizationUser user = user(userId);
         when(currentUserAuthenticationPort.getCurrentUser()).thenReturn(user);
 
         mockMvc.perform(delete("/auth/me/api-key"))
@@ -124,8 +121,7 @@ class CurrentUserControllerTest {
     @Test
     void shouldRevealCurrentUsersApiKeyWithoutCaching() throws Exception {
         final UserId userId = new UserId(17L);
-        final OrganizationUser user = new User();
-        user.setUserId(userId);
+        final OrganizationUser user = user(userId);
         when(currentUserAuthenticationPort.getCurrentUser()).thenReturn(user);
         when(userPort.revealApiKey(userId)).thenReturn("raw-api-secret");
 
@@ -137,4 +133,8 @@ class CurrentUserControllerTest {
         verify(userPort).revealApiKey(userId);
     }
 
+    private OrganizationUser user(final UserId userId) {
+        return OrganizationUser.of(userId, "profile-user", "password", "Profile", "User", "profile@example.com",
+                OrganizationUser.Role.USER, new DepartmentId(11L), null);
+    }
 }

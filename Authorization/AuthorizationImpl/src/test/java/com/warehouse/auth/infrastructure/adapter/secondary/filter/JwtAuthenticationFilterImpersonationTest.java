@@ -66,7 +66,6 @@ class JwtAuthenticationFilterImpersonationTest {
         superadmin = OrganizationUser.of(new UserId(5L), "superadmin", "password", "Super", "Admin",
                 "superadmin@test.pl", OrganizationUser.Role.SUPERADMIN, new DepartmentId(10L), "api-key");
         superadmin.assignOperator(OperatorId.of(20L));
-        superadmin.setDeleted(false);
         when(userPort.findUser("superadmin")).thenReturn(superadmin);
         when(operatorAccessPolicy.allowsAccess(eq(OperatorId.of(20L)), any(), eq(false))).thenReturn(true);
         when(operatorAccessPolicy.allowsAccess(eq(OperatorId.of(20L)), any(), eq(true))).thenReturn(true);
@@ -176,7 +175,6 @@ class JwtAuthenticationFilterImpersonationTest {
         final OrganizationUser admin = OrganizationUser.of(new UserId(6L), "admin", "password", "Ad", "Min",
                 "admin@test.pl", OrganizationUser.Role.ADMIN, new DepartmentId(10L), "api-key");
         admin.assignOperator(OperatorId.of(20L));
-        admin.setDeleted(false);
         when(userPort.findUser("admin")).thenReturn(admin);
         when(departmentServicePort.departmentExists(new DepartmentCode("WAW"))).thenReturn(true);
         final MockHttpServletRequest request = request(jwtService.generateToken(admin));
