@@ -1,4 +1,4 @@
-INSERT INTO department_configuration_override (department_id, operator_id, department_courier_assignment_enabled,
+INSERT INTO department_configuration_override (department_id, tenant_id, department_courier_assignment_enabled,
                                                department_courier_assignment_date_field,
                                                department_courier_assignment_window_type,
                                                department_courier_assignment_window_start,
@@ -20,7 +20,7 @@ ON CONFLICT (department_id) DO UPDATE SET department_courier_assignment_enabled 
                                           department_courier_assignment_batch_size = 5;
 
 INSERT INTO suppliers (supplier_id, supplier_code, department_id, first_name, last_name, status, area_name, city,
-                       country, created_at, operator_id)
+                       country, created_at, tenant_id)
 VALUES (920001, 'e2eCourierA', 1, 'Adam', 'Kurier', 'ACTIVE', 'Katowice Centrum', 'Katowice', 'PL', now(), 1),
        (920002, 'e2eCourierB', 1, 'Beata', 'Kurier', 'ACTIVE', 'Katowice Centrum', 'Katowice', 'PL', now(), 1),
        (920003, 'e2eCourierC', 1, 'Cezary', 'Kurier', 'ACTIVE', 'Katowice Centrum', 'Katowice', 'PL', now(), 1);
@@ -31,7 +31,7 @@ VALUES (920001, '40-777'),
        (920003, '40-777');
 
 INSERT INTO supplier_configurations (supplier_id, max_delivery_attempts, preferred_label_format,
-                                     default_shipment_sort_order, created_at, operator_id)
+                                     default_shipment_sort_order, created_at, tenant_id)
 VALUES (920001, 3, 'PDF_A6', 'DELIVERY_ORDER', now(), 1),
        (920002, 3, 'PDF_A6', 'DELIVERY_ORDER', now(), 1),
        (920003, 3, 'PDF_A6', 'DELIVERY_ORDER', now(), 1);

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-import com.warehouse.e2e.base.E2EOperators;
+import com.warehouse.e2e.base.E2ETenants;
 import com.warehouse.e2e.base.E2EUser;
 import com.warehouse.e2e.client.ManagerSessionClient;
 
@@ -39,21 +39,21 @@ class CourierWorkE2ETest extends AbstractE2ETest {
 
     @BeforeAll
     void seed() {
-        executeSqlScript(E2EOperators.TWO_OPERATORS_SEED);
+        executeSqlScript(E2ETenants.TWO_TENANTS_SEED);
         executeSqlScript("sql/courier-work-seed.sql");
-        manager = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_A_MANAGER);
+        manager = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_A_MANAGER);
     }
 
     @Test
     @Order(1)
-    void shouldCountAndListOnlyWorkOfTheOperator() {
+    void shouldCountAndListOnlyWorkOfTheTenant() {
         assertThat(body(SUMMARY))
                 .contains("{\"supplierId\":null,\"toDo\":1,\"failed\":0,\"completed\":0}")
                 .contains("{\"supplierId\":{\"value\":940030},\"toDo\":0,\"failed\":1,\"completed\":0}");
         assertThat(body(DELIVERIES)).contains("e2e-work-waiting", "E2E-WORK-940001").doesNotContain("e2e-work-failed");
         assertThat(body(DELIVERIES + "&supplierId=940030&state=FAILED"))
                 .contains("e2e-work-failed", "\"lastStepStatus\":\"UNAVAILABLE\"")
-                .doesNotContain("e2e-work-other-operator");
+                .doesNotContain("e2e-work-other-tenant");
     }
 
     @Test
@@ -92,9 +92,9 @@ class CourierWorkE2ETest extends AbstractE2ETest {
 
     @Test
     @Order(5)
-    void shouldNotMoveDeliveryOfAnotherOperator() {
+    void shouldNotMoveDeliveryOfAnotherTenant() {
         assertThat(manager.put("/deliveries/courier-work/suppliers",
-                "{\"deliveryIds\":[{\"value\":\"e2e-work-other-operator\"}],\"currentSupplierId\":{\"value\":940030},"
+                "{\"deliveryIds\":[{\"value\":\"e2e-work-other-tenant\"}],\"currentSupplierId\":{\"value\":940030},"
                         + "\"nextSupplierId\":{\"value\":940032}}").statusCode()).isEqualTo(404);
     }
 

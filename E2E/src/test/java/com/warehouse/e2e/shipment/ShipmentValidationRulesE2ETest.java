@@ -14,7 +14,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import com.warehouse.e2e.AbstractE2ETest;
-import com.warehouse.e2e.base.E2EOperators;
+import com.warehouse.e2e.base.E2ETenants;
 import com.warehouse.e2e.base.E2ERequests;
 import com.warehouse.e2e.base.E2EUser;
 import com.warehouse.e2e.client.ManagerSessionClient;
@@ -35,8 +35,8 @@ class ShipmentValidationRulesE2ETest extends AbstractE2ETest {
 
     @BeforeAll
     void seedAndLogin() {
-        executeSqlScript(E2EOperators.TWO_OPERATORS_SEED);
-        superadmin = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_B_SUPERADMIN);
+        executeSqlScript(E2ETenants.TWO_TENANTS_SEED);
+        superadmin = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_B_SUPERADMIN);
         geocodingProvider = StubGeocodingProvider.started();
         useStubGeocodingProvider();
     }
@@ -48,9 +48,9 @@ class ShipmentValidationRulesE2ETest extends AbstractE2ETest {
     }
 
     @AfterAll
-    void restoreOperator() {
-        jdbcClient.sql("DELETE FROM geocoding_configurations WHERE operator_id = :operatorId")
-                .param("operatorId", E2EOperators.OPERATOR_B.value())
+    void restoreTenant() {
+        jdbcClient.sql("DELETE FROM geocoding_configurations WHERE tenant_id = :tenantId")
+                .param("tenantId", E2ETenants.TENANT_B.value())
                 .update();
         geocodingProvider.stop();
         saveRules(true, false);
@@ -100,16 +100,16 @@ class ShipmentValidationRulesE2ETest extends AbstractE2ETest {
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         final int updated = jdbcClient.sql("""
                         UPDATE geocoding_configurations SET api_url = :url
-                        WHERE operator_id = :operatorId AND provider = 'GEOAPIFY'
+                        WHERE tenant_id = :tenantId AND provider = 'GEOAPIFY'
                         """)
                 .param("url", geocodingProvider.url())
-                .param("operatorId", E2EOperators.OPERATOR_B.value())
+                .param("tenantId", E2ETenants.TENANT_B.value())
                 .update();
         assertThat(updated).isEqualTo(1);
     }
 
     private void saveRules(final boolean validateAddressData, final boolean requireSenderReference) {
-        final HttpResponse<String> response = superadmin.put("/operator-configurations/shipment/validation", """
+        final HttpResponse<String> response = superadmin.put("/tenant-configurations/shipment/validation", """
                 {"validateAddressData": %s, "requireSenderReference": %s, "validatePostalCode": true}
                 """.formatted(validateAddressData, requireSenderReference));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);

@@ -19,7 +19,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import com.warehouse.e2e.AbstractE2ETest;
-import com.warehouse.e2e.base.E2EOperators;
+import com.warehouse.e2e.base.E2ETenants;
 import com.warehouse.e2e.base.E2EUser;
 import com.warehouse.e2e.client.ManagerSessionClient;
 import com.warehouse.e2e.security.EndpointInventory.Endpoint;
@@ -42,7 +42,7 @@ class EndpointSecurityE2ETest extends AbstractE2ETest {
 
     @BeforeAll
     void seedAndWriteInventory() throws IOException {
-        executeSqlScript(E2EOperators.TWO_OPERATORS_SEED);
+        executeSqlScript(E2ETenants.TWO_TENANTS_SEED);
         final Path report = Path.of("target", "endpoint-inventory.csv");
         Files.createDirectories(report.getParent());
         Files.writeString(report, "method;pattern;handler;public\n" + endpoints.stream()
@@ -77,7 +77,7 @@ class EndpointSecurityE2ETest extends AbstractE2ETest {
 
     @Test
     void shouldRejectStateChangingCallsWithoutCsrfToken() {
-        final ManagerSessionClient admin = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_A_ADMIN);
+        final ManagerSessionClient admin = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_A_ADMIN);
 
         final List<String> violations = endpoints.stream()
                 .filter(endpoint -> !EndpointScopes.isPublic(endpoint))

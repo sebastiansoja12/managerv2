@@ -107,7 +107,7 @@ class DeliveryScanE2ETest extends AbstractE2ETest {
     }
 
     @Test
-    void shouldRejectUnsignedHandoverWhenOperatorRequiresSignature() {
+    void shouldRejectUnsignedHandoverWhenTenantRequiresSignature() {
         final TrackingNumber unsigned = new TrackingNumber("E2E-HANDOVER-0408");
 
         final TerminalSoapClient.SoapResponse response = sendHandover(LogisticsE2EFixture.unsignedHandoverRequest(

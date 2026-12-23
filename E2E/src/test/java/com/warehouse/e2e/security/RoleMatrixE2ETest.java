@@ -22,7 +22,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import com.warehouse.e2e.AbstractE2ETest;
-import com.warehouse.e2e.base.E2EOperators;
+import com.warehouse.e2e.base.E2ETenants;
 import com.warehouse.e2e.base.E2EUser;
 import com.warehouse.e2e.client.ManagerSessionClient;
 import com.warehouse.e2e.security.EndpointInventory.Endpoint;
@@ -30,8 +30,8 @@ import com.warehouse.e2e.security.EndpointInventory.Endpoint;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class RoleMatrixE2ETest extends AbstractE2ETest {
 
-    private static final List<E2EUser> USERS = List.of(E2EUser.OPERATOR_B_USER, E2EUser.OPERATOR_B_SUPPLIER,
-            E2EUser.OPERATOR_B_MANAGER, E2EUser.OPERATOR_B_ADMIN);
+    private static final List<E2EUser> USERS = List.of(E2EUser.TENANT_B_USER, E2EUser.TENANT_B_SUPPLIER,
+            E2EUser.TENANT_B_MANAGER, E2EUser.TENANT_B_ADMIN);
 
     private static final Set<Integer> REJECTED_BEFORE_HANDLER = Set.of(400, 415);
 
@@ -60,7 +60,7 @@ class RoleMatrixE2ETest extends AbstractE2ETest {
 
     @BeforeAll
     void seedAndLogin() {
-        executeSqlScript(E2EOperators.TWO_OPERATORS_SEED);
+        executeSqlScript(E2ETenants.TWO_TENANTS_SEED);
         USERS.forEach(user -> sessions.put(user, ManagerSessionClient.loggedIn(restUrl, user)));
     }
 
@@ -99,7 +99,7 @@ class RoleMatrixE2ETest extends AbstractE2ETest {
 
     @Test
     void shouldRejectOrganizationUsersOnPlatformOwnerEndpoints() {
-        final ManagerSessionClient admin = sessions.get(E2EUser.OPERATOR_B_ADMIN);
+        final ManagerSessionClient admin = sessions.get(E2EUser.TENANT_B_ADMIN);
 
         final List<String> violations = endpoints.stream()
                 .filter(EndpointScopes::isPlatformOwnerOnly)

@@ -13,7 +13,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import com.warehouse.e2e.AbstractE2ETest;
-import com.warehouse.e2e.base.E2EOperators;
+import com.warehouse.e2e.base.E2ETenants;
 import com.warehouse.e2e.base.E2EUser;
 import com.warehouse.e2e.client.ManagerSessionClient;
 
@@ -31,30 +31,30 @@ class AuthenticationE2ETest extends AbstractE2ETest {
 
     @BeforeAll
     void seed() {
-        executeSqlScript(E2EOperators.TWO_OPERATORS_SEED);
+        executeSqlScript(E2ETenants.TWO_TENANTS_SEED);
     }
 
     @Test
     void shouldReturnCurrentUserAfterLogin() {
-        final ManagerSessionClient session = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_A_MANAGER);
+        final ManagerSessionClient session = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_A_MANAGER);
 
         final HttpResponse<String> response = session.get("/auth/me");
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
-        assertThat(response.body()).contains(E2EUser.OPERATOR_A_MANAGER.username());
+        assertThat(response.body()).contains(E2EUser.TENANT_A_MANAGER.username());
     }
 
     @Test
     void shouldRejectWrongPassword() {
         final HttpResponse<String> response = ManagerSessionClient.anonymous(restUrl).post(LOGIN,
-                credentials(E2EUser.OPERATOR_A_USER.username(), "wrong-password"));
+                credentials(E2EUser.TENANT_A_USER.username(), "wrong-password"));
 
         assertThat(response.statusCode()).isEqualTo(401);
     }
 
     @Test
     void shouldKeepSessionAfterRefresh() {
-        final ManagerSessionClient session = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_B_MANAGER);
+        final ManagerSessionClient session = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_B_MANAGER);
 
         final HttpResponse<String> refresh = session.post("/auth/refresh", "{}");
 
@@ -64,7 +64,7 @@ class AuthenticationE2ETest extends AbstractE2ETest {
 
     @Test
     void shouldEndSessionOnLogout() {
-        final ManagerSessionClient session = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_B_USER);
+        final ManagerSessionClient session = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_B_USER);
 
         final HttpResponse<String> logout = session.post("/auth/logout", "{}");
 
@@ -87,9 +87,9 @@ class AuthenticationE2ETest extends AbstractE2ETest {
     @Test
     void shouldLetPlatformOwnerLogInOnlyThroughPlatformEndpoint() {
         final HttpResponse<String> organizationLogin = ManagerSessionClient.anonymous(restUrl).post(LOGIN,
-                credentials(E2EOperators.PLATFORM_OWNER_USERNAME, E2EUser.PASSWORD));
+                credentials(E2ETenants.PLATFORM_OWNER_USERNAME, E2EUser.PASSWORD));
         final ManagerSessionClient platformOwner = ManagerSessionClient.anonymous(restUrl)
-                .loginPlatformOwner(E2EOperators.PLATFORM_OWNER_USERNAME, E2EUser.PASSWORD);
+                .loginPlatformOwner(E2ETenants.PLATFORM_OWNER_USERNAME, E2EUser.PASSWORD);
 
         assertThat(organizationLogin.statusCode()).isEqualTo(401);
         assertThat(platformOwner.get("/platform/auth/me").statusCode()).isEqualTo(200);

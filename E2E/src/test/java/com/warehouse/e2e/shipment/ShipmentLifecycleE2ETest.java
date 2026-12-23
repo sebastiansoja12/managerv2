@@ -12,7 +12,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import com.warehouse.e2e.AbstractE2ETest;
-import com.warehouse.e2e.base.E2EOperators;
+import com.warehouse.e2e.base.E2ETenants;
 import com.warehouse.e2e.base.E2ERequests;
 import com.warehouse.e2e.base.E2EUser;
 import com.warehouse.e2e.client.ManagerSessionClient;
@@ -33,8 +33,8 @@ class ShipmentLifecycleE2ETest extends AbstractE2ETest {
 
     @BeforeAll
     void seedAndLogin() {
-        executeSqlScript(E2EOperators.TWO_OPERATORS_SEED);
-        manager = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_A_MANAGER);
+        executeSqlScript(E2ETenants.TWO_TENANTS_SEED);
+        manager = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_A_MANAGER);
     }
 
     @Test
@@ -81,10 +81,10 @@ class ShipmentLifecycleE2ETest extends AbstractE2ETest {
     }
 
     @Test
-    void shouldHideCreatedShipmentFromAnotherOperator() {
+    void shouldHideCreatedShipmentFromAnotherTenant() {
         final JsonNode created = create("Isolation");
 
-        final HttpResponse<String> response = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_B_ADMIN)
+        final HttpResponse<String> response = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_B_ADMIN)
                 .get("/shipments/" + created.get("shipmentId").asString());
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(404);
@@ -105,7 +105,7 @@ class ShipmentLifecycleE2ETest extends AbstractE2ETest {
     void shouldNotLetUserWithoutPermissionsCancelShipment() {
         final String shipmentId = create("NoPermission").get("shipmentId").asString();
 
-        final HttpResponse<String> cancel = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_A_USER)
+        final HttpResponse<String> cancel = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_A_USER)
                 .put("/shipments/cancel/" + shipmentId, "{}");
 
         assertThat(cancel.statusCode()).isEqualTo(403);

@@ -126,7 +126,7 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
     @Test
     void shouldRegisterRejectReasonWithDepartmentOfAuthenticatedDevice() {
         final Map<String, Object> rejectReason = jdbcClient.sql("""
-                        SELECT reason, department_id, operator_id, supplier_id, delivery_status
+                        SELECT reason, department_id, tenant_id, supplier_id, delivery_status
                         FROM reject_reason
                         WHERE shipment_id = :shipmentId
                         """)
@@ -136,7 +136,7 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
 
         assertThat(rejectReason.get("reason")).isEqualTo(REJECT_REASON);
         assertThat(((Number) rejectReason.get("department_id")).longValue()).isEqualTo(DEPARTMENT_ID.value());
-        assertThat(rejectReason.get("operator_id")).isNotNull();
+        assertThat(rejectReason.get("tenant_id")).isNotNull();
         assertThat(((Number) rejectReason.get("supplier_id")).longValue()).isEqualTo(REJECTING_SUPPLIER_ID.value());
         assertThat(rejectReason.get("delivery_status")).isEqualTo("REJECTED");
     }

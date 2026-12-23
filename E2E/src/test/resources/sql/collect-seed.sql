@@ -3,7 +3,7 @@ INSERT INTO shipment (shipment_id, first_name, last_name, sender_telephone, send
                       recipient_email, recipient_telephone, recipient_city, recipient_street, recipient_postal_code,
                       recipient_country_code, status, type, created_at, updated_at, locked, shipment_priority,
                       service_level, signature_required, price_amount, price_currency, length, width, height,
-                      length_unit, weight_value, weight_unit, external_id, tracking_number, operator_id, payment_state)
+                      length_unit, weight_value, weight_unit, external_id, tracking_number, tenant_id, payment_state)
 VALUES (900000101, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'Katowice', 'Nadawcza 1', '40-001', 'PL',
         'Anna', 'Odbiorca', 'odbiorca@manager.local', '+48444555666', 'Katowice', 'Odbiorcza 2', '40-002', 'PL',
         'CREATED', 'PARENT', '2026-01-01 10:00:00', '2026-01-01 10:00:00', false, 'MEDIUM', 'STANDARD', false, 25.00,
