@@ -75,6 +75,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -1743,9 +1744,8 @@ class ShipmentPortImplTest {
         final Shipment shipment = ShipmentFixture.builder().shipmentId(new ShipmentId(1L))
                 .shipmentRelatedId(new ShipmentId(99L)).build();
         givenRejection(shipment);
-        when(this.shipmentRepository.findAllByIds(List.of(new ShipmentId(99L)))).thenReturn(List.of(
-                ShipmentFixture.builder().shipmentId(new ShipmentId(99L))
-                        .trackingNumber(new TrackingNumber("FTM-REDIRECT-99")).build()));
+        when(this.shipmentRepository.findTrackingNumbers(List.of(new ShipmentId(99L))))
+                .thenReturn(Map.of(new ShipmentId(99L), new TrackingNumber("FTM-REDIRECT-99")));
 
         final ShipmentRejectionResult result = shipmentPort.rejectShipment(rejection(1L));
 
@@ -1758,7 +1758,7 @@ class ShipmentPortImplTest {
         final Shipment shipment = ShipmentFixture.builder().shipmentId(new ShipmentId(1L))
                 .shipmentRelatedId(new ShipmentId(98L)).build();
         givenRejection(shipment);
-        when(this.shipmentRepository.findAllByIds(List.of(new ShipmentId(98L)))).thenReturn(List.of());
+        when(this.shipmentRepository.findTrackingNumbers(List.of(new ShipmentId(98L)))).thenReturn(Map.of());
 
         final ShipmentRejectionResult result = shipmentPort.rejectShipment(rejection(1L));
 

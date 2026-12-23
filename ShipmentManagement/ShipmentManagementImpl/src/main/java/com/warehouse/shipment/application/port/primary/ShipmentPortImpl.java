@@ -353,9 +353,7 @@ public class ShipmentPortImpl implements ShipmentPort {
     @Override
     @Transactional(readOnly = true)
     public Map<ShipmentId, TrackingNumber> loadTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
-        return this.shipmentRepository.findAllByIds(shipmentIds).stream()
-                .collect(Collectors.toMap(Shipment::getShipmentId, Shipment::getTrackingNumber,
-                        (first, second) -> first));
+        return this.shipmentRepository.findTrackingNumbers(shipmentIds);
     }
 
     @Override

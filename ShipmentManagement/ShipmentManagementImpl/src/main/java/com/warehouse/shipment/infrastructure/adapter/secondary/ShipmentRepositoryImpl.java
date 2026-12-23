@@ -14,7 +14,9 @@ import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPe
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class ShipmentRepositoryImpl implements ShipmentRepository {
 
@@ -52,6 +54,18 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
                 .stream()
                 .map(this.persistenceMapper::toDomain)
                 .toList();
+    }
+
+    @Override
+    public Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds) {
+        if (shipmentIds.isEmpty()) {
+            return Map.of();
+        }
+        return writeRepository.createCriteria(ShipmentEntity.class)
+                .in("shipmentId.value", shipmentIds.stream().map(ShipmentId::getValue).toList())
+                .list()
+                .stream()
+                .collect(Collectors.toMap(ShipmentEntity::getShipmentId, ShipmentEntity::getTrackingNumber));
     }
 
     @Override

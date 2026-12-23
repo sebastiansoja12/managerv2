@@ -8,6 +8,7 @@ import com.warehouse.shipment.domain.vo.ShipmentOwnerContext;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface ShipmentRepository {
@@ -33,6 +34,8 @@ public interface ShipmentRepository {
     List<Shipment> findAll();
 
     List<Shipment> findAllByIds(final Collection<ShipmentId> shipmentIds);
+
+    Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds);
 
     List<Shipment> findAllByTrackingNumbers(final Collection<TrackingNumber> trackingNumbers);
 
