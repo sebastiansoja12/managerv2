@@ -8,7 +8,7 @@ import com.warehouse.commonassets.enumeration.ExecutionSourceType;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.ExternalId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.model.command.DeviceUpdateCommand;
@@ -48,7 +48,7 @@ public interface Device {
 
     DepartmentCode getDepartmentCode();
 
-    default OperatorId getOperatorId() {
+    default TenantId getOperatorId() {
         return Optional.ofNullable(getOwnership()).map(OwnershipProfile::getOperatorId).orElse(null);
     }
 

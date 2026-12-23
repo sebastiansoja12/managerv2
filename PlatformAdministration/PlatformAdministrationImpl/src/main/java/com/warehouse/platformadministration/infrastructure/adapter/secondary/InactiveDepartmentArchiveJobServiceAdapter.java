@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.platformadministration.application.port.secondary.OperatorJobServicePort;
 import com.warehouse.platformadministration.domain.enumeration.OperatorJobType;
@@ -25,7 +25,7 @@ public class InactiveDepartmentArchiveJobServiceAdapter implements OperatorJobSe
     }
 
     @Override
-    public OperatorJobRun run(final OperatorId operatorId) {
+    public OperatorJobRun run(final TenantId operatorId) {
         final int archived = operatorScopeExecutor.execute(new OperatorScope(operatorId, null),
                 departmentApiService::archiveInactiveDepartments);
         return new OperatorJobRun(jobType(), false, archived, null);

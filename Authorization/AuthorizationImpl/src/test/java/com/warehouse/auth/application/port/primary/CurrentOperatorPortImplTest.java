@@ -8,7 +8,7 @@ import com.warehouse.auth.application.port.secondary.UserRepository;
 import com.warehouse.auth.application.service.AuthenticationService;
 import com.warehouse.auth.application.service.AuthenticationServiceImpl;
 import com.warehouse.auth.domain.service.RefreshTokenGenerator;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import org.junit.jupiter.api.AfterEach;
@@ -31,7 +31,7 @@ class CurrentOperatorPortImplTest {
 
     @Test
     void shouldGetOperatorIdFromTenantAuthenticationToken() {
-        final OperatorId operatorId = OperatorId.of(10001L);
+        final TenantId operatorId = TenantId.of(10001L);
         final SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
         securityContext.setAuthentication(new UsernameTenantPasswordAuthenticationToken(
                 new UserId(2100L),
@@ -50,7 +50,7 @@ class CurrentOperatorPortImplTest {
         );
         final CurrentOperatorPort currentOperatorPort = new CurrentOperatorPortImpl(authenticationService);
 
-        final OperatorId currentOperatorId = currentOperatorPort.getCurrentOperatorId();
+        final TenantId currentOperatorId = currentOperatorPort.getCurrentOperatorId();
 
         assertEquals(operatorId, currentOperatorId);
     }

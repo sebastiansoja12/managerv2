@@ -3,7 +3,7 @@ package com.warehouse.organisationstructure.department.infrastructure.adapter.se
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -13,7 +13,7 @@ import java.time.Instant;
 @Entity(name = "department.DepartmentEntity")
 @Table(name = "department")
 @Audited
-public class DepartmentEntity extends BelongsToOperator {
+public class DepartmentEntity extends BelongsToTenant {
 
     @Id
     @AttributeOverride(name = "value", column = @Column(name = "department_id", nullable = false))

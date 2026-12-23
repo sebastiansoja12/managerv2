@@ -4,22 +4,22 @@ import com.warehouse.billing.pricing.application.port.secondary.PriceListReposit
 import com.warehouse.billing.pricing.domain.model.PriceList;
 import com.warehouse.billing.pricing.infrastructure.adapter.secondary.entity.PriceListEntity;
 import com.warehouse.billing.pricing.infrastructure.adapter.secondary.mapper.PricingPersistenceMapper;
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.identificator.TenantId;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.util.Optional;
 
 public class PriceListRepositoryImpl implements PriceListRepository {
 
-    private final OperatorFilteredRepository<PriceListEntity> repository;
+    private final TenantFilteredRepository<PriceListEntity> repository;
 
-    private final NoOperatorContextRepository<PriceListEntity> platformRepository;
+    private final NoTenantContextRepository<PriceListEntity> platformRepository;
 
     private final PricingPersistenceMapper persistenceMapper;
 
-    public PriceListRepositoryImpl(final OperatorFilteredRepository<PriceListEntity> repository,
-                                   final NoOperatorContextRepository<PriceListEntity> platformRepository,
+    public PriceListRepositoryImpl(final TenantFilteredRepository<PriceListEntity> repository,
+                                   final NoTenantContextRepository<PriceListEntity> platformRepository,
                                    final PricingPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.platformRepository = platformRepository;
@@ -44,7 +44,7 @@ public class PriceListRepositoryImpl implements PriceListRepository {
     }
 
     @Override
-    public Optional<PriceList> findByOperator(final OperatorId operatorId) {
+    public Optional<PriceList> findByOperator(final TenantId operatorId) {
         return this.platformRepository.createCriteria(PriceListEntity.class)
                 .eq("operatorId.value", operatorId.getValue())
                 .one()

@@ -1,7 +1,7 @@
 package com.warehouse.platformadministration.application.port.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.secondary.OperatorCourierServicePort;
 import com.warehouse.platformadministration.application.port.secondary.OperatorDepartmentServicePort;
@@ -27,7 +27,7 @@ import static org.mockito.Mockito.when;
 
 class OperatorOnboardingPortImplTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
 
     private static final OperatorScope SCOPE = new OperatorScope(OPERATOR_ID, new UserId(1L));
 

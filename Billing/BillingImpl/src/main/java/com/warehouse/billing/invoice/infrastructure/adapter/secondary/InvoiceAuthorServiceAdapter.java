@@ -2,18 +2,18 @@ package com.warehouse.billing.invoice.infrastructure.adapter.secondary;
 
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceAuthorServicePort;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 
 public class InvoiceAuthorServiceAdapter implements InvoiceAuthorServicePort {
 
     private final OperatorApiService operatorApiService;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     public InvoiceAuthorServiceAdapter(final OperatorApiService operatorApiService,
-                                       final OperatorContextProvider operatorContextProvider) {
+                                       final TenantContextProvider operatorContextProvider) {
         this.operatorApiService = operatorApiService;
         this.operatorContextProvider = operatorContextProvider;
     }
@@ -21,7 +21,7 @@ public class InvoiceAuthorServiceAdapter implements InvoiceAuthorServicePort {
     @Override
     public UserId currentAuthor() {
         return this.operatorContextProvider.currentContext()
-                .map(OperatorDetails::userId)
+                .map(TenantDetails::userId)
                 .orElseGet(() -> this.operatorApiService.getById(this.operatorContextProvider.currentOperatorId())
                         .registeringUserId());
     }

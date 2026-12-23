@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.process.domain.model.ProcessLog;
 
@@ -12,10 +12,10 @@ final class InFlightProcess {
 
     private final ReentrantLock lock = new ReentrantLock();
     private final ProcessLog processLog;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
     private boolean stored;
 
-    InFlightProcess(final ProcessLog processLog, final OperatorId operatorId) {
+    InFlightProcess(final ProcessLog processLog, final TenantId operatorId) {
         this.processLog = processLog;
         this.operatorId = operatorId;
     }
@@ -56,7 +56,7 @@ final class InFlightProcess {
         }
     }
 
-    boolean belongsTo(final OperatorId operatorId) {
+    boolean belongsTo(final TenantId operatorId) {
         return this.operatorId.equals(operatorId);
     }
 
@@ -64,7 +64,7 @@ final class InFlightProcess {
         return this.processLog.processId();
     }
 
-    OperatorId operatorId() {
+    TenantId operatorId() {
         return this.operatorId;
     }
 }

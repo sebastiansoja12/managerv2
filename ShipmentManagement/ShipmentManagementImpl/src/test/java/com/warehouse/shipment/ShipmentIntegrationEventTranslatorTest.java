@@ -28,10 +28,10 @@ import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.shipment.api.event.ShipmentHandedOverIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentChangedIntegrationEvent;
@@ -70,8 +70,8 @@ class ShipmentIntegrationEventTranslatorTest {
     private final List<IntegrationEvent> published = new ArrayList<>();
     private final Shipment shipment = DataTestCreator.shipment();
     private final ShipmentConfigurationPort shipmentConfigurationPort = mock(ShipmentConfigurationPort.class);
-    private final OperatorContextProvider operatorContextProvider = () -> Optional.of(
-            new OperatorDetails(new OperatorId(7L), new UserId(3L), new DepartmentId(5L)));
+    private final TenantContextProvider operatorContextProvider = () -> Optional.of(
+            new TenantDetails(new TenantId(7L), new UserId(3L), new DepartmentId(5L)));
 
     private DomainEventTranslationBridge bridge;
 
@@ -208,7 +208,7 @@ class ShipmentIntegrationEventTranslatorTest {
         assertThat(request.requestId()).isNotNull();
         assertEquals(this.shipment.getShipmentId(), request.shipmentId());
         assertEquals(this.shipment.snapshot().trackingNumber(), request.trackingNumber());
-        assertEquals(new OperatorId(7L), request.operatorId());
+        assertEquals(new TenantId(7L), request.operatorId());
         assertEquals("test@test.pl", request.recipientEmail());
         assertEquals("test", request.recipientFirstName());
         assertEquals("DE", request.recipientCountryCode());
@@ -277,7 +277,7 @@ class ShipmentIntegrationEventTranslatorTest {
     @Test
     void shouldPublishOnlyOriginalEventsWhenOperatorContextIsMissing() {
         requireHandoverToken();
-        final OperatorContextProvider missingContext = Optional::empty;
+        final TenantContextProvider missingContext = Optional::empty;
         final IntegrationEventTranslationRegistry registry = new IntegrationEventTranslationRegistry();
         registry.postProcessAfterInitialization(
                 new ShipmentIntegrationEventTranslator(new ShipmentEventDataMapper(), this.shipmentConfigurationPort,

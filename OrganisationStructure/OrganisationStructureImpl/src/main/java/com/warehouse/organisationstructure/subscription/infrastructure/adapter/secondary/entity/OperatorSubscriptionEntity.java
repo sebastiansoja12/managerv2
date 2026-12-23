@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.subscription.infrastructure.adapter.secondary.entity;
 
-import com.warehouse.commonassets.identificator.OperatorSubscriptionId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.identificator.TenantSubscriptionId;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.organisationstructure.subscription.domain.enumeration.SubscriptionPlan;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -16,11 +16,11 @@ import java.time.LocalDate;
 
 @Entity(name = "subscription.OperatorSubscriptionEntity")
 @Table(name = "operator_subscriptions")
-public class OperatorSubscriptionEntity extends BelongsToOperator {
+public class OperatorSubscriptionEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "subscription_id", nullable = false))
-    private OperatorSubscriptionId operatorSubscriptionId;
+    private TenantSubscriptionId operatorSubscriptionId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "plan", nullable = false, length = 32)
@@ -41,7 +41,7 @@ public class OperatorSubscriptionEntity extends BelongsToOperator {
     protected OperatorSubscriptionEntity() {
     }
 
-    public OperatorSubscriptionEntity(final OperatorSubscriptionId operatorSubscriptionId,
+    public OperatorSubscriptionEntity(final TenantSubscriptionId operatorSubscriptionId,
                                       final SubscriptionPlan plan,
                                       final LocalDate startDate,
                                       final LocalDate endDate,
@@ -55,7 +55,7 @@ public class OperatorSubscriptionEntity extends BelongsToOperator {
         this.updatedAt = updatedAt;
     }
 
-    public OperatorSubscriptionId getOperatorSubscriptionId() {
+    public TenantSubscriptionId getOperatorSubscriptionId() {
         return operatorSubscriptionId;
     }
 

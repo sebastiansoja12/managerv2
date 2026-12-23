@@ -6,11 +6,11 @@ import com.warehouse.billing.invoice.infrastructure.adapter.secondary.entity.Inv
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.entity.InvoiceNumberSequenceEntity;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.mapper.InvoicePersistenceMapper;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import jakarta.persistence.EntityManager;
 import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -25,18 +25,18 @@ import java.util.concurrent.atomic.AtomicReference;
 @EntityScan(basePackageClasses = InvoiceEntity.class)
 public class InvoicePersistenceTestConfiguration {
 
-    public static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    public static final TenantId OPERATOR_ID = TenantId.of(10L);
 
-    public static final AtomicReference<OperatorId> CURRENT_OPERATOR = new AtomicReference<>(OPERATOR_ID);
+    public static final AtomicReference<TenantId> CURRENT_OPERATOR = new AtomicReference<>(OPERATOR_ID);
 
     @Bean
-    public OperatorContextProvider operatorContextProvider() {
-        return () -> Optional.of(new OperatorDetails(CURRENT_OPERATOR.get(), new UserId(7L), new DepartmentId(100L)));
+    public TenantContextProvider operatorContextProvider() {
+        return () -> Optional.of(new TenantDetails(CURRENT_OPERATOR.get(), new UserId(7L), new DepartmentId(100L)));
     }
 
     @Bean
     public InvoiceRepository invoiceRepository(final EntityManager entityManager,
-                                               final OperatorContextProvider operatorContextProvider) {
+                                               final TenantContextProvider operatorContextProvider) {
         return new InvoiceRepositoryImpl(new BaseRepository<InvoiceEntity>(entityManager, operatorContextProvider),
                 new InvoicePersistenceMapper());
     }
@@ -45,7 +45,7 @@ public class InvoicePersistenceTestConfiguration {
     public InvoiceNumberSequenceRepository invoiceNumberSequenceRepository(
             final InvoiceNumberSequenceJpaRepository invoiceNumberSequenceJpaRepository,
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new InvoiceNumberSequenceRepositoryImpl(invoiceNumberSequenceJpaRepository,
                 new BaseRepository<InvoiceNumberSequenceEntity>(entityManager, operatorContextProvider),
                 operatorContextProvider);

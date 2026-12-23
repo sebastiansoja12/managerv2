@@ -1,10 +1,10 @@
 package com.warehouse.process.application.port.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public interface OperatorContextPort {
 
-    OperatorId getCurrentOperatorId();
+    TenantId getCurrentOperatorId();
 
-    void runAs(final OperatorId operatorId, final Runnable operation);
+    void runAs(final TenantId operatorId, final Runnable operation);
 }

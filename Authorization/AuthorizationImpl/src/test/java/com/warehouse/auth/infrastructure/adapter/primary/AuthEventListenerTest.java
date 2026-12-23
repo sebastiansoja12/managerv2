@@ -15,7 +15,7 @@ import com.warehouse.auth.infrastructure.dto.RegisteringUserDto;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -109,7 +109,7 @@ class AuthEventListenerTest {
         verify(userRepository).createOrUpdate(userCaptor.capture());
         final OrganizationUser createdUser = userCaptor.getValue();
         assertThat(createdUser.getUserId()).isNotNull();
-        assertThat(createdUser.operatorId()).isEqualTo(OperatorId.of(500L));
+        assertThat(createdUser.operatorId()).isEqualTo(TenantId.of(500L));
         assertThat(createdUser.getRole()).isEqualTo(OrganizationUser.Role.SUPERADMIN);
         assertThat(createdUser.isInitial()).isTrue();
         assertThat(createdUser.getPassword()).isEqualTo("encoded-password");

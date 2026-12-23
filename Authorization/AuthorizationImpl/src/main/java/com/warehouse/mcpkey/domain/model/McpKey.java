@@ -1,7 +1,7 @@
 package com.warehouse.mcpkey.domain.model;
 
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.mcpkey.domain.enumeration.McpKeyStatus;
 
@@ -22,7 +22,7 @@ public class McpKey {
     private Instant lastUsedAt;
     private Instant revokedAt;
     private McpKeyStatus status;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
 
     public McpKey(final McpKeyId mcpKeyId,
                   final UserId ownerId,
@@ -34,7 +34,7 @@ public class McpKey {
                   final Instant lastUsedAt,
                   final Instant revokedAt,
                   final McpKeyStatus status,
-                  final OperatorId operatorId) {
+                  final TenantId operatorId) {
         this.mcpKeyId = mcpKeyId;
         this.ownerId = ownerId;
         this.name = name;
@@ -111,7 +111,7 @@ public class McpKey {
         return status;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 }

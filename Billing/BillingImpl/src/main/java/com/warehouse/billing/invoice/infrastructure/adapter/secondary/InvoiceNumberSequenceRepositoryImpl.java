@@ -4,8 +4,8 @@ import com.warehouse.billing.invoice.application.port.secondary.InvoiceNumberSeq
 import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.entity.InvoiceNumberSequenceEntity;
 import com.warehouse.commonassets.identificator.InvoiceNumberSequenceId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.time.YearMonth;
 
@@ -13,14 +13,14 @@ public class InvoiceNumberSequenceRepositoryImpl implements InvoiceNumberSequenc
 
     private final InvoiceNumberSequenceJpaRepository invoiceNumberSequenceJpaRepository;
 
-    private final OperatorFilteredRepository<InvoiceNumberSequenceEntity> repository;
+    private final TenantFilteredRepository<InvoiceNumberSequenceEntity> repository;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     public InvoiceNumberSequenceRepositoryImpl(
             final InvoiceNumberSequenceJpaRepository invoiceNumberSequenceJpaRepository,
-            final OperatorFilteredRepository<InvoiceNumberSequenceEntity> repository,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantFilteredRepository<InvoiceNumberSequenceEntity> repository,
+            final TenantContextProvider operatorContextProvider) {
         this.invoiceNumberSequenceJpaRepository = invoiceNumberSequenceJpaRepository;
         this.repository = repository;
         this.operatorContextProvider = operatorContextProvider;

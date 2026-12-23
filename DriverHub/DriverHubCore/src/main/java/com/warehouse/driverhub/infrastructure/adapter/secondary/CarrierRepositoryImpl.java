@@ -2,9 +2,9 @@ package com.warehouse.driverhub.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.CarrierId;
 import com.warehouse.commonassets.identificator.DriverId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.driverhub.application.port.secondary.CarrierRepository;
 import com.warehouse.driverhub.domain.model.Carrier;
 import com.warehouse.driverhub.infrastructure.adapter.secondary.entity.CarrierDriverEntity;
@@ -18,10 +18,10 @@ import java.util.Optional;
 
 public class CarrierRepositoryImpl implements CarrierRepository {
 
-    private final OperatorFilteredRepository<CarrierEntity> repository;
+    private final TenantFilteredRepository<CarrierEntity> repository;
     private final CarrierDriverReadRepository driverReadRepository;
 
-    public CarrierRepositoryImpl(final OperatorFilteredRepository<CarrierEntity> repository,
+    public CarrierRepositoryImpl(final TenantFilteredRepository<CarrierEntity> repository,
                                  final CarrierDriverReadRepository driverReadRepository) {
         this.repository = repository;
         this.driverReadRepository = driverReadRepository;
@@ -41,7 +41,7 @@ public class CarrierRepositoryImpl implements CarrierRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Carrier> findById(final CarrierId carrierId, final OperatorId operatorId) {
+    public Optional<Carrier> findById(final CarrierId carrierId, final TenantId operatorId) {
         return byId(carrierId)
                 .one()
                 .filter(entity -> Objects.equals(entity.operatorId(), operatorId))
@@ -50,7 +50,7 @@ public class CarrierRepositoryImpl implements CarrierRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Carrier> findActiveById(final CarrierId carrierId, final OperatorId operatorId) {
+    public Optional<Carrier> findActiveById(final CarrierId carrierId, final TenantId operatorId) {
         return byId(carrierId)
                 .isTrue("active")
                 .one()
@@ -60,7 +60,7 @@ public class CarrierRepositoryImpl implements CarrierRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Carrier> findByDriverId(final DriverId driverId, final OperatorId operatorId) {
+    public Optional<Carrier> findByDriverId(final DriverId driverId, final TenantId operatorId) {
         return this.driverReadRepository.findById(driverId)
                 .map(CarrierDriverEntity::getCarrierId)
                 .flatMap(carrierId -> findById(carrierId, operatorId));
@@ -68,7 +68,7 @@ public class CarrierRepositoryImpl implements CarrierRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Carrier> findAll(final OperatorId operatorId, final boolean activeOnly) {
+    public List<Carrier> findAll(final TenantId operatorId, final boolean activeOnly) {
         final Criteria<CarrierEntity> criteria = this.repository.createCriteria(CarrierEntity.class);
         if (activeOnly) {
             criteria.isTrue("active");

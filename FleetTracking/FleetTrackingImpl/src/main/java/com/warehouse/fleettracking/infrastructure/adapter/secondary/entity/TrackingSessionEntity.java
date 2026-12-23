@@ -6,7 +6,7 @@ import com.warehouse.commonassets.identificator.TrackingSessionId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.Username;
 import com.warehouse.commonassets.identificator.VehicleId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.fleettracking.domain.enumeration.TrackingSessionStatus;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
@@ -22,7 +22,7 @@ import java.time.Instant;
 
 @Entity(name = "fleettracking.TrackingSessionEntity")
 @Table(name = "tracking_session")
-public class TrackingSessionEntity extends BelongsToOperator {
+public class TrackingSessionEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id"))

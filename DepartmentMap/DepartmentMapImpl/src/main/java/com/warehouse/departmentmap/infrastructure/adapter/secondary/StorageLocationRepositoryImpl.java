@@ -5,8 +5,8 @@ import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.departmentmap.application.port.secondary.StorageLocationRepository;
 import com.warehouse.departmentmap.domain.exception.DepartmentMapException;
 import com.warehouse.departmentmap.domain.model.StorageLocation;
@@ -30,14 +30,14 @@ public class StorageLocationRepositoryImpl implements StorageLocationRepository 
 
     private static final Logger log = LoggerFactory.getLogger(StorageLocationRepositoryImpl.class);
 
-    private final OperatorFilteredRepository<StorageLocationEntity> repository;
+    private final TenantFilteredRepository<StorageLocationEntity> repository;
     private final PalletPlacementReadRepository palletPlacementReadRepository;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
     private final EntityManager entityManager;
 
-    public StorageLocationRepositoryImpl(final OperatorFilteredRepository<StorageLocationEntity> repository,
+    public StorageLocationRepositoryImpl(final TenantFilteredRepository<StorageLocationEntity> repository,
                                          final PalletPlacementReadRepository palletPlacementReadRepository,
-                                         final OperatorContextProvider operatorContextProvider,
+                                         final TenantContextProvider operatorContextProvider,
                                          final EntityManager entityManager) {
         this.repository = repository;
         this.palletPlacementReadRepository = palletPlacementReadRepository;

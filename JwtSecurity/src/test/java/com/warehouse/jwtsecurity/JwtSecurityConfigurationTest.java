@@ -21,7 +21,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.warehouse.jwtsecurity.identificator.DepartmentId;
-import com.warehouse.jwtsecurity.identificator.OperatorId;
+import com.warehouse.jwtsecurity.identificator.TenantId;
 import com.warehouse.jwtsecurity.identificator.UserId;
 import com.warehouse.jwtsecurity.identificator.Username;
 
@@ -54,7 +54,7 @@ class JwtSecurityConfigurationTest {
 
             assertThat(filterChain.getRequest()).isNotNull();
             assertThat(SecurityContextHolder.getContext().getAuthentication().getPrincipal())
-                    .isEqualTo(new AccessTokenClaims(new UserId(5L), new OperatorId(7L), new DepartmentId(11L),
+                    .isEqualTo(new AccessTokenClaims(new UserId(5L), new TenantId(7L), new DepartmentId(11L),
                 new Username("warehouse.user")));
         });
     }

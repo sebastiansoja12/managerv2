@@ -1,12 +1,12 @@
 package com.warehouse.billing.payment.application.port.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.util.function.Supplier;
 
 public interface PaymentOperatorContextServicePort {
 
-    <T> T runAs(final OperatorId operatorId, final Supplier<T> operation);
+    <T> T runAs(final TenantId operatorId, final Supplier<T> operation);
 
-    void runAs(final OperatorId operatorId, final Runnable operation);
+    void runAs(final TenantId operatorId, final Runnable operation);
 }

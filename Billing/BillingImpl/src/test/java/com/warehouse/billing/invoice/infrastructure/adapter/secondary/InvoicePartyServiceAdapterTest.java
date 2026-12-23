@@ -10,11 +10,11 @@ import com.warehouse.billing.api.dto.BillingCustomerDto;
 import com.warehouse.billing.api.dto.BillingCustomerStatusDto;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.CashOnDeliveryPaymentMethodDto;
@@ -39,7 +39,7 @@ import static org.mockito.Mockito.when;
 
 class InvoicePartyServiceAdapterTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    private static final TenantId OPERATOR_ID = TenantId.of(10L);
 
     private final ShipmentApiService shipmentApiService = mock(ShipmentApiService.class);
 
@@ -48,8 +48,8 @@ class InvoicePartyServiceAdapterTest {
 
     private final OperatorApiService operatorApiService = mock(OperatorApiService.class);
 
-    private final OperatorContextProvider operatorContextProvider = () -> Optional.of(
-            new OperatorDetails(OPERATOR_ID, new UserId(7L), new DepartmentId(100L)));
+    private final TenantContextProvider operatorContextProvider = () -> Optional.of(
+            new TenantDetails(OPERATOR_ID, new UserId(7L), new DepartmentId(100L)));
 
     private final BillingCustomerApiService billingCustomerApiService = mock(BillingCustomerApiService.class);
 

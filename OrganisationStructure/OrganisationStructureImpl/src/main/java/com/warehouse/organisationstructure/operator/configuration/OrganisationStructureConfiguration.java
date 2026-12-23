@@ -12,7 +12,7 @@ import com.warehouse.organisationstructure.operator.application.service.Operator
 import com.warehouse.organisationstructure.operator.application.service.OperatorIdAllocator;
 import com.warehouse.organisationstructure.operator.application.service.OperatorProvisioningDetailsAssembler;
 import com.warehouse.auth.OperatorUserEventPublisher;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
@@ -92,7 +92,7 @@ public class OrganisationStructureConfiguration {
     }
 
     @Bean
-    public OperatorContextServicePort operatorContextServicePort(final OperatorContext operatorContext) {
+    public OperatorContextServicePort operatorContextServicePort(final TenantContext operatorContext) {
         return new OperatorContextServiceAdapter(operatorContext);
     }
 

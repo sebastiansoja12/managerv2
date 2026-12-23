@@ -3,7 +3,7 @@ package com.warehouse.departmentmap.domain.model;
 import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PalletPlacementId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
@@ -24,7 +24,7 @@ public class StorageLocation {
 
     private final MapElementId locationId;
     private final DepartmentMapId departmentMapId;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
     private final List<PalletPlacement> pallets;
     private final Long version;
     private String code;
@@ -33,7 +33,7 @@ public class StorageLocation {
 
     public StorageLocation(final MapElementId locationId,
                            final DepartmentMapId departmentMapId,
-                           final OperatorId operatorId,
+                           final TenantId operatorId,
                            final String code,
                            final int capacity,
                            final LocationReservation reservation,
@@ -51,7 +51,7 @@ public class StorageLocation {
 
     public static StorageLocation define(final StorageLocationDefinition definition,
                                          final DepartmentMapId departmentMapId,
-                                         final OperatorId operatorId) {
+                                         final TenantId operatorId) {
         return new StorageLocation(definition.locationId(), departmentMapId, operatorId, definition.code(),
                 definition.capacity(), null, List.of(), null);
     }
@@ -172,7 +172,7 @@ public class StorageLocation {
         return departmentMapId;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.deliveryarea.configuration;
 
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.organisationstructure.deliveryarea.application.port.primary.DeliveryAreaPort;
 import com.warehouse.organisationstructure.deliveryarea.application.port.primary.DeliveryAreaPortImpl;
 import com.warehouse.organisationstructure.deliveryarea.application.port.secondary.CountryBoundaryServicePort;
@@ -45,7 +45,7 @@ public class DeliveryAreaConfiguration {
     @Bean
     public BaseRepository<DeliveryAreaEntity> deliveryAreaEntityRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 

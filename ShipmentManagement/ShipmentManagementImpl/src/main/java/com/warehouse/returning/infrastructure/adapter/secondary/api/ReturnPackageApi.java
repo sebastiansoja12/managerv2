@@ -2,7 +2,7 @@ package com.warehouse.returning.infrastructure.adapter.secondary.api;
 
 import java.time.Instant;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public record ReturnPackageApi(
         ReturnIdDto returnPackageId,
@@ -16,7 +16,7 @@ public record ReturnPackageApi(
         UserIdApi assignedTo,
         UserIdApi processedBy,
         ReasonCodeApi reasonCode,
-        OperatorId operatorId,
+        TenantId operatorId,
         Instant createdAt,
         Instant updatedAt) {
 }

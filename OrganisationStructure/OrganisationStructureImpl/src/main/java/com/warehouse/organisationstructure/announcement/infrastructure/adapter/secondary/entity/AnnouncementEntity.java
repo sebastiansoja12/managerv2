@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.announcement.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
 import com.warehouse.organisationstructure.announcement.domain.vo.AnnouncementState;
 import jakarta.persistence.CollectionTable;
@@ -76,7 +76,7 @@ public class AnnouncementEntity {
         this.validFrom = state.validFrom();
         this.validTo = state.validTo();
         this.targetOperatorIds = state.targetOperatorIds().stream()
-                .map(OperatorId::value)
+                .map(TenantId::value)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         this.targetRoles = new LinkedHashSet<>(state.targetRoles());
         this.createdBy = state.createdBy();
@@ -86,7 +86,7 @@ public class AnnouncementEntity {
 
     public AnnouncementState state() {
         return new AnnouncementState(AnnouncementId.of(id), title, message, severity, validFrom, validTo,
-                targetOperatorIds.stream().map(OperatorId::of).collect(Collectors.toCollection(LinkedHashSet::new)),
+                targetOperatorIds.stream().map(TenantId::of).collect(Collectors.toCollection(LinkedHashSet::new)),
                 new LinkedHashSet<>(targetRoles), createdBy, createdAt, updatedAt);
     }
 }

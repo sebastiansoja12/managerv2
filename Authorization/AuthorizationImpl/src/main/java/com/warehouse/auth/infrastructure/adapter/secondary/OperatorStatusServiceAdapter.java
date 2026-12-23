@@ -2,7 +2,7 @@ package com.warehouse.auth.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.application.port.secondary.OperatorStatusServicePort;
 import com.warehouse.auth.infrastructure.adapter.secondary.cache.OperatorAccessCache;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import org.springframework.beans.factory.ObjectProvider;
 
@@ -19,7 +19,7 @@ public class OperatorStatusServiceAdapter implements OperatorStatusServicePort {
     }
 
     @Override
-    public boolean isActive(final OperatorId operatorId) {
+    public boolean isActive(final TenantId operatorId) {
         return operatorAccessCache.findOperatorActive(operatorId)
                 .orElseGet(() -> {
                     final boolean active = operatorApiService.getObject().isActive(operatorId);

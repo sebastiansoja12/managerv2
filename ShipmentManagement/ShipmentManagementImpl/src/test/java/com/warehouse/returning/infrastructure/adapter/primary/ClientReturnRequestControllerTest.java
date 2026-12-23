@@ -21,7 +21,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.returning.application.port.primary.ClientReturnRequestPort;
@@ -48,7 +48,7 @@ class ClientReturnRequestControllerTest {
 
     @Test
     void shouldListOperatorsAcceptingReturns() throws Exception {
-        when(port.findOperators()).thenReturn(List.of(new ReturnRequestOperator(new OperatorId(7L), "Fast Parcel")));
+        when(port.findOperators()).thenReturn(List.of(new ReturnRequestOperator(new TenantId(7L), "Fast Parcel")));
 
         http.perform(get("/public/return-requests/operators"))
                 .andExpect(status().isOk())
@@ -64,7 +64,7 @@ class ClientReturnRequestControllerTest {
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.status").value("ACCEPTED"));
 
-        verify(port).requestCode(new RequestReturnCodeCommand(new OperatorId(7L), new TrackingNumber("MGR-RET-1"),
+        verify(port).requestCode(new RequestReturnCodeCommand(new TenantId(7L), new TrackingNumber("MGR-RET-1"),
                 "jan@x.pl"));
     }
 
@@ -92,7 +92,7 @@ class ClientReturnRequestControllerTest {
                 .andExpect(jsonPath("$.returnTrackingNumber.value").value("MGR-RET-2"))
                 .andExpect(jsonPath("$.returnToken").value("ABC123"));
 
-        verify(port).confirm(new ConfirmReturnRequestCommand(new OperatorId(7L), new TrackingNumber("MGR-RET-1"),
+        verify(port).confirm(new ConfirmReturnRequestCommand(new TenantId(7L), new TrackingNumber("MGR-RET-1"),
                 new ReturnRequestCodeValue("123456"), ReasonCode.DAMAGED));
     }
 

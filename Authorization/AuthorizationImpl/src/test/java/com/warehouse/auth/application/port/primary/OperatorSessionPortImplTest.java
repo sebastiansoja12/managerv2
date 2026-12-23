@@ -1,7 +1,7 @@
 package com.warehouse.auth.application.port.primary;
 
 import com.warehouse.auth.application.port.secondary.OperatorSessionRepository;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
@@ -18,7 +18,7 @@ class OperatorSessionPortImplTest {
 
     private static final Instant NOW = Instant.parse("2026-10-17T10:00:00Z");
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
 
     private final OperatorSessionRepository operatorSessionRepository = mock(OperatorSessionRepository.class);
 

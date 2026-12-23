@@ -12,7 +12,7 @@ import com.warehouse.auth.application.port.secondary.UserRepository;
 import com.warehouse.auth.application.service.RolePermissionServiceImpl;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -216,7 +216,7 @@ class UserPortImplAccessTest {
     void shouldRejectApiKeyRegenerationOfOtherOperatorsBusinessCustomer() {
         givenCurrentUser(OrganizationUser.Role.MANAGER, OWN_DEPARTMENT);
         final OrganizationUser otherOperatorsShop = user(2L, OrganizationUser.Role.BUSINESS_CUSTOMER, OWN_DEPARTMENT);
-        otherOperatorsShop.assignOperator(OperatorId.of(2L));
+        otherOperatorsShop.assignOperator(TenantId.of(2L));
         when(userRepository.findById(otherOperatorsShop.getUserId())).thenReturn(otherOperatorsShop);
 
         assertThrows(UserAccessDeniedException.class,
@@ -247,7 +247,7 @@ class UserPortImplAccessTest {
     private OrganizationUser user(final Long userId, final OrganizationUser.Role role, final DepartmentId departmentId) {
         final OrganizationUser user = OrganizationUser.of(new UserId(userId), "user-" + userId, "password", "First",
                 "Last", "user" + userId + "@test.pl", role, departmentId, "api-key");
-        user.assignOperator(OperatorId.of(1L));
+        user.assignOperator(TenantId.of(1L));
         return user;
     }
 

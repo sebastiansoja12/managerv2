@@ -4,7 +4,7 @@ import java.time.Instant;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
@@ -15,7 +15,7 @@ import com.warehouse.organisationstructure.api.dto.OperatorConfigurationDto;
 @IntegrationEventType(value = "operator.created", version = 1, topic = OperatorTopics.CONFIGURATION_CREATE)
 @KafkaTopic("${manager.kafka.topics.operator-configuration-create:operator.configuration.create}")
 public record OperatorCreatedIntegrationEvent(
-        OperatorId operatorId,
+        TenantId operatorId,
         OperatorConfigurationDto configuration,
         Instant timestamp
 ) implements IntegrationEvent, IntegrationEventKey {

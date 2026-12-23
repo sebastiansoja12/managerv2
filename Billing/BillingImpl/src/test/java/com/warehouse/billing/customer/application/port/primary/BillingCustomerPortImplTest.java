@@ -16,7 +16,7 @@ import com.warehouse.billing.customer.domain.vo.BillingCustomerAccount;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerAddress;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerDetails;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
@@ -50,7 +50,7 @@ class BillingCustomerPortImplTest {
 
     private static final UserId USER_ID = new UserId(70L);
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(7L);
+    private static final TenantId OPERATOR_ID = TenantId.of(7L);
 
     private static final BillingCustomerDetails DETAILS = new BillingCustomerDetails("Sklep ABC sp. z o.o.",
             new BillingCustomerAddress("Długa 1", "31-147", "Kraków", "PL"), "faktury@sklep.pl");
@@ -98,7 +98,7 @@ class BillingCustomerPortImplTest {
 
     @Test
     void shouldCreateCustomersWithSameTaxIdInDifferentOperators() {
-        final OperatorId otherOperatorId = OperatorId.of(8L);
+        final TenantId otherOperatorId = TenantId.of(8L);
         when(this.repository.findByTaxId(TAX_ID)).thenReturn(Optional.empty());
         when(this.userServicePort.currentOperatorId()).thenReturn(OPERATOR_ID, otherOperatorId);
         when(this.userServicePort.createUser("shop-7-5260250995", "Sklep ABC sp. z o.o.",

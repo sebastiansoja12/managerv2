@@ -1,8 +1,8 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
 import tools.jackson.databind.json.JsonMapper;
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
@@ -19,12 +19,12 @@ import static org.mockito.Mockito.when;
 
 class OperatorShipmentSettingsServiceAdapterTest {
 
-    private static final OperatorScope SCOPE = new OperatorScope(OperatorId.of(20L), new UserId(5L));
+    private static final OperatorScope SCOPE = new OperatorScope(TenantId.of(20L), new UserId(5L));
 
     private final OperatorConfigurationApiService operatorConfigurationApiService = mock(OperatorConfigurationApiService.class);
 
     private final OperatorShipmentSettingsServiceAdapter adapter = new OperatorShipmentSettingsServiceAdapter(
-            operatorConfigurationApiService, new OperatorScopeExecutor(new OperatorContext()), JsonMapper.builder().configureForJackson2().build());
+            operatorConfigurationApiService, new OperatorScopeExecutor(new TenantContext()), JsonMapper.builder().configureForJackson2().build());
 
     @AfterEach
     void tearDown() {
@@ -33,7 +33,7 @@ class OperatorShipmentSettingsServiceAdapterTest {
 
     @Test
     void shouldReadConfigurationInsideOperatorContext() {
-        final AtomicReference<OperatorId> operatorDuringCall = new AtomicReference<>();
+        final AtomicReference<TenantId> operatorDuringCall = new AtomicReference<>();
         when(operatorConfigurationApiService.getCurrentShipmentConfiguration()).thenAnswer(invocation -> {
             operatorDuringCall.set(((UsernameTenantPasswordAuthenticationToken) SecurityContextHolder.getContext()
                     .getAuthentication()).getOperatorId());
@@ -41,6 +41,6 @@ class OperatorShipmentSettingsServiceAdapterTest {
         });
 
         assertThat(adapter.find(SCOPE)).isEmpty();
-        assertThat(operatorDuringCall.get()).isEqualTo(OperatorId.of(20L));
+        assertThat(operatorDuringCall.get()).isEqualTo(TenantId.of(20L));
     }
 }

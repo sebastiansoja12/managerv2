@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 
 import java.util.Optional;
@@ -8,15 +8,15 @@ import java.util.Optional;
 public class NoOpOperatorConfigurationCache implements OperatorConfigurationCache {
 
     @Override
-    public Optional<OperatorConfiguration> find(final OperatorId operatorId) {
+    public Optional<OperatorConfiguration> find(final TenantId operatorId) {
         return Optional.empty();
     }
 
     @Override
-    public void put(final OperatorId operatorId, final OperatorConfiguration configuration) {
+    public void put(final TenantId operatorId, final OperatorConfiguration configuration) {
     }
 
     @Override
-    public void evict(final OperatorId operatorId) {
+    public void evict(final TenantId operatorId) {
     }
 }

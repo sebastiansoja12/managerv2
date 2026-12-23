@@ -19,7 +19,7 @@ import com.warehouse.organisationstructure.operator.application.port.primary.com
 import com.warehouse.organisationstructure.operator.domain.model.OperatorFactory;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.OperatorConfigurationServiceAdapter;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorChangedEvent;
 import com.warehouse.organisationstructure.operator.domain.event.OperatorCreatedEvent;
@@ -78,11 +78,11 @@ class OperatorPortImplTest {
     @Test
     void shouldCreateOperatorUsingRealService() {
         when(operatorRepository.findMaxOperatorIdValue()).thenReturn(Optional.of(10004L));
-        when(operatorRepository.existsById(OperatorId.of(10005L))).thenReturn(false);
+        when(operatorRepository.existsById(TenantId.of(10005L))).thenReturn(false);
 
-        final OperatorId operatorId = operatorPort.create(OperatorTestFixtures.createCommand());
+        final TenantId operatorId = operatorPort.create(OperatorTestFixtures.createCommand());
 
-        assertEquals(OperatorId.of(10005L), operatorId);
+        assertEquals(TenantId.of(10005L), operatorId);
         verify(operatorRepository).save(argThat(operator ->
                 operator.getOperatorId().equals(operatorId)
                         && operator.getRegisteringUserId() == null
@@ -130,7 +130,7 @@ class OperatorPortImplTest {
                 source.firstDepartment());
         when(operatorRepository.findMaxOperatorIdValue()).thenReturn(Optional.empty());
 
-        final OperatorId operatorId = operatorPort.create(command);
+        final TenantId operatorId = operatorPort.create(command);
 
         final ArgumentCaptor<OperatorConfiguration> saved = ArgumentCaptor.forClass(OperatorConfiguration.class);
         verify(operatorConfigurationRepository).save(eq(operatorId), saved.capture());
@@ -144,7 +144,7 @@ class OperatorPortImplTest {
 
         final CreateOperatorCommand command = OperatorTestFixtures.createCommand();
 
-        final OperatorId operatorId = operatorPort.create(command);
+        final TenantId operatorId = operatorPort.create(command);
 
         final InOrder inOrder = inOrder(operatorConfigurationRepository, eventPublisher);
         inOrder.verify(operatorConfigurationRepository).save(operatorId, command.configuration());

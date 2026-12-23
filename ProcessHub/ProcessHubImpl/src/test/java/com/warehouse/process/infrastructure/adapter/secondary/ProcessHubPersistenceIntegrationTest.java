@@ -42,14 +42,14 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.process.application.port.primary.query.FindProcessLogsQuery;
 import com.warehouse.process.application.port.primary.query.ProcessLogSortField;
@@ -82,7 +82,7 @@ import jakarta.persistence.EntityManager;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class ProcessHubPersistenceIntegrationTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    private static final TenantId OPERATOR_ID = TenantId.of(10L);
 
     @Autowired
     private ProcessRepository processRepository;
@@ -292,13 +292,13 @@ class ProcessHubPersistenceIntegrationTest {
     static class Config {
 
         @Bean
-        OperatorContextProvider operatorContextProvider() {
-            return () -> Optional.of(new OperatorDetails(OPERATOR_ID, new UserId(7L), new DepartmentId(1L)));
+        TenantContextProvider operatorContextProvider() {
+            return () -> Optional.of(new TenantDetails(OPERATOR_ID, new UserId(7L), new DepartmentId(1L)));
         }
 
         @Bean
         ProcessRepository processRepository(final EntityManager entityManager,
-                                            final OperatorContextProvider operatorContextProvider) {
+                                            final TenantContextProvider operatorContextProvider) {
             return new ProcessRepositoryImpl(new BaseRepository<ProcessLogWriteEntity>(entityManager,
                     operatorContextProvider), new ProcessLogEntityMapper());
         }
@@ -310,14 +310,14 @@ class ProcessHubPersistenceIntegrationTest {
 
         @Bean
         InFlightProcessService inFlightProcessService(final ProcessLogStoreService processLogStoreService,
-                                                      final OperatorContextProvider operatorContextProvider) {
+                                                      final TenantContextProvider operatorContextProvider) {
             return new InFlightProcessService(processLogStoreService,
-                    new OperatorContextAdapter(operatorContextProvider, new OperatorContext()), Clock.systemUTC());
+                    new OperatorContextAdapter(operatorContextProvider, new TenantContext()), Clock.systemUTC());
         }
 
         @Bean
         ProcessReadModelRepository processReadModelRepository(final EntityManager entityManager,
-                                                              final OperatorContextProvider operatorContextProvider) {
+                                                              final TenantContextProvider operatorContextProvider) {
             return new ProcessReadModelRepositoryImpl(
                     new BaseRepository<ProcessLogReadEntity>(entityManager, operatorContextProvider),
                     new BaseRepository<CommunicationLogReadEntity>(entityManager, operatorContextProvider),

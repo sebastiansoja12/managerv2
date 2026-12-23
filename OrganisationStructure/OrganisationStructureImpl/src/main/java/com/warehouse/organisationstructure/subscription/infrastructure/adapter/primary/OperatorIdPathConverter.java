@@ -2,18 +2,18 @@ package com.warehouse.organisationstructure.subscription.infrastructure.adapter.
 
 import java.util.Objects;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.springframework.core.convert.converter.Converter;
 
-public class OperatorIdPathConverter implements Converter<String, OperatorId> {
+public class OperatorIdPathConverter implements Converter<String, TenantId> {
 
     @Override
-    public OperatorId convert(final String source) {
+    public TenantId convert(final String source) {
         Objects.requireNonNull(source, "source is marked non-null but is null");
         final long operatorId = Long.parseLong(source.trim());
         if (operatorId <= 0) {
             throw new IllegalArgumentException("Operator id must be positive");
         }
-        return OperatorId.of(operatorId);
+        return TenantId.of(operatorId);
     }
 }

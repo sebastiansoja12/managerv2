@@ -1,4 +1,4 @@
 package com.warehouse.jwtsecurity.identificator;
 
-public record OperatorId(Long value) {
+public record TenantId(Long value) {
 }

@@ -7,7 +7,7 @@ import com.warehouse.auth.configuration.JwtProvider;
 import com.warehouse.auth.domain.vo.Impersonation;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -65,7 +65,7 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public String generateServiceToken(final OperatorId operatorId, final DepartmentId departmentId,
+    public String generateServiceToken(final TenantId operatorId, final DepartmentId departmentId,
                                        final String principal, final long expirationMillis) {
         final Map<String, Object> claimsMap = new HashMap<>();
         claimsMap.put("username", principal);

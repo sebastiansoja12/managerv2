@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.entity;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
@@ -26,7 +26,7 @@ public class OperatorEntity {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "operator_id", nullable = false))
-    private OperatorId operatorId;
+    private TenantId operatorId;
 
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "registering_user_id"))
@@ -76,7 +76,7 @@ public class OperatorEntity {
     public OperatorEntity() {
     }
 
-    public OperatorEntity(final OperatorId operatorId,
+    public OperatorEntity(final TenantId operatorId,
                           final UserId registeringUserId,
                           final TaxId taxId,
                           final boolean supportsLockers,
@@ -127,7 +127,7 @@ public class OperatorEntity {
         updatedAt = Instant.now();
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

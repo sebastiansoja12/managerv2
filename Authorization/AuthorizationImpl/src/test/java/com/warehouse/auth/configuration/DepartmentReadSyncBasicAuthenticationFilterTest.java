@@ -29,7 +29,7 @@ import com.warehouse.auth.infrastructure.adapter.secondary.entity.RolePermission
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.UserEntity;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 
@@ -74,7 +74,7 @@ class DepartmentReadSyncBasicAuthenticationFilterTest {
             assertThat(authentication).isInstanceOf(UsernameTenantPasswordAuthenticationToken.class);
             final UsernameTenantPasswordAuthenticationToken tenantAuthentication = (UsernameTenantPasswordAuthenticationToken) authentication;
             assertThat(tenantAuthentication.getPrincipal()).isEqualTo(new UserId(11L));
-            assertThat(tenantAuthentication.getOperatorId()).isEqualTo(OperatorId.of(10001L));
+            assertThat(tenantAuthentication.getOperatorId()).isEqualTo(TenantId.of(10001L));
             assertThat(tenantAuthentication.getAuthorities())
                     .extracting("authority")
                     .containsExactly("ROLE_ADMIN_UPDATE");
@@ -123,7 +123,7 @@ class DepartmentReadSyncBasicAuthenticationFilterTest {
                 .deleted(false)
                 .initial(false)
                 .build();
-        user.assignOperator(OperatorId.of(10001L));
+        user.assignOperator(TenantId.of(10001L));
         return user;
     }
 }

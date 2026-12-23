@@ -7,7 +7,7 @@ import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
@@ -123,13 +123,13 @@ class AccessUserControlEvaluatorTest {
     }
 
     private Authentication userAuthentication() {
-        return new UsernameTenantPasswordAuthenticationToken(USER_ID, OperatorId.of(1L), DEPARTMENT_ID, null, List.of());
+        return new UsernameTenantPasswordAuthenticationToken(USER_ID, TenantId.of(1L), DEPARTMENT_ID, null, List.of());
     }
 
     private OrganizationUser user(final OrganizationUser.Role role) {
         final OrganizationUser user = OrganizationUser.of(USER_ID, "user", "password", "First", "Last",
                 "user@test.pl", role, DEPARTMENT_ID, "api-key");
-        user.assignOperator(OperatorId.of(1L));
+        user.assignOperator(TenantId.of(1L));
         return user;
     }
 

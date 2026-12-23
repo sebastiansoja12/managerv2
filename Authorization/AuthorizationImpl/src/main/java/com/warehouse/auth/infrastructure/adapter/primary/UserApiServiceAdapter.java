@@ -12,7 +12,7 @@ import com.warehouse.auth.infrastructure.dto.CreateBusinessCustomerUserApiReques
 import com.warehouse.auth.infrastructure.dto.CreateOperatorUserApiRequest;
 import com.warehouse.auth.infrastructure.dto.UserDto;
 import com.warehouse.auth.infrastructure.dto.UserIdDto;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 import java.util.List;
@@ -60,7 +60,7 @@ public class UserApiServiceAdapter implements UserApiService {
     }
 
     @Override
-    public UserIdDto createOperatorUser(final OperatorId operatorId, final CreateOperatorUserApiRequest request) {
+    public UserIdDto createOperatorUser(final TenantId operatorId, final CreateOperatorUserApiRequest request) {
         final UserId userId = authenticationPort.createOperatorUser(OperatorUserRequestMapper.toCommand(operatorId, request));
         return new UserIdDto(userId.value());
     }

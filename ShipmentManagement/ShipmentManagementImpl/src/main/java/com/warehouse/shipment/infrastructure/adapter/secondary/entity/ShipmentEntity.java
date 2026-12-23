@@ -5,7 +5,7 @@ import com.warehouse.commonassets.enumeration.ShipmentPriority;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.*;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.commonassets.model.Money;
 import com.warehouse.shipment.domain.enumeration.PackagingType;
 import com.warehouse.shipment.domain.enumeration.PaymentState;
@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 @Entity(name = "shipment.ShipmentEntity")
 @EntityListeners(AuditingEntityListener.class)
 @Audited
-public class ShipmentEntity extends BelongsToOperator {
+public class ShipmentEntity extends BelongsToTenant {
 
     @Column(name = "shipment_id")
     @EmbeddedId

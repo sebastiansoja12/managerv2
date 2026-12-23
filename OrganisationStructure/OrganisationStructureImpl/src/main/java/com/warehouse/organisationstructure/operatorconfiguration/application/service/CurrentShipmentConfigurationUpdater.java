@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 import com.warehouse.auth.CurrentOperatorService;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentConfiguration;
 
@@ -20,7 +20,7 @@ public class CurrentShipmentConfigurationUpdater {
     }
 
     public OperatorConfiguration update(final UnaryOperator<ShipmentConfiguration> shipmentConfigurationChange) {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
+        final TenantId operatorId = currentOperatorService.getCurrentOperatorId();
         final OperatorConfiguration currentConfiguration = operatorConfigurationService.getByOperatorId(operatorId)
                 .orElseGet(() -> OperatorConfiguration.defaultFor(false, false, false));
         final ShipmentConfiguration currentShipmentConfiguration = Optional

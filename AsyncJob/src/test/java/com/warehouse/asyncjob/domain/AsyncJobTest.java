@@ -4,7 +4,7 @@ import com.warehouse.asyncjob.domain.enumeration.AsyncJobStatus;
 import com.warehouse.asyncjob.domain.enumeration.ReadModelType;
 import com.warehouse.asyncjob.domain.model.AsyncJob;
 import com.warehouse.asyncjob.domain.vo.AsyncJobSnapshot;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -47,7 +47,7 @@ class AsyncJobTest {
     }
 
     private AsyncJob pendingJob() {
-        return AsyncJob.pending(ReadModelType.DELIVERY, OperatorId.of(7L), LocalDate.of(2026, 10, 1),
+        return AsyncJob.pending(ReadModelType.DELIVERY, TenantId.of(7L), LocalDate.of(2026, 10, 1),
                 LocalDate.of(2026, 10, 20));
     }
 }

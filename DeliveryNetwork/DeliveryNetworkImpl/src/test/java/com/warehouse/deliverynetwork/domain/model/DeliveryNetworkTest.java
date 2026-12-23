@@ -2,7 +2,7 @@ package com.warehouse.deliverynetwork.domain.model;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.deliverynetwork.domain.enumeration.DepartmentStatus;
 import com.warehouse.deliverynetwork.domain.enumeration.DepartmentType;
 import com.warehouse.deliverynetwork.domain.exception.DuplicateDepartmentConnectionException;
@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DeliveryNetworkTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    private static final TenantId OPERATOR_ID = TenantId.of(10L);
 
     @Test
     void shouldCanonicalizeBidirectionalConnection() {

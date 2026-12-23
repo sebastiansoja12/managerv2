@@ -1,7 +1,7 @@
 package com.warehouse.mcpkey;
 
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.mcpkey.domain.enumeration.McpKeyStatus;
 import com.warehouse.mcpkey.domain.model.McpKey;
@@ -15,7 +15,7 @@ public final class McpKeyFixture {
 
     public static final Instant CREATED_AT = Instant.parse("2026-11-23T10:00:00Z");
     public static final UserId OWNER_ID = new UserId(5L);
-    public static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    public static final TenantId OPERATOR_ID = TenantId.of(20L);
     public static final McpKeySecret SECRET = new McpKeySecret("mcp_fixture-secret-value");
 
     private McpKeyFixture() {

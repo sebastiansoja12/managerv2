@@ -2,7 +2,7 @@ package com.warehouse.returning.domain.model;
 
 import java.time.Instant;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.returning.domain.exception.ReturnRequestCodeAttemptsExceededException;
 import com.warehouse.returning.domain.exception.ReturnRequestCodeExpiredException;
@@ -16,7 +16,7 @@ public final class ReturnRequestCode {
 
     private final ReturnRequestCodeId returnRequestCodeId;
     private final ShipmentId shipmentId;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
     private final ReturnRequestCodeValue value;
     private final String email;
     private final Instant createdAt;
@@ -37,7 +37,7 @@ public final class ReturnRequestCode {
     }
 
     static ReturnRequestCode issue(final ShipmentId shipmentId,
-                                   final OperatorId operatorId,
+                                   final TenantId operatorId,
                                    final ReturnRequestCodeValue value,
                                    final String email,
                                    final Instant now,

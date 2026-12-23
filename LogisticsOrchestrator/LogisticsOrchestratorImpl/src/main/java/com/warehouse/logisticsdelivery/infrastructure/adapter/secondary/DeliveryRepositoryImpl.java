@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
 import com.warehouse.logisticsdelivery.domain.model.Delivery;
@@ -33,10 +33,10 @@ import java.util.Optional;
 
 public class DeliveryRepositoryImpl implements DeliveryRepository {
 
-    private final OperatorFilteredRepository<DeliveryEntity> repository;
+    private final TenantFilteredRepository<DeliveryEntity> repository;
     private final DeliveryEntityMapper mapper = Mappers.getMapper(DeliveryEntityMapper.class);
 
-    public DeliveryRepositoryImpl(final OperatorFilteredRepository<DeliveryEntity> repository) {
+    public DeliveryRepositoryImpl(final TenantFilteredRepository<DeliveryEntity> repository) {
         this.repository = repository;
     }
 

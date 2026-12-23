@@ -19,14 +19,14 @@ import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
-import com.warehouse.commonassets.event.integration.context.OperatorIntegrationEventContext;
+import com.warehouse.commonassets.event.integration.context.TenantIntegrationEventContext;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.eventoutbox.integration.registry.IntegrationEventRegistry;
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxEventRepository;
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxTracing;
@@ -87,11 +87,11 @@ class ShipmentHandedOverIntegrationEventSerializationTest {
     }
 
     private IntegrationEventOutboxAdapter outboxAdapter(final ObjectMapper objectMapper) {
-        final OperatorContextProvider operatorContextProvider = () -> Optional.of(
-                new OperatorDetails(new OperatorId(7L), new UserId(3L), new DepartmentId(5L)));
-        final OperatorIntegrationEventContext eventContext = new OperatorIntegrationEventContext(
+        final TenantContextProvider operatorContextProvider = () -> Optional.of(
+                new TenantDetails(new TenantId(7L), new UserId(3L), new DepartmentId(5L)));
+        final TenantIntegrationEventContext eventContext = new TenantIntegrationEventContext(
                 new StaticListableBeanFactory(Map.of("operatorContextProvider", operatorContextProvider))
-                        .getBeanProvider(OperatorContextProvider.class));
+                        .getBeanProvider(TenantContextProvider.class));
         final IntegrationEventRegistry registry = new IntegrationEventRegistry();
         registry.register(ShipmentHandedOverIntegrationEvent.class);
         return new IntegrationEventOutboxAdapter(

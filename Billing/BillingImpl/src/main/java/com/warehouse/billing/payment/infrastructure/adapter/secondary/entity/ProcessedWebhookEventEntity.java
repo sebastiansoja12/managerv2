@@ -1,7 +1,7 @@
 package com.warehouse.billing.payment.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.WebhookEventId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
@@ -12,7 +12,7 @@ import java.time.Instant;
 
 @Entity(name = "billing.ProcessedWebhookEventEntity")
 @Table(name = "processed_webhook_events")
-public class ProcessedWebhookEventEntity extends BelongsToOperator {
+public class ProcessedWebhookEventEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "event_id"))

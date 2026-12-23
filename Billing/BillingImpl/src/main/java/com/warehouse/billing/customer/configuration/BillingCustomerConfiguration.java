@@ -16,8 +16,8 @@ import com.warehouse.billing.customer.infrastructure.adapter.secondary.BillingCu
 import com.warehouse.billing.customer.infrastructure.adapter.secondary.entity.BillingCustomerEntity;
 import com.warehouse.billing.customer.infrastructure.adapter.secondary.mapper.BillingCustomerPersistenceMapper;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import jakarta.persistence.EntityManager;
@@ -32,23 +32,23 @@ import java.time.Clock;
 public class BillingCustomerConfiguration {
 
     @Bean("billingCustomerBaseRepository")
-    public OperatorFilteredRepository<BillingCustomerEntity> billingCustomerBaseRepository(
+    public TenantFilteredRepository<BillingCustomerEntity> billingCustomerBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
     @Bean
     public BillingCustomerRepository billingCustomerRepository(
             @Qualifier("billingCustomerBaseRepository")
-            final OperatorFilteredRepository<BillingCustomerEntity> repository) {
+            final TenantFilteredRepository<BillingCustomerEntity> repository) {
         return new BillingCustomerRepositoryImpl(repository, new BillingCustomerPersistenceMapper());
     }
 
     @Bean
     public BillingCustomerUserServicePort billingCustomerUserServicePort(
             final UserApiService userApiService,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BillingCustomerUserServiceAdapter(userApiService, operatorContextProvider);
     }
 

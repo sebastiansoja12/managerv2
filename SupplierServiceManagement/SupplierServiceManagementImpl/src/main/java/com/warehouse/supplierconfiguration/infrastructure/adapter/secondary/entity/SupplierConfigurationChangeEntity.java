@@ -2,7 +2,7 @@ package com.warehouse.supplierconfiguration.infrastructure.adapter.secondary.ent
 
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.supplierconfiguration.domain.enumeration.SupplierConfigurationChangeType;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -18,7 +18,7 @@ import java.util.UUID;
 
 @Entity(name = "supplierConfiguration.SupplierConfigurationChangeEntity")
 @Table(name = "supplier_configuration_changes")
-public class SupplierConfigurationChangeEntity extends BelongsToOperator {
+public class SupplierConfigurationChangeEntity extends BelongsToTenant {
 
     @Id
     @Column(name = "change_id", nullable = false)

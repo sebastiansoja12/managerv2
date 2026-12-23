@@ -1,6 +1,6 @@
 package com.warehouse.commonassets.repository;
 
-public interface OperatorFilteredRepository<T> {
+public interface TenantFilteredRepository<T> {
 
     void create(final T object);
     void update(final T object);

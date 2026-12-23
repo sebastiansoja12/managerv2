@@ -5,7 +5,7 @@ import java.util.Optional;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.process.application.port.secondary.ProcessRepository;
 import com.warehouse.process.domain.model.ProcessLog;
 import com.warehouse.process.domain.vo.ProcessLogState;
@@ -16,10 +16,10 @@ import jakarta.persistence.criteria.JoinType;
 
 public class ProcessRepositoryImpl implements ProcessRepository {
 
-    private final OperatorFilteredRepository<ProcessLogWriteEntity> repository;
+    private final TenantFilteredRepository<ProcessLogWriteEntity> repository;
     private final ProcessLogEntityMapper mapper;
 
-    public ProcessRepositoryImpl(final OperatorFilteredRepository<ProcessLogWriteEntity> repository,
+    public ProcessRepositoryImpl(final TenantFilteredRepository<ProcessLogWriteEntity> repository,
                                  final ProcessLogEntityMapper mapper) {
         this.repository = repository;
         this.mapper = mapper;

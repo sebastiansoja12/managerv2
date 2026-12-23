@@ -3,7 +3,7 @@ package com.warehouse.organisationstructure.operatorconfiguration.application.po
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurationOverride;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfigurations;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.FleetConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.CommunicationConfiguration;
@@ -44,9 +44,9 @@ public interface OperatorConfigurationPort {
 
     DepartmentConfigurationOverride updateDepartmentConfigurationOverride(final DepartmentConfigurationOverride override);
 
-    void create(final OperatorId operatorId, final OperatorConfiguration configuration);
+    void create(final TenantId operatorId, final OperatorConfiguration configuration);
 
-    ShipmentNotificationConfiguration getShipmentNotificationConfiguration(final OperatorId operatorId);
+    ShipmentNotificationConfiguration getShipmentNotificationConfiguration(final TenantId operatorId);
 
     ShipmentConfiguration updateCurrentShipmentValidationConfiguration(final ShipmentValidationConfiguration validationConfiguration);
 

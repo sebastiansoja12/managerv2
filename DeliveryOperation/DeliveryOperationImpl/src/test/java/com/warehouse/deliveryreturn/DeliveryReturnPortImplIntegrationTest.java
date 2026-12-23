@@ -15,7 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.process.ProcessHubEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -82,7 +82,7 @@ public class DeliveryReturnPortImplIntegrationTest {
 	private ProcessHubEventPublisher processHubEventPublisher;
 
 	@MockitoBean
-	private OperatorContext operatorContext;
+	private TenantContext operatorContext;
 
 	@MockitoBean
 	private ShipmentIdentificationServicePort shipmentIdentificationServicePort;

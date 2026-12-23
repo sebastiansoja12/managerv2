@@ -2,7 +2,7 @@ package com.warehouse.mcp.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.infrastructure.dto.UserDto;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.mcp.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.mcp.domain.vo.CurrentUserProfile;
@@ -25,6 +25,6 @@ public class CurrentUserServiceAdapter implements CurrentUserServicePort {
                 user.lastName(),
                 user.role(),
                 user.departmentCode(),
-                user.operatorId() != null ? OperatorId.of(user.operatorId().value()) : null);
+                user.operatorId() != null ? TenantId.of(user.operatorId().value()) : null);
     }
 }

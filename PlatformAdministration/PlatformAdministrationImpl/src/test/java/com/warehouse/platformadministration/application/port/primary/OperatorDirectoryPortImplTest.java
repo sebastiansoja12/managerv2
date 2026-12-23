@@ -1,7 +1,7 @@
 package com.warehouse.platformadministration.application.port.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.primary.command.CreateOperatorDepartmentCommand;
 import com.warehouse.platformadministration.application.port.secondary.OperatorCourierServicePort;
@@ -37,7 +37,7 @@ class OperatorDirectoryPortImplTest {
 
     @Test
     void shouldReturnUsersOfSelectedOperator() {
-        final OperatorId operatorId = OperatorId.of(10L);
+        final TenantId operatorId = TenantId.of(10L);
         final OperatorScope operatorScope = new OperatorScope(operatorId, new UserId(1L));
         final OperatorUser user = new OperatorUser(new UserId(2L), "user", "First", "Last", "user@test.pl",
                 "USER", new DepartmentCode("KT1"), false);
@@ -51,7 +51,7 @@ class OperatorDirectoryPortImplTest {
 
     @Test
     void shouldThrowExceptionWhenOperatorDoesNotExist() {
-        final OperatorId operatorId = OperatorId.of(99L);
+        final TenantId operatorId = TenantId.of(99L);
         when(operatorServicePort.findScope(operatorId)).thenReturn(Optional.empty());
         final CreateOperatorDepartmentCommand command = new CreateOperatorDepartmentCommand(new DepartmentCode("KT2"),
                 "Katowice", "Testowa 1", "40-001", "PL", "1234567890", "+48123456789", "08:00-16:00",

@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.subscription.infrastructure.adapter.
 
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.subscription.application.port.primary.OperatorSubscriptionPort;
 import com.warehouse.organisationstructure.subscription.infrastructure.adapter.primary.api.AssignSubscriptionApiRequest;
 import com.warehouse.organisationstructure.subscription.infrastructure.adapter.primary.api.OperatorSubscriptionApiResponse;
@@ -29,7 +29,7 @@ public class OperatorSubscriptionController {
     }
 
     @GetMapping
-    public ResponseEntity<OperatorSubscriptionApiResponse> find(@PathVariable final OperatorId operatorId) {
+    public ResponseEntity<OperatorSubscriptionApiResponse> find(@PathVariable final TenantId operatorId) {
         return operatorSubscriptionPort.find(operatorId)
                 .map(OperatorSubscriptionApiMapper::toResponse)
                 .map(response -> ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(response))
@@ -37,7 +37,7 @@ public class OperatorSubscriptionController {
     }
 
     @PutMapping
-    public ResponseEntity<OperatorSubscriptionApiResponse> assign(@PathVariable final OperatorId operatorId,
+    public ResponseEntity<OperatorSubscriptionApiResponse> assign(@PathVariable final TenantId operatorId,
                                                                   @Valid @RequestBody final AssignSubscriptionApiRequest request) {
         return ResponseEntity.ok(OperatorSubscriptionApiMapper.toResponse(operatorSubscriptionPort.assign(
                 OperatorSubscriptionApiMapper.toCommand(operatorId, request))));

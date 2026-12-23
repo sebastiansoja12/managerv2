@@ -4,7 +4,7 @@ import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.organisationstructure.department.domain.enumeration.DepartmentType;
 import com.warehouse.organisationstructure.department.domain.event.DepartmentTypeChanged;
 import com.warehouse.organisationstructure.department.domain.exception.DepartmentStatusChangeForbiddenException;
@@ -21,7 +21,7 @@ import org.apache.commons.lang3.Validate;
 
 import java.time.Instant;
 
-public class Department extends BelongsToOperator {
+public class Department extends BelongsToTenant {
 
     private DepartmentId departmentId;
 

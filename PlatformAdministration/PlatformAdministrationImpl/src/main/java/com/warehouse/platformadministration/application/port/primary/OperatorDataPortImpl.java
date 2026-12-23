@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.command.EraseOperatorDataCommand;
 import com.warehouse.platformadministration.application.port.secondary.OperatorCourierServicePort;
 import com.warehouse.platformadministration.application.port.secondary.OperatorDataErasureRepository;
@@ -81,7 +81,7 @@ public class OperatorDataPortImpl implements OperatorDataPort {
     }
 
     @Override
-    public OperatorDataExport export(final OperatorId operatorId) {
+    public OperatorDataExport export(final TenantId operatorId) {
         final OperatorScope scope = scope(operatorId);
         final OperatorProfile profile = profile(operatorId);
         final PlatformActor actor = requirePanelActor();
@@ -100,7 +100,7 @@ public class OperatorDataPortImpl implements OperatorDataPort {
     }
 
     @Override
-    public OperatorDataErasure erase(final OperatorId operatorId, final EraseOperatorDataCommand command) {
+    public OperatorDataErasure erase(final TenantId operatorId, final EraseOperatorDataCommand command) {
         final OperatorScope scope = scope(operatorId);
         final PlatformActor actor = requirePanelActor();
         OperatorDataErasure.verify(profile(operatorId), command.confirmation());
@@ -117,7 +117,7 @@ public class OperatorDataPortImpl implements OperatorDataPort {
     }
 
     @Override
-    public Optional<OperatorDataErasure> findLastErasure(final OperatorId operatorId) {
+    public Optional<OperatorDataErasure> findLastErasure(final TenantId operatorId) {
         scope(operatorId);
         return operatorDataErasureRepository.findLatest(operatorId);
     }
@@ -128,12 +128,12 @@ public class OperatorDataPortImpl implements OperatorDataPort {
                 .orElseThrow(PlatformActorRequiredException::new);
     }
 
-    private OperatorProfile profile(final OperatorId operatorId) {
+    private OperatorProfile profile(final TenantId operatorId) {
         return operatorServicePort.findProfile(operatorId)
                 .orElseThrow(() -> new OperatorNotFoundException(operatorId));
     }
 
-    private OperatorScope scope(final OperatorId operatorId) {
+    private OperatorScope scope(final TenantId operatorId) {
         return operatorServicePort.findScope(operatorId)
                 .orElseThrow(() -> new OperatorNotFoundException(operatorId));
     }

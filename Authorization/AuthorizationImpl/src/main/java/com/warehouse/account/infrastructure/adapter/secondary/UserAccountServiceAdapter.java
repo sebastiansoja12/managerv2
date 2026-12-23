@@ -6,8 +6,8 @@ import com.warehouse.auth.application.port.primary.command.CreateSupplierUserCom
 import com.warehouse.auth.application.port.primary.AuthenticationPort;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.infrastructure.adapter.secondary.exception.UserNotFoundException;
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -16,12 +16,12 @@ public class UserAccountServiceAdapter implements UserAccountServicePort {
     private final AuthenticationPort authenticationPort;
     private final UserPort userPort;
     private final PasswordEncoder passwordEncoder;
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     public UserAccountServiceAdapter(final AuthenticationPort authenticationPort,
                                      final UserPort userPort,
                                      final PasswordEncoder passwordEncoder,
-                                     final OperatorContext operatorContext) {
+                                     final TenantContext operatorContext) {
         this.authenticationPort = authenticationPort;
         this.userPort = userPort;
         this.passwordEncoder = passwordEncoder;
@@ -49,7 +49,7 @@ public class UserAccountServiceAdapter implements UserAccountServicePort {
     }
 
     @Override
-    public void changePassword(final OperatorId operatorId, final UserId userId, final String rawPassword) {
+    public void changePassword(final TenantId operatorId, final UserId userId, final String rawPassword) {
         final String encodedPassword = this.passwordEncoder.encode(rawPassword);
         this.operatorContext.runAs(operatorId, userId, () -> this.userPort.changePassword(userId, encodedPassword));
     }

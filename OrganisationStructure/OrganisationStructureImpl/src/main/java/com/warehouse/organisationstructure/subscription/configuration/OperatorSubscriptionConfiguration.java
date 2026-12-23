@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.subscription.configuration;
 
 import tools.jackson.databind.ObjectMapper;
 import com.warehouse.auth.PlatformActorService;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.organisationstructure.subscription.application.port.primary.OperatorSubscriptionPort;
 import com.warehouse.organisationstructure.subscription.application.port.primary.OperatorSubscriptionPortImpl;
 import com.warehouse.organisationstructure.subscription.application.port.secondary.CurrentOperatorServicePort;
@@ -53,7 +53,7 @@ public class OperatorSubscriptionConfiguration {
 
     @Bean("operatorSubscription.currentOperatorServicePort")
     public CurrentOperatorServicePort currentOperatorServicePort(
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new CurrentOperatorServiceAdapter(operatorContextProvider);
     }
 

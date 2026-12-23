@@ -2,7 +2,7 @@ package com.warehouse.driverhub.application.port.primary;
 
 import com.warehouse.commonassets.identificator.CarrierId;
 import com.warehouse.commonassets.identificator.DriverId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.driverhub.application.port.primary.command.DriverCommand;
 import com.warehouse.driverhub.application.port.secondary.CarrierRepository;
 import com.warehouse.driverhub.application.port.secondary.CurrentOperatorServicePort;
@@ -76,7 +76,7 @@ public class DriverPortImpl implements DriverPort {
                 .orElseThrow(() -> DriverHubException.notFound("Driver " + driverId.getValue() + " not found"));
     }
 
-    private OperatorId operatorId() {
+    private TenantId operatorId() {
         return this.currentOperatorServicePort.currentOperatorId();
     }
 

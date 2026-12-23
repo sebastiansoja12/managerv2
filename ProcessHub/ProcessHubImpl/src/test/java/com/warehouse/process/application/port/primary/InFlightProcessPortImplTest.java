@@ -23,7 +23,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.process.application.port.secondary.OperatorContextPort;
 import com.warehouse.process.application.port.secondary.ProcessRepository;
@@ -49,7 +49,7 @@ class InFlightProcessPortImplTest {
 
     @BeforeEach
     void setUp() {
-        when(operatorContextPort.getCurrentOperatorId()).thenReturn(OperatorId.of(10L));
+        when(operatorContextPort.getCurrentOperatorId()).thenReturn(TenantId.of(10L));
         doAnswer(invocation -> {
             invocation.<Runnable>getArgument(1).run();
             return null;

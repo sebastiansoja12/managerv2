@@ -1,7 +1,7 @@
 package com.warehouse.auth.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public interface CurrentOperatorPort {
-    OperatorId getCurrentOperatorId();
+    TenantId getCurrentOperatorId();
 }

@@ -2,8 +2,8 @@ package com.warehouse.organisationstructure.department.infrastructure.adapter.pr
 
 import java.time.Duration;
 import com.warehouse.commonassets.scheduling.ScheduledJobLock;
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
 import com.warehouse.organisationstructure.department.application.port.primary.DepartmentPort;
@@ -19,12 +19,12 @@ public class InactiveDepartmentArchiveJob {
 
     private final OperatorApiService operatorApiService;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
     private final ScheduledJobLock scheduledJobLock;
 
     public InactiveDepartmentArchiveJob(final DepartmentPort departmentPort,
                                         final OperatorApiService operatorApiService,
-                                        final OperatorContext operatorContext,
+                                        final TenantContext operatorContext,
                                         final ScheduledJobLock scheduledJobLock) {
         this.departmentPort = departmentPort;
         this.operatorApiService = operatorApiService;
@@ -41,7 +41,7 @@ public class InactiveDepartmentArchiveJob {
     void archiveForActiveOperators() {
         for (final OperatorIdDto operatorId : this.operatorApiService.findActiveOperators()) {
             try {
-                final int archived = this.operatorContext.runAs(new OperatorId(operatorId.value()),
+                final int archived = this.operatorContext.runAs(new TenantId(operatorId.value()),
                         this.departmentPort::archiveInactiveDepartments);
                 if (archived > 0) {
                     log.info("Archived {} inactive departments of operator {}", archived, operatorId.value());

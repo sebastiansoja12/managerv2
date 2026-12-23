@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.mapper;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.announcement.application.port.primary.result.AnnouncementResult;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementStatus;
@@ -49,7 +49,7 @@ class AnnouncementMapperTest {
         assertThat(defaultDraft.severity()).isEqualTo(AnnouncementSeverity.INFO);
         assertThat(defaultDraft.targetOperatorIds()).isNull();
         assertThat(criticalDraft.severity()).isEqualTo(AnnouncementSeverity.CRITICAL);
-        assertThat(criticalDraft.targetOperatorIds()).containsExactly(OperatorId.of(20L));
+        assertThat(criticalDraft.targetOperatorIds()).containsExactly(TenantId.of(20L));
     }
 
     @Test
@@ -61,7 +61,7 @@ class AnnouncementMapperTest {
 
     private AnnouncementResult announcement() {
         return new AnnouncementResult(AnnouncementId.of(1L), "Przestój", "Planowany przestój",
-                AnnouncementSeverity.WARNING, AnnouncementStatus.ACTIVE, null, null, Set.of(OperatorId.of(20L)),
+                AnnouncementSeverity.WARNING, AnnouncementStatus.ACTIVE, null, null, Set.of(TenantId.of(20L)),
                 Set.of("ADMIN"), "owner", NOW, NOW);
     }
 }

@@ -22,7 +22,7 @@ import com.warehouse.auth.infrastructure.adapter.secondary.PasswordHasherAdapter
 import com.warehouse.auth.infrastructure.adapter.secondary.SecurityContextServiceAdapter;
 
 import com.warehouse.auth.CurrentOperatorService;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.auth.OperatorUserEventPublisher;
 import com.warehouse.auth.SupplierUserEventPublisher;
 import com.warehouse.auth.application.port.primary.AuthenticationPort;
@@ -241,7 +241,7 @@ public class AuthConfiguration  {
 
     @Bean(name = "authentication.departmentServicePort")
     public DepartmentServicePort departmentServicePort(final DepartmentApiService departmentApiService,
-                                                       final OperatorContext operatorContext) {
+                                                       final TenantContext operatorContext) {
         return new DepartmentServiceAdapter(departmentApiService, operatorContext);
     }
 

@@ -9,8 +9,8 @@ import org.springframework.stereotype.Repository;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.terminal.domain.exception.DeviceNotFoundException;
 import com.warehouse.terminal.domain.model.device.Terminal;
 import com.warehouse.terminal.domain.port.secondary.DeviceRepository;
@@ -22,16 +22,16 @@ import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.ModelToEnt
 public class TerminalRepositoryImpl implements DeviceRepository<Terminal> {
     private static final String TERMINAL_ID_PREFIX = "TL:";
 
-    private final OperatorFilteredRepository<TerminalEntity> repository;
+    private final TenantFilteredRepository<TerminalEntity> repository;
 
-    private final NoOperatorContextRepository<TerminalEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<TerminalEntity> noOperatorContextRepository;
 
     private final ModelToEntityMapper toEntityMapper;
 
     private final EntityToModelMapper toModelMapper;
 
-    public TerminalRepositoryImpl(final OperatorFilteredRepository<TerminalEntity> repository,
-                                  final NoOperatorContextRepository<TerminalEntity> noOperatorContextRepository,
+    public TerminalRepositoryImpl(final TenantFilteredRepository<TerminalEntity> repository,
+                                  final NoTenantContextRepository<TerminalEntity> noOperatorContextRepository,
                                   final ModelToEntityMapper toEntityMapper,
                                   final EntityToModelMapper toModelMapper) {
         this.repository = repository;

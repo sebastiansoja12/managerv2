@@ -3,13 +3,13 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CourierWorkFilter;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadItem;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryReadModelRepository;
@@ -185,13 +185,13 @@ class DeliveryReadModelRepositoryImplTest {
     static class Config {
 
         @Bean
-        OperatorContextProvider operatorContextProvider() {
-            return () -> Optional.of(new OperatorDetails(OperatorId.of(10L), new UserId(7L), new DepartmentId(1L)));
+        TenantContextProvider operatorContextProvider() {
+            return () -> Optional.of(new TenantDetails(TenantId.of(10L), new UserId(7L), new DepartmentId(1L)));
         }
 
         @Bean
         DeliveryReadModelRepository deliveryReadModelRepository(final EntityManager entityManager,
-                                                                final OperatorContextProvider operatorContextProvider) {
+                                                                final TenantContextProvider operatorContextProvider) {
             return new DeliveryReadModelRepositoryImpl(
                     new BaseRepository<DeliveryReadEntity>(entityManager, operatorContextProvider),
                     new DeliveryReadModelMapper());

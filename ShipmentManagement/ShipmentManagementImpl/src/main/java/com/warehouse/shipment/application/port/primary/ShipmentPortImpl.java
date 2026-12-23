@@ -408,7 +408,7 @@ public class ShipmentPortImpl implements ShipmentPort {
     }
 
     @Override
-    public Optional<OperatorId> findOperator(final TrackingNumber trackingNumber) {
+    public Optional<TenantId> findOperator(final TrackingNumber trackingNumber) {
         return this.shipmentRepository.findOperatorIdByTrackingNumber(trackingNumber);
     }
 
@@ -697,7 +697,7 @@ public class ShipmentPortImpl implements ShipmentPort {
     }
 
     @Override
-    public boolean isOperatorActive(final OperatorId operatorId) {
+    public boolean isOperatorActive(final TenantId operatorId) {
         return this.operatorServicePort.isActive(operatorId);
     }
 

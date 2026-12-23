@@ -4,7 +4,7 @@ import com.warehouse.asyncjob.domain.enumeration.AsyncJobStatus;
 import com.warehouse.asyncjob.domain.enumeration.ReadModelType;
 import com.warehouse.asyncjob.domain.vo.AsyncJobId;
 import com.warehouse.asyncjob.domain.vo.AsyncJobSnapshot;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,7 +16,7 @@ public class AsyncJob {
     private final ReadModelType readModelType;
     private final LocalDate dateFrom;
     private final LocalDate dateTo;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
     private final Instant createdAt;
     private Instant startedAt;
     private Instant finishedAt;
@@ -27,7 +27,7 @@ public class AsyncJob {
                     final ReadModelType readModelType,
                     final LocalDate dateFrom,
                     final LocalDate dateTo,
-                    final OperatorId operatorId,
+                    final TenantId operatorId,
                     final Instant createdAt,
                     final Instant startedAt,
                     final Instant finishedAt,
@@ -45,7 +45,7 @@ public class AsyncJob {
     }
 
     public static AsyncJob pending(final ReadModelType readModelType,
-                                   final OperatorId operatorId,
+                                   final TenantId operatorId,
                                    final LocalDate dateFrom,
                                    final LocalDate dateTo) {
         return new AsyncJob(AsyncJobId.generate(), AsyncJobStatus.PENDING, readModelType, dateFrom, dateTo, operatorId,
@@ -90,7 +90,7 @@ public class AsyncJob {
         return dateTo;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 }

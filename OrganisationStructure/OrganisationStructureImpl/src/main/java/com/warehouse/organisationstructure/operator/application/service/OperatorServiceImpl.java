@@ -6,7 +6,7 @@ import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
@@ -49,18 +49,18 @@ public class OperatorServiceImpl implements OperatorService {
     }
 
     @Override
-    public OperatorView getById(final OperatorId operatorId) {
+    public OperatorView getById(final TenantId operatorId) {
         final Operator operator = load(operatorId);
         return new OperatorView(operator.snapshot(), operatorConfigurationResolver.resolve(operator.snapshot()));
     }
 
     @Override
-    public boolean exists(final OperatorId operatorId) {
+    public boolean exists(final TenantId operatorId) {
         return operatorRepository.existsById(operatorId);
     }
 
     @Override
-    public boolean isActive(final OperatorId operatorId) {
+    public boolean isActive(final TenantId operatorId) {
         return operatorRepository.findById(operatorId)
                 .map(Operator::isActive)
                 .orElse(false);
@@ -77,7 +77,7 @@ public class OperatorServiceImpl implements OperatorService {
 
     @Override
     @Transactional
-    public OperatorView update(final OperatorId operatorId, final UpdateOperatorCommand command) {
+    public OperatorView update(final TenantId operatorId, final UpdateOperatorCommand command) {
         final Operator operator = load(operatorId);
         operator.update(command.details(), command.status(), clock.instant());
         this.operatorRepository.save(operator);
@@ -87,13 +87,13 @@ public class OperatorServiceImpl implements OperatorService {
     }
 
     @Override
-    public void assignRegisteringUser(final OperatorId operatorId, final UserId userId) {
+    public void assignRegisteringUser(final TenantId operatorId, final UserId userId) {
         final Operator operator = load(operatorId);
         operator.assignRegisteringUser(userId, clock.instant());
         this.operatorRepository.save(operator);
     }
 
-    private Operator load(final OperatorId operatorId) {
+    private Operator load(final TenantId operatorId) {
         return operatorRepository.findById(operatorId)
                 .orElseThrow(() -> new IllegalArgumentException("Operator not found: " + operatorId));
     }

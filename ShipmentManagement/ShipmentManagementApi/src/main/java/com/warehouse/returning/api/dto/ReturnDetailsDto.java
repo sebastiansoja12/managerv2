@@ -3,7 +3,7 @@ package com.warehouse.returning.api.dto;
 import java.time.Instant;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import com.warehouse.commonassets.enumeration.ReturnStatus;
 
@@ -25,7 +25,7 @@ public record ReturnDetailsDto(
         StringValueDto assignedToUsername,
         StringValueDto processedByUsername,
         StringValueDto reasonCode,
-        OperatorId operatorId,
+        TenantId operatorId,
         Instant createdAt,
         Instant updatedAt) {
 

@@ -1,15 +1,15 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.platformadministration.domain.vo.OperatorScope;
 
 import java.util.function.Supplier;
 
 public class OperatorScopeExecutor {
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
-    public OperatorScopeExecutor(final OperatorContext operatorContext) {
+    public OperatorScopeExecutor(final TenantContext operatorContext) {
         this.operatorContext = operatorContext;
     }
 

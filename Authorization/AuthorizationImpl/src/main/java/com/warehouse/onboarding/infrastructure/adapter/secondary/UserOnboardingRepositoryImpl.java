@@ -1,7 +1,7 @@
 package com.warehouse.onboarding.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.onboarding.application.port.secondary.UserOnboardingRepository;
 import com.warehouse.onboarding.domain.model.UserOnboarding;
 import com.warehouse.onboarding.domain.vo.ConsentVersion;
@@ -13,9 +13,9 @@ import java.util.Optional;
 
 public class UserOnboardingRepositoryImpl implements UserOnboardingRepository {
 
-    private final OperatorFilteredRepository<UserOnboardingEntity> repository;
+    private final TenantFilteredRepository<UserOnboardingEntity> repository;
 
-    public UserOnboardingRepositoryImpl(final OperatorFilteredRepository<UserOnboardingEntity> repository) {
+    public UserOnboardingRepositoryImpl(final TenantFilteredRepository<UserOnboardingEntity> repository) {
         this.repository = repository;
     }
 

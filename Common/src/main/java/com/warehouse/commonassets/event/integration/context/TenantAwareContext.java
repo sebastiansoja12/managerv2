@@ -2,23 +2,23 @@ package com.warehouse.commonassets.event.integration.context;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
-public abstract class OperatorAwareContext implements OperatorAwareEvent {
+public abstract class TenantAwareContext implements TenantAwareEvent {
 
     @JsonProperty("userId")
     private UserId userId;
     @JsonProperty("departmentId")
     private DepartmentId departmentId;
     @JsonProperty("operatorId")
-    private OperatorId operatorId;
+    private TenantId operatorId;
 
-    protected OperatorAwareContext() {
+    protected TenantAwareContext() {
     }
 
     @Override
-    public void assignOperatorContext(final OperatorId operatorId,
+    public void assignOperatorContext(final TenantId operatorId,
                                       final UserId userId,
                                       final DepartmentId departmentId) {
         this.userId = userId;
@@ -27,7 +27,7 @@ public abstract class OperatorAwareContext implements OperatorAwareEvent {
     }
 
     @Override
-    public void assignOperatorId(final OperatorId operatorId) {
+    public void assignOperatorId(final TenantId operatorId) {
         this.operatorId = operatorId;
     }
 
@@ -42,7 +42,7 @@ public abstract class OperatorAwareContext implements OperatorAwareEvent {
     }
 
     @Override
-    public OperatorId operatorId() {
+    public TenantId operatorId() {
         return operatorId;
     }
 }

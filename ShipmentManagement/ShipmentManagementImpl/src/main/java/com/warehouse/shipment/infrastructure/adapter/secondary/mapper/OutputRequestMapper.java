@@ -1,6 +1,6 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary.mapper;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.shipment.infrastructure.adapter.secondary.api.ShipmentIdDto;
@@ -31,7 +31,7 @@ public abstract class OutputRequestMapper {
         return new ReturnRequestApi(requests);
     }
 
-    private static OperatorId getOperatorId() {
+    private static TenantId getOperatorId() {
         final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication instanceof UsernameTenantPasswordAuthenticationToken token) {

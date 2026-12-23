@@ -4,14 +4,14 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
-import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
+import com.warehouse.commonassets.event.integration.context.TenantAwareContext;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
 import com.warehouse.shipment.api.event.snapshot.ShipmentEventData;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @IntegrationEventType(value = "shipment.changed", version = 1, topic = ShipmentTopics.EVENTS)
-public class ShipmentChangedIntegrationEvent extends OperatorAwareContext
+public class ShipmentChangedIntegrationEvent extends TenantAwareContext
         implements IntegrationEvent, IntegrationEventKey {
 
     private final ShipmentEventData payload;

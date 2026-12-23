@@ -30,7 +30,7 @@ import com.warehouse.billing.payment.domain.vo.PaymentActor;
 import com.warehouse.billing.payment.domain.vo.PaymentQuoteReference;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -146,7 +146,7 @@ public class PaymentPortImpl implements PaymentPort {
     @Override
     @Transactional(noRollbackFor = PaymentException.class)
     public Payment confirmOnlinePayment(final ConfirmOnlinePaymentCommand command) {
-        final OperatorId operatorId = this.onlinePaymentFinder.findOperator(command)
+        final TenantId operatorId = this.onlinePaymentFinder.findOperator(command)
                 .orElseThrow(() -> new PaymentException(PaymentException.Reason.NOT_FOUND,
                         "Payment of the checkout session was not found"));
         return this.paymentOperatorContextServicePort.runAs(operatorId,
@@ -198,7 +198,7 @@ public class PaymentPortImpl implements PaymentPort {
     @Override
     @Transactional(noRollbackFor = PaymentException.class)
     public void confirmGatewayRefund(final ConfirmGatewayRefundCommand command) {
-        final OperatorId operatorId = this.onlinePaymentFinder.findOperator(command)
+        final TenantId operatorId = this.onlinePaymentFinder.findOperator(command)
                 .orElseThrow(() -> new PaymentNotReadyException("Payment of the refunded charge is not known yet"));
         this.paymentOperatorContextServicePort.runAs(operatorId,
                 () -> this.onlinePaymentConfirmationService.confirmRefund(command));

@@ -18,7 +18,7 @@ import com.warehouse.auth.domain.event.UserRoleAddedEvent;
 import com.warehouse.auth.domain.event.UserRoleChangedEvent;
 import com.warehouse.auth.domain.event.UserRoleRemovedEvent;
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.auth.domain.vo.UserDepartmentUpdateRequest;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentCode;
@@ -108,7 +108,7 @@ public class UserPortImpl implements UserPort {
     }
 
     @Override
-    public Optional<OrganizationUser> findUserInOperator(final UserId userId, final OperatorId operatorId) {
+    public Optional<OrganizationUser> findUserInOperator(final UserId userId, final TenantId operatorId) {
         return userRepository.findByIdInOperator(userId, operatorId);
     }
 

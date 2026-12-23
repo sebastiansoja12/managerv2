@@ -4,7 +4,7 @@ import com.warehouse.billing.customer.domain.enumeration.BillingCustomerStatus;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -18,7 +18,7 @@ import java.time.Instant;
 
 @Entity(name = "billing.BillingCustomerEntity")
 @Table(name = "billing_customers")
-public class BillingCustomerEntity extends BelongsToOperator {
+public class BillingCustomerEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id"))

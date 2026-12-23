@@ -2,7 +2,7 @@ package com.warehouse.logisticsdelivery.application.service;
 
 import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.identificator.SignatureId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.logisticsdelivery.application.port.secondary.ShipmentServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.SignatureRepository;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryTargetType;
@@ -18,7 +18,7 @@ import java.time.Instant;
 
 public class DeliveryCompletionService {
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     private final ShipmentServicePort shipmentServicePort;
 
@@ -26,7 +26,7 @@ public class DeliveryCompletionService {
 
     private final DeliveryChangeService deliveryChangeService;
 
-    public DeliveryCompletionService(final OperatorContextProvider operatorContextProvider,
+    public DeliveryCompletionService(final TenantContextProvider operatorContextProvider,
                                      final ShipmentServicePort shipmentServicePort,
                                      final SignatureRepository signatureRepository,
                                      final DeliveryChangeService deliveryChangeService) {

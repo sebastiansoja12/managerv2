@@ -1,7 +1,7 @@
 package com.warehouse.jwtsecurity;
 
 import com.warehouse.jwtsecurity.identificator.DepartmentId;
-import com.warehouse.jwtsecurity.identificator.OperatorId;
+import com.warehouse.jwtsecurity.identificator.TenantId;
 import com.warehouse.jwtsecurity.identificator.UserId;
 import com.warehouse.jwtsecurity.identificator.Username;
 
@@ -28,7 +28,7 @@ public class AccessTokenDecoder {
         final Claims claims = this.jwtParser.parseClaimsJws(token).getBody();
         return new AccessTokenClaims(
                 new UserId(extractRequiredLongClaim(claims, "userId")),
-                new OperatorId(extractRequiredLongClaim(claims, "operatorId", "operator_id")),
+                new TenantId(extractRequiredLongClaim(claims, "operatorId", "operator_id")),
                 new DepartmentId(extractRequiredLongClaim(claims, "departmentId", "department_id")),
                 new Username(claims.getSubject()));
     }

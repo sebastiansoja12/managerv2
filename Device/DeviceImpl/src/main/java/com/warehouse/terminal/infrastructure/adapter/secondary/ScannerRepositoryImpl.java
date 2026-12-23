@@ -9,8 +9,8 @@ import org.springframework.stereotype.Repository;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.terminal.domain.exception.DeviceNotFoundException;
 import com.warehouse.terminal.domain.model.device.Scanner;
 import com.warehouse.terminal.domain.port.secondary.DeviceRepository;
@@ -22,16 +22,16 @@ import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.ModelToEnt
 public class ScannerRepositoryImpl implements DeviceRepository<Scanner> {
     private static final String SCANNER_ID_PREFIX = "SC:";
 
-    private final OperatorFilteredRepository<ScannerEntity> repository;
+    private final TenantFilteredRepository<ScannerEntity> repository;
 
-    private final NoOperatorContextRepository<ScannerEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<ScannerEntity> noOperatorContextRepository;
 
     private final ModelToEntityMapper toEntityMapper;
 
     private final EntityToModelMapper toModelMapper;
 
-    public ScannerRepositoryImpl(final OperatorFilteredRepository<ScannerEntity> repository,
-                                 final NoOperatorContextRepository<ScannerEntity> noOperatorContextRepository,
+    public ScannerRepositoryImpl(final TenantFilteredRepository<ScannerEntity> repository,
+                                 final NoTenantContextRepository<ScannerEntity> noOperatorContextRepository,
                                  final ModelToEntityMapper toEntityMapper,
                                  final EntityToModelMapper toModelMapper) {
         this.repository = repository;

@@ -1,6 +1,6 @@
 package com.warehouse.deliveryreject.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.deliveryreject.application.port.secondary.RejectRepository;
 import com.warehouse.deliveryreject.domain.model.DeliveryReject;
 import com.warehouse.deliveryreject.infrastructure.adapter.secondary.entity.RejectReasonEntity;
@@ -8,9 +8,9 @@ import com.warehouse.deliveryreject.infrastructure.adapter.secondary.mapper.Reje
 
 public class RejectRepositoryImpl implements RejectRepository {
 
-    private final OperatorFilteredRepository<RejectReasonEntity> rejectReasonRepository;
+    private final TenantFilteredRepository<RejectReasonEntity> rejectReasonRepository;
 
-    public RejectRepositoryImpl(final OperatorFilteredRepository<RejectReasonEntity> rejectReasonRepository) {
+    public RejectRepositoryImpl(final TenantFilteredRepository<RejectReasonEntity> rejectReasonRepository) {
         this.rejectReasonRepository = rejectReasonRepository;
     }
 

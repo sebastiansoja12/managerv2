@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ExternalId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
@@ -191,7 +191,7 @@ public class EntityToModelMapper {
     private OwnershipProfile mapOwnership(final UserId userId,
                                           final DepartmentCode departmentCode,
                                           final Ownership ownership,
-                                          final OperatorId operatorId) {
+                                          final TenantId operatorId) {
         return new OwnershipProfile(
                 ownership != null ? ownership.getAssignedAt() : null,
                 ownership != null ? ownership.getAssignedRole() : null,

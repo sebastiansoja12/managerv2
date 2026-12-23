@@ -8,7 +8,7 @@ import com.warehouse.asyncjob.domain.exception.AsyncJobNotFoundException;
 import com.warehouse.asyncjob.domain.model.AsyncJob;
 import com.warehouse.asyncjob.domain.vo.AsyncJobId;
 import com.warehouse.asyncjob.domain.vo.AsyncJobSnapshot;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -47,7 +47,7 @@ public class AsyncJobPortImpl implements AsyncJobPort {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AsyncJobSnapshot> findLatest(final OperatorId operatorId, final int limit) {
+    public List<AsyncJobSnapshot> findLatest(final TenantId operatorId, final int limit) {
         return this.asyncJobRepository.findLatestByOperatorId(operatorId, Math.max(1, Math.min(limit, 100))).stream()
                 .map(AsyncJob::snapshot)
                 .toList();

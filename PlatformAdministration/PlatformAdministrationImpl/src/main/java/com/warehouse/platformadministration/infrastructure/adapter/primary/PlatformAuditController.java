@@ -2,7 +2,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.PlatformAuditPort;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.PlatformAuditEntryResponse;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.mapper.PlatformAdministrationResponseMapper;
@@ -29,7 +29,7 @@ public class PlatformAuditController {
     public ResponseEntity<List<PlatformAuditEntryResponse>> findLatest(
             @RequestParam(required = false) final Long operatorId,
             @RequestParam(defaultValue = "100") final int limit) {
-        return ResponseEntity.ok(platformAuditPort.findLatest(operatorId != null ? OperatorId.of(operatorId) : null, limit)
+        return ResponseEntity.ok(platformAuditPort.findLatest(operatorId != null ? TenantId.of(operatorId) : null, limit)
                 .stream()
                 .map(PlatformAdministrationResponseMapper::toResponse)
                 .toList());

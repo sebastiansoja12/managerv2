@@ -1,7 +1,7 @@
 package com.warehouse.auth.application.port.primary;
 
 import com.warehouse.auth.application.service.AuthenticationService;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public class CurrentOperatorPortImpl implements CurrentOperatorPort {
 
@@ -12,7 +12,7 @@ public class CurrentOperatorPortImpl implements CurrentOperatorPort {
     }
 
     @Override
-    public OperatorId getCurrentOperatorId() {
+    public TenantId getCurrentOperatorId() {
         return authenticationService.currentOperatorId();
     }
 }

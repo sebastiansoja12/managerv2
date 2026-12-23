@@ -2,7 +2,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.OperatorAdminActionPort;
 import com.warehouse.platformadministration.domain.enumeration.OperatorJobType;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.DepartmentAssignmentRunResponse;
@@ -43,7 +43,7 @@ public class OperatorAdminActionController {
                                                          @PathVariable final OperatorJobType jobType) {
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(OperatorAdminActionResponseMapper.toResponse(
-                        operatorAdminActionPort.runJob(OperatorId.of(operatorId), jobType)));
+                        operatorAdminActionPort.runJob(TenantId.of(operatorId), jobType)));
     }
 
     @GetMapping("/operators/{operatorId}/admin-actions/courier-assignment-runs")
@@ -51,7 +51,7 @@ public class OperatorAdminActionController {
             @PathVariable @Positive final Long operatorId) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(operatorAdminActionPort.findCourierAssignmentRuns(OperatorId.of(operatorId)).stream()
+                .body(operatorAdminActionPort.findCourierAssignmentRuns(TenantId.of(operatorId)).stream()
                         .map(OperatorAdminActionResponseMapper::toResponse)
                         .toList());
     }

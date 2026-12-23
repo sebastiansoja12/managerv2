@@ -1,6 +1,6 @@
 package com.warehouse.returning.infrastructure.adapter.secondary.entity;
 
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 
 import jakarta.persistence.AttributeOverride;
@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 
 @Entity(name = "returning.ReturnProcessingStateEntity")
 @Table(name = "return_processing_state")
-public class ReturnProcessingStateEntity extends BelongsToOperator {
+public class ReturnProcessingStateEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "return_package_id"))

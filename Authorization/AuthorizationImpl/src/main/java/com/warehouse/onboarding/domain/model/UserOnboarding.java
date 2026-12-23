@@ -1,6 +1,6 @@
 package com.warehouse.onboarding.domain.model;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.onboarding.domain.enumeration.ConsentType;
 import com.warehouse.onboarding.domain.enumeration.TutorialStatus;
@@ -20,13 +20,13 @@ public class UserOnboarding {
     private List<UserConsent> consents;
     private TutorialStatus tutorialStatus;
     private Instant tutorialFinishedAt;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
 
     public UserOnboarding(final UserId userId,
                           final List<UserConsent> consents,
                           final TutorialStatus tutorialStatus,
                           final Instant tutorialFinishedAt,
-                          final OperatorId operatorId) {
+                          final TenantId operatorId) {
         this.userId = userId;
         this.consents = List.copyOf(consents);
         this.tutorialStatus = tutorialStatus;
@@ -105,7 +105,7 @@ public class UserOnboarding {
         return tutorialFinishedAt;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 }

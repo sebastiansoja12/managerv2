@@ -2,7 +2,7 @@ package com.warehouse.driverhub.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.CarrierId;
 import com.warehouse.commonassets.identificator.TaxId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.driverhub.domain.enumeration.TransportType;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CascadeType;
@@ -23,7 +23,7 @@ import java.util.List;
 
 @Entity(name = "driverhub.CarrierEntity")
 @Table(name = "carriers")
-public class CarrierEntity extends BelongsToOperator {
+public class CarrierEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "carrier_id", nullable = false))

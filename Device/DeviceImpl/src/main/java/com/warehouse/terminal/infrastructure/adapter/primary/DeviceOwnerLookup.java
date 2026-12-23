@@ -2,10 +2,10 @@ package com.warehouse.terminal.infrastructure.adapter.primary;
 
 import java.util.Optional;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.Username;
 import com.warehouse.terminal.domain.port.secondary.DepartmentRepository;
@@ -15,17 +15,17 @@ public class DeviceOwnerLookup {
 
     private final UserService userService;
     private final DepartmentRepository departmentRepository;
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     public DeviceOwnerLookup(final UserService userService,
                              final DepartmentRepository departmentRepository,
-                             final OperatorContext operatorContext) {
+                             final TenantContext operatorContext) {
         this.userService = userService;
         this.departmentRepository = departmentRepository;
         this.operatorContext = operatorContext;
     }
 
-    public Optional<Username> findUsername(final OperatorId operatorId, final UserId userId) {
+    public Optional<Username> findUsername(final TenantId operatorId, final UserId userId) {
         if (operatorId == null || userId == null) {
             return Optional.empty();
         }
@@ -37,7 +37,7 @@ public class DeviceOwnerLookup {
         }
     }
 
-    public Optional<DepartmentId> findDepartmentId(final OperatorId operatorId, final DepartmentCode departmentCode) {
+    public Optional<DepartmentId> findDepartmentId(final TenantId operatorId, final DepartmentCode departmentCode) {
         if (operatorId == null || departmentCode == null) {
             return Optional.empty();
         }

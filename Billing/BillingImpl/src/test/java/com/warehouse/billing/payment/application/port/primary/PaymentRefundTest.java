@@ -38,7 +38,7 @@ import com.warehouse.billing.payment.domain.vo.CheckoutSession;
 import com.warehouse.billing.payment.domain.vo.GatewayRefund;
 import com.warehouse.billing.payment.domain.vo.PaymentActor;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.WebhookEventId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
@@ -558,12 +558,12 @@ class PaymentRefundTest {
     private static final class DirectOperatorContext implements PaymentOperatorContextServicePort {
 
         @Override
-        public <T> T runAs(final OperatorId operatorId, final Supplier<T> operation) {
+        public <T> T runAs(final TenantId operatorId, final Supplier<T> operation) {
             return operation.get();
         }
 
         @Override
-        public void runAs(final OperatorId operatorId, final Runnable operation) {
+        public void runAs(final TenantId operatorId, final Runnable operation) {
             operation.run();
         }
     }

@@ -12,7 +12,7 @@ import com.warehouse.auth.configuration.JwtProvider;
 import com.warehouse.auth.application.port.primary.result.ImpersonationSession;
 import com.warehouse.auth.application.port.primary.command.LoginRequest;
 import com.warehouse.auth.application.port.primary.result.PlatformOwnerAuthentication;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import jakarta.servlet.http.Cookie;
@@ -139,8 +139,8 @@ class PlatformOwnerAuthenticationControllerTest {
     @Test
     void shouldStartImpersonationAndReplaceOrganizationCookies() throws Exception {
         authenticatePlatformOwner();
-        when(platformOwnerAuthenticationPort.startImpersonation(PLATFORM_OWNER_ID, OperatorId.of(20L)))
-                .thenReturn(new ImpersonationSession("impersonation-token", new UserId(5L), "superadmin", OperatorId.of(20L)));
+        when(platformOwnerAuthenticationPort.startImpersonation(PLATFORM_OWNER_ID, TenantId.of(20L)))
+                .thenReturn(new ImpersonationSession("impersonation-token", new UserId(5L), "superadmin", TenantId.of(20L)));
 
         final MvcResult result = mockMvc.perform(post("/platform/auth/impersonations")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -158,7 +158,7 @@ class PlatformOwnerAuthenticationControllerTest {
     @Test
     void shouldReturnConflictWhenOperatorHasNoSuperadmin() throws Exception {
         authenticatePlatformOwner();
-        when(platformOwnerAuthenticationPort.startImpersonation(PLATFORM_OWNER_ID, OperatorId.of(21L)))
+        when(platformOwnerAuthenticationPort.startImpersonation(PLATFORM_OWNER_ID, TenantId.of(21L)))
                 .thenThrow(new IllegalStateException("Operator 21 has no active superadmin"));
 
         mockMvc.perform(post("/platform/auth/impersonations")

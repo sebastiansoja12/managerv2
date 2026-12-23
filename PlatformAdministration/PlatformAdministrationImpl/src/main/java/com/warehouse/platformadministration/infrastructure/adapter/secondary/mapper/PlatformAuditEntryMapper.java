@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary.mapper;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.domain.model.PlatformAuditEntry;
@@ -29,7 +29,7 @@ public abstract class PlatformAuditEntryMapper {
                 entity.getId(),
                 new PlatformOwnerId(entity.getPlatformOwnerId()),
                 entity.getPlatformOwnerUsername(),
-                entity.getOperatorId() != null ? OperatorId.of(entity.getOperatorId()) : null,
+                entity.getOperatorId() != null ? TenantId.of(entity.getOperatorId()) : null,
                 entity.getImpersonatedUserId() != null ? new UserId(entity.getImpersonatedUserId()) : null,
                 entity.isImpersonation(),
                 entity.getHttpMethod(),

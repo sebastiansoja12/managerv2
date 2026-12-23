@@ -4,7 +4,7 @@ import com.warehouse.commonassets.enumeration.Feature;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationsDto;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.primary.mapper.DepartmentConfigurationOverrideApiMapper;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.OperatorConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
@@ -75,7 +75,7 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
     }
 
     @Override
-    public ShipmentNotificationConfigurationDto getShipmentNotificationConfiguration(final OperatorId operatorId) {
+    public ShipmentNotificationConfigurationDto getShipmentNotificationConfiguration(final TenantId operatorId) {
         return OperatorConfigurationDtoMapper.mapShipmentNotificationConfiguration(
                 operatorConfigurationPort.getShipmentNotificationConfiguration(operatorId));
     }

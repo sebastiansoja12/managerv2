@@ -1,6 +1,6 @@
 package com.warehouse.commonassets.repository;
 
-public interface NoOperatorContextRepository<T> {
+public interface NoTenantContextRepository<T> {
 
     Criteria<T> createCriteria(final Class<T> clazz);
 }

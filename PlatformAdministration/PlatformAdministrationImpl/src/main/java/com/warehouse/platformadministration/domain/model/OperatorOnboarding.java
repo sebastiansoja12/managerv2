@@ -1,11 +1,11 @@
 package com.warehouse.platformadministration.domain.model;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.domain.vo.OnboardingStep;
 
 import java.util.List;
 
-public record OperatorOnboarding(OperatorId operatorId, List<OnboardingStep> steps) {
+public record OperatorOnboarding(TenantId operatorId, List<OnboardingStep> steps) {
 
     public OperatorOnboarding {
         steps = List.copyOf(steps);

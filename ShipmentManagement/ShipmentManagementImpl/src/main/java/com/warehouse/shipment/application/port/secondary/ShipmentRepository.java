@@ -29,7 +29,7 @@ public interface ShipmentRepository {
 
     Optional<Shipment> findByPriceQuoteId(final PriceQuoteId priceQuoteId);
 
-    Optional<OperatorId> findOperatorIdByTrackingNumber(final TrackingNumber trackingNumber);
+    Optional<TenantId> findOperatorIdByTrackingNumber(final TrackingNumber trackingNumber);
 
     List<Shipment> findAll();
 

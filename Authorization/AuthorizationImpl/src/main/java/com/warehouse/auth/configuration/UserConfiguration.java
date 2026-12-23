@@ -39,9 +39,9 @@ import com.warehouse.auth.infrastructure.adapter.secondary.RolePermissionReposit
 import com.warehouse.auth.infrastructure.adapter.secondary.UserRepositoryImpl;
 import com.warehouse.auth.infrastructure.adapter.secondary.mapper.RefreshTokenMapper;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.UserEntity;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.auth.application.port.secondary.DepartmentServicePort;
 import com.warehouse.auth.application.port.secondary.UserEventPublisher;
 import com.warehouse.auth.application.service.RolePermissionService;
@@ -71,8 +71,8 @@ public class UserConfiguration {
     }
 
     @Bean
-    public UserRepository userRepository(final OperatorFilteredRepository<UserEntity> repository,
-                                         final NoOperatorContextRepository<UserEntity> noOperatorContextRepository,
+    public UserRepository userRepository(final TenantFilteredRepository<UserEntity> repository,
+                                         final NoTenantContextRepository<UserEntity> noOperatorContextRepository,
                                          final CredentialCipher credentialCipher) {
         return new UserRepositoryImpl(repository, noOperatorContextRepository, credentialCipher);
     }

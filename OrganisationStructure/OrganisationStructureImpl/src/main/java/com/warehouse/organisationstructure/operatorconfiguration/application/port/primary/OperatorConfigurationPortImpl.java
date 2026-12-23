@@ -10,7 +10,7 @@ import com.warehouse.auth.CurrentOperatorService;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.organisationstructure.operatorconfiguration.application.service.CurrentShipmentConfigurationUpdater;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.exception.DepartmentConfigurationAccessDeniedException;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.FleetConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.CommunicationConfiguration;
@@ -56,7 +56,7 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
 
     @Override
     public Optional<OperatorConfiguration> getCurrent() {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
+        final TenantId operatorId = currentOperatorService.getCurrentOperatorId();
         return operatorConfigurationService.getByOperatorId(operatorId);
     }
 
@@ -161,7 +161,7 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
     @Override
     public DepartmentConfiguration updateCurrentDepartmentConfiguration(
             final DepartmentConfiguration departmentConfiguration) {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
+        final TenantId operatorId = currentOperatorService.getCurrentOperatorId();
         final OperatorConfiguration currentConfiguration = operatorConfigurationService.getByOperatorId(operatorId)
                 .orElseGet(() -> OperatorConfiguration.defaultFor(false, false, false));
         return operatorConfigurationService.create(operatorId,
@@ -218,7 +218,7 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
 
     @Override
     public FleetConfiguration updateCurrentFleetConfiguration(final FleetConfiguration fleetConfiguration) {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
+        final TenantId operatorId = currentOperatorService.getCurrentOperatorId();
         final OperatorConfiguration currentConfiguration = operatorConfigurationService.getByOperatorId(operatorId)
                 .orElseGet(() -> OperatorConfiguration.defaultFor(false, false, false));
         return operatorConfigurationService.create(operatorId,
@@ -235,7 +235,7 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
 
     @Override
     public CommunicationConfiguration updateCurrentCommunicationConfiguration(final CommunicationConfiguration communicationConfiguration) {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
+        final TenantId operatorId = currentOperatorService.getCurrentOperatorId();
         final OperatorConfiguration currentConfiguration = operatorConfigurationService.getByOperatorId(operatorId)
                 .orElseGet(() -> OperatorConfiguration.defaultFor(false, false, false));
         return operatorConfigurationService.create(operatorId,
@@ -252,7 +252,7 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
 
     @Override
     public RegionalConfiguration updateCurrentRegionalConfiguration(final RegionalConfiguration regionalConfiguration) {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
+        final TenantId operatorId = currentOperatorService.getCurrentOperatorId();
         final OperatorConfiguration currentConfiguration = operatorConfigurationService.getByOperatorId(operatorId)
                 .orElseGet(() -> OperatorConfiguration.defaultFor(false, false, false));
         return operatorConfigurationService.create(operatorId,
@@ -269,7 +269,7 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
 
     @Override
     public SortingConfiguration updateCurrentSortingConfiguration(final SortingConfiguration sortingConfiguration) {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
+        final TenantId operatorId = currentOperatorService.getCurrentOperatorId();
         final OperatorConfiguration currentConfiguration = operatorConfigurationService.getByOperatorId(operatorId)
                 .orElseGet(() -> OperatorConfiguration.defaultFor(false, false, false));
         return operatorConfigurationService.create(operatorId,
@@ -286,7 +286,7 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
 
     @Override
     public PickupPointConfiguration updateCurrentPickupPointConfiguration(final PickupPointConfiguration pickupPointConfiguration) {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
+        final TenantId operatorId = currentOperatorService.getCurrentOperatorId();
         final OperatorConfiguration currentConfiguration = operatorConfigurationService.getByOperatorId(operatorId)
                 .orElseGet(() -> OperatorConfiguration.defaultFor(false, false, false));
         return operatorConfigurationService.create(operatorId,
@@ -295,12 +295,12 @@ public class OperatorConfigurationPortImpl implements OperatorConfigurationPort 
     }
 
     @Override
-    public void create(final OperatorId operatorId, final OperatorConfiguration configuration) {
+    public void create(final TenantId operatorId, final OperatorConfiguration configuration) {
         operatorConfigurationService.create(operatorId, configuration);
     }
 
     @Override
-    public ShipmentNotificationConfiguration getShipmentNotificationConfiguration(final OperatorId operatorId) {
+    public ShipmentNotificationConfiguration getShipmentNotificationConfiguration(final TenantId operatorId) {
         return operatorConfigurationService.getByOperatorId(operatorId)
                 .map(OperatorConfiguration::getShipmentConfiguration)
                 .map(ShipmentConfiguration::getNotificationConfiguration)

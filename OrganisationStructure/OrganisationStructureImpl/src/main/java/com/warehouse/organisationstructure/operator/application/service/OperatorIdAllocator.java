@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operator.application.service;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
 
 public class OperatorIdAllocator {
@@ -14,12 +14,12 @@ public class OperatorIdAllocator {
         this.operatorRepository = operatorRepository;
     }
 
-    public synchronized OperatorId next() {
+    public synchronized TenantId next() {
         long nextValue = operatorRepository.findMaxOperatorIdValue()
                 .map(value -> Math.max(value + 1, MIN_OPERATOR_ID))
                 .orElse(MIN_OPERATOR_ID);
         while (nextValue <= MAX_OPERATOR_ID) {
-            final OperatorId operatorId = OperatorId.of(nextValue);
+            final TenantId operatorId = TenantId.of(nextValue);
             if (!operatorRepository.existsById(operatorId)) {
                 return operatorId;
             }

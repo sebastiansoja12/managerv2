@@ -5,7 +5,7 @@ import java.util.Set;
 
 import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.enumeration.UserPermission;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 public enum E2EUser {
@@ -35,13 +35,13 @@ public enum E2EUser {
 
     private final String username;
 
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
 
     private final AccountLevel level;
 
     private final Set<UserPermission> permissions;
 
-    E2EUser(final UserId userId, final String username, final OperatorId operatorId, final AccountLevel level,
+    E2EUser(final UserId userId, final String username, final TenantId operatorId, final AccountLevel level,
             final Set<UserPermission> permissions) {
         this.userId = userId;
         this.username = username;
@@ -58,7 +58,7 @@ public enum E2EUser {
         return username;
     }
 
-    public OperatorId operatorId() {
+    public TenantId operatorId() {
         return operatorId;
     }
 

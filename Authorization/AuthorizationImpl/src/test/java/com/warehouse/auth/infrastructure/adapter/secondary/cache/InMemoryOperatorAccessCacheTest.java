@@ -1,7 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.secondary.cache;
 
 import com.warehouse.auth.infrastructure.adapter.secondary.cache.OperatorAccessCache.CachedSessionRevocation;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class InMemoryOperatorAccessCacheTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(7L);
+    private static final TenantId OPERATOR_ID = TenantId.of(7L);
     private static final Instant NOW = Instant.parse("2026-11-02T08:00:00Z");
 
     private final AtomicReference<Instant> now = new AtomicReference<>(NOW);

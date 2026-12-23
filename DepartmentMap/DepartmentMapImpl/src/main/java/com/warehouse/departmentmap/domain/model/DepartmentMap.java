@@ -5,7 +5,7 @@ import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.departmentmap.domain.enumeration.MapElementType;
 import com.warehouse.departmentmap.domain.exception.DepartmentMapException;
 import com.warehouse.departmentmap.domain.vo.StorageLocationDefinition;
@@ -28,7 +28,7 @@ public class DepartmentMap {
     private static final int MAX_NAME_LENGTH = 120;
 
     private final DepartmentMapId departmentMapId;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
     private final DepartmentId departmentId;
     private final Instant createdAt;
     private final Long version;
@@ -40,7 +40,7 @@ public class DepartmentMap {
     private Instant updatedAt;
 
     public DepartmentMap(final DepartmentMapId departmentMapId,
-                         final OperatorId operatorId,
+                         final TenantId operatorId,
                          final DepartmentId departmentId,
                          final String name,
                          final double width,
@@ -63,7 +63,7 @@ public class DepartmentMap {
         this.updatedAt = updatedAt;
     }
 
-    public static DepartmentMap create(final OperatorId operatorId,
+    public static DepartmentMap create(final TenantId operatorId,
                                        final DepartmentId departmentId,
                                        final String name,
                                        final double width,
@@ -141,7 +141,7 @@ public class DepartmentMap {
         return departmentMapId;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

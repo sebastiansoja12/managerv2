@@ -13,7 +13,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.jwtsecurity.identificator.DepartmentId;
-import com.warehouse.jwtsecurity.identificator.OperatorId;
+import com.warehouse.jwtsecurity.identificator.TenantId;
 import com.warehouse.jwtsecurity.identificator.UserId;
 import com.warehouse.jwtsecurity.identificator.Username;
 
@@ -36,7 +36,7 @@ class AccessTokenDecoderTest {
 
         final AccessTokenClaims claims = this.accessTokenDecoder.decode(token);
 
-        assertThat(claims).isEqualTo(new AccessTokenClaims(new UserId(5L), new OperatorId(7L), new DepartmentId(11L),
+        assertThat(claims).isEqualTo(new AccessTokenClaims(new UserId(5L), new TenantId(7L), new DepartmentId(11L),
                 new Username("warehouse.user")));
     }
 
@@ -46,7 +46,7 @@ class AccessTokenDecoderTest {
 
         final AccessTokenClaims claims = this.accessTokenDecoder.decode(token);
 
-        assertThat(claims.operatorId()).isEqualTo(new OperatorId(7L));
+        assertThat(claims.operatorId()).isEqualTo(new TenantId(7L));
         assertThat(claims.departmentId()).isEqualTo(new DepartmentId(11L));
     }
 

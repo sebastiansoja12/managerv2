@@ -1,7 +1,7 @@
 package com.warehouse.platformadministration.configuration;
 
 import com.warehouse.auth.UserApiService;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.supplier.api.SupplierApiService;
@@ -32,7 +32,7 @@ public class PlatformAdministrationConfiguration {
     }
 
     @Bean
-    public OperatorScopeExecutor operatorScopeExecutor(final OperatorContext operatorContext) {
+    public OperatorScopeExecutor operatorScopeExecutor(final TenantContext operatorContext) {
         return new OperatorScopeExecutor(operatorContext);
     }
 

@@ -8,7 +8,7 @@ import com.warehouse.supplier.infrastructure.adapter.primary.SupplierDepartmentL
 import com.warehouse.supplier.infrastructure.adapter.secondary.CourierLimitServiceAdapter;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.SupplierUserEventPublisher;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.organisationstructure.api.OperatorApiService;
@@ -24,7 +24,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.supplier.application.port.secondary.*;
 import com.warehouse.supplier.domain.service.*;
 import com.warehouse.supplier.infrastructure.adapter.secondary.*;
@@ -84,7 +84,7 @@ public class SupplierConfiguration {
             final DriverLicenseService driverLicenseService,
             final OperatorServicePort operatorServicePort,
             final SupplierRepository supplierRepository,
-            final OperatorContext operatorContext,
+            final TenantContext operatorContext,
             final MailServicePort mailServicePort) {
         return new DriverLicenseObserverPortImpl(driverLicenseService, operatorServicePort, supplierRepository,
                 operatorContext, mailServicePort);
@@ -117,7 +117,7 @@ public class SupplierConfiguration {
     @Bean
     public DangerousGoodObserverPort dangerousGoodObserverPort(final OperatorServicePort operatorServicePort,
                                                                final SupplierRepository supplierRepository,
-                                                               final OperatorContext operatorContext) {
+                                                               final TenantContext operatorContext) {
         return new DangerousGoodObserverPortImpl(operatorServicePort, supplierRepository, operatorContext);
     }
 
@@ -137,7 +137,7 @@ public class SupplierConfiguration {
     }
 
     @Bean
-    public BaseRepository<SupplierEntity> supplierBaseRepository(final OperatorContextProvider operatorContextProvider) {
+    public BaseRepository<SupplierEntity> supplierBaseRepository(final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 

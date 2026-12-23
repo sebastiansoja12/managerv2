@@ -25,7 +25,7 @@ import com.warehouse.auth.infrastructure.dto.ImpersonationStartedDto;
 import com.warehouse.auth.infrastructure.dto.LoginRequestDto;
 import com.warehouse.auth.infrastructure.dto.PlatformOwnerProfileDto;
 import com.warehouse.auth.infrastructure.dto.StartImpersonationRequestDto;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -121,7 +121,7 @@ public class PlatformOwnerAuthenticationController {
             @RequestBody final StartImpersonationRequestDto request,
             final HttpServletResponse servletResponse) {
         final ImpersonationSession session = platformOwnerAuthenticationPort.startImpersonation(platformOwnerId,
-                OperatorId.of(request.operatorId()));
+                TenantId.of(request.operatorId()));
         authCookieService.addImpersonationAccessCookie(servletResponse, session.accessToken());
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())

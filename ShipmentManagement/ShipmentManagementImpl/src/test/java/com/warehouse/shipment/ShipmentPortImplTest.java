@@ -7,7 +7,7 @@ import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.enumeration.*;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.*;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.exceptionhandler.exception.RestException;
 import com.warehouse.returning.api.dto.LongValueDto;
 import com.warehouse.returning.api.dto.ReturnDetailsDto;
@@ -107,7 +107,7 @@ class ShipmentPortImplTest {
 
 
     @Mock
-    private OperatorContextProvider operatorContextProvider;
+    private TenantContextProvider operatorContextProvider;
 
     @Mock
     private ShipmentDeliveryStrategyResolver shipmentDeliveryStrategyResolver;
@@ -1602,7 +1602,7 @@ class ShipmentPortImplTest {
                 null, null, null, "Damaged package", com.warehouse.commonassets.enumeration.ReturnStatus.CREATED,
                 new StringValueDto("TOKEN"), new DepartmentId(1L), new DepartmentId(1L),
                 new StringValueDto("KT1"), new StringValueDto("KT1"), new LongValueDto(1L), new LongValueDto(2L),
-                null, null, new StringValueDto("DAMAGED"), new OperatorId(77L), null, null);
+                null, null, new StringValueDto("DAMAGED"), new TenantId(77L), null, null);
     }
 
     private OperatorShipmentConfiguration permissiveConfiguration() {

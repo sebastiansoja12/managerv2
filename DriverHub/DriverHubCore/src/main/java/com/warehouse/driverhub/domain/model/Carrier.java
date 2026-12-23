@@ -2,7 +2,7 @@ package com.warehouse.driverhub.domain.model;
 
 import com.warehouse.commonassets.identificator.CarrierId;
 import com.warehouse.commonassets.identificator.DriverId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.driverhub.domain.enumeration.TransportType;
@@ -21,7 +21,7 @@ import java.util.Objects;
 public class Carrier {
 
     private final CarrierId carrierId;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
     private String name;
     private TaxId taxId;
     private String phone;
@@ -32,7 +32,7 @@ public class Carrier {
     private final List<CarrierDriver> drivers;
     private final List<CarrierVehicle> vehicles;
 
-    public Carrier(final CarrierId carrierId, final OperatorId operatorId, final String name, final TaxId taxId,
+    public Carrier(final CarrierId carrierId, final TenantId operatorId, final String name, final TaxId taxId,
                    final String phone, final String email, final TransportType defaultTransportType,
                    final boolean active, final Instant created, final List<CarrierDriver> drivers,
                    final List<CarrierVehicle> vehicles) {
@@ -55,7 +55,7 @@ public class Carrier {
         this.vehicles = vehicles == null ? new ArrayList<>() : new ArrayList<>(vehicles);
     }
 
-    public static Carrier register(final OperatorId operatorId, final String name, final TaxId taxId,
+    public static Carrier register(final TenantId operatorId, final String name, final TaxId taxId,
                                    final String phone, final String email, final TransportType defaultTransportType) {
         return new Carrier(CarrierId.generate(), operatorId, name, taxId, phone, email, defaultTransportType, true,
                 Instant.now(), List.of(), List.of());
@@ -146,7 +146,7 @@ public class Carrier {
         return carrierId;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

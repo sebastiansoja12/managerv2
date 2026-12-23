@@ -1,20 +1,20 @@
 package com.warehouse.departmentmap.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.departmentmap.application.port.secondary.CurrentUserServicePort;
 
 public class CurrentUserServiceAdapter implements CurrentUserServicePort {
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
-    public CurrentUserServiceAdapter(final OperatorContextProvider operatorContextProvider) {
+    public CurrentUserServiceAdapter(final TenantContextProvider operatorContextProvider) {
         this.operatorContextProvider = operatorContextProvider;
     }
 
     @Override
-    public OperatorId currentOperatorId() {
+    public TenantId currentOperatorId() {
         return this.operatorContextProvider.currentOperatorId();
     }
 

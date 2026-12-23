@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.secondary.OperatorCourierServicePort;
 import com.warehouse.platformadministration.application.port.secondary.OperatorDepartmentServicePort;
 import com.warehouse.platformadministration.application.port.secondary.OperatorGeocodingServicePort;
@@ -46,7 +46,7 @@ public class OperatorOnboardingPortImpl implements OperatorOnboardingPort {
     }
 
     @Override
-    public OperatorOnboarding find(final OperatorId operatorId) {
+    public OperatorOnboarding find(final TenantId operatorId) {
         final OperatorScope scope = operatorServicePort.findScope(operatorId)
                 .orElseThrow(() -> new OperatorNotFoundException(operatorId));
         final long superadmins = operatorUserServicePort.findAll(scope)

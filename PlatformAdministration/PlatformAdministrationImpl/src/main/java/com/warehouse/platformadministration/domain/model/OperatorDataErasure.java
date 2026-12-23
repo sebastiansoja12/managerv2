@@ -1,13 +1,13 @@
 package com.warehouse.platformadministration.domain.model;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.domain.exception.OperatorDataErasureNotAllowedException;
 import com.warehouse.platformadministration.domain.vo.OperatorProfile;
 
 import java.time.Instant;
 
 public record OperatorDataErasure(Long id,
-                                  OperatorId operatorId,
+                                  TenantId operatorId,
                                   String requestedBy,
                                   Instant executedAt,
                                   int usersAnonymized,
@@ -29,7 +29,7 @@ public record OperatorDataErasure(Long id,
         }
     }
 
-    public static OperatorDataErasure completed(final OperatorId operatorId,
+    public static OperatorDataErasure completed(final TenantId operatorId,
                                                 final String requestedBy,
                                                 final Instant executedAt,
                                                 final int usersAnonymized,

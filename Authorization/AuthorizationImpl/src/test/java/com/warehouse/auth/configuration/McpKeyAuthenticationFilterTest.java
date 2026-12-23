@@ -13,7 +13,7 @@ import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
@@ -41,7 +41,7 @@ class McpKeyAuthenticationFilterTest {
     private static final String LEGACY_API_KEY = "issued-api-key";
     private static final Instant ISSUED_AT = Instant.parse("2026-11-23T10:00:00Z");
     private static final UserId USER_ID = new UserId(5L);
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
     private static final McpKeyId MCP_KEY_ID = McpKeyId.generate();
 
     private final McpAccessPort accessPort = mock(McpAccessPort.class);

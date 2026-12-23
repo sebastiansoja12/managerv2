@@ -3,7 +3,7 @@ package com.warehouse.returning.domain.model;
 import java.time.Clock;
 import java.time.Instant;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.returning.domain.service.ReturnRequestCodeValueGenerator;
 import com.warehouse.returning.domain.vo.ReturnRequestCodePolicy;
 import com.warehouse.returning.domain.vo.ReturnRequestShipment;
@@ -22,7 +22,7 @@ public class ReturnRequestCodeFactory {
         this.valueGenerator = valueGenerator;
     }
 
-    public ReturnRequestCode issue(final ReturnRequestShipment shipment, final OperatorId operatorId) {
+    public ReturnRequestCode issue(final ReturnRequestShipment shipment, final TenantId operatorId) {
         final Instant now = clock.instant();
         return ReturnRequestCode.issue(shipment.shipmentId(), operatorId, valueGenerator.generate(),
                 shipment.recipientEmail(), now, now.plus(policy.validity()));

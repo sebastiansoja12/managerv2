@@ -2,8 +2,8 @@ package com.warehouse.fleettracking.configuration;
 
 import com.warehouse.auth.UserApiService;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.fleettracking.application.port.primary.FleetTrackingPort;
 import com.warehouse.fleettracking.application.port.primary.FleetTrackingPortImpl;
 import com.warehouse.fleettracking.application.port.secondary.TrackingDriverServicePort;
@@ -26,31 +26,31 @@ import java.time.Clock;
 public class FleetTrackingConfiguration {
 
     @Bean("trackingSessionBaseRepository")
-    public OperatorFilteredRepository<TrackingSessionEntity> trackingSessionBaseRepository(
+    public TenantFilteredRepository<TrackingSessionEntity> trackingSessionBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
     @Bean("trackingPositionBaseRepository")
-    public OperatorFilteredRepository<TrackingPositionEntity> trackingPositionBaseRepository(
+    public TenantFilteredRepository<TrackingPositionEntity> trackingPositionBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
     @Bean
     public TrackingSessionRepository trackingSessionRepository(
             @Qualifier("trackingSessionBaseRepository")
-            final OperatorFilteredRepository<TrackingSessionEntity> sessionRepository,
+            final TenantFilteredRepository<TrackingSessionEntity> sessionRepository,
             @Qualifier("trackingPositionBaseRepository")
-            final OperatorFilteredRepository<TrackingPositionEntity> positionRepository) {
+            final TenantFilteredRepository<TrackingPositionEntity> positionRepository) {
         return new TrackingSessionRepositoryImpl(sessionRepository, positionRepository,
                 new TrackingSessionPersistenceMapper());
     }
 
     @Bean
-    public TrackingDriverServicePort trackingDriverServicePort(final OperatorContextProvider operatorContextProvider,
+    public TrackingDriverServicePort trackingDriverServicePort(final TenantContextProvider operatorContextProvider,
                                                                final UserApiService userApiService,
                                                                final DepartmentApiService departmentApiService) {
         return new TrackingDriverServiceAdapter(operatorContextProvider, userApiService, departmentApiService);

@@ -37,7 +37,7 @@ import com.warehouse.billing.pricing.application.port.primary.PricingPort;
 import com.warehouse.billing.pricing.infrastructure.adapter.primary.PricingController;
 import com.warehouse.billing.pricing.infrastructure.adapter.primary.mapper.PricingWebMapper;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -298,7 +298,7 @@ class BillingControllerSecurityTest {
     private OrganizationUser user(final UserId userId, final String username, final OrganizationUser.Role role) {
         final OrganizationUser user = OrganizationUser.of(userId, username, "password", "Jan", "Nowak",
                 username + "@test.pl", role, DEPARTMENT_ID, null);
-        user.assignOperator(OperatorId.of(20L));
+        user.assignOperator(TenantId.of(20L));
         return user;
     }
 

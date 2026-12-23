@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryHistoryEventType;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
@@ -19,7 +19,7 @@ import java.util.UUID;
 
 @Entity(name = "delivery.DeliveryHistoryEntity")
 @Table(name = "delivery_history")
-public class DeliveryHistoryEntity extends BelongsToOperator {
+public class DeliveryHistoryEntity extends BelongsToTenant {
 
     @Id
     @Column(name = "id", nullable = false)

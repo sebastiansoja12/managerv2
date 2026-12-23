@@ -3,7 +3,7 @@ package com.warehouse.shipment.application.service;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
 import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
 import com.warehouse.shipment.application.port.secondary.PickupPointServicePort;
@@ -22,13 +22,13 @@ import java.util.Optional;
 public class ShipmentDepartmentResolutionService {
 
     private final PickupPointServicePort pickupPointServicePort;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
     private final DestinationDepartmentResolver destinationDepartmentResolver;
     private final ShipmentReadModelRepository shipmentReadModelRepository;
     private final DepartmentServicePort departmentServicePort;
 
     public ShipmentDepartmentResolutionService(final PickupPointServicePort pickupPointServicePort,
-                                               final OperatorContextProvider operatorContextProvider,
+                                               final TenantContextProvider operatorContextProvider,
                                                final DestinationDepartmentResolver destinationDepartmentResolver,
                                                final ShipmentReadModelRepository shipmentReadModelRepository,
                                                final DepartmentServicePort departmentServicePort) {

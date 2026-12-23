@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.auth.application.port.primary.command.CreateOperatorUserCommand;
 import com.warehouse.auth.infrastructure.dto.CreateOperatorUserApiRequest;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 class OperatorUserRequestMapperTest {
 
@@ -22,9 +22,9 @@ class OperatorUserRequestMapperTest {
                 "PL"
         );
 
-        final CreateOperatorUserCommand command = OperatorUserRequestMapper.toCommand(OperatorId.of(12L), request);
+        final CreateOperatorUserCommand command = OperatorUserRequestMapper.toCommand(TenantId.of(12L), request);
 
-        assertThat(command.operatorId()).isEqualTo(OperatorId.of(12L));
+        assertThat(command.operatorId()).isEqualTo(TenantId.of(12L));
         assertThat(command.firstName()).isEqualTo("Sebastian");
         assertThat(command.lastName()).isEqualTo("Soja");
         assertThat(command.username()).isEqualTo("s-soja");

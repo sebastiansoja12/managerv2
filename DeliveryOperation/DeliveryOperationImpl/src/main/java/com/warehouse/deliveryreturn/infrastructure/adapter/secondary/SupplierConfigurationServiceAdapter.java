@@ -8,8 +8,8 @@ import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.deliveryreturn.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.SupplierConfigurationRequestDto;
 import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.api.dto.SupplierConfigurationResponseDto;
@@ -24,14 +24,14 @@ public class SupplierConfigurationServiceAdapter implements SupplierConfiguratio
 
     private final SupplierConfigurationApiService supplierConfigurationApiService;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     private final ProcessHubEventPublisher processHubEventPublisher;
 
     private final XmlToStringService xmlToStringService;
 
     public SupplierConfigurationServiceAdapter(final SupplierConfigurationApiService supplierConfigurationApiService,
-                                               final OperatorContextProvider operatorContextProvider,
+                                               final TenantContextProvider operatorContextProvider,
                                                final ProcessHubEventPublisher processHubEventPublisher,
                                                final XmlToStringService xmlToStringService) {
         this.supplierConfigurationApiService = supplierConfigurationApiService;
@@ -43,7 +43,7 @@ public class SupplierConfigurationServiceAdapter implements SupplierConfiguratio
     @Override
     public boolean isDepartmentCodeCopiedFromDevice(final ProcessId processId) {
         return operatorContextProvider.currentContext()
-                .map(OperatorDetails::userId)
+                .map(TenantDetails::userId)
                 .flatMap(userId -> findConfiguration(processId, userId))
                 .map(configuration -> configuration.isEnabled(SupplierSetting.COPY_DEPARTMENT_CODE_FROM_DEVICE))
                 .orElse(false);

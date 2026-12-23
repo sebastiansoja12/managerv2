@@ -1,19 +1,19 @@
 package com.warehouse.auth.infrastructure.adapter.secondary.cache;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.Instant;
 import java.util.Optional;
 
 public interface OperatorAccessCache {
 
-    Optional<CachedSessionRevocation> findSessionRevocation(final OperatorId operatorId);
+    Optional<CachedSessionRevocation> findSessionRevocation(final TenantId operatorId);
 
-    void putSessionRevocation(final OperatorId operatorId, final CachedSessionRevocation revocation);
+    void putSessionRevocation(final TenantId operatorId, final CachedSessionRevocation revocation);
 
-    Optional<Boolean> findOperatorActive(final OperatorId operatorId);
+    Optional<Boolean> findOperatorActive(final TenantId operatorId);
 
-    void putOperatorActive(final OperatorId operatorId, final boolean active);
+    void putOperatorActive(final TenantId operatorId, final boolean active);
 
     record CachedSessionRevocation(Instant revokedAt) {
 

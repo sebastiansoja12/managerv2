@@ -7,7 +7,7 @@ import com.warehouse.auth.application.port.primary.result.ImpersonationConsentVi
 import com.warehouse.auth.application.service.AuthenticationService;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticationFilter;
 import com.warehouse.commonassets.enumeration.AccountLevel;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
@@ -94,7 +94,7 @@ public class ImpersonationConsentController {
         return userPort.findUser(authenticationService.currentUserId());
     }
 
-    private OperatorId operatorId() {
+    private TenantId operatorId() {
         return authenticationService.currentOperatorId();
     }
 

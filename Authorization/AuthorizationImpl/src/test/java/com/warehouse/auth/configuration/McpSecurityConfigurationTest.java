@@ -11,7 +11,7 @@ import com.warehouse.auth.application.service.OperatorAccessPolicy;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
 import com.warehouse.mcpkey.application.port.primary.McpKeyPort;
@@ -50,7 +50,7 @@ class McpSecurityConfigurationTest {
 
     private static final McpKeySecret SECRET = new McpKeySecret("mcp_integration-test-key");
     private static final UserId USER_ID = new UserId(5L);
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
     private static final McpKeyId MCP_KEY_ID = McpKeyId.generate();
     private static final Instant ISSUED_AT = Instant.parse("2026-11-23T10:00:00Z");
 

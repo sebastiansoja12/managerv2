@@ -14,7 +14,7 @@ import com.warehouse.billing.pricing.domain.model.PriceQuote;
 import com.warehouse.billing.pricing.domain.service.PriceCalculator;
 import com.warehouse.billing.pricing.domain.service.PriceListFactory;
 import com.warehouse.billing.pricing.domain.service.PriceListFixture;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.model.Money;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +42,7 @@ import static org.mockito.Mockito.when;
 
 class PricingPortImplTest {
 
-    private static final OperatorId OPERATOR_ID = new OperatorId(7L);
+    private static final TenantId OPERATOR_ID = new TenantId(7L);
 
     private static final Instant NOW = Instant.parse("2026-11-24T12:00:00Z");
 

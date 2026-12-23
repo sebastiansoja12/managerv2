@@ -2,7 +2,7 @@ package com.warehouse.deliverynetwork.domain.model;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.deliverynetwork.domain.exception.DuplicateDepartmentConnectionException;
 import com.warehouse.deliverynetwork.domain.exception.MissingSortingFacilityConnectionException;
 import com.warehouse.deliverynetwork.domain.exception.UnavailableDepartmentException;
@@ -23,17 +23,17 @@ import java.util.stream.Collectors;
 
 public class DeliveryNetwork {
 
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
 
     private Set<DepartmentConnection> connections;
 
-    public DeliveryNetwork(final OperatorId operatorId, final Set<DepartmentConnection> connections) {
+    public DeliveryNetwork(final TenantId operatorId, final Set<DepartmentConnection> connections) {
         this.operatorId = Objects.requireNonNull(operatorId, "Operator ID cannot be null");
         Objects.requireNonNull(operatorId.getValue(), "Operator ID value cannot be null");
         this.connections = Set.copyOf(Objects.requireNonNull(connections, "Connections cannot be null"));
     }
 
-    public static DeliveryNetwork empty(final OperatorId operatorId) {
+    public static DeliveryNetwork empty(final TenantId operatorId) {
         return new DeliveryNetwork(operatorId, Set.of());
     }
 
@@ -109,7 +109,7 @@ public class DeliveryNetwork {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
-    public OperatorId operatorId() {
+    public TenantId operatorId() {
         return this.operatorId;
     }
 

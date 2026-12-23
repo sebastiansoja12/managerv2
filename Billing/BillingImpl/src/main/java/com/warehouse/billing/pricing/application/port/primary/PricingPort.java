@@ -4,7 +4,7 @@ import com.warehouse.billing.pricing.application.port.primary.command.QuoteShipm
 import com.warehouse.billing.pricing.application.port.primary.command.ReplacePriceListCommand;
 import com.warehouse.billing.pricing.domain.model.PriceList;
 import com.warehouse.billing.pricing.domain.model.PriceQuote;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 
 import java.util.Optional;
@@ -21,7 +21,7 @@ public interface PricingPort {
 
     PriceList replacePriceList(final ReplacePriceListCommand command);
 
-    void createDefaultPriceList(final OperatorId operatorId);
+    void createDefaultPriceList(final TenantId operatorId);
 
     PriceList findTemplate();
 }

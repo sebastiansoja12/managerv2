@@ -1,7 +1,7 @@
 package com.warehouse.billing.customer.application.port.secondary;
 
 import com.warehouse.billing.customer.domain.vo.BillingCustomerAccount;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 public interface BillingCustomerUserServicePort {
@@ -12,5 +12,5 @@ public interface BillingCustomerUserServicePort {
 
     UserId currentUserId();
 
-    OperatorId currentOperatorId();
+    TenantId currentOperatorId();
 }

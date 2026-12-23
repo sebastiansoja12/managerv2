@@ -6,7 +6,7 @@ import com.warehouse.auth.domain.exception.ImpersonationConsentNotFoundException
 import com.warehouse.auth.domain.exception.ImpersonationConsentRequiredException;
 import com.warehouse.auth.domain.model.ImpersonationConsent;
 import com.warehouse.auth.application.port.secondary.ImpersonationConsentRepository;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.Test;
@@ -30,13 +30,13 @@ class ImpersonationConsentPortImplTest {
 
     private static final PlatformOwnerId OWNER = new PlatformOwnerId(1L);
 
-    private static final OperatorId OPERATOR = OperatorId.of(20L);
+    private static final TenantId OPERATOR = TenantId.of(20L);
 
     private static final UserId SUPERADMIN = new UserId(5L);
 
     private final InMemoryRepository repository = new InMemoryRepository();
 
-    private final List<OperatorId> notifications = new ArrayList<>();
+    private final List<TenantId> notifications = new ArrayList<>();
 
     private final ImpersonationConsentPort port = new ImpersonationConsentPortImpl(repository, notifications::add,
             Clock.fixed(NOW, ZoneOffset.UTC));
@@ -93,7 +93,7 @@ class ImpersonationConsentPortImplTest {
         final ImpersonationConsent consent = port.request(OWNER, "owner", OPERATOR, null).consent();
 
         assertThrows(ImpersonationConsentNotFoundException.class,
-                () -> port.approve(consent.getId(), OperatorId.of(21L), SUPERADMIN, "superadmin", 60));
+                () -> port.approve(consent.getId(), TenantId.of(21L), SUPERADMIN, "superadmin", 60));
     }
 
     @Test
@@ -154,14 +154,14 @@ class ImpersonationConsentPortImplTest {
         }
 
         @Override
-        public Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final OperatorId operatorId) {
+        public Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final TenantId operatorId) {
             return consents.values().stream()
                     .filter(consent -> consent.belongsTo(platformOwnerId, operatorId))
                     .max(Comparator.comparing(ImpersonationConsent::getId));
         }
 
         @Override
-        public List<ImpersonationConsent> findRecent(final OperatorId operatorId) {
+        public List<ImpersonationConsent> findRecent(final TenantId operatorId) {
             return new ArrayList<>(consents.values().stream()
                     .filter(consent -> consent.getOperatorId().equals(operatorId))
                     .toList());

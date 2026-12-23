@@ -17,9 +17,9 @@ import com.warehouse.billing.pricing.infrastructure.adapter.secondary.entity.Pri
 import com.warehouse.billing.pricing.infrastructure.adapter.secondary.entity.PriceQuoteEntity;
 import com.warehouse.billing.pricing.infrastructure.adapter.secondary.mapper.PricingPersistenceMapper;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.NoOperatorContextBaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextBaseRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import jakarta.persistence.EntityManager;
@@ -34,16 +34,16 @@ import java.time.Clock;
 public class PricingConfiguration {
 
     @Bean("priceListBaseRepository")
-    public OperatorFilteredRepository<PriceListEntity> priceListBaseRepository(
+    public TenantFilteredRepository<PriceListEntity> priceListBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
     @Bean("priceQuoteBaseRepository")
-    public OperatorFilteredRepository<PriceQuoteEntity> priceQuoteBaseRepository(
+    public TenantFilteredRepository<PriceQuoteEntity> priceQuoteBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
@@ -55,17 +55,17 @@ public class PricingConfiguration {
     @Bean
     public PriceListRepository priceListRepository(
             @Qualifier("priceListBaseRepository")
-            final OperatorFilteredRepository<PriceListEntity> repository,
+            final TenantFilteredRepository<PriceListEntity> repository,
             final EntityManager entityManager,
             final PricingPersistenceMapper pricingPersistenceMapper) {
-        return new PriceListRepositoryImpl(repository, new NoOperatorContextBaseRepository<>(entityManager),
+        return new PriceListRepositoryImpl(repository, new NoTenantContextBaseRepository<>(entityManager),
                 pricingPersistenceMapper);
     }
 
     @Bean
     public PriceQuoteRepository priceQuoteRepository(
             @Qualifier("priceQuoteBaseRepository")
-            final OperatorFilteredRepository<PriceQuoteEntity> repository,
+            final TenantFilteredRepository<PriceQuoteEntity> repository,
             final PricingPersistenceMapper pricingPersistenceMapper) {
         return new PriceQuoteRepositoryImpl(repository, pricingPersistenceMapper);
     }

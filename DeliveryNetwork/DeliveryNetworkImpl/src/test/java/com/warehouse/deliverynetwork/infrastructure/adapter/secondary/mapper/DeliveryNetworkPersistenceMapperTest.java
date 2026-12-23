@@ -1,7 +1,7 @@
 package com.warehouse.deliverynetwork.infrastructure.adapter.secondary.mapper;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.deliverynetwork.domain.model.DeliveryNetwork;
 import com.warehouse.deliverynetwork.domain.vo.DepartmentConnection;
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.entity.DeliveryNetworkConnectionEntity;
@@ -20,7 +20,7 @@ class DeliveryNetworkPersistenceMapperTest {
 
     @Test
     void shouldMapNetworkToPersistenceEntityAndBack() {
-        final OperatorId operatorId = OperatorId.of(10L);
+        final TenantId operatorId = TenantId.of(10L);
         final DepartmentConnection connection = new DepartmentConnection(
                 new DepartmentId(1L), new DepartmentId(2L));
         final DeliveryNetwork deliveryNetwork = new DeliveryNetwork(operatorId, Set.of(connection));
@@ -41,7 +41,7 @@ class DeliveryNetworkPersistenceMapperTest {
 
     @Test
     void shouldKeepPersistenceIdentityOfUnchangedConnectionDuringUpdate() {
-        final OperatorId operatorId = OperatorId.of(10L);
+        final TenantId operatorId = TenantId.of(10L);
         final DepartmentConnection unchangedConnection = connection(1L, 2L);
         final DeliveryNetworkEntity entity = this.persistenceMapper.toEntity(
                 new DeliveryNetwork(operatorId, Set.of(unchangedConnection)));

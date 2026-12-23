@@ -6,19 +6,19 @@ import java.io.Serializable;
 import java.util.Objects;
 
 @Embeddable
-public class OperatorId implements Serializable {
+public class TenantId implements Serializable {
 
     private Long value;
 
-    public OperatorId() {
+    public TenantId() {
     }
 
-    public OperatorId(final Long value) {
+    public TenantId(final Long value) {
         this.value = value;
     }
 
-    public static OperatorId of(final Long value) {
-        return new OperatorId(value);
+    public static TenantId of(final Long value) {
+        return new TenantId(value);
     }
 
     public Long value() {
@@ -34,7 +34,7 @@ public class OperatorId implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof OperatorId that)) {
+        if (!(o instanceof TenantId that)) {
             return false;
         }
         return Objects.equals(value, that.value);

@@ -6,18 +6,18 @@ import com.warehouse.billing.api.dto.BillingCustomerStatusDto;
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
 import com.warehouse.billing.payment.domain.vo.PaymentActor;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 
 import java.util.Optional;
 
 public class PaymentActorServiceAdapter implements PaymentActorServicePort {
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     private final BillingCustomerApiService billingCustomerApiService;
 
-    public PaymentActorServiceAdapter(final OperatorContextProvider operatorContextProvider,
+    public PaymentActorServiceAdapter(final TenantContextProvider operatorContextProvider,
                                       final BillingCustomerApiService billingCustomerApiService) {
         this.operatorContextProvider = operatorContextProvider;
         this.billingCustomerApiService = billingCustomerApiService;
@@ -25,7 +25,7 @@ public class PaymentActorServiceAdapter implements PaymentActorServicePort {
 
     @Override
     public PaymentActor currentActor() {
-        final OperatorDetails details = this.operatorContextProvider.currentContext()
+        final TenantDetails details = this.operatorContextProvider.currentContext()
                 .orElseThrow(() -> new IllegalStateException("User context is required"));
         return new PaymentActor(details.userId(), details.departmentId());
     }

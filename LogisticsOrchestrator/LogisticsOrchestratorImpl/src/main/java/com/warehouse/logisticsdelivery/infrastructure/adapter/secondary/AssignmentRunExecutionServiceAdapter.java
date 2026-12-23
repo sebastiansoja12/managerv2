@@ -1,9 +1,9 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.identificator.TenantId;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.logisticsdelivery.application.port.primary.DepartmentAssignmentPort;
 import com.warehouse.logisticsdelivery.application.port.secondary.AssignmentRunExecutionServicePort;
 import org.slf4j.Logger;
@@ -18,15 +18,15 @@ public class AssignmentRunExecutionServiceAdapter implements AssignmentRunExecut
 
     private final TaskExecutor taskExecutor;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     private final ObjectProvider<DepartmentAssignmentPort> departmentAssignmentPort;
 
     public AssignmentRunExecutionServiceAdapter(final TaskExecutor taskExecutor,
-                                                final OperatorContext operatorContext,
-                                                final OperatorContextProvider operatorContextProvider,
+                                                final TenantContext operatorContext,
+                                                final TenantContextProvider operatorContextProvider,
                                                 final ObjectProvider<DepartmentAssignmentPort> departmentAssignmentPort) {
         this.taskExecutor = taskExecutor;
         this.operatorContext = operatorContext;
@@ -36,7 +36,7 @@ public class AssignmentRunExecutionServiceAdapter implements AssignmentRunExecut
 
     @Override
     public void submit(final DepartmentAssignmentRunId runId) {
-        final OperatorId operatorId = this.operatorContextProvider.currentOperatorId();
+        final TenantId operatorId = this.operatorContextProvider.currentOperatorId();
         try {
             this.taskExecutor.execute(() -> this.operatorContext.runAs(operatorId,
                     () -> this.departmentAssignmentPort.getObject().process(runId)));

@@ -6,8 +6,8 @@ import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.commonassets.exception.ProcessFailureDetails;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.deliveryhandover.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliveryhandover.domain.vo.SupplierConfigRequirements;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.SupplierConfigurationRequestDto;
@@ -26,14 +26,14 @@ public class SupplierConfigurationServiceAdapter implements SupplierConfiguratio
 
     private final SupplierConfigurationApiService supplierConfigurationApiService;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     private final ProcessHubEventPublisher processHubEventPublisher;
 
     private final ObjectConvertToStringService objectConvertToStringService;
 
     public SupplierConfigurationServiceAdapter(final SupplierConfigurationApiService supplierConfigurationApiService,
-                                               final OperatorContextProvider operatorContextProvider,
+                                               final TenantContextProvider operatorContextProvider,
                                                final ProcessHubEventPublisher processHubEventPublisher,
                                                final ObjectConvertToStringService objectConvertToStringService) {
         this.supplierConfigurationApiService = supplierConfigurationApiService;
@@ -45,7 +45,7 @@ public class SupplierConfigurationServiceAdapter implements SupplierConfiguratio
     @Override
     public SupplierConfigRequirements getSupplierConfigRequirements(final ProcessId processId) {
         return operatorContextProvider.currentContext()
-                .map(OperatorDetails::userId)
+                .map(TenantDetails::userId)
                 .flatMap(userId -> findConfiguration(processId, userId))
                 .map(configuration ->
                         new SupplierConfigRequirements(

@@ -5,7 +5,7 @@ import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.mcpkey.McpAccessFixture;
 import com.warehouse.mcpkey.McpKeyFixture;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +40,7 @@ class UserMcpKeyServiceAdapterTest {
     @Test
     void shouldRejectUserFromAnotherOperatorEvenWithSameDepartment() {
         when(userPort.findUser(McpKeyFixture.OWNER_ID)).thenReturn(McpAccessFixture.user(
-                McpKeyFixture.OWNER_ID, OrganizationUser.Role.USER, OperatorId.of(99L), new DepartmentId(1L)));
+                McpKeyFixture.OWNER_ID, OrganizationUser.Role.USER, TenantId.of(99L), new DepartmentId(1L)));
 
         assertThatThrownBy(() -> adapter.requireManageableUser(McpKeyFixture.OWNER_ID))
                 .isInstanceOf(ProblemDetailsException.class);

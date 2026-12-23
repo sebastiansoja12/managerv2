@@ -3,7 +3,7 @@ package com.warehouse.account.domain.model;
 import com.warehouse.account.domain.enumeration.UserInvitationFailure;
 import com.warehouse.account.domain.exception.InvalidUserInvitationException;
 import com.warehouse.account.domain.vo.UserInvitationId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 
@@ -22,7 +22,7 @@ public class UserInvitation {
     private final Instant createdAt;
     private final Instant expiresAt;
     private Instant acceptedAt;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
 
     public UserInvitation(final UserInvitationId invitationId,
                           final UserId userId,
@@ -32,7 +32,7 @@ public class UserInvitation {
                           final Instant createdAt,
                           final Instant expiresAt,
                           final Instant acceptedAt,
-                          final OperatorId operatorId) {
+                          final TenantId operatorId) {
         this.invitationId = invitationId;
         this.userId = userId;
         this.supplierId = supplierId;
@@ -111,7 +111,7 @@ public class UserInvitation {
         return acceptedAt;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 }

@@ -2,7 +2,7 @@ package com.warehouse.returning.infrastructure.adapter.primary.kafka;
 
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returning.api.event.ReturnPackageStatusChangedIntegrationEvent;
@@ -34,7 +34,7 @@ public class ReturnIntegrationListener {
         returnProcessingPort.applyProcessingStarted(new ApplyReturnProcessingStartedCommand(
                 event.eventId(), new ShipmentId(event.shipmentId().value()), returnShipmentId(event),
                 event.returnPackageId(),
-                new DepartmentId(event.departmentId().value()), new OperatorId(event.operatorId().value()),
+                new DepartmentId(event.departmentId().value()), new TenantId(event.operatorId().value()),
                 event.userId() == null ? null : new UserId(event.userId().value())));
     }
 
@@ -43,7 +43,7 @@ public class ReturnIntegrationListener {
         returnProcessingPort.applyCancelled(new ApplyReturnCancelledCommand(
                 event.eventId(), new ShipmentId(event.shipmentId().value()), returnShipmentId(event),
                 event.returnPackageId(),
-                new DepartmentId(event.departmentId().value()), new OperatorId(event.operatorId().value()),
+                new DepartmentId(event.departmentId().value()), new TenantId(event.operatorId().value()),
                 event.userId() == null ? null : new UserId(event.userId().value())));
     }
 
@@ -52,7 +52,7 @@ public class ReturnIntegrationListener {
         returnProcessingPort.applyCompleted(new ApplyReturnCompletedCommand(
                 event.eventId(), new ShipmentId(event.shipmentId().value()), returnShipmentId(event),
                 event.returnPackageId(),
-                new DepartmentId(event.departmentId().value()), new OperatorId(event.operatorId().value()),
+                new DepartmentId(event.departmentId().value()), new TenantId(event.operatorId().value()),
                 event.userId() == null ? null : new UserId(event.userId().value())));
     }
 

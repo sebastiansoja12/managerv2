@@ -3,7 +3,7 @@ package com.warehouse.billing.invoice.infrastructure.adapter.secondary;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceSellerServicePort;
 import com.warehouse.billing.invoice.domain.vo.InvoiceParty;
 import com.warehouse.billing.invoice.domain.vo.InvoiceSeller;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.dto.OperatorConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.OperatorDto;
@@ -17,10 +17,10 @@ public class InvoiceSellerServiceAdapter implements InvoiceSellerServicePort {
 
     private final OperatorApiService operatorApiService;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     public InvoiceSellerServiceAdapter(final OperatorApiService operatorApiService,
-                                       final OperatorContextProvider operatorContextProvider) {
+                                       final TenantContextProvider operatorContextProvider) {
         this.operatorApiService = operatorApiService;
         this.operatorContextProvider = operatorContextProvider;
     }

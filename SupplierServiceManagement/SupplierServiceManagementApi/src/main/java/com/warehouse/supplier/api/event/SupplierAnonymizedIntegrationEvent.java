@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
-import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
+import com.warehouse.commonassets.event.integration.context.TenantAwareContext;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
 import com.warehouse.commonassets.identificator.SupplierCode;
@@ -14,7 +14,7 @@ import java.time.Instant;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @IntegrationEventType(value = "supplier.anonymized", version = 1, topic = SupplierTopics.ANONYMIZED)
-public class SupplierAnonymizedIntegrationEvent extends OperatorAwareContext implements IntegrationEvent, IntegrationEventKey {
+public class SupplierAnonymizedIntegrationEvent extends TenantAwareContext implements IntegrationEvent, IntegrationEventKey {
 
     private final SupplierId supplierId;
 

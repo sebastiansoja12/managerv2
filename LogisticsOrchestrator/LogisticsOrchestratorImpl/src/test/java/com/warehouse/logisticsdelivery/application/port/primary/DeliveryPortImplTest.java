@@ -12,7 +12,7 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.VehicleId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.logisticsdelivery.application.port.primary.command.AssignDeliverySupplierCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CommentDeliveryStepCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.RegisterDeliveryAttemptCommand;
@@ -89,7 +89,7 @@ class DeliveryPortImplTest {
     private DeliveryRepository deliveryRepository;
     private ShipmentServicePort shipmentServicePort;
     private DomainEventPublisher domainEventPublisher;
-    private OperatorContextProvider operatorContextProvider;
+    private TenantContextProvider operatorContextProvider;
     private SignatureRepository signatureRepository;
     private DeliveryPortImpl deliveryPort;
 
@@ -98,7 +98,7 @@ class DeliveryPortImplTest {
         this.deliveryRepository = mock(DeliveryRepository.class);
         this.shipmentServicePort = mock(ShipmentServicePort.class);
         this.domainEventPublisher = mock(DomainEventPublisher.class);
-        this.operatorContextProvider = mock(OperatorContextProvider.class);
+        this.operatorContextProvider = mock(TenantContextProvider.class);
         this.signatureRepository = mock(SignatureRepository.class);
         final DeliveryFinder deliveryFinder = new DeliveryFinder(this.deliveryRepository);
         final DeliveryChangeService deliveryChangeService = new DeliveryChangeService(this.deliveryRepository,

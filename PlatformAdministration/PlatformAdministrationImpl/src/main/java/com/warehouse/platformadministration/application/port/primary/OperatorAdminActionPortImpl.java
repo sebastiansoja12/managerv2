@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.secondary.DepartmentAssignmentRunServicePort;
 import com.warehouse.platformadministration.application.port.secondary.OperatorServicePort;
 import com.warehouse.platformadministration.application.service.OperatorJobRegistry;
@@ -42,7 +42,7 @@ public class OperatorAdminActionPortImpl implements OperatorAdminActionPort {
     }
 
     @Override
-    public OperatorJobRun runJob(final OperatorId operatorId, final OperatorJobType jobType) {
+    public OperatorJobRun runJob(final TenantId operatorId, final OperatorJobType jobType) {
         final OperatorProfile operator = operatorServicePort.findProfile(operatorId)
                 .orElseThrow(() -> new OperatorNotFoundException(operatorId));
         if (!ACTIVE_STATUS.equals(operator.status())) {
@@ -57,7 +57,7 @@ public class OperatorAdminActionPortImpl implements OperatorAdminActionPort {
     }
 
     @Override
-    public List<DepartmentAssignmentRunView> findCourierAssignmentRuns(final OperatorId operatorId) {
+    public List<DepartmentAssignmentRunView> findCourierAssignmentRuns(final TenantId operatorId) {
         if (operatorServicePort.findProfile(operatorId).isEmpty()) {
             throw new OperatorNotFoundException(operatorId);
         }

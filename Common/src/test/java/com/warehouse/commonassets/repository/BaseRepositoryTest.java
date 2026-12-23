@@ -1,7 +1,7 @@
 package com.warehouse.commonassets.repository;
 
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.identificator.TenantId;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 
 class BaseRepositoryTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
 
     private EntityManager entityManager;
 
@@ -50,7 +50,7 @@ class BaseRepositoryTest {
 
     @Test
     void shouldRequireOperatorContextForCriteriaLookup() {
-        final OperatorContextProvider contextProvider = Optional::empty;
+        final TenantContextProvider contextProvider = Optional::empty;
         final BaseRepository<TestEntity> repository = new BaseRepository<>(entityManager, contextProvider);
 
         assertThrows(IllegalStateException.class, () -> repository.createCriteria(TestEntity.class));
@@ -60,7 +60,7 @@ class BaseRepositoryTest {
     void shouldFilterCriteriaByCurrentOperator() {
         final Predicate operatorPredicate = mock(Predicate.class);
         when(criteriaBuilder.equal(any(Path.class), any(Object.class))).thenReturn(operatorPredicate);
-        final OperatorContextProvider contextProvider = () -> Optional.of(new OperatorDetails(OPERATOR_ID, null, null));
+        final TenantContextProvider contextProvider = () -> Optional.of(new TenantDetails(OPERATOR_ID, null, null));
         final BaseRepository<TestEntity> repository = new BaseRepository<>(entityManager, contextProvider);
 
         final Criteria<TestEntity> criteria = repository.createCriteria(TestEntity.class);
@@ -70,6 +70,6 @@ class BaseRepositoryTest {
         verify(criteriaQuery).where(operatorPredicate);
     }
 
-    private static final class TestEntity extends BelongsToOperator {
+    private static final class TestEntity extends BelongsToTenant {
     }
 }

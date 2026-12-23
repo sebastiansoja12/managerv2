@@ -7,7 +7,7 @@ import com.warehouse.chat.application.port.secondary.ChatUserServicePort;
 import com.warehouse.chat.domain.vo.ChatParticipant;
 import com.warehouse.chat.domain.vo.ChatRecipient;
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 import java.util.List;
@@ -33,7 +33,7 @@ public class ChatUserServiceAdapter implements ChatUserServicePort {
     }
 
     @Override
-    public OperatorId currentOperatorId() {
+    public TenantId currentOperatorId() {
         return currentOperatorService.getCurrentOperatorId();
     }
 
@@ -41,7 +41,7 @@ public class ChatUserServiceAdapter implements ChatUserServicePort {
     public Optional<ChatRecipient> findRecipient(final UserId userId) {
         return Optional.ofNullable(userApiService.findById(userId))
                 .map(recipient -> new ChatRecipient(
-                        recipient.operatorId() == null ? null : OperatorId.of(recipient.operatorId().value()),
+                        recipient.operatorId() == null ? null : TenantId.of(recipient.operatorId().value()),
                         !Boolean.TRUE.equals(recipient.deleted())));
     }
 
@@ -54,7 +54,7 @@ public class ChatUserServiceAdapter implements ChatUserServicePort {
                         user.firstName(), user.lastName(),
                         user.departmentCode() == null ? null : new DepartmentCode(user.departmentCode()),
                         user.role(),
-                        user.operatorId() == null ? null : OperatorId.of(user.operatorId().value())))
+                        user.operatorId() == null ? null : TenantId.of(user.operatorId().value())))
                 .toList();
     }
 }

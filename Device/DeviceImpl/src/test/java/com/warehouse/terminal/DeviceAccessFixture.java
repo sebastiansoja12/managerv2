@@ -9,7 +9,7 @@ import java.time.Instant;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
@@ -24,7 +24,7 @@ final class DeviceAccessFixture {
     static final UserId OWNER_ID = new UserId(101L);
     static final UserId OTHER_USER_ID = new UserId(202L);
     static final DepartmentCode DEPARTMENT_CODE = new DepartmentCode("KT1");
-    static final OperatorId OPERATOR_ID = OperatorId.of(7L);
+    static final TenantId OPERATOR_ID = TenantId.of(7L);
     static final String PAIR_KEY = "pair-key";
 
     private DeviceAccessFixture() {

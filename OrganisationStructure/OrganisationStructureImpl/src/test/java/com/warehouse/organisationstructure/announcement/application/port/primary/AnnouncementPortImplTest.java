@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.announcement.application.port.primary;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.announcement.application.port.primary.command.PublishAnnouncementCommand;
 import com.warehouse.organisationstructure.announcement.application.port.primary.command.ReviseAnnouncementCommand;
 import com.warehouse.organisationstructure.announcement.application.port.primary.result.AnnouncementResult;
@@ -58,8 +58,8 @@ class AnnouncementPortImplTest {
     void shouldReturnOnlyAnnouncementsVisibleToCurrentUserOrderedBySeverity() {
         publish("Informacja", AnnouncementSeverity.INFO, Set.of());
         publish("Awaria", AnnouncementSeverity.CRITICAL, Set.of());
-        publish("Inny operator", AnnouncementSeverity.CRITICAL, Set.of(OperatorId.of(99L)));
-        audience.audience = Optional.of(new AnnouncementAudience(OperatorId.of(20L), "USER"));
+        publish("Inny operator", AnnouncementSeverity.CRITICAL, Set.of(TenantId.of(99L)));
+        audience.audience = Optional.of(new AnnouncementAudience(TenantId.of(20L), "USER"));
 
         final List<AnnouncementResult> visible = port.findVisible();
 
@@ -72,10 +72,10 @@ class AnnouncementPortImplTest {
         final AnnouncementResult announcement = publish("Stara treść", AnnouncementSeverity.INFO, Set.of());
 
         final AnnouncementResult revised = port.revise(new ReviseAnnouncementCommand(announcement.announcementId(),
-                draft("Nowa treść", AnnouncementSeverity.WARNING, Set.of(OperatorId.of(20L)))));
+                draft("Nowa treść", AnnouncementSeverity.WARNING, Set.of(TenantId.of(20L)))));
 
         assertThat(revised.announcementId()).isEqualTo(announcement.announcementId());
-        assertThat(revised.targetOperatorIds()).containsExactly(OperatorId.of(20L));
+        assertThat(revised.targetOperatorIds()).containsExactly(TenantId.of(20L));
         assertThat(repository.findById(announcement.announcementId()).orElseThrow().state().message())
                 .isEqualTo("Nowa treść");
     }
@@ -101,13 +101,13 @@ class AnnouncementPortImplTest {
 
     private AnnouncementResult publish(final String message,
                                        final AnnouncementSeverity severity,
-                                       final Set<OperatorId> operators) {
+                                       final Set<TenantId> operators) {
         return port.publish(new PublishAnnouncementCommand(draft(message, severity, operators)));
     }
 
     private AnnouncementDraft draft(final String message,
                                     final AnnouncementSeverity severity,
-                                    final Set<OperatorId> operators) {
+                                    final Set<TenantId> operators) {
         return new AnnouncementDraft(null, message, severity, null, null, operators, Set.of());
     }
 

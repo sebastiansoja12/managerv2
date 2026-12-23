@@ -3,7 +3,7 @@ package com.warehouse.terminal.domain.model;
 import java.time.Instant;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TeamId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.VehicleId;
@@ -18,12 +18,12 @@ public class OwnershipProfile {
     private String assignedRole;
     private Instant assignedAt;
     private Instant unassignedAt;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
     private DeviceAssignmentMode assignmentMode;
 
 	public OwnershipProfile(final Instant assignedAt, final String assignedRole, final DepartmentCode departmentCode,
 			final UserId previousUserId, final TeamId teamId, final Instant unassignedAt, final UserId userId,
-			final VehicleId vehicleId, final OperatorId operatorId, final DeviceAssignmentMode assignmentMode) {
+			final VehicleId vehicleId, final TenantId operatorId, final DeviceAssignmentMode assignmentMode) {
         this.assignedAt = assignedAt;
         this.assignedRole = assignedRole;
         this.departmentCode = departmentCode;
@@ -40,12 +40,12 @@ public class OwnershipProfile {
                                                        final UserId userId,
                                                        final DepartmentCode departmentCode,
                                                        final VehicleId vehicleId,
-                                                       final OperatorId operatorId) {
+                                                       final TenantId operatorId) {
         return new OwnershipProfile(Instant.now(), assignedRole, departmentCode, null, null, null, userId, null,
                 operatorId, DeviceAssignmentMode.PERSONAL);
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

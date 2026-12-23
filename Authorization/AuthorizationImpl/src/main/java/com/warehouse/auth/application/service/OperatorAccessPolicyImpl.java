@@ -2,7 +2,7 @@ package com.warehouse.auth.application.service;
 
 import com.warehouse.auth.application.port.secondary.OperatorSessionRepository;
 import com.warehouse.auth.application.port.secondary.OperatorStatusServicePort;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -20,7 +20,7 @@ public class OperatorAccessPolicyImpl implements OperatorAccessPolicy {
     }
 
     @Override
-    public boolean allowsAccess(final OperatorId operatorId, final Instant issuedAt, final boolean impersonation) {
+    public boolean allowsAccess(final TenantId operatorId, final Instant issuedAt, final boolean impersonation) {
         if (operatorId == null) {
             return true;
         }

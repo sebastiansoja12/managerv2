@@ -112,7 +112,7 @@ import com.warehouse.deliveryhandover.api.DeliveryHandoverApiService;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
 import com.warehouse.palletmanagement.api.PalletApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.supplier.api.SupplierApiService;
 import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
@@ -196,7 +196,7 @@ public class LogisticsConfiguration {
 	@Bean
 	public LogisticsService logisticsService(final DeliveryServicePort deliveryServicePort,
                                              final DepartmentServicePort departmentServicePort,
-                                             final OperatorContextProvider operatorContextProvider) {
+                                             final TenantContextProvider operatorContextProvider) {
 		return new LogisticsServiceImpl(deliveryServicePort, departmentServicePort, operatorContextProvider);
 	}
 
@@ -265,7 +265,7 @@ public class LogisticsConfiguration {
 
     @Bean
     public SupplierServicePort supplierServicePort(final SupplierApiService supplierApiService,
-                                                   final OperatorContextProvider operatorContextProvider) {
+                                                   final TenantContextProvider operatorContextProvider) {
         return new SupplierServiceAdapter(supplierApiService, operatorContextProvider);
     }
 

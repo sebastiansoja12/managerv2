@@ -4,13 +4,13 @@ import java.time.Instant;
 
 import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.identificator.ProcessId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 
 import jakarta.persistence.*;
 
 @MappedSuperclass
 @Access(AccessType.FIELD)
-public abstract class ProcessLogBaseEntity extends BelongsToOperator {
+public abstract class ProcessLogBaseEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(

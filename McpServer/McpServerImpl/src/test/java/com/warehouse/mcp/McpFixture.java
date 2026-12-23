@@ -10,7 +10,7 @@ import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -30,7 +30,7 @@ public final class McpFixture {
 
     public static CurrentUserProfile user(final String role) {
         return new CurrentUserProfile(new UserId(5L), "anna.kowalska", "Anna", "Kowalska", role, "KT1",
-                OperatorId.of(20L));
+                TenantId.of(20L));
     }
 
     public static ShipmentParty recipient() {

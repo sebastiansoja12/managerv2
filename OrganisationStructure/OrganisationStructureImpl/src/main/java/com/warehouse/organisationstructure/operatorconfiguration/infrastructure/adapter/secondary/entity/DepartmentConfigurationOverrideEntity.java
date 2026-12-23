@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DeliveryAreaMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.DepartmentWorkTransferMode;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.enumeration.UncoveredPostalCodePolicy;
@@ -17,7 +17,7 @@ import jakarta.persistence.Table;
 
 @Entity(name = "operatorconfiguration.DepartmentConfigurationOverrideEntity")
 @Table(name = "department_configuration_override")
-public class DepartmentConfigurationOverrideEntity extends BelongsToOperator {
+public class DepartmentConfigurationOverrideEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "department_id", nullable = false, updatable = false))

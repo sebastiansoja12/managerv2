@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operator.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operator.application.port.primary.command.CreateOperatorCommand;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
@@ -43,24 +43,24 @@ public class OperatorPortImpl implements OperatorPort {
     }
 
     @Override
-    public OperatorView getById(final OperatorId operatorId) {
+    public OperatorView getById(final TenantId operatorId) {
         return operatorService.getById(operatorId);
     }
 
     @Override
-    public boolean exists(final OperatorId operatorId) {
+    public boolean exists(final TenantId operatorId) {
         return operatorService.exists(operatorId);
     }
 
     @Override
-    public boolean isActive(final OperatorId operatorId) {
+    public boolean isActive(final TenantId operatorId) {
         return operatorService.isActive(operatorId);
     }
 
     @Override
-    public OperatorId create(final CreateOperatorCommand command) {
+    public TenantId create(final CreateOperatorCommand command) {
         operatorCommandValidator.validate(command);
-        final OperatorId operatorId = operatorIdAllocator.next();
+        final TenantId operatorId = operatorIdAllocator.next();
         final OperatorProvisioningDetails provisioningDetails = operatorProvisioningDetailsAssembler.assemble(command);
         final Operator operator = operatorFactory.create(operatorId, command.details(), provisioningDetails);
         operatorService.create(operator, command.configuration());
@@ -68,20 +68,20 @@ public class OperatorPortImpl implements OperatorPort {
     }
 
     @Override
-    public OperatorView update(final OperatorId operatorId, final UpdateOperatorCommand command) {
+    public OperatorView update(final TenantId operatorId, final UpdateOperatorCommand command) {
         operatorCommandValidator.validate(command);
         return operatorService.update(operatorId, command);
     }
 
     @Override
-    public Set<OperatorId> findAllActive() {
+    public Set<TenantId> findAllActive() {
         return operatorService.getAll().stream()
                 .map(view -> view.operator().operatorId())
                 .collect(Collectors.toSet());
     }
 
     @Override
-    public void assignRegisteringUser(final OperatorId operatorId, final UserId userId) {
+    public void assignRegisteringUser(final TenantId operatorId, final UserId userId) {
         operatorService.assignRegisteringUser(operatorId, userId);
     }
 }

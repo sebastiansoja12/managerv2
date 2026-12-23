@@ -3,8 +3,8 @@ package com.warehouse.mcpkey.configuration;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
-import com.warehouse.commonassets.repository.NoOperatorContextBaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.NoTenantContextBaseRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPortImpl;
 import com.warehouse.mcpkey.application.port.primary.McpKeyPort;
@@ -30,16 +30,16 @@ public class McpKeyConfiguration {
 
     @Bean
     public McpKeyRepository mcpKeyRepository(final EntityManager entityManager,
-                                             final OperatorContextProvider operatorContextProvider,
+                                             final TenantContextProvider operatorContextProvider,
                                              final CredentialCipher credentialCipher) {
         return new McpKeyRepositoryImpl(
                 new BaseRepository<McpKeyEntity>(entityManager, operatorContextProvider),
-                new NoOperatorContextBaseRepository<McpKeyEntity>(entityManager), credentialCipher);
+                new NoTenantContextBaseRepository<McpKeyEntity>(entityManager), credentialCipher);
     }
 
     @Bean
     public McpAccessRepository mcpAccessRepository(final EntityManager entityManager,
-                                                   final OperatorContextProvider operatorContextProvider) {
+                                                   final TenantContextProvider operatorContextProvider) {
         return new McpAccessRepositoryImpl(new BaseRepository<McpAccessEntity>(entityManager, operatorContextProvider));
     }
 

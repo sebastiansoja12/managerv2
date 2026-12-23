@@ -1,13 +1,13 @@
 package com.warehouse.deliverynetwork.domain.vo;
 
 import com.warehouse.commonassets.helper.FieldDifference;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.deliverynetwork.domain.enumeration.DeliveryNetworkAuditLogType;
 
 import java.util.List;
 import java.util.Objects;
 
-public record DeliveryNetworkAuditLog(OperatorId operatorId,
+public record DeliveryNetworkAuditLog(TenantId operatorId,
                                       DeliveryNetworkAuditLogType type,
                                       List<FieldDifference> changes) {
 

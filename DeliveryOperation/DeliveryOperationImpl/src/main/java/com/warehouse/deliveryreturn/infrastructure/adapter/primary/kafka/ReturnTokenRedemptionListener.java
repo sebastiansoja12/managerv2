@@ -3,10 +3,10 @@ package com.warehouse.deliveryreturn.infrastructure.adapter.primary.kafka;
 
 import org.springframework.stereotype.Component;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.process.ProcessHubEventPublisher;
@@ -19,17 +19,17 @@ public class ReturnTokenRedemptionListener {
 
     private final ProcessHubEventPublisher processHubEventPublisher;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     public ReturnTokenRedemptionListener(final ProcessHubEventPublisher processHubEventPublisher,
-                                         final OperatorContext operatorContext) {
+                                         final TenantContext operatorContext) {
         this.processHubEventPublisher = processHubEventPublisher;
         this.operatorContext = operatorContext;
     }
 
     @IntegrationEventListener(group = "delivery-operation-return-token-redemption")
     public void handle(final ReturnTokenRedemptionRecordedIntegrationEvent event) {
-        operatorContext.runAs(new OperatorId(event.operatorId().value()), () ->
+        operatorContext.runAs(new TenantId(event.operatorId().value()), () ->
                 processHubEventPublisher.publish(new ReturnTokenRedemptionCommunicationEvent(
                         new ProcessId(event.processId().value()),
                         ServiceType.RETURNING_TRACK_MANAGER,

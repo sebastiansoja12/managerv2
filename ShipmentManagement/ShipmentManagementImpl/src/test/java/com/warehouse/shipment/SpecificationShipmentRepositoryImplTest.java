@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.shipment.domain.vo.ShipmentListEntry;
 import com.warehouse.shipment.domain.vo.ShipmentSearchCriteria;
 import com.warehouse.shipment.infrastructure.adapter.secondary.SpecificationShipmentRepositoryImpl;
@@ -24,7 +24,7 @@ import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPe
 
 class SpecificationShipmentRepositoryImplTest {
 
-    private final OperatorFilteredRepository<ShipmentReadEntity> repository = mock(OperatorFilteredRepository.class);
+    private final TenantFilteredRepository<ShipmentReadEntity> repository = mock(TenantFilteredRepository.class);
     private final Criteria<ShipmentReadEntity> criteria = mock(Criteria.class, RETURNS_SELF);
     private final SpecificationShipmentRepositoryImpl specificationRepository =
             new SpecificationShipmentRepositoryImpl(repository, mock(ShipmentPersistenceMapper.class));

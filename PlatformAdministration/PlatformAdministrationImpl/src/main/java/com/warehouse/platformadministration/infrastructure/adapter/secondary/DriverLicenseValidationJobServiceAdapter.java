@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.secondary.OperatorJobServicePort;
 import com.warehouse.platformadministration.domain.enumeration.OperatorJobType;
 import com.warehouse.platformadministration.domain.vo.OperatorJobRun;
@@ -20,7 +20,7 @@ public class DriverLicenseValidationJobServiceAdapter implements OperatorJobServ
     }
 
     @Override
-    public OperatorJobRun run(final OperatorId operatorId) {
+    public OperatorJobRun run(final TenantId operatorId) {
         return new OperatorJobRun(jobType(), false, supplierValidityApiService.invalidateDriverLicenses(operatorId),
                 null);
     }

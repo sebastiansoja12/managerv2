@@ -2,7 +2,7 @@ package com.warehouse.deliverynetwork.domain.service;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.deliverynetwork.domain.enumeration.DepartmentStatus;
 import com.warehouse.deliverynetwork.domain.enumeration.DepartmentType;
 import com.warehouse.deliverynetwork.domain.exception.DeliveryPathNotFoundException;
@@ -191,7 +191,7 @@ class DeliveryPathFinderTest {
     }
 
     private static DeliveryNetwork network(final DepartmentConnection... connections) {
-        return new DeliveryNetwork(OperatorId.of(10L), Set.of(connections));
+        return new DeliveryNetwork(TenantId.of(10L), Set.of(connections));
     }
 
     private static DepartmentConnection connection(final Long firstDepartmentId, final Long secondDepartmentId) {

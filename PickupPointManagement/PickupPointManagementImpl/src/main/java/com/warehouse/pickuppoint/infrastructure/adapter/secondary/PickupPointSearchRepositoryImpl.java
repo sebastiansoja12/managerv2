@@ -1,7 +1,7 @@
 package com.warehouse.pickuppoint.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.pickuppoint.application.port.primary.command.SearchPickupPointsCommand;
 import com.warehouse.pickuppoint.application.port.secondary.PickupPointSearchItem;
 import com.warehouse.pickuppoint.application.port.secondary.PickupPointSearchPage;
@@ -18,9 +18,9 @@ import java.util.stream.Stream;
 
 public class PickupPointSearchRepositoryImpl implements PickupPointSearchRepository {
 
-    private final OperatorFilteredRepository<PickupPointReadEntity> repository;
+    private final TenantFilteredRepository<PickupPointReadEntity> repository;
 
-    public PickupPointSearchRepositoryImpl(final OperatorFilteredRepository<PickupPointReadEntity> repository) {
+    public PickupPointSearchRepositoryImpl(final TenantFilteredRepository<PickupPointReadEntity> repository) {
         this.repository = repository;
     }
 

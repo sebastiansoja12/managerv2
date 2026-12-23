@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.organisationstructure.department.domain.model.Department;
 import com.warehouse.organisationstructure.department.domain.vo.DepartmentSnapshot;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.secondary.DepartmentReadRepositoryImpl;
@@ -17,10 +17,10 @@ public class DepartmentSyncServiceImpl implements DepartmentSyncService {
 
     private final DepartmentReadRepositoryImpl departmentReadRepositoryImpl;
 
-    private final OperatorFilteredRepository<DepartmentEntity> departmentRepository;
+    private final TenantFilteredRepository<DepartmentEntity> departmentRepository;
 
     public DepartmentSyncServiceImpl(final DepartmentReadRepositoryImpl departmentReadRepositoryImpl,
-                                     final OperatorFilteredRepository<DepartmentEntity> departmentRepository) {
+                                     final TenantFilteredRepository<DepartmentEntity> departmentRepository) {
         this.departmentReadRepositoryImpl = departmentReadRepositoryImpl;
         this.departmentRepository = departmentRepository;
     }

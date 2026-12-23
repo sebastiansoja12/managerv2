@@ -16,11 +16,11 @@ import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.ObjectMapper;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.UserApiService;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.searchobject.SpecificationRepository;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentCapacityApiService;
@@ -213,7 +213,7 @@ public class ShipmentConfiguration {
     @Bean
     public ShipmentDepartmentResolutionService shipmentDepartmentResolutionService(
             final PickupPointServicePort pickupPointServicePort,
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContextProvider operatorContextProvider,
             final DestinationDepartmentResolver shipmentDestinationDepartmentResolver,
             final ShipmentReadModelRepository shipmentReadModelRepository,
             final DepartmentServicePort departmentServicePort) {
@@ -385,7 +385,7 @@ public class ShipmentConfiguration {
 
     @Bean
     public CurrentDepartmentCodePort currentDepartmentCodePort(
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContextProvider operatorContextProvider,
             final DepartmentServicePort departmentServicePort) {
         return new OperatorContextDepartmentCodeAdapter(operatorContextProvider, departmentServicePort);
     }
@@ -398,7 +398,7 @@ public class ShipmentConfiguration {
 	@Bean
 	public ShipmentApiService shipmentApiService(final ShipmentPort shipmentPort,
                                                 final ShipmentApiServiceMapper shipmentApiServiceMapper,
-                                                final OperatorContext operatorContext) {
+                                                final TenantContext operatorContext) {
 		return new ShipmentApiServiceAdapter(shipmentPort, shipmentApiServiceMapper, operatorContext);
 	}
 
@@ -410,7 +410,7 @@ public class ShipmentConfiguration {
 
     @Bean
     public ShipmentStatisticsRepository shipmentStatisticsRepository(
-            final OperatorFilteredRepository<ShipmentReadEntity> repository) {
+            final TenantFilteredRepository<ShipmentReadEntity> repository) {
         return new ShipmentStatisticsRepositoryImpl(repository);
     }
 
@@ -532,8 +532,8 @@ public class ShipmentConfiguration {
 	}
 
 	@Bean
-	public ShipmentRepository shipmentRepository(final OperatorFilteredRepository<ShipmentEntity> repository,
-                                                 final NoOperatorContextRepository<ShipmentEntity> noOperatorContextRepository,
+	public ShipmentRepository shipmentRepository(final TenantFilteredRepository<ShipmentEntity> repository,
+                                                 final NoTenantContextRepository<ShipmentEntity> noOperatorContextRepository,
                                                  final ShipmentPersistenceMapper persistenceMapper) {
 		LOGGER_FACTORY.getLogger(ShipmentConfiguration.class).warn("Using Shipment repository");
 		return new ShipmentRepositoryImpl(repository, noOperatorContextRepository, persistenceMapper);
@@ -541,7 +541,7 @@ public class ShipmentConfiguration {
 
 	@Bean
 	public ShipmentReadModelRepository shipmentReadModelRepository(
-			final OperatorFilteredRepository<ShipmentReadEntity> repository,
+			final TenantFilteredRepository<ShipmentReadEntity> repository,
             final ShipmentPersistenceMapper persistenceMapper) {
 		LOGGER_FACTORY.getLogger(ShipmentConfiguration.class).warn("Using Shipment read model repository");
 		return new ShipmentReadModelRepositoryImpl(repository, persistenceMapper);
@@ -571,7 +571,7 @@ public class ShipmentConfiguration {
 
 	@Bean
 	public SpecificationRepository<ShipmentSearchCriteria, ShipmentListEntry> specificationShipmentRepository(
-			final OperatorFilteredRepository<ShipmentReadEntity> repository,
+			final TenantFilteredRepository<ShipmentReadEntity> repository,
             final ShipmentPersistenceMapper persistenceMapper) {
 		return new SpecificationShipmentRepositoryImpl(repository, persistenceMapper);
 	}

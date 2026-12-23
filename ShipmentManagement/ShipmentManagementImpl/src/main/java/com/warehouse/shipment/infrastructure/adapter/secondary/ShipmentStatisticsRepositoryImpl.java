@@ -4,7 +4,7 @@ import com.warehouse.commonassets.enumeration.Currency;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.model.Money;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.shipment.application.port.primary.result.DailyShipmentCount;
 import com.warehouse.shipment.application.port.primary.result.ShipmentDeliveryFigures;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRegistrationFigures;
@@ -25,9 +25,9 @@ public class ShipmentStatisticsRepositoryImpl implements ShipmentStatisticsRepos
     private static final List<ShipmentStatus> NOT_REGISTERED_STATUSES = List.of(ShipmentStatus.PLANNED,
             ShipmentStatus.CANCELED);
 
-    private final OperatorFilteredRepository<ShipmentReadEntity> repository;
+    private final TenantFilteredRepository<ShipmentReadEntity> repository;
 
-    public ShipmentStatisticsRepositoryImpl(final OperatorFilteredRepository<ShipmentReadEntity> repository) {
+    public ShipmentStatisticsRepositoryImpl(final TenantFilteredRepository<ShipmentReadEntity> repository) {
         this.repository = repository;
     }
 

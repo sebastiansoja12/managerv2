@@ -7,7 +7,7 @@ import com.warehouse.commonassets.enumeration.Currency;
 import com.warehouse.commonassets.identificator.InvoiceId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.CollectionTable;
@@ -36,7 +36,7 @@ import java.util.UUID;
         @UniqueConstraint(name = "uq_invoices_price_quote_type", columnNames = {"operator_id", "price_quote_id", "type"}),
         @UniqueConstraint(name = "uq_invoices_operator_number", columnNames = {"operator_id", "number"})
 })
-public class InvoiceEntity extends BelongsToOperator {
+public class InvoiceEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id"))

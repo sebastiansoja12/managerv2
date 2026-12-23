@@ -6,12 +6,12 @@ import com.warehouse.billing.payment.infrastructure.adapter.secondary.entity.Lat
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.entity.PaymentEntity;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.mapper.PaymentPersistenceMapper;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.NoOperatorContextBaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.NoTenantContextBaseRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import jakarta.persistence.EntityManager;
 import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -25,26 +25,26 @@ import java.util.Optional;
 @EntityScan(basePackageClasses = PaymentEntity.class)
 public class PaymentPersistenceTestConfiguration {
 
-    public static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    public static final TenantId OPERATOR_ID = TenantId.of(10L);
 
     @Bean
-    public OperatorContextProvider operatorContextProvider() {
-        return () -> Optional.of(new OperatorDetails(OPERATOR_ID, new UserId(7L), new DepartmentId(100L)));
+    public TenantContextProvider operatorContextProvider() {
+        return () -> Optional.of(new TenantDetails(OPERATOR_ID, new UserId(7L), new DepartmentId(100L)));
     }
 
     @Bean
     public PaymentRepository paymentRepository(final EntityManager entityManager,
-                                               final OperatorContextProvider operatorContextProvider) {
+                                               final TenantContextProvider operatorContextProvider) {
         return new PaymentRepositoryImpl(new BaseRepository<PaymentEntity>(entityManager, operatorContextProvider),
-                new NoOperatorContextBaseRepository<>(entityManager), new PaymentPersistenceMapper());
+                new NoTenantContextBaseRepository<>(entityManager), new PaymentPersistenceMapper());
     }
 
     @Bean
     public LateChargeRefundRepository lateChargeRefundRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new LateChargeRefundRepositoryImpl(
                 new BaseRepository<LateChargeRefundEntity>(entityManager, operatorContextProvider),
-                new NoOperatorContextBaseRepository<>(entityManager));
+                new NoTenantContextBaseRepository<>(entityManager));
     }
 }

@@ -12,7 +12,7 @@ import com.warehouse.auth.domain.vo.Impersonation;
 import com.warehouse.auth.application.port.primary.result.ImpersonationSession;
 import com.warehouse.auth.application.port.primary.command.LoginRequest;
 import com.warehouse.auth.application.port.primary.result.PlatformOwnerAuthentication;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -97,7 +97,7 @@ public class PlatformOwnerAuthenticationPortImpl implements PlatformOwnerAuthent
     }
 
     @Override
-    public boolean isImpersonationActive(final Impersonation impersonation, final OperatorId operatorId) {
+    public boolean isImpersonationActive(final Impersonation impersonation, final TenantId operatorId) {
         return impersonation != null
                 && isActive(impersonation.platformOwnerId())
                 && impersonationConsentPort.isGranted(impersonation.consentId(), impersonation.platformOwnerId(),
@@ -105,7 +105,7 @@ public class PlatformOwnerAuthenticationPortImpl implements PlatformOwnerAuthent
     }
 
     @Override
-    public ImpersonationSession startImpersonation(final PlatformOwnerId platformOwnerId, final OperatorId operatorId) {
+    public ImpersonationSession startImpersonation(final PlatformOwnerId platformOwnerId, final TenantId operatorId) {
         final PlatformOwner platformOwner = getPlatformOwner(platformOwnerId);
         final OrganizationUser user = userRepository.findActiveSuperadmin(operatorId)
                 .orElseThrow(() -> new IllegalStateException("Operator " + operatorId + " has no active superadmin"));

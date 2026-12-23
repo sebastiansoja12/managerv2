@@ -1,10 +1,10 @@
 package com.warehouse.organisationstructure.department.api.event;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
-public record OperatorInitialDepartmentCreateEvent(OperatorId operatorId,
+public record OperatorInitialDepartmentCreateEvent(TenantId operatorId,
                                                    UserId adminUserId,
                                                    DepartmentCode departmentCode,
                                                    String companyName,

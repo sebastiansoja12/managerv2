@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.model.DeviceActivationCode;
 import com.warehouse.terminal.domain.port.secondary.DeviceActivationCodeRepository;
@@ -63,7 +63,7 @@ public class DeviceActivationCodeRepositoryImpl implements DeviceActivationCodeR
                 new DeviceActivationCodeId(entity.getActivationCodeId()),
                 entity.getDeviceId(),
                 entity.getUserId() != null ? new UserId(entity.getUserId()) : null,
-                entity.getOperatorId() != null ? OperatorId.of(entity.getOperatorId()) : null,
+                entity.getOperatorId() != null ? TenantId.of(entity.getOperatorId()) : null,
                 entity.getDepartmentCode() != null ? new DepartmentCode(entity.getDepartmentCode()) : null,
                 entity.getCodeHash(),
                 entity.getCreatedAt(),

@@ -1,6 +1,6 @@
 package com.warehouse.shipment.infrastructure.adapter.primary.kafka;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.reroute.api.event.ShipmentRerouteRequestedIntegrationEvent;
@@ -20,12 +20,12 @@ public class ShipmentRerouteIntegrationListener {
 
     private final ShipmentPort shipmentPort;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     private final ShipmentRerouteEventMapper mapper;
 
     public ShipmentRerouteIntegrationListener(final ShipmentPort shipmentPort,
-                                              final OperatorContext operatorContext) {
+                                              final TenantContext operatorContext) {
         this.shipmentPort = shipmentPort;
         this.operatorContext = operatorContext;
         this.mapper = new ShipmentRerouteEventMapper();

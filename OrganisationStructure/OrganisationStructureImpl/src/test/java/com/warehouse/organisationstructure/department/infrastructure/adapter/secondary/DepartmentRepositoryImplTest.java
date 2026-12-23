@@ -15,7 +15,7 @@ import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.organisationstructure.department.application.port.secondary.DepartmentReadRepository;
 import com.warehouse.organisationstructure.department.domain.enumeration.DepartmentType;
 import com.warehouse.organisationstructure.department.domain.model.Department;
@@ -30,7 +30,7 @@ import com.warehouse.organisationstructure.department.infrastructure.adapter.sec
 class DepartmentRepositoryImplTest {
 
     @Mock
-    private OperatorFilteredRepository<DepartmentEntity> repository;
+    private TenantFilteredRepository<DepartmentEntity> repository;
 
     @Mock
     private DepartmentReadRepository<DepartmentReadEntity> readRepository;

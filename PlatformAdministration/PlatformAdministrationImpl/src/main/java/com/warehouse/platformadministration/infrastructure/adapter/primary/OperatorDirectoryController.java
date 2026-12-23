@@ -3,7 +3,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.primary;
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.primary.OperatorDirectoryPort;
@@ -44,7 +44,7 @@ public class OperatorDirectoryController {
 
     @GetMapping("/users")
     public ResponseEntity<List<OperatorUserResponse>> findUsers(@PathVariable @Positive final Long operatorId) {
-        return ResponseEntity.ok(operatorDirectoryPort.findUsers(OperatorId.of(operatorId))
+        return ResponseEntity.ok(operatorDirectoryPort.findUsers(TenantId.of(operatorId))
                 .stream()
                 .map(OperatorDirectoryResponseMapper::toResponse)
                 .toList());
@@ -53,14 +53,14 @@ public class OperatorDirectoryController {
     @PostMapping("/users")
     public ResponseEntity<ValueResponse<Long>> createUser(@PathVariable @Positive final Long operatorId,
                                                           @Valid @RequestBody final CreateOperatorUserRequest request) {
-        final UserId userId = operatorDirectoryPort.createUser(OperatorId.of(operatorId),
+        final UserId userId = operatorDirectoryPort.createUser(TenantId.of(operatorId),
                 OperatorDirectoryRequestMapper.toCommand(request));
         return ResponseEntity.status(HttpStatus.CREATED).body(new ValueResponse<>(userId.value()));
     }
 
     @GetMapping("/departments")
     public ResponseEntity<List<OperatorDepartmentResponse>> findDepartments(@PathVariable @Positive final Long operatorId) {
-        return ResponseEntity.ok(operatorDirectoryPort.findDepartments(OperatorId.of(operatorId))
+        return ResponseEntity.ok(operatorDirectoryPort.findDepartments(TenantId.of(operatorId))
                 .stream()
                 .map(OperatorDirectoryResponseMapper::toResponse)
                 .toList());
@@ -70,14 +70,14 @@ public class OperatorDirectoryController {
     public ResponseEntity<ValueResponse<String>> createDepartment(
             @PathVariable @Positive final Long operatorId,
             @Valid @RequestBody final CreateOperatorDepartmentRequest request) {
-        final DepartmentCode departmentCode = operatorDirectoryPort.createDepartment(OperatorId.of(operatorId),
+        final DepartmentCode departmentCode = operatorDirectoryPort.createDepartment(TenantId.of(operatorId),
                 OperatorDirectoryRequestMapper.toCommand(request));
         return ResponseEntity.status(HttpStatus.CREATED).body(new ValueResponse<>(departmentCode.getValue()));
     }
 
     @GetMapping("/couriers")
     public ResponseEntity<List<OperatorCourierResponse>> findCouriers(@PathVariable @Positive final Long operatorId) {
-        return ResponseEntity.ok(operatorDirectoryPort.findCouriers(OperatorId.of(operatorId))
+        return ResponseEntity.ok(operatorDirectoryPort.findCouriers(TenantId.of(operatorId))
                 .stream()
                 .map(OperatorDirectoryResponseMapper::toResponse)
                 .toList());
@@ -87,7 +87,7 @@ public class OperatorDirectoryController {
     public ResponseEntity<ValueResponse<String>> createCourier(
             @PathVariable @Positive final Long operatorId,
             @Valid @RequestBody final CreateOperatorCourierRequest request) {
-        final SupplierCode supplierCode = operatorDirectoryPort.createCourier(OperatorId.of(operatorId),
+        final SupplierCode supplierCode = operatorDirectoryPort.createCourier(TenantId.of(operatorId),
                 OperatorDirectoryRequestMapper.toCommand(request));
         return ResponseEntity.status(HttpStatus.CREATED).body(new ValueResponse<>(supplierCode.value()));
     }

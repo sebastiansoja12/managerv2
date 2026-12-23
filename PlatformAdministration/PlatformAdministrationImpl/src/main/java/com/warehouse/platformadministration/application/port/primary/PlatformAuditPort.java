@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.command.RecordAuditedRequestCommand;
 import com.warehouse.platformadministration.domain.model.PlatformAuditEntry;
 
@@ -10,5 +10,5 @@ public interface PlatformAuditPort {
 
     void record(final RecordAuditedRequestCommand command);
 
-    List<PlatformAuditEntry> findLatest(final OperatorId operatorId, final int limit);
+    List<PlatformAuditEntry> findLatest(final TenantId operatorId, final int limit);
 }

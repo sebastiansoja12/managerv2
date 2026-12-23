@@ -7,7 +7,7 @@ import com.warehouse.billing.pricing.domain.vo.PriceListSnapshot;
 import com.warehouse.billing.pricing.domain.vo.SizeClass;
 import com.warehouse.billing.pricing.domain.vo.WeightBand;
 import com.warehouse.commonassets.enumeration.Currency;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceListId;
 
 import java.math.BigDecimal;
@@ -20,7 +20,7 @@ public class PriceList {
 
     private final PriceListId id;
 
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
 
     private Currency currency;
 
@@ -38,7 +38,7 @@ public class PriceList {
 
     private Instant updatedAt;
 
-    public PriceList(final PriceListId id, final OperatorId operatorId, final Currency currency,
+    public PriceList(final PriceListId id, final TenantId operatorId, final Currency currency,
                      final List<SizeClass> sizeClasses, final List<WeightBand> weightBands,
                      final Map<ServiceLevel, BigDecimal> serviceLevelMultipliers,
                      final Map<DeliveryOption, BigDecimal> deliveryOptionSurcharges,
@@ -82,7 +82,7 @@ public class PriceList {
         return id;
     }
 
-    public OperatorId operatorId() {
+    public TenantId operatorId() {
         return operatorId;
     }
 

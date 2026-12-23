@@ -2,7 +2,7 @@ package com.warehouse.returning.domain.model;
 
 import com.warehouse.commonassets.enumeration.ReturnStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
@@ -22,13 +22,13 @@ public class ReturnPackage {
     private DepartmentId returnedDepartmentId;
     private UserId assignedTo;
     private UserId processedBy;
-    private OperatorId operatorId;
+    private TenantId operatorId;
     private ReasonCode reasonCode;
     private Instant createdAt;
     private Instant updatedAt;
 
 	public ReturnPackage(final DepartmentId assignedDepartmentId, final UserId assignedTo,
-			final OperatorId operatorId, final UserId processedBy, final String reason, final ReasonCode reasonCode,
+			final TenantId operatorId, final UserId processedBy, final String reason, final ReasonCode reasonCode,
 			final DepartmentId returnedDepartmentId, final ReturnPackageId returnPackageId,
             final ReturnToken returnToken, final ShipmentId shipmentId) {
         validateCreationData(assignedDepartmentId, assignedTo, reason, reasonCode, shipmentId);
@@ -101,7 +101,7 @@ public class ReturnPackage {
         return createdAt;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

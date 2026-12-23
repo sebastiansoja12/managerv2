@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operator.infrastructure.adapter.primary.mapper;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.api.dto.OperatorDto;
 import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
 import com.warehouse.organisationstructure.api.dto.OperatorStatusDto;
@@ -39,7 +39,7 @@ public final class OperatorResponseMapper {
         );
     }
 
-    public static OperatorIdDto toDtoId(final OperatorId operatorId) {
+    public static OperatorIdDto toDtoId(final TenantId operatorId) {
         return new OperatorIdDto(operatorId.value());
     }
 

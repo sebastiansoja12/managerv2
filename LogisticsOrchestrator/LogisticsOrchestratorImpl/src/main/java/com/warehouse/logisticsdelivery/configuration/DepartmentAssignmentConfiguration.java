@@ -1,8 +1,8 @@
 package com.warehouse.logisticsdelivery.configuration;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.logisticsdelivery.api.DepartmentAssignmentApiService;
 import com.warehouse.logisticsdelivery.application.listener.DepartmentAssignmentRunListener;
@@ -87,7 +87,7 @@ public class DepartmentAssignmentConfiguration {
     @Bean
     public BaseRepository<DepartmentAssignmentRunEntity> departmentAssignmentRunEntityRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
@@ -124,8 +124,8 @@ public class DepartmentAssignmentConfiguration {
     @Bean
     public AssignmentRunExecutionServicePort assignmentRunExecutionServicePort(
             @Qualifier("courierAssignmentTaskExecutor") final TaskExecutor taskExecutor,
-            final OperatorContext operatorContext,
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContext operatorContext,
+            final TenantContextProvider operatorContextProvider,
             final ObjectProvider<DepartmentAssignmentPort> departmentAssignmentPort) {
         return new AssignmentRunExecutionServiceAdapter(taskExecutor, operatorContext, operatorContextProvider,
                 departmentAssignmentPort);
@@ -173,7 +173,7 @@ public class DepartmentAssignmentConfiguration {
     @Bean
     public DepartmentAssignmentApiService departmentAssignmentApiService(
             final DepartmentAssignmentPort departmentAssignmentPort,
-            final OperatorContext operatorContext) {
+            final TenantContext operatorContext) {
         return new DepartmentAssignmentApiServiceAdapter(departmentAssignmentPort, operatorContext,
                 new DepartmentAssignmentRunApiMapper());
     }

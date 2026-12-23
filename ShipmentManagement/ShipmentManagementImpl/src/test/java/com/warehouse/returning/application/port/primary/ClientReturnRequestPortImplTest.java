@@ -22,11 +22,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.ReturnStatus;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
@@ -63,7 +63,7 @@ import com.warehouse.returning.domain.vo.ReturnToken;
 class ClientReturnRequestPortImplTest {
 
     private static final Instant NOW = Instant.parse("2026-12-09T10:00:00Z");
-    private static final OperatorId OPERATOR = new OperatorId(7L);
+    private static final TenantId OPERATOR = new TenantId(7L);
     private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("MGR-RET-1");
     private static final ShipmentId SHIPMENT_ID = new ShipmentId(5L);
     private static final ShipmentId RETURN_SHIPMENT_ID = new ShipmentId(6L);
@@ -89,7 +89,7 @@ class ClientReturnRequestPortImplTest {
             codes, new ReturnRequestCodeIssuer(codes, factory, POLICY, events, clock),
             new ClientReturnRegistrar(new ReturnRequestCodeRedeemer(codes, POLICY), returnCreation, shipments, events,
                     clock),
-            new OperatorContext(), clock);
+            new TenantContext(), clock);
 
     @Test
     void shouldSendCodeToRecipientEmailOnFile() {

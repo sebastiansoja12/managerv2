@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.command.StartReadModelRebuildCommand;
 import com.warehouse.platformadministration.application.port.secondary.OperatorServicePort;
 import com.warehouse.platformadministration.application.port.secondary.ReadModelRebuildServicePort;
@@ -38,7 +38,7 @@ public class ReadModelRebuildPortImpl implements ReadModelRebuildPort {
     }
 
     @Override
-    public ReadModelRebuildJob start(final OperatorId operatorId, final StartReadModelRebuildCommand command) {
+    public ReadModelRebuildJob start(final TenantId operatorId, final StartReadModelRebuildCommand command) {
         requireOperator(operatorId);
         validate(command);
         final ReadModelRebuildJob job = readModelRebuildServicePort.start(operatorId, command);
@@ -54,7 +54,7 @@ public class ReadModelRebuildPortImpl implements ReadModelRebuildPort {
     }
 
     @Override
-    public List<ReadModelRebuildJob> findLatest(final OperatorId operatorId) {
+    public List<ReadModelRebuildJob> findLatest(final TenantId operatorId) {
         requireOperator(operatorId);
         return readModelRebuildServicePort.findLatest(operatorId, LATEST_JOBS_LIMIT);
     }
@@ -71,7 +71,7 @@ public class ReadModelRebuildPortImpl implements ReadModelRebuildPort {
         }
     }
 
-    private void requireOperator(final OperatorId operatorId) {
+    private void requireOperator(final TenantId operatorId) {
         if (operatorServicePort.findScope(operatorId).isEmpty()) {
             throw new OperatorNotFoundException(operatorId);
         }

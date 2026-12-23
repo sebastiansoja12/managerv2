@@ -1,7 +1,7 @@
 package com.warehouse.shipment.application.port.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public interface OperatorServicePort {
-    boolean isActive(final OperatorId operatorId);
+    boolean isActive(final TenantId operatorId);
 }

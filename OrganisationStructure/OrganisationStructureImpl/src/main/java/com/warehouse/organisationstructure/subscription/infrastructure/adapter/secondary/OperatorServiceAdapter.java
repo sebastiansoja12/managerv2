@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.subscription.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.subscription.application.port.secondary.OperatorServicePort;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 
@@ -13,7 +13,7 @@ public class OperatorServiceAdapter implements OperatorServicePort {
     }
 
     @Override
-    public boolean exists(final OperatorId operatorId) {
+    public boolean exists(final TenantId operatorId) {
         return operatorApiService.exists(operatorId);
     }
 }

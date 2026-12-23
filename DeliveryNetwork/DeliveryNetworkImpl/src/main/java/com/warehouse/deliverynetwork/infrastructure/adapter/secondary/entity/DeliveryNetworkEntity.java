@@ -1,6 +1,6 @@
 package com.warehouse.deliverynetwork.infrastructure.adapter.secondary.entity;
 
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -25,7 +25,7 @@ import java.util.Set;
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_delivery_network_operator",
                 columnNames = "operator_id"))
-public class DeliveryNetworkEntity extends BelongsToOperator {
+public class DeliveryNetworkEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "delivery_network_id", nullable = false))

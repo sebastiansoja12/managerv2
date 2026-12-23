@@ -2,7 +2,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.OperatorAccessPort;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.OperatorAccessResponse;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.mapper.PlatformSystemResponseMapper;
@@ -32,12 +32,12 @@ public class OperatorAccessController {
     public ResponseEntity<OperatorAccessResponse> findAccess(@PathVariable @Positive final Long operatorId) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(PlatformSystemResponseMapper.toResponse(operatorAccessPort.findAccess(OperatorId.of(operatorId))));
+                .body(PlatformSystemResponseMapper.toResponse(operatorAccessPort.findAccess(TenantId.of(operatorId))));
     }
 
     @PostMapping("/sessions/revoke")
     public ResponseEntity<Void> revokeSessions(@PathVariable @Positive final Long operatorId) {
-        operatorAccessPort.revokeSessions(OperatorId.of(operatorId));
+        operatorAccessPort.revokeSessions(TenantId.of(operatorId));
         return ResponseEntity.noContent().build();
     }
 }

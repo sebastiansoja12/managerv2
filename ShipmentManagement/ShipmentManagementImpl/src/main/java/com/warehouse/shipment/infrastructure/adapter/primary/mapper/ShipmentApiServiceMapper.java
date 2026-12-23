@@ -8,7 +8,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
@@ -89,7 +89,7 @@ public class ShipmentApiServiceMapper {
         );
     }
 
-    public ShipmentPaymentReferenceDto mapPaymentReference(final OperatorId operatorId, final ShipmentResult shipment) {
+    public ShipmentPaymentReferenceDto mapPaymentReference(final TenantId operatorId, final ShipmentResult shipment) {
         return new ShipmentPaymentReferenceDto(operatorId,
                 shipment.snapshot().paymentState() == null
                         ? null : PaymentStateDto.valueOf(shipment.snapshot().paymentState().name()),

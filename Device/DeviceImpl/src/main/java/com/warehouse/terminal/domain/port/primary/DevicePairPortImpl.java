@@ -6,7 +6,7 @@ import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -59,7 +59,7 @@ public class DevicePairPortImpl implements DevicePairPort {
 
     private final DeviceActivationService deviceActivationService;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     public DevicePairPortImpl(final DeviceGenericService deviceGenericService,
                               final UserService userService,
@@ -67,7 +67,7 @@ public class DevicePairPortImpl implements DevicePairPort {
                               final DeviceVersionService deviceVersionService,
                               final DevicePairValidationService devicePairValidationService,
                               final DeviceActivationService deviceActivationService,
-                              final OperatorContext operatorContext) {
+                              final TenantContext operatorContext) {
         this.deviceGenericService = deviceGenericService;
         this.userService = userService;
         this.devicePairService = devicePairService;

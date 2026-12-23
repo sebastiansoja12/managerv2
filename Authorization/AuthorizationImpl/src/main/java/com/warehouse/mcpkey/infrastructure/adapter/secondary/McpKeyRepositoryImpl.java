@@ -2,8 +2,8 @@ package com.warehouse.mcpkey.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.McpKeyId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.mcpkey.application.port.secondary.McpKeyRepository;
 import com.warehouse.mcpkey.domain.model.McpKey;
 import com.warehouse.mcpkey.domain.vo.McpKeySecret;
@@ -15,12 +15,12 @@ import java.util.Optional;
 
 public class McpKeyRepositoryImpl implements McpKeyRepository {
 
-    private final OperatorFilteredRepository<McpKeyEntity> repository;
+    private final TenantFilteredRepository<McpKeyEntity> repository;
     private final CredentialCipher credentialCipher;
-    private final NoOperatorContextRepository<McpKeyEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<McpKeyEntity> noOperatorContextRepository;
 
-    public McpKeyRepositoryImpl(final OperatorFilteredRepository<McpKeyEntity> repository,
-                                final NoOperatorContextRepository<McpKeyEntity> noOperatorContextRepository,
+    public McpKeyRepositoryImpl(final TenantFilteredRepository<McpKeyEntity> repository,
+                                final NoTenantContextRepository<McpKeyEntity> noOperatorContextRepository,
                                 final CredentialCipher credentialCipher) {
         this.repository = repository;
         this.credentialCipher = credentialCipher;

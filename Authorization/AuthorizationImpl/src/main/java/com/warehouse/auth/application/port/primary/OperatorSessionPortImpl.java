@@ -1,7 +1,7 @@
 package com.warehouse.auth.application.port.primary;
 
 import com.warehouse.auth.application.port.secondary.OperatorSessionRepository;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,12 +22,12 @@ public class OperatorSessionPortImpl implements OperatorSessionPort {
     }
 
     @Override
-    public long countActiveSessions(final OperatorId operatorId) {
+    public long countActiveSessions(final TenantId operatorId) {
         return operatorSessionRepository.countActiveRefreshTokens(operatorId, Instant.now(clock));
     }
 
     @Override
-    public void revokeSessions(final OperatorId operatorId) {
+    public void revokeSessions(final TenantId operatorId) {
         final Instant revokedAt = Instant.now(clock);
         operatorSessionRepository.markSessionsRevoked(operatorId, revokedAt);
         final int deletedTokens = operatorSessionRepository.deleteRefreshTokens(operatorId);

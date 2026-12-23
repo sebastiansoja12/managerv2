@@ -11,9 +11,9 @@ import org.springframework.context.annotation.Configuration;
 import com.warehouse.auth.CurrentOperatorService;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.UserApiService;
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
@@ -55,22 +55,22 @@ public class ProcessConfiguration {
     }
 
     @Bean
-    public ProcessRepository processRepository(final OperatorFilteredRepository<ProcessLogWriteEntity> repository,
+    public ProcessRepository processRepository(final TenantFilteredRepository<ProcessLogWriteEntity> repository,
                                                final ProcessLogEntityMapper processLogEntityMapper) {
         return new ProcessRepositoryImpl(repository, processLogEntityMapper);
     }
 
     @Bean
     public ProcessReadModelRepository processReadModelRepository(
-            final OperatorFilteredRepository<ProcessLogReadEntity> processLogs,
-            final OperatorFilteredRepository<CommunicationLogReadEntity> communicationLogs,
+            final TenantFilteredRepository<ProcessLogReadEntity> processLogs,
+            final TenantFilteredRepository<CommunicationLogReadEntity> communicationLogs,
             final ProcessLogEntityMapper processLogEntityMapper) {
         return new ProcessReadModelRepositoryImpl(processLogs, communicationLogs, processLogEntityMapper);
     }
 
     @Bean
-    public OperatorContextPort processOperatorContextPort(final OperatorContextProvider operatorContextProvider,
-                                                          final OperatorContext operatorContext) {
+    public OperatorContextPort processOperatorContextPort(final TenantContextProvider operatorContextProvider,
+                                                          final TenantContext operatorContext) {
         return new OperatorContextAdapter(operatorContextProvider, operatorContext);
     }
 

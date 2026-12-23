@@ -1,7 +1,7 @@
 package com.warehouse.auth;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public interface CurrentOperatorService {
-    OperatorId getCurrentOperatorId();
+    TenantId getCurrentOperatorId();
 }

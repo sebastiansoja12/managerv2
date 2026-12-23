@@ -1,10 +1,10 @@
 package com.warehouse.deliverynetwork.application.port.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.deliverynetwork.application.port.primary.command.DepartmentConnectionCommand;
 import com.warehouse.deliverynetwork.application.port.primary.command.ReplaceDeliveryNetworkByCodesCommand;
 import com.warehouse.deliverynetwork.application.port.primary.command.ReplaceDeliveryNetworkCommand;
@@ -42,7 +42,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
 
     private final DepartmentDirectoryServicePort departmentDirectoryServicePort;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     private final DeliveryPathFinder deliveryPathFinder;
 
@@ -59,7 +59,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
     public DeliveryNetworkPortImpl(
             final DeliveryNetworkRepository deliveryNetworkRepository,
             final DepartmentDirectoryServicePort departmentDirectoryServicePort,
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContextProvider operatorContextProvider,
             final DeliveryPathFinder deliveryPathFinder,
             final DomainEventPublisher domainEventPublisher,
             final ShipmentDeliveryServicePort shipmentDeliveryServicePort,
@@ -223,12 +223,12 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
     }
 
     private DeliveryNetwork loadCurrentNetwork() {
-        final OperatorId operatorId = currentOperatorId();
+        final TenantId operatorId = currentOperatorId();
         return this.deliveryNetworkRepository.find()
                 .orElseGet(() -> DeliveryNetwork.empty(operatorId));
     }
 
-    private OperatorId currentOperatorId() {
+    private TenantId currentOperatorId() {
         return this.operatorContextProvider.currentOperatorId();
     }
 

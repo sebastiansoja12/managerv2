@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.DeliveryId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryHistoryEntry;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryHistoryRepository;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryHistoryEventType;
@@ -13,10 +13,10 @@ import java.util.List;
 
 public class DeliveryHistoryRepositoryImpl implements DeliveryHistoryRepository {
 
-    private final OperatorFilteredRepository<DeliveryHistoryEntity> repository;
+    private final TenantFilteredRepository<DeliveryHistoryEntity> repository;
     private final DeliveryHistoryEntityMapper mapper;
 
-    public DeliveryHistoryRepositoryImpl(final OperatorFilteredRepository<DeliveryHistoryEntity> repository,
+    public DeliveryHistoryRepositoryImpl(final TenantFilteredRepository<DeliveryHistoryEntity> repository,
                                          final DeliveryHistoryEntityMapper mapper) {
         this.repository = repository;
         this.mapper = mapper;

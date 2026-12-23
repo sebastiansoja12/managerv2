@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.primary.command.StartReadModelRebuildCommand;
 import com.warehouse.platformadministration.application.port.secondary.OperatorServicePort;
@@ -27,7 +27,7 @@ import static org.mockito.Mockito.when;
 
 class ReadModelRebuildPortImplTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
 
     private static final LocalDate FROM = LocalDate.of(2026, 10, 1);
 

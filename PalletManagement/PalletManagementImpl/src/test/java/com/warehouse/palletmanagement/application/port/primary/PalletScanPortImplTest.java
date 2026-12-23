@@ -2,10 +2,10 @@ package com.warehouse.palletmanagement.application.port.primary;
 
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.palletmanagement.application.port.primary.command.PalletUnloadScanCommand;
 import com.warehouse.palletmanagement.application.port.primary.command.UnloadPalletCommand;
 import com.warehouse.palletmanagement.application.port.primary.result.PalletUnloadResult;
@@ -55,7 +55,7 @@ class PalletScanPortImplTest {
     private PalletHandlingManagerServicePort palletHandlingManagerServicePort;
     private ShipmentServicePort shipmentServicePort;
     private DomainEventPublisher domainEventPublisher;
-    private OperatorContextProvider operatorContextProvider;
+    private TenantContextProvider operatorContextProvider;
     private PalletScanPortImpl palletScanPort;
 
     @BeforeEach
@@ -63,7 +63,7 @@ class PalletScanPortImplTest {
         this.palletHandlingManagerServicePort = mock(PalletHandlingManagerServicePort.class);
         this.shipmentServicePort = mock(ShipmentServicePort.class);
         this.domainEventPublisher = mock(DomainEventPublisher.class);
-        this.operatorContextProvider = mock(OperatorContextProvider.class);
+        this.operatorContextProvider = mock(TenantContextProvider.class);
         this.palletScanPort = new PalletScanPortImpl(this.palletHandlingManagerServicePort, this.shipmentServicePort,
                 new PalletTransportService(mock(PalletTransportRepository.class)), this.domainEventPublisher,
                 this.operatorContextProvider);
@@ -187,7 +187,7 @@ class PalletScanPortImplTest {
         when(this.palletHandlingManagerServicePort.unload(PalletFixture.PALLET_ID))
                 .thenReturn(PalletFixture.pallet(PalletStatus.DELIVERED, false, null, 1L, 2L));
         when(this.operatorContextProvider.currentContext()).thenReturn(Optional.of(
-                new OperatorDetails(new OperatorId(1L), new UserId(1L), DESTINATION_DEPARTMENT_ID)));
+                new TenantDetails(new TenantId(1L), new UserId(1L), DESTINATION_DEPARTMENT_ID)));
         when(this.shipmentServicePort.unloadFromPallet(any())).thenAnswer(invocation ->
                 ShipmentLoadResult.loaded(invocation.getArgument(0), "ACCEPTED"));
 
@@ -209,7 +209,7 @@ class PalletScanPortImplTest {
         when(this.palletHandlingManagerServicePort.getPallet(PalletFixture.PALLET_ID))
                 .thenReturn(PalletFixture.inTransitPallet(DESTINATION_DEPARTMENT_ID, 1L));
         when(this.operatorContextProvider.currentContext()).thenReturn(Optional.of(
-                new OperatorDetails(new OperatorId(1L), new UserId(1L), new DepartmentId(99L))));
+                new TenantDetails(new TenantId(1L), new UserId(1L), new DepartmentId(99L))));
 
         assertThatThrownBy(() -> this.palletScanPort.unload(new UnloadPalletCommand(PalletFixture.PALLET_ID, null)))
                 .isInstanceOf(PalletRequestRejectedException.class);

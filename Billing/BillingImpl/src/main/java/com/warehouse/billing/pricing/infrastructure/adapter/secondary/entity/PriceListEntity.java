@@ -4,7 +4,7 @@ import com.warehouse.billing.pricing.domain.enumeration.DeliveryOption;
 import com.warehouse.billing.pricing.domain.enumeration.ServiceLevel;
 import com.warehouse.commonassets.enumeration.Currency;
 import com.warehouse.commonassets.identificator.PriceListId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -29,7 +29,7 @@ import java.util.Map;
 
 @Entity(name = "billing.PriceListEntity")
 @Table(name = "price_lists")
-public class PriceListEntity extends BelongsToOperator {
+public class PriceListEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id"))

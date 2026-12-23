@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.e2e.AbstractE2ETest;
 import com.warehouse.e2e.base.E2EOperators;
 import com.warehouse.e2e.base.E2EUser;
@@ -27,12 +27,12 @@ class OperatorIsolationE2ETest extends AbstractE2ETest {
 
     private final String restUrl;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     private final DepartmentReadModelRebuildApiService departmentReadModelRebuildApiService;
 
     OperatorIsolationE2ETest(@LocalServerPort final int serverPort, final DataSource dataSource,
-                             final OperatorContext operatorContext,
+                             final TenantContext operatorContext,
                              final DepartmentReadModelRebuildApiService departmentReadModelRebuildApiService) {
         super(serverPort, dataSource);
         this.restUrl = "http://localhost:" + serverPort + "/v1/api";
@@ -121,7 +121,7 @@ class OperatorIsolationE2ETest extends AbstractE2ETest {
         assertThat(response.body()).doesNotContain("true");
     }
 
-    private void rebuildDepartmentReadModel(final OperatorId operatorId) {
+    private void rebuildDepartmentReadModel(final TenantId operatorId) {
         operatorContext.runAs(operatorId, () -> departmentReadModelRebuildApiService.rebuildReadModels(
                 operatorId.value(), LocalDate.now().minusYears(10), LocalDate.now().plusDays(1)));
     }

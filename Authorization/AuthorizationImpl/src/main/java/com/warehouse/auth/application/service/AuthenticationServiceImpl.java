@@ -10,7 +10,7 @@ import com.warehouse.auth.application.port.secondary.SecurityContextServicePort;
 import com.warehouse.auth.application.port.primary.result.LoginResponse;
 import com.warehouse.auth.domain.vo.Token;
 import com.warehouse.auth.domain.vo.UsernamePasswordAuthentication;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -114,7 +114,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Override
-    public OperatorId currentOperatorId() {
+    public TenantId currentOperatorId() {
         return this.securityContextServicePort.currentOperatorId();
     }
 }

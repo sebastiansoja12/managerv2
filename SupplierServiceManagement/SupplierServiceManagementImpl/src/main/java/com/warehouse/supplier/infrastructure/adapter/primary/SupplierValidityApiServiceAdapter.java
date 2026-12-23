@@ -1,6 +1,6 @@
 package com.warehouse.supplier.infrastructure.adapter.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.supplier.api.SupplierValidityApiService;
 import com.warehouse.supplier.application.port.primary.DangerousGoodObserverPort;
 import com.warehouse.supplier.application.port.primary.DriverLicenseObserverPort;
@@ -18,12 +18,12 @@ public class SupplierValidityApiServiceAdapter implements SupplierValidityApiSer
     }
 
     @Override
-    public int invalidateDriverLicenses(final OperatorId operatorId) {
+    public int invalidateDriverLicenses(final TenantId operatorId) {
         return driverLicenseObserverPort.run(operatorId);
     }
 
     @Override
-    public int invalidateDangerousGoodCertifications(final OperatorId operatorId) {
+    public int invalidateDangerousGoodCertifications(final TenantId operatorId) {
         return dangerousGoodObserverPort.run(operatorId);
     }
 }

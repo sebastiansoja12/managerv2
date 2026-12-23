@@ -7,8 +7,8 @@ import java.util.Optional;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.eventoutbox.integration.context.IntegrationEventContext;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.kafka.KafkaEventHeaders;
@@ -16,11 +16,11 @@ import com.warehouse.eventoutbox.kafka.KafkaEventHeaders;
 import tools.jackson.databind.node.ObjectNode;
 
 @Component
-public class OperatorIntegrationEventContext implements IntegrationEventContext {
+public class TenantIntegrationEventContext implements IntegrationEventContext {
 
-    private final ObjectProvider<OperatorContextProvider> operatorContextProvider;
+    private final ObjectProvider<TenantContextProvider> operatorContextProvider;
 
-    public OperatorIntegrationEventContext(final ObjectProvider<OperatorContextProvider> operatorContextProvider) {
+    public TenantIntegrationEventContext(final ObjectProvider<TenantContextProvider> operatorContextProvider) {
         this.operatorContextProvider = operatorContextProvider;
     }
 
@@ -48,8 +48,8 @@ public class OperatorIntegrationEventContext implements IntegrationEventContext 
         putIdentifier(payload, KafkaEventHeaders.DEPARTMENT_ID, attributes.get(KafkaEventHeaders.DEPARTMENT_ID));
     }
 
-    private Optional<OperatorDetails> currentContext() {
-        final OperatorContextProvider provider = this.operatorContextProvider.getIfAvailable();
+    private Optional<TenantDetails> currentContext() {
+        final TenantContextProvider provider = this.operatorContextProvider.getIfAvailable();
         return provider == null ? Optional.empty() : provider.currentContext();
     }
 

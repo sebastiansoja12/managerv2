@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.returning.application.port.secondary.ReturnConsumedEventServicePort;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnConsumedEventEntity;
@@ -17,13 +17,13 @@ public class ReturnConsumedEventServiceAdapter implements ReturnConsumedEventSer
     private static final String RETURN_PACKAGE_ID = "returnPackageId.value";
     private static final String EVENT_ID = "eventId";
 
-    private final OperatorFilteredRepository<ReturnProcessingStateEntity> processingStateRepository;
-    private final OperatorFilteredRepository<ReturnConsumedEventEntity> consumedEventRepository;
+    private final TenantFilteredRepository<ReturnProcessingStateEntity> processingStateRepository;
+    private final TenantFilteredRepository<ReturnConsumedEventEntity> consumedEventRepository;
     private final Clock clock;
 
     public ReturnConsumedEventServiceAdapter(
-            final OperatorFilteredRepository<ReturnProcessingStateEntity> processingStateRepository,
-            final OperatorFilteredRepository<ReturnConsumedEventEntity> consumedEventRepository,
+            final TenantFilteredRepository<ReturnProcessingStateEntity> processingStateRepository,
+            final TenantFilteredRepository<ReturnConsumedEventEntity> consumedEventRepository,
             final Clock clock) {
         this.processingStateRepository = processingStateRepository;
         this.consumedEventRepository = consumedEventRepository;

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
-import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
+import com.warehouse.commonassets.event.integration.context.TenantAwareContext;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
 import com.warehouse.organisationstructure.department.api.dto.DepartmentCodeDto;
@@ -15,7 +15,7 @@ import java.util.Objects;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @IntegrationEventType(value = "department.status.changed", version = 1, topic = DepartmentTopics.STATUS_EVENTS)
-public final class DepartmentStatusChangedIntegrationEvent extends OperatorAwareContext
+public final class DepartmentStatusChangedIntegrationEvent extends TenantAwareContext
         implements IntegrationEvent, IntegrationEventKey {
 
     private final DepartmentIdDto affectedDepartmentId;

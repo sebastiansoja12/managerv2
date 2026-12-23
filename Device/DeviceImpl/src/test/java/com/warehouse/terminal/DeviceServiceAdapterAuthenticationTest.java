@@ -17,7 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.model.Device;
@@ -47,7 +47,7 @@ class DeviceServiceAdapterAuthenticationTest {
     private DepartmentRepository departmentRepository;
 
     @Mock
-    private OperatorContext operatorContext;
+    private TenantContext operatorContext;
 
     private DeviceServiceAdapter deviceServiceAdapter;
 

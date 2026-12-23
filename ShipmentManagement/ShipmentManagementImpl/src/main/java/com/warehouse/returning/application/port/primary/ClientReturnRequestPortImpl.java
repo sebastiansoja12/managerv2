@@ -5,7 +5,7 @@ import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.returning.application.port.primary.command.ConfirmReturnRequestCommand;
 import com.warehouse.returning.application.port.primary.command.RequestReturnCodeCommand;
 import com.warehouse.returning.application.port.primary.result.ClientReturnCreated;
@@ -27,7 +27,7 @@ public class ClientReturnRequestPortImpl implements ClientReturnRequestPort {
     private final ReturnRequestCodeRepository returnRequestCodeRepository;
     private final ReturnRequestCodeIssuer returnRequestCodeIssuer;
     private final ClientReturnRegistrar clientReturnRegistrar;
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
     private final Clock clock;
 
     public ClientReturnRequestPortImpl(final ShipmentServicePort shipmentServicePort,
@@ -35,7 +35,7 @@ public class ClientReturnRequestPortImpl implements ClientReturnRequestPort {
                                        final ReturnRequestCodeRepository returnRequestCodeRepository,
                                        final ReturnRequestCodeIssuer returnRequestCodeIssuer,
                                        final ClientReturnRegistrar clientReturnRegistrar,
-                                       final OperatorContext operatorContext,
+                                       final TenantContext operatorContext,
                                        final Clock clock) {
         this.shipmentServicePort = shipmentServicePort;
         this.operatorReturnsServicePort = operatorReturnsServicePort;

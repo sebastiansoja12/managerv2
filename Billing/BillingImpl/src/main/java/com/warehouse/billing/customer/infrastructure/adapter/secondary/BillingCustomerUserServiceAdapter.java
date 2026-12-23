@@ -5,9 +5,9 @@ import com.warehouse.auth.infrastructure.dto.CreateBusinessCustomerUserApiReques
 import com.warehouse.auth.infrastructure.dto.UserDto;
 import com.warehouse.billing.customer.application.port.secondary.BillingCustomerUserServicePort;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerAccount;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 
 public class BillingCustomerUserServiceAdapter implements BillingCustomerUserServicePort {
 
@@ -15,10 +15,10 @@ public class BillingCustomerUserServiceAdapter implements BillingCustomerUserSer
 
     private final UserApiService userApiService;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     public BillingCustomerUserServiceAdapter(final UserApiService userApiService,
-                                             final OperatorContextProvider operatorContextProvider) {
+                                             final TenantContextProvider operatorContextProvider) {
         this.userApiService = userApiService;
         this.operatorContextProvider = operatorContextProvider;
     }
@@ -27,7 +27,7 @@ public class BillingCustomerUserServiceAdapter implements BillingCustomerUserSer
     public BillingCustomerAccount createUser(final String username, final String name, final String email) {
         final UserDto user = this.userApiService.createBusinessCustomerUser(
                 new CreateBusinessCustomerUserApiRequest(username, name, email, LANGUAGE));
-        return new BillingCustomerAccount(new UserId(user.userId().value()), new OperatorId(user.operatorId().value()));
+        return new BillingCustomerAccount(new UserId(user.userId().value()), new TenantId(user.operatorId().value()));
     }
 
     @Override
@@ -41,7 +41,7 @@ public class BillingCustomerUserServiceAdapter implements BillingCustomerUserSer
     }
 
     @Override
-    public OperatorId currentOperatorId() {
+    public TenantId currentOperatorId() {
         return this.operatorContextProvider.currentOperatorId();
     }
 }

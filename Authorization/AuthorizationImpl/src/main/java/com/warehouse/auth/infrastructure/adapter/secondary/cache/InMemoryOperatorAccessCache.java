@@ -1,6 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.secondary.cache;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -24,26 +24,26 @@ public class InMemoryOperatorAccessCache implements OperatorAccessCache {
     }
 
     @Override
-    public Optional<CachedSessionRevocation> findSessionRevocation(final OperatorId operatorId) {
+    public Optional<CachedSessionRevocation> findSessionRevocation(final TenantId operatorId) {
         return find(revocations, operatorId);
     }
 
     @Override
-    public void putSessionRevocation(final OperatorId operatorId, final CachedSessionRevocation revocation) {
+    public void putSessionRevocation(final TenantId operatorId, final CachedSessionRevocation revocation) {
         revocations.put(operatorId.value(), new Expiring<>(revocation, Instant.now(clock).plus(CACHE_TTL)));
     }
 
     @Override
-    public Optional<Boolean> findOperatorActive(final OperatorId operatorId) {
+    public Optional<Boolean> findOperatorActive(final TenantId operatorId) {
         return find(statuses, operatorId);
     }
 
     @Override
-    public void putOperatorActive(final OperatorId operatorId, final boolean active) {
+    public void putOperatorActive(final TenantId operatorId, final boolean active) {
         statuses.put(operatorId.value(), new Expiring<>(active, Instant.now(clock).plus(CACHE_TTL)));
     }
 
-    private <T> Optional<T> find(final Map<Long, Expiring<T>> entries, final OperatorId operatorId) {
+    private <T> Optional<T> find(final Map<Long, Expiring<T>> entries, final TenantId operatorId) {
         final Expiring<T> entry = entries.get(operatorId.value());
         if (entry == null || !entry.expiresAt().isAfter(Instant.now(clock))) {
             return Optional.empty();

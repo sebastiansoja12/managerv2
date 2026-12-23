@@ -3,7 +3,7 @@ package com.warehouse.billing.api.event;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
+import com.warehouse.commonassets.event.integration.context.TenantAwareContext;
 import com.warehouse.commonassets.identificator.InvoiceId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
@@ -14,7 +14,7 @@ import java.util.UUID;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @IntegrationEventType(value = "billing.invoice-issued", version = 1, topic = BillingTopics.INVOICE_ISSUED)
-public class InvoiceIssuedIntegrationEvent extends OperatorAwareContext
+public class InvoiceIssuedIntegrationEvent extends TenantAwareContext
         implements IntegrationEvent, IntegrationEventKey {
 
     private final InvoiceId invoiceId;

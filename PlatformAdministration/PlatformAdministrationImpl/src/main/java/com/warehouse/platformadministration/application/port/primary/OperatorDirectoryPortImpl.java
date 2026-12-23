@@ -1,7 +1,7 @@
 package com.warehouse.platformadministration.application.port.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.primary.command.CreateOperatorCourierCommand;
@@ -44,42 +44,42 @@ public class OperatorDirectoryPortImpl implements OperatorDirectoryPort {
     }
 
     @Override
-    public List<OperatorUser> findUsers(final OperatorId operatorId) {
+    public List<OperatorUser> findUsers(final TenantId operatorId) {
         return operatorUserServicePort.findAll(scope(operatorId));
     }
 
     @Override
-    public UserId createUser(final OperatorId operatorId, final CreateOperatorUserCommand command) {
+    public UserId createUser(final TenantId operatorId, final CreateOperatorUserCommand command) {
         final UserId userId = operatorUserServicePort.create(scope(operatorId), command);
         log.info("Platform owner created user {} for operator {}", userId.value(), operatorId.value());
         return userId;
     }
 
     @Override
-    public List<OperatorDepartment> findDepartments(final OperatorId operatorId) {
+    public List<OperatorDepartment> findDepartments(final TenantId operatorId) {
         return operatorDepartmentServicePort.findAll(scope(operatorId));
     }
 
     @Override
-    public DepartmentCode createDepartment(final OperatorId operatorId, final CreateOperatorDepartmentCommand command) {
+    public DepartmentCode createDepartment(final TenantId operatorId, final CreateOperatorDepartmentCommand command) {
         final DepartmentCode departmentCode = operatorDepartmentServicePort.create(scope(operatorId), command);
         log.info("Platform owner created department {} for operator {}", departmentCode.getValue(), operatorId.value());
         return departmentCode;
     }
 
     @Override
-    public List<OperatorCourier> findCouriers(final OperatorId operatorId) {
+    public List<OperatorCourier> findCouriers(final TenantId operatorId) {
         return operatorCourierServicePort.findAll(scope(operatorId));
     }
 
     @Override
-    public SupplierCode createCourier(final OperatorId operatorId, final CreateOperatorCourierCommand command) {
+    public SupplierCode createCourier(final TenantId operatorId, final CreateOperatorCourierCommand command) {
         final SupplierCode supplierCode = operatorCourierServicePort.create(scope(operatorId), command);
         log.info("Platform owner created courier for operator {}", operatorId.value());
         return supplierCode;
     }
 
-    private OperatorScope scope(final OperatorId operatorId) {
+    private OperatorScope scope(final TenantId operatorId) {
         return operatorServicePort.findScope(operatorId)
                 .orElseThrow(() -> new OperatorNotFoundException(operatorId));
     }

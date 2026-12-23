@@ -2,7 +2,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.platformadministration.application.port.primary.OperatorAdminActionPort;
 import com.warehouse.platformadministration.domain.enumeration.OperatorJobType;
@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standal
 
 class OperatorAdminActionControllerTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
 
     private final OperatorAdminActionPort operatorAdminActionPort = mock(OperatorAdminActionPort.class);
 

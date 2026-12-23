@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
 import com.warehouse.organisationstructure.operator.infrastructure.adapter.secondary.mapper.OperatorMapper;
@@ -25,7 +25,7 @@ public class OperatorRepositoryImpl implements OperatorRepository {
     }
 
     @Override
-    public Optional<Operator> findById(final OperatorId operatorId) {
+    public Optional<Operator> findById(final TenantId operatorId) {
         return repository.findById(operatorId)
                 .map(OperatorMapper::toModel);
     }
@@ -36,7 +36,7 @@ public class OperatorRepositoryImpl implements OperatorRepository {
     }
 
     @Override
-    public boolean existsById(final OperatorId operatorId) {
+    public boolean existsById(final TenantId operatorId) {
         return repository.existsById(operatorId);
     }
 

@@ -4,7 +4,7 @@ import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.PlatformActorService;
 import com.warehouse.auth.infrastructure.dto.PlatformActorDto;
 import com.warehouse.auth.infrastructure.dto.UserDto;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.announcement.application.port.secondary.AnnouncementAudienceServicePort;
 import com.warehouse.organisationstructure.announcement.domain.vo.AnnouncementAudience;
 
@@ -33,7 +33,7 @@ public class AnnouncementAudienceServiceAdapter implements AnnouncementAudienceS
             return Optional.of(new AnnouncementAudience(null, null));
         }
         return Optional.of(new AnnouncementAudience(
-                user.operatorId() != null ? OperatorId.of(user.operatorId().value()) : null, user.role()));
+                user.operatorId() != null ? TenantId.of(user.operatorId().value()) : null, user.role()));
     }
 
     @Override

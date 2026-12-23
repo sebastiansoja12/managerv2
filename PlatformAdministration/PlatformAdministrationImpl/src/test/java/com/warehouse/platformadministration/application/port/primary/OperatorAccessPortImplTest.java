@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.secondary.OperatorServicePort;
 import com.warehouse.platformadministration.application.port.secondary.OperatorSessionServicePort;
@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 
 class OperatorAccessPortImplTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
 
     private final OperatorServicePort operatorServicePort = mock(OperatorServicePort.class);
 

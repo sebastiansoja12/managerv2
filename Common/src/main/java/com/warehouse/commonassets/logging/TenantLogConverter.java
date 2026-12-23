@@ -2,7 +2,7 @@ package com.warehouse.commonassets.logging;
 
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 
-public class OperatorLogConverter extends SecurityContextLogConverter {
+public class TenantLogConverter extends SecurityContextLogConverter {
 
     @Override
     protected String fromToken(final UsernameTenantPasswordAuthenticationToken token) {

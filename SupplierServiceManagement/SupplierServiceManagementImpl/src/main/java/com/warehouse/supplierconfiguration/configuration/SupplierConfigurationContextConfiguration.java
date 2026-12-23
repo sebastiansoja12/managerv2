@@ -2,8 +2,8 @@ package com.warehouse.supplierconfiguration.configuration;
 
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.supplier.api.SupplierApiService;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
@@ -41,23 +41,23 @@ import java.time.Clock;
 public class SupplierConfigurationContextConfiguration {
 
     @Bean("supplierConfigurationBaseRepository")
-    public OperatorFilteredRepository<SupplierConfigurationEntity> supplierConfigurationBaseRepository(
+    public TenantFilteredRepository<SupplierConfigurationEntity> supplierConfigurationBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
     @Bean("supplierConfigurationPolicyBaseRepository")
-    public OperatorFilteredRepository<SupplierConfigurationPolicyEntity> supplierConfigurationPolicyBaseRepository(
+    public TenantFilteredRepository<SupplierConfigurationPolicyEntity> supplierConfigurationPolicyBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
     @Bean("supplierConfigurationChangeBaseRepository")
-    public OperatorFilteredRepository<SupplierConfigurationChangeEntity> supplierConfigurationChangeBaseRepository(
+    public TenantFilteredRepository<SupplierConfigurationChangeEntity> supplierConfigurationChangeBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
@@ -69,7 +69,7 @@ public class SupplierConfigurationContextConfiguration {
     @Bean
     public SupplierConfigurationRepository supplierConfigurationRepository(
             @Qualifier("supplierConfigurationBaseRepository")
-            final OperatorFilteredRepository<SupplierConfigurationEntity> repository,
+            final TenantFilteredRepository<SupplierConfigurationEntity> repository,
             final SupplierConfigurationPersistenceMapper persistenceMapper,
             final EntityManager entityManager) {
         return new SupplierConfigurationRepositoryImpl(repository, persistenceMapper, entityManager);
@@ -78,7 +78,7 @@ public class SupplierConfigurationContextConfiguration {
     @Bean
     public SupplierConfigurationPolicyRepository supplierConfigurationPolicyRepository(
             @Qualifier("supplierConfigurationPolicyBaseRepository")
-            final OperatorFilteredRepository<SupplierConfigurationPolicyEntity> repository,
+            final TenantFilteredRepository<SupplierConfigurationPolicyEntity> repository,
             final SupplierConfigurationPersistenceMapper persistenceMapper,
             final EntityManager entityManager) {
         return new SupplierConfigurationPolicyRepositoryImpl(repository, persistenceMapper, entityManager);
@@ -87,7 +87,7 @@ public class SupplierConfigurationContextConfiguration {
     @Bean
     public SupplierConfigurationHistoryRepository supplierConfigurationHistoryRepository(
             @Qualifier("supplierConfigurationChangeBaseRepository")
-            final OperatorFilteredRepository<SupplierConfigurationChangeEntity> repository,
+            final TenantFilteredRepository<SupplierConfigurationChangeEntity> repository,
             final SupplierConfigurationPersistenceMapper persistenceMapper) {
         return new SupplierConfigurationHistoryRepositoryImpl(repository, persistenceMapper);
     }

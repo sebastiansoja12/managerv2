@@ -1,6 +1,6 @@
 package com.warehouse.returning.infrastructure.adapter.primary.mapper;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.returning.application.port.primary.command.ConfirmReturnRequestCommand;
 import com.warehouse.returning.application.port.primary.command.RequestReturnCodeCommand;
@@ -16,12 +16,12 @@ import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequ
 public class ClientReturnRequestApiMapper {
 
     public RequestReturnCodeCommand map(final ReturnRequestCodeRequest request) {
-        return new RequestReturnCodeCommand(new OperatorId(request.operatorId().value()),
+        return new RequestReturnCodeCommand(new TenantId(request.operatorId().value()),
                 new TrackingNumber(request.trackingNumber().value().trim()), request.email());
     }
 
     public ConfirmReturnRequestCommand map(final ReturnRequestConfirmationRequest request) {
-        return new ConfirmReturnRequestCommand(new OperatorId(request.operatorId().value()),
+        return new ConfirmReturnRequestCommand(new TenantId(request.operatorId().value()),
                 new TrackingNumber(request.trackingNumber().value().trim()),
                 new ReturnRequestCodeValue(request.code()),
                 request.reasonCode() == null ? ReasonCode.NO_LONGER_NEEDED : ReasonCode.valueOf(request.reasonCode()));

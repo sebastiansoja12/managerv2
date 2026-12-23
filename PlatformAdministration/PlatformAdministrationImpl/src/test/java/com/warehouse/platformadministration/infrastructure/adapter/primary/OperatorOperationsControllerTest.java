@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.platformadministration.application.port.primary.OperatorDataPort;
 import com.warehouse.platformadministration.application.port.primary.OperatorDevicePort;
@@ -38,7 +38,7 @@ class OperatorOperationsControllerTest {
 
     private static final Instant NOW = Instant.parse("2026-10-17T10:00:00Z");
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
 
     private final OperatorOnboardingPort operatorOnboardingPort = mock(OperatorOnboardingPort.class);
 

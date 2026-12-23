@@ -3,7 +3,7 @@ package com.warehouse.shipment.api.event;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
@@ -14,7 +14,7 @@ import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
 public record HandoverTokenRequestedIntegrationEvent(UUID requestId,
                                                      ShipmentId shipmentId,
                                                      TrackingNumber trackingNumber,
-                                                     OperatorId operatorId,
+                                                     TenantId operatorId,
                                                      String recipientEmail,
                                                      String recipientFirstName,
                                                      String recipientCountryCode,

@@ -10,7 +10,7 @@ import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.Instant;
@@ -22,7 +22,7 @@ import com.warehouse.auth.domain.vo.FullNameChangeCommand;
 import com.warehouse.auth.domain.vo.UpdateUserCommand;
 
 
-public abstract class OrganizationUser extends BelongsToOperator implements Account {
+public abstract class OrganizationUser extends BelongsToTenant implements Account {
 
     private UserId userId;
 

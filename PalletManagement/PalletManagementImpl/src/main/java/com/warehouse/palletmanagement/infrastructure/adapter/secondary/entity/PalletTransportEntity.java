@@ -8,7 +8,7 @@ import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.PalletTransportId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.VehicleId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.palletmanagement.domain.enumeration.TransportType;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -23,7 +23,7 @@ import java.time.Instant;
 
 @Entity(name = "palletmanagement.PalletTransportEntity")
 @Table(name = "pallet_transports")
-public class PalletTransportEntity extends BelongsToOperator {
+public class PalletTransportEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false))

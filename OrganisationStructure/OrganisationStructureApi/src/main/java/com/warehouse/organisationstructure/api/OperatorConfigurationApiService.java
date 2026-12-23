@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.api;
 
 import com.warehouse.commonassets.enumeration.Feature;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.api.dto.OperatorConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLimitsDto;
@@ -32,7 +32,7 @@ public interface OperatorConfigurationApiService {
 
     Optional<ShipmentLimitsDto> getCurrentShipmentLimits();
 
-    ShipmentNotificationConfigurationDto getShipmentNotificationConfiguration(final OperatorId operatorId);
+    ShipmentNotificationConfigurationDto getShipmentNotificationConfiguration(final TenantId operatorId);
 
     DepartmentConfigurationDto getCurrentDepartmentConfiguration();
 

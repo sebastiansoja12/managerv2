@@ -1,7 +1,7 @@
 package com.warehouse.supplier.application.port.primary;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.supplier.application.port.secondary.OperatorServicePort;
 import com.warehouse.supplier.application.port.secondary.SupplierRepository;
 import com.warehouse.supplier.domain.model.Supplier;
@@ -19,11 +19,11 @@ public class DangerousGoodObserverPortImpl implements DangerousGoodObserverPort 
 
     private final SupplierRepository supplierRepository;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     public DangerousGoodObserverPortImpl(final OperatorServicePort operatorServicePort,
                                          final SupplierRepository supplierRepository,
-                                         final OperatorContext operatorContext) {
+                                         final TenantContext operatorContext) {
         this.operatorServicePort = operatorServicePort;
         this.supplierRepository = supplierRepository;
         this.operatorContext = operatorContext;
@@ -37,7 +37,7 @@ public class DangerousGoodObserverPortImpl implements DangerousGoodObserverPort 
     }
 
     @Override
-    public int run(final OperatorId operatorId) {
+    public int run(final TenantId operatorId) {
         final Instant now = Instant.now();
         return this.operatorContext.runAs(operatorId, () -> {
             final List<Supplier> suppliers = this.supplierRepository.findAllWithExpiredDangerousGoodCertification(now);

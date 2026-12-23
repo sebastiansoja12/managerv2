@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.returning.api.event.ClientReturnCreatedIntegrationEvent;
@@ -33,7 +33,7 @@ class ClientReturnRequestIntegrationEventTranslatorTest {
     @Test
     void shouldTranslateIssuedCodeWithItsValidity() {
         final ReturnRequestCodeState code = new ReturnRequestCodeState(ReturnRequestCodeId.random(),
-                new ShipmentId(5L), new OperatorId(7L), new ReturnRequestCodeValue("012345"), "jan@x.pl", NOW,
+                new ShipmentId(5L), new TenantId(7L), new ReturnRequestCodeValue("012345"), "jan@x.pl", NOW,
                 NOW.plusSeconds(15 * 60), 0, null);
 
         assertThat(translator.translate(new ReturnRequestCodeIssued(SHIPMENT, code, NOW)))

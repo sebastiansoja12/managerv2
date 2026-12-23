@@ -1,7 +1,7 @@
 package com.warehouse.returning.application.port.primary.command;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
@@ -11,7 +11,7 @@ import java.util.UUID;
 
 public record ApplyReturnCancelledCommand(UUID eventId, ShipmentId shipmentId, ShipmentId returnShipmentId,
                                                   ReturnPackageId returnPackageId, DepartmentId departmentId,
-                                                  OperatorId operatorId, UserId userId) {
+                                                  TenantId operatorId, UserId userId) {
 
     public ApplyReturnCancelledCommand {
         Objects.requireNonNull(eventId, "Event ID is required");

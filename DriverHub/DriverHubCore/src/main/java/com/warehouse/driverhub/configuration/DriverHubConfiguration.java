@@ -1,6 +1,6 @@
 package com.warehouse.driverhub.configuration;
 
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.driverhub.api.CarrierApiService;
 import com.warehouse.driverhub.application.port.primary.CarrierPort;
 import com.warehouse.driverhub.application.port.primary.CarrierPortImpl;
@@ -25,7 +25,7 @@ public class DriverHubConfiguration {
     @Bean
     public BaseRepository<CarrierEntity> driverHubCarrierEntityRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
@@ -37,7 +37,7 @@ public class DriverHubConfiguration {
     }
 
     @Bean
-    public CurrentOperatorServicePort driverHubCurrentOperatorServicePort(final OperatorContextProvider operatorContextProvider) {
+    public CurrentOperatorServicePort driverHubCurrentOperatorServicePort(final TenantContextProvider operatorContextProvider) {
         return new CurrentOperatorServiceAdapter(operatorContextProvider);
     }
 

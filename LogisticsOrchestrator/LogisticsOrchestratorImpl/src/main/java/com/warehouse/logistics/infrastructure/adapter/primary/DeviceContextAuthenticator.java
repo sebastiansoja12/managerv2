@@ -12,7 +12,7 @@ import org.springframework.ws.transport.context.TransportContextHolder;
 import org.springframework.ws.transport.http.HttpServletConnection;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.terminal.DeviceApiService;
@@ -51,7 +51,7 @@ public class DeviceContextAuthenticator {
             throw new IllegalArgumentException("Missing department for authenticated device");
         }
 
-        final OperatorId operatorId = authentication.operatorId();
+        final TenantId operatorId = authentication.operatorId();
         if (operatorId == null) {
             throw new IllegalArgumentException("Missing operator for authenticated device");
         }
@@ -76,7 +76,7 @@ public class DeviceContextAuthenticator {
     }
 
     private void setSecurityContext(final String pairKey,
-                                    final OperatorId operatorId,
+                                    final TenantId operatorId,
                                     final DepartmentId departmentId,
                                     final Long userId,
                                     final String deviceId) {
@@ -91,7 +91,7 @@ public class DeviceContextAuthenticator {
         SecurityContextHolder.setContext(context);
     }
 
-    private void setMdc(final OperatorId operatorId,
+    private void setMdc(final TenantId operatorId,
                         final Long userId,
                         final String username,
                         final String deviceId) {

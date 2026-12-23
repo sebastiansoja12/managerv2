@@ -3,19 +3,19 @@ package com.warehouse.commonassets.repository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.identificator.TenantId;
+import com.warehouse.commonassets.model.BelongsToTenant;
 
 import jakarta.persistence.EntityManager;
 
 @Repository
-public class BaseRepository<T extends BelongsToOperator> implements OperatorFilteredRepository<T> {
+public class BaseRepository<T extends BelongsToTenant> implements TenantFilteredRepository<T> {
 
     private final EntityManager entityManager;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     public BaseRepository(final EntityManager entityManager,
-                          final OperatorContextProvider operatorContextProvider) {
+                          final TenantContextProvider operatorContextProvider) {
         this.entityManager = entityManager;
         this.operatorContextProvider = operatorContextProvider;
     }
@@ -24,7 +24,7 @@ public class BaseRepository<T extends BelongsToOperator> implements OperatorFilt
     @Transactional
     public void create(final T object) {
         if (object.operatorId() == null) {
-            final OperatorId operatorId = operatorContextProvider.currentOperatorId();
+            final TenantId operatorId = operatorContextProvider.currentOperatorId();
             object.assignOperator(operatorId);
         }
         this.entityManager.persist(object);
@@ -34,7 +34,7 @@ public class BaseRepository<T extends BelongsToOperator> implements OperatorFilt
     @Transactional
     public void update(final T object) {
         if (object.operatorId() == null) {
-            final OperatorId operatorId = operatorContextProvider.currentOperatorId();
+            final TenantId operatorId = operatorContextProvider.currentOperatorId();
             object.assignOperator(operatorId);
         }
         this.entityManager.merge(object);

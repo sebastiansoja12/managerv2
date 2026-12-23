@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.api.dto.CreateOperatorApiRequest;
@@ -64,7 +64,7 @@ import com.warehouse.organisationstructure.operatorconfiguration.domain.enumerat
 
 public final class OperatorTestFixtures {
 
-    public static final OperatorId OPERATOR_ID = OperatorId.of(10001L);
+    public static final TenantId OPERATOR_ID = TenantId.of(10001L);
     public static final UserId REGISTERING_USER_ID = new UserId(2100L);
     public static final TaxId TAX_ID = TaxId.of("5250001122");
     public static final Instant CREATED_AT = Instant.parse("2026-07-18T10:15:30Z");
@@ -80,7 +80,7 @@ public final class OperatorTestFixtures {
         return operator(OPERATOR_ID);
     }
 
-    public static Operator operator(final OperatorId operatorId) {
+    public static Operator operator(final TenantId operatorId) {
         return Operator.rehydrate(new OperatorState(
                 operatorId,
                 REGISTERING_USER_ID,

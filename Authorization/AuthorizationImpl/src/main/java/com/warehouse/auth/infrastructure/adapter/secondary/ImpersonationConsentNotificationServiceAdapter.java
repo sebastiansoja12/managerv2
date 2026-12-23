@@ -3,7 +3,7 @@ package com.warehouse.auth.infrastructure.adapter.secondary;
 import com.warehouse.auth.application.port.secondary.ImpersonationConsentNotificationServicePort;
 import com.warehouse.auth.application.port.secondary.UserRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.api.ImpersonationConsentChangedNotificationDto;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -23,7 +23,7 @@ public class ImpersonationConsentNotificationServiceAdapter implements Impersona
     }
 
     @Override
-    public void notifyConsentsChanged(final OperatorId operatorId) {
+    public void notifyConsentsChanged(final TenantId operatorId) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
@@ -36,7 +36,7 @@ public class ImpersonationConsentNotificationServiceAdapter implements Impersona
         send(operatorId);
     }
 
-    private void send(final OperatorId operatorId) {
+    private void send(final TenantId operatorId) {
         final ImpersonationConsentChangedNotificationDto payload =
                 new ImpersonationConsentChangedNotificationDto(operatorId.value());
         userRepository.findActiveSuperadminIds(operatorId)

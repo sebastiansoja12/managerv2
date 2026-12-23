@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.logisticsdelivery.api.DepartmentAssignmentApiService;
 import com.warehouse.logisticsdelivery.api.dto.AssignmentOrchestrationDto;
 import com.warehouse.logisticsdelivery.api.dto.DepartmentAssignmentRunDto;
@@ -15,12 +15,12 @@ public class DepartmentAssignmentApiServiceAdapter implements DepartmentAssignme
 
     private final DepartmentAssignmentPort departmentAssignmentPort;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     private final DepartmentAssignmentRunApiMapper mapper;
 
     public DepartmentAssignmentApiServiceAdapter(final DepartmentAssignmentPort departmentAssignmentPort,
-                                                 final OperatorContext operatorContext,
+                                                 final TenantContext operatorContext,
                                                  final DepartmentAssignmentRunApiMapper mapper) {
         this.departmentAssignmentPort = departmentAssignmentPort;
         this.operatorContext = operatorContext;
@@ -28,7 +28,7 @@ public class DepartmentAssignmentApiServiceAdapter implements DepartmentAssignme
     }
 
     @Override
-    public AssignmentOrchestrationDto orchestrate(final OperatorId operatorId) {
+    public AssignmentOrchestrationDto orchestrate(final TenantId operatorId) {
         final AssignmentOrchestration orchestration = this.operatorContext.runAs(operatorId,
                 this.departmentAssignmentPort::orchestrate);
         return new AssignmentOrchestrationDto(orchestration.configuredDepartments(),
@@ -36,17 +36,17 @@ public class DepartmentAssignmentApiServiceAdapter implements DepartmentAssignme
     }
 
     @Override
-    public int recover(final OperatorId operatorId) {
+    public int recover(final TenantId operatorId) {
         return this.operatorContext.runAs(operatorId, this.departmentAssignmentPort::recover);
     }
 
     @Override
-    public int cleanup(final OperatorId operatorId) {
+    public int cleanup(final TenantId operatorId) {
         return this.operatorContext.runAs(operatorId, this.departmentAssignmentPort::cleanup);
     }
 
     @Override
-    public List<DepartmentAssignmentRunDto> findLatestRuns(final OperatorId operatorId, final int limit) {
+    public List<DepartmentAssignmentRunDto> findLatestRuns(final TenantId operatorId, final int limit) {
         return this.operatorContext.runAs(operatorId, () -> this.departmentAssignmentPort.findLatestRuns(limit))
                 .stream()
                 .map(this.mapper::toDto)

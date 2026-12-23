@@ -2,7 +2,7 @@ package com.warehouse.auth.application.service;
 
 import com.warehouse.auth.application.port.secondary.OperatorSessionRepository;
 import com.warehouse.auth.application.port.secondary.OperatorStatusServicePort;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -15,7 +15,7 @@ import static org.mockito.Mockito.when;
 
 class OperatorAccessPolicyImplTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
 
     private static final Instant REVOKED_AT = Instant.parse("2026-10-17T10:00:00.700Z");
 

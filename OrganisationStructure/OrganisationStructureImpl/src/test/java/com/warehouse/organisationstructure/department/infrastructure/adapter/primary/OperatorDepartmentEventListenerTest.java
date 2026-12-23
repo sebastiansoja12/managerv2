@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.department.api.event.OperatorInitialDepartmentCreateEvent;
 import com.warehouse.organisationstructure.department.domain.model.DepartmentCreate;
@@ -23,7 +23,7 @@ class OperatorDepartmentEventListenerTest {
         final OperatorDepartmentEventListener listener = new OperatorDepartmentEventListener(departmentPort);
         final UserId adminUserId = new UserId(77L);
         final OperatorInitialDepartmentCreateEvent event = new OperatorInitialDepartmentCreateEvent(
-                OperatorId.of(500L),
+                TenantId.of(500L),
                 adminUserId,
                 new DepartmentCode("TST"),
                 "Test Logistics",

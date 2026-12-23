@@ -34,8 +34,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operator.application.listener.OperatorDomainEventListener;
@@ -102,10 +102,10 @@ class OperatorPortIntegrationTest {
 
     @Test
     void shouldCreateOperatorAndHandleProvisioningEvent() {
-        final OperatorId operatorId = operatorPort.create(OperatorTestFixtures.createCommand());
+        final TenantId operatorId = operatorPort.create(OperatorTestFixtures.createCommand());
 
         final Operator saved = operatorRepository.findById(operatorId).orElseThrow();
-        assertEquals(OperatorId.of(10000L), operatorId);
+        assertEquals(TenantId.of(10000L), operatorId);
         assertEquals(new UserId(7001L), saved.getRegisteringUserId());
         assertEquals("Example Logistics", saved.getCompanyName());
         assertEquals(1, departmentNotifyPort.snapshots.size());
@@ -119,7 +119,7 @@ class OperatorPortIntegrationTest {
 
     @Test
     void shouldUpdateOperatorAndPersistConfiguration() {
-        final OperatorId operatorId = operatorPort.create(OperatorTestFixtures.createCommand());
+        final TenantId operatorId = operatorPort.create(OperatorTestFixtures.createCommand());
         final UpdateOperatorCommand command = OperatorTestFixtures.updateCommand();
 
         final OperatorView updated = operatorPort.update(operatorId, command);
@@ -213,7 +213,7 @@ class OperatorPortIntegrationTest {
 
         @Bean
         OperatorContextServicePort operatorContextServicePort() {
-            return new OperatorContextServiceAdapter(new OperatorContext());
+            return new OperatorContextServiceAdapter(new TenantContext());
         }
 
         @Bean

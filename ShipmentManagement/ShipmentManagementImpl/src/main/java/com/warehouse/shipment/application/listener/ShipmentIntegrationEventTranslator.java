@@ -8,7 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentHandedOverIntegrationEvent;
@@ -40,11 +40,11 @@ public class ShipmentIntegrationEventTranslator {
     private final ShipmentEventDataMapperPort shipmentEventDataMapper;
 
     private final ShipmentConfigurationPort shipmentConfigurationPort;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     public ShipmentIntegrationEventTranslator(final ShipmentEventDataMapperPort shipmentEventDataMapper,
                                               final ShipmentConfigurationPort shipmentConfigurationPort,
-                                              final OperatorContextProvider operatorContextProvider) {
+                                              final TenantContextProvider operatorContextProvider) {
         this.shipmentEventDataMapper = shipmentEventDataMapper;
         this.shipmentConfigurationPort = shipmentConfigurationPort;
         this.operatorContextProvider = operatorContextProvider;

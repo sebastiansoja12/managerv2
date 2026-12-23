@@ -41,7 +41,7 @@ import com.warehouse.billing.pricing.domain.model.PriceQuote;
 import com.warehouse.billing.pricing.domain.vo.PriceQuoteLine;
 import com.warehouse.commonassets.enumeration.Currency;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceListId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -88,7 +88,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class PaymentGatewayFlowTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    private static final TenantId OPERATOR_ID = TenantId.of(10L);
 
     private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("TRK-1");
 
@@ -433,13 +433,13 @@ class PaymentGatewayFlowTest {
     private static final class DirectOperatorContext implements PaymentOperatorContextServicePort {
 
         @Override
-        public <T> T runAs(final OperatorId operatorId, final Supplier<T> operation) {
+        public <T> T runAs(final TenantId operatorId, final Supplier<T> operation) {
             assertThat(operatorId).isEqualTo(OPERATOR_ID);
             return operation.get();
         }
 
         @Override
-        public void runAs(final OperatorId operatorId, final Runnable operation) {
+        public void runAs(final TenantId operatorId, final Runnable operation) {
             assertThat(operatorId).isEqualTo(OPERATOR_ID);
             operation.run();
         }

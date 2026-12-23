@@ -22,11 +22,11 @@ import org.springframework.kafka.support.mapping.JacksonJavaTypeMapper;
 import org.springframework.util.backoff.FixedBackOff;
 
 import tools.jackson.databind.json.JsonMapper;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.eventoutbox.consumption.IntegrationEventMessageConverter;
 import com.warehouse.eventoutbox.consumption.IntegrationEventTypeResolver;
 import com.warehouse.eventoutbox.integration.registry.IntegrationEventRegistry;
-import com.warehouse.commonassets.kafka.infrastructure.adapter.primary.KafkaOperatorContextRecordInterceptor;
+import com.warehouse.commonassets.kafka.infrastructure.adapter.primary.KafkaTenantContextRecordInterceptor;
 
 @Configuration
 @EnableKafka
@@ -50,9 +50,9 @@ public class KafkaConfiguration {
     }
 
     @Bean
-    public KafkaOperatorContextRecordInterceptor kafkaOperatorContextRecordInterceptor(
-            final OperatorContext operatorContext) {
-        return new KafkaOperatorContextRecordInterceptor(operatorContext);
+    public KafkaTenantContextRecordInterceptor kafkaOperatorContextRecordInterceptor(
+            final TenantContext operatorContext) {
+        return new KafkaTenantContextRecordInterceptor(operatorContext);
     }
 
     @Bean
@@ -101,7 +101,7 @@ public class KafkaConfiguration {
     public ConcurrentKafkaListenerContainerFactory<String, String> kafkaListenerContainerFactory(
             final ConsumerFactory<String, String> consumerFactory,
             final RecordMessageConverter kafkaRecordMessageConverter,
-            final KafkaOperatorContextRecordInterceptor kafkaOperatorContextRecordInterceptor,
+            final KafkaTenantContextRecordInterceptor kafkaOperatorContextRecordInterceptor,
             @Qualifier("kafkaErrorHandler") final DefaultErrorHandler errorHandler,
             @Value("${spring.kafka.listener.observation-enabled:false}") final boolean observationEnabled) {
         final ConcurrentKafkaListenerContainerFactory<String, String> factory =

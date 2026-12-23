@@ -2,11 +2,11 @@ package com.warehouse.deliverynetwork.application.port.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.deliverynetwork.application.exception.ShipmentDestinationDepartmentNotAssignedException;
 import com.warehouse.deliverynetwork.application.exception.ShipmentOriginDepartmentNotAssignedException;
 import com.warehouse.deliverynetwork.application.port.primary.command.DepartmentConnectionCommand;
@@ -56,7 +56,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class DeliveryNetworkPortImplTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    private static final TenantId OPERATOR_ID = TenantId.of(10L);
 
     @Mock
     private DeliveryNetworkRepository deliveryNetworkRepository;
@@ -65,7 +65,7 @@ class DeliveryNetworkPortImplTest {
     private DepartmentDirectoryServicePort departmentDirectoryServicePort;
 
     @Mock
-    private OperatorContextProvider operatorContextProvider;
+    private TenantContextProvider operatorContextProvider;
 
     @Mock
     private DomainEventPublisher domainEventPublisher;

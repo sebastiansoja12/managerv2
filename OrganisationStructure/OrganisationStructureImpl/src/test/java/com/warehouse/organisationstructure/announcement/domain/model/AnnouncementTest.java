@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.announcement.domain.model;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementStatus;
 import com.warehouse.organisationstructure.announcement.domain.vo.AnnouncementAudience;
@@ -41,7 +41,7 @@ class AnnouncementTest {
 
     @Test
     void shouldShowTargetedAnnouncementOnlyToMatchingOperatorAndRole() {
-        final Announcement announcement = announcement(null, null, Set.of(OperatorId.of(20L)),
+        final Announcement announcement = announcement(null, null, Set.of(TenantId.of(20L)),
                 Set.of("ADMIN", "SUPERADMIN"));
 
         assertThat(announcement.isVisibleTo(audience(20L, "ADMIN"), NOW)).isTrue();
@@ -51,7 +51,7 @@ class AnnouncementTest {
 
     @Test
     void shouldShowEveryActiveAnnouncementToPlatformOwner() {
-        final Announcement announcement = announcement(null, null, Set.of(OperatorId.of(20L)), Set.of("ADMIN"));
+        final Announcement announcement = announcement(null, null, Set.of(TenantId.of(20L)), Set.of("ADMIN"));
 
         assertThat(announcement.isVisibleTo(null, NOW)).isTrue();
     }
@@ -78,7 +78,7 @@ class AnnouncementTest {
     @Test
     void shouldRejectNonPositiveTargetOperator() {
         assertThrows(IllegalArgumentException.class,
-                () -> announcement(null, null, Set.of(OperatorId.of(0L)), Set.of()));
+                () -> announcement(null, null, Set.of(TenantId.of(0L)), Set.of()));
     }
 
     @Test
@@ -108,12 +108,12 @@ class AnnouncementTest {
     }
 
     private AnnouncementAudience audience(final Long operatorId, final String role) {
-        return new AnnouncementAudience(OperatorId.of(operatorId), role);
+        return new AnnouncementAudience(TenantId.of(operatorId), role);
     }
 
     private Announcement announcement(final Instant validFrom,
                                       final Instant validTo,
-                                      final Set<OperatorId> operators,
+                                      final Set<TenantId> operators,
                                       final Set<String> roles) {
         return factory.create(new AnnouncementDraft("Przestój", "Planowany przestój systemu",
                 AnnouncementSeverity.WARNING, validFrom, validTo, operators, roles), "owner");

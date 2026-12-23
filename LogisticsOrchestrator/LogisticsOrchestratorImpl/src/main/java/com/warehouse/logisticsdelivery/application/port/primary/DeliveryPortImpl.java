@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.application.port.primary;
 
 import com.warehouse.commonassets.identificator.*;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.logisticsdelivery.application.port.primary.command.*;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryRelation;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
@@ -31,7 +31,7 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     private final ShipmentServicePort shipmentServicePort;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     private final SignatureRepository signatureRepository;
 
@@ -47,7 +47,7 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     public DeliveryPortImpl(final DeliveryRepository deliveryRepository,
                             final ShipmentServicePort shipmentServicePort,
-                            final OperatorContextProvider operatorContextProvider,
+                            final TenantContextProvider operatorContextProvider,
                             final SignatureRepository signatureRepository,
                             final DeliveryFinder deliveryFinder,
                             final DeliveryChangeService deliveryChangeService,

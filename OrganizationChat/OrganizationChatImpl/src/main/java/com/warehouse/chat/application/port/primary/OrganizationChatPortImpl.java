@@ -16,7 +16,7 @@ import com.warehouse.chat.domain.vo.ChatParticipant;
 import com.warehouse.chat.domain.vo.ChatPresence;
 import com.warehouse.chat.domain.vo.DirectChatParticipants;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,7 +51,7 @@ public class OrganizationChatPortImpl implements OrganizationChatPort {
 
     @Override
     public void connectPresence(final String sessionId, final UserId userId) {
-        final OperatorId operatorId = userServicePort.findRecipient(userId)
+        final TenantId operatorId = userServicePort.findRecipient(userId)
                 .orElseThrow(() -> new ChatException(NOT_FOUND, "Chat user was not found"))
                 .operatorId();
         presenceRepository.connect(new ChatPresence(sessionId, userId, operatorId));
@@ -64,7 +64,7 @@ public class OrganizationChatPortImpl implements OrganizationChatPort {
                 .ifPresent(presence -> notifyPresence(presence.operatorId()));
     }
 
-    private void notifyPresence(final OperatorId operatorId) {
+    private void notifyPresence(final TenantId operatorId) {
         final List<UserId> onlineUsers = presenceRepository.findOnlineUsers(operatorId);
         presenceNotificationServicePort.notifyUsers(onlineUsers, onlineUsers);
     }
@@ -77,7 +77,7 @@ public class OrganizationChatPortImpl implements OrganizationChatPort {
     @Override
     public OpenChatConversationResult openDirectConversation(final UserId participantUserId) {
         final UserId currentUserId = userServicePort.currentUserId();
-        final OperatorId operatorId = userServicePort.currentOperatorId();
+        final TenantId operatorId = userServicePort.currentOperatorId();
         final DirectChatParticipants participants = new DirectChatParticipants(currentUserId, participantUserId);
         userServicePort.findRecipient(participantUserId)
                 .orElseThrow(() -> new ChatException(NOT_FOUND, "Chat recipient was not found or is inactive"))
@@ -115,7 +115,7 @@ public class OrganizationChatPortImpl implements OrganizationChatPort {
         return message;
     }
 
-    private ChatConversation createConversation(final OperatorId operatorId, final DirectChatParticipants participants) {
+    private ChatConversation createConversation(final TenantId operatorId, final DirectChatParticipants participants) {
         final ChatConversation conversation = ChatConversation.open(operatorId, participants, clock.instant());
         repository.createConversation(conversation);
         return conversation;

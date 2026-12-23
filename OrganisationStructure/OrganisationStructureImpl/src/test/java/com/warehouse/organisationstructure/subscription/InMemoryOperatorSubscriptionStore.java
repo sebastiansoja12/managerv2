@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.subscription;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.subscription.application.port.secondary.CurrentOperatorServicePort;
 import com.warehouse.organisationstructure.subscription.application.port.secondary.OperatorServicePort;
 import com.warehouse.organisationstructure.subscription.application.port.secondary.OperatorSubscriptionRepository;
@@ -16,15 +16,15 @@ import java.util.Set;
 public class InMemoryOperatorSubscriptionStore implements OperatorSubscriptionRepository, OperatorServicePort,
         PlatformActorServicePort, CurrentOperatorServicePort {
 
-    private final Map<OperatorId, OperatorSubscription> subscriptions = new HashMap<>();
+    private final Map<TenantId, OperatorSubscription> subscriptions = new HashMap<>();
 
-    private final Set<OperatorId> existingOperators;
+    private final Set<TenantId> existingOperators;
 
     private PlatformActor platformActor;
 
-    private OperatorId currentOperatorId;
+    private TenantId currentOperatorId;
 
-    public InMemoryOperatorSubscriptionStore(final Set<OperatorId> existingOperators) {
+    public InMemoryOperatorSubscriptionStore(final Set<TenantId> existingOperators) {
         this.existingOperators = existingOperators;
     }
 
@@ -32,12 +32,12 @@ public class InMemoryOperatorSubscriptionStore implements OperatorSubscriptionRe
         this.platformActor = actor;
     }
 
-    public void actAsOperator(final OperatorId operatorId) {
+    public void actAsOperator(final TenantId operatorId) {
         this.currentOperatorId = operatorId;
     }
 
     @Override
-    public Optional<OperatorSubscription> find(final OperatorId operatorId) {
+    public Optional<OperatorSubscription> find(final TenantId operatorId) {
         return Optional.ofNullable(subscriptions.get(operatorId));
     }
 
@@ -48,7 +48,7 @@ public class InMemoryOperatorSubscriptionStore implements OperatorSubscriptionRe
     }
 
     @Override
-    public boolean exists(final OperatorId operatorId) {
+    public boolean exists(final TenantId operatorId) {
         return existingOperators.contains(operatorId);
     }
 
@@ -63,7 +63,7 @@ public class InMemoryOperatorSubscriptionStore implements OperatorSubscriptionRe
     }
 
     @Override
-    public Optional<OperatorId> currentOperatorId() {
+    public Optional<TenantId> currentOperatorId() {
         return Optional.ofNullable(currentOperatorId);
     }
 }

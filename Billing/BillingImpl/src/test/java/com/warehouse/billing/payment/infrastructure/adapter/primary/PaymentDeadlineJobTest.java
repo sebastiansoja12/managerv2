@@ -1,8 +1,8 @@
 package com.warehouse.billing.payment.infrastructure.adapter.primary;
 
 import com.warehouse.billing.payment.application.port.primary.PaymentPort;
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.scheduling.ScheduledJobLock;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
@@ -35,14 +35,14 @@ class PaymentDeadlineJobTest {
     void shouldExpireOverduePaymentsOfEveryActiveOperator() {
         final PaymentPort paymentPort = mock(PaymentPort.class);
         final OperatorApiService operatorApiService = mock(OperatorApiService.class);
-        final OperatorContext operatorContext = mock(OperatorContext.class);
-        final List<OperatorId> operators = new ArrayList<>();
+        final TenantContext operatorContext = mock(TenantContext.class);
+        final List<TenantId> operators = new ArrayList<>();
         when(operatorApiService.findActiveOperators()).thenReturn(activeOperators());
         doAnswer(invocation -> {
-            operators.add(invocation.getArgument(0, OperatorId.class));
+            operators.add(invocation.getArgument(0, TenantId.class));
             invocation.getArgument(1, Runnable.class).run();
             return null;
-        }).when(operatorContext).runAs(any(OperatorId.class), any(Runnable.class));
+        }).when(operatorContext).runAs(any(TenantId.class), any(Runnable.class));
         doThrow(new IllegalStateException("Database is unavailable")).doNothing()
                 .when(paymentPort).expireOverdue(NOW);
         final PaymentDeadlineJob job = new PaymentDeadlineJob(paymentPort, operatorApiService, operatorContext,
@@ -50,7 +50,7 @@ class PaymentDeadlineJobTest {
 
         job.expireOverduePayments();
 
-        assertThat(operators).containsExactly(OperatorId.of(1L), OperatorId.of(2L));
+        assertThat(operators).containsExactly(TenantId.of(1L), TenantId.of(2L));
         verify(paymentPort, times(2)).expireOverdue(NOW);
     }
 
@@ -61,7 +61,7 @@ class PaymentDeadlineJobTest {
         final ScheduledJobLock lock = mock(ScheduledJobLock.class);
         when(lock.executeExclusively(eq("billing-payment-deadline"), any(), any(), any())).thenReturn(false);
         final PaymentDeadlineJob job = new PaymentDeadlineJob(paymentPort, operatorApiService,
-                mock(OperatorContext.class), Clock.fixed(NOW, ZoneOffset.UTC), lock);
+                mock(TenantContext.class), Clock.fixed(NOW, ZoneOffset.UTC), lock);
 
         job.expireOverduePayments();
 

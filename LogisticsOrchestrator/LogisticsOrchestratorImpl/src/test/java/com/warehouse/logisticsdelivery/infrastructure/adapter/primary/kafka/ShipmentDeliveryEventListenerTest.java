@@ -4,7 +4,7 @@ import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import tools.jackson.databind.json.JsonMapper;
 import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
@@ -58,7 +58,7 @@ class ShipmentDeliveryEventListenerTest {
                 .readValue(json, ShipmentCreatedIntegrationEvent.class);
 
         assertEquals(new ShipmentId(42L), event.payload().shipmentId());
-        assertEquals(OperatorId.of(7L), event.operatorId());
+        assertEquals(TenantId.of(7L), event.operatorId());
         assertEquals(new UserId(42L), event.userId());
         assertEquals(new DepartmentId(12L), event.departmentId());
         assertEquals(42L, event.userId().value());

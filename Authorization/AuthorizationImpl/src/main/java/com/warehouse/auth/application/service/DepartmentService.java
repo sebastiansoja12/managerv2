@@ -6,7 +6,7 @@ import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.port.secondary.DepartmentServicePort;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.util.Optional;
 
@@ -23,7 +23,7 @@ public class DepartmentService {
         return departmentServicePort.departmentExists(departmentCode);
     }
 
-    public boolean existsByDepartmentId(final DepartmentId departmentId, final OperatorId operatorId) {
+    public boolean existsByDepartmentId(final DepartmentId departmentId, final TenantId operatorId) {
         return departmentServicePort.departmentExists(departmentId, operatorId);
     }
 

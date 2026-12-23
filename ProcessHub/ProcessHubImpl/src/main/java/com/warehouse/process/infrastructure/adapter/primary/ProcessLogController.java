@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.warehouse.auth.CurrentOperatorService;
 import com.warehouse.commonassets.enumeration.ProcessStatus;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.process.application.port.primary.ProcessPort;
@@ -78,7 +78,7 @@ public class ProcessLogController {
     @AccessUserControl(minimumLevel = AccountLevel.SUPERADMIN)
     @Operation(summary = "[TEST] Create process log", description = "⚠️ Test Endpoint")
     public ResponseEntity<?> create(@RequestBody final InitializeProcessRequestDto request) {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
+        final TenantId operatorId = currentOperatorService.getCurrentOperatorId();
         return ResponseEntity.ok().body(processPort.initialize(RequestMapper.map(request, operatorId)));
     }
 

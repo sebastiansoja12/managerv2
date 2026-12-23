@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.subscription.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.subscription.application.port.primary.command.AssignStarterSubscriptionCommand;
 import com.warehouse.organisationstructure.subscription.application.port.primary.command.AssignSubscriptionCommand;
 import com.warehouse.organisationstructure.subscription.application.port.primary.result.OperatorSubscriptionResult;
@@ -53,7 +53,7 @@ public class OperatorSubscriptionPortImpl implements OperatorSubscriptionPort {
     }
 
     @Override
-    public Optional<OperatorSubscriptionResult> find(final OperatorId operatorId) {
+    public Optional<OperatorSubscriptionResult> find(final TenantId operatorId) {
         requireExistingOperator(operatorId);
         return operatorSubscriptionRepository.find(operatorId).map(this::toResult);
     }
@@ -131,7 +131,7 @@ public class OperatorSubscriptionPortImpl implements OperatorSubscriptionPort {
                 });
     }
 
-    private void requireExistingOperator(final OperatorId operatorId) {
+    private void requireExistingOperator(final TenantId operatorId) {
         if (!operatorServicePort.exists(operatorId)) {
             throw new OperatorNotFoundException(operatorId);
         }

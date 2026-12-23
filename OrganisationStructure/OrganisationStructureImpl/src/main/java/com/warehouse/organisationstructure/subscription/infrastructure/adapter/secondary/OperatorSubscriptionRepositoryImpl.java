@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.subscription.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.subscription.application.port.secondary.OperatorSubscriptionRepository;
 import com.warehouse.organisationstructure.subscription.domain.model.OperatorSubscription;
 import com.warehouse.organisationstructure.subscription.infrastructure.adapter.secondary.entity.OperatorSubscriptionEntity;
@@ -23,7 +23,7 @@ public class OperatorSubscriptionRepositoryImpl implements OperatorSubscriptionR
 
     private final Clock clock;
 
-    private final Map<OperatorId, CachedOperatorSubscription> cache = new ConcurrentHashMap<>();
+    private final Map<TenantId, CachedOperatorSubscription> cache = new ConcurrentHashMap<>();
 
     public OperatorSubscriptionRepositoryImpl(final OperatorSubscriptionReadRepository repository, final Clock clock) {
         this.repository = repository;
@@ -31,7 +31,7 @@ public class OperatorSubscriptionRepositoryImpl implements OperatorSubscriptionR
     }
 
     @Override
-    public Optional<OperatorSubscription> find(final OperatorId operatorId) {
+    public Optional<OperatorSubscription> find(final TenantId operatorId) {
         final Instant now = Instant.now(clock);
         final CachedOperatorSubscription cached = cache.get(operatorId);
         if (cached != null && cached.expiresAt().isAfter(now)) {
@@ -50,7 +50,7 @@ public class OperatorSubscriptionRepositoryImpl implements OperatorSubscriptionR
         return OperatorSubscriptionEntityMapper.toModel(saved);
     }
 
-    private void cache(final OperatorId operatorId,
+    private void cache(final TenantId operatorId,
                        final Optional<OperatorSubscriptionEntity> entity,
                        final Instant now) {
         if (cache.size() >= MAX_CACHE_SIZE) {

@@ -4,8 +4,8 @@ import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.palletmanagement.application.port.primary.command.PalletScanCommand;
 import com.warehouse.palletmanagement.application.port.primary.command.PalletUnloadScanCommand;
 import com.warehouse.palletmanagement.application.port.primary.command.UnloadPalletCommand;
@@ -40,13 +40,13 @@ public class PalletScanPortImpl implements PalletScanPort {
     private final ShipmentServicePort shipmentServicePort;
     private final PalletTransportService palletTransportService;
     private final DomainEventPublisher domainEventPublisher;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
 
     public PalletScanPortImpl(final PalletHandlingManagerServicePort palletHandlingManagerServicePort,
                               final ShipmentServicePort shipmentServicePort,
                               final PalletTransportService palletTransportService,
                               final DomainEventPublisher domainEventPublisher,
-                              final OperatorContextProvider operatorContextProvider) {
+                              final TenantContextProvider operatorContextProvider) {
         this.palletHandlingManagerServicePort = palletHandlingManagerServicePort;
         this.shipmentServicePort = shipmentServicePort;
         this.palletTransportService = palletTransportService;
@@ -122,7 +122,7 @@ public class PalletScanPortImpl implements PalletScanPort {
             return PalletUnloadResult.alreadyUnloaded(this.palletTransportService.withTransport(current));
         }
         final DepartmentId unloadDepartmentId = this.operatorContextProvider.currentContext()
-                .map(OperatorDetails::departmentId)
+                .map(TenantDetails::departmentId)
                 .orElse(current.destinationDepartmentId());
         PalletTransportPolicy.ensureUnloadable(current, unloadDepartmentId, missingShipmentIds);
 

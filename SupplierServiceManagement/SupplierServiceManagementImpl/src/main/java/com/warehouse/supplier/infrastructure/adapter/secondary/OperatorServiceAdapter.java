@@ -1,6 +1,6 @@
 package com.warehouse.supplier.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
 import com.warehouse.supplier.application.port.secondary.OperatorServicePort;
@@ -17,7 +17,7 @@ public class OperatorServiceAdapter implements OperatorServicePort {
     }
 
     @Override
-    public Set<OperatorId> findActiveOperators() {
+    public Set<TenantId> findActiveOperators() {
         final Set<OperatorIdDto> operatorIds = this.operatorApiService.findActiveOperators();
         return OutputRequestMapper.map(operatorIds);
     }

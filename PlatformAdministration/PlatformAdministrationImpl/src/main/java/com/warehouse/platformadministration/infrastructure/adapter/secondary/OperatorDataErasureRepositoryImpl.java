@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.secondary.OperatorDataErasureRepository;
 import com.warehouse.platformadministration.domain.model.OperatorDataErasure;
 import com.warehouse.platformadministration.infrastructure.adapter.secondary.entity.OperatorDataErasureEntity;
@@ -23,12 +23,12 @@ public class OperatorDataErasureRepositoryImpl implements OperatorDataErasureRep
     }
 
     @Override
-    public Optional<OperatorDataErasure> findLatest(final OperatorId operatorId) {
+    public Optional<OperatorDataErasure> findLatest(final TenantId operatorId) {
         return repository.findFirstByOperatorIdOrderByExecutedAtDesc(operatorId.value()).map(this::toModel);
     }
 
     private OperatorDataErasure toModel(final OperatorDataErasureEntity entity) {
-        return new OperatorDataErasure(entity.getId(), OperatorId.of(entity.getOperatorId()), entity.getRequestedBy(),
+        return new OperatorDataErasure(entity.getId(), TenantId.of(entity.getOperatorId()), entity.getRequestedBy(),
                 entity.getExecutedAt(), entity.getUsersAnonymized(), entity.getCouriersAnonymized(),
                 entity.getDevicesRetired());
     }

@@ -15,7 +15,7 @@ import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache.OperatorConfigurationCache;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache.RedisOperatorConfigurationCache;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.DepartmentConfigurationOverrideRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.DepartmentConfigurationOverrideRepositoryImpl;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.DepartmentConfigurationOverrideEntity;
@@ -70,7 +70,7 @@ public class OperatorConfigurationConfiguration {
     @Bean
     public BaseRepository<DepartmentConfigurationOverrideEntity> departmentConfigurationOverrideEntityRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 

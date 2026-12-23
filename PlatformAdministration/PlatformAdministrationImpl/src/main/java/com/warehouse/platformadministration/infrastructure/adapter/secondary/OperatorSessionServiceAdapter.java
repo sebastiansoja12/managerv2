@@ -1,7 +1,7 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.OperatorSessionApiService;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.secondary.OperatorSessionServicePort;
 
 public class OperatorSessionServiceAdapter implements OperatorSessionServicePort {
@@ -13,12 +13,12 @@ public class OperatorSessionServiceAdapter implements OperatorSessionServicePort
     }
 
     @Override
-    public long countActiveSessions(final OperatorId operatorId) {
+    public long countActiveSessions(final TenantId operatorId) {
         return operatorSessionApiService.countActiveSessions(operatorId);
     }
 
     @Override
-    public void revokeSessions(final OperatorId operatorId) {
+    public void revokeSessions(final TenantId operatorId) {
         operatorSessionApiService.revokeSessions(operatorId);
     }
 }

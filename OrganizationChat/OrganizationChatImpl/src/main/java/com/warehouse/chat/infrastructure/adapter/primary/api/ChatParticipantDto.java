@@ -1,6 +1,6 @@
 package com.warehouse.chat.infrastructure.adapter.primary.api;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 public record ChatParticipantDto(UserId userId,
@@ -9,5 +9,5 @@ public record ChatParticipantDto(UserId userId,
                                  String lastName,
                                  String departmentCode,
                                  String role,
-                                 OperatorId operatorId) {
+                                 TenantId operatorId) {
 }

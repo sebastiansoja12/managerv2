@@ -7,7 +7,7 @@ import com.warehouse.billing.pricing.domain.vo.PricingInput;
 import com.warehouse.billing.pricing.domain.vo.SizeClass;
 import com.warehouse.billing.pricing.domain.vo.WeightBand;
 import com.warehouse.commonassets.enumeration.Currency;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceListId;
 import com.warehouse.commonassets.model.Money;
 
@@ -22,10 +22,10 @@ public final class PriceListFixture {
     }
 
     public static PriceList defaultPln() {
-        return defaultPln(new OperatorId(1L));
+        return defaultPln(new TenantId(1L));
     }
 
-    public static PriceList defaultPln(final OperatorId operatorId) {
+    public static PriceList defaultPln(final TenantId operatorId) {
         return new PriceList(new PriceListId(1L), operatorId, Currency.PLN,
                 List.of(sizeClass("S", 8, 38, 64, "12.00"), sizeClass("M", 19, 38, 64, "14.00"),
                         sizeClass("L", 41, 38, 64, "17.00"), sizeClass("XL", 80, 60, 120, "39.00")),

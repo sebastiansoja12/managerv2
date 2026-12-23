@@ -1,7 +1,7 @@
 package com.warehouse.mail.infrastructure.adapter.primary.kafka;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.mail.application.port.primary.MailPort;
 import com.warehouse.mail.domain.model.MailMessage;
 import com.warehouse.mail.domain.model.MailRequest;
@@ -30,10 +30,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MailKafkaListenerTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(3L);
+    private static final TenantId OPERATOR_ID = TenantId.of(3L);
 
     private final RecordingMailPort mailPort = new RecordingMailPort();
-    private final Map<OperatorId, ShipmentNotificationPolicy> policies = new HashMap<>();
+    private final Map<TenantId, ShipmentNotificationPolicy> policies = new HashMap<>();
     private final MailKafkaListener listener = new MailKafkaListener(mailPort, shipmentMailRequestMapper(),
             operatorId -> policies.getOrDefault(operatorId, ShipmentNotificationPolicy.unrestricted()));
     private final ShipmentEventData shipment = shipment(ShipmentStatus.SENT,

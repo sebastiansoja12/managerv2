@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
 import com.warehouse.commonassets.identificator.GeocodingConfigurationId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
 import com.warehouse.geocoding.domain.model.GeocodingConfiguration;
 import com.warehouse.geocoding.application.port.secondary.GeocodingRepository;
@@ -15,11 +15,11 @@ import com.warehouse.geocoding.infrastructure.adapter.secondary.entity.Geocoding
 
 public class GeocodingConfigurationRepositoryImpl implements GeocodingRepository {
 
-    private final OperatorFilteredRepository<GeocodingConfigurationEntity> repository;
+    private final TenantFilteredRepository<GeocodingConfigurationEntity> repository;
     private final CredentialCipher credentialCipher;
 
     public GeocodingConfigurationRepositoryImpl(
-            final OperatorFilteredRepository<GeocodingConfigurationEntity> repository,
+            final TenantFilteredRepository<GeocodingConfigurationEntity> repository,
             final CredentialCipher credentialCipher) {
         this.repository = repository;
         this.credentialCipher = credentialCipher;

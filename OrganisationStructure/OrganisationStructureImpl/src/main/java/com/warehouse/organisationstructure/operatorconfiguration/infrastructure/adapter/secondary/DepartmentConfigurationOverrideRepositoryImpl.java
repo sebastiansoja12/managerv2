@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operatorconfiguration.infrastructure
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.model.DepartmentConfigurationOverride;
 import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.DepartmentConfigurationOverrideRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity.DepartmentConfigurationOverrideEntity;
@@ -14,12 +14,12 @@ import java.util.Optional;
 
 public class DepartmentConfigurationOverrideRepositoryImpl implements DepartmentConfigurationOverrideRepository {
 
-    private final OperatorFilteredRepository<DepartmentConfigurationOverrideEntity> repository;
+    private final TenantFilteredRepository<DepartmentConfigurationOverrideEntity> repository;
 
     private final DepartmentConfigurationOverrideMapper mapper;
 
     public DepartmentConfigurationOverrideRepositoryImpl(
-            final OperatorFilteredRepository<DepartmentConfigurationOverrideEntity> repository,
+            final TenantFilteredRepository<DepartmentConfigurationOverrideEntity> repository,
             final DepartmentConfigurationOverrideMapper mapper) {
         this.repository = repository;
         this.mapper = mapper;

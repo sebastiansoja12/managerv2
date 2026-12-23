@@ -1,8 +1,8 @@
 package com.warehouse.organisationstructure.subscription.application.port.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public interface OperatorServicePort {
 
-    boolean exists(final OperatorId operatorId);
+    boolean exists(final TenantId operatorId);
 }

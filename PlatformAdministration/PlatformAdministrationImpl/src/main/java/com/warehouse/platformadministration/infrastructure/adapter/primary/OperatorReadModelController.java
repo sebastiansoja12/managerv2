@@ -2,7 +2,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.ReadModelRebuildPort;
 import com.warehouse.platformadministration.application.port.primary.command.StartReadModelRebuildCommand;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.ReadModelRebuildJobResponse;
@@ -50,7 +50,7 @@ public class OperatorReadModelController {
     public ResponseEntity<List<ReadModelRebuildJobResponse>> findLatestJobs(@PathVariable @Positive final Long operatorId) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(readModelRebuildPort.findLatest(OperatorId.of(operatorId))
+                .body(readModelRebuildPort.findLatest(TenantId.of(operatorId))
                         .stream()
                         .map(PlatformSystemResponseMapper::toResponse)
                         .toList());
@@ -61,7 +61,7 @@ public class OperatorReadModelController {
                                                                @PathVariable final String readModelType,
                                                                @Valid @RequestBody final StartReadModelRebuildRequest request) {
         return ResponseEntity.status(HttpStatus.ACCEPTED)
-                .body(PlatformSystemResponseMapper.toResponse(readModelRebuildPort.start(OperatorId.of(operatorId),
+                .body(PlatformSystemResponseMapper.toResponse(readModelRebuildPort.start(TenantId.of(operatorId),
                         new StartReadModelRebuildCommand(readModelType, request.dateFrom(), request.dateTo()))));
     }
 }

@@ -9,18 +9,18 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-class OperatorIntegrationEventContextTest {
+class TenantIntegrationEventContextTest {
 
-    private static final OperatorDetails OPERATOR = new OperatorDetails(OperatorId.of(7L), new UserId(11L),
+    private static final TenantDetails OPERATOR = new TenantDetails(TenantId.of(7L), new UserId(11L),
             new DepartmentId(13L));
     private static final IntegrationEvent EVENT = new IntegrationEvent() {
     };
@@ -61,9 +61,9 @@ class OperatorIntegrationEventContextTest {
         assertThat(payload.get("userId").isNull()).isTrue();
     }
 
-    private OperatorIntegrationEventContext context(final Optional<OperatorDetails> operatorDetails) {
+    private TenantIntegrationEventContext context(final Optional<TenantDetails> operatorDetails) {
         final StaticListableBeanFactory beanFactory = new StaticListableBeanFactory();
-        beanFactory.addBean("operatorContextProvider", (OperatorContextProvider) () -> operatorDetails);
-        return new OperatorIntegrationEventContext(beanFactory.getBeanProvider(OperatorContextProvider.class));
+        beanFactory.addBean("operatorContextProvider", (TenantContextProvider) () -> operatorDetails);
+        return new TenantIntegrationEventContext(beanFactory.getBeanProvider(TenantContextProvider.class));
     }
 }

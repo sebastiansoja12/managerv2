@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.shipment.application.port.primary.ShipmentReadModelSyncPort;
 
 @RestController
@@ -17,17 +17,17 @@ class ShipmentReadSyncController {
 
     private final ShipmentReadModelSyncPort syncPort;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     ShipmentReadSyncController(final ShipmentReadModelSyncPort syncPort,
-                               final OperatorContext operatorContext) {
+                               final TenantContext operatorContext) {
         this.syncPort = syncPort;
         this.operatorContext = operatorContext;
     }
 
     @PostMapping("/{operatorId}/{shipmentId}")
     ResponseEntity<?> syncReadModelForShipment(@PathVariable final Long operatorId, @PathVariable final Long shipmentId) {
-        operatorContext.runAs(OperatorId.of(operatorId), () -> {
+        operatorContext.runAs(TenantId.of(operatorId), () -> {
             syncPort.syncReadModel(new ShipmentId(shipmentId));
         });
         return ResponseEntity.ok().build();

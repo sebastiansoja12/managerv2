@@ -4,7 +4,7 @@ import java.time.Instant;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ExternalId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.model.device.Mobile;
@@ -225,7 +225,7 @@ public class ModelToEntityMapper {
                 location.getLastLocationUpdateAt());
     }
 
-    private OperatorId resolveOperatorId(final OwnershipProfile ownership) {
+    private TenantId resolveOperatorId(final OwnershipProfile ownership) {
         return ownership != null ? ownership.getOperatorId() : null;
     }
 

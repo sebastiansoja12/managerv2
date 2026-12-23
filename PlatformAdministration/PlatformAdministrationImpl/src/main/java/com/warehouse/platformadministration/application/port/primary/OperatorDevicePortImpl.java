@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.secondary.OperatorDeviceServicePort;
 import com.warehouse.platformadministration.application.port.secondary.OperatorServicePort;
@@ -36,12 +36,12 @@ public class OperatorDevicePortImpl implements OperatorDevicePort {
     }
 
     @Override
-    public List<OperatorDevice> findDevices(final OperatorId operatorId) {
+    public List<OperatorDevice> findDevices(final TenantId operatorId) {
         return operatorDeviceServicePort.findAll(scope(operatorId));
     }
 
     @Override
-    public void revokeDevice(final OperatorId operatorId, final String deviceId) {
+    public void revokeDevice(final TenantId operatorId, final String deviceId) {
         requireDeviceId(deviceId);
         if (!operatorDeviceServicePort.revoke(scope(operatorId), deviceId)) {
             throw new IllegalStateException("Device " + deviceId + " is not paired");
@@ -50,7 +50,7 @@ public class OperatorDevicePortImpl implements OperatorDevicePort {
     }
 
     @Override
-    public void changeDeviceStatus(final OperatorId operatorId, final String deviceId, final String status) {
+    public void changeDeviceStatus(final TenantId operatorId, final String deviceId, final String status) {
         requireDeviceId(deviceId);
         if (status == null || !ALLOWED_STATUSES.contains(status)) {
             throw new IllegalArgumentException("Device status must be one of " + ALLOWED_STATUSES);
@@ -60,12 +60,12 @@ public class OperatorDevicePortImpl implements OperatorDevicePort {
     }
 
     @Override
-    public List<OperatorApiKey> findApiKeys(final OperatorId operatorId) {
+    public List<OperatorApiKey> findApiKeys(final TenantId operatorId) {
         return operatorUserServicePort.findApiKeys(scope(operatorId));
     }
 
     @Override
-    public void revokeApiKey(final OperatorId operatorId, final UserId userId) {
+    public void revokeApiKey(final TenantId operatorId, final UserId userId) {
         operatorUserServicePort.revokeApiKey(scope(operatorId), userId);
         log.info("Platform owner revoked API key of user {} for operator {}", userId.value(), operatorId.value());
     }
@@ -76,7 +76,7 @@ public class OperatorDevicePortImpl implements OperatorDevicePort {
         }
     }
 
-    private OperatorScope scope(final OperatorId operatorId) {
+    private OperatorScope scope(final TenantId operatorId) {
         return operatorServicePort.findScope(operatorId)
                 .orElseThrow(() -> new OperatorNotFoundException(operatorId));
     }

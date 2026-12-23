@@ -12,10 +12,10 @@ import com.warehouse.auth.application.service.OperatorAccessPolicy;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantDetails;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
@@ -36,7 +36,7 @@ class ExternalApiKeyAuthenticationFilterTest {
     private static final String API_KEY = "shop-api-key";
     private static final Instant ISSUED_AT = Instant.parse("2026-11-24T10:00:00Z");
     private static final UserId USER_ID = new UserId(7L);
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
     private static final DepartmentId DEPARTMENT_ID = new DepartmentId(10L);
 
     private final UserPort userPort = mock(UserPort.class);
@@ -64,7 +64,7 @@ class ExternalApiKeyAuthenticationFilterTest {
         givenUserWithKey(OrganizationUser.Role.BUSINESS_CUSTOMER);
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicReference<UsernameTenantPasswordAuthenticationToken> authentication = new AtomicReference<>();
-        final AtomicReference<Optional<OperatorDetails>> operatorContext = new AtomicReference<>();
+        final AtomicReference<Optional<TenantDetails>> operatorContext = new AtomicReference<>();
 
         filter.doFilter(bearer(API_KEY), response, (servletRequest, servletResponse) -> {
             authentication.set((UsernameTenantPasswordAuthenticationToken) SecurityContextHolder.getContext()
@@ -79,7 +79,7 @@ class ExternalApiKeyAuthenticationFilterTest {
         assertThat(authentication.get().getCredentials()).isNull();
         assertThat(authentication.get().getAuthorities()).extracting(GrantedAuthority::getAuthority)
                 .containsExactly(ExternalApiKeyAuthenticationFilter.EXTERNAL_AUTHORITY);
-        assertThat(operatorContext.get()).contains(new OperatorDetails(OPERATOR_ID, USER_ID, DEPARTMENT_ID));
+        assertThat(operatorContext.get()).contains(new TenantDetails(OPERATOR_ID, USER_ID, DEPARTMENT_ID));
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 

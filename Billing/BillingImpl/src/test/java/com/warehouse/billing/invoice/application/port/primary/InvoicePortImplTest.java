@@ -23,7 +23,7 @@ import com.warehouse.billing.invoice.domain.vo.InvoiceLine;
 import com.warehouse.billing.payment.application.port.primary.PaymentPort;
 import com.warehouse.billing.payment.domain.enumeration.PaymentMethod;
 import com.warehouse.billing.pricing.application.port.primary.PricingPort;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.billing.invoice.application.port.primary.command.InvoicePaymentCommand;
@@ -77,13 +77,13 @@ import static org.mockito.Mockito.when;
 
 class InvoicePortImplTest {
 
-    private static final OperatorId OPERATOR_A = OperatorId.of(10L);
+    private static final TenantId OPERATOR_A = TenantId.of(10L);
 
-    private static final OperatorId OPERATOR_B = OperatorId.of(11L);
+    private static final TenantId OPERATOR_B = TenantId.of(11L);
 
     private static final Duration PAYMENT_DEADLINE = Duration.ofHours(72);
 
-    private final AtomicReference<OperatorId> currentOperator = new AtomicReference<>(OPERATOR_A);
+    private final AtomicReference<TenantId> currentOperator = new AtomicReference<>(OPERATOR_A);
 
     private InMemoryInvoiceRepository invoiceRepository;
 

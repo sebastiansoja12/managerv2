@@ -6,7 +6,7 @@ import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ExternalId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.model.Money;
@@ -22,9 +22,9 @@ import java.util.concurrent.atomic.AtomicLong;
 
 final class ShipmentStatisticsFixture {
 
-    static final OperatorId OPERATOR = new OperatorId(1L);
+    static final TenantId OPERATOR = new TenantId(1L);
 
-    static final OperatorId OTHER_OPERATOR = new OperatorId(2L);
+    static final TenantId OTHER_OPERATOR = new TenantId(2L);
 
     static final DepartmentId KATOWICE = new DepartmentId(10L);
 
@@ -35,7 +35,7 @@ final class ShipmentStatisticsFixture {
     private ShipmentStatisticsFixture() {
     }
 
-    static ShipmentReadEntity shipment(final OperatorId operatorId,
+    static ShipmentReadEntity shipment(final TenantId operatorId,
                                        final DepartmentId originDepartmentId,
                                        final ShipmentStatus status,
                                        final LocalDateTime createdAt,

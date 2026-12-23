@@ -21,7 +21,7 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.kafka.support.converter.RecordMessageConverter;
 
 import com.warehouse.eventoutbox.kafka.KafkaEventHeaders;
-import com.warehouse.commonassets.kafka.infrastructure.adapter.primary.KafkaOperatorContextRecordInterceptor;
+import com.warehouse.commonassets.kafka.infrastructure.adapter.primary.KafkaTenantContextRecordInterceptor;
 import com.warehouse.commonassets.kafka.infrastructure.config.KafkaConfiguration;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -95,8 +95,8 @@ class KafkaConfigurationTest {
     void shouldConfigureDefaultFactoryWithRetryDltAndRecordAck() {
         final ConsumerFactory<String, String> consumerFactory = mock(ConsumerFactory.class);
         final RecordMessageConverter converter = mock(RecordMessageConverter.class);
-        final KafkaOperatorContextRecordInterceptor interceptor =
-                mock(KafkaOperatorContextRecordInterceptor.class);
+        final KafkaTenantContextRecordInterceptor interceptor =
+                mock(KafkaTenantContextRecordInterceptor.class);
         final DefaultErrorHandler errorHandler = mock(DefaultErrorHandler.class);
 
         final ConcurrentKafkaListenerContainerFactory<String, String> factory =

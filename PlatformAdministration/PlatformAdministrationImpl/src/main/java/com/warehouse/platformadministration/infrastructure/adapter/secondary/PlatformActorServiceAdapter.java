@@ -1,7 +1,7 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.PlatformActorService;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.secondary.PlatformActorServicePort;
@@ -25,6 +25,6 @@ public class PlatformActorServiceAdapter implements PlatformActorServicePort {
                         actor.username(),
                         actor.impersonation(),
                         actor.impersonatedUserId() != null ? new UserId(actor.impersonatedUserId()) : null,
-                        actor.operatorId() != null ? OperatorId.of(actor.operatorId()) : null));
+                        actor.operatorId() != null ? TenantId.of(actor.operatorId()) : null));
     }
 }

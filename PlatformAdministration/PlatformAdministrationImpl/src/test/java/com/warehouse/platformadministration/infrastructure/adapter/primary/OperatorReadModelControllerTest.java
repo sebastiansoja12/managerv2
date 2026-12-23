@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.ReadModelRebuildPort;
 import com.warehouse.platformadministration.application.port.primary.command.StartReadModelRebuildCommand;
 import com.warehouse.platformadministration.domain.vo.ReadModelRebuildJob;
@@ -38,9 +38,9 @@ class OperatorReadModelControllerTest {
     void shouldAcceptRebuildRequest() throws Exception {
         final StartReadModelRebuildCommand command = new StartReadModelRebuildCommand("SHIPMENT",
                 LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 17));
-        when(readModelRebuildPort.start(OperatorId.of(20L), command)).thenReturn(new ReadModelRebuildJob(
+        when(readModelRebuildPort.start(TenantId.of(20L), command)).thenReturn(new ReadModelRebuildJob(
                 UUID.fromString("11111111-1111-1111-1111-111111111111"), "SHIPMENT", "PENDING", command.dateFrom(),
-                command.dateTo(), OperatorId.of(20L), null, null, null, null));
+                command.dateTo(), TenantId.of(20L), null, null, null, null));
 
         mockMvc.perform(post("/operators/20/read-models/SHIPMENT/rebuild")
                         .contentType(MediaType.APPLICATION_JSON)

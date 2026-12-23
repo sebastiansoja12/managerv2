@@ -1,7 +1,7 @@
 package com.warehouse.chat.infrastructure.adapter.secondary;
 
 import com.warehouse.chat.domain.vo.ChatPresence;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.Test;
 
@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class InMemoryChatPresenceStoreTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(42L);
+    private static final TenantId OPERATOR_ID = TenantId.of(42L);
     private static final UserId USER_ID = new UserId(1L);
 
     private final InMemoryChatPresenceStore store = new InMemoryChatPresenceStore();
@@ -29,7 +29,7 @@ class InMemoryChatPresenceStoreTest {
 
     @Test
     void shouldReturnOnlyUsersConnectedToTheRequestedOrganization() {
-        final OperatorId otherOperatorId = OperatorId.of(99L);
+        final TenantId otherOperatorId = TenantId.of(99L);
         final UserId otherUserId = new UserId(2L);
         store.connect(new ChatPresence("session-1", USER_ID, OPERATOR_ID));
         store.connect(new ChatPresence("session-2", otherUserId, otherOperatorId));

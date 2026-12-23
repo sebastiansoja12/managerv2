@@ -8,7 +8,7 @@ import com.warehouse.auth.domain.vo.UserDepartmentUpdateRequest;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 import java.util.List;
@@ -27,7 +27,7 @@ public interface UserPort {
 
     OrganizationUser findUser(UserId userId);
 
-    Optional<OrganizationUser> findUserInOperator(final UserId userId, final OperatorId operatorId);
+    Optional<OrganizationUser> findUserInOperator(final UserId userId, final TenantId operatorId);
 
     Optional<OrganizationUser> findByApiKeyHash(final String apiKeyHash);
 

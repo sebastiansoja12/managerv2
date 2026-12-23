@@ -12,7 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.terminal.DeviceApiService;
@@ -81,7 +81,7 @@ public class DeviceTenantMdcFilter extends OncePerRequestFilter {
         final Long userId = authentication.userId() != null ? authentication.userId().value() : null;
         final String deviceId = authentication.deviceId() != null ? authentication.deviceId().value() : null;
         final String username = authentication.username() != null ? authentication.username().value() : null;
-        final OperatorId operatorId = authentication.operatorId();
+        final TenantId operatorId = authentication.operatorId();
 
         setMdcFromDevice(userId, deviceId, username, operatorId);
         setDeviceAuthentication(resolvePrincipal(userId, deviceId, operatorId), operatorId, pairKey);
@@ -121,7 +121,7 @@ public class DeviceTenantMdcFilter extends OncePerRequestFilter {
         MDC.put("method", request.getMethod());
     }
 
-    private void setMdcFromDevice(final Long userId, final String deviceId, final String username, final OperatorId operatorId) {
+    private void setMdcFromDevice(final Long userId, final String deviceId, final String username, final TenantId operatorId) {
         MDC.put("operator", operatorId.toString());
         if (userId != null) {
             MDC.put("user", userId.toString());
@@ -133,7 +133,7 @@ public class DeviceTenantMdcFilter extends OncePerRequestFilter {
         }
     }
 
-    private Object resolvePrincipal(final Long userId, final String deviceId, final OperatorId operatorId) {
+    private Object resolvePrincipal(final Long userId, final String deviceId, final TenantId operatorId) {
         if (userId != null) {
             return new UserId(userId);
         }
@@ -143,7 +143,7 @@ public class DeviceTenantMdcFilter extends OncePerRequestFilter {
         return "device:unknown";
     }
 
-    private void setDeviceAuthentication(final Object principal, final OperatorId operatorId, final String pairKey) {
+    private void setDeviceAuthentication(final Object principal, final TenantId operatorId, final String pairKey) {
         final SecurityContext context = SecurityContextHolder.createEmptyContext();
         final UsernameTenantPasswordAuthenticationToken authToken =
                 new UsernameTenantPasswordAuthenticationToken(

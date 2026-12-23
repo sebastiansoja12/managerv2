@@ -18,7 +18,7 @@ import com.warehouse.auth.application.port.primary.result.ImpersonationSession;
 import com.warehouse.auth.application.port.primary.command.LoginRequest;
 import com.warehouse.auth.application.port.primary.result.PlatformOwnerAuthentication;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.BeforeEach;
@@ -109,10 +109,10 @@ class PlatformOwnerAuthenticationPortImplTest {
     @Test
     void shouldIssueImpersonationTokenForOperatorSuperadmin() {
         final OrganizationUser superadmin = superadmin();
-        when(userRepository.findActiveSuperadmin(OperatorId.of(10L))).thenReturn(Optional.of(superadmin));
-        when(impersonationConsentPort.requireGrant(PLATFORM_OWNER_ID, OperatorId.of(10L))).thenReturn(approvedConsent());
+        when(userRepository.findActiveSuperadmin(TenantId.of(10L))).thenReturn(Optional.of(superadmin));
+        when(impersonationConsentPort.requireGrant(PLATFORM_OWNER_ID, TenantId.of(10L))).thenReturn(approvedConsent());
 
-        final ImpersonationSession session = port.startImpersonation(PLATFORM_OWNER_ID, OperatorId.of(10L));
+        final ImpersonationSession session = port.startImpersonation(PLATFORM_OWNER_ID, TenantId.of(10L));
 
         assertThat(session.userId()).isEqualTo(superadmin.getUserId());
         assertThat(jwtService.isTokenValid(session.accessToken(), superadmin)).isTrue();
@@ -122,42 +122,42 @@ class PlatformOwnerAuthenticationPortImplTest {
 
     @Test
     void shouldRejectImpersonationWithoutOperatorConsent() {
-        when(userRepository.findActiveSuperadmin(OperatorId.of(10L))).thenReturn(Optional.of(superadmin()));
-        when(impersonationConsentPort.requireGrant(PLATFORM_OWNER_ID, OperatorId.of(10L)))
+        when(userRepository.findActiveSuperadmin(TenantId.of(10L))).thenReturn(Optional.of(superadmin()));
+        when(impersonationConsentPort.requireGrant(PLATFORM_OWNER_ID, TenantId.of(10L)))
                 .thenThrow(new ImpersonationConsentRequiredException("REJECTED"));
 
         assertThrows(ImpersonationConsentRequiredException.class,
-                () -> port.startImpersonation(PLATFORM_OWNER_ID, OperatorId.of(10L)));
+                () -> port.startImpersonation(PLATFORM_OWNER_ID, TenantId.of(10L)));
     }
 
     @Test
     void shouldTreatImpersonationAsActiveOnlyWithGrantedConsent() {
-        when(impersonationConsentPort.isGranted(77L, PLATFORM_OWNER_ID, OperatorId.of(10L))).thenReturn(true);
+        when(impersonationConsentPort.isGranted(77L, PLATFORM_OWNER_ID, TenantId.of(10L))).thenReturn(true);
 
-        assertThat(port.isImpersonationActive(new Impersonation(PLATFORM_OWNER_ID, "owner", 77L), OperatorId.of(10L)))
+        assertThat(port.isImpersonationActive(new Impersonation(PLATFORM_OWNER_ID, "owner", 77L), TenantId.of(10L)))
                 .isTrue();
-        assertThat(port.isImpersonationActive(new Impersonation(PLATFORM_OWNER_ID, "owner", 78L), OperatorId.of(10L)))
+        assertThat(port.isImpersonationActive(new Impersonation(PLATFORM_OWNER_ID, "owner", 78L), TenantId.of(10L)))
                 .isFalse();
     }
 
     private ImpersonationConsent approvedConsent() {
         final Instant now = Instant.now();
-        return ImpersonationConsent.restore(77L, OperatorId.of(10L), PLATFORM_OWNER_ID, "owner", null,
+        return ImpersonationConsent.restore(77L, TenantId.of(10L), PLATFORM_OWNER_ID, "owner", null,
                 ImpersonationConsentStatus.APPROVED, now, now.plusSeconds(86400), new UserId(5L), "superadmin", now,
                 now.plusSeconds(3600));
     }
 
     @Test
     void shouldRejectImpersonationWhenOperatorHasNoSuperadmin() {
-        when(userRepository.findActiveSuperadmin(OperatorId.of(11L))).thenReturn(Optional.empty());
+        when(userRepository.findActiveSuperadmin(TenantId.of(11L))).thenReturn(Optional.empty());
 
-        assertThrows(IllegalStateException.class, () -> port.startImpersonation(PLATFORM_OWNER_ID, OperatorId.of(11L)));
+        assertThrows(IllegalStateException.class, () -> port.startImpersonation(PLATFORM_OWNER_ID, TenantId.of(11L)));
     }
 
     private OrganizationUser superadmin() {
         final OrganizationUser user = OrganizationUser.of(new UserId(5L), "superadmin", "password", "Super", "Admin",
                 "superadmin@test.pl", OrganizationUser.Role.SUPERADMIN, new DepartmentId(10L), "api-key");
-        user.assignOperator(OperatorId.of(10L));
+        user.assignOperator(TenantId.of(10L));
         return user;
     }
 }

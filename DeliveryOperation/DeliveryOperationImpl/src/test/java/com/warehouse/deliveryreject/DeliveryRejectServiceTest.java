@@ -30,7 +30,7 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.delivery.dto.DeliveryStatusDto;
 import com.warehouse.delivery.dto.DepartmentCodeDto;
 import com.warehouse.delivery.dto.DeviceIdDto;
@@ -78,7 +78,7 @@ class DeliveryRejectServiceTest {
     private final List<RejectReasonEntity> savedRejects = new ArrayList<>();
 
     @Mock
-    private OperatorFilteredRepository<RejectReasonEntity> rejectReasonRepository;
+    private TenantFilteredRepository<RejectReasonEntity> rejectReasonRepository;
 
     private AnnotationConfigApplicationContext context;
     private DeliveryRejectService deliveryRejectService;
@@ -91,7 +91,7 @@ class DeliveryRejectServiceTest {
         context.registerBean(ProcessHubEventPublisher.class, () -> processHubEventPublisher);
         context.registerBean(DepartmentApiService.class, () -> departmentApiService);
         context.registerBean(SupplierApiService.class, () -> supplierApiService);
-        context.registerBean(OperatorFilteredRepository.class, () -> rejectReasonRepository);
+        context.registerBean(TenantFilteredRepository.class, () -> rejectReasonRepository);
         context.scan("com.warehouse.deliveryreject");
         context.refresh();
         deliveryRejectService = context.getBean("deliveryRejectService", DeliveryRejectService.class);

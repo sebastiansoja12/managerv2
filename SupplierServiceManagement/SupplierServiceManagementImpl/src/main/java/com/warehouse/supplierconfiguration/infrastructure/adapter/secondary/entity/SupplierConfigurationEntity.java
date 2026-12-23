@@ -2,7 +2,7 @@ package com.warehouse.supplierconfiguration.infrastructure.adapter.secondary.ent
 
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.supplierconfiguration.domain.enumeration.LabelFormat;
 import com.warehouse.supplierconfiguration.domain.enumeration.ShipmentSortOrder;
 import com.warehouse.commonassets.enumeration.SupplierSetting;
@@ -28,7 +28,7 @@ import java.util.Map;
 
 @Entity(name = "supplierConfiguration.SupplierConfigurationEntity")
 @Table(name = "supplier_configurations")
-public class SupplierConfigurationEntity extends BelongsToOperator {
+public class SupplierConfigurationEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "supplier_id", nullable = false))

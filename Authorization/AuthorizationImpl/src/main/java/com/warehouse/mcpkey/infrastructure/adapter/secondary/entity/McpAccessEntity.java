@@ -2,7 +2,7 @@ package com.warehouse.mcpkey.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.auth.McpModule;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.mcpkey.domain.enumeration.McpModuleAccess;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CollectionTable;
@@ -23,7 +23,7 @@ import java.util.Map;
 
 @Entity(name = "mcpkey.McpAccessEntity")
 @Table(name = "mcp_access_policies")
-public class McpAccessEntity extends BelongsToOperator {
+public class McpAccessEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "user_id", nullable = false))

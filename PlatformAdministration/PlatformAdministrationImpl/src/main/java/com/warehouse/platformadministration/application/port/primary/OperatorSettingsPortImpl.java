@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.secondary.OperatorServicePort;
 import com.warehouse.platformadministration.application.port.secondary.OperatorShipmentSettingsServicePort;
 import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
@@ -24,13 +24,13 @@ public class OperatorSettingsPortImpl implements OperatorSettingsPort {
     }
 
     @Override
-    public OperatorShipmentSettings findShipmentSettings(final OperatorId operatorId) {
+    public OperatorShipmentSettings findShipmentSettings(final TenantId operatorId) {
         return operatorShipmentSettingsServicePort.find(scope(operatorId))
                 .orElseThrow(() -> new IllegalStateException("Operator " + operatorId.value() + " has no configuration"));
     }
 
     @Override
-    public OperatorShipmentSettings updateShipmentSettings(final OperatorId operatorId,
+    public OperatorShipmentSettings updateShipmentSettings(final TenantId operatorId,
                                                            final OperatorShipmentSettings settings) {
         if (settings == null || settings.values().isEmpty()) {
             throw new IllegalArgumentException("Shipment settings cannot be empty");
@@ -42,7 +42,7 @@ public class OperatorSettingsPortImpl implements OperatorSettingsPort {
     }
 
     @Override
-    public OperatorShipmentSettings changePayments(final OperatorId operatorId, final boolean paymentsEnabled) {
+    public OperatorShipmentSettings changePayments(final TenantId operatorId, final boolean paymentsEnabled) {
         final OperatorShipmentSettings updatedSettings = operatorShipmentSettingsServicePort.updatePaymentsEnabled(
                 scope(operatorId), paymentsEnabled);
         log.info("Platform owner {} payments of operator {}", paymentsEnabled ? "enabled" : "disabled",
@@ -50,7 +50,7 @@ public class OperatorSettingsPortImpl implements OperatorSettingsPort {
         return updatedSettings;
     }
 
-    private OperatorScope scope(final OperatorId operatorId) {
+    private OperatorScope scope(final TenantId operatorId) {
         return operatorServicePort.findScope(operatorId)
                 .orElseThrow(() -> new OperatorNotFoundException(operatorId));
     }

@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.domain.vo;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -11,7 +11,7 @@ public record ReadModelRebuildJob(UUID jobId,
                                   String status,
                                   LocalDate dateFrom,
                                   LocalDate dateTo,
-                                  OperatorId operatorId,
+                                  TenantId operatorId,
                                   Instant createdAt,
                                   Instant startedAt,
                                   Instant finishedAt,

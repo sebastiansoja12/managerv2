@@ -1,6 +1,6 @@
 package com.warehouse.returning.application.port.primary;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
@@ -32,13 +32,13 @@ class ReturnProcessingPortImplTest {
     private final ReturnConsumedEventServicePort consumedEvents = mock(ReturnConsumedEventServicePort.class);
     private final PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
     private final TransactionStatus transaction = mock(TransactionStatus.class);
-    private final OperatorContext context = new OperatorContext();
+    private final TenantContext context = new TenantContext();
     private final ReturnProcessingPortImpl port = new ReturnProcessingPortImpl(
             shipments, consumedEvents, context, new TransactionTemplate(transactions));
     private final ShipmentId returnShipmentId = new ShipmentId(789L);
     private final ApplyReturnProcessingStartedCommand command = new ApplyReturnProcessingStartedCommand(
             UUID.randomUUID(), new ShipmentId(456L), returnShipmentId, new ReturnPackageId(10L),
-            new DepartmentId(3L), new OperatorId(7L), new UserId(11L));
+            new DepartmentId(3L), new TenantId(7L), new UserId(11L));
 
     @AfterEach
     void clearContext() {
@@ -50,7 +50,7 @@ class ReturnProcessingPortImplTest {
         final ApplyReturnProcessingStartedCommand legacyCommand = new ApplyReturnProcessingStartedCommand(
                 command.eventId(), command.shipmentId(), null, command.returnPackageId(),
                 command.departmentId(), command.operatorId(), command.userId());
-        context.assignOperatorContext(new OperatorId(99L), new UserId(98L), new DepartmentId(97L));
+        context.assignOperatorContext(new TenantId(99L), new UserId(98L), new DepartmentId(97L));
         final Authentication previous = SecurityContextHolder.getContext().getAuthentication();
         when(transactions.getTransaction(any())).thenAnswer(invocation -> {
             assertEventContext();

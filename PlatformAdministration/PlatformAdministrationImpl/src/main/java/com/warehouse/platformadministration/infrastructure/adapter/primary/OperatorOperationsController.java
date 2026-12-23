@@ -2,7 +2,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.primary.OperatorDataPort;
 import com.warehouse.platformadministration.application.port.primary.OperatorDevicePort;
@@ -62,14 +62,14 @@ public class OperatorOperationsController {
     public ResponseEntity<OperatorOnboardingResponse> onboarding(@PathVariable @Positive final Long operatorId) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(OperatorOperationsResponseMapper.toResponse(operatorOnboardingPort.find(OperatorId.of(operatorId))));
+                .body(OperatorOperationsResponseMapper.toResponse(operatorOnboardingPort.find(TenantId.of(operatorId))));
     }
 
     @GetMapping("/devices")
     public ResponseEntity<List<OperatorDeviceResponse>> devices(@PathVariable @Positive final Long operatorId) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(operatorDevicePort.findDevices(OperatorId.of(operatorId))
+                .body(operatorDevicePort.findDevices(TenantId.of(operatorId))
                         .stream()
                         .map(OperatorOperationsResponseMapper::toResponse)
                         .toList());
@@ -78,7 +78,7 @@ public class OperatorOperationsController {
     @PostMapping("/devices/{deviceId}/revoke")
     public ResponseEntity<Void> revokeDevice(@PathVariable @Positive final Long operatorId,
                                              @PathVariable final String deviceId) {
-        operatorDevicePort.revokeDevice(OperatorId.of(operatorId), deviceId);
+        operatorDevicePort.revokeDevice(TenantId.of(operatorId), deviceId);
         return ResponseEntity.noContent().build();
     }
 
@@ -86,7 +86,7 @@ public class OperatorOperationsController {
     public ResponseEntity<Void> changeDeviceStatus(@PathVariable @Positive final Long operatorId,
                                                    @PathVariable final String deviceId,
                                                    @Valid @RequestBody final ChangeDeviceStatusRequest request) {
-        operatorDevicePort.changeDeviceStatus(OperatorId.of(operatorId), deviceId, request.status());
+        operatorDevicePort.changeDeviceStatus(TenantId.of(operatorId), deviceId, request.status());
         return ResponseEntity.noContent().build();
     }
 
@@ -94,7 +94,7 @@ public class OperatorOperationsController {
     public ResponseEntity<List<OperatorApiKeyResponse>> apiKeys(@PathVariable @Positive final Long operatorId) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(operatorDevicePort.findApiKeys(OperatorId.of(operatorId))
+                .body(operatorDevicePort.findApiKeys(TenantId.of(operatorId))
                         .stream()
                         .map(OperatorOperationsResponseMapper::toResponse)
                         .toList());
@@ -103,7 +103,7 @@ public class OperatorOperationsController {
     @DeleteMapping("/api-keys/{userId}")
     public ResponseEntity<Void> revokeApiKey(@PathVariable @Positive final Long operatorId,
                                              @PathVariable @Positive final Long userId) {
-        operatorDevicePort.revokeApiKey(OperatorId.of(operatorId), new UserId(userId));
+        operatorDevicePort.revokeApiKey(TenantId.of(operatorId), new UserId(userId));
         return ResponseEntity.noContent().build();
     }
 
@@ -113,12 +113,12 @@ public class OperatorOperationsController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(fileName).build().toString())
-                .body(OperatorOperationsResponseMapper.toResponse(operatorDataPort.export(OperatorId.of(operatorId))));
+                .body(OperatorOperationsResponseMapper.toResponse(operatorDataPort.export(TenantId.of(operatorId))));
     }
 
     @GetMapping("/data-erasure")
     public ResponseEntity<OperatorDataErasureResponse> lastErasure(@PathVariable @Positive final Long operatorId) {
-        return operatorDataPort.findLastErasure(OperatorId.of(operatorId))
+        return operatorDataPort.findLastErasure(TenantId.of(operatorId))
                 .map(erasure -> ResponseEntity.ok()
                         .cacheControl(CacheControl.noStore())
                         .body(OperatorOperationsResponseMapper.toResponse(erasure)))
@@ -129,7 +129,7 @@ public class OperatorOperationsController {
     public ResponseEntity<OperatorDataErasureResponse> erase(@PathVariable @Positive final Long operatorId,
                                                              @Valid @RequestBody final EraseOperatorDataRequest request) {
         return ResponseEntity.ok(OperatorOperationsResponseMapper.toResponse(operatorDataPort.erase(
-                OperatorId.of(operatorId), new EraseOperatorDataCommand(request.confirmation()))));
+                TenantId.of(operatorId), new EraseOperatorDataCommand(request.confirmation()))));
     }
 
     @ExceptionHandler(IllegalStateException.class)

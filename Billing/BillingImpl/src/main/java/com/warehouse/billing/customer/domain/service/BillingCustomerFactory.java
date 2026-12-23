@@ -5,7 +5,7 @@ import com.warehouse.billing.customer.domain.model.BillingCustomer;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerAccount;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerDetails;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 
 import java.time.Instant;
@@ -22,11 +22,11 @@ public class BillingCustomerFactory {
                 details, BillingCustomerStatus.ACTIVE, now, now);
     }
 
-    public String username(final OperatorId operatorId, final TaxId taxId) {
+    public String username(final TenantId operatorId, final TaxId taxId) {
         return USERNAME_PREFIX + operatorId.value() + "-" + taxId.value();
     }
 
-    public String userEmail(final OperatorId operatorId, final TaxId taxId) {
+    public String userEmail(final TenantId operatorId, final TaxId taxId) {
         return username(operatorId, taxId) + EMAIL_DOMAIN;
     }
 }

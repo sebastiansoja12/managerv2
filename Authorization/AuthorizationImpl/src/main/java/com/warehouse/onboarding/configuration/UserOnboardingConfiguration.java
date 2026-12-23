@@ -2,7 +2,7 @@ package com.warehouse.onboarding.configuration;
 
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.onboarding.application.port.primary.UserOnboardingPort;
 import com.warehouse.onboarding.application.port.primary.UserOnboardingPortImpl;
 import com.warehouse.onboarding.application.port.secondary.UserOnboardingRepository;
@@ -22,7 +22,7 @@ public class UserOnboardingConfiguration {
 
     @Bean
     public UserOnboardingRepository userOnboardingRepository(final EntityManager entityManager,
-                                                             final OperatorContextProvider operatorContextProvider) {
+                                                             final TenantContextProvider operatorContextProvider) {
         return new UserOnboardingRepositoryImpl(
                 new BaseRepository<UserOnboardingEntity>(entityManager, operatorContextProvider));
     }

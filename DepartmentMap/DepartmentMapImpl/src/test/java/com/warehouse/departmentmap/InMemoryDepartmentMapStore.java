@@ -3,7 +3,7 @@ package com.warehouse.departmentmap;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.departmentmap.application.port.secondary.CurrentUserServicePort;
@@ -33,10 +33,10 @@ public class InMemoryDepartmentMapStore implements DepartmentMapRepository, Stor
     private final Map<MapElementId, StorageLocation> locations = new LinkedHashMap<>();
     private final List<PalletMovement> movements = new ArrayList<>();
     private final Set<DepartmentId> departments;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
     private final UserId userId;
 
-    public InMemoryDepartmentMapStore(final Set<DepartmentId> departments, final OperatorId operatorId, final UserId userId) {
+    public InMemoryDepartmentMapStore(final Set<DepartmentId> departments, final TenantId operatorId, final UserId userId) {
         this.departments = departments;
         this.operatorId = operatorId;
         this.userId = userId;
@@ -134,7 +134,7 @@ public class InMemoryDepartmentMapStore implements DepartmentMapRepository, Stor
     }
 
     @Override
-    public OperatorId currentOperatorId() {
+    public TenantId currentOperatorId() {
         return operatorId;
     }
 

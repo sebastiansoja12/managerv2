@@ -3,7 +3,7 @@ package com.warehouse.process.infrastructure.adapter.secondary.entity.write;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.process.infrastructure.adapter.secondary.entity.ProcessLogBaseEntity;
 
 import jakarta.persistence.*;
@@ -50,7 +50,7 @@ public class ProcessLogWriteEntity extends ProcessLogBaseEntity {
     }
 
     @Override
-    public void assignOperator(final OperatorId operatorId) {
+    public void assignOperator(final TenantId operatorId) {
         super.assignOperator(operatorId);
         this.communicationLogs.forEach(child -> child.assignOperator(operatorId));
     }

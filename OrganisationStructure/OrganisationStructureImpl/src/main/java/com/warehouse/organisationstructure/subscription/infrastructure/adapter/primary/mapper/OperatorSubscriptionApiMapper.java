@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.subscription.infrastructure.adapter.primary.mapper;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.subscription.application.port.primary.command.AssignSubscriptionCommand;
 import com.warehouse.organisationstructure.subscription.application.port.primary.result.OperatorSubscriptionResult;
 import com.warehouse.organisationstructure.subscription.domain.enumeration.SubscriptionPlan;
@@ -20,7 +20,7 @@ public final class OperatorSubscriptionApiMapper {
     private OperatorSubscriptionApiMapper() {
     }
 
-    public static AssignSubscriptionCommand toCommand(final OperatorId operatorId,
+    public static AssignSubscriptionCommand toCommand(final TenantId operatorId,
                                                       final AssignSubscriptionApiRequest request) {
         return new AssignSubscriptionCommand(operatorId, toPlan(request.plan()), request.startDate(),
                 request.endDate());

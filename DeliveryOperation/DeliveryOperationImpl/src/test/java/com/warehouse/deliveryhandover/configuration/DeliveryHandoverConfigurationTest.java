@@ -10,7 +10,7 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.transaction.support.TransactionOperations;
 
 import com.warehouse.auth.CurrentUserApiService;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.deliveryhandover.application.port.primary.HandoverRequirementsPort;
 import com.warehouse.deliveryhandover.application.port.secondary.HandoverTokenServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
@@ -31,7 +31,7 @@ class DeliveryHandoverConfigurationTest {
             .withBean(DeliveryApiService.class, () -> mock(DeliveryApiService.class))
             .withBean(TransactionOperations.class, () -> TransactionOperations.withoutTransaction())
             .withBean(SupplierConfigurationApiService.class, () -> mock(SupplierConfigurationApiService.class))
-            .withBean(OperatorContextProvider.class, () -> mock(OperatorContextProvider.class))
+            .withBean(TenantContextProvider.class, () -> mock(TenantContextProvider.class))
             .withBean(ProcessHubEventPublisher.class, () -> mock(ProcessHubEventPublisher.class))
             .withBean(CurrentUserApiService.class, () -> mock(CurrentUserApiService.class))
             .withBean(OperatorConfigurationApiService.class, () -> mock(OperatorConfigurationApiService.class))

@@ -2,9 +2,9 @@ package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.UserApiService;
 import com.warehouse.auth.infrastructure.dto.UserIdDto;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.platformadministration.application.port.primary.command.CreateOperatorUserCommand;
@@ -24,12 +24,12 @@ import static org.mockito.Mockito.when;
 
 class OperatorUserServiceAdapterTest {
 
-    private static final OperatorScope OPERATOR_SCOPE = new OperatorScope(OperatorId.of(20L), new UserId(5L));
+    private static final OperatorScope OPERATOR_SCOPE = new OperatorScope(TenantId.of(20L), new UserId(5L));
 
     private final UserApiService userApiService = mock(UserApiService.class);
 
     private final OperatorUserServiceAdapter adapter = new OperatorUserServiceAdapter(userApiService,
-            new OperatorScopeExecutor(new OperatorContext()));
+            new OperatorScopeExecutor(new TenantContext()));
 
     @AfterEach
     void tearDown() {
@@ -38,7 +38,7 @@ class OperatorUserServiceAdapterTest {
 
     @Test
     void shouldReadUsersInsideSelectedOperatorContext() {
-        final AtomicReference<OperatorId> operatorDuringCall = new AtomicReference<>();
+        final AtomicReference<TenantId> operatorDuringCall = new AtomicReference<>();
         when(userApiService.findAll()).thenAnswer(invocation -> {
             operatorDuringCall.set(currentOperatorId());
             return List.of();
@@ -46,14 +46,14 @@ class OperatorUserServiceAdapterTest {
 
         adapter.findAll(OPERATOR_SCOPE);
 
-        assertThat(operatorDuringCall.get()).isEqualTo(OperatorId.of(20L));
+        assertThat(operatorDuringCall.get()).isEqualTo(TenantId.of(20L));
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 
     @Test
     void shouldCreateUserInsideSelectedOperatorContext() {
-        final AtomicReference<OperatorId> operatorDuringCall = new AtomicReference<>();
-        when(userApiService.createOperatorUser(eq(OperatorId.of(20L)), any())).thenAnswer(invocation -> {
+        final AtomicReference<TenantId> operatorDuringCall = new AtomicReference<>();
+        when(userApiService.createOperatorUser(eq(TenantId.of(20L)), any())).thenAnswer(invocation -> {
             operatorDuringCall.set(currentOperatorId());
             return new UserIdDto(99L);
         });
@@ -62,10 +62,10 @@ class OperatorUserServiceAdapterTest {
                 "jkowalski", "jan@test.pl", "USER", new DepartmentCode("KT1"), "pl"));
 
         assertThat(userId).isEqualTo(new UserId(99L));
-        assertThat(operatorDuringCall.get()).isEqualTo(OperatorId.of(20L));
+        assertThat(operatorDuringCall.get()).isEqualTo(TenantId.of(20L));
     }
 
-    private OperatorId currentOperatorId() {
+    private TenantId currentOperatorId() {
         return ((UsernameTenantPasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication())
                 .getOperatorId();
     }

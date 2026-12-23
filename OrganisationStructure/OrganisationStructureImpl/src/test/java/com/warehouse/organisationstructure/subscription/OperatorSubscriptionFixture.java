@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.subscription;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.subscription.domain.enumeration.SubscriptionPlan;
 import com.warehouse.organisationstructure.subscription.domain.model.OperatorSubscription;
 import com.warehouse.organisationstructure.subscription.domain.vo.PlatformActor;
@@ -13,9 +13,9 @@ import java.time.ZoneId;
 
 public final class OperatorSubscriptionFixture {
 
-    public static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    public static final TenantId OPERATOR_ID = TenantId.of(20L);
 
-    public static final OperatorId UNKNOWN_OPERATOR_ID = OperatorId.of(404L);
+    public static final TenantId UNKNOWN_OPERATOR_ID = TenantId.of(404L);
 
     public static final ZoneId BUSINESS_ZONE = ZoneId.of("Europe/Warsaw");
 

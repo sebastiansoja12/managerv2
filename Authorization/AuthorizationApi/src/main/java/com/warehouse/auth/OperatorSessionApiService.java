@@ -1,10 +1,10 @@
 package com.warehouse.auth;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public interface OperatorSessionApiService {
 
-    long countActiveSessions(final OperatorId operatorId);
+    long countActiveSessions(final TenantId operatorId);
 
-    void revokeSessions(final OperatorId operatorId);
+    void revokeSessions(final TenantId operatorId);
 }

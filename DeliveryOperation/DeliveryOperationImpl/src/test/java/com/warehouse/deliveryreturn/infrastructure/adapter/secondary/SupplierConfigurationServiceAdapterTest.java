@@ -21,8 +21,8 @@ import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.process.infrastructure.event.SupplierConfigurationCommunicationEvent;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
@@ -36,7 +36,7 @@ class SupplierConfigurationServiceAdapterTest {
 
     private final SupplierConfigurationApiService supplierConfigurationApiService =
             mock(SupplierConfigurationApiService.class);
-    private final OperatorContextProvider operatorContextProvider = mock(OperatorContextProvider.class);
+    private final TenantContextProvider operatorContextProvider = mock(TenantContextProvider.class);
     private final ProcessHubEventPublisher processHubEventPublisher = mock(ProcessHubEventPublisher.class);
     private final SupplierConfigurationServiceAdapter adapter = new SupplierConfigurationServiceAdapter(
             supplierConfigurationApiService, operatorContextProvider, processHubEventPublisher,
@@ -45,7 +45,7 @@ class SupplierConfigurationServiceAdapterTest {
     @BeforeEach
     void setUp() {
         when(operatorContextProvider.currentContext())
-                .thenReturn(Optional.of(new OperatorDetails(null, USER_ID, null)));
+                .thenReturn(Optional.of(new TenantDetails(null, USER_ID, null)));
     }
 
     @Test

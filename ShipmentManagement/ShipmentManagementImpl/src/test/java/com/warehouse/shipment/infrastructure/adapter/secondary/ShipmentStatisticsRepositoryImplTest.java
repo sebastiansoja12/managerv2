@@ -5,8 +5,8 @@ import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.shipment.application.port.primary.result.DailyShipmentCount;
 import com.warehouse.shipment.application.port.primary.result.ShipmentDeliveryFigures;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRegistrationFigures;
@@ -53,8 +53,8 @@ class ShipmentStatisticsRepositoryImplTest {
 
     @BeforeEach
     void setUp() {
-        final OperatorContextProvider operatorContextProvider = () -> Optional.of(
-                new OperatorDetails(OPERATOR, new UserId(1L), KATOWICE));
+        final TenantContextProvider operatorContextProvider = () -> Optional.of(
+                new TenantDetails(OPERATOR, new UserId(1L), KATOWICE));
         this.repository = new ShipmentStatisticsRepositoryImpl(
                 new BaseRepository<>(this.entityManager, operatorContextProvider));
 

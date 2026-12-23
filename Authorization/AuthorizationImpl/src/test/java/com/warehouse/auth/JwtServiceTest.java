@@ -6,7 +6,7 @@ import com.warehouse.auth.application.port.secondary.DepartmentServicePort;
 import com.warehouse.auth.application.service.JwtService;
 import com.warehouse.auth.application.service.JwtServiceImpl;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -158,7 +158,7 @@ public class JwtServiceTest {
     private OrganizationUser user(final UserId userId, final String username, final OrganizationUser.Role role) {
         final OrganizationUser user = OrganizationUser.of(userId, username, "test", "Test", "Test", "test@test.pl", role,
                 new DepartmentId(10L), "");
-        user.assignOperator(OperatorId.of(10001L));
+        user.assignOperator(TenantId.of(10001L));
         return user;
     }
 }

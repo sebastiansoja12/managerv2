@@ -4,7 +4,7 @@ import com.warehouse.chat.domain.exception.ChatException;
 import com.warehouse.chat.domain.vo.ChatMessageSnapshot;
 import com.warehouse.chat.domain.vo.ChatRecipient;
 import com.warehouse.chat.domain.vo.DirectChatParticipants;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -84,7 +84,7 @@ class ChatConversationTest {
     void shouldRejectInactiveAndForeignRecipients() {
         assertThatThrownBy(() -> new ChatRecipient(OPERATOR_ID, false).requireAvailableTo(OPERATOR_ID))
                 .isInstanceOf(ChatException.class).hasFieldOrPropertyWithValue("reason", NOT_FOUND);
-        assertThatThrownBy(() -> new ChatRecipient(OperatorId.of(99L), true).requireAvailableTo(OPERATOR_ID))
+        assertThatThrownBy(() -> new ChatRecipient(TenantId.of(99L), true).requireAvailableTo(OPERATOR_ID))
                 .isInstanceOf(ChatException.class).hasFieldOrPropertyWithValue("reason", ACCESS_DENIED);
         assertThatThrownBy(() -> new ChatRecipient(null, true).requireAvailableTo(OPERATOR_ID))
                 .isInstanceOf(ChatException.class).hasFieldOrPropertyWithValue("reason", ACCESS_DENIED);

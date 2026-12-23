@@ -17,7 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.warehouse.auth.CurrentOperatorService;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.OperatorConfigurationRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentConfiguration;
@@ -25,7 +25,7 @@ import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.Shipm
 @ExtendWith(MockitoExtension.class)
 class CurrentShipmentConfigurationUpdaterTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10001L);
+    private static final TenantId OPERATOR_ID = TenantId.of(10001L);
 
     @Mock
     private OperatorConfigurationRepository operatorConfigurationRepository;

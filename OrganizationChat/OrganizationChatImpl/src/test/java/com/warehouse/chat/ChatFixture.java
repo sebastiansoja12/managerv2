@@ -5,7 +5,7 @@ import com.warehouse.chat.api.identificator.ChatMessageId;
 import com.warehouse.chat.domain.model.ChatConversation;
 import com.warehouse.chat.domain.vo.ChatMessageSnapshot;
 import com.warehouse.chat.domain.vo.DirectChatParticipants;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 import java.time.Instant;
@@ -16,7 +16,7 @@ public final class ChatFixture {
     public static final Instant NOW = Instant.parse("2026-09-07T18:30:00Z");
     public static final UserId CURRENT_USER_ID = new UserId(1L);
     public static final UserId PARTICIPANT_USER_ID = new UserId(2L);
-    public static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    public static final TenantId OPERATOR_ID = TenantId.of(10L);
     public static final ChatConversationId CONVERSATION_ID = ChatConversationId.of(5L);
     public static final UUID CLIENT_MESSAGE_ID = UUID.fromString("db7147e5-dc97-4a18-86d8-c1bde8ce988c");
     public static final DirectChatParticipants PARTICIPANTS = new DirectChatParticipants(CURRENT_USER_ID, PARTICIPANT_USER_ID);

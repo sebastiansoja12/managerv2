@@ -1,7 +1,7 @@
 package com.warehouse.departmentmap.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.MapElementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PalletPlacementId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
@@ -31,7 +31,7 @@ public class PalletPlacementEntity {
 
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "operator_id", nullable = false))
-    private OperatorId operatorId;
+    private TenantId operatorId;
 
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "pallet_tracking_number", nullable = false,
@@ -50,7 +50,7 @@ public class PalletPlacementEntity {
 
     public PalletPlacementEntity(final PalletPlacementId placementId,
                                  final MapElementId locationId,
-                                 final OperatorId operatorId,
+                                 final TenantId operatorId,
                                  final PalletTrackingNumber palletTrackingNumber,
                                  final UserId placedBy,
                                  final Instant placedAt) {
@@ -70,7 +70,7 @@ public class PalletPlacementEntity {
         return locationId;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.*;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
@@ -16,7 +16,7 @@ import java.util.List;
 
 @Entity(name = "delivery.DeliveryEntity")
 @Table(name = "delivery")
-public class DeliveryEntity extends BelongsToOperator {
+public class DeliveryEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "id", column = @Column(name = "id", nullable = false))

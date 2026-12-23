@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.warehouse.auth.CurrentUserApiService;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentCapacityApiService;
 import com.warehouse.organisationstructure.department.application.port.primary.DepartmentPort;
@@ -27,7 +27,7 @@ import com.warehouse.organisationstructure.department.domain.service.WorkTransfe
 import com.warehouse.organisationstructure.department.api.DepartmentLifecycleParticipant;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.primary.InactiveDepartmentArchiveJob;
 import com.warehouse.organisationstructure.api.OperatorApiService;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import org.springframework.beans.factory.ObjectProvider;
 import com.warehouse.organisationstructure.department.domain.validator.Validator;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.primary.DepartmentCapacityApiServiceAdapter;
@@ -50,7 +50,7 @@ public class DepartmentConfiguration {
 
     @Bean(name = "department.departmentRepository")
     public DepartmentRepository departmentRepository(
-            final OperatorFilteredRepository<DepartmentEntity> repository,
+            final TenantFilteredRepository<DepartmentEntity> repository,
             final DepartmentReadRepository<DepartmentReadEntity> readRepository) {
         return new DepartmentRepositoryImpl(repository, readRepository);
     }
@@ -115,7 +115,7 @@ public class DepartmentConfiguration {
     @Bean
     public InactiveDepartmentArchiveJob inactiveDepartmentArchiveJob(final DepartmentPort departmentPort,
                                                                      final OperatorApiService operatorApiService,
-                                                                     final OperatorContext operatorContext,
+                                                                     final TenantContext operatorContext,
                                                                      final ScheduledJobLock scheduledJobLock) {
         return new InactiveDepartmentArchiveJob(departmentPort, operatorApiService, operatorContext,
                 scheduledJobLock);

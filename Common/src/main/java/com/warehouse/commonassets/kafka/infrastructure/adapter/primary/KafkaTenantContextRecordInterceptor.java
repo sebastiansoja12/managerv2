@@ -1,8 +1,8 @@
 package com.warehouse.commonassets.kafka.infrastructure.adapter.primary;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.eventoutbox.kafka.KafkaEventHeaders;
 import org.apache.kafka.clients.consumer.Consumer;
@@ -13,18 +13,18 @@ import org.springframework.kafka.listener.RecordInterceptor;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
-public class KafkaOperatorContextRecordInterceptor implements RecordInterceptor<String, String> {
+public class KafkaTenantContextRecordInterceptor implements RecordInterceptor<String, String> {
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
-    public KafkaOperatorContextRecordInterceptor(final OperatorContext operatorContext) {
+    public KafkaTenantContextRecordInterceptor(final TenantContext operatorContext) {
         this.operatorContext = operatorContext;
     }
 
     @Override
     public ConsumerRecord<String, String> intercept(final ConsumerRecord<String, String> record,
                                                    final Consumer<String, String> consumer) {
-        final Optional<OperatorId> operatorId = operatorId(record);
+        final Optional<TenantId> operatorId = operatorId(record);
         final Optional<UserId> userId = userId(record);
         final Optional<DepartmentId> departmentId = departmentId(record);
         if (operatorId.isEmpty()) {
@@ -48,8 +48,8 @@ public class KafkaOperatorContextRecordInterceptor implements RecordInterceptor<
         this.operatorContext.clear();
     }
 
-    private Optional<OperatorId> operatorId(final ConsumerRecord<String, String> record) {
-        return identifier(record, KafkaEventHeaders.OPERATOR_ID).map(OperatorId::of);
+    private Optional<TenantId> operatorId(final ConsumerRecord<String, String> record) {
+        return identifier(record, KafkaEventHeaders.OPERATOR_ID).map(TenantId::of);
     }
 
     private Optional<UserId> userId(final ConsumerRecord<String, String> record) {

@@ -3,7 +3,7 @@ package com.warehouse.deliverycollect.configuration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.deliverycollect.api.DeliveryCollectApiService;
 import com.warehouse.deliverycollect.application.port.primary.DeliveryCollectPort;
 import com.warehouse.deliverycollect.application.port.primary.DeliveryCollectPortImpl;
@@ -48,7 +48,7 @@ public class DeliveryCollectConfiguration {
     @Bean
     public SupplierConfigurationServicePort deliveryCollectSupplierConfigurationServicePort(
             final SupplierConfigurationApiService supplierConfigurationApiService,
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContextProvider operatorContextProvider,
             final ProcessHubEventPublisher processHubEventPublisher,
             final ObjectConvertToStringService objectConvertToStringService) {
         return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, operatorContextProvider,

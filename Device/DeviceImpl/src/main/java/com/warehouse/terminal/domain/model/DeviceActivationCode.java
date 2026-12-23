@@ -5,7 +5,7 @@ import java.time.Instant;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.vo.DeviceActivationCodeId;
 
@@ -14,7 +14,7 @@ public class DeviceActivationCode {
     private final DeviceActivationCodeId activationCodeId;
     private final DeviceId deviceId;
     private final UserId userId;
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
     private final DepartmentCode departmentCode;
     private final String codeHash;
     private final Instant createdAt;
@@ -24,7 +24,7 @@ public class DeviceActivationCode {
     public DeviceActivationCode(final DeviceActivationCodeId activationCodeId,
                                 final DeviceId deviceId,
                                 final UserId userId,
-                                final OperatorId operatorId,
+                                final TenantId operatorId,
                                 final DepartmentCode departmentCode,
                                 final String codeHash,
                                 final Instant createdAt,
@@ -50,7 +50,7 @@ public class DeviceActivationCode {
     }
 
     public static DeviceActivationCode issueForUser(final UserId userId,
-                                                    final OperatorId operatorId,
+                                                    final TenantId operatorId,
                                                     final DepartmentCode departmentCode,
                                                     final String codeHash,
                                                     final Instant timestamp,
@@ -79,7 +79,7 @@ public class DeviceActivationCode {
         return userId;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

@@ -17,7 +17,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticationFilter;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.PlatformOwnerAuthenticationFilter;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
@@ -40,7 +40,7 @@ class TenantMdcFilterTest {
     @Test
     void shouldFillMdcFromAuthenticationToken() throws Exception {
         SecurityContextHolder.getContext().setAuthentication(new UsernameTenantPasswordAuthenticationToken(
-                new UserId(7L), new OperatorId(3L), new DepartmentId(5L), "jwt", List.of()));
+                new UserId(7L), new TenantId(3L), new DepartmentId(5L), "jwt", List.of()));
         final MockHttpServletRequest request = request();
         request.setAttribute(JwtAuthenticationFilter.USERNAME_ATTRIBUTE, "jan.kowalski");
 

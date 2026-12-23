@@ -4,7 +4,7 @@ import java.util.UUID;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
 import com.warehouse.commonassets.identificator.GeocodingConfigurationId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.geocoding.domain.model.GeocodingConfiguration;
 import com.warehouse.geocoding.domain.vo.GeocodingConfigurationCreateCommand;
 import com.warehouse.geocoding.domain.vo.GeocodingConfigurationUpdateCommand;
@@ -18,7 +18,7 @@ public final class GeocodingTestFixtures {
             new GeocodingConfigurationId(UUID.fromString("11111111-1111-1111-1111-111111111111"));
     public static final GeocodingConfigurationId OTHER_CONFIGURATION_ID =
             new GeocodingConfigurationId(UUID.fromString("22222222-2222-2222-2222-222222222222"));
-    public static final OperatorId OPERATOR_ID = OperatorId.of(77L);
+    public static final TenantId OPERATOR_ID = TenantId.of(77L);
 
     private GeocodingTestFixtures() {
     }

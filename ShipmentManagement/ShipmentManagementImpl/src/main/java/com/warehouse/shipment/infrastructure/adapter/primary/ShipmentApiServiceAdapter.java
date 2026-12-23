@@ -2,12 +2,12 @@ package com.warehouse.shipment.infrastructure.adapter.primary;
 
 import com.warehouse.shipment.domain.vo.HandoverReceipt;
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnRequestDetailsDto;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -30,11 +30,11 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
 
     private final ShipmentPort shipmentPort;
     private final ShipmentApiServiceMapper mapper;
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     public ShipmentApiServiceAdapter(final ShipmentPort shipmentPort,
                                      final ShipmentApiServiceMapper mapper,
-                                     final OperatorContext operatorContext) {
+                                     final TenantContext operatorContext) {
         this.shipmentPort = shipmentPort;
         this.mapper = mapper;
         this.operatorContext = operatorContext;
@@ -112,7 +112,7 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
-    public Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final OperatorId operatorId,
+    public Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final TenantId operatorId,
                                                                                   final TrackingNumber trackingNumber) {
         return operatorContext.runAs(operatorId,
                 () -> shipmentPort.findForReturnRequest(trackingNumber).map(mapper::mapReturnRequest));

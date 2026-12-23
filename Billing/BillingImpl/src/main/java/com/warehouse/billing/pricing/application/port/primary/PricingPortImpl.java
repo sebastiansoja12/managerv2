@@ -11,7 +11,7 @@ import com.warehouse.billing.pricing.domain.model.PriceList;
 import com.warehouse.billing.pricing.domain.model.PriceQuote;
 import com.warehouse.billing.pricing.domain.service.PriceCalculator;
 import com.warehouse.billing.pricing.domain.service.PriceListFactory;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,7 +90,7 @@ public class PricingPortImpl implements PricingPort {
 
     @Override
     @Transactional
-    public void createDefaultPriceList(final OperatorId operatorId) {
+    public void createDefaultPriceList(final TenantId operatorId) {
         if (this.priceListRepository.findByOperator(operatorId).isPresent()) {
             return;
         }

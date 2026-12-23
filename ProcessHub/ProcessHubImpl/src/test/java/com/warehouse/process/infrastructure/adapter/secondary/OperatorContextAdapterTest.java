@@ -8,18 +8,18 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
+import com.warehouse.commonassets.repository.TenantDetails;
 
 class OperatorContextAdapterTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    private static final TenantId OPERATOR_ID = TenantId.of(10L);
 
-    private final OperatorContext operatorContext = mock(OperatorContext.class);
+    private final TenantContext operatorContext = mock(TenantContext.class);
 
     private final OperatorContextAdapter adapter = new OperatorContextAdapter(
-            () -> Optional.of(new OperatorDetails(OPERATOR_ID, null, null)), operatorContext);
+            () -> Optional.of(new TenantDetails(OPERATOR_ID, null, null)), operatorContext);
 
     @Test
     void shouldReturnOperatorOfCurrentContext() {

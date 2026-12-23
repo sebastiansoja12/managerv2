@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.subscription.domain.model;
 
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.identificator.OperatorSubscriptionId;
+import com.warehouse.commonassets.identificator.TenantId;
+import com.warehouse.commonassets.identificator.TenantSubscriptionId;
 import com.warehouse.organisationstructure.subscription.domain.enumeration.SubscriptionPlan;
 import com.warehouse.organisationstructure.subscription.domain.enumeration.SubscriptionStatus;
 import com.warehouse.organisationstructure.subscription.domain.exception.InvalidSubscriptionException;
@@ -14,9 +14,9 @@ public class OperatorSubscription {
 
     public static final String STARTER_UPDATED_BY = "system";
 
-    private final OperatorSubscriptionId operatorSubscriptionId;
+    private final TenantSubscriptionId operatorSubscriptionId;
 
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
 
     private SubscriptionPlan plan;
 
@@ -28,8 +28,8 @@ public class OperatorSubscription {
 
     private Instant updatedAt;
 
-    public OperatorSubscription(final OperatorSubscriptionId operatorSubscriptionId,
-                                final OperatorId operatorId,
+    public OperatorSubscription(final TenantSubscriptionId operatorSubscriptionId,
+                                final TenantId operatorId,
                                 final SubscriptionPlan plan,
                                 final LocalDate startDate,
                                 final LocalDate endDate,
@@ -44,17 +44,17 @@ public class OperatorSubscription {
         this.updatedAt = updatedAt;
     }
 
-    public static OperatorSubscription assign(final OperatorId operatorId,
+    public static OperatorSubscription assign(final TenantId operatorId,
                                               final SubscriptionPlan plan,
                                               final LocalDate startDate,
                                               final LocalDate endDate,
                                               final String updatedBy,
                                               final Instant updatedAt) {
         validate(plan, startDate, endDate);
-        return new OperatorSubscription(OperatorSubscriptionId.generate(), operatorId, plan, startDate, endDate, updatedBy, updatedAt);
+        return new OperatorSubscription(TenantSubscriptionId.generate(), operatorId, plan, startDate, endDate, updatedBy, updatedAt);
     }
 
-    public static OperatorSubscription starter(final OperatorId operatorId,
+    public static OperatorSubscription starter(final TenantId operatorId,
                                                final StarterSubscription starterSubscription,
                                                final LocalDate startDate,
                                                final Instant updatedAt) {
@@ -89,11 +89,11 @@ public class OperatorSubscription {
         return SubscriptionStatus.ACTIVE.equals(statusOn(day));
     }
 
-    public OperatorSubscriptionId getOperatorSubscriptionId() {
+    public TenantSubscriptionId getOperatorSubscriptionId() {
         return operatorSubscriptionId;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

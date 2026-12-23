@@ -3,7 +3,7 @@ package com.warehouse.tracking.infrastructure.adapter.secondary;
 import java.util.Optional;
 
 import tools.jackson.databind.ObjectMapper;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
 import com.warehouse.tracking.domain.enumeration.TrackingProviderId;
 import com.warehouse.tracking.domain.model.TrackingIntegrationConfiguration;
@@ -12,12 +12,12 @@ import com.warehouse.tracking.infrastructure.adapter.secondary.entity.TrackingIn
 
 public class TrackingIntegrationRepositoryAdapter implements TrackingIntegrationRepository {
 
-    private final OperatorFilteredRepository<TrackingIntegrationConfigurationEntity> repository;
+    private final TenantFilteredRepository<TrackingIntegrationConfigurationEntity> repository;
     private final CredentialCipher credentialCipher;
     private final ObjectMapper objectMapper;
 
     public TrackingIntegrationRepositoryAdapter(
-            final OperatorFilteredRepository<TrackingIntegrationConfigurationEntity> repository,
+            final TenantFilteredRepository<TrackingIntegrationConfigurationEntity> repository,
             final CredentialCipher credentialCipher,
             final ObjectMapper objectMapper) {
         this.repository = repository;

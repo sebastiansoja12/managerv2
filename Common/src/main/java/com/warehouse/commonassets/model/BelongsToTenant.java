@@ -2,7 +2,7 @@ package com.warehouse.commonassets.model;
 
 import org.hibernate.envers.Audited;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -11,19 +11,19 @@ import jakarta.persistence.MappedSuperclass;
 
 @MappedSuperclass
 @Audited
-public abstract class BelongsToOperator implements OperatorContext {
+public abstract class BelongsToTenant implements TenantContext {
 
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "operator_id"))
-    private OperatorId operatorId;
+    private TenantId operatorId;
 
     @Override
-    public OperatorId operatorId() {
+    public TenantId operatorId() {
         return operatorId;
     }
 
     @Override
-    public void assignOperator(final OperatorId operatorId) {
+    public void assignOperator(final TenantId operatorId) {
         this.operatorId = operatorId;
     }
 }

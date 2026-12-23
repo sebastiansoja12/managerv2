@@ -5,17 +5,17 @@ import com.warehouse.billing.pricing.domain.model.PriceQuote;
 import com.warehouse.billing.pricing.infrastructure.adapter.secondary.entity.PriceQuoteEntity;
 import com.warehouse.billing.pricing.infrastructure.adapter.secondary.mapper.PricingPersistenceMapper;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.util.Optional;
 
 public class PriceQuoteRepositoryImpl implements PriceQuoteRepository {
 
-    private final OperatorFilteredRepository<PriceQuoteEntity> repository;
+    private final TenantFilteredRepository<PriceQuoteEntity> repository;
 
     private final PricingPersistenceMapper persistenceMapper;
 
-    public PriceQuoteRepositoryImpl(final OperatorFilteredRepository<PriceQuoteEntity> repository,
+    public PriceQuoteRepositoryImpl(final TenantFilteredRepository<PriceQuoteEntity> repository,
                                     final PricingPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.persistenceMapper = persistenceMapper;

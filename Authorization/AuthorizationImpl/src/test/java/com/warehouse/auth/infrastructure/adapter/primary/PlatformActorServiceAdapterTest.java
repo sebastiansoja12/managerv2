@@ -4,7 +4,7 @@ import com.warehouse.auth.domain.vo.Impersonation;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticationFilter;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.PlatformOwnerAuthenticationFilter;
 import com.warehouse.auth.infrastructure.dto.PlatformActorDto;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
@@ -45,7 +45,7 @@ class PlatformActorServiceAdapterTest {
     @Test
     void shouldReturnPlatformOwnerImpersonatingOperatorUser() {
         SecurityContextHolder.getContext().setAuthentication(new UsernameTenantPasswordAuthenticationToken(
-                new UserId(5L), OperatorId.of(20L), null, null, List.of()));
+                new UserId(5L), TenantId.of(20L), null, null, List.of()));
         final MockHttpServletRequest request = new MockHttpServletRequest();
         request.setAttribute(JwtAuthenticationFilter.IMPERSONATION_ATTRIBUTE,
                 new Impersonation(new PlatformOwnerId(3L), "owner"));
@@ -57,7 +57,7 @@ class PlatformActorServiceAdapterTest {
     @Test
     void shouldReturnEmptyForRegularUser() {
         SecurityContextHolder.getContext().setAuthentication(new UsernameTenantPasswordAuthenticationToken(
-                new UserId(5L), OperatorId.of(20L), null, null, List.of()));
+                new UserId(5L), TenantId.of(20L), null, null, List.of()));
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
 
         assertThat(adapter.currentActor()).isEmpty();

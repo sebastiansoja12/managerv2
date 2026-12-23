@@ -13,10 +13,10 @@ import com.warehouse.chat.domain.model.ChatConversation;
 import com.warehouse.chat.domain.vo.ChatMessageSnapshot;
 import com.warehouse.chat.infrastructure.adapter.secondary.api.ChatMessageNotificationDto;
 import com.warehouse.eventoutbox.infrastructure.adapter.secondary.SpringDomainEventPublisher;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -45,8 +45,8 @@ import static org.mockito.Mockito.*;
 class OrganizationChatPersistenceIntegrationTest {
 
     private final OrganizationChatRepository repository;
-    private final OperatorFilteredRepository<ChatParticipantEntity> participantRepository;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantFilteredRepository<ChatParticipantEntity> participantRepository;
+    private final TenantContextProvider operatorContextProvider;
     private final TestEntityManager entityManager;
     private final OrganizationChatPort chatPort;
     private final OrganizationChatApiService apiService;
@@ -54,8 +54,8 @@ class OrganizationChatPersistenceIntegrationTest {
 
     OrganizationChatPersistenceIntegrationTest(final OrganizationChatRepository repository,
                                                @Qualifier("chatParticipantBaseRepository")
-                                               final OperatorFilteredRepository<ChatParticipantEntity> participantRepository,
-                                               final OperatorContextProvider operatorContextProvider,
+                                               final TenantFilteredRepository<ChatParticipantEntity> participantRepository,
+                                               final TenantContextProvider operatorContextProvider,
                                                final TestEntityManager entityManager,
                                                final OrganizationChatPort chatPort,
                                                final OrganizationChatApiService apiService,
@@ -88,7 +88,7 @@ class OrganizationChatPersistenceIntegrationTest {
         assertThat(participantExists(CURRENT_USER_ID)).isTrue();
         assertThat(participantExists(PARTICIPANT_USER_ID)).isTrue();
         assertThat(repository.findMessage(CURRENT_USER_ID, CLIENT_MESSAGE_ID)).contains(message);
-        when(operatorContextProvider.currentOperatorId()).thenReturn(OperatorId.of(99L));
+        when(operatorContextProvider.currentOperatorId()).thenReturn(TenantId.of(99L));
         assertThat(repository.findConversation(CONVERSATION_ID)).isEmpty();
         assertThat(repository.findMessage(CURRENT_USER_ID, CLIENT_MESSAGE_ID)).isEmpty();
         assertThat(participantExists(CURRENT_USER_ID)).isFalse();
@@ -164,8 +164,8 @@ class OrganizationChatPersistenceIntegrationTest {
         }
 
         @Bean
-        OperatorContextProvider operatorContextProvider() {
-            final OperatorContextProvider provider = mock(OperatorContextProvider.class);
+        TenantContextProvider operatorContextProvider() {
+            final TenantContextProvider provider = mock(TenantContextProvider.class);
             when(provider.currentOperatorId()).thenReturn(OPERATOR_ID);
             return provider;
         }

@@ -16,7 +16,7 @@ import com.warehouse.auth.infrastructure.adapter.primary.event.AdminUserCommand;
 import com.warehouse.auth.infrastructure.dto.RegisteringUserDto;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 import org.slf4j.Logger;
@@ -71,7 +71,7 @@ public class AuthEventListener {
     public void handle(final OperatorCreatedEvent event) {
         final RegisteringUserDto registeringUser = event.getRegisteringUser();
         final DepartmentCode departmentCode = new DepartmentCode(registeringUser.departmentCode().value());
-        final OperatorId operatorId = OperatorId.of(registeringUser.operatorId().value());
+        final TenantId operatorId = TenantId.of(registeringUser.operatorId().value());
         final UserId userId = userRegistrationService.nextUserId();
         final String password = passwordEncoder.encode(registeringUser.password());
         final String apiKey = apiKeyEncoder.encode(userId, registeringUser.username()).key();

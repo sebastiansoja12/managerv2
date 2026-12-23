@@ -3,7 +3,7 @@ package com.warehouse.incident.infrastructure.adapter.secondary;
 import com.warehouse.commonassets.identificator.IncidentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.incident.application.port.primary.command.FindIncidentsCommand;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.incident.application.port.primary.result.DepartmentIncidentStatistics;
@@ -30,11 +30,11 @@ public class IncidentRepositoryImpl implements IncidentRepository {
     private static final List<IncidentStatus> UNRESOLVED_STATUSES = List.of(IncidentStatus.OPEN,
             IncidentStatus.IN_PROGRESS);
 
-    private final OperatorFilteredRepository<IncidentEntity> repository;
+    private final TenantFilteredRepository<IncidentEntity> repository;
 
     private final IncidentPersistenceMapper persistenceMapper;
 
-    public IncidentRepositoryImpl(final OperatorFilteredRepository<IncidentEntity> repository,
+    public IncidentRepositoryImpl(final TenantFilteredRepository<IncidentEntity> repository,
                                   final IncidentPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.persistenceMapper = persistenceMapper;

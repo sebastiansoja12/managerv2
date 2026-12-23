@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.auth.application.service.JwtService;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 class ServiceTokenApiServiceAdapterTest {
 
@@ -16,7 +16,7 @@ class ServiceTokenApiServiceAdapterTest {
 
     @Test
     void shouldIssueOneMinuteTokenForPublicReturnRequests() {
-        final OperatorId operatorId = new OperatorId(7L);
+        final TenantId operatorId = new TenantId(7L);
         final DepartmentId departmentId = new DepartmentId(3L);
         doReturn("service-jwt").when(jwtService)
                 .generateServiceToken(operatorId, departmentId, "public-return-request", 60_000L);

@@ -96,7 +96,7 @@ class OrganizationChatPortImplTest {
     @Test
     void shouldRejectForeignRecipientBeforePersistence() {
         when(userServicePort.findRecipient(PARTICIPANT_USER_ID))
-                .thenReturn(Optional.of(new ChatRecipient(com.warehouse.commonassets.identificator.OperatorId.of(99L), true)));
+                .thenReturn(Optional.of(new ChatRecipient(com.warehouse.commonassets.identificator.TenantId.of(99L), true)));
 
         assertThatThrownBy(() -> chatPort.openDirectConversation(PARTICIPANT_USER_ID))
                 .isInstanceOf(ChatException.class).hasFieldOrPropertyWithValue("reason", ACCESS_DENIED);

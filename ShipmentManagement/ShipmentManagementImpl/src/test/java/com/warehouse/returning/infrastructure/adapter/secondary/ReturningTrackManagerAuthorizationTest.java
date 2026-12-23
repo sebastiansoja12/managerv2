@@ -14,9 +14,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.ServiceTokenApiService;
 import com.warehouse.auth.infrastructure.dto.CurrentUserAuthenticationDto;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.returning.domain.vo.ClientReturnRequester;
 
@@ -24,7 +24,7 @@ class ReturningTrackManagerAuthorizationTest {
 
     private final CurrentUserApiService currentUserApiService = mock(CurrentUserApiService.class);
     private final ServiceTokenApiService serviceTokenApiService = mock(ServiceTokenApiService.class);
-    private final OperatorContext operatorContext = new OperatorContext();
+    private final TenantContext operatorContext = new TenantContext();
     private final ReturningTrackManagerAuthorization authorization =
             new ReturningTrackManagerAuthorization(currentUserApiService, serviceTokenApiService);
 
@@ -38,7 +38,7 @@ class ReturningTrackManagerAuthorizationTest {
         when(currentUserApiService.getCurrentUserAuthentication())
                 .thenReturn(new CurrentUserAuthenticationDto("user-jwt", null));
 
-        final String header = operatorContext.runAs(new OperatorId(7L), new UserId(55L), new DepartmentId(3L),
+        final String header = operatorContext.runAs(new TenantId(7L), new UserId(55L), new DepartmentId(3L),
                 authorization::bearerToken);
 
         assertThat(header).isEqualTo("Bearer user-jwt");
@@ -47,10 +47,10 @@ class ReturningTrackManagerAuthorizationTest {
 
     @Test
     void shouldIssueServiceTokenInsideOperatorContext() {
-        when(serviceTokenApiService.issueReturnRequestToken(new OperatorId(7L), new DepartmentId(3L)))
+        when(serviceTokenApiService.issueReturnRequestToken(new TenantId(7L), new DepartmentId(3L)))
                 .thenReturn("service-jwt");
 
-        final String header = operatorContext.runAs(new OperatorId(7L), ClientReturnRequester.USER_ID,
+        final String header = operatorContext.runAs(new TenantId(7L), ClientReturnRequester.USER_ID,
                 new DepartmentId(3L), authorization::bearerToken);
 
         assertThat(header).isEqualTo("Bearer service-jwt");

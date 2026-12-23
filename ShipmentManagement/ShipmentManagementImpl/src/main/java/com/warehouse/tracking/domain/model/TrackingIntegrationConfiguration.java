@@ -4,11 +4,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.tracking.domain.enumeration.TrackingProviderId;
 import com.warehouse.tracking.domain.vo.TrackingIntegrationConfigurationState;
 
-public class TrackingIntegrationConfiguration extends BelongsToOperator {
+public class TrackingIntegrationConfiguration extends BelongsToTenant {
 
     private final UUID configurationId;
     private final TrackingProviderId provider;

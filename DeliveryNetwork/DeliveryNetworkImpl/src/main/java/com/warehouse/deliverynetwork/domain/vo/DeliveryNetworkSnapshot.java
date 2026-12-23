@@ -1,12 +1,12 @@
 package com.warehouse.deliverynetwork.domain.vo;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.util.Objects;
 import java.util.Set;
 
 public record DeliveryNetworkSnapshot(
-        OperatorId operatorId,
+        TenantId operatorId,
         Set<DepartmentConnection> connections) {
 
     public DeliveryNetworkSnapshot {

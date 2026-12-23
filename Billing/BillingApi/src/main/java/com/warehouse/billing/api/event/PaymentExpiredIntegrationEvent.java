@@ -3,7 +3,7 @@ package com.warehouse.billing.api.event;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
+import com.warehouse.commonassets.event.integration.context.TenantAwareContext;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
@@ -14,7 +14,7 @@ import java.time.Instant;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @IntegrationEventType(value = "billing.payment-expired", version = 1, topic = BillingTopics.PAYMENT_EXPIRED)
-public class PaymentExpiredIntegrationEvent extends OperatorAwareContext
+public class PaymentExpiredIntegrationEvent extends TenantAwareContext
         implements IntegrationEvent, IntegrationEventKey {
 
     private final PriceQuoteId priceQuoteId;

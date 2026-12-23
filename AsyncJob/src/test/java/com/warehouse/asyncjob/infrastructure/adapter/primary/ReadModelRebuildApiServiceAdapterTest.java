@@ -9,7 +9,7 @@ import com.warehouse.asyncjob.domain.model.AsyncJob;
 import com.warehouse.asyncjob.domain.vo.AsyncJobId;
 import com.warehouse.asyncjob.domain.vo.AsyncJobSnapshot;
 import com.warehouse.asyncjob.infrastructure.adapter.primary.mapper.AsyncJobResponseMapper;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -38,9 +38,9 @@ class ReadModelRebuildApiServiceAdapterTest {
 
     @Test
     void shouldStartRebuildForOperator() {
-        final AsyncJobSnapshot job = AsyncJob.pending(ReadModelType.SHIPMENT, OperatorId.of(20L), FROM, TO).snapshot();
+        final AsyncJobSnapshot job = AsyncJob.pending(ReadModelType.SHIPMENT, TenantId.of(20L), FROM, TO).snapshot();
         when(asyncJobPort.createReadModelRebuildJob(new CreateReadModelRebuildJobCommand(ReadModelType.SHIPMENT,
-                OperatorId.of(20L), FROM, TO))).thenReturn(job);
+                TenantId.of(20L), FROM, TO))).thenReturn(job);
 
         final ReadModelRebuildJobDto dto = adapter.start("SHIPMENT", 20L, FROM, TO);
 
@@ -70,8 +70,8 @@ class ReadModelRebuildApiServiceAdapterTest {
 
     @Test
     void shouldReturnLatestJobsOfOperator() {
-        when(asyncJobPort.findLatest(OperatorId.of(20L), 10)).thenReturn(List.of(
-                AsyncJob.pending(ReadModelType.DEPARTMENT, OperatorId.of(20L), FROM, TO).snapshot()));
+        when(asyncJobPort.findLatest(TenantId.of(20L), 10)).thenReturn(List.of(
+                AsyncJob.pending(ReadModelType.DEPARTMENT, TenantId.of(20L), FROM, TO).snapshot()));
 
         assertThat(adapter.findLatest(20L, 10)).extracting(ReadModelRebuildJobDto::readModelType)
                 .containsExactly("DEPARTMENT");

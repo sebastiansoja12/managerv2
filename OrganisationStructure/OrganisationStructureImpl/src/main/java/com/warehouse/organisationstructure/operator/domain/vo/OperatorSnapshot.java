@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operator.domain.vo;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorStatus;
@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 public record OperatorSnapshot(
-        OperatorId operatorId,
+        TenantId operatorId,
         UserId registeringUserId,
         TaxId taxId,
         boolean supportsLockers,

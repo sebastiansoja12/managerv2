@@ -1,7 +1,7 @@
 package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.platformadministration.application.port.primary.OperatorDirectoryPort;
@@ -39,7 +39,7 @@ class OperatorDirectoryControllerTest {
 
     @Test
     void shouldReturnOperatorUsersInGuiContract() throws Exception {
-        when(operatorDirectoryPort.findUsers(OperatorId.of(1L))).thenReturn(List.of(new OperatorUser(new UserId(5L),
+        when(operatorDirectoryPort.findUsers(TenantId.of(1L))).thenReturn(List.of(new OperatorUser(new UserId(5L),
                 "jkowalski", "Jan", "Kowalski", "jan@test.pl", "ADMIN", new DepartmentCode("KT1"), false)));
 
         mockMvc.perform(get("/operators/1/users"))
@@ -51,7 +51,7 @@ class OperatorDirectoryControllerTest {
 
     @Test
     void shouldCreateDepartmentAndReturnItsCode() throws Exception {
-        when(operatorDirectoryPort.createDepartment(eq(OperatorId.of(1L)), any())).thenReturn(new DepartmentCode("KT2"));
+        when(operatorDirectoryPort.createDepartment(eq(TenantId.of(1L)), any())).thenReturn(new DepartmentCode("KT2"));
 
         mockMvc.perform(post("/operators/1/departments")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -87,7 +87,7 @@ class OperatorDirectoryControllerTest {
 
     @Test
     void shouldReturnNotFoundForUnknownOperator() throws Exception {
-        when(operatorDirectoryPort.findCouriers(OperatorId.of(99L))).thenThrow(new OperatorNotFoundException(OperatorId.of(99L)));
+        when(operatorDirectoryPort.findCouriers(TenantId.of(99L))).thenThrow(new OperatorNotFoundException(TenantId.of(99L)));
 
         mockMvc.perform(get("/operators/99/couriers"))
                 .andExpect(status().isNotFound())

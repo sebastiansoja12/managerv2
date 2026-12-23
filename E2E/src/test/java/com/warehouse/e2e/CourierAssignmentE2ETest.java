@@ -26,10 +26,10 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.dao.DataIntegrityViolationException;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.logisticsdelivery.application.port.primary.DepartmentAssignmentPort;
 import com.warehouse.logisticsdelivery.application.port.primary.result.AssignmentOrchestration;
 import com.warehouse.logisticsdelivery.domain.enumeration.DepartmentAssignmentRunStatus;
@@ -40,7 +40,7 @@ import com.warehouse.organisationstructure.department.api.DepartmentReadModelReb
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class CourierAssignmentE2ETest extends AbstractE2ETest {
 
-    private static final OperatorId OPERATOR_ID = new OperatorId(1L);
+    private static final TenantId OPERATOR_ID = new TenantId(1L);
     private static final DepartmentId DEPARTMENT_ID = new DepartmentId(1L);
     private static final long FIRST_COURIER = 920001L;
     private static final long SECOND_COURIER = 920002L;
@@ -50,13 +50,13 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
 
     private final DepartmentAssignmentPort departmentAssignmentPort;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     private final DepartmentReadModelRebuildApiService departmentReadModelRebuildApiService;
 
     CourierAssignmentE2ETest(@LocalServerPort final int serverPort, final DataSource dataSource,
                              final DepartmentAssignmentPort departmentAssignmentPort,
-                             final OperatorContext operatorContext,
+                             final TenantContext operatorContext,
                              final DepartmentReadModelRebuildApiService departmentReadModelRebuildApiService) {
         super(serverPort, dataSource);
         this.departmentAssignmentPort = departmentAssignmentPort;

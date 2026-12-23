@@ -38,7 +38,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.warehouse.commonassets.enumeration.ProcessStatus;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
@@ -56,8 +56,8 @@ import com.warehouse.process.domain.vo.ServiceExchange;
 
 class InFlightProcessServiceTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
-    private static final OperatorId OTHER_OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(10L);
+    private static final TenantId OTHER_OPERATOR_ID = TenantId.of(20L);
     private static final Duration IDLE_TIMEOUT = Duration.ofMinutes(15);
 
     private final ProcessRepository processRepository = mock(ProcessRepository.class);

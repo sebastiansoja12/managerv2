@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operator.domain.model;
 
 import java.time.Clock;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorDetails;
 import com.warehouse.organisationstructure.operator.domain.vo.OperatorProvisioningDetails;
 
@@ -14,7 +14,7 @@ public class OperatorFactory {
         this.clock = clock;
     }
 
-    public Operator create(final OperatorId operatorId,
+    public Operator create(final TenantId operatorId,
                            final OperatorDetails details,
                            final OperatorProvisioningDetails provisioningDetails) {
         return Operator.issue(operatorId, details, provisioningDetails, clock.instant());

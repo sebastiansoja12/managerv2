@@ -7,11 +7,11 @@ import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.domain.model.RolePermission;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 public record OrganizationUserState(UserId userId,
-                                    OperatorId operatorId,
+                                    TenantId operatorId,
                                     String username,
                                     String password,
                                     String firstName,

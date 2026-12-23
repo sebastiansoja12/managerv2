@@ -1,6 +1,6 @@
 package com.warehouse.mail.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.mail.domain.vo.ShipmentNotificationPolicy;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.ShipmentNotificationChannelDto;
@@ -14,7 +14,7 @@ import static org.mockito.Mockito.when;
 
 class OperatorShipmentNotificationPolicyAdapterTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(3L);
+    private static final TenantId OPERATOR_ID = TenantId.of(3L);
 
     private final OperatorConfigurationApiService operatorConfigurationApiService =
             mock(OperatorConfigurationApiService.class);

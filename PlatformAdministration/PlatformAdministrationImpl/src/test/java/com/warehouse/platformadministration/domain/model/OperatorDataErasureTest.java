@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.domain.model;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.domain.exception.OperatorDataErasureNotAllowedException;
 import com.warehouse.platformadministration.domain.vo.OperatorProfile;
 import org.junit.jupiter.api.Test;
@@ -31,6 +31,6 @@ class OperatorDataErasureTest {
     }
 
     private OperatorProfile profile(final String status) {
-        return new OperatorProfile(OperatorId.of(20L), "Acme Sp. z o.o.", "1", null, null, null, null, null, status, null);
+        return new OperatorProfile(TenantId.of(20L), "Acme Sp. z o.o.", "1", null, null, null, null, null, status, null);
     }
 }

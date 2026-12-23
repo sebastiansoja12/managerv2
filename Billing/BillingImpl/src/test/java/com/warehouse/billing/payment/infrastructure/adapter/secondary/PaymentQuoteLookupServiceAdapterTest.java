@@ -3,7 +3,7 @@ package com.warehouse.billing.payment.infrastructure.adapter.secondary;
 import com.warehouse.billing.payment.domain.exception.PaymentException;
 import com.warehouse.billing.payment.domain.vo.PaymentQuoteReference;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
@@ -25,7 +25,7 @@ class PaymentQuoteLookupServiceAdapterTest {
         final ShipmentApiService shipmentApiService = mock(ShipmentApiService.class);
         final TrackingNumber trackingNumber = new TrackingNumber("TRK-LEGACY");
         when(shipmentApiService.findPaymentReference(trackingNumber)).thenReturn(Optional.of(
-                new ShipmentPaymentReferenceDto(OperatorId.of(10L), null, null, null)));
+                new ShipmentPaymentReferenceDto(TenantId.of(10L), null, null, null)));
 
         final PaymentQuoteReference reference = new PaymentQuoteLookupServiceAdapter(shipmentApiService)
                 .find(trackingNumber).orElseThrow();
@@ -41,7 +41,7 @@ class PaymentQuoteLookupServiceAdapterTest {
         final ShipmentApiService shipmentApiService = mock(ShipmentApiService.class);
         final TrackingNumber trackingNumber = new TrackingNumber("TRK-SHOP");
         when(shipmentApiService.findPaymentReference(trackingNumber)).thenReturn(Optional.of(
-                new ShipmentPaymentReferenceDto(OperatorId.of(10L), PaymentStateDto.UNPAID, new PriceQuoteId(3L),
+                new ShipmentPaymentReferenceDto(TenantId.of(10L), PaymentStateDto.UNPAID, new PriceQuoteId(3L),
                         new BillingCustomerId(55L))));
 
         final PaymentQuoteReference reference = new PaymentQuoteLookupServiceAdapter(shipmentApiService)

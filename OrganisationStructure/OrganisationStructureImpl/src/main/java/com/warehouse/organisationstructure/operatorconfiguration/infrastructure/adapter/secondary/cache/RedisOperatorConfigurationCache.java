@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +39,7 @@ public class RedisOperatorConfigurationCache implements OperatorConfigurationCac
     }
 
     @Override
-    public Optional<OperatorConfiguration> find(final OperatorId operatorId) {
+    public Optional<OperatorConfiguration> find(final TenantId operatorId) {
         final String key = key(operatorId);
         try {
             return Optional.ofNullable(redisTemplate.opsForValue().get(key))
@@ -57,7 +57,7 @@ public class RedisOperatorConfigurationCache implements OperatorConfigurationCac
     }
 
     @Override
-    public void put(final OperatorId operatorId, final OperatorConfiguration configuration) {
+    public void put(final TenantId operatorId, final OperatorConfiguration configuration) {
         try {
             redisTemplate.opsForValue().set(key(operatorId), JSON_MAPPER.writeValueAsString(configuration),
                     CONFIGURATION_TTL);
@@ -67,7 +67,7 @@ public class RedisOperatorConfigurationCache implements OperatorConfigurationCac
     }
 
     @Override
-    public void evict(final OperatorId operatorId) {
+    public void evict(final TenantId operatorId) {
         delete(operatorId);
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -79,11 +79,11 @@ public class RedisOperatorConfigurationCache implements OperatorConfigurationCac
         }
     }
 
-    static String key(final OperatorId operatorId) {
+    static String key(final TenantId operatorId) {
         return "organisation:operator:" + operatorId.value() + ":configuration:v2";
     }
 
-    private void delete(final OperatorId operatorId) {
+    private void delete(final TenantId operatorId) {
         try {
             redisTemplate.delete(key(operatorId));
         } catch (final DataAccessException exception) {

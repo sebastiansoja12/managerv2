@@ -2,7 +2,7 @@
     <conversionRule conversionWord="clr"
                     converterClass="org.springframework.boot.logging.logback.ColorConverter"/>
     <conversionRule conversionWord="operator"
-                    converterClass="com.warehouse.commonassets.logging.OperatorLogConverter"/>
+                    converterClass="com.warehouse.commonassets.logging.TenantLogConverter"/>
     <conversionRule conversionWord="user"
                     converterClass="com.warehouse.commonassets.logging.UserLogConverter"/>
 

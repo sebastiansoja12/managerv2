@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.logisticsdelivery.application.port.primary.DepartmentAssignmentPort;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
@@ -18,12 +18,12 @@ public class AssignmentRecoveryJob extends QuartzJobBean {
 
     private final OperatorApiService operatorApiService;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     private final DepartmentAssignmentPort departmentAssignmentPort;
 
     public AssignmentRecoveryJob(final OperatorApiService operatorApiService,
-                               final OperatorContext operatorContext,
+                               final TenantContext operatorContext,
                                final DepartmentAssignmentPort departmentAssignmentPort) {
         this.operatorApiService = operatorApiService;
         this.operatorContext = operatorContext;
@@ -33,7 +33,7 @@ public class AssignmentRecoveryJob extends QuartzJobBean {
     @Override
     protected void executeInternal(final JobExecutionContext context) {
         for (final OperatorIdDto operator : this.operatorApiService.findActiveOperators()) {
-            final OperatorId operatorId = new OperatorId(operator.value());
+            final TenantId operatorId = new TenantId(operator.value());
             try {
                 final int redispatched = this.operatorContext.runAs(operatorId, this.departmentAssignmentPort::recover);
                 if (redispatched > 0) {

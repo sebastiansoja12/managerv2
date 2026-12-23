@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import com.warehouse.auth.TestJwtKeys;
 import com.warehouse.auth.configuration.JwtProvider;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -26,7 +26,7 @@ class JwtServiceServiceTokenTest {
         doReturn("manager-v2-gui").when(jwtProvider).getAudience();
         final JwtService jwtService = new JwtServiceImpl(jwtProvider);
 
-        final String token = jwtService.generateServiceToken(new OperatorId(7L), new DepartmentId(3L),
+        final String token = jwtService.generateServiceToken(new TenantId(7L), new DepartmentId(3L),
                 "public-return-request", 60_000L);
 
         final Claims claims = Jwts.parserBuilder()

@@ -3,7 +3,7 @@ package com.warehouse.auth.infrastructure.adapter.secondary;
 import com.warehouse.auth.domain.model.ImpersonationConsent;
 import com.warehouse.auth.application.port.secondary.ImpersonationConsentRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.ImpersonationConsentEntity;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 
@@ -29,13 +29,13 @@ public class ImpersonationConsentRepositoryImpl implements ImpersonationConsentR
     }
 
     @Override
-    public Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final OperatorId operatorId) {
+    public Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final TenantId operatorId) {
         return repository.findFirstByPlatformOwnerIdAndOperatorIdOrderByRequestedAtDesc(platformOwnerId.value(),
                 operatorId.value()).map(this::toModel);
     }
 
     @Override
-    public List<ImpersonationConsent> findRecent(final OperatorId operatorId) {
+    public List<ImpersonationConsent> findRecent(final TenantId operatorId) {
         return repository.findTop50ByOperatorIdOrderByRequestedAtDesc(operatorId.value())
                 .stream()
                 .map(this::toModel)
@@ -51,7 +51,7 @@ public class ImpersonationConsentRepositoryImpl implements ImpersonationConsentR
     }
 
     private ImpersonationConsent toModel(final ImpersonationConsentEntity entity) {
-        return ImpersonationConsent.restore(entity.getId(), OperatorId.of(entity.getOperatorId()),
+        return ImpersonationConsent.restore(entity.getId(), TenantId.of(entity.getOperatorId()),
                 new PlatformOwnerId(entity.getPlatformOwnerId()), entity.getPlatformOwnerUsername(), entity.getReason(),
                 entity.getStatus(), entity.getRequestedAt(), entity.getRequestExpiresAt(),
                 entity.getDecidedBy() != null ? new UserId(entity.getDecidedBy()) : null, entity.getDecidedByUsername(),

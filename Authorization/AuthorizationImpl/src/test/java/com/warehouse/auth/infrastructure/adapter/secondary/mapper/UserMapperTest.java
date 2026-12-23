@@ -13,7 +13,7 @@ import com.warehouse.auth.domain.vo.RolePermissionId;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.UserEntity;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 class UserMapperTest {
@@ -24,13 +24,13 @@ class UserMapperTest {
                 "supplier@test.pl", OrganizationUser.Role.SUPPLIER, new DepartmentId(10L), "api-key");
         user.changeLanguage("PL");
         user.addPermission(new RolePermission(new RolePermissionId(5L), UserPermission.ROLE_SUPPLIER_READ));
-        user.assignOperator(OperatorId.of(200L));
+        user.assignOperator(TenantId.of(200L));
         user.markAsInitial();
 
         final UserEntity entity = UserToEntityMapper.map(user);
 
         assertThat(entity.getUserId()).isEqualTo(new UserId(7L));
-        assertThat(entity.operatorId()).isEqualTo(OperatorId.of(200L));
+        assertThat(entity.operatorId()).isEqualTo(TenantId.of(200L));
         assertThat(entity.getRole()).isEqualTo(UserEntity.Role.SUPPLIER);
         assertThat(entity.getInitial()).isTrue();
         assertThat(entity.getPermissions()).extracting("name").containsExactly("ROLE_SUPPLIER_READ");
@@ -58,12 +58,12 @@ class UserMapperTest {
                 .createdAt(createdAt)
                 .updatedAt(updatedAt)
                 .build();
-        entity.assignOperator(OperatorId.of(300L));
+        entity.assignOperator(TenantId.of(300L));
 
         final OrganizationUser user = UserToModelMapper.map(entity);
 
         assertThat(user.getUserId()).isEqualTo(new UserId(8L));
-        assertThat(user.operatorId()).isEqualTo(OperatorId.of(300L));
+        assertThat(user.operatorId()).isEqualTo(TenantId.of(300L));
         assertThat(user.getRole()).isEqualTo(OrganizationUser.Role.MANAGER);
         assertThat(user.isInitial()).isTrue();
         assertThat(user.createdAt()).isEqualTo(createdAt);

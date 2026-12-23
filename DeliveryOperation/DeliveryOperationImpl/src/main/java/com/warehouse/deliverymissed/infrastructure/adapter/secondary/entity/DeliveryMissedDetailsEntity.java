@@ -1,7 +1,7 @@
 package com.warehouse.deliverymissed.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.entity.id.DeliveryMissedDetailId;
 import jakarta.persistence.*;
 
@@ -12,7 +12,7 @@ import java.time.Instant;
 @Table(name = "delivery_missed_details", uniqueConstraints = @UniqueConstraint(
         name = "uk_delivery_missed_details_shipment_attempt",
         columnNames = {"shipment_id", "delivery_attempt_number"}))
-public class DeliveryMissedDetailsEntity extends BelongsToOperator {
+public class DeliveryMissedDetailsEntity extends BelongsToTenant {
 
     @Column(name = "delivery_missed_detail_id")
     @AttributeOverride(name = "value", column = @Column(name = "delivery_missed_detail_id"))

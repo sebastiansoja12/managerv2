@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.operator.domain.enumeration.OperatorFailureReason;
@@ -16,7 +16,7 @@ import com.warehouse.organisationstructure.operator.domain.vo.OperatorState;
 
 public class Operator {
 
-    private OperatorId operatorId;
+    private TenantId operatorId;
     private UserId registeringUserId;
     private TaxId taxId;
     private boolean supportsLockers;
@@ -34,7 +34,7 @@ public class Operator {
     private Instant updatedAt;
 
     private Operator(final OperatorState state) {
-        this.operatorId = Objects.requireNonNull(state.operatorId(), "OperatorId must not be null");
+        this.operatorId = Objects.requireNonNull(state.operatorId(), "TenantId must not be null");
         this.registeringUserId = state.registeringUserId();
         applyDetails(Objects.requireNonNull(state.details(), "Operator details must not be null"));
         this.taxId = Objects.requireNonNull(taxId, "Tax id must not be null");
@@ -45,7 +45,7 @@ public class Operator {
         this.updatedAt = Objects.requireNonNull(state.updatedAt(), "UpdatedAt must not be null");
     }
 
-    static Operator issue(final OperatorId operatorId,
+    static Operator issue(final TenantId operatorId,
                           final OperatorDetails details,
                           final OperatorProvisioningDetails provisioningDetails,
                           final Instant now) {
@@ -57,7 +57,7 @@ public class Operator {
         return new Operator(state);
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

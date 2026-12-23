@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.application.service;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.OperatorConfigurationRepository;
 
@@ -15,12 +15,12 @@ public class OperatorConfigurationServiceImpl implements OperatorConfigurationSe
     }
 
     @Override
-    public Optional<OperatorConfiguration> getByOperatorId(final OperatorId operatorId) {
+    public Optional<OperatorConfiguration> getByOperatorId(final TenantId operatorId) {
         return operatorConfigurationRepository.findByOperatorId(operatorId);
     }
 
     @Override
-    public OperatorConfiguration create(final OperatorId operatorId, final OperatorConfiguration configuration) {
+    public OperatorConfiguration create(final TenantId operatorId, final OperatorConfiguration configuration) {
         return operatorConfigurationRepository.save(operatorId, configuration);
     }
 }

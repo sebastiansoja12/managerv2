@@ -3,7 +3,7 @@ package com.warehouse.auth.infrastructure.adapter.secondary;
 import com.warehouse.auth.infrastructure.adapter.secondary.cache.OperatorAccessCache;
 import com.warehouse.auth.infrastructure.adapter.secondary.cache.OperatorAccessCache.CachedSessionRevocation;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.OperatorSessionRevocationEntity;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class OperatorSessionRepositoryImplTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(7L);
+    private static final TenantId OPERATOR_ID = TenantId.of(7L);
     private static final Instant REVOKED_AT = Instant.parse("2026-11-02T08:00:00Z");
 
     @Mock

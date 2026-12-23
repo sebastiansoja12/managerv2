@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.application.port.secondary.OperatorConfigurationRepository;
 import com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.cache.OperatorConfigurationCache;
@@ -21,7 +21,7 @@ public class OperatorConfigurationRepositoryImpl implements OperatorConfiguratio
     }
 
     @Override
-    public Optional<OperatorConfiguration> findByOperatorId(final OperatorId operatorId) {
+    public Optional<OperatorConfiguration> findByOperatorId(final TenantId operatorId) {
         return cache.find(operatorId)
                 .or(() -> {
                     final Optional<OperatorConfiguration> configuration = repository.findById(operatorId)
@@ -32,7 +32,7 @@ public class OperatorConfigurationRepositoryImpl implements OperatorConfiguratio
     }
 
     @Override
-    public OperatorConfiguration save(final OperatorId operatorId, final OperatorConfiguration configuration) {
+    public OperatorConfiguration save(final TenantId operatorId, final OperatorConfiguration configuration) {
         final OperatorConfiguration source = withStoredSections(operatorId, configuration);
         final OperatorConfiguration saved = repository.save(OperatorConfigurationMapper.toEntity(operatorId, source))
                 .toModel();
@@ -40,7 +40,7 @@ public class OperatorConfigurationRepositoryImpl implements OperatorConfiguratio
         return saved;
     }
 
-    private OperatorConfiguration withStoredSections(final OperatorId operatorId,
+    private OperatorConfiguration withStoredSections(final TenantId operatorId,
                                                      final OperatorConfiguration configuration) {
         if (configuration == null) {
             return null;

@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.operator.infrastructure.adapter.seco
 
 import java.util.Optional;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorConfigurationServicePort;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.OperatorConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.application.service.OperatorConfigurationService;
@@ -16,12 +16,12 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
     }
 
     @Override
-    public Optional<OperatorConfiguration> findByOperatorId(final OperatorId operatorId) {
+    public Optional<OperatorConfiguration> findByOperatorId(final TenantId operatorId) {
         return operatorConfigurationService.getByOperatorId(operatorId);
     }
 
     @Override
-    public void save(final OperatorId operatorId, final OperatorConfiguration configuration) {
+    public void save(final TenantId operatorId, final OperatorConfiguration configuration) {
         operatorConfigurationService.create(operatorId, configuration);
     }
 }

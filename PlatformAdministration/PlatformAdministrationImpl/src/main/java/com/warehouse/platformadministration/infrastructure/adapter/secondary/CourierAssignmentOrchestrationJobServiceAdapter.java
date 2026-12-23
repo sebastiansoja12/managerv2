@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.logisticsdelivery.api.DepartmentAssignmentApiService;
 import com.warehouse.logisticsdelivery.api.dto.AssignmentOrchestrationDto;
 import com.warehouse.platformadministration.application.port.secondary.OperatorJobServicePort;
@@ -21,7 +21,7 @@ public class CourierAssignmentOrchestrationJobServiceAdapter implements Operator
     }
 
     @Override
-    public OperatorJobRun run(final OperatorId operatorId) {
+    public OperatorJobRun run(final TenantId operatorId) {
         final AssignmentOrchestrationDto orchestration = departmentAssignmentApiService.orchestrate(operatorId);
         return new OperatorJobRun(jobType(), true, orchestration.triggeredDepartments(),
                 orchestration.configuredDepartments());

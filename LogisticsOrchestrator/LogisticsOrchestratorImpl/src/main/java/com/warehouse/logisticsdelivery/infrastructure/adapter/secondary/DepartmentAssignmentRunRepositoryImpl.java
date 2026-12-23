@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.repository.ConditionalUpdate;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.logisticsdelivery.application.port.secondary.DepartmentAssignmentRunRepository;
 import com.warehouse.logisticsdelivery.domain.enumeration.DepartmentAssignmentRunStatus;
 import com.warehouse.logisticsdelivery.domain.model.DepartmentAssignmentRun;
@@ -26,12 +26,12 @@ public class DepartmentAssignmentRunRepositoryImpl implements DepartmentAssignme
             DepartmentAssignmentRunStatus.COMPLETED, DepartmentAssignmentRunStatus.FAILED,
             DepartmentAssignmentRunStatus.ERROR);
 
-    private final OperatorFilteredRepository<DepartmentAssignmentRunEntity> repository;
+    private final TenantFilteredRepository<DepartmentAssignmentRunEntity> repository;
 
     private final DepartmentAssignmentRunEntityMapper mapper;
 
     public DepartmentAssignmentRunRepositoryImpl(
-            final OperatorFilteredRepository<DepartmentAssignmentRunEntity> repository,
+            final TenantFilteredRepository<DepartmentAssignmentRunEntity> repository,
             final DepartmentAssignmentRunEntityMapper mapper) {
         this.repository = repository;
         this.mapper = mapper;

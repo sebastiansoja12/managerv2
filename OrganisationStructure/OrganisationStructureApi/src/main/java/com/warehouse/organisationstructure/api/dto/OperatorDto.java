@@ -3,12 +3,12 @@ package com.warehouse.organisationstructure.api.dto;
 import java.time.Instant;
 import java.time.LocalDate;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 
 public record OperatorDto(
-        OperatorId operatorId,
+        TenantId operatorId,
         UserId registeringUserId,
         TaxId taxId,
         boolean supportsLockers,

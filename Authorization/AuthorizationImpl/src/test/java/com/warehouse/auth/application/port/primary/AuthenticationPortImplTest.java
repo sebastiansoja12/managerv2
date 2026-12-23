@@ -55,7 +55,7 @@ import com.warehouse.auth.domain.vo.UserResponse;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.auth.infrastructure.adapter.secondary.SecurityContextServiceAdapter;
@@ -115,7 +115,7 @@ class AuthenticationPortImplTest {
 
     @Test
     void shouldLoginWithRealServices() {
-        givenUser("s-soja", "raw-password", OrganizationUser.Role.ADMIN, OperatorId.of(100L));
+        givenUser("s-soja", "raw-password", OrganizationUser.Role.ADMIN, TenantId.of(100L));
 
         final AuthenticationResponse response = port.login(new LoginRequest("s-soja", "raw-password"));
 
@@ -132,7 +132,7 @@ class AuthenticationPortImplTest {
 
     @Test
     void shouldRejectLoginForBusinessCustomer() {
-        givenUser("shop-1234567890", "raw-password", OrganizationUser.Role.BUSINESS_CUSTOMER, OperatorId.of(100L));
+        givenUser("shop-1234567890", "raw-password", OrganizationUser.Role.BUSINESS_CUSTOMER, TenantId.of(100L));
 
         final AuthenticationErrorException exception = assertThrows(AuthenticationErrorException.class,
                 () -> port.login(new LoginRequest("shop-1234567890", "raw-password")));
@@ -143,9 +143,9 @@ class AuthenticationPortImplTest {
 
     @Test
     void shouldCreateBusinessCustomerUserInCreatorDepartmentWithoutUsableApiKey() {
-        givenUser("manager", "raw-password", OrganizationUser.Role.MANAGER, OperatorId.of(100L));
+        givenUser("manager", "raw-password", OrganizationUser.Role.MANAGER, TenantId.of(100L));
         SecurityContextHolder.getContext().setAuthentication(new UsernameTenantPasswordAuthenticationToken(
-                new UserId(1L), OperatorId.of(100L), new DepartmentId(10L), null, List.of()));
+                new UserId(1L), TenantId.of(100L), new DepartmentId(10L), null, List.of()));
 
         final UserId userId = port.createBusinessCustomerUser(new CreateBusinessCustomerUserCommand(
                 "shop-1234567890", "Sklep ABC", "faktury@sklep.pl", "pl"));
@@ -154,7 +154,7 @@ class AuthenticationPortImplTest {
         assertThat(createdUser.getUserId()).isEqualTo(userId);
         assertThat(createdUser.getRole()).isEqualTo(OrganizationUser.Role.BUSINESS_CUSTOMER);
         assertThat(createdUser.isBusinessCustomer()).isTrue();
-        assertThat(createdUser.operatorId()).isEqualTo(OperatorId.of(100L));
+        assertThat(createdUser.operatorId()).isEqualTo(TenantId.of(100L));
         assertThat(createdUser.getDepartmentId()).isEqualTo(new DepartmentId(10L));
         assertThat(createdUser.getLanguage()).isEqualTo("pl");
         assertThat(createdUser.getEmail()).isEqualTo("faktury@sklep.pl");
@@ -166,9 +166,9 @@ class AuthenticationPortImplTest {
 
     @Test
     void shouldRejectBusinessCustomerCreationByUserLevel() {
-        givenUser("clerk", "raw-password", OrganizationUser.Role.USER, OperatorId.of(100L));
+        givenUser("clerk", "raw-password", OrganizationUser.Role.USER, TenantId.of(100L));
         SecurityContextHolder.getContext().setAuthentication(new UsernameTenantPasswordAuthenticationToken(
-                new UserId(1L), OperatorId.of(100L), new DepartmentId(10L), null, List.of()));
+                new UserId(1L), TenantId.of(100L), new DepartmentId(10L), null, List.of()));
 
         assertThrows(UserAccessDeniedException.class, () -> port.createBusinessCustomerUser(
                 new CreateBusinessCustomerUserCommand("shop-1234567890", "Sklep ABC", "faktury@sklep.pl", "pl")));
@@ -178,7 +178,7 @@ class AuthenticationPortImplTest {
 
     @Test
     void shouldRejectLoginWithInvalidPassword() {
-        givenUser("s-soja", "raw-password", OrganizationUser.Role.USER, OperatorId.of(100L));
+        givenUser("s-soja", "raw-password", OrganizationUser.Role.USER, TenantId.of(100L));
 
         assertThrows(AuthenticationErrorException.class,
                 () -> port.login(new LoginRequest("s-soja", "bad-password")));
@@ -186,7 +186,7 @@ class AuthenticationPortImplTest {
 
     @Test
     void shouldRefreshAndRotateRefreshTokenWithRealServices() {
-        givenUser("s-soja", "raw-password", OrganizationUser.Role.MANAGER, OperatorId.of(100L));
+        givenUser("s-soja", "raw-password", OrganizationUser.Role.MANAGER, TenantId.of(100L));
         final AuthenticationResponse loginResponse = port.login(new LoginRequest("s-soja", "raw-password"));
 
         final AuthenticationResponse refreshResponse = port.refresh(loginResponse.refreshToken());
@@ -201,7 +201,7 @@ class AuthenticationPortImplTest {
 
     @Test
     void shouldAllowConcurrentRefreshWithRotatedTokenWithinGracePeriod() {
-        givenUser("s-soja", "raw-password", OrganizationUser.Role.MANAGER, OperatorId.of(100L));
+        givenUser("s-soja", "raw-password", OrganizationUser.Role.MANAGER, TenantId.of(100L));
         final AuthenticationResponse loginResponse = port.login(new LoginRequest("s-soja", "raw-password"));
 
         final AuthenticationResponse firstRefresh = port.refresh(loginResponse.refreshToken());
@@ -214,7 +214,7 @@ class AuthenticationPortImplTest {
 
     @Test
     void shouldRejectRotatedTokenAfterGracePeriod() {
-        givenUser("s-soja", "raw-password", OrganizationUser.Role.MANAGER, OperatorId.of(100L));
+        givenUser("s-soja", "raw-password", OrganizationUser.Role.MANAGER, TenantId.of(100L));
         final AuthenticationResponse loginResponse = port.login(new LoginRequest("s-soja", "raw-password"));
         port.refresh(loginResponse.refreshToken());
 
@@ -227,7 +227,7 @@ class AuthenticationPortImplTest {
     @Test
     void shouldCreateOperatorUserInOperatorContextFromCommand() {
         final CreateOperatorUserCommand command = new CreateOperatorUserCommand(
-                OperatorId.of(123L),
+                TenantId.of(123L),
                 "Sebastian",
                 "Soja",
                 "operator-user",
@@ -241,7 +241,7 @@ class AuthenticationPortImplTest {
 
         final OrganizationUser createdUser = userRepository.findByUsername("operator-user");
         assertThat(userId).isEqualTo(createdUser.getUserId());
-        assertThat(createdUser.operatorId()).isEqualTo(OperatorId.of(123L));
+        assertThat(createdUser.operatorId()).isEqualTo(TenantId.of(123L));
         assertThat(createdUser.getRole()).isEqualTo(OrganizationUser.Role.SUPPLIER);
         assertThat(createdUser.getPassword()).isNotBlank();
         assertThat(createdUser.getDepartmentId()).isEqualTo(new DepartmentId(10L));
@@ -272,7 +272,7 @@ class AuthenticationPortImplTest {
     private void givenUser(final String username,
                            final String rawPassword,
                            final OrganizationUser.Role role,
-                           final OperatorId operatorId) {
+                           final TenantId operatorId) {
         final OrganizationUser user = OrganizationUser.createWithRole(
                 new UserId((long) userRepository.users.size() + 1),
                 username,
@@ -331,7 +331,7 @@ class AuthenticationPortImplTest {
         }
 
         @Override
-        public Optional<OrganizationUser> findByIdInOperator(final UserId userId, final OperatorId operatorId) {
+        public Optional<OrganizationUser> findByIdInOperator(final UserId userId, final TenantId operatorId) {
             return Optional.ofNullable(findById(userId))
                     .filter(user -> operatorId.equals(user.operatorId()));
         }
@@ -368,7 +368,7 @@ class AuthenticationPortImplTest {
         }
 
         @Override
-        public Optional<OrganizationUser> findActiveSuperadmin(final OperatorId operatorId) {
+        public Optional<OrganizationUser> findActiveSuperadmin(final TenantId operatorId) {
             return users.values().stream()
                     .filter(user -> OrganizationUser.Role.SUPERADMIN.equals(user.getRole()))
                     .filter(user -> operatorId.equals(user.operatorId()))
@@ -376,7 +376,7 @@ class AuthenticationPortImplTest {
         }
 
         @Override
-        public List<UserId> findActiveSuperadminIds(final OperatorId operatorId) {
+        public List<UserId> findActiveSuperadminIds(final TenantId operatorId) {
             return users.values().stream()
                     .filter(user -> OrganizationUser.Role.SUPERADMIN.equals(user.getRole()))
                     .filter(user -> operatorId.equals(user.operatorId()))
@@ -434,7 +434,7 @@ class AuthenticationPortImplTest {
         }
 
         @Override
-        public Boolean departmentExists(final DepartmentId departmentId, final OperatorId operatorId) {
+        public Boolean departmentExists(final DepartmentId departmentId, final TenantId operatorId) {
             return departmentExists;
         }
 

@@ -1,8 +1,8 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.document.api.DocumentStorageApiService;
 import com.warehouse.shipment.application.port.secondary.ShipmentContentRepository;
 import com.warehouse.shipment.domain.model.ShipmentDocument;
@@ -25,12 +25,12 @@ public class ShipmentContentRepositoryImpl implements ShipmentContentRepository 
             + "where link.shipmentId.value = :shipmentId and link.operatorId.value = :operatorId";
 
     private final EntityManager entityManager;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider operatorContextProvider;
     private final ShipmentContentPersistenceMapper mapper;
     private final DocumentStorageApiService documentStorageApiService;
 
     public ShipmentContentRepositoryImpl(final EntityManager entityManager,
-                                         final OperatorContextProvider operatorContextProvider,
+                                         final TenantContextProvider operatorContextProvider,
                                          final ShipmentContentPersistenceMapper mapper,
                                          final DocumentStorageApiService documentStorageApiService) {
         this.entityManager = entityManager;
@@ -61,7 +61,7 @@ public class ShipmentContentRepositoryImpl implements ShipmentContentRepository 
 
     @Override
     public void saveDocument(final ShipmentDocumentFile documentFile) {
-        final OperatorId operatorId = operatorContextProvider.currentOperatorId();
+        final TenantId operatorId = operatorContextProvider.currentOperatorId();
         final ShipmentDocument document = documentFile.document();
         documentStorageApiService.save(mapper.toDocumentFile(documentFile));
         entityManager.persist(new ShipmentDocumentLinkEntity(UUID.randomUUID(),

@@ -2,8 +2,8 @@ package com.warehouse.shipment.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.*;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.shipment.application.port.secondary.ShipmentRepository;
 import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.vo.ShipmentOwnerContext;
@@ -20,12 +20,12 @@ import java.util.stream.Collectors;
 
 public class ShipmentRepositoryImpl implements ShipmentRepository {
 
-    private final OperatorFilteredRepository<ShipmentEntity> writeRepository;
-    private final NoOperatorContextRepository<ShipmentEntity> noOperatorContextRepository;
+    private final TenantFilteredRepository<ShipmentEntity> writeRepository;
+    private final NoTenantContextRepository<ShipmentEntity> noOperatorContextRepository;
     private final ShipmentPersistenceMapper persistenceMapper;
 
-    public ShipmentRepositoryImpl(final OperatorFilteredRepository<ShipmentEntity> writeRepository,
-                                  final NoOperatorContextRepository<ShipmentEntity> noOperatorContextRepository,
+    public ShipmentRepositoryImpl(final TenantFilteredRepository<ShipmentEntity> writeRepository,
+                                  final NoTenantContextRepository<ShipmentEntity> noOperatorContextRepository,
                                   final ShipmentPersistenceMapper persistenceMapper) {
         this.writeRepository = writeRepository;
         this.noOperatorContextRepository = noOperatorContextRepository;
@@ -142,7 +142,7 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
     }
 
     @Override
-    public Optional<OperatorId> findOperatorIdByTrackingNumber(final TrackingNumber trackingNumber) {
+    public Optional<TenantId> findOperatorIdByTrackingNumber(final TrackingNumber trackingNumber) {
         return noOperatorContextRepository.createCriteria(ShipmentEntity.class)
                 .eq("trackingNumber.value", trackingNumber.value())
                 .one()

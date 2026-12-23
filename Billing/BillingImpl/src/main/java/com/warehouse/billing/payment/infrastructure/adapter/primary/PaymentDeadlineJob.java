@@ -3,8 +3,8 @@ package com.warehouse.billing.payment.infrastructure.adapter.primary;
 import java.time.Duration;
 import com.warehouse.commonassets.scheduling.ScheduledJobLock;
 import com.warehouse.billing.payment.application.port.primary.PaymentPort;
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
 import org.slf4j.Logger;
@@ -22,7 +22,7 @@ public class PaymentDeadlineJob {
 
     private final OperatorApiService operatorApiService;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext operatorContext;
 
     private final Clock clock;
 
@@ -30,7 +30,7 @@ public class PaymentDeadlineJob {
 
     public PaymentDeadlineJob(final PaymentPort paymentPort,
                               final OperatorApiService operatorApiService,
-                              final OperatorContext operatorContext,
+                              final TenantContext operatorContext,
                               final Clock clock,
                               final ScheduledJobLock scheduledJobLock) {
         this.paymentPort = paymentPort;
@@ -50,7 +50,7 @@ public class PaymentDeadlineJob {
         final Instant now = this.clock.instant();
         for (final OperatorIdDto operatorId : this.operatorApiService.findActiveOperators()) {
             try {
-                this.operatorContext.runAs(new OperatorId(operatorId.value()),
+                this.operatorContext.runAs(new TenantId(operatorId.value()),
                         () -> this.paymentPort.expireOverdue(now));
             } catch (final RuntimeException exception) {
                 log.warn("Overdue payments of operator {} were not expired: {}", operatorId.value(),

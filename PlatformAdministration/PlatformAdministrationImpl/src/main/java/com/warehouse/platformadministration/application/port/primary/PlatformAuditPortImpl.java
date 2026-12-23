@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.command.RecordAuditedRequestCommand;
 import com.warehouse.platformadministration.application.port.secondary.PlatformActorServicePort;
 import com.warehouse.platformadministration.application.port.secondary.PlatformAuditRepository;
@@ -31,7 +31,7 @@ public class PlatformAuditPortImpl implements PlatformAuditPort {
     }
 
     @Override
-    public List<PlatformAuditEntry> findLatest(final OperatorId operatorId, final int limit) {
+    public List<PlatformAuditEntry> findLatest(final TenantId operatorId, final int limit) {
         return platformAuditRepository.findLatest(operatorId, Math.clamp(limit, 1, MAX_LIMIT));
     }
 }

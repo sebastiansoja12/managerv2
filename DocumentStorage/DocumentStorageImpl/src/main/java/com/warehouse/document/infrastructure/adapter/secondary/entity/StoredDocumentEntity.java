@@ -1,7 +1,7 @@
 package com.warehouse.document.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -14,7 +14,7 @@ import java.util.UUID;
 
 @Entity(name = "document.StoredDocumentEntity")
 @Table(name = "document")
-public class StoredDocumentEntity extends BelongsToOperator {
+public class StoredDocumentEntity extends BelongsToTenant {
 
     @Id
     @Column(name = "document_id", nullable = false)

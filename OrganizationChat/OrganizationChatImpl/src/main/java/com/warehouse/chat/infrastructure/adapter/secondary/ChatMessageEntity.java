@@ -3,7 +3,7 @@ package com.warehouse.chat.infrastructure.adapter.secondary;
 import com.warehouse.chat.api.identificator.ChatConversationId;
 import com.warehouse.chat.api.identificator.ChatMessageId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -23,7 +23,7 @@ import java.util.UUID;
                 columnNames = {"operator_id", "sender_user_id", "client_message_id"}
         )
 )
-public class ChatMessageEntity extends BelongsToOperator {
+public class ChatMessageEntity extends BelongsToTenant {
 
     @Id
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false))

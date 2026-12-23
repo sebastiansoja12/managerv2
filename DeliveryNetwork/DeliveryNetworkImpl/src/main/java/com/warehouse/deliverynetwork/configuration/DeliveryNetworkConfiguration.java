@@ -3,7 +3,7 @@ package com.warehouse.deliverynetwork.configuration;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.deliverynetwork.api.DeliveryNetworkApiService;
 import com.warehouse.deliverynetwork.application.port.primary.DeliveryNetworkPort;
 import com.warehouse.deliverynetwork.application.port.primary.DeliveryNetworkPortImpl;
@@ -51,7 +51,7 @@ public class DeliveryNetworkConfiguration {
     @Bean("deliveryNetworkBaseRepository")
     public BaseRepository<DeliveryNetworkEntity> deliveryNetworkBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
@@ -134,7 +134,7 @@ public class DeliveryNetworkConfiguration {
     public DeliveryNetworkPort deliveryNetworkPort(
             final DeliveryNetworkRepository deliveryNetworkRepository,
             final DepartmentDirectoryServicePort departmentDirectoryServicePort,
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContextProvider operatorContextProvider,
             final DeliveryPathFinder deliveryPathFinder,
             final DomainEventPublisher domainEventPublisher,
             final ShipmentDeliveryServicePort shipmentDeliveryServicePort,

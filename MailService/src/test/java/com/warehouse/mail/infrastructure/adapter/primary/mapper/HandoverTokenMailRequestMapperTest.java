@@ -8,7 +8,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.mail.MailFixture;
@@ -44,7 +44,7 @@ class HandoverTokenMailRequestMapperTest {
     @Test
     void shouldFormatValidityInWarsawSummerTime() {
         final HandoverTokenIssuedIntegrationEvent summerEvent = new HandoverTokenIssuedIntegrationEvent(
-                UUID.randomUUID(), new ShipmentId(5L), new TrackingNumber("MGR-1"), new OperatorId(7L), "482913",
+                UUID.randomUUID(), new ShipmentId(5L), new TrackingNumber("MGR-1"), new TenantId(7L), "482913",
                 "jan@x.pl", "Jan", "PL", Instant.parse("2026-07-14T10:00:00Z"), Instant.parse("2026-07-13T10:00:00Z"));
 
         assertThat(mapper.map(summerEvent).getFirst().variables()).containsEntry("validUntil", "14.07.2026 12:00");
@@ -70,7 +70,7 @@ class HandoverTokenMailRequestMapperTest {
     private HandoverTokenIssuedIntegrationEvent event(final String email, final String firstName,
                                                       final String countryCode) {
         return new HandoverTokenIssuedIntegrationEvent(UUID.randomUUID(), new ShipmentId(5L),
-                new TrackingNumber("MGR-1"), new OperatorId(7L), "482913", email, firstName, countryCode,
+                new TrackingNumber("MGR-1"), new TenantId(7L), "482913", email, firstName, countryCode,
                 Instant.parse("2026-12-14T10:00:00Z"), Instant.parse("2026-12-13T10:00:00Z"));
     }
 }

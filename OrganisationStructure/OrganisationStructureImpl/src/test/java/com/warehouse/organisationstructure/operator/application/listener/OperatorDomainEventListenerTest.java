@@ -25,8 +25,8 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
@@ -111,7 +111,7 @@ class OperatorDomainEventListenerTest {
     }
 
     private OperatorContextServicePort operatorContextServicePort() {
-        return new OperatorContextServiceAdapter(new OperatorContext());
+        return new OperatorContextServiceAdapter(new TenantContext());
     }
 
     private static class TestDepartmentNotifyPort implements OperatorDepartmentNotifyPort {
@@ -148,7 +148,7 @@ class OperatorDomainEventListenerTest {
     private static class TestOperatorConfigurationEventServicePort
             implements OperatorConfigurationEventServicePort {
         private final List<OperatorSnapshot> snapshots = new ArrayList<>();
-        private final List<OperatorId> operatorIds = new ArrayList<>();
+        private final List<TenantId> operatorIds = new ArrayList<>();
         private final List<UserId> userIds = new ArrayList<>();
         private final List<Instant> timestamps = new ArrayList<>();
         private final List<OperatorConfiguration> configurations = new ArrayList<>();
@@ -187,7 +187,7 @@ class OperatorDomainEventListenerTest {
     }
 
     private static class InMemoryOperatorRepository implements OperatorRepository {
-        private final Map<OperatorId, Operator> operators = new LinkedHashMap<>();
+        private final Map<TenantId, Operator> operators = new LinkedHashMap<>();
 
         @Override
         public List<Operator> findAll() {
@@ -195,19 +195,19 @@ class OperatorDomainEventListenerTest {
         }
 
         @Override
-        public Optional<Operator> findById(final OperatorId operatorId) {
+        public Optional<Operator> findById(final TenantId operatorId) {
             return Optional.ofNullable(operators.get(operatorId));
         }
 
         @Override
         public Optional<Long> findMaxOperatorIdValue() {
             return operators.keySet().stream()
-                    .map(OperatorId::value)
+                    .map(TenantId::value)
                     .max(Long::compareTo);
         }
 
         @Override
-        public boolean existsById(final OperatorId operatorId) {
+        public boolean existsById(final TenantId operatorId) {
             return operators.containsKey(operatorId);
         }
 
@@ -218,15 +218,15 @@ class OperatorDomainEventListenerTest {
     }
 
     private static class InMemoryOperatorConfigurationRepository implements OperatorConfigurationRepository {
-        private final Map<OperatorId, OperatorConfiguration> configurations = new LinkedHashMap<>();
+        private final Map<TenantId, OperatorConfiguration> configurations = new LinkedHashMap<>();
 
         @Override
-        public Optional<OperatorConfiguration> findByOperatorId(final OperatorId operatorId) {
+        public Optional<OperatorConfiguration> findByOperatorId(final TenantId operatorId) {
             return Optional.ofNullable(configurations.get(operatorId));
         }
 
         @Override
-        public OperatorConfiguration save(final OperatorId operatorId, final OperatorConfiguration configuration) {
+        public OperatorConfiguration save(final TenantId operatorId, final OperatorConfiguration configuration) {
             configurations.put(operatorId, configuration);
             return configuration;
         }

@@ -2,7 +2,7 @@ package com.warehouse.auth.application.port.secondary;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 import java.util.List;
@@ -21,7 +21,7 @@ public interface UserRepository {
 
     OrganizationUser findById(final UserId userId);
 
-    Optional<OrganizationUser> findByIdInOperator(final UserId userId, final OperatorId operatorId);
+    Optional<OrganizationUser> findByIdInOperator(final UserId userId, final TenantId operatorId);
 
     List<OrganizationUser> findAll();
 
@@ -31,7 +31,7 @@ public interface UserRepository {
 
     UserId findInitialUser();
 
-    Optional<OrganizationUser> findActiveSuperadmin(final OperatorId operatorId);
+    Optional<OrganizationUser> findActiveSuperadmin(final TenantId operatorId);
 
-    List<UserId> findActiveSuperadminIds(final OperatorId operatorId);
+    List<UserId> findActiveSuperadminIds(final TenantId operatorId);
 }

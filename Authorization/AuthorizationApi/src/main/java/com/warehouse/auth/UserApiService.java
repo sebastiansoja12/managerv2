@@ -5,7 +5,7 @@ import com.warehouse.auth.infrastructure.dto.CreateBusinessCustomerUserApiReques
 import com.warehouse.auth.infrastructure.dto.CreateOperatorUserApiRequest;
 import com.warehouse.auth.infrastructure.dto.UserDto;
 import com.warehouse.auth.infrastructure.dto.UserIdDto;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 import java.util.List;
@@ -15,7 +15,7 @@ public interface UserApiService {
     UserDto findByUsername(final String username);
     UserIdDto findInitialUserForOperator();
     List<UserDto> findAll();
-    UserIdDto createOperatorUser(final OperatorId operatorId, final CreateOperatorUserApiRequest request);
+    UserIdDto createOperatorUser(final TenantId operatorId, final CreateOperatorUserApiRequest request);
     UserDto createBusinessCustomerUser(final CreateBusinessCustomerUserApiRequest request);
     String regenerateBusinessCustomerApiKey(final UserId userId);
 

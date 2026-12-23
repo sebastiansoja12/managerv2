@@ -1,6 +1,6 @@
 package com.warehouse.auth.domain.model;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 
@@ -20,7 +20,7 @@ public final class ImpersonationConsent {
 
     private final Long id;
 
-    private final OperatorId operatorId;
+    private final TenantId operatorId;
 
     private final PlatformOwnerId platformOwnerId;
 
@@ -43,7 +43,7 @@ public final class ImpersonationConsent {
     private final Instant accessExpiresAt;
 
     private ImpersonationConsent(final Long id,
-                                 final OperatorId operatorId,
+                                 final TenantId operatorId,
                                  final PlatformOwnerId platformOwnerId,
                                  final String platformOwnerUsername,
                                  final String reason,
@@ -68,7 +68,7 @@ public final class ImpersonationConsent {
         this.accessExpiresAt = accessExpiresAt;
     }
 
-    public static ImpersonationConsent request(final OperatorId operatorId,
+    public static ImpersonationConsent request(final TenantId operatorId,
                                                final PlatformOwnerId platformOwnerId,
                                                final String platformOwnerUsername,
                                                final String reason,
@@ -79,7 +79,7 @@ public final class ImpersonationConsent {
     }
 
     public static ImpersonationConsent restore(final Long id,
-                                               final OperatorId operatorId,
+                                               final TenantId operatorId,
                                                final PlatformOwnerId platformOwnerId,
                                                final String platformOwnerUsername,
                                                final String reason,
@@ -136,7 +136,7 @@ public final class ImpersonationConsent {
         return currentStatus == ImpersonationConsentStatus.PENDING || currentStatus == ImpersonationConsentStatus.APPROVED;
     }
 
-    public boolean belongsTo(final PlatformOwnerId owner, final OperatorId operator) {
+    public boolean belongsTo(final PlatformOwnerId owner, final TenantId operator) {
         return platformOwnerId.equals(owner) && operatorId.equals(operator);
     }
 
@@ -171,7 +171,7 @@ public final class ImpersonationConsent {
         return id;
     }
 
-    public OperatorId getOperatorId() {
+    public TenantId getOperatorId() {
         return operatorId;
     }
 

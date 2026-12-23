@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.announcement.domain.model;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementFailureReason;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementStatus;
@@ -48,7 +48,7 @@ public final class Announcement {
 
     private Instant validTo;
 
-    private Set<OperatorId> targetOperatorIds;
+    private Set<TenantId> targetOperatorIds;
 
     private Set<String> targetRoles;
 
@@ -114,7 +114,7 @@ public final class Announcement {
         }
         final String normalizedTitle = normalizeTitle(draft.title());
         final String normalizedMessage = requireMessage(draft.message());
-        final Set<OperatorId> operators = copyOperatorIds(draft.targetOperatorIds());
+        final Set<TenantId> operators = copyOperatorIds(draft.targetOperatorIds());
         final Set<String> roles = copyRoles(draft.targetRoles());
         this.title = normalizedTitle;
         this.message = normalizedMessage;
@@ -148,7 +148,7 @@ public final class Announcement {
         return normalized;
     }
 
-    private static Set<OperatorId> copyOperatorIds(final Set<OperatorId> operatorIds) {
+    private static Set<TenantId> copyOperatorIds(final Set<TenantId> operatorIds) {
         if (operatorIds == null || operatorIds.isEmpty()) {
             return Set.of();
         }

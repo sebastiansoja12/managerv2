@@ -4,7 +4,7 @@ import com.warehouse.asyncjob.domain.model.AsyncJob;
 import com.warehouse.asyncjob.domain.vo.AsyncJobId;
 import com.warehouse.asyncjob.domain.vo.AsyncJobSnapshot;
 import com.warehouse.asyncjob.infrastructure.adapter.secondary.entity.AsyncJobEntity;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public class AsyncJobEntityMapper {
 
@@ -17,7 +17,7 @@ public class AsyncJobEntityMapper {
 
     public AsyncJob toDomain(final AsyncJobEntity entity) {
         return new AsyncJob(new AsyncJobId(entity.getId()), entity.getStatus(), entity.getReadModelType(),
-                entity.getDateFrom(), entity.getDateTo(), OperatorId.of(entity.getOperatorId()),
+                entity.getDateFrom(), entity.getDateTo(), TenantId.of(entity.getOperatorId()),
                 entity.getCreatedAt(), entity.getStartedAt(), entity.getFinishedAt(), entity.getError());
     }
 }

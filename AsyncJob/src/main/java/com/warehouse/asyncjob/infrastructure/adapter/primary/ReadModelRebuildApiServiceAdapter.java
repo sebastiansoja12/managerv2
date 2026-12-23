@@ -8,7 +8,7 @@ import com.warehouse.asyncjob.domain.enumeration.ReadModelType;
 import com.warehouse.asyncjob.domain.exception.AsyncJobNotFoundException;
 import com.warehouse.asyncjob.domain.vo.AsyncJobId;
 import com.warehouse.asyncjob.infrastructure.adapter.primary.mapper.AsyncJobResponseMapper;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -43,7 +43,7 @@ public class ReadModelRebuildApiServiceAdapter implements ReadModelRebuildApiSer
             throw new IllegalArgumentException("dateFrom must be less than or equal to dateTo");
         }
         return this.responseMapper.toDto(this.asyncJobPort.createReadModelRebuildJob(
-                new CreateReadModelRebuildJobCommand(ReadModelType.valueOf(readModelType), OperatorId.of(operatorId),
+                new CreateReadModelRebuildJobCommand(ReadModelType.valueOf(readModelType), TenantId.of(operatorId),
                         dateFrom, dateTo)));
     }
 
@@ -58,7 +58,7 @@ public class ReadModelRebuildApiServiceAdapter implements ReadModelRebuildApiSer
 
     @Override
     public List<ReadModelRebuildJobDto> findLatest(final Long operatorId, final int limit) {
-        return this.asyncJobPort.findLatest(OperatorId.of(operatorId), limit).stream()
+        return this.asyncJobPort.findLatest(TenantId.of(operatorId), limit).stream()
                 .map(this.responseMapper::toDto)
                 .toList();
     }

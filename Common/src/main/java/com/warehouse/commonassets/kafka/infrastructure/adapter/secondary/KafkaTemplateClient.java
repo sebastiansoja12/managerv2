@@ -3,13 +3,13 @@ package com.warehouse.commonassets.kafka.infrastructure.adapter.secondary;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.eventoutbox.kafka.KafkaEventHeaders;
-import com.warehouse.commonassets.event.integration.context.OperatorAwareEvent;
+import com.warehouse.commonassets.event.integration.context.TenantAwareEvent;
 import com.warehouse.commonassets.kafka.infrastructure.annotation.KafkaTopic;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.apache.kafka.clients.producer.ProducerRecord;
@@ -31,12 +31,12 @@ public class KafkaTemplateClient {
 
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;
-    private final ObjectProvider<OperatorContextProvider> operatorContextProvider;
+    private final ObjectProvider<TenantContextProvider> operatorContextProvider;
     private final Environment environment;
 
     public KafkaTemplateClient(final KafkaTemplate<String, String> kafkaTemplate,
                                final ObjectMapper objectMapper,
-                               final ObjectProvider<OperatorContextProvider> operatorContextProvider,
+                               final ObjectProvider<TenantContextProvider> operatorContextProvider,
                                final Environment environment) {
         this.kafkaTemplate = kafkaTemplate;
         this.objectMapper = objectMapper;
@@ -67,11 +67,11 @@ public class KafkaTemplateClient {
     }
 
     private <T> void assignOperatorContext(final T event) {
-        if (!(event instanceof final OperatorAwareEvent operatorAwareEvent)) {
+        if (!(event instanceof final TenantAwareEvent operatorAwareEvent)) {
             return;
         }
 
-        final OperatorContextProvider provider = this.operatorContextProvider.getIfAvailable();
+        final TenantContextProvider provider = this.operatorContextProvider.getIfAvailable();
         if (provider == null) {
             return;
         }
@@ -79,7 +79,7 @@ public class KafkaTemplateClient {
         provider.currentContext().ifPresent(context -> assignOperatorContext(operatorAwareEvent, context));
     }
 
-    private void assignOperatorContext(final OperatorAwareEvent event, final OperatorDetails context) {
+    private void assignOperatorContext(final TenantAwareEvent event, final TenantDetails context) {
         event.assignOperatorContext(context.operatorId(), context.userId(), context.departmentId());
     }
 
@@ -98,7 +98,7 @@ public class KafkaTemplateClient {
         final String eventType = event.getClass().getSimpleName();
         eventHeaders.putIfAbsent(KafkaEventHeaders.TYPE_ID, event.getClass().getName());
         eventHeaders.putIfAbsent(KafkaEventHeaders.EVENT_TYPE, eventType);
-        if (event instanceof final OperatorAwareEvent operatorAwareEvent) {
+        if (event instanceof final TenantAwareEvent operatorAwareEvent) {
             putIdentifier(eventHeaders, KafkaEventHeaders.OPERATOR_ID, operatorAwareEvent.operatorId());
             putIdentifier(eventHeaders, KafkaEventHeaders.USER_ID, operatorAwareEvent.userId());
             putIdentifier(eventHeaders, KafkaEventHeaders.DEPARTMENT_ID, operatorAwareEvent.departmentId());
@@ -108,7 +108,7 @@ public class KafkaTemplateClient {
 
     private void putIdentifier(final Map<String, String> headers,
                                final String name,
-                               final OperatorId identifier) {
+                               final TenantId identifier) {
         if (identifier != null && identifier.getValue() != null) {
             headers.putIfAbsent(name, String.valueOf(identifier.getValue()));
         }

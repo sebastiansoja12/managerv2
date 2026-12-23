@@ -3,7 +3,7 @@ package com.warehouse.supplier.infrastructure.adapter.secondary.mapper;
 import com.warehouse.auth.event.SupplierCreatedEvent;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.mail.api.event.SupplierDriverLicenseInvalidatedIntegrationEvent;
 import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
@@ -38,10 +38,10 @@ public abstract class OutputRequestMapper {
                 invalidatedAt);
     }
 
-    public static Set<OperatorId> map(final Set<OperatorIdDto> operatorIds) {
+    public static Set<TenantId> map(final Set<OperatorIdDto> operatorIds) {
         return operatorIds
                 .stream()
-                .map(operatorId -> new OperatorId(operatorId.value()))
+                .map(operatorId -> new TenantId(operatorId.value()))
                 .collect(Collectors.toSet());
     }
 

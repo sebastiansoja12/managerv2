@@ -15,7 +15,7 @@ import com.warehouse.palletmanagement.infrastructure.adapter.secondary.entity.Pa
 import com.warehouse.commonassets.repository.BaseRepository;
 import jakarta.persistence.EntityManager;
 import com.warehouse.driverhub.api.CarrierApiService;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.palletmanagement.application.port.secondary.DepartmentServicePort;
 import com.warehouse.palletmanagement.application.port.secondary.PalletDocumentRendererServicePort;
 import com.warehouse.palletmanagement.infrastructure.adapter.secondary.PalletDepartmentServiceAdapter;
@@ -105,14 +105,14 @@ public class PalletManagementConfiguration {
     @Bean
     public BaseRepository<PalletTransportEntity> palletTransportEntityRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
     @Bean
     public PalletTransportRepository palletTransportRepository(
             @Qualifier("palletTransportEntityRepository") final BaseRepository<PalletTransportEntity> repository,
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContextProvider operatorContextProvider,
             final CurrentUserApiService currentUserApiService) {
         return new PalletTransportRepositoryImpl(repository, operatorContextProvider, currentUserApiService);
     }
@@ -133,7 +133,7 @@ public class PalletManagementConfiguration {
                                          final ShipmentServicePort palletShipmentServicePort,
                                          final PalletTransportService palletTransportService,
                                          final DomainEventPublisher domainEventPublisher,
-                                         final OperatorContextProvider operatorContextProvider) {
+                                         final TenantContextProvider operatorContextProvider) {
         return new PalletScanPortImpl(palletHandlingManagerServicePort, palletShipmentServicePort,
                 palletTransportService, domainEventPublisher, operatorContextProvider);
     }

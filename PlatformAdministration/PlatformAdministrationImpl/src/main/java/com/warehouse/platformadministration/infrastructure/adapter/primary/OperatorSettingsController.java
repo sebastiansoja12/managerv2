@@ -2,7 +2,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.primary;
 
 import com.warehouse.auth.AccessAudience;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.OperatorSettingsPort;
 import com.warehouse.platformadministration.domain.vo.OperatorShipmentSettings;
 import com.warehouse.platformadministration.infrastructure.adapter.primary.api.ChangeOperatorPaymentsRequest;
@@ -38,13 +38,13 @@ public class OperatorSettingsController {
     public ResponseEntity<Map<String, Object>> findShipmentSettings(@PathVariable @Positive final Long operatorId) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(operatorSettingsPort.findShipmentSettings(OperatorId.of(operatorId)).values());
+                .body(operatorSettingsPort.findShipmentSettings(TenantId.of(operatorId)).values());
     }
 
     @PutMapping("/shipment")
     public ResponseEntity<Map<String, Object>> updateShipmentSettings(@PathVariable @Positive final Long operatorId,
                                                                       @RequestBody final Map<String, Object> request) {
-        return ResponseEntity.ok(operatorSettingsPort.updateShipmentSettings(OperatorId.of(operatorId),
+        return ResponseEntity.ok(operatorSettingsPort.updateShipmentSettings(TenantId.of(operatorId),
                 new OperatorShipmentSettings(request)).values());
     }
 
@@ -52,7 +52,7 @@ public class OperatorSettingsController {
     public ResponseEntity<Map<String, Object>> changePayments(@PathVariable @Positive final Long operatorId,
                                                               @Valid @RequestBody
                                                               final ChangeOperatorPaymentsRequest request) {
-        return ResponseEntity.ok(operatorSettingsPort.changePayments(OperatorId.of(operatorId),
+        return ResponseEntity.ok(operatorSettingsPort.changePayments(TenantId.of(operatorId),
                 request.paymentsEnabled()).values());
     }
 

@@ -1,11 +1,11 @@
 package com.warehouse.platformadministration.domain.vo;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.Instant;
 import java.time.LocalDate;
 
-public record OperatorProfile(OperatorId operatorId,
+public record OperatorProfile(TenantId operatorId,
                               String companyName,
                               String taxId,
                               String contactEmail,

@@ -13,7 +13,7 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.kafka.support.converter.ConversionException;
 import org.springframework.kafka.support.converter.RecordMessageConverter;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.kafka.infrastructure.config.KafkaConfiguration;
@@ -50,7 +50,7 @@ class HandoverTokenIssuedContractTest {
         final HandoverTokenIssuedIntegrationEvent event = (HandoverTokenIssuedIntegrationEvent) payload;
         assertThat(event.shipmentId()).isEqualTo(new ShipmentId(1L));
         assertThat(event.trackingNumber()).isEqualTo(new TrackingNumber("TRK-1"));
-        assertThat(event.operatorId()).isEqualTo(new OperatorId(7L));
+        assertThat(event.operatorId()).isEqualTo(new TenantId(7L));
         assertThat(event.code()).isEqualTo("571964");
         assertThat(event.recipientEmail()).isEqualTo("recipient@example.com");
         assertThat(event.recipientFirstName()).isEqualTo("Anna");

@@ -22,7 +22,7 @@ import com.warehouse.auth.infrastructure.adapter.secondary.UserReadRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticationFilter;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.PlatformOwnerAuthenticationFilter;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import jakarta.servlet.Filter;
 import jakarta.servlet.http.Cookie;
@@ -54,7 +54,7 @@ class ExternalSecurityConfigurationTest {
     private static final String SHOP_JWT = "shop-jwt";
     private static final String ADMIN_JWT = "admin-jwt";
     private static final Instant ISSUED_AT = Instant.parse("2026-11-24T10:00:00Z");
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId OPERATOR_ID = TenantId.of(20L);
 
     private final Filter springSecurityFilterChain;
     private final UserPort userPort;

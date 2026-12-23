@@ -1,6 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.secondary.cache;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -28,7 +28,7 @@ public class RedisOperatorAccessCache implements OperatorAccessCache {
     }
 
     @Override
-    public Optional<CachedSessionRevocation> findSessionRevocation(final OperatorId operatorId) {
+    public Optional<CachedSessionRevocation> findSessionRevocation(final TenantId operatorId) {
         return read(() -> Optional.ofNullable(redisTemplate.opsForValue().get(sessionRevocationKey(operatorId)))
                 .map(value -> new CachedSessionRevocation(NOT_REVOKED.equals(value)
                         ? null
@@ -36,7 +36,7 @@ public class RedisOperatorAccessCache implements OperatorAccessCache {
     }
 
     @Override
-    public void putSessionRevocation(final OperatorId operatorId, final CachedSessionRevocation revocation) {
+    public void putSessionRevocation(final TenantId operatorId, final CachedSessionRevocation revocation) {
         final String value = revocation.asOptional()
                 .map(revokedAt -> String.valueOf(revokedAt.toEpochMilli()))
                 .orElse(NOT_REVOKED);
@@ -44,22 +44,22 @@ public class RedisOperatorAccessCache implements OperatorAccessCache {
     }
 
     @Override
-    public Optional<Boolean> findOperatorActive(final OperatorId operatorId) {
+    public Optional<Boolean> findOperatorActive(final TenantId operatorId) {
         return read(() -> Optional.ofNullable(redisTemplate.opsForValue().get(operatorStatusKey(operatorId)))
                 .map(Boolean::parseBoolean));
     }
 
     @Override
-    public void putOperatorActive(final OperatorId operatorId, final boolean active) {
+    public void putOperatorActive(final TenantId operatorId, final boolean active) {
         write(() -> redisTemplate.opsForValue().set(operatorStatusKey(operatorId), String.valueOf(active),
                 OPERATOR_STATUS_TTL));
     }
 
-    static String sessionRevocationKey(final OperatorId operatorId) {
+    static String sessionRevocationKey(final TenantId operatorId) {
         return "auth:operator:" + operatorId.value() + ":sessions-revoked-at";
     }
 
-    static String operatorStatusKey(final OperatorId operatorId) {
+    static String operatorStatusKey(final TenantId operatorId) {
         return "auth:operator:" + operatorId.value() + ":active";
     }
 

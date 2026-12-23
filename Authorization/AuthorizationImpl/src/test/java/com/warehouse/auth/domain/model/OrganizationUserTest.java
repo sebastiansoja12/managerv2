@@ -7,7 +7,7 @@ import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class OrganizationUserTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(1L);
+    private static final TenantId OPERATOR_ID = TenantId.of(1L);
     private static final DepartmentId OWN_DEPARTMENT = new DepartmentId(10L);
     private static final DepartmentId OTHER_DEPARTMENT = new DepartmentId(20L);
 
@@ -71,7 +71,7 @@ class OrganizationUserTest {
     void shouldAllowSuperadminToManageEveryUserOfOperator() {
         final OrganizationUser superadmin = user(1L, OrganizationUser.Role.SUPERADMIN, OWN_DEPARTMENT);
         final OrganizationUser otherOperatorUser = user(3L, OrganizationUser.Role.USER, OWN_DEPARTMENT);
-        otherOperatorUser.assignOperator(OperatorId.of(2L));
+        otherOperatorUser.assignOperator(TenantId.of(2L));
 
         assertThat(superadmin.canManage(user(2L, OrganizationUser.Role.ADMIN, OTHER_DEPARTMENT))).isTrue();
         assertThat(superadmin.canAssignRole(OrganizationUser.Role.SUPERADMIN)).isTrue();

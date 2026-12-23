@@ -13,7 +13,7 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 import tools.jackson.databind.ObjectMapper;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
 import com.warehouse.tracking.application.port.primary.TrackingPort;
 import com.warehouse.tracking.application.port.primary.TrackingPortImpl;
@@ -92,7 +92,7 @@ public class TrackingConfiguration {
 
     @Bean
     public TrackingIntegrationRepository trackingIntegrationRepository(
-            final OperatorFilteredRepository<TrackingIntegrationConfigurationEntity> repository,
+            final TenantFilteredRepository<TrackingIntegrationConfigurationEntity> repository,
             final CredentialCipher credentialCipher,
             final ObjectMapper objectMapper) {
         return new TrackingIntegrationRepositoryAdapter(repository, credentialCipher, objectMapper);

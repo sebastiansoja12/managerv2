@@ -1,10 +1,10 @@
 package com.warehouse.auth.application.port.primary.command;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public record CreateOperatorUserCommand(
-        OperatorId operatorId,
+        TenantId operatorId,
         String firstName,
         String lastName,
         String username,

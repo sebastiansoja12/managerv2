@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.operatorconfiguration.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.enumeration.Feature;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.CommunicationConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfiguration;
 import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.FleetConfiguration;
@@ -41,7 +41,7 @@ public class OperatorConfigurationEntity {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "operator_id", nullable = false))
-    private OperatorId operatorId;
+    private TenantId operatorId;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "operator_configuration_features", joinColumns = @JoinColumn(name = "operator_id"))
@@ -76,7 +76,7 @@ public class OperatorConfigurationEntity {
     public OperatorConfigurationEntity() {
     }
 
-    public static OperatorConfigurationEntity fromModel(final OperatorId operatorId,
+    public static OperatorConfigurationEntity fromModel(final TenantId operatorId,
                                                         final OperatorConfiguration configuration) {
         final OperatorConfiguration source = configuration != null
                 ? configuration
@@ -84,7 +84,7 @@ public class OperatorConfigurationEntity {
         return fromConfiguration(operatorId, source);
     }
 
-    public static OperatorConfigurationEntity defaultFor(final OperatorId operatorId,
+    public static OperatorConfigurationEntity defaultFor(final TenantId operatorId,
                                                          final boolean supportsInternationalShipping,
                                                          final boolean supportsCashOnDelivery,
                                                          final boolean supportsLockers) {
@@ -95,7 +95,7 @@ public class OperatorConfigurationEntity {
         ));
     }
 
-    private static OperatorConfigurationEntity fromConfiguration(final OperatorId operatorId,
+    private static OperatorConfigurationEntity fromConfiguration(final TenantId operatorId,
                                                                 final OperatorConfiguration source) {
         final OperatorConfigurationEntity entity = new OperatorConfigurationEntity();
         entity.operatorId = operatorId;

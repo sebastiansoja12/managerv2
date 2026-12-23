@@ -1,7 +1,7 @@
 package com.warehouse.departmentmap.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.departmentmap.application.port.secondary.PalletMovementRepository;
 import com.warehouse.departmentmap.domain.model.PalletMovement;
 import com.warehouse.departmentmap.infrastructure.adapter.secondary.entity.PalletMovementEntity;
@@ -14,9 +14,9 @@ public class PalletMovementRepositoryImpl implements PalletMovementRepository {
 
     private static final int HISTORY_LIMIT = 200;
 
-    private final OperatorFilteredRepository<PalletMovementEntity> repository;
+    private final TenantFilteredRepository<PalletMovementEntity> repository;
 
-    public PalletMovementRepositoryImpl(final OperatorFilteredRepository<PalletMovementEntity> repository) {
+    public PalletMovementRepositoryImpl(final TenantFilteredRepository<PalletMovementEntity> repository) {
         this.repository = repository;
     }
 

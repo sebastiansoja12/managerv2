@@ -2,7 +2,7 @@ package com.warehouse.driverhub.application.port.primary;
 
 import com.warehouse.commonassets.identificator.CarrierId;
 import com.warehouse.commonassets.identificator.DriverId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.driverhub.application.port.primary.command.DriverCommand;
 import com.warehouse.driverhub.application.port.secondary.CarrierRepository;
 import com.warehouse.driverhub.domain.exception.DriverHubException;
@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 
 class DriverPortImplTest {
 
-    private static final OperatorId OPERATOR_ID = new OperatorId(1L);
+    private static final TenantId OPERATOR_ID = new TenantId(1L);
 
     private CarrierRepository carrierRepository;
     private DriverPortImpl driverPort;

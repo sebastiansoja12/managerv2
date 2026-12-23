@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.secondary.PlatformAuditRepository;
 import com.warehouse.platformadministration.domain.model.PlatformAuditEntry;
 import com.warehouse.platformadministration.infrastructure.adapter.secondary.mapper.PlatformAuditEntryMapper;
@@ -22,7 +22,7 @@ public class PlatformAuditRepositoryImpl implements PlatformAuditRepository {
     }
 
     @Override
-    public List<PlatformAuditEntry> findLatest(final OperatorId operatorId, final int limit) {
+    public List<PlatformAuditEntry> findLatest(final TenantId operatorId, final int limit) {
         final PageRequest page = PageRequest.of(0, limit);
         return (operatorId == null
                 ? repository.findAllByOrderByCreatedAtDesc(page)

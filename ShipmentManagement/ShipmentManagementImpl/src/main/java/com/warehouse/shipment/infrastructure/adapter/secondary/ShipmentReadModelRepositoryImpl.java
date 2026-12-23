@@ -13,7 +13,7 @@ import com.warehouse.commonassets.identificator.ExternalId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.shipment.application.port.secondary.ShipmentReadModelRepository;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentReadEntity;
@@ -21,10 +21,10 @@ import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPe
 
 public class ShipmentReadModelRepositoryImpl implements ShipmentReadModelRepository {
 
-    private final OperatorFilteredRepository<ShipmentReadEntity> repository;
+    private final TenantFilteredRepository<ShipmentReadEntity> repository;
     private final ShipmentPersistenceMapper persistenceMapper;
 
-    public ShipmentReadModelRepositoryImpl(final OperatorFilteredRepository<ShipmentReadEntity> repository,
+    public ShipmentReadModelRepositoryImpl(final TenantFilteredRepository<ShipmentReadEntity> repository,
                                            final ShipmentPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.persistenceMapper = persistenceMapper;

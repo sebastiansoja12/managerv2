@@ -4,7 +4,7 @@ import com.warehouse.auth.application.port.secondary.OperatorSessionRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.cache.OperatorAccessCache;
 import com.warehouse.auth.infrastructure.adapter.secondary.cache.OperatorAccessCache.CachedSessionRevocation;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.OperatorSessionRevocationEntity;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -28,18 +28,18 @@ public class OperatorSessionRepositoryImpl implements OperatorSessionRepository 
     }
 
     @Override
-    public long countActiveRefreshTokens(final OperatorId operatorId, final Instant now) {
+    public long countActiveRefreshTokens(final TenantId operatorId, final Instant now) {
         return refreshTokenReadRepository.countActiveForOperator(operatorId.value(),
                 LocalDateTime.ofInstant(now, ZoneId.systemDefault()));
     }
 
     @Override
-    public int deleteRefreshTokens(final OperatorId operatorId) {
+    public int deleteRefreshTokens(final TenantId operatorId) {
         return refreshTokenReadRepository.deleteAllForOperator(operatorId.value());
     }
 
     @Override
-    public Optional<Instant> findSessionsRevokedAt(final OperatorId operatorId) {
+    public Optional<Instant> findSessionsRevokedAt(final TenantId operatorId) {
         return operatorAccessCache.findSessionRevocation(operatorId)
                 .map(CachedSessionRevocation::asOptional)
                 .orElseGet(() -> {
@@ -51,7 +51,7 @@ public class OperatorSessionRepositoryImpl implements OperatorSessionRepository 
     }
 
     @Override
-    public void markSessionsRevoked(final OperatorId operatorId, final Instant revokedAt) {
+    public void markSessionsRevoked(final TenantId operatorId, final Instant revokedAt) {
         revocationReadRepository.save(new OperatorSessionRevocationEntity(operatorId.value(), revokedAt));
         operatorAccessCache.putSessionRevocation(operatorId, new CachedSessionRevocation(revokedAt));
     }

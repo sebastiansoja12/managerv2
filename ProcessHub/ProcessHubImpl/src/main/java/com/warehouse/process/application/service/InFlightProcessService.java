@@ -12,7 +12,7 @@ import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.process.application.port.secondary.OperatorContextPort;
 import com.warehouse.process.domain.event.ProcessEvent;
@@ -76,7 +76,7 @@ public class InFlightProcessService {
     }
 
     private Optional<InFlightProcess> findInFlight(final ProcessId processId) {
-        final OperatorId operatorId = this.operatorContextPort.getCurrentOperatorId();
+        final TenantId operatorId = this.operatorContextPort.getCurrentOperatorId();
         return Optional.ofNullable(this.inFlightProcesses.get(processId))
                 .filter(process -> process.belongsTo(operatorId));
     }

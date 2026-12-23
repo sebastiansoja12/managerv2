@@ -1,6 +1,6 @@
 package com.warehouse.mail.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.mail.application.port.secondary.ShipmentNotificationPolicyPort;
 import com.warehouse.mail.domain.vo.ShipmentNotificationPolicy;
 import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
@@ -19,7 +19,7 @@ public class OperatorShipmentNotificationPolicyAdapter implements ShipmentNotifi
     }
 
     @Override
-    public ShipmentNotificationPolicy policyFor(final OperatorId operatorId) {
+    public ShipmentNotificationPolicy policyFor(final TenantId operatorId) {
         if (operatorId == null) {
             log.debug("Shipment event carries no operator, recipient e-mails are not restricted");
             return ShipmentNotificationPolicy.unrestricted();

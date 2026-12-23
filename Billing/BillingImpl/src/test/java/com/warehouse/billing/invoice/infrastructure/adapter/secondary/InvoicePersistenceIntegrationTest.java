@@ -8,7 +8,7 @@ import com.warehouse.billing.invoice.domain.enumeration.InvoiceStatus;
 import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
 import com.warehouse.billing.invoice.domain.model.Invoice;
 import com.warehouse.billing.invoice.domain.model.InvoiceFixture;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -129,7 +129,7 @@ class InvoicePersistenceIntegrationTest {
                 this.invoiceNumberSequenceRepository.next(InvoiceType.CORRECTION, NOVEMBER));
         final Long december = transaction.execute(status ->
                 this.invoiceNumberSequenceRepository.next(InvoiceType.INVOICE, NOVEMBER.plusMonths(1)));
-        InvoicePersistenceTestConfiguration.CURRENT_OPERATOR.set(OperatorId.of(11L));
+        InvoicePersistenceTestConfiguration.CURRENT_OPERATOR.set(TenantId.of(11L));
         final Long otherOperator = transaction.execute(status ->
                 this.invoiceNumberSequenceRepository.next(InvoiceType.INVOICE, NOVEMBER));
 

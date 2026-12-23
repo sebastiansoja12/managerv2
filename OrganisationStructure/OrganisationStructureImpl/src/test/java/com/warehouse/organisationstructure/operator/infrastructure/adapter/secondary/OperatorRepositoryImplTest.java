@@ -17,7 +17,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.OperatorTestFixtures;
 import com.warehouse.organisationstructure.operator.domain.model.Operator;
 import com.warehouse.organisationstructure.operator.application.port.secondary.OperatorRepository;
@@ -63,8 +63,8 @@ class OperatorRepositoryImplTest {
     void shouldReturnEmptyWhenOperatorDoesNotExist() {
         final OperatorRepository repository = new OperatorRepositoryImpl(operatorReadRepository);
 
-        assertFalse(repository.findById(OperatorId.of(99999L)).isPresent());
-        assertFalse(repository.existsById(OperatorId.of(99999L)));
+        assertFalse(repository.findById(TenantId.of(99999L)).isPresent());
+        assertFalse(repository.existsById(TenantId.of(99999L)));
     }
 
     @Test

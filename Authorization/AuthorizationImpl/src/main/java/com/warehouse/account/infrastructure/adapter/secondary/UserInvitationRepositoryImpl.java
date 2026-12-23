@@ -5,19 +5,19 @@ import com.warehouse.account.domain.model.UserInvitation;
 import com.warehouse.account.domain.vo.UserInvitationId;
 import com.warehouse.account.infrastructure.adapter.secondary.entity.UserInvitationEntity;
 import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.util.Optional;
 
 public class UserInvitationRepositoryImpl implements UserInvitationRepository {
 
-    private final OperatorFilteredRepository<UserInvitationEntity> repository;
-    private final NoOperatorContextRepository<UserInvitationEntity> noOperatorContextRepository;
+    private final TenantFilteredRepository<UserInvitationEntity> repository;
+    private final NoTenantContextRepository<UserInvitationEntity> noOperatorContextRepository;
 
     public UserInvitationRepositoryImpl(
-            final OperatorFilteredRepository<UserInvitationEntity> repository,
-            final NoOperatorContextRepository<UserInvitationEntity> noOperatorContextRepository) {
+            final TenantFilteredRepository<UserInvitationEntity> repository,
+            final NoTenantContextRepository<UserInvitationEntity> noOperatorContextRepository) {
         this.repository = repository;
         this.noOperatorContextRepository = noOperatorContextRepository;
     }

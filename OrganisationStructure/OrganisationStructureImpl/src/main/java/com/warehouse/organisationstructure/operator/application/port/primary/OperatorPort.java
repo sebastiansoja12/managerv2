@@ -1,6 +1,6 @@
 package com.warehouse.organisationstructure.operator.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.operator.application.port.primary.command.CreateOperatorCommand;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.operator.application.port.primary.result.OperatorView;
@@ -11,12 +11,12 @@ import java.util.Set;
 
 public interface OperatorPort {
     List<OperatorView> getAll();
-    OperatorView getById(final OperatorId operatorId);
-    boolean exists(final OperatorId operatorId);
-    boolean isActive(final OperatorId operatorId);
-    OperatorId create(final CreateOperatorCommand command);
-    OperatorView update(final OperatorId operatorId, final UpdateOperatorCommand command);
+    OperatorView getById(final TenantId operatorId);
+    boolean exists(final TenantId operatorId);
+    boolean isActive(final TenantId operatorId);
+    TenantId create(final CreateOperatorCommand command);
+    OperatorView update(final TenantId operatorId, final UpdateOperatorCommand command);
 
-    void assignRegisteringUser(final OperatorId operatorId, final UserId userId);
-    Set<OperatorId> findAllActive();
+    void assignRegisteringUser(final TenantId operatorId, final UserId userId);
+    Set<TenantId> findAllActive();
 }

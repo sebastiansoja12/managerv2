@@ -1,7 +1,7 @@
 package com.warehouse.deliveryhandover.configuration;
 
 import com.warehouse.auth.CurrentUserApiService;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.commonassets.resilience.ResiliencePolicy;
 import com.warehouse.commonassets.resilience.ResilientCallExecutor;
 import com.warehouse.deliveryhandover.api.DeliveryHandoverApiService;
@@ -89,7 +89,7 @@ public class DeliveryHandoverConfiguration {
     @Bean
     public SupplierConfigurationServicePort deliveryHandoverSupplierConfigurationServicePort(
             final SupplierConfigurationApiService supplierConfigurationApiService,
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContextProvider operatorContextProvider,
             final ProcessHubEventPublisher processHubEventPublisher,
             final ObjectConvertToStringService objectConvertToStringService) {
         return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, operatorContextProvider,

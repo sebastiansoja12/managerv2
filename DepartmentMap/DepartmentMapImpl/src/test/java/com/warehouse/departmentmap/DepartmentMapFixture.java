@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.departmentmap.domain.enumeration.MapElementType;
@@ -21,7 +21,7 @@ import java.util.Set;
 
 public final class DepartmentMapFixture {
 
-    public static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    public static final TenantId OPERATOR_ID = TenantId.of(10L);
     public static final UserId USER_ID = new UserId(7L);
     public static final DepartmentId DEPARTMENT_ID = new DepartmentId(100L);
     public static final Instant NOW = Instant.parse("2026-10-18T10:00:00Z");

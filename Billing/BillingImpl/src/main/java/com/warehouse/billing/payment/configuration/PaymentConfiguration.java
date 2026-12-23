@@ -49,13 +49,13 @@ import com.warehouse.billing.payment.infrastructure.adapter.secondary.gateway.St
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.gateway.StripePaymentGatewayClient;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.mapper.PaymentPersistenceMapper;
 import com.warehouse.billing.pricing.application.port.primary.PricingPort;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.NoOperatorContextBaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextBaseRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.organisationstructure.api.OperatorApiService;
@@ -87,48 +87,48 @@ public class PaymentConfiguration implements WebMvcConfigurer {
     }
 
     @Bean("paymentBaseRepository")
-    public OperatorFilteredRepository<PaymentEntity> paymentBaseRepository(
+    public TenantFilteredRepository<PaymentEntity> paymentBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
     @Bean
     public PaymentRepository paymentRepository(
             @Qualifier("paymentBaseRepository")
-            final OperatorFilteredRepository<PaymentEntity> repository,
+            final TenantFilteredRepository<PaymentEntity> repository,
             final EntityManager entityManager) {
-        return new PaymentRepositoryImpl(repository, new NoOperatorContextBaseRepository<>(entityManager),
+        return new PaymentRepositoryImpl(repository, new NoTenantContextBaseRepository<>(entityManager),
                 new PaymentPersistenceMapper());
     }
 
     @Bean("processedWebhookEventBaseRepository")
-    public OperatorFilteredRepository<ProcessedWebhookEventEntity> processedWebhookEventBaseRepository(
+    public TenantFilteredRepository<ProcessedWebhookEventEntity> processedWebhookEventBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
     @Bean
     public ProcessedWebhookRepository processedWebhookRepository(
             @Qualifier("processedWebhookEventBaseRepository")
-            final OperatorFilteredRepository<ProcessedWebhookEventEntity> repository) {
+            final TenantFilteredRepository<ProcessedWebhookEventEntity> repository) {
         return new ProcessedWebhookRepositoryImpl(repository);
     }
 
     @Bean("lateChargeRefundBaseRepository")
-    public OperatorFilteredRepository<LateChargeRefundEntity> lateChargeRefundBaseRepository(
+    public TenantFilteredRepository<LateChargeRefundEntity> lateChargeRefundBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantContextProvider operatorContextProvider) {
         return new BaseRepository<>(entityManager, operatorContextProvider);
     }
 
     @Bean
     public LateChargeRefundRepository lateChargeRefundRepository(
             @Qualifier("lateChargeRefundBaseRepository")
-            final OperatorFilteredRepository<LateChargeRefundEntity> repository,
+            final TenantFilteredRepository<LateChargeRefundEntity> repository,
             final EntityManager entityManager) {
-        return new LateChargeRefundRepositoryImpl(repository, new NoOperatorContextBaseRepository<>(entityManager));
+        return new LateChargeRefundRepositoryImpl(repository, new NoTenantContextBaseRepository<>(entityManager));
     }
 
     @Bean
@@ -169,7 +169,7 @@ public class PaymentConfiguration implements WebMvcConfigurer {
     }
 
     @Bean
-    public PaymentOperatorContextServicePort paymentOperatorContextServicePort(final OperatorContext operatorContext) {
+    public PaymentOperatorContextServicePort paymentOperatorContextServicePort(final TenantContext operatorContext) {
         return new PaymentOperatorContextServiceAdapter(operatorContext);
     }
 
@@ -180,7 +180,7 @@ public class PaymentConfiguration implements WebMvcConfigurer {
     }
 
     @Bean
-    public PaymentActorServicePort paymentActorServicePort(final OperatorContextProvider operatorContextProvider,
+    public PaymentActorServicePort paymentActorServicePort(final TenantContextProvider operatorContextProvider,
                                                            final BillingCustomerApiService billingCustomerApiService) {
         return new PaymentActorServiceAdapter(operatorContextProvider, billingCustomerApiService);
     }
@@ -234,7 +234,7 @@ public class PaymentConfiguration implements WebMvcConfigurer {
     @Bean
     public PaymentDeadlineJob paymentDeadlineJob(final PaymentPort paymentPort,
                                                  final OperatorApiService operatorApiService,
-                                                 final OperatorContext operatorContext,
+                                                 final TenantContext operatorContext,
                                                  final ScheduledJobLock scheduledJobLock) {
         return new PaymentDeadlineJob(paymentPort, operatorApiService, operatorContext, Clock.systemUTC(),
                 scheduledJobLock);

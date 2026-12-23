@@ -4,7 +4,7 @@ import com.warehouse.asyncjob.application.port.secondary.AsyncJobRepository;
 import com.warehouse.asyncjob.domain.model.AsyncJob;
 import com.warehouse.asyncjob.domain.vo.AsyncJobId;
 import com.warehouse.asyncjob.infrastructure.adapter.secondary.mapper.AsyncJobEntityMapper;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
@@ -31,7 +31,7 @@ public class AsyncJobRepositoryImpl implements AsyncJobRepository {
     }
 
     @Override
-    public List<AsyncJob> findLatestByOperatorId(final OperatorId operatorId, final int limit) {
+    public List<AsyncJob> findLatestByOperatorId(final TenantId operatorId, final int limit) {
         return this.repository.findAllByOperatorIdOrderByCreatedAtDesc(operatorId.getValue(), PageRequest.of(0, limit))
                 .stream()
                 .map(this.mapper::toDomain)

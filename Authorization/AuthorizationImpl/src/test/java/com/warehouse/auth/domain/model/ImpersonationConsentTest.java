@@ -1,6 +1,6 @@
 package com.warehouse.auth.domain.model;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,7 @@ class ImpersonationConsentTest {
 
     private static final UserId SUPERADMIN = new UserId(5L);
 
-    private final ImpersonationConsent request = ImpersonationConsent.request(OperatorId.of(20L), new PlatformOwnerId(1L),
+    private final ImpersonationConsent request = ImpersonationConsent.request(TenantId.of(20L), new PlatformOwnerId(1L),
             "owner", "  Problem z etykietami  ", NOW);
 
     @Test

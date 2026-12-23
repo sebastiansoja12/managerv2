@@ -4,7 +4,7 @@ import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.departmentmap.application.port.secondary.DepartmentMapRepository;
 import com.warehouse.departmentmap.domain.exception.DepartmentMapException;
 import com.warehouse.departmentmap.domain.model.DepartmentMap;
@@ -20,10 +20,10 @@ import java.util.Optional;
 
 public class DepartmentMapRepositoryImpl implements DepartmentMapRepository {
 
-    private final OperatorFilteredRepository<DepartmentMapEntity> repository;
+    private final TenantFilteredRepository<DepartmentMapEntity> repository;
     private final EntityManager entityManager;
 
-    public DepartmentMapRepositoryImpl(final OperatorFilteredRepository<DepartmentMapEntity> repository,
+    public DepartmentMapRepositoryImpl(final TenantFilteredRepository<DepartmentMapEntity> repository,
                                        final EntityManager entityManager) {
         this.repository = repository;
         this.entityManager = entityManager;

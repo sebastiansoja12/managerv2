@@ -7,7 +7,7 @@ import com.warehouse.auth.domain.enumeration.ImpersonationConsentStatus;
 import com.warehouse.auth.domain.exception.ImpersonationConsentNotFoundException;
 import com.warehouse.auth.domain.exception.ImpersonationConsentRequiredException;
 import com.warehouse.auth.domain.model.ImpersonationConsent;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.slf4j.Logger;
@@ -39,7 +39,7 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
     @Override
     public ImpersonationConsentView request(final PlatformOwnerId platformOwnerId,
                                             final String platformOwnerUsername,
-                                            final OperatorId operatorId,
+                                            final TenantId operatorId,
                                             final String reason) {
         final Instant now = Instant.now(clock);
         final Optional<ImpersonationConsent> open = repository.findLatest(platformOwnerId, operatorId)
@@ -57,14 +57,14 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
 
     @Override
     public Optional<ImpersonationConsentView> findLatest(final PlatformOwnerId platformOwnerId,
-                                                         final OperatorId operatorId) {
+                                                         final TenantId operatorId) {
         final Instant now = Instant.now(clock);
         return repository.findLatest(platformOwnerId, operatorId)
                 .map(consent -> ImpersonationConsentView.at(consent, now));
     }
 
     @Override
-    public List<ImpersonationConsentView> findPending(final OperatorId operatorId) {
+    public List<ImpersonationConsentView> findPending(final TenantId operatorId) {
         final Instant now = Instant.now(clock);
         return repository.findRecent(operatorId)
                 .stream()
@@ -74,7 +74,7 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
     }
 
     @Override
-    public List<ImpersonationConsentView> findActive(final OperatorId operatorId) {
+    public List<ImpersonationConsentView> findActive(final TenantId operatorId) {
         final Instant now = Instant.now(clock);
         return repository.findRecent(operatorId)
                 .stream()
@@ -85,7 +85,7 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
 
     @Override
     public ImpersonationConsentView approve(final Long consentId,
-                                            final OperatorId operatorId,
+                                            final TenantId operatorId,
                                             final UserId userId,
                                             final String username,
                                             final int durationMinutes) {
@@ -99,7 +99,7 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
 
     @Override
     public ImpersonationConsentView reject(final Long consentId,
-                                           final OperatorId operatorId,
+                                           final TenantId operatorId,
                                            final UserId userId,
                                            final String username) {
         final Instant now = Instant.now(clock);
@@ -111,7 +111,7 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
 
     @Override
     public ImpersonationConsentView revoke(final Long consentId,
-                                           final OperatorId operatorId,
+                                           final TenantId operatorId,
                                            final UserId userId,
                                            final String username) {
         final Instant now = Instant.now(clock);
@@ -122,7 +122,7 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
     }
 
     @Override
-    public ImpersonationConsent requireGrant(final PlatformOwnerId platformOwnerId, final OperatorId operatorId) {
+    public ImpersonationConsent requireGrant(final PlatformOwnerId platformOwnerId, final TenantId operatorId) {
         final Instant now = Instant.now(clock);
         final ImpersonationConsent consent = repository.findLatest(platformOwnerId, operatorId)
                 .orElseThrow(() -> new ImpersonationConsentRequiredException(ImpersonationConsentRequiredException.NONE));
@@ -133,7 +133,7 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
     }
 
     @Override
-    public boolean isGranted(final Long consentId, final PlatformOwnerId platformOwnerId, final OperatorId operatorId) {
+    public boolean isGranted(final Long consentId, final PlatformOwnerId platformOwnerId, final TenantId operatorId) {
         if (consentId == null || platformOwnerId == null || operatorId == null) {
             return false;
         }
@@ -144,7 +144,7 @@ public class ImpersonationConsentPortImpl implements ImpersonationConsentPort {
                 .isPresent();
     }
 
-    private ImpersonationConsent load(final Long consentId, final OperatorId operatorId) {
+    private ImpersonationConsent load(final Long consentId, final TenantId operatorId) {
         return repository.findById(consentId)
                 .filter(consent -> consent.getOperatorId().equals(operatorId))
                 .orElseThrow(() -> new ImpersonationConsentNotFoundException(consentId));

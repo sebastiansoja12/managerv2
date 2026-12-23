@@ -1,7 +1,7 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
 import com.warehouse.platformadministration.domain.vo.OperatorProfile;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.api.OperatorApiService;
 import com.warehouse.platformadministration.application.port.secondary.OperatorServicePort;
 import com.warehouse.platformadministration.domain.vo.OperatorScope;
@@ -17,7 +17,7 @@ public class OperatorServiceAdapter implements OperatorServicePort {
     }
 
     @Override
-    public Optional<OperatorScope> findScope(final OperatorId operatorId) {
+    public Optional<OperatorScope> findScope(final TenantId operatorId) {
         if (!operatorApiService.exists(operatorId)) {
             return Optional.empty();
         }
@@ -26,7 +26,7 @@ public class OperatorServiceAdapter implements OperatorServicePort {
     }
 
     @Override
-    public Optional<OperatorProfile> findProfile(final OperatorId operatorId) {
+    public Optional<OperatorProfile> findProfile(final TenantId operatorId) {
         if (!operatorApiService.exists(operatorId)) {
             return Optional.empty();
         }
