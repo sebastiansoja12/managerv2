@@ -6,7 +6,7 @@ import com.warehouse.routetracker.domain.model.RouteLogRecord;
 import com.warehouse.routetracker.domain.model.RouteLogRecordDetail;
 import com.warehouse.routetracker.domain.model.RouteLogRecordDetails;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.DepartmentId;
-import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.OperatorId;
+import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.TenantId;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordDetailEntity;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordDetailId;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordEntity;
@@ -61,7 +61,7 @@ public interface RouteLogToEntityMapper {
                 .processType(map(detail.getProcessType()))
                 .request(detail.getRequest())
                 .shipmentStatus(map(detail.getShipmentStatus()))
-                .operatorId(detail.getOperatorId() == null ? null : new OperatorId(detail.getOperatorId().value()))
+                .tenantId(detail.getTenantId() == null ? null : new TenantId(detail.getTenantId().value()))
                 .userId(detail.getUserId() == null ? null : new UserId(detail.getUserId().value()))
                 .departmentId(detail.getDepartmentId() == null
                         ? null

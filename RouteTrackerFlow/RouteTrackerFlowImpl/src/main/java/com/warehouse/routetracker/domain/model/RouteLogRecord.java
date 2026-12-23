@@ -63,7 +63,7 @@ public class RouteLogRecord {
                 .processType(determineProcessType(command.shipmentStatus()))
                 .description(command.eventType())
                 .timestamp(command.changedAt())
-                .operatorId(command.operatorId())
+                .tenantId(command.tenantId())
                 .departmentId(command.departmentId())
                 .userId(command.userId())
                 .build());

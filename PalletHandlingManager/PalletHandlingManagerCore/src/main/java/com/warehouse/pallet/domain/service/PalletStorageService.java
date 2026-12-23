@@ -14,7 +14,7 @@ import com.warehouse.pallet.domain.model.PalletPage;
 import com.warehouse.pallet.domain.model.PalletSearchCriteria;
 import com.warehouse.pallet.domain.model.Weight;
 import com.warehouse.pallet.domain.vo.Dimension;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 import com.warehouse.pallet.domain.vo.SealNumber;
 import com.warehouse.pallet.domain.vo.TrackingNumber;
 
@@ -24,10 +24,10 @@ import java.util.Set;
 public interface PalletStorageService {
     PalletId nextPalletId();
     TrackingNumber nextTrackingNumber();
-    Pallet createEmptyPallet(final PalletId palletId, final TrackingNumber trackingNumber, final OperatorId operatorId,
+    Pallet createEmptyPallet(final PalletId palletId, final TrackingNumber trackingNumber, final TenantId tenantId,
                              final DepartmentId originDepartmentId);
     Pallet createPalletWithShipments(final PalletId palletId, final TrackingNumber trackingNumber,
-                                     final OperatorId operatorId, final DepartmentId originDepartmentId,
+                                     final TenantId tenantId, final DepartmentId originDepartmentId,
                                      final Set<ShipmentId> shipmentIds);
     void createPallet(final Pallet pallet);
     void changeDestinationDepartmentId(final PalletId palletId, final DepartmentId destinationDepartmentId);

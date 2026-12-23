@@ -8,7 +8,7 @@ import com.warehouse.pallet.domain.enumeration.StorageStatus;
 import com.warehouse.pallet.domain.enumeration.Unit;
 import com.warehouse.pallet.domain.model.Pallet;
 import com.warehouse.pallet.domain.model.Weight;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 import com.warehouse.pallet.domain.vo.TrackingNumber;
 import com.warehouse.pallet.infrastructure.adapter.secondary.enumeration.PalletType;
 import org.junit.jupiter.api.Test;
@@ -25,17 +25,17 @@ class PalletDocumentTest {
     @Test
     void shouldMapPalletToDocumentAndBack() {
         final Pallet pallet = Pallet.withShipments(new PalletId("pallet-1"), new TrackingNumber("PAL1"),
-                new OperatorId(7L), List.of(new ShipmentId(1L), new ShipmentId(2L)));
+                new TenantId(7L), List.of(new ShipmentId(1L), new ShipmentId(2L)));
         pallet.changeWeight(new Weight(new BigDecimal("120"), Unit.KG));
 
         final PalletDocument document = PalletDocument.from(pallet);
         final Pallet mapped = Pallet.from(document);
 
         assertThat(document.getTrackingNumber()).isEqualTo(new TrackingNumber("PAL1"));
-        assertThat(document.getOperatorId()).isEqualTo(new OperatorId(7L));
+        assertThat(document.getTenantId()).isEqualTo(new TenantId(7L));
         assertThat(mapped.getPalletId()).isEqualTo(pallet.getPalletId());
         assertThat(mapped.getTrackingNumber()).isEqualTo(pallet.getTrackingNumber());
-        assertThat(mapped.getOperatorId()).isEqualTo(pallet.getOperatorId());
+        assertThat(mapped.getTenantId()).isEqualTo(pallet.getTenantId());
         assertThat(mapped.getShipmentIds()).containsExactlyInAnyOrderElementsOf(pallet.getShipmentIds());
         assertThat(mapped.getPalletStatus()).isEqualTo(PalletStatus.READY);
         assertThat(mapped.getPalletWeight().getValue()).isEqualByComparingTo("120");
@@ -44,7 +44,7 @@ class PalletDocumentTest {
 
     @Test
     void shouldMapEmptyPalletWithoutOptionalFields() {
-        final Pallet pallet = Pallet.empty(new PalletId("pallet-2"), new TrackingNumber("PAL2"), new OperatorId(1L));
+        final Pallet pallet = Pallet.empty(new PalletId("pallet-2"), new TrackingNumber("PAL2"), new TenantId(1L));
 
         final Pallet mapped = Pallet.from(PalletDocument.from(pallet));
 

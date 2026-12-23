@@ -7,7 +7,7 @@ import com.warehouse.routetracker.domain.model.RouteLogRecordDetail;
 import com.warehouse.routetracker.domain.model.RouteLogRecordDetails;
 import com.warehouse.routetracker.domain.vo.TerminalId;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
-import com.warehouse.routetracker.domain.vo.identifier.OperatorId;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.SupplierId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordDetailEntity;
@@ -53,9 +53,9 @@ public interface RouteLogToModelMapper {
                 .departmentId(routeLogRecordDetailEntity.getDepartmentId() == null
                         ? null
                         : new DepartmentId(routeLogRecordDetailEntity.getDepartmentId().value()))
-                .operatorId(routeLogRecordDetailEntity.getOperatorId() == null
+                .tenantId(routeLogRecordDetailEntity.getTenantId() == null
                         ? null
-                        : new OperatorId(routeLogRecordDetailEntity.getOperatorId().value()))
+                        : new TenantId(routeLogRecordDetailEntity.getTenantId().value()))
                 .supplierId(routeLogRecordDetailEntity.getSupplierId() == null
                         ? null
                         : new SupplierId(routeLogRecordDetailEntity.getSupplierId().value()))

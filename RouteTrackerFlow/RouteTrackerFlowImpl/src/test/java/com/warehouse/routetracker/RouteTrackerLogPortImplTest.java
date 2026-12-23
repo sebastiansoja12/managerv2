@@ -20,7 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.warehouse.routetracker.domain.model.RouteLogRecordDetail;
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
 import com.warehouse.routetracker.domain.model.ShipmentStatusStateChangeCommand;
-import com.warehouse.routetracker.domain.vo.identifier.OperatorId;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 import com.warehouse.routetracker.domain.port.primary.RouteTrackerLogPortImpl;
@@ -34,7 +34,7 @@ class RouteTrackerLogPortImplTest {
     private static final ShipmentId SHIPMENT_ID = new ShipmentId(100001L);
     private static final LocalDateTime CHANGED_AT = LocalDateTime.of(2026, 8, 9, 12, 0);
     private static final DepartmentId DEPARTMENT_ID = new DepartmentId(10L);
-    private static final OperatorId OPERATOR_ID = new OperatorId(7L);
+    private static final TenantId TENANT_ID = new TenantId(7L);
     private static final UserId USER_ID = new UserId(42L);
 
     @Mock
@@ -64,7 +64,7 @@ class RouteTrackerLogPortImplTest {
                 .getRouteLogRecordDetailSet().iterator().next();
         assertThat(detail.getEventId()).isNull();
         assertThat(detail.getDescription()).isEqualTo("shipment.changed");
-        assertThat(detail.getOperatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(detail.getTenantId()).isEqualTo(TENANT_ID);
         assertThat(detail.getDepartmentId()).isEqualTo(DEPARTMENT_ID);
         assertThat(detail.getUserId()).isEqualTo(USER_ID);
     }
@@ -87,8 +87,8 @@ class RouteTrackerLogPortImplTest {
         final RouteLogRecord routeLogRecord = RouteLogRecord.builder()
                 .shipmentId(SHIPMENT_ID)
                 .build();
-        when(this.currentUserServicePort.getCurrentOperatorId()).thenReturn(OPERATOR_ID);
-        when(this.repository.find(SHIPMENT_ID, OPERATOR_ID)).thenReturn(routeLogRecord);
+        when(this.currentUserServicePort.getCurrentTenantId()).thenReturn(TENANT_ID);
+        when(this.repository.find(SHIPMENT_ID, TENANT_ID)).thenReturn(routeLogRecord);
 
         final RouteLogRecord result = this.routeTrackerLogPort.find(SHIPMENT_ID);
 
@@ -98,8 +98,8 @@ class RouteTrackerLogPortImplTest {
     @Test
     void shouldFindAllRouteLogs() {
         final List<RouteLogRecord> routeLogRecords = List.of(RouteLogRecord.builder().build());
-        when(this.currentUserServicePort.getCurrentOperatorId()).thenReturn(OPERATOR_ID);
-        when(this.repository.findAll(OPERATOR_ID)).thenReturn(routeLogRecords);
+        when(this.currentUserServicePort.getCurrentTenantId()).thenReturn(TENANT_ID);
+        when(this.repository.findAll(TENANT_ID)).thenReturn(routeLogRecords);
 
         final List<RouteLogRecord> result = this.routeTrackerLogPort.findAll();
 
@@ -136,6 +136,6 @@ class RouteTrackerLogPortImplTest {
 
     private ShipmentStatusStateChangeCommand command(final String eventType, final ShipmentStatus status) {
         return new ShipmentStatusStateChangeCommand(SHIPMENT_ID, eventType, status, CHANGED_AT,
-                OPERATOR_ID, DEPARTMENT_ID, USER_ID);
+                TENANT_ID, DEPARTMENT_ID, USER_ID);
     }
 }

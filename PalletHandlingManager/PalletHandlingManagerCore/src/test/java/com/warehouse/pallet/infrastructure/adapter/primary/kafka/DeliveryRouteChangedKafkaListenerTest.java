@@ -31,7 +31,7 @@ class DeliveryRouteChangedKafkaListenerTest {
               "eventType": "%s",
               "version": 1,
               "occurredAt": "2026-11-14T10:00:00Z",
-              "operatorId": {"value": 1},
+              "tenantId": {"value": 1},
               "userId": {"value": 2},
               "departmentId": null
             }

@@ -1,20 +1,20 @@
 package com.warehouse.routetracker.infrastructure.adapter.primary.kafka.event;
 
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
-import com.warehouse.routetracker.domain.vo.identifier.OperatorId;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 
-public interface OperatorAwareEvent {
+public interface TenantAwareEvent {
 
-    OperatorId operatorId();
+    TenantId tenantId();
 
     DepartmentId departmentId();
 
     UserId userId();
 
-    void assignOperatorId(final OperatorId operatorId);
+    void assignTenantId(final TenantId tenantId);
 
-    void assignOperatorContext(final OperatorId operatorId,
+    void assignTenantContext(final TenantId tenantId,
                                final UserId userId,
                                final DepartmentId departmentId);
 }

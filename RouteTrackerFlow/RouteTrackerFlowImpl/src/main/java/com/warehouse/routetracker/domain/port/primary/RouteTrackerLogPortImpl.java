@@ -79,12 +79,12 @@ public class RouteTrackerLogPortImpl implements RouteTrackerLogPort {
 
     @Override
     public RouteLogRecord find(final ShipmentId shipmentId) {
-        return this.repository.find(shipmentId, this.currentUserServicePort.getCurrentOperatorId());
+        return this.repository.find(shipmentId, this.currentUserServicePort.getCurrentTenantId());
     }
 
     @Override
     public List<RouteLogRecord> findAll() {
-        return this.repository.findAll(this.currentUserServicePort.getCurrentOperatorId());
+        return this.repository.findAll(this.currentUserServicePort.getCurrentTenantId());
     }
 
     private void update(final ShipmentId shipmentId, final Consumer<RouteLogRecord> change) {

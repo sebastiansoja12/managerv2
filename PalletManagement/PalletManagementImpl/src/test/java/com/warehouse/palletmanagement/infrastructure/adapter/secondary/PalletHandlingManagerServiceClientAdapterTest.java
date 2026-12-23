@@ -49,7 +49,7 @@ class PalletHandlingManagerServiceClientAdapterTest {
             {
               "palletId": "pallet-1",
               "trackingNumber": "PAL000000000001",
-              "operatorId": 7,
+              "tenantId": 7,
               "palletStatus": "READY",
               "storageStatus": "UNLOCKED",
               "shipmentIds": [1, 2],

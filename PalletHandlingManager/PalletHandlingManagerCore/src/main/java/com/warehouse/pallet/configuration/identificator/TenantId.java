@@ -3,11 +3,11 @@ package com.warehouse.pallet.configuration.identificator;
 import jakarta.persistence.Embeddable;
 
 @Embeddable
-public record OperatorId(Long value) {
+public record TenantId(Long value) {
 
-    public OperatorId {
+    public TenantId {
         if (value == null) {
-            throw new IllegalArgumentException("Operator id cannot be null");
+            throw new IllegalArgumentException("Tenant id cannot be null");
         }
     }
 }

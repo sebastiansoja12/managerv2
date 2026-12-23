@@ -15,7 +15,7 @@ import com.warehouse.pallet.domain.model.PalletRouteChangedRequest;
 import com.warehouse.pallet.domain.service.DriverStorageService;
 import com.warehouse.pallet.domain.service.PalletStorageService;
 import com.warehouse.pallet.domain.service.SealNumberService;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 import com.warehouse.pallet.domain.vo.TrackingNumber;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +47,7 @@ class PalletPortImplTest {
     private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("PAL1");
 
     private static final UserContext USER_CONTEXT = new UserContext(new UserId(3L, "warehouse.user"),
-            new OperatorId(1L), new DepartmentId(10L));
+            new TenantId(1L), new DepartmentId(10L));
 
     private PalletStorageService palletStorageService;
     private PalletHistoryRepository palletHistoryRepository;
@@ -65,29 +65,29 @@ class PalletPortImplTest {
 
     @Test
     void shouldCreateEmptyPalletWithGeneratedTrackingNumber() {
-        final OperatorId operatorId = new OperatorId(1L);
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, operatorId);
+        final TenantId tenantId = new TenantId(1L);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, tenantId);
         when(this.palletStorageService.nextPalletId()).thenReturn(PALLET_ID);
         when(this.palletStorageService.nextTrackingNumber()).thenReturn(TRACKING_NUMBER);
-        when(this.palletStorageService.createEmptyPallet(PALLET_ID, TRACKING_NUMBER, operatorId, new DepartmentId(10L)))
+        when(this.palletStorageService.createEmptyPallet(PALLET_ID, TRACKING_NUMBER, tenantId, new DepartmentId(10L)))
                 .thenReturn(pallet);
 
-        assertThat(this.palletPort.createEmptyPallet(operatorId, new DepartmentId(10L)).getTrackingNumber()).isEqualTo(TRACKING_NUMBER);
+        assertThat(this.palletPort.createEmptyPallet(tenantId, new DepartmentId(10L)).getTrackingNumber()).isEqualTo(TRACKING_NUMBER);
     }
 
     @Test
-    void shouldHidePalletOfAnotherOperator() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, new OperatorId(1L));
+    void shouldHidePalletOfAnotherTenant() {
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, new TenantId(1L));
         when(this.palletStorageService.findByTrackingNumber(TRACKING_NUMBER)).thenReturn(pallet);
 
-        assertThatThrownBy(() -> this.palletPort.getPalletByTrackingNumber(TRACKING_NUMBER, new OperatorId(2L)))
+        assertThatThrownBy(() -> this.palletPort.getPalletByTrackingNumber(TRACKING_NUMBER, new TenantId(2L)))
                 .isInstanceOf(PalletNotFoundException.class);
-        assertThat(this.palletPort.getPalletByTrackingNumber(TRACKING_NUMBER, new OperatorId(1L))).isSameAs(pallet);
+        assertThat(this.palletPort.getPalletByTrackingNumber(TRACKING_NUMBER, new TenantId(1L))).isSameAs(pallet);
     }
 
     @Test
     void shouldApplyPalletLoadedEvent() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new OperatorId(1L),
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new TenantId(1L),
                 List.of(new ShipmentId(1L)));
         when(this.palletStorageService.find(PALLET_ID)).thenReturn(pallet);
         when(this.palletStorageService.markLoaded(PALLET_ID)).thenReturn(pallet);
@@ -100,7 +100,7 @@ class PalletPortImplTest {
     @Test
     void shouldIgnorePalletLoadedEventThatCannotBeApplied() {
         when(this.palletStorageService.find(PALLET_ID))
-                .thenReturn(Pallet.empty(PALLET_ID, TRACKING_NUMBER, new OperatorId(1L)));
+                .thenReturn(Pallet.empty(PALLET_ID, TRACKING_NUMBER, new TenantId(1L)));
         when(this.palletStorageService.markLoaded(PALLET_ID))
                 .thenThrow(new PalletModificationException("Pallet cannot be loaded: EMPTY"));
 
@@ -110,7 +110,7 @@ class PalletPortImplTest {
 
     @Test
     void shouldChangeDepartmentsAndRecordHistoryWhenDeliveryRouteChanged() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new OperatorId(1L),
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new TenantId(1L),
                 List.of(new ShipmentId(1L)));
         pallet.changeOriginDepartmentId(new DepartmentId(10L));
         pallet.changeDestinationDepartmentId(new DepartmentId(11L));
@@ -130,7 +130,7 @@ class PalletPortImplTest {
 
     @Test
     void shouldNotChangeDepartmentsWhenDeliveryRouteMatchesPallet() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new OperatorId(1L),
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new TenantId(1L),
                 List.of(new ShipmentId(1L)));
         pallet.changeOriginDepartmentId(new DepartmentId(20L));
         pallet.changeDestinationDepartmentId(new DepartmentId(30L));
@@ -153,24 +153,24 @@ class PalletPortImplTest {
 
     @Test
     void shouldCancelOwnedPallet() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new OperatorId(1L),
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new TenantId(1L),
                 List.of(new ShipmentId(1L)));
         when(this.palletStorageService.find(PALLET_ID)).thenReturn(pallet);
         when(this.palletStorageService.cancel(PALLET_ID)).thenReturn(pallet);
 
-        this.palletPort.cancelPallet(PALLET_ID, new OperatorId(1L));
+        this.palletPort.cancelPallet(PALLET_ID, new TenantId(1L));
 
         verify(this.palletStorageService).cancel(PALLET_ID);
     }
 
     @Test
     void shouldRevertLoadingOfOwnedPalletAndRecordHistory() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new OperatorId(1L),
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new TenantId(1L),
                 List.of(new ShipmentId(1L)));
         when(this.palletStorageService.find(PALLET_ID)).thenReturn(pallet);
         when(this.palletStorageService.revertLoading(PALLET_ID)).thenReturn(pallet);
 
-        this.palletPort.revertLoading(PALLET_ID, new OperatorId(1L));
+        this.palletPort.revertLoading(PALLET_ID, new TenantId(1L));
 
         final ArgumentCaptor<PalletHistoryEntry> entry = ArgumentCaptor.forClass(PalletHistoryEntry.class);
         verify(this.palletHistoryRepository).append(entry.capture());
@@ -179,12 +179,12 @@ class PalletPortImplTest {
 
     @Test
     void shouldUnloadOwnedPalletAndRecordHistory() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new OperatorId(1L),
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new TenantId(1L),
                 List.of(new ShipmentId(1L)));
         when(this.palletStorageService.find(PALLET_ID)).thenReturn(pallet);
         when(this.palletStorageService.unload(PALLET_ID)).thenReturn(pallet);
 
-        this.palletPort.unload(PALLET_ID, new OperatorId(1L));
+        this.palletPort.unload(PALLET_ID, new TenantId(1L));
 
         final ArgumentCaptor<PalletHistoryEntry> entry = ArgumentCaptor.forClass(PalletHistoryEntry.class);
         verify(this.palletHistoryRepository).append(entry.capture());
@@ -193,14 +193,14 @@ class PalletPortImplTest {
 
     @Test
     void shouldRecordHistoryWithUserFromJwt() {
-        final OperatorId operatorId = new OperatorId(1L);
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, operatorId);
+        final TenantId tenantId = new TenantId(1L);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, tenantId);
         when(this.palletStorageService.nextPalletId()).thenReturn(PALLET_ID);
         when(this.palletStorageService.nextTrackingNumber()).thenReturn(TRACKING_NUMBER);
-        when(this.palletStorageService.createEmptyPallet(PALLET_ID, TRACKING_NUMBER, operatorId, new DepartmentId(10L)))
+        when(this.palletStorageService.createEmptyPallet(PALLET_ID, TRACKING_NUMBER, tenantId, new DepartmentId(10L)))
                 .thenReturn(pallet);
 
-        this.palletPort.createEmptyPallet(operatorId, new DepartmentId(10L));
+        this.palletPort.createEmptyPallet(tenantId, new DepartmentId(10L));
 
         final ArgumentCaptor<PalletHistoryEntry> entry = ArgumentCaptor.forClass(PalletHistoryEntry.class);
         verify(this.palletHistoryRepository).append(entry.capture());
@@ -211,7 +211,7 @@ class PalletPortImplTest {
 
     @Test
     void shouldNotRecordRepeatedLoadedEvent() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new OperatorId(1L),
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new TenantId(1L),
                 List.of(new ShipmentId(1L)));
         pallet.markLoaded();
         when(this.palletStorageService.find(PALLET_ID)).thenReturn(pallet);
@@ -224,8 +224,8 @@ class PalletPortImplTest {
 
     @Test
     void shouldRecordPalletUpdate() {
-        final OperatorId operatorId = new OperatorId(1L);
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, operatorId);
+        final TenantId tenantId = new TenantId(1L);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, tenantId);
         when(this.palletStorageService.find(PALLET_ID)).thenReturn(pallet);
         when(this.palletStorageService.update(any(), any(), any(), any(), any(), any(), any())).thenAnswer(invocation -> {
             pallet.update(invocation.getArgument(1), invocation.getArgument(2), invocation.getArgument(3),
@@ -234,7 +234,7 @@ class PalletPortImplTest {
         });
 
         this.palletPort.updatePallet(PALLET_ID, new PalletUpdate(PalletType.CHILD, PalletHandlingPriority.HIGH, false,
-                true, null, new SealNumber("S-9")), operatorId);
+                true, null, new SealNumber("S-9")), tenantId);
 
         final ArgumentCaptor<PalletHistoryEntry> entry = ArgumentCaptor.forClass(PalletHistoryEntry.class);
         verify(this.palletHistoryRepository).append(entry.capture());
@@ -244,13 +244,13 @@ class PalletPortImplTest {
 
     @Test
     void shouldRecordManualStatusChange() {
-        final OperatorId operatorId = new OperatorId(1L);
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, operatorId, List.of(new ShipmentId(1L)));
+        final TenantId tenantId = new TenantId(1L);
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, tenantId, List.of(new ShipmentId(1L)));
         when(this.palletStorageService.find(PALLET_ID)).thenReturn(pallet);
         when(this.palletStorageService.changeTransportStatus(PALLET_ID, PalletStatus.IN_TRANSIT))
                 .thenReturn(PalletStatus.LOADED);
 
-        this.palletPort.changeStatus(PALLET_ID, PalletStatus.IN_TRANSIT, operatorId);
+        this.palletPort.changeStatus(PALLET_ID, PalletStatus.IN_TRANSIT, tenantId);
 
         final ArgumentCaptor<PalletHistoryEntry> entry = ArgumentCaptor.forClass(PalletHistoryEntry.class);
         verify(this.palletHistoryRepository).append(entry.capture());

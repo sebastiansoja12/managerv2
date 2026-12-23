@@ -26,14 +26,14 @@ public class PalletTransportRepositoryImpl implements PalletTransportRepository 
     private static final Logger log = LoggerFactory.getLogger(PalletTransportRepositoryImpl.class);
 
     private final TenantFilteredRepository<PalletTransportEntity> repository;
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
     private final CurrentUserApiService currentUserApiService;
 
     public PalletTransportRepositoryImpl(final TenantFilteredRepository<PalletTransportEntity> repository,
-                                         final TenantContextProvider operatorContextProvider,
+                                         final TenantContextProvider tenantContextProvider,
                                          final CurrentUserApiService currentUserApiService) {
         this.repository = repository;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.currentUserApiService = currentUserApiService;
     }
 
@@ -41,8 +41,8 @@ public class PalletTransportRepositoryImpl implements PalletTransportRepository 
     @Transactional
     public PalletCarrier append(final PalletId palletId, final PalletTrackingNumber trackingNumber,
                                 final PalletCarrier carrier) {
-        final TenantDetails context = this.operatorContextProvider.currentContext()
-                .orElseThrow(() -> new IllegalStateException("Operator context is required"));
+        final TenantDetails context = this.tenantContextProvider.currentContext()
+                .orElseThrow(() -> new IllegalStateException("Tenant context is required"));
         final PalletTransportEntity entity = PalletTransportEntityMapper.toEntity(palletId, trackingNumber, carrier,
                 context.userId(), currentUsername(), context.departmentId());
         this.repository.create(entity);

@@ -45,7 +45,7 @@ class RouteTrackerArchitectureTest {
                 "src/main/java/com/warehouse/routetracker/infrastructure/adapter/primary/kafka/event/ShipmentChangedIntegrationEvent.java"));
         assertThat(changedMessage)
                 .contains("final class ShipmentChangedIntegrationEvent")
-                .contains("extends OperatorAwareContext")
+                .contains("extends TenantAwareContext")
                 .contains("ShipmentEventData payload")
                 .contains("private final String eventType")
                 .doesNotContain("UUID eventId")
@@ -61,7 +61,7 @@ class RouteTrackerArchitectureTest {
                 "src/main/java/com/warehouse/routetracker/infrastructure/adapter/primary/kafka/event/ShipmentChangedEventPayload.java"))
                 .doesNotExist();
         assertThat(Path.of(
-                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/primary/kafka/event/OperatorAwareContext.java"))
+                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/primary/kafka/event/TenantAwareContext.java"))
                 .exists();
 
         final String listener = Files.readString(Path.of(
@@ -105,11 +105,11 @@ class RouteTrackerArchitectureTest {
                 "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/entity/RouteLogRecordDetailEntity.java"));
 
         assertThat(entity)
-                .contains("private OperatorId operatorId")
+                .contains("private TenantId tenantId")
                 .contains("private UserId userId")
                 .contains("private DepartmentId departmentId")
                 .contains("private SupplierId supplierId")
-                .doesNotContain("private Long operatorId")
+                .doesNotContain("private Long tenantId")
                 .doesNotContain("private Long userId")
                 .doesNotContain("private Long departmentId")
                 .doesNotContain("private Long supplierId");

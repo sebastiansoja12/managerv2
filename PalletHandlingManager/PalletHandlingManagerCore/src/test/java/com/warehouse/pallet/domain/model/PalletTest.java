@@ -10,7 +10,7 @@ import com.warehouse.pallet.domain.exception.MaxPalletWeightAlreadySetException;
 import com.warehouse.pallet.domain.exception.PalletLockedException;
 import com.warehouse.pallet.domain.exception.PalletModificationException;
 import com.warehouse.pallet.domain.exception.PalletStatusTransitionException;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 import com.warehouse.pallet.domain.vo.TrackingNumber;
 import com.warehouse.pallet.domain.enumeration.PalletType;
 import com.warehouse.pallet.domain.enumeration.PalletHandlingPriority;
@@ -28,14 +28,14 @@ class PalletTest {
 
     private static final PalletId PALLET_ID = new PalletId("pallet-1");
     private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("PAL000000000001");
-    private static final OperatorId OPERATOR_ID = new OperatorId(1L);
+    private static final TenantId TENANT_ID = new TenantId(1L);
 
     @Test
     void shouldCreateEmptyPalletWithTrackingNumber() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
 
         assertThat(pallet.getTrackingNumber()).isEqualTo(TRACKING_NUMBER);
-        assertThat(pallet.getOperatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(pallet.getTenantId()).isEqualTo(TENANT_ID);
         assertThat(pallet.getPalletStatus()).isEqualTo(PalletStatus.CREATED);
         assertThat(pallet.isEmpty()).isTrue();
         assertThat(pallet.loadBlockReason()).contains(PalletLoadBlockReason.EMPTY);
@@ -53,7 +53,7 @@ class PalletTest {
 
     @Test
     void shouldCreateReadyPalletWithShipments() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L), new ShipmentId(2L)));
 
         assertThat(pallet.getPalletStatus()).isEqualTo(PalletStatus.READY);
@@ -63,13 +63,13 @@ class PalletTest {
 
     @Test
     void shouldRejectPalletWithoutShipments() {
-        assertThatThrownBy(() -> Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID, List.of()))
+        assertThatThrownBy(() -> Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID, List.of()))
                 .isInstanceOf(PalletModificationException.class);
     }
 
     @Test
     void shouldGoBackToPreparingWhenLastShipmentRemoved() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
         pallet.addShipment(new ShipmentId(1L));
 
         pallet.removeShipment(new ShipmentId(1L));
@@ -80,7 +80,7 @@ class PalletTest {
 
     @Test
     void shouldMarkPalletNotReadyWhenOverweight() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
         pallet.addShipment(new ShipmentId(1L));
         pallet.changeMaxPalletWeight(new BigDecimal("1000"));
 
@@ -94,7 +94,7 @@ class PalletTest {
 
     @Test
     void shouldBecomeReadyAgainWhenWeightWithinLimit() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
         pallet.addShipment(new ShipmentId(1L));
         pallet.changeMaxPalletWeight(new BigDecimal("1000"));
         pallet.changeWeight(new Weight(new BigDecimal("1200"), Unit.KG));
@@ -106,7 +106,7 @@ class PalletTest {
 
     @Test
     void shouldNotAllowChangingMaxWeightOnceSet() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
         pallet.changeMaxPalletWeight(new BigDecimal("1000"));
 
         assertThatThrownBy(() -> pallet.changeMaxPalletWeight(new BigDecimal("1200")))
@@ -116,7 +116,7 @@ class PalletTest {
 
     @Test
     void shouldRejectNonPositiveMaxWeight() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
 
         assertThatThrownBy(() -> pallet.changeMaxPalletWeight(BigDecimal.ZERO))
                 .isInstanceOf(PalletModificationException.class);
@@ -124,7 +124,7 @@ class PalletTest {
 
     @Test
     void shouldLoadReadyPalletOnlyOnce() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
 
         pallet.markLoaded();
@@ -135,7 +135,7 @@ class PalletTest {
 
     @Test
     void shouldNotLoadLockedPallet() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
         pallet.changeStorageStatus(StorageStatus.LOCKED);
 
@@ -146,7 +146,7 @@ class PalletTest {
 
     @Test
     void shouldRevertLoadedPalletToReadyAndAllowContentChanges() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
         pallet.markLoaded();
 
@@ -159,7 +159,7 @@ class PalletTest {
 
     @Test
     void shouldRejectLoadingRevertOfPalletThatIsNotLoaded() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
 
         assertThatThrownBy(pallet::revertLoading).isInstanceOf(PalletStatusTransitionException.class);
@@ -167,7 +167,7 @@ class PalletTest {
 
     @Test
     void shouldNotChangeContentOfLoadedPallet() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
         pallet.markLoaded();
 
@@ -177,7 +177,7 @@ class PalletTest {
 
     @Test
     void shouldFollowFullLifecycle() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
 
         pallet.markLoaded();
@@ -189,7 +189,7 @@ class PalletTest {
 
     @Test
     void shouldChangeTransportStatusManually() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
         pallet.markLoaded();
 
@@ -200,7 +200,7 @@ class PalletTest {
 
     @Test
     void shouldUnloadPalletInTransitOnlyOnce() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
         pallet.markLoaded();
         pallet.changeTransportStatus(PalletStatus.IN_TRANSIT);
@@ -214,7 +214,7 @@ class PalletTest {
 
     @Test
     void shouldRejectUnloadingPalletThatHasNotDeparted() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
         pallet.markLoaded();
 
@@ -223,7 +223,7 @@ class PalletTest {
 
     @Test
     void shouldNotSetCalculatedStatusesManually() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
 
         assertThatThrownBy(() -> pallet.changeTransportStatus(PalletStatus.LOADED))
@@ -234,7 +234,7 @@ class PalletTest {
 
     @Test
     void shouldUpdatePalletAttributes() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
 
         pallet.update(PalletType.CHILD, PalletHandlingPriority.HIGH, true, true, new Dimension(120, 80, 150),
                 new SealNumber(" S-1 "));
@@ -249,7 +249,7 @@ class PalletTest {
 
     @Test
     void shouldRejectPalletUpdateAfterLoading() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
         pallet.markLoaded();
         pallet.changeTransportStatus(PalletStatus.IN_TRANSIT);
@@ -260,7 +260,7 @@ class PalletTest {
 
     @Test
     void shouldRejectInvalidPalletUpdate() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
 
         assertThatThrownBy(() -> pallet.update(null, null, null, null, new Dimension(0, 80, 150), null))
                 .isInstanceOf(PalletModificationException.class);
@@ -271,7 +271,7 @@ class PalletTest {
 
     @Test
     void shouldRejectInvalidTransitions() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
 
         assertThatThrownBy(() -> pallet.changePalletStatus(PalletStatus.LOADED))
                 .isInstanceOf(PalletStatusTransitionException.class);
@@ -281,7 +281,7 @@ class PalletTest {
 
     @Test
     void shouldCancelPalletIdempotently() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
 
         pallet.cancel();
         pallet.cancel();
@@ -293,7 +293,7 @@ class PalletTest {
 
     @Test
     void shouldNotCancelLoadedPallet() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, TENANT_ID,
                 List.of(new ShipmentId(1L)));
         pallet.markLoaded();
 
@@ -302,9 +302,9 @@ class PalletTest {
 
     @Test
     void shouldCheckOwnership() {
-        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(PALLET_ID, TRACKING_NUMBER, TENANT_ID);
 
-        assertThat(pallet.belongsTo(OPERATOR_ID)).isTrue();
-        assertThat(pallet.belongsTo(new OperatorId(2L))).isFalse();
+        assertThat(pallet.belongsTo(TENANT_ID)).isTrue();
+        assertThat(pallet.belongsTo(new TenantId(2L))).isFalse();
     }
 }

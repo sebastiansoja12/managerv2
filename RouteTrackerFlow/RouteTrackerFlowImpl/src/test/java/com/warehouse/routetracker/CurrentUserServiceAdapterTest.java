@@ -11,7 +11,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
-import com.warehouse.routetracker.domain.vo.identifier.OperatorId;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 import com.warehouse.routetracker.domain.vo.UserContext;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.CurrentUserServiceAdapter;
@@ -24,9 +24,9 @@ class CurrentUserServiceAdapterTest {
     }
 
     @Test
-    void shouldReturnCurrentUserOperatorAndDepartmentIdsFromSecurityContext() {
+    void shouldReturnCurrentUserTenantAndDepartmentIdsFromSecurityContext() {
         final UserContext userContext = new UserContext(
-                new UserId(42L), new OperatorId(7L), new DepartmentId(10L));
+                new UserId(42L), new TenantId(7L), new DepartmentId(10L));
         final UsernamePasswordAuthenticationToken authentication = UsernamePasswordAuthenticationToken.authenticated(
                 userContext,
                 null,
@@ -38,11 +38,11 @@ class CurrentUserServiceAdapterTest {
         final CurrentUserServiceAdapter currentUserService = new CurrentUserServiceAdapter();
 
         final UserId currentUserId = currentUserService.getCurrentUserId();
-        final OperatorId currentOperatorId = currentUserService.getCurrentOperatorId();
+        final TenantId currentTenantId = currentUserService.getCurrentTenantId();
         final DepartmentId currentDepartmentId = currentUserService.getCurrentDepartmentId();
 
         assertThat(currentUserId).isEqualTo(new UserId(42L));
-        assertThat(currentOperatorId).isEqualTo(new OperatorId(7L));
+        assertThat(currentTenantId).isEqualTo(new TenantId(7L));
         assertThat(currentDepartmentId).isEqualTo(new DepartmentId(10L));
     }
 }

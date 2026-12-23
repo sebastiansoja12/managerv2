@@ -28,15 +28,15 @@ public interface RouteLogRecordReadRepository extends JpaRepository<RouteLogReco
             SELECT r FROM RouteLogRecordEntity r
             WHERE r.shipmentId = :shipmentId
               AND EXISTS (SELECT d.id FROM RouteLogRecordDetailEntity d
-                          WHERE d.routeLogRecord = r AND d.operatorId.value = :operatorId)
+                          WHERE d.routeLogRecord = r AND d.tenantId.value = :tenantId)
             """)
-    Optional<RouteLogRecordEntity> findByShipmentIdAndOperatorId(ShipmentId shipmentId, Long operatorId);
+    Optional<RouteLogRecordEntity> findByShipmentIdAndTenantId(ShipmentId shipmentId, Long tenantId);
 
     @EntityGraph(attributePaths = "routeLogRecordDetails")
     @Query("""
             SELECT r FROM RouteLogRecordEntity r
             WHERE EXISTS (SELECT d.id FROM RouteLogRecordDetailEntity d
-                          WHERE d.routeLogRecord = r AND d.operatorId.value = :operatorId)
+                          WHERE d.routeLogRecord = r AND d.tenantId.value = :tenantId)
             """)
-    List<RouteLogRecordEntity> findAllByOperatorId(Long operatorId);
+    List<RouteLogRecordEntity> findAllByTenantId(Long tenantId);
 }

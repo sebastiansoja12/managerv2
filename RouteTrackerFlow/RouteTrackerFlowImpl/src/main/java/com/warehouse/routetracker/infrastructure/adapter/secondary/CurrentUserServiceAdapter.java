@@ -5,7 +5,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
-import com.warehouse.routetracker.domain.vo.identifier.OperatorId;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 import com.warehouse.routetracker.domain.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.domain.vo.UserContext;
@@ -18,8 +18,8 @@ public class CurrentUserServiceAdapter implements CurrentUserServicePort {
     }
 
     @Override
-    public OperatorId getCurrentOperatorId() {
-        return getCurrentUserContext().operatorId();
+    public TenantId getCurrentTenantId() {
+        return getCurrentUserContext().tenantId();
     }
 
     @Override

@@ -34,7 +34,7 @@ import com.warehouse.pallet.domain.service.DriverStorageService;
 import com.warehouse.pallet.domain.service.PalletStorageService;
 import com.warehouse.pallet.domain.service.SealNumberService;
 import com.warehouse.pallet.domain.vo.DriverId;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 import com.warehouse.pallet.domain.vo.SealNumber;
 import com.warehouse.pallet.domain.vo.TrackingNumber;
 import org.slf4j.Logger;
@@ -67,19 +67,19 @@ public class PalletPortImpl implements PalletPort {
     }
 
     @Override
-    public Pallet createEmptyPallet(final OperatorId operatorId, final DepartmentId originDepartmentId) {
+    public Pallet createEmptyPallet(final TenantId tenantId, final DepartmentId originDepartmentId) {
         final PalletId palletId = this.palletStorageService.nextPalletId();
         final TrackingNumber trackingNumber = this.palletStorageService.nextTrackingNumber();
-        return record(this.palletStorageService.createEmptyPallet(palletId, trackingNumber, operatorId,
+        return record(this.palletStorageService.createEmptyPallet(palletId, trackingNumber, tenantId,
                 originDepartmentId), PalletHistoryEventType.CREATED, null);
     }
 
     @Override
-    public Pallet createPalletWithShipments(final OperatorId operatorId, final DepartmentId originDepartmentId,
+    public Pallet createPalletWithShipments(final TenantId tenantId, final DepartmentId originDepartmentId,
                                             final Set<ShipmentId> shipmentIds) {
         final PalletId palletId = this.palletStorageService.nextPalletId();
         final TrackingNumber trackingNumber = this.palletStorageService.nextTrackingNumber();
-        return record(this.palletStorageService.createPalletWithShipments(palletId, trackingNumber, operatorId,
+        return record(this.palletStorageService.createPalletWithShipments(palletId, trackingNumber, tenantId,
                 originDepartmentId, shipmentIds), PalletHistoryEventType.CREATED, shipmentIdsDetails(shipmentIds));
     }
 
@@ -99,13 +99,13 @@ public class PalletPortImpl implements PalletPort {
     }
 
     @Override
-    public Pallet getPallet(final PalletId palletId, final OperatorId operatorId) {
-        return ensureOwnership(this.palletStorageService.find(palletId), operatorId);
+    public Pallet getPallet(final PalletId palletId, final TenantId tenantId) {
+        return ensureOwnership(this.palletStorageService.find(palletId), tenantId);
     }
 
     @Override
-    public Pallet getPalletByTrackingNumber(final TrackingNumber trackingNumber, final OperatorId operatorId) {
-        return ensureOwnership(this.palletStorageService.findByTrackingNumber(trackingNumber), operatorId);
+    public Pallet getPalletByTrackingNumber(final TrackingNumber trackingNumber, final TenantId tenantId) {
+        return ensureOwnership(this.palletStorageService.findByTrackingNumber(trackingNumber), tenantId);
     }
 
     @Override
@@ -114,29 +114,29 @@ public class PalletPortImpl implements PalletPort {
     }
 
     @Override
-    public Pallet cancelPallet(final PalletId palletId, final OperatorId operatorId) {
-        final boolean alreadyCancelled = PalletStatus.CANCELLED.equals(getPallet(palletId, operatorId).getPalletStatus());
+    public Pallet cancelPallet(final PalletId palletId, final TenantId tenantId) {
+        final boolean alreadyCancelled = PalletStatus.CANCELLED.equals(getPallet(palletId, tenantId).getPalletStatus());
         final Pallet pallet = this.palletStorageService.cancel(palletId);
         return alreadyCancelled ? pallet : record(pallet, PalletHistoryEventType.CANCELLED, null);
     }
 
     @Override
-    public Pallet revertLoading(final PalletId palletId, final OperatorId operatorId) {
-        getPallet(palletId, operatorId);
+    public Pallet revertLoading(final PalletId palletId, final TenantId tenantId) {
+        getPallet(palletId, tenantId);
         return record(this.palletStorageService.revertLoading(palletId), PalletHistoryEventType.LOADING_REVERTED, null);
     }
 
     @Override
-    public Pallet unload(final PalletId palletId, final OperatorId operatorId) {
-        final boolean alreadyUnloaded = getPallet(palletId, operatorId).isUnloaded();
+    public Pallet unload(final PalletId palletId, final TenantId tenantId) {
+        final boolean alreadyUnloaded = getPallet(palletId, tenantId).isUnloaded();
         final Pallet pallet = this.palletStorageService.unload(palletId);
         return alreadyUnloaded ? pallet : record(pallet, PalletHistoryEventType.UNLOADED,
                 departmentDetails(pallet.getDestinationDepartmentId()));
     }
 
     @Override
-    public List<PalletHistoryEntry> getHistory(final PalletId palletId, final OperatorId operatorId) {
-        getPallet(palletId, operatorId);
+    public List<PalletHistoryEntry> getHistory(final PalletId palletId, final TenantId tenantId) {
+        getPallet(palletId, tenantId);
         return this.palletHistoryRepository.findByPalletId(palletId);
     }
 
@@ -214,16 +214,16 @@ public class PalletPortImpl implements PalletPort {
     }
 
     @Override
-    public Pallet removeShipment(final PalletId palletId, final ShipmentId shipmentId, final OperatorId operatorId) {
-        getPallet(palletId, operatorId);
+    public Pallet removeShipment(final PalletId palletId, final ShipmentId shipmentId, final TenantId tenantId) {
+        getPallet(palletId, tenantId);
         this.palletStorageService.removeShipment(palletId, shipmentId);
         return record(this.palletStorageService.find(palletId), PalletHistoryEventType.SHIPMENT_REMOVED,
                 String.valueOf(shipmentId.value()));
     }
 
     @Override
-    public Pallet changeGrossWeight(final PalletId palletId, final Weight grossWeight, final OperatorId operatorId) {
-        final Pallet current = getPallet(palletId, operatorId);
+    public Pallet changeGrossWeight(final PalletId palletId, final Weight grossWeight, final TenantId tenantId) {
+        final Pallet current = getPallet(palletId, tenantId);
         final boolean unchanged = sameWeight(current.getPalletWeight(), grossWeight);
         final Pallet pallet = this.palletStorageService.changeGrossWeight(palletId, grossWeight);
         return unchanged ? pallet : record(pallet, PalletHistoryEventType.GROSS_WEIGHT_CHANGED, weightDetails(grossWeight));
@@ -231,27 +231,27 @@ public class PalletPortImpl implements PalletPort {
 
     @Override
     public Pallet defineMaxGrossWeight(final PalletId palletId, final BigDecimal maxGrossWeight,
-                                       final OperatorId operatorId) {
-        getPallet(palletId, operatorId);
+                                       final TenantId tenantId) {
+        getPallet(palletId, tenantId);
         return record(this.palletStorageService.defineMaxGrossWeight(palletId, maxGrossWeight),
                 PalletHistoryEventType.MAX_WEIGHT_SET, maxGrossWeight.toPlainString() + " KG");
     }
 
     @Override
     public Pallet changeDepartments(final PalletId palletId, final DepartmentId originDepartmentId,
-                                    final DepartmentId destinationDepartmentId, final OperatorId operatorId) {
-        getPallet(palletId, operatorId);
+                                    final DepartmentId destinationDepartmentId, final TenantId tenantId) {
+        getPallet(palletId, tenantId);
         return record(this.palletStorageService.changeDepartments(palletId, originDepartmentId, destinationDepartmentId),
                 PalletHistoryEventType.DEPARTMENTS_CHANGED,
                 departmentDetails(originDepartmentId) + " -> " + departmentDetails(destinationDepartmentId));
     }
 
     @Override
-    public Pallet updatePallet(final PalletId palletId, final PalletUpdate update, final OperatorId operatorId) {
+    public Pallet updatePallet(final PalletId palletId, final PalletUpdate update, final TenantId tenantId) {
         if (update == null) {
             throw new IllegalArgumentException("Pallet update is required");
         }
-        getPallet(palletId, operatorId);
+        getPallet(palletId, tenantId);
         final Pallet pallet = this.palletStorageService.update(palletId, update.palletType(),
                 update.palletHandlingPriority(), update.refrigerated(), update.mixedDestinationsAllowed(),
                 update.dimension(), update.sealNumber());
@@ -259,8 +259,8 @@ public class PalletPortImpl implements PalletPort {
     }
 
     @Override
-    public Pallet changeStatus(final PalletId palletId, final PalletStatus targetStatus, final OperatorId operatorId) {
-        final Pallet current = getPallet(palletId, operatorId);
+    public Pallet changeStatus(final PalletId palletId, final PalletStatus targetStatus, final TenantId tenantId) {
+        final Pallet current = getPallet(palletId, tenantId);
         if (targetStatus != null && targetStatus.equals(current.getPalletStatus())) {
             return current;
         }
@@ -322,8 +322,8 @@ public class PalletPortImpl implements PalletPort {
         return current.getUnit() == next.getUnit() && current.getValue().compareTo(next.getValue()) == 0;
     }
 
-    private Pallet ensureOwnership(final Pallet pallet, final OperatorId operatorId) {
-        if (!pallet.belongsTo(operatorId)) {
+    private Pallet ensureOwnership(final Pallet pallet, final TenantId tenantId) {
+        if (!pallet.belongsTo(tenantId)) {
             throw new PalletNotFoundException("Pallet " + pallet.getPalletId().value() + " not found");
         }
         return pallet;

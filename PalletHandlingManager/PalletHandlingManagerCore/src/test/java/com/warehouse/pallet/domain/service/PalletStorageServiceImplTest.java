@@ -10,7 +10,7 @@ import com.warehouse.pallet.domain.exception.PalletNotFoundException;
 import com.warehouse.pallet.domain.exception.ShipmentAlreadyOnPalletException;
 import com.warehouse.pallet.domain.model.Pallet;
 import com.warehouse.pallet.domain.port.secondary.PalletRepository;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 import com.warehouse.pallet.domain.vo.TrackingNumber;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 
 class PalletStorageServiceImplTest {
 
-    private static final OperatorId OPERATOR_ID = new OperatorId(1L);
+    private static final TenantId TENANT_ID = new TenantId(1L);
 
     private PalletRepository palletRepository;
     private PalletTrackingNumberGenerator trackingNumberGenerator;
@@ -64,7 +64,7 @@ class PalletStorageServiceImplTest {
         when(this.palletRepository.findActivePalletIdContaining(any())).thenReturn(Optional.empty());
 
         final Pallet pallet = this.palletStorageService.createPalletWithShipments(new PalletId("p1"),
-                new TrackingNumber("PAL1"), OPERATOR_ID, new DepartmentId(10L), Set.of(new ShipmentId(1L)));
+                new TrackingNumber("PAL1"), TENANT_ID, new DepartmentId(10L), Set.of(new ShipmentId(1L)));
 
         assertThat(pallet.getPalletStatus()).isEqualTo(PalletStatus.READY);
         assertThat(pallet.getOriginDepartmentId()).isEqualTo(new DepartmentId(10L));
@@ -77,14 +77,14 @@ class PalletStorageServiceImplTest {
                 .thenReturn(Optional.of(new PalletId("other")));
 
         assertThatThrownBy(() -> this.palletStorageService.createPalletWithShipments(new PalletId("p1"),
-                new TrackingNumber("PAL1"), OPERATOR_ID, new DepartmentId(10L), Set.of(new ShipmentId(1L))))
+                new TrackingNumber("PAL1"), TENANT_ID, new DepartmentId(10L), Set.of(new ShipmentId(1L))))
                 .isInstanceOf(ShipmentAlreadyOnPalletException.class);
         verify(this.palletRepository, never()).createOrUpdate(any());
     }
 
     @Test
     void shouldAllowAddingShipmentAlreadyOnSamePallet() {
-        final Pallet pallet = Pallet.withShipments(new PalletId("p1"), new TrackingNumber("PAL1"), OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(new PalletId("p1"), new TrackingNumber("PAL1"), TENANT_ID,
                 List.of(new ShipmentId(1L)));
         when(this.palletRepository.findById(new PalletId("p1"))).thenReturn(pallet);
         when(this.palletRepository.findActivePalletIdContaining(new ShipmentId(1L)))
@@ -105,7 +105,7 @@ class PalletStorageServiceImplTest {
 
     @Test
     void shouldKeepPalletLoadedWhenLoadedAgain() {
-        final Pallet pallet = Pallet.withShipments(new PalletId("p1"), new TrackingNumber("PAL1"), OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(new PalletId("p1"), new TrackingNumber("PAL1"), TENANT_ID,
                 List.of(new ShipmentId(1L)));
         pallet.markLoaded();
         when(this.palletRepository.findById(new PalletId("p1"))).thenReturn(pallet);
@@ -117,7 +117,7 @@ class PalletStorageServiceImplTest {
 
     @Test
     void shouldChangeWeightsAndReevaluateReadiness() {
-        final Pallet pallet = Pallet.withShipments(new PalletId("p1"), new TrackingNumber("PAL1"), OPERATOR_ID,
+        final Pallet pallet = Pallet.withShipments(new PalletId("p1"), new TrackingNumber("PAL1"), TENANT_ID,
                 List.of(new ShipmentId(1L)));
         when(this.palletRepository.findById(new PalletId("p1"))).thenReturn(pallet);
 
@@ -130,7 +130,7 @@ class PalletStorageServiceImplTest {
 
     @Test
     void shouldChangeDepartments() {
-        final Pallet pallet = Pallet.empty(new PalletId("p1"), new TrackingNumber("PAL1"), OPERATOR_ID);
+        final Pallet pallet = Pallet.empty(new PalletId("p1"), new TrackingNumber("PAL1"), TENANT_ID);
         when(this.palletRepository.findById(new PalletId("p1"))).thenReturn(pallet);
 
         final Pallet changed = this.palletStorageService.changeDepartments(new PalletId("p1"),

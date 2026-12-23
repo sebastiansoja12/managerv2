@@ -39,7 +39,7 @@ public final class PalletApiMapper {
         return new PalletApi(
                 pallet.getPalletId().value(),
                 pallet.getTrackingNumber() == null ? null : pallet.getTrackingNumber().value(),
-                pallet.getOperatorId() == null ? null : pallet.getOperatorId().value(),
+                pallet.getTenantId() == null ? null : pallet.getTenantId().value(),
                 pallet.getPalletStatus().name(),
                 pallet.getStorageStatus().name(),
                 shipmentIds,

@@ -40,18 +40,18 @@ public class PalletScanPortImpl implements PalletScanPort {
     private final ShipmentServicePort shipmentServicePort;
     private final PalletTransportService palletTransportService;
     private final DomainEventPublisher domainEventPublisher;
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     public PalletScanPortImpl(final PalletHandlingManagerServicePort palletHandlingManagerServicePort,
                               final ShipmentServicePort shipmentServicePort,
                               final PalletTransportService palletTransportService,
                               final DomainEventPublisher domainEventPublisher,
-                              final TenantContextProvider operatorContextProvider) {
+                              final TenantContextProvider tenantContextProvider) {
         this.palletHandlingManagerServicePort = palletHandlingManagerServicePort;
         this.shipmentServicePort = shipmentServicePort;
         this.palletTransportService = palletTransportService;
         this.domainEventPublisher = domainEventPublisher;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
@@ -121,7 +121,7 @@ public class PalletScanPortImpl implements PalletScanPort {
             log.info("Pallet {} already unloaded", current.trackingNumber().value());
             return PalletUnloadResult.alreadyUnloaded(this.palletTransportService.withTransport(current));
         }
-        final DepartmentId unloadDepartmentId = this.operatorContextProvider.currentContext()
+        final DepartmentId unloadDepartmentId = this.tenantContextProvider.currentContext()
                 .map(TenantDetails::departmentId)
                 .orElse(current.destinationDepartmentId());
         PalletTransportPolicy.ensureUnloadable(current, unloadDepartmentId, missingShipmentIds);

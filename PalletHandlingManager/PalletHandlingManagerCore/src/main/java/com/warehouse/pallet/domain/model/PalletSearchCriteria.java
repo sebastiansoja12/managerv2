@@ -1,9 +1,9 @@
 package com.warehouse.pallet.domain.model;
 
 import com.warehouse.pallet.domain.enumeration.PalletStatus;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 
-public record PalletSearchCriteria(OperatorId operatorId, PalletStatus palletStatus, boolean onlyEmpty,
+public record PalletSearchCriteria(TenantId tenantId, PalletStatus palletStatus, boolean onlyEmpty,
                                    int page, int size) {
 
     public PalletSearchCriteria {
