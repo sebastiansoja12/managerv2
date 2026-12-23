@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-class OperatorSubscriptionArchitectureTest {
+class TenantSubscriptionArchitectureTest {
 
     private static final JavaClasses SUBSCRIPTION_CLASSES = new ClassFileImporter()
             .withImportOption(new ImportOption.DoNotIncludeTests())
@@ -22,7 +22,7 @@ class OperatorSubscriptionArchitectureTest {
                         "com.warehouse.organisationstructure.subscription.application..",
                         "com.warehouse.organisationstructure.subscription.infrastructure..",
                         "com.warehouse.organisationstructure.subscription.configuration..", "com.warehouse.auth..",
-                        "com.warehouse.organisationstructure.api..", "com.warehouse.organisationstructure.operator..",
+                        "com.warehouse.organisationstructure.api..", "com.warehouse.organisationstructure.tenant..",
                         "org.springframework..", "jakarta.persistence..", "jakarta.validation..", "com.fasterxml.jackson..")
                 .check(SUBSCRIPTION_CLASSES);
     }
@@ -33,7 +33,7 @@ class OperatorSubscriptionArchitectureTest {
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "com.warehouse.organisationstructure.subscription.infrastructure..",
                         "com.warehouse.organisationstructure.subscription.configuration..", "com.warehouse.auth..",
-                        "com.warehouse.organisationstructure.api..", "com.warehouse.organisationstructure.operator..",
+                        "com.warehouse.organisationstructure.api..", "com.warehouse.organisationstructure.tenant..",
                         "org.springframework..", "jakarta.persistence..")
                 .check(SUBSCRIPTION_CLASSES);
     }
@@ -48,10 +48,10 @@ class OperatorSubscriptionArchitectureTest {
     }
 
     @Test
-    void shouldNotUseOperatorContextInternals() {
+    void shouldNotUseTenantContextInternals() {
         noClasses().should().dependOnClassesThat().resideInAnyPackage(
-                        "com.warehouse.organisationstructure.operator..",
-                        "com.warehouse.organisationstructure.operatorconfiguration..")
+                        "com.warehouse.organisationstructure.tenant..",
+                        "com.warehouse.organisationstructure.tenantconfiguration..")
                 .check(SUBSCRIPTION_CLASSES);
     }
 
@@ -63,8 +63,8 @@ class OperatorSubscriptionArchitectureTest {
                         javaClass -> javaClass.getPackageName()
                                 .equals("com.warehouse.organisationstructure.subscription.application.port.secondary")))
                 .check(SUBSCRIPTION_CLASSES);
-        classes().that().haveSimpleName("OperatorSubscriptionRepositoryImpl")
-                .should().implement("com.warehouse.organisationstructure.subscription.application.port.secondary.OperatorSubscriptionRepository")
+        classes().that().haveSimpleName("TenantSubscriptionRepositoryImpl")
+                .should().implement("com.warehouse.organisationstructure.subscription.application.port.secondary.TenantSubscriptionRepository")
                 .check(SUBSCRIPTION_CLASSES);
     }
 }

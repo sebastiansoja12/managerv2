@@ -59,7 +59,7 @@ class OrganizationChatArchitectureTest {
     }
 
     @Test
-    void shouldUseOperatorFilteredPersistenceForChatEntities() {
+    void shouldUseTenantFilteredPersistenceForChatEntities() {
         classes().that().resideInAPackage("com.warehouse.chat.infrastructure.adapter.secondary")
                 .and().haveSimpleNameEndingWith("Entity")
                 .should().beAssignableTo(BelongsToTenant.class)

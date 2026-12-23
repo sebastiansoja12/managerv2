@@ -8,9 +8,9 @@ import org.opentest4j.AssertionFailedError;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPortImpl;
+import com.warehouse.organisationstructure.tenantconfiguration.application.port.primary.TenantConfigurationPortImpl;
 import com.warehouse.eventoutbox.consumption.IntegrationEventRetryTopics;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.ShipmentLimits;
+import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.ShipmentLimits;
 
 class GenericDynamicTestUtilsTest {
 
@@ -32,7 +32,7 @@ class GenericDynamicTestUtilsTest {
 
     @Test
     void shouldReportDependencyToSubpackageOfNotAllowedPackage() {
-        final JavaClass javaClass = new ClassFileImporter().importClass(OperatorConfigurationPortImpl.class);
+        final JavaClass javaClass = new ClassFileImporter().importClass(TenantConfigurationPortImpl.class);
 
         assertThrows(AssertionFailedError.class, () -> GenericDynamicTestUtils
                 .classShouldNotHaveDependenciesToPackage(javaClass, "org.springframework").getExecutable().execute());
