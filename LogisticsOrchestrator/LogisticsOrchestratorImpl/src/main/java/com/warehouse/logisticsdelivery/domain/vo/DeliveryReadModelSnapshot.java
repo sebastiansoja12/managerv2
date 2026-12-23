@@ -4,8 +4,10 @@ import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
+import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryStepOutcome;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryTargetType;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
 
@@ -27,6 +29,9 @@ public record DeliveryReadModelSnapshot(DeliveryId deliveryId,
                                         int stepCount,
                                         LocalDateTime createdAt,
                                         LocalDateTime deliveredAt,
+                                        SupplierId supplierId,
+                                        DeliveryStatus lastStepStatus,
+                                        DeliveryStepOutcome lastStepOutcome,
                                         Instant occurredAt) {
 
     public DeliveryReadModelSnapshot {
@@ -38,6 +43,8 @@ public record DeliveryReadModelSnapshot(DeliveryId deliveryId,
         this(delivery.deliveryId(), delivery.shipmentId(), delivery.target().type(), delivery.target().id(),
                 delivery.type(), delivery.deliveryStatus(), delivery.status(), delivery.originDepartmentId(),
                 delivery.destinationDepartmentId(), delivery.currentDepartmentId(), delivery.method(),
-                delivery.deliverySteps().size(), delivery.createdAt(), delivery.deliveredAt(), occurredAt);
+                delivery.deliverySteps().size(), delivery.createdAt(), delivery.deliveredAt(), delivery.supplierId(),
+                delivery.deliverySteps().isEmpty() ? null : delivery.deliverySteps().getLast().deliveryStatus(),
+                delivery.deliverySteps().isEmpty() ? null : delivery.deliverySteps().getLast().outcome(), occurredAt);
     }
 }

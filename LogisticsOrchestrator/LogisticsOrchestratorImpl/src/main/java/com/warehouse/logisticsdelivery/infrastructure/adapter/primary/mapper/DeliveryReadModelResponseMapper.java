@@ -35,6 +35,8 @@ public class DeliveryReadModelResponseMapper {
                 item.method() == null ? null : item.method().name(),
                 item.stepCount(),
                 item.createdAt(),
-                item.deliveredAt());
+                item.deliveredAt(),
+                item.supplierId() == null ? null : String.valueOf(item.supplierId().value()),
+                item.lastStepStatus() == null ? null : item.lastStepStatus().name());
     }
 }

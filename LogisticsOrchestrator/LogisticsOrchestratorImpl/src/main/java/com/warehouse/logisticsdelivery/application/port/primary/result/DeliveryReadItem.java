@@ -4,6 +4,7 @@ import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryTargetType;
@@ -24,5 +25,7 @@ public record DeliveryReadItem(DeliveryId deliveryId,
                                DeliveryMethod method,
                                int stepCount,
                                LocalDateTime createdAt,
-                               LocalDateTime deliveredAt) {
+                               LocalDateTime deliveredAt,
+                               SupplierId supplierId,
+                               DeliveryStatus lastStepStatus) {
 }

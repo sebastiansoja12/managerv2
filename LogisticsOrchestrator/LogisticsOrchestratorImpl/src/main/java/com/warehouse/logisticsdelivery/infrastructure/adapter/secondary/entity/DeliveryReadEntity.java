@@ -4,9 +4,11 @@ import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.model.BelongsToOperator;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
+import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryStepOutcome;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryTargetType;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
 import jakarta.persistence.*;
@@ -70,6 +72,18 @@ public class DeliveryReadEntity extends BelongsToOperator {
     @Column(name = "delivered_at")
     private LocalDateTime deliveredAt;
 
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "supplier_id"))
+    private SupplierId supplierId;
+
+    @Column(name = "last_step_status")
+    @Enumerated(EnumType.STRING)
+    private DeliveryStatus lastStepStatus;
+
+    @Column(name = "last_step_outcome")
+    @Enumerated(EnumType.STRING)
+    private DeliveryStepOutcome lastStepOutcome;
+
     @Column(name = "last_event_at")
     private Instant lastEventAt;
 
@@ -90,6 +104,9 @@ public class DeliveryReadEntity extends BelongsToOperator {
                                final Integer stepCount,
                                final LocalDateTime created,
                                final LocalDateTime deliveredAt,
+                               final SupplierId supplierId,
+                               final DeliveryStatus lastStepStatus,
+                               final DeliveryStepOutcome lastStepOutcome,
                                final Instant lastEventAt) {
         this.id = id;
         this.shipmentId = shipmentId;
@@ -105,6 +122,9 @@ public class DeliveryReadEntity extends BelongsToOperator {
         this.stepCount = stepCount;
         this.created = created;
         this.deliveredAt = deliveredAt;
+        this.supplierId = supplierId;
+        this.lastStepStatus = lastStepStatus;
+        this.lastStepOutcome = lastStepOutcome;
         this.lastEventAt = lastEventAt;
     }
 
@@ -126,6 +146,9 @@ public class DeliveryReadEntity extends BelongsToOperator {
     public Integer getStepCount() { return stepCount; }
     public LocalDateTime getCreated() { return created; }
     public LocalDateTime getDeliveredAt() { return deliveredAt; }
+    public SupplierId getSupplierId() { return supplierId; }
+    public DeliveryStatus getLastStepStatus() { return lastStepStatus; }
+    public DeliveryStepOutcome getLastStepOutcome() { return lastStepOutcome; }
 
     public static DeliveryReadEntityBuilder builder() {
         return new DeliveryReadEntityBuilder();
@@ -147,6 +170,9 @@ public class DeliveryReadEntity extends BelongsToOperator {
         private Integer stepCount;
         private LocalDateTime created;
         private LocalDateTime deliveredAt;
+        private SupplierId supplierId;
+        private DeliveryStatus lastStepStatus;
+        private DeliveryStepOutcome lastStepOutcome;
         private Instant lastEventAt;
 
         DeliveryReadEntityBuilder() {
@@ -222,13 +248,28 @@ public class DeliveryReadEntity extends BelongsToOperator {
             return this;
         }
 
+        public DeliveryReadEntityBuilder supplierId(final SupplierId supplierId) {
+            this.supplierId = supplierId;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder lastStepStatus(final DeliveryStatus lastStepStatus) {
+            this.lastStepStatus = lastStepStatus;
+            return this;
+        }
+
+        public DeliveryReadEntityBuilder lastStepOutcome(final DeliveryStepOutcome lastStepOutcome) {
+            this.lastStepOutcome = lastStepOutcome;
+            return this;
+        }
+
         public DeliveryReadEntityBuilder lastEventAt(final Instant lastEventAt) {
             this.lastEventAt = lastEventAt;
             return this;
         }
 
         public DeliveryReadEntity build() {
-            return new DeliveryReadEntity(id, shipmentId, targetType, targetId, type, deliveryStatus, status, originDepartmentId, destinationDepartmentId, currentDepartmentId, method, stepCount, created, deliveredAt, lastEventAt);
+            return new DeliveryReadEntity(id, shipmentId, targetType, targetId, type, deliveryStatus, status, originDepartmentId, destinationDepartmentId, currentDepartmentId, method, stepCount, created, deliveredAt, supplierId, lastStepStatus, lastStepOutcome, lastEventAt);
         }
     }
 }

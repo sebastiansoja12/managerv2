@@ -2,15 +2,20 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.repository.Criteria;
 import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.logisticsdelivery.application.port.primary.command.CourierWorkFilter;
 import com.warehouse.logisticsdelivery.application.port.primary.command.DeliveryReadFilter;
 import com.warehouse.logisticsdelivery.application.port.primary.command.DeliveryReadSortField;
 import com.warehouse.logisticsdelivery.application.port.primary.command.SearchDeliveriesCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadItem;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadPage;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryReadModelRepository;
+import com.warehouse.logisticsdelivery.domain.enumeration.CourierWorkState;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
+import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
+import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryStepOutcome;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryTargetType;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryReadModelSnapshot;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
@@ -115,6 +120,62 @@ public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelReposit
         final boolean hasNext = items.size() > command.size();
         return new DeliveryReadPage(hasNext ? items.subList(0, command.size()) : items, command.page(),
                 command.size(), hasNext);
+    }
+
+    @Override
+    public List<DeliveryReadItem> findCourierWork(final CourierWorkFilter filter) {
+        return courierWork(filter).list().stream()
+                .map(this.mapper::toItem)
+                .toList();
+    }
+
+    @Override
+    public DeliveryReadPage searchCourierWork(final CourierWorkFilter filter, final SupplierId supplierId,
+                                              final int page, final int size) {
+        final Criteria<DeliveryReadEntity> criteria = courierWork(filter);
+        if (supplierId == null) {
+            criteria.isNull("supplierId.value");
+        } else {
+            criteria.eq("supplierId.value", supplierId.value());
+        }
+        final CriteriaBuilder criteriaBuilder = criteria.getCriteriaBuilder();
+        final Root<DeliveryReadEntity> root = criteria.getRoot();
+        criteria.build().orderBy(criteriaBuilder.asc(root.get("created")),
+                criteriaBuilder.asc(root.get("id").get("id")));
+        final List<DeliveryReadItem> items = criteria
+                .firstResult(page * size)
+                .maxResults(size + 1)
+                .list().stream()
+                .map(this.mapper::toItem)
+                .toList();
+        final boolean hasNext = items.size() > size;
+        return new DeliveryReadPage(hasNext ? items.subList(0, size) : items, page, size, hasNext);
+    }
+
+    private Criteria<DeliveryReadEntity> courierWork(final CourierWorkFilter filter) {
+        final Criteria<DeliveryReadEntity> criteria = this.repository.createCriteria(DeliveryReadEntity.class)
+                .eq("currentDepartmentId.value", filter.departmentId().getValue());
+        final CriteriaBuilder criteriaBuilder = criteria.getCriteriaBuilder();
+        final Root<DeliveryReadEntity> root = criteria.getRoot();
+        criteria.and(criteriaBuilder.or(
+                criteriaBuilder.isNotNull(root.get("supplierId").get("value")),
+                criteriaBuilder.and(
+                        criteriaBuilder.equal(root.get("targetType"), DeliveryTargetType.SHIPMENT),
+                        criteriaBuilder.equal(root.get("method"), DeliveryMethod.COURIER),
+                        criteriaBuilder.equal(root.get("destinationDepartmentId").get("value"),
+                                filter.departmentId().getValue()))));
+        if (filter.state() == CourierWorkState.COMPLETED) {
+            return criteria.eq("status", DeliveryLifecycleStatus.COMPLETED)
+                    .ge("deliveredAt", filter.day().atStartOfDay())
+                    .lt("deliveredAt", filter.day().plusDays(1).atStartOfDay());
+        }
+        criteria.in("status", List.of(DeliveryLifecycleStatus.CREATED, DeliveryLifecycleStatus.MODIFIED));
+        if (filter.state() == CourierWorkState.FAILED) {
+            return criteria.eq("lastStepOutcome", DeliveryStepOutcome.FAILED);
+        }
+        return criteria.and(criteriaBuilder.or(
+                criteriaBuilder.isNull(root.get("lastStepOutcome")),
+                criteriaBuilder.notEqual(root.get("lastStepOutcome"), DeliveryStepOutcome.FAILED)));
     }
 
     private List<DeliveryLifecycleStatus> hiddenStatuses(final DeliveryReadFilter filter) {

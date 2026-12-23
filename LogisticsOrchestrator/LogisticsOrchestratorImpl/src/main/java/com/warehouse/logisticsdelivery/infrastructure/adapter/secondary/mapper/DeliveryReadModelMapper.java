@@ -22,6 +22,9 @@ public class DeliveryReadModelMapper {
                 .stepCount(delivery.stepCount())
                 .created(delivery.createdAt())
                 .deliveredAt(delivery.deliveredAt())
+                .supplierId(delivery.supplierId())
+                .lastStepStatus(delivery.lastStepStatus())
+                .lastStepOutcome(delivery.lastStepOutcome())
                 .lastEventAt(delivery.occurredAt())
                 .build();
     }
@@ -31,6 +34,7 @@ public class DeliveryReadModelMapper {
                 entity.getTargetId(), entity.getType(), entity.getDeliveryStatus(), entity.getStatus(),
                 entity.getOriginDepartmentId(), entity.getDestinationDepartmentId(), entity.getCurrentDepartmentId(),
                 entity.getMethod(),
-                entity.getStepCount(), entity.getCreated(), entity.getDeliveredAt());
+                entity.getStepCount(), entity.getCreated(), entity.getDeliveredAt(), entity.getSupplierId(),
+                entity.getLastStepStatus());
     }
 }

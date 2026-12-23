@@ -79,6 +79,12 @@ public class DeliveryConfiguration {
     }
 
     @Bean
+    public CourierWorkPort courierWorkPort(final DeliveryReadModelRepository deliveryReadModelRepository) {
+        return new CourierWorkPortImpl(deliveryReadModelRepository,
+                new CourierWorkCalculator(deliveryReadModelRepository), Clock.systemDefaultZone());
+    }
+
+    @Bean
     public DeliveryReadModelRebuildApiService deliveryReadModelRebuildApiService(
             final DeliveryReadModelPort deliveryReadModelPort,
             final OperatorContext operatorContext) {

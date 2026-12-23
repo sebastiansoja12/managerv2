@@ -16,5 +16,7 @@ public record DeliveryReadItemResponseDto(String id,
                                           String method,
                                           int stepCount,
                                           LocalDateTime createdAt,
-                                          LocalDateTime deliveredAt) {
+                                          LocalDateTime deliveredAt,
+                                          String supplierId,
+                                          String lastStepStatus) {
 }

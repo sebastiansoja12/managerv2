@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-23-delivery-rd-courier-work" author="s-soja">
+        <addColumn tableName="delivery_rd">
+            <column name="supplier_id" type="BIGINT"/>
+            <column name="last_step_status" type="VARCHAR(32)"/>
+            <column name="last_step_outcome" type="VARCHAR(32)"/>
+        </addColumn>
+        <sql>UPDATE delivery_rd rd
+             SET supplier_id = (SELECT d.supplier_id FROM delivery d WHERE d.id = rd.id),
+                 last_step_status = (SELECT step.delivery_status
+                                     FROM delivery_step step
+                                     WHERE step.delivery_id = rd.id
+                                     ORDER BY step.step_number DESC
+                                     LIMIT 1),
+                 last_step_outcome = (SELECT step.outcome
+                                      FROM delivery_step step
+                                      WHERE step.delivery_id = rd.id
+                                      ORDER BY step.step_number DESC
+                                      LIMIT 1)</sql>
+        <createIndex tableName="delivery_rd" indexName="idx_delivery_rd_courier_work">
+            <column name="operator_id"/>
+            <column name="current_department_id"/>
+            <column name="supplier_id"/>
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
