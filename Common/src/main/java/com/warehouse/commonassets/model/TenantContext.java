@@ -3,6 +3,6 @@ package com.warehouse.commonassets.model;
 import com.warehouse.commonassets.identificator.TenantId;
 
 public interface TenantContext {
-    TenantId operatorId();
-    void assignOperator(final TenantId operatorId);
+    TenantId tenantId();
+    void assignTenant(final TenantId tenantId);
 }

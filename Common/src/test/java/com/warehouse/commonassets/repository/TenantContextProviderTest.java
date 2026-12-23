@@ -14,13 +14,13 @@ class TenantContextProviderTest {
 
     @Test
     void shouldReturnIdentifiersFromCurrentContext() {
-        final TenantId operatorId = TenantId.of(1L);
+        final TenantId tenantId = TenantId.of(1L);
         final UserId userId = new UserId(2L);
         final DepartmentId departmentId = new DepartmentId(3L);
         final TenantContextProvider provider = () -> Optional.of(
-                new TenantDetails(operatorId, userId, departmentId));
+                new TenantDetails(tenantId, userId, departmentId));
 
-        assertEquals(operatorId, provider.currentOperatorId());
+        assertEquals(tenantId, provider.currentTenantId());
         assertEquals(userId, provider.currentUserId());
         assertEquals(departmentId, provider.currentDepartmentId());
     }
@@ -29,8 +29,8 @@ class TenantContextProviderTest {
     void shouldThrowWhenCurrentContextIsMissing() {
         final TenantContextProvider provider = Optional::empty;
 
-        assertEquals("Operator context is required",
-                assertThrows(IllegalStateException.class, provider::currentOperatorId).getMessage());
+        assertEquals("Tenant context is required",
+                assertThrows(IllegalStateException.class, provider::currentTenantId).getMessage());
         assertEquals("User context is required",
                 assertThrows(IllegalStateException.class, provider::currentUserId).getMessage());
         assertEquals("Department context is required",
@@ -41,7 +41,7 @@ class TenantContextProviderTest {
     void shouldThrowWhenIdentifierIsMissingFromCurrentContext() {
         final TenantContextProvider provider = () -> Optional.of(new TenantDetails(null, null, null));
 
-        assertThrows(IllegalStateException.class, provider::currentOperatorId);
+        assertThrows(IllegalStateException.class, provider::currentTenantId);
         assertThrows(IllegalStateException.class, provider::currentUserId);
         assertThrows(IllegalStateException.class, provider::currentDepartmentId);
     }

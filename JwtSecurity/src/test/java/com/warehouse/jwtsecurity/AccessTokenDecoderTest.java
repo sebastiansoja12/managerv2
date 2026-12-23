@@ -31,8 +31,8 @@ class AccessTokenDecoderTest {
     private final AccessTokenDecoder accessTokenDecoder = new AccessTokenDecoder(PROPERTIES);
 
     @Test
-    void shouldExtractUserOperatorDepartmentAndSubject() {
-        final String token = token(Map.of("userId", 5, "operatorId", 7, "departmentId", "11", "tokenType", "access"));
+    void shouldExtractUserTenantDepartmentAndSubject() {
+        final String token = token(Map.of("userId", 5, "tenantId", 7, "departmentId", "11", "tokenType", "access"));
 
         final AccessTokenClaims claims = this.accessTokenDecoder.decode(token);
 
@@ -41,17 +41,17 @@ class AccessTokenDecoderTest {
     }
 
     @Test
-    void shouldAcceptSnakeCaseOperatorAndDepartmentClaims() {
-        final String token = token(Map.of("userId", 5, "operator_id", 7, "department_id", 11, "tokenType", "access"));
+    void shouldAcceptSnakeCaseTenantAndDepartmentClaims() {
+        final String token = token(Map.of("userId", 5, "tenant_id", 7, "department_id", 11, "tokenType", "access"));
 
         final AccessTokenClaims claims = this.accessTokenDecoder.decode(token);
 
-        assertThat(claims.operatorId()).isEqualTo(new TenantId(7L));
+        assertThat(claims.tenantId()).isEqualTo(new TenantId(7L));
         assertThat(claims.departmentId()).isEqualTo(new DepartmentId(11L));
     }
 
     @Test
-    void shouldRejectTokenWithoutOperator() {
+    void shouldRejectTokenWithoutTenant() {
         final String token = token(Map.of("userId", 5, "departmentId", 11, "tokenType", "access"));
 
         assertThatThrownBy(() -> this.accessTokenDecoder.decode(token)).isInstanceOf(IllegalArgumentException.class);
@@ -59,7 +59,7 @@ class AccessTokenDecoderTest {
 
     @Test
     void shouldRejectRefreshToken() {
-        final String token = token(Map.of("userId", 5, "operatorId", 7, "departmentId", 11, "tokenType", "refresh"));
+        final String token = token(Map.of("userId", 5, "tenantId", 7, "departmentId", 11, "tokenType", "refresh"));
 
         assertThatThrownBy(() -> this.accessTokenDecoder.decode(token)).isInstanceOf(JwtException.class);
     }
@@ -68,7 +68,7 @@ class AccessTokenDecoderTest {
     void shouldRejectTokenSignedWithSharedSecret() {
         final String forgedToken = Jwts.builder()
                 .claim("userId", 5)
-                .claim("operatorId", 7)
+                .claim("tenantId", 7)
                 .claim("departmentId", 11)
                 .claim("tokenType", "access")
                 .setIssuer("manager-v2")

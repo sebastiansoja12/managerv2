@@ -6,13 +6,13 @@ import com.warehouse.commonassets.identificator.UserId;
 
 public interface TenantAwareEvent {
 
-    TenantId operatorId();
+    TenantId tenantId();
 
     DepartmentId departmentId();
 
     UserId userId();
 
-    void assignOperatorId(final TenantId operatorId);
+    void assignTenantId(final TenantId tenantId);
 
-    void assignOperatorContext(final TenantId operatorId, final UserId userId, final DepartmentId departmentId);
+    void assignTenantContext(final TenantId tenantId, final UserId userId, final DepartmentId departmentId);
 }

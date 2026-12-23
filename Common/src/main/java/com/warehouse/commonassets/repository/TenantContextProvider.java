@@ -10,9 +10,9 @@ public interface TenantContextProvider {
 
     Optional<TenantDetails> currentContext();
 
-    default TenantId currentOperatorId() {
-        return currentContext().map(TenantDetails::operatorId)
-                .orElseThrow(() -> new IllegalStateException("Operator context is required"));
+    default TenantId currentTenantId() {
+        return currentContext().map(TenantDetails::tenantId)
+                .orElseThrow(() -> new IllegalStateException("Tenant context is required"));
     }
 
     default UserId currentUserId() {

@@ -39,7 +39,7 @@ class EventMetadataArgumentResolverTest {
                 .setHeader("ce_source", bytes("manager-application"))
                 .setHeader("ce_subject", bytes("SH-1"))
                 .setHeader("eventVersion", bytes("2"))
-                .setHeader("operatorId", bytes("7"))
+                .setHeader("tenantId", bytes("7"))
                 .setHeader("userId", bytes("11"))
                 .setHeader("departmentId", "13")
                 .setHeader("traceparent", bytes("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"))
@@ -48,7 +48,7 @@ class EventMetadataArgumentResolverTest {
         final EventMetadata metadata = (EventMetadata) this.resolver.resolveArgument(parameter(1), message);
 
         assertThat(metadata).isEqualTo(new EventMetadata(new EventId(EVENT_ID), "shipment.created", 2, OCCURRED_AT,
-                "manager-application", "SH-1", Map.of("operatorId", "7", "userId", "11", "departmentId", "13")));
+                "manager-application", "SH-1", Map.of("tenantId", "7", "userId", "11", "departmentId", "13")));
     }
 
     @Test

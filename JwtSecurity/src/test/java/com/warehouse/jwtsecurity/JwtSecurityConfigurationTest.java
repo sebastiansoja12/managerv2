@@ -97,7 +97,7 @@ class JwtSecurityConfigurationTest {
     private static String accessToken() {
         return Jwts.builder()
                 .claim("userId", 5)
-                .claim("operatorId", 7)
+                .claim("tenantId", 7)
                 .claim("departmentId", 11)
                 .claim("tokenType", "access")
                 .setSubject("warehouse.user")

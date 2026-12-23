@@ -14,16 +14,16 @@ import jakarta.persistence.MappedSuperclass;
 public abstract class BelongsToTenant implements TenantContext {
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "operator_id"))
-    private TenantId operatorId;
+    @AttributeOverride(name = "value", column = @Column(name = "tenant_id"))
+    private TenantId tenantId;
 
     @Override
-    public TenantId operatorId() {
-        return operatorId;
+    public TenantId tenantId() {
+        return tenantId;
     }
 
     @Override
-    public void assignOperator(final TenantId operatorId) {
-        this.operatorId = operatorId;
+    public void assignTenant(final TenantId tenantId) {
+        this.tenantId = tenantId;
     }
 }

@@ -5,5 +5,5 @@ import com.warehouse.jwtsecurity.identificator.TenantId;
 import com.warehouse.jwtsecurity.identificator.UserId;
 import com.warehouse.jwtsecurity.identificator.Username;
 
-public record AccessTokenClaims(UserId userId, TenantId operatorId, DepartmentId departmentId, Username username) {
+public record AccessTokenClaims(UserId userId, TenantId tenantId, DepartmentId departmentId, Username username) {
 }

@@ -28,7 +28,7 @@ public class AccessTokenDecoder {
         final Claims claims = this.jwtParser.parseClaimsJws(token).getBody();
         return new AccessTokenClaims(
                 new UserId(extractRequiredLongClaim(claims, "userId")),
-                new TenantId(extractRequiredLongClaim(claims, "operatorId", "operator_id")),
+                new TenantId(extractRequiredLongClaim(claims, "tenantId", "tenant_id")),
                 new DepartmentId(extractRequiredLongClaim(claims, "departmentId", "department_id")),
                 new Username(claims.getSubject()));
     }

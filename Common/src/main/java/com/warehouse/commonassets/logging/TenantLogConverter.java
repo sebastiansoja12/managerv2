@@ -6,11 +6,11 @@ public class TenantLogConverter extends SecurityContextLogConverter {
 
     @Override
     protected String fromToken(final UsernameTenantPasswordAuthenticationToken token) {
-        return token.getOperatorId() == null ? NOT_AVAILABLE : String.valueOf(token.getOperatorId().value());
+        return token.getTenantId() == null ? NOT_AVAILABLE : String.valueOf(token.getTenantId().value());
     }
 
     @Override
     protected String mdcKey() {
-        return "operator";
+        return "tenant";
     }
 }

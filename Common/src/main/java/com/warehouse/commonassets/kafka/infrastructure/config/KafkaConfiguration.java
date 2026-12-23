@@ -50,9 +50,9 @@ public class KafkaConfiguration {
     }
 
     @Bean
-    public KafkaTenantContextRecordInterceptor kafkaOperatorContextRecordInterceptor(
-            final TenantContext operatorContext) {
-        return new KafkaTenantContextRecordInterceptor(operatorContext);
+    public KafkaTenantContextRecordInterceptor kafkaTenantContextRecordInterceptor(
+            final TenantContext tenantContext) {
+        return new KafkaTenantContextRecordInterceptor(tenantContext);
     }
 
     @Bean
@@ -101,14 +101,14 @@ public class KafkaConfiguration {
     public ConcurrentKafkaListenerContainerFactory<String, String> kafkaListenerContainerFactory(
             final ConsumerFactory<String, String> consumerFactory,
             final RecordMessageConverter kafkaRecordMessageConverter,
-            final KafkaTenantContextRecordInterceptor kafkaOperatorContextRecordInterceptor,
+            final KafkaTenantContextRecordInterceptor kafkaTenantContextRecordInterceptor,
             @Qualifier("kafkaErrorHandler") final DefaultErrorHandler errorHandler,
             @Value("${spring.kafka.listener.observation-enabled:false}") final boolean observationEnabled) {
         final ConcurrentKafkaListenerContainerFactory<String, String> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory);
         factory.setRecordMessageConverter(kafkaRecordMessageConverter);
-        factory.setRecordInterceptor(kafkaOperatorContextRecordInterceptor);
+        factory.setRecordInterceptor(kafkaTenantContextRecordInterceptor);
         factory.setCommonErrorHandler(errorHandler);
         factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.RECORD);
         factory.getContainerProperties().setDeliveryAttemptHeader(true);

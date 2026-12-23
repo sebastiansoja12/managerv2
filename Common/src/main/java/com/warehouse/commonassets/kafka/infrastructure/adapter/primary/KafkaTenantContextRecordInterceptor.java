@@ -15,28 +15,28 @@ import java.util.Optional;
 
 public class KafkaTenantContextRecordInterceptor implements RecordInterceptor<String, String> {
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
-    public KafkaTenantContextRecordInterceptor(final TenantContext operatorContext) {
-        this.operatorContext = operatorContext;
+    public KafkaTenantContextRecordInterceptor(final TenantContext tenantContext) {
+        this.tenantContext = tenantContext;
     }
 
     @Override
     public ConsumerRecord<String, String> intercept(final ConsumerRecord<String, String> record,
                                                    final Consumer<String, String> consumer) {
-        final Optional<TenantId> operatorId = operatorId(record);
+        final Optional<TenantId> tenantId = tenantId(record);
         final Optional<UserId> userId = userId(record);
         final Optional<DepartmentId> departmentId = departmentId(record);
-        if (operatorId.isEmpty()) {
+        if (tenantId.isEmpty()) {
             if (userId.isPresent() || departmentId.isPresent()) {
                 throw new IllegalStateException("Kafka record " + coordinates(record)
-                        + " has user or department headers without " + KafkaEventHeaders.OPERATOR_ID);
+                        + " has user or department headers without " + KafkaEventHeaders.TENANT_ID);
             }
-            this.operatorContext.clear();
+            this.tenantContext.clear();
             return record;
         }
-        this.operatorContext.assignOperatorContext(
-                operatorId.get(),
+        this.tenantContext.assignTenantContext(
+                tenantId.get(),
                 userId.orElse(null),
                 departmentId.orElse(null));
         return record;
@@ -45,11 +45,11 @@ public class KafkaTenantContextRecordInterceptor implements RecordInterceptor<St
     @Override
     public void afterRecord(final ConsumerRecord<String, String> record,
                             final Consumer<String, String> consumer) {
-        this.operatorContext.clear();
+        this.tenantContext.clear();
     }
 
-    private Optional<TenantId> operatorId(final ConsumerRecord<String, String> record) {
-        return identifier(record, KafkaEventHeaders.OPERATOR_ID).map(TenantId::of);
+    private Optional<TenantId> tenantId(final ConsumerRecord<String, String> record) {
+        return identifier(record, KafkaEventHeaders.TENANT_ID).map(TenantId::of);
     }
 
     private Optional<UserId> userId(final ConsumerRecord<String, String> record) {

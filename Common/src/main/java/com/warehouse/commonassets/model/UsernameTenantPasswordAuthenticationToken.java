@@ -9,25 +9,25 @@ import java.util.Collection;
 
 public class UsernameTenantPasswordAuthenticationToken extends UsernamePasswordAuthenticationToken {
     
-    private final TenantId operatorId;
+    private final TenantId tenantId;
 
     private final DepartmentId departmentId;
     
-	public UsernameTenantPasswordAuthenticationToken(final Object principal, final Object operatorId,
+	public UsernameTenantPasswordAuthenticationToken(final Object principal, final Object tenantId,
 			final Object credentials, final Collection<? extends GrantedAuthority> authorities) {
-        this(principal, operatorId, null, credentials, authorities);
+        this(principal, tenantId, null, credentials, authorities);
     }
 
-	public UsernameTenantPasswordAuthenticationToken(final Object principal, final Object operatorId,
+	public UsernameTenantPasswordAuthenticationToken(final Object principal, final Object tenantId,
 			final DepartmentId departmentId, final Object credentials,
 			final Collection<? extends GrantedAuthority> authorities) {
         super(principal, credentials, authorities);
-        this.operatorId = (TenantId) operatorId;
+        this.tenantId = (TenantId) tenantId;
         this.departmentId = departmentId;
     }
     
-    public TenantId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public DepartmentId getDepartmentId() {

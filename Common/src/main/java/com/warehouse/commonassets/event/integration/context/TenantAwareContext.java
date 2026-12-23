@@ -11,24 +11,24 @@ public abstract class TenantAwareContext implements TenantAwareEvent {
     private UserId userId;
     @JsonProperty("departmentId")
     private DepartmentId departmentId;
-    @JsonProperty("operatorId")
-    private TenantId operatorId;
+    @JsonProperty("tenantId")
+    private TenantId tenantId;
 
     protected TenantAwareContext() {
     }
 
     @Override
-    public void assignOperatorContext(final TenantId operatorId,
+    public void assignTenantContext(final TenantId tenantId,
                                       final UserId userId,
                                       final DepartmentId departmentId) {
         this.userId = userId;
         this.departmentId = departmentId;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
     }
 
     @Override
-    public void assignOperatorId(final TenantId operatorId) {
-        this.operatorId = operatorId;
+    public void assignTenantId(final TenantId tenantId) {
+        this.tenantId = tenantId;
     }
 
     @Override
@@ -42,7 +42,7 @@ public abstract class TenantAwareContext implements TenantAwareEvent {
     }
 
     @Override
-    public TenantId operatorId() {
-        return operatorId;
+    public TenantId tenantId() {
+        return tenantId;
     }
 }
