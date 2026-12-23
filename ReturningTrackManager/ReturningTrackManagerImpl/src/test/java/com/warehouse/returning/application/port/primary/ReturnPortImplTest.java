@@ -30,7 +30,7 @@ import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
 import com.warehouse.returning.domain.service.ReturnPackageIdGenerator;
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ProcessId;
 import com.warehouse.returning.domain.vo.ProcessReturn;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
@@ -96,7 +96,7 @@ class ReturnPortImplTest {
     }
 
     private ReturnRequest request(final ShipmentId... shipmentIds) {
-        return new ReturnRequest(new DepartmentId(1L), new UserId(2L), new OperatorId(7L), List.of(shipmentIds)
+        return new ReturnRequest(new DepartmentId(1L), new UserId(2L), new TenantId(7L), List.of(shipmentIds)
                 .stream()
                 .map(shipmentId -> new ReturnPackageRequest(new DepartmentId(3L), "Damaged parcel", shipmentId,
                         new ShipmentId(shipmentId.value() + 1000L), new UserId(11L), ReasonCode.DAMAGED))

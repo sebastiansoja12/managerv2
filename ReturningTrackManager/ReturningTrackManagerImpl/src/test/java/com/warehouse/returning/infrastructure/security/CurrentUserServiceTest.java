@@ -8,7 +8,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.returning.AuthenticatedCaller;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 
 class CurrentUserServiceTest {
 
@@ -20,25 +20,25 @@ class CurrentUserServiceTest {
     }
 
     @Test
-    void shouldReadOperatorAndAccessTokenFromSecurityContext() {
-        AuthenticatedCaller.authenticate(new OperatorId(7L));
+    void shouldReadTenantAndAccessTokenFromSecurityContext() {
+        AuthenticatedCaller.authenticate(new TenantId(7L));
 
-        assertThat(currentUserService.currentOperatorId()).isEqualTo(new OperatorId(7L));
+        assertThat(currentUserService.currentTenantId()).isEqualTo(new TenantId(7L));
         assertThat(currentUserService.accessToken()).contains(AuthenticatedCaller.ACCESS_TOKEN);
     }
 
     @Test
-    void shouldRejectOperatorLookupWithoutAuthentication() {
-        assertThatThrownBy(currentUserService::currentOperatorId)
-                .isInstanceOf(IllegalArgumentException.class).hasMessage("Operator ID is required");
+    void shouldRejectTenantLookupWithoutAuthentication() {
+        assertThatThrownBy(currentUserService::currentTenantId)
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Tenant ID is required");
         assertThat(currentUserService.accessToken()).isEmpty();
     }
 
     @Test
-    void shouldRejectOperatorLookupWhenTokenHasNoOperator() {
+    void shouldRejectTenantLookupWhenTokenHasNoTenant() {
         AuthenticatedCaller.authenticate(null);
 
-        assertThatThrownBy(currentUserService::currentOperatorId)
-                .isInstanceOf(IllegalArgumentException.class).hasMessage("Operator ID is required");
+        assertThatThrownBy(currentUserService::currentTenantId)
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Tenant ID is required");
     }
 }

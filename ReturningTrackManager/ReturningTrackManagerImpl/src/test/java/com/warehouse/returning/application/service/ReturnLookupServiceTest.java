@@ -18,7 +18,7 @@ import com.warehouse.returning.domain.port.secondary.ReturnRepository;
 import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.DeviceId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ReturnLookupQuery;
 import com.warehouse.returning.domain.vo.ReturnLookupResult;
 import com.warehouse.returning.domain.vo.ReturnToken;
@@ -27,7 +27,7 @@ import com.warehouse.returning.domain.vo.ShipmentId;
 
 class ReturnLookupServiceTest {
 
-    private static final OperatorId OPERATOR = new OperatorId(7L);
+    private static final TenantId TENANT = new TenantId(7L);
     private static final DepartmentId DEPARTMENT = new DepartmentId(3L);
     private static final ReturnToken TOKEN = new ReturnToken("123456");
     private static final DeviceId DEVICE_ID = new DeviceId("TL:1");
@@ -98,8 +98,8 @@ class ReturnLookupServiceTest {
     void shouldHideReturnMissingInReturning() {
         when(returnTokenServicePort.lookup(TOKEN, DEVICE_ID))
                 .thenReturn(new ReturnTokenLookup(ReturnLookupOutcome.FOUND, ReturnProcessingFixture.RETURN_SHIPMENT_ID));
-        when(returnRepository.findLatestByReturnShipmentIdAndOperatorId(ReturnProcessingFixture.RETURN_SHIPMENT_ID,
-                OPERATOR)).thenReturn(Optional.empty());
+        when(returnRepository.findLatestByReturnShipmentIdAndTenantId(ReturnProcessingFixture.RETURN_SHIPMENT_ID,
+                TENANT)).thenReturn(Optional.empty());
 
         assertThat(service.lookup(query(null, DEPARTMENT)).outcome()).isEqualTo(ReturnLookupOutcome.NOT_FOUND);
     }
@@ -129,12 +129,12 @@ class ReturnLookupServiceTest {
         final ReturnPackage returning = ReturnProcessingFixture.returning(status);
         when(returnTokenServicePort.lookup(TOKEN, DEVICE_ID))
                 .thenReturn(new ReturnTokenLookup(ReturnLookupOutcome.FOUND, returning.getReturnShipmentId()));
-        when(returnRepository.findLatestByReturnShipmentIdAndOperatorId(returning.getReturnShipmentId(), OPERATOR))
+        when(returnRepository.findLatestByReturnShipmentIdAndTenantId(returning.getReturnShipmentId(), TENANT))
                 .thenReturn(Optional.of(returning));
         return returning;
     }
 
     private ReturnLookupQuery query(final ShipmentId scannedShipmentId, final DepartmentId departmentId) {
-        return new ReturnLookupQuery(scannedShipmentId, TOKEN, DEVICE_ID, departmentId, OPERATOR);
+        return new ReturnLookupQuery(scannedShipmentId, TOKEN, DEVICE_ID, departmentId, TENANT);
     }
 }

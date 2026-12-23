@@ -22,7 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.returning.api.event.ReturnTokenRedemptionRecordedIntegrationEvent;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ProcessId;
 import com.warehouse.returning.domain.vo.ReturnToken;
 import com.warehouse.returning.domain.vo.ReturnTokenValidation;
@@ -44,7 +44,7 @@ class ProcessCommunicationServiceAdapterTest {
 
     @Test
     void shouldPublishRedemptionRecordedEvent() {
-        when(currentUserService.currentOperatorId()).thenReturn(new OperatorId(5L));
+        when(currentUserService.currentTenantId()).thenReturn(new TenantId(5L));
 
         adapter.recordRedemption(PROCESS_ID, SHIPMENT_ID, RETURN_TOKEN, ReturnTokenValidation.valid(SHIPMENT_ID));
 
@@ -53,7 +53,7 @@ class ProcessCommunicationServiceAdapterTest {
         final ReturnTokenRedemptionRecordedIntegrationEvent event =
                 (ReturnTokenRedemptionRecordedIntegrationEvent) captor.getValue();
         assertThat(event.processId().value()).isEqualTo(PROCESS_ID.value());
-        assertThat(event.operatorId().value()).isEqualTo(5L);
+        assertThat(event.tenantId().value()).isEqualTo(5L);
         assertThat(event.shipmentId().value()).isEqualTo(456L);
         assertThat(event.request()).contains("shipmentId=456");
         assertThat(event.response()).contains("valid=true");
@@ -64,7 +64,7 @@ class ProcessCommunicationServiceAdapterTest {
 
     @Test
     void shouldPublishFaultWithoutResponseWhenRedemptionFailed() {
-        when(currentUserService.currentOperatorId()).thenReturn(new OperatorId(5L));
+        when(currentUserService.currentTenantId()).thenReturn(new TenantId(5L));
 
         adapter.recordRedemption(PROCESS_ID, SHIPMENT_ID, RETURN_TOKEN,
                 ReturnTokenValidation.invalid(SHIPMENT_ID, "Return token rejected by delivery protection"));
@@ -86,7 +86,7 @@ class ProcessCommunicationServiceAdapterTest {
 
     @Test
     void shouldNotFailValidationWhenRecordingFails() {
-        when(currentUserService.currentOperatorId()).thenReturn(new OperatorId(5L));
+        when(currentUserService.currentTenantId()).thenReturn(new TenantId(5L));
         doThrow(new IllegalStateException("outbox down")).when(publisher).publish(any());
 
         assertThat(catchThrowable(() -> adapter.recordRedemption(PROCESS_ID, SHIPMENT_ID, RETURN_TOKEN,
@@ -94,8 +94,8 @@ class ProcessCommunicationServiceAdapterTest {
     }
 
     @Test
-    void shouldNotFailValidationWhenOperatorMissing() {
-        when(currentUserService.currentOperatorId()).thenThrow(new IllegalArgumentException("Operator ID is required"));
+    void shouldNotFailValidationWhenTenantMissing() {
+        when(currentUserService.currentTenantId()).thenThrow(new IllegalArgumentException("Tenant ID is required"));
 
         assertThat(catchThrowable(() -> adapter.recordRedemption(PROCESS_ID, SHIPMENT_ID, RETURN_TOKEN,
                 ReturnTokenValidation.valid(SHIPMENT_ID)))).isNull();

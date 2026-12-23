@@ -6,7 +6,7 @@ import java.util.UUID;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
-import com.warehouse.returning.api.identificator.OperatorId;
+import com.warehouse.returning.api.identificator.TenantId;
 import com.warehouse.returning.api.identificator.ProcessId;
 import com.warehouse.returning.api.identificator.ShipmentId;
 
@@ -15,7 +15,7 @@ public record ReturnTokenRedemptionRecordedIntegrationEvent(
         UUID eventId,
         ProcessId processId,
         ShipmentId shipmentId,
-        OperatorId operatorId,
+        TenantId tenantId,
         String request,
         String response,
         String faultDescription,

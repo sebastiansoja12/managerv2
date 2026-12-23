@@ -25,14 +25,14 @@ public abstract class RequestMapper {
         );
     }
 
-    public static ReturnRequest map(final ReturnRequestApi returnApiRequest, final DecodedApiOperator decodedApiOperator) {
-        final DepartmentId departmentId = decodedApiOperator.departmentId();
-        final UserId userId = decodedApiOperator.userId();
+    public static ReturnRequest map(final ReturnRequestApi returnApiRequest, final DecodedApiTenant decodedApiTenant) {
+        final DepartmentId departmentId = decodedApiTenant.departmentId();
+        final UserId userId = decodedApiTenant.userId();
         final List<ReturnPackageRequest> returnPackageRequests = returnApiRequest.requests()
                 .stream()
                 .map(RequestMapper::map)
                 .toList();
-        return new ReturnRequest(departmentId, userId, decodedApiOperator.operatorId(), returnPackageRequests);
+        return new ReturnRequest(departmentId, userId, decodedApiTenant.tenantId(), returnPackageRequests);
     }
 
     private static ReturnPackageRequest map(final ReturnPackageRequestApi request) {

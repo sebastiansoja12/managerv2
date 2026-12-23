@@ -6,7 +6,7 @@ import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ShipmentId;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -14,6 +14,6 @@ import com.warehouse.returning.domain.vo.ShipmentId;
 public record ReturnAuthorizedIntegrationEvent(
         UUID eventId,
         ShipmentId shipmentId,
-        OperatorId operatorId,
+        TenantId tenantId,
         Instant occurredAt) implements IntegrationEvent {
 }

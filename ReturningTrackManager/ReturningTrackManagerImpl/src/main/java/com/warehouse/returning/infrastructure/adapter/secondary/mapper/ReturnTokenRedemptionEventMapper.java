@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.warehouse.returning.api.event.ReturnTokenRedemptionRecordedIntegrationEvent;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ProcessId;
 import com.warehouse.returning.domain.vo.ReturnToken;
 import com.warehouse.returning.domain.vo.ReturnTokenValidation;
@@ -19,7 +19,7 @@ public final class ReturnTokenRedemptionEventMapper {
                                                                         final ShipmentId shipmentId,
                                                                         final ReturnToken returnToken,
                                                                         final ReturnTokenValidation validation,
-                                                                        final OperatorId operatorId,
+                                                                        final TenantId tenantId,
                                                                         final Instant occurredAt) {
         final String response = validation.faultDescription() == null
                 ? "ReturnTokenRedeemResponse{valid=%s}".formatted(validation.valid())
@@ -28,7 +28,7 @@ public final class ReturnTokenRedemptionEventMapper {
                 UUID.randomUUID(),
                 new com.warehouse.returning.api.identificator.ProcessId(processId.value()),
                 new com.warehouse.returning.api.identificator.ShipmentId(shipmentId.value()),
-                new com.warehouse.returning.api.identificator.OperatorId(operatorId.value()),
+                new com.warehouse.returning.api.identificator.TenantId(tenantId.value()),
                 "ReturnTokenRedeemRequest{shipmentId=%s, token=%s}".formatted(shipmentId.value(), returnToken),
                 response,
                 validation.faultDescription(),

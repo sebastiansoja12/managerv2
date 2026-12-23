@@ -5,7 +5,7 @@ import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.domain.vo.ReturnToken;
 import com.warehouse.returning.domain.vo.ShipmentId;
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnPackageEntity;
 
 public class ReturnPackageToModelMapper {
@@ -28,8 +28,8 @@ public class ReturnPackageToModelMapper {
                 .processedBy(entity.getProcessedBy() == null ? null
                         : new com.warehouse.returning.domain.vo.UserId(entity.getProcessedBy().getValue()))
                 .reasonCode(entity.getReasonCode())
-                .operatorId(entity.getOperatorId() == null ? null
-                        : new OperatorId(entity.getOperatorId().getValue()))
+                .tenantId(entity.getTenantId() == null ? null
+                        : new TenantId(entity.getTenantId().getValue()))
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();

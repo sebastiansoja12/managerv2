@@ -17,6 +17,6 @@ public class ReturnAuthorizationListener {
 
     @IntegrationEventListener(group = "returning-track-manager-return-authorized")
     public void handle(final ReturnAuthorizedIntegrationEvent event) {
-        returnPort.authorize(event.shipmentId(), event.operatorId());
+        returnPort.authorize(event.shipmentId(), event.tenantId());
     }
 }

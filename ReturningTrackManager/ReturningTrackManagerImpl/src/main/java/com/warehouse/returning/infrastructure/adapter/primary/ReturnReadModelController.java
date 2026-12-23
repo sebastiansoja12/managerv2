@@ -38,7 +38,7 @@ public class ReturnReadModelController {
             @Min(value = 1, message = "Size must be between 1 and 100")
             @Max(value = 100, message = "Size must be between 1 and 100") final int size) {
         return ResponseEntity.ok(ResponseMapper.toResponseApi(returnReadModelQueryPort.getReturns(departmentId,
-                currentUserService.currentOperatorId(), page, size)));
+                currentUserService.currentTenantId(), page, size)));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

@@ -29,8 +29,8 @@ public class ReturnLookupService {
         if (tokenLookup.outcome() != ReturnLookupOutcome.FOUND) {
             return new ReturnLookupResult(tokenLookup.outcome(), null);
         }
-        return returnRepository.findLatestByReturnShipmentIdAndOperatorId(
-                        tokenLookup.returnShipmentId(), query.operatorId())
+        return returnRepository.findLatestByReturnShipmentIdAndTenantId(
+                        tokenLookup.returnShipmentId(), query.tenantId())
                 .filter(returnPackage -> isVisibleTo(returnPackage, query))
                 .map(returnPackage -> new ReturnLookupResult(ReturnLookupOutcome.FOUND, returnPackage))
                 .orElseGet(() -> new ReturnLookupResult(ReturnLookupOutcome.NOT_FOUND, null));

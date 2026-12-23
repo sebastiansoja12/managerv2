@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-23-returning-return-package-tenant" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="returning_return_package" columnName="operator_id"/>
+        </preConditions>
+        <dropIndex tableName="returning_return_package" indexName="idx_return_operator_department_updated"/>
+        <renameColumn tableName="returning_return_package" oldColumnName="operator_id" newColumnName="tenant_id" columnDataType="BIGINT"/>
+        <createIndex tableName="returning_return_package" indexName="idx_return_tenant_department_updated">
+            <column name="tenant_id"/>
+            <column name="assigned_department_id"/>
+            <column name="updated_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="2026-12-23-returning-return-read-model-tenant" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="returning_return_read_model" columnName="operator_id"/>
+        </preConditions>
+        <dropIndex tableName="returning_return_read_model" indexName="idx_returning_read_model_department_operator"/>
+        <renameColumn tableName="returning_return_read_model" oldColumnName="operator_id" newColumnName="tenant_id" columnDataType="BIGINT"/>
+        <createIndex tableName="returning_return_read_model" indexName="idx_returning_read_model_department_tenant">
+            <column name="assigned_department_id"/>
+            <column name="tenant_id"/>
+            <column name="updated_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="2026-12-23-returning-unpublished-events-tenant" author="s-soja">
+        <sql>
+            UPDATE integration_event_outbox
+            SET payload = REPLACE(payload, '"operatorId"', '"tenantId"'),
+                headers = REPLACE(headers, '"operatorId"', '"tenantId"')
+            WHERE status &lt;&gt; 'PUBLISHED'
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -44,7 +44,7 @@ public class ProcessCommunicationServiceAdapter implements ProcessCommunicationS
         }
         try {
             final ReturnTokenRedemptionRecordedIntegrationEvent event = ReturnTokenRedemptionEventMapper.toEvent(processId, shipmentId, returnToken,
-                    validation, currentUserService.currentOperatorId(), Instant.now(clock));
+                    validation, currentUserService.currentTenantId(), Instant.now(clock));
             requiresNewTransaction.executeWithoutResult(status -> integrationEventPublisher.publish(event));
         } catch (final RuntimeException exception) {
             log.warn("Return token redemption for process {} could not be recorded", processId.value(), exception);

@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.warehouse.returning.infrastructure.adapter.primary.security.JwtService;
-import com.warehouse.returning.domain.vo.DecodedApiOperator;
+import com.warehouse.returning.domain.vo.DecodedApiTenant;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.RestException;
 
 import jakarta.servlet.FilterChain;
@@ -56,7 +56,7 @@ public class TenantMdcFilter extends OncePerRequestFilter {
                                     final HttpServletResponse response,
                                     final FilterChain filterChain) throws IOException, ServletException {
 
-        MDC.put("operator", "N/A");
+        MDC.put("tenant", "N/A");
         MDC.put("user", "N/A");
         MDC.put("username", "N/A");
         MDC.put("uri", request.getRequestURL().toString());
@@ -92,21 +92,21 @@ public class TenantMdcFilter extends OncePerRequestFilter {
             }
 
             try {
-                final DecodedApiOperator decodedApiOperator = this.jwtService.decodeJwt(token);
-                final String operator = decodedApiOperator.operatorId() != null
-                        ? decodedApiOperator.operatorId().toString()
+                final DecodedApiTenant decodedApiTenant = this.jwtService.decodeJwt(token);
+                final String tenant = decodedApiTenant.tenantId() != null
+                        ? decodedApiTenant.tenantId().toString()
                         : "N/A";
-                final String user = decodedApiOperator.userId().value().toString();
-                final String username = decodedApiOperator.username();
+                final String user = decodedApiTenant.userId().value().toString();
+                final String username = decodedApiTenant.username();
                 final String requestMethod = request.getMethod();
 
-                MDC.put("operator", operator);
+                MDC.put("tenant", tenant);
                 MDC.put("user", user);
                 MDC.put("username", username);
 
                 final SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
                 securityContext.setAuthentication(
-                        UsernamePasswordAuthenticationToken.authenticated(decodedApiOperator, token, List.of()));
+                        UsernamePasswordAuthenticationToken.authenticated(decodedApiTenant, token, List.of()));
                 SecurityContextHolder.setContext(securityContext);
 
                 log.info("Incoming {} request", requestMethod);

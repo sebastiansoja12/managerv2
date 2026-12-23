@@ -64,20 +64,20 @@ public class ReturnController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(validationResult.getFailure());
         }
 
-        final DecodedApiOperator decodedApiOperator = this.currentUserService.currentOperator();
+        final DecodedApiTenant decodedApiTenant = this.currentUserService.currentTenant();
         
         ResponseEntity<?> responseEntity;
 
 		try {
 
-			log.info("Processing return request from user: {}", decodedApiOperator.userId().value());
+			log.info("Processing return request from user: {}", decodedApiTenant.userId().value());
 
-			final ReturnRequest request = RequestMapper.map(returnApiRequest, decodedApiOperator);
+			final ReturnRequest request = RequestMapper.map(returnApiRequest, decodedApiTenant);
 
 			final ReturnResponse response = this.returnPort.process(request);
 			final ReturnResponseApi responseApi = ResponseMapper.toResponseApi(response);
 
-			log.info("Return request processed successfully for user: {}", decodedApiOperator.userId().value());
+			log.info("Return request processed successfully for user: {}", decodedApiTenant.userId().value());
 			responseEntity = ResponseEntity.ok(responseApi);
 
         } catch (final ReturnTokenIssuanceException e) {
@@ -106,13 +106,13 @@ public class ReturnController {
         }
 
         final ChangeReasonCodeRequest request = RequestMapper.map(changeReasonCodeRequest);
-        this.returnPort.changeReasonCode(request, this.currentUserService.currentOperatorId());
+        this.returnPort.changeReasonCode(request, this.currentUserService.currentTenantId());
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("/{returnPackageId}/complete")
     public ResponseEntity<Void> completeReturn(@PathVariable final Long returnPackageId) {
-        returnPort.complete(new ReturnPackageId(returnPackageId), this.currentUserService.currentOperatorId());
+        returnPort.complete(new ReturnPackageId(returnPackageId), this.currentUserService.currentTenantId());
         return ResponseEntity.noContent().build();
     }
 
@@ -120,21 +120,21 @@ public class ReturnController {
     public ResponseEntity<Void> assign(@PathVariable final Long returnPackageId,
                                        @RequestBody @Valid final AssignReturnRequestApi request) {
         returnPort.assign(new ReturnPackageId(returnPackageId), new UserId(request.assignedTo().value()),
-                this.currentUserService.currentOperatorId());
+                this.currentUserService.currentTenantId());
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{returnPackageId}/process")
     public ResponseEntity<Void> startProcessingReturn(@PathVariable final Long returnPackageId) {
         returnPort.startProcessing(new ReturnPackageId(returnPackageId),
-                this.currentUserService.currentOperatorId());
+                this.currentUserService.currentTenantId());
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/shipment/{shipmentId}")
     public ResponseEntity<ReturnPackageApi> getByShipmentId(@PathVariable final Long shipmentId) {
-        final OperatorId operatorId = this.currentUserService.currentOperatorId();
-        return this.returnPort.findLatestReturn(new ShipmentId(shipmentId), operatorId)
+        final TenantId tenantId = this.currentUserService.currentTenantId();
+        return this.returnPort.findLatestReturn(new ShipmentId(shipmentId), tenantId)
                 .map(ResponseMapper::toResponseApi)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
@@ -143,7 +143,7 @@ public class ReturnController {
     @GetMapping("/{returnPackageId}")
     public ResponseEntity<?> get(@PathVariable final Long returnPackageId) {
         final ReturnPackageId returnId = new ReturnPackageId(returnPackageId);
-        final ReturnPackage returnModel = returnPort.getReturn(returnId, this.currentUserService.currentOperatorId());
+        final ReturnPackage returnModel = returnPort.getReturn(returnId, this.currentUserService.currentTenantId());
         return new ResponseEntity<>(ResponseMapper.toResponseApi(returnModel), HttpStatus.OK);
     }
 
@@ -155,10 +155,10 @@ public class ReturnController {
             @RequestParam(defaultValue = "50")
             @Min(value = 1, message = "Size must be between 1 and 100")
             @Max(value = 100, message = "Size must be between 1 and 100") final int size) {
-        final OperatorId operatorId = this.currentUserService.currentOperatorId();
+        final TenantId tenantId = this.currentUserService.currentTenantId();
         final ReturnPage returnPage = this.returnPort.getReturns(
                 departmentId,
-                operatorId, page, size);
+                tenantId, page, size);
         return ResponseEntity.ok(ResponseMapper.toResponseApi(returnPage));
     }
 
@@ -175,12 +175,12 @@ public class ReturnController {
 
     @PostMapping("/lookup")
     public ResponseEntity<ReturnLookupResponseApi> lookup(@RequestBody final ReturnLookupRequestApi request) {
-        final DecodedApiOperator caller = this.currentUserService.currentOperator();
+        final DecodedApiTenant caller = this.currentUserService.currentTenant();
         final ReturnLookupResult result = returnPort.lookup(new ReturnLookupQuery(
                 request.shipmentId() == null ? null : new ShipmentId(request.shipmentId()),
                 new ReturnToken(request.returnToken()),
                 request.deviceId() == null ? null : new DeviceId(request.deviceId()), caller.departmentId(),
-                caller.operatorId()));
+                caller.tenantId()));
         return switch (result.outcome()) {
             case FOUND -> ResponseEntity.ok(new ReturnLookupResponseApi(
                     result.returnPackage().getShipmentId().value(),
@@ -196,7 +196,7 @@ public class ReturnController {
     @DeleteMapping("/{id}")
     public DeleteReturnResponse delete(@PathVariable Long id) {
         final ReturnPackageId returnPackageId = new ReturnPackageId(id);
-        returnPort.delete(returnPackageId, this.currentUserService.currentOperatorId());
+        returnPort.delete(returnPackageId, this.currentUserService.currentTenantId());
         return new DeleteReturnResponse(ResponseStatus.OK);
     }
 

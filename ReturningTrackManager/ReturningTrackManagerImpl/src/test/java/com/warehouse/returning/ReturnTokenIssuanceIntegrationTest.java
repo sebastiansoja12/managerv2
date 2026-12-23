@@ -29,7 +29,7 @@ import com.warehouse.returning.domain.model.ReturnRequest;
 import com.warehouse.returning.domain.model.ReturnStatus;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ProcessReturn;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.domain.vo.ReturnResponse;
@@ -50,7 +50,7 @@ import com.warehouse.returning.infrastructure.adapter.secondary.ReturnReadReposi
 class ReturnTokenIssuanceIntegrationTest {
 
     private static final FakeDeliveryProtection DELIVERY_PROTECTION = FakeDeliveryProtection.start();
-    private static final OperatorId OPERATOR = new OperatorId(7L);
+    private static final TenantId TENANT = new TenantId(7L);
     private static final ShipmentId FIRST_SHIPMENT = new ShipmentId(9101L);
     private static final ShipmentId SECOND_SHIPMENT = new ShipmentId(9102L);
     private static final ShipmentId FIRST_RETURN_SHIPMENT = new ShipmentId(10101L);
@@ -92,7 +92,7 @@ class ReturnTokenIssuanceIntegrationTest {
         DELIVERY_PROTECTION.reset();
         returnEntities.deleteAll();
         outbox.deleteAll();
-        AuthenticatedCaller.authenticate(new OperatorId(7L));
+        AuthenticatedCaller.authenticate(new TenantId(7L));
     }
 
     @AfterEach
@@ -216,8 +216,8 @@ class ReturnTokenIssuanceIntegrationTest {
                 returns.createOrUpdate(ReturnProcessingFixture.returning(ReturnStatus.CREATED)));
         final ShipmentId shipmentId = ReturnProcessingFixture.RETURN_SHIPMENT_ID;
 
-        returnPort.authorize(shipmentId, OPERATOR);
-        returnPort.authorize(shipmentId, OPERATOR);
+        returnPort.authorize(shipmentId, TENANT);
+        returnPort.authorize(shipmentId, TENANT);
 
         assertThat(returns.findDetailsById(new ReturnPackageId(123L)).getReturnStatus())
                 .isEqualTo(ReturnStatus.PROCESSING);
@@ -225,11 +225,11 @@ class ReturnTokenIssuanceIntegrationTest {
     }
 
     @Test
-    void shouldIgnoreAuthorizationOfReturnOwnedByAnotherOperator() {
+    void shouldIgnoreAuthorizationOfReturnOwnedByAnotherTenant() {
         transactions.executeWithoutResult(status ->
                 returns.createOrUpdate(ReturnProcessingFixture.returning(ReturnStatus.CREATED)));
 
-        returnPort.authorize(ReturnProcessingFixture.RETURN_SHIPMENT_ID, new OperatorId(99L));
+        returnPort.authorize(ReturnProcessingFixture.RETURN_SHIPMENT_ID, new TenantId(99L));
 
         assertThat(returns.findDetailsById(new ReturnPackageId(123L)).getReturnStatus())
                 .isEqualTo(ReturnStatus.CREATED);
@@ -251,6 +251,6 @@ class ReturnTokenIssuanceIntegrationTest {
                 .map(shipmentId -> new ReturnPackageRequest(new DepartmentId(3L), "Damaged parcel", shipmentId,
                         new ShipmentId(shipmentId.value() + 1000L), new UserId(11L), ReasonCode.DAMAGED))
                 .toList();
-        return new ReturnRequest(new DepartmentId(1L), new UserId(2L), OPERATOR, requests);
+        return new ReturnRequest(new DepartmentId(1L), new UserId(2L), TENANT, requests);
     }
 }

@@ -3,7 +3,7 @@ package com.warehouse.returning.domain.model;
 import java.util.List;
 
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.UserId;
 
 
@@ -11,7 +11,7 @@ public class ReturnRequest {
     private List<ReturnPackageRequest> requests;
     private DepartmentId issuerDepartmentId;
     private UserId issuerUserId;
-    private OperatorId operatorId;
+    private TenantId tenantId;
 
     public ReturnRequest() {
     }
@@ -22,10 +22,10 @@ public class ReturnRequest {
     }
 
     public ReturnRequest(final DepartmentId issuerDepartmentId, final UserId issuerUserId,
-                         final OperatorId operatorId, final List<ReturnPackageRequest> requests) {
+                         final TenantId tenantId, final List<ReturnPackageRequest> requests) {
         this.issuerDepartmentId = issuerDepartmentId;
         this.issuerUserId = issuerUserId;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.requests = requests;
     }
 
@@ -45,12 +45,12 @@ public class ReturnRequest {
         this.issuerUserId = issuerUserId;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
-    public void setOperatorId(final OperatorId operatorId) {
-        this.operatorId = operatorId;
+    public void setTenantId(final TenantId tenantId) {
+        this.tenantId = tenantId;
     }
 
     public List<ReturnPackageRequest> getRequests() {

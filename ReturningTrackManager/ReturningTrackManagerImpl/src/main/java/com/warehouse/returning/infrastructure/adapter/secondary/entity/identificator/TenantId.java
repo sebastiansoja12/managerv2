@@ -6,14 +6,14 @@ import java.io.Serializable;
 import java.util.Objects;
 
 @Embeddable
-public class OperatorId implements Serializable {
+public class TenantId implements Serializable {
 
     private Long value;
 
-    protected OperatorId() {
+    protected TenantId() {
     }
 
-    public OperatorId(final Long value) {
+    public TenantId(final Long value) {
         this.value = value;
     }
 
@@ -26,7 +26,7 @@ public class OperatorId implements Serializable {
         if (this == object) {
             return true;
         }
-        if (!(object instanceof OperatorId other)) {
+        if (!(object instanceof TenantId other)) {
             return false;
         }
         return Objects.equals(value, other.value);

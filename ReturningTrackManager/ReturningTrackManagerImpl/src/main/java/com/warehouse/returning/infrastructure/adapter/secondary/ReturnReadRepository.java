@@ -1,7 +1,7 @@
 package com.warehouse.returning.infrastructure.adapter.secondary;
 
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.DepartmentId;
-import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId;
+import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnPackageEntity;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.ReturnId;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.ShipmentId;
@@ -21,9 +21,9 @@ import java.util.Optional;
 public interface ReturnReadRepository extends JpaRepository<ReturnPackageEntity, ReturnId> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId AND r.operatorId = :operatorId")
+    @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId AND r.tenantId = :tenantId")
     Optional<ReturnPackageEntity> findForProcessing(@Param("returnId") final ReturnId returnId,
-                                                    @Param("operatorId") final OperatorId operatorId);
+                                                    @Param("tenantId") final TenantId tenantId);
 
 
     @Query("SELECT r FROM ReturnPackageEntity r WHERE r.shipmentId = :shipmentId AND r.returnStatus <> 'CANCELLED'")
@@ -33,38 +33,38 @@ public interface ReturnReadRepository extends JpaRepository<ReturnPackageEntity,
     Optional<ReturnPackageEntity> findById(@Param("returnId") final ReturnId returnId);
 
     @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId AND r.returnStatus <> 'CANCELLED' "
-            + "AND r.operatorId = :operatorId")
-    Optional<ReturnPackageEntity> findActiveByIdAndOperatorId(@Param("returnId") final ReturnId returnId,
-                                                              @Param("operatorId") final OperatorId operatorId);
+            + "AND r.tenantId = :tenantId")
+    Optional<ReturnPackageEntity> findActiveByIdAndTenantId(@Param("returnId") final ReturnId returnId,
+                                                              @Param("tenantId") final TenantId tenantId);
 
     @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId")
     Optional<ReturnPackageEntity> findDetailsById(@Param("returnId") final ReturnId returnId);
 
-    @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId AND r.operatorId = :operatorId")
-    Optional<ReturnPackageEntity> findDetailsByIdAndOperatorId(@Param("returnId") final ReturnId returnId,
-                                                               @Param("operatorId") final OperatorId operatorId);
+    @Query("SELECT r FROM ReturnPackageEntity r WHERE r.returnId = :returnId AND r.tenantId = :tenantId")
+    Optional<ReturnPackageEntity> findDetailsByIdAndTenantId(@Param("returnId") final ReturnId returnId,
+                                                               @Param("tenantId") final TenantId tenantId);
 
     @Query("SELECT r FROM ReturnPackageEntity r "
-            + "WHERE r.shipmentId = :shipmentId AND r.operatorId = :operatorId "
+            + "WHERE r.shipmentId = :shipmentId AND r.tenantId = :tenantId "
             + "ORDER BY r.createdAt DESC, r.returnId.value DESC")
-    List<ReturnPackageEntity> findLatestByShipmentIdAndOperatorId(
+    List<ReturnPackageEntity> findLatestByShipmentIdAndTenantId(
             @Param("shipmentId") final ShipmentId shipmentId,
-            @Param("operatorId") final OperatorId operatorId,
+            @Param("tenantId") final TenantId tenantId,
             final Pageable pageable);
 
     @Query("SELECT r FROM ReturnPackageEntity r "
-            + "WHERE r.returnShipmentId = :returnShipmentId AND r.operatorId = :operatorId "
+            + "WHERE r.returnShipmentId = :returnShipmentId AND r.tenantId = :tenantId "
             + "ORDER BY r.createdAt DESC, r.returnId.value DESC")
-    List<ReturnPackageEntity> findLatestByReturnShipmentIdAndOperatorId(
+    List<ReturnPackageEntity> findLatestByReturnShipmentIdAndTenantId(
             @Param("returnShipmentId") final ShipmentId returnShipmentId,
-            @Param("operatorId") final OperatorId operatorId,
+            @Param("tenantId") final TenantId tenantId,
             final Pageable pageable);
 
     @Query("SELECT r FROM ReturnPackageEntity r "
-            + "WHERE r.assignedDepartmentId = :departmentId AND r.operatorId = :operatorId")
-    Page<ReturnPackageEntity> findByDepartmentIdAndOperatorId(
+            + "WHERE r.assignedDepartmentId = :departmentId AND r.tenantId = :tenantId")
+    Page<ReturnPackageEntity> findByDepartmentIdAndTenantId(
             @Param("departmentId") final DepartmentId departmentId,
-            @Param("operatorId") final OperatorId operatorId,
+            @Param("tenantId") final TenantId tenantId,
             final Pageable pageable);
 
 }
