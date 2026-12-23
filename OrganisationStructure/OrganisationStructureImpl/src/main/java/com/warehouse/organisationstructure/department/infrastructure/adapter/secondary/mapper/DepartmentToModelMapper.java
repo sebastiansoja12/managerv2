@@ -28,7 +28,7 @@ public abstract class DepartmentToModelMapper {
 					department.getUpdatedAt(), department.getAdminUserId(), department.getCreatedBy(),
 					department.getLastModifiedBy(), department.getStatusChangeReason(),
 					department.getStatusChangedAt());
-            model.assignOperator(department.operatorId());
+            model.assignTenant(department.tenantId());
             return model;
         }
     }
@@ -47,7 +47,7 @@ public abstract class DepartmentToModelMapper {
                     department.getUpdatedAt(), department.getAdminUserId(), department.getCreatedBy(),
                     department.getLastModifiedBy(), department.getStatusChangeReason(),
                     department.getStatusChangedAt());
-            model.assignOperator(department.operatorId());
+            model.assignTenant(department.tenantId());
             return model;
         }
     }

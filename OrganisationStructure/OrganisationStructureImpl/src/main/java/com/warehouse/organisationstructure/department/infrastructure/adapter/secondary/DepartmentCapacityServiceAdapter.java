@@ -5,9 +5,9 @@ import com.warehouse.organisationstructure.department.application.port.secondary
 import com.warehouse.organisationstructure.department.domain.model.Department;
 import com.warehouse.organisationstructure.department.domain.vo.Coordinates;
 import com.warehouse.organisationstructure.department.domain.vo.DepartmentCapacity;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentCapacityPolicy;
-import com.warehouse.organisationstructure.operatorconfiguration.domain.vo.DepartmentConfigurations;
-import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPort;
+import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.DepartmentCapacityPolicy;
+import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.DepartmentConfigurations;
+import com.warehouse.organisationstructure.tenantconfiguration.application.port.primary.TenantConfigurationPort;
 
 import java.util.List;
 
@@ -15,17 +15,17 @@ public class DepartmentCapacityServiceAdapter implements DepartmentCapacityServi
 
     private final DepartmentRepository departmentRepository;
 
-    private final OperatorConfigurationPort operatorConfigurationPort;
+    private final TenantConfigurationPort tenantConfigurationPort;
 
     public DepartmentCapacityServiceAdapter(final DepartmentRepository departmentRepository,
-                                            final OperatorConfigurationPort operatorConfigurationPort) {
+                                            final TenantConfigurationPort tenantConfigurationPort) {
         this.departmentRepository = departmentRepository;
-        this.operatorConfigurationPort = operatorConfigurationPort;
+        this.tenantConfigurationPort = tenantConfigurationPort;
     }
 
     @Override
     public List<DepartmentCapacity> findDepartments() {
-        final DepartmentConfigurations configurations = this.operatorConfigurationPort.getDepartmentConfigurations();
+        final DepartmentConfigurations configurations = this.tenantConfigurationPort.getDepartmentConfigurations();
         return this.departmentRepository.findAll().stream()
                 .filter(department -> department.getDepartmentId() != null)
                 .map(department -> toCapacity(department, configurations))

@@ -1,9 +1,9 @@
 package com.warehouse.organisationstructure.subscription.infrastructure.adapter.primary;
 
 import tools.jackson.databind.ObjectMapper;
-import com.warehouse.organisationstructure.subscription.application.port.primary.OperatorSubscriptionPort;
+import com.warehouse.organisationstructure.subscription.application.port.primary.TenantSubscriptionPort;
 import com.warehouse.organisationstructure.subscription.infrastructure.adapter.primary.api.CurrentSubscriptionApiResponse;
-import com.warehouse.organisationstructure.subscription.infrastructure.adapter.primary.mapper.OperatorSubscriptionApiMapper;
+import com.warehouse.organisationstructure.subscription.infrastructure.adapter.primary.mapper.TenantSubscriptionApiMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
@@ -24,7 +24,7 @@ public class SubscriptionAccessInterceptor implements HandlerInterceptor {
     private static final Logger log = LoggerFactory.getLogger(SubscriptionAccessInterceptor.class);
 
     public static final String INACTIVE_SUBSCRIPTION_MESSAGE =
-            "The operator subscription is not active. Contact support to renew the plan.";
+            "The tenant subscription is not active. Contact support to renew the plan.";
 
     private static final Set<String> ALWAYS_AVAILABLE_AUTH_PATHS = Set.of(
             "/auth/login",
@@ -45,13 +45,13 @@ public class SubscriptionAccessInterceptor implements HandlerInterceptor {
             "/platform"
     );
 
-    private final OperatorSubscriptionPort operatorSubscriptionPort;
+    private final TenantSubscriptionPort tenantSubscriptionPort;
 
     private final ObjectMapper objectMapper;
 
-    public SubscriptionAccessInterceptor(final OperatorSubscriptionPort operatorSubscriptionPort,
+    public SubscriptionAccessInterceptor(final TenantSubscriptionPort tenantSubscriptionPort,
                                          final ObjectMapper objectMapper) {
-        this.operatorSubscriptionPort = operatorSubscriptionPort;
+        this.tenantSubscriptionPort = tenantSubscriptionPort;
         this.objectMapper = objectMapper;
     }
 
@@ -71,13 +71,13 @@ public class SubscriptionAccessInterceptor implements HandlerInterceptor {
         }
         final CurrentSubscriptionApiResponse subscription;
         try {
-            if (operatorSubscriptionPort.isCurrentAccessAllowed()) {
+            if (tenantSubscriptionPort.isCurrentAccessAllowed()) {
                 return true;
             }
-            subscription = OperatorSubscriptionApiMapper.toCurrentResponse(operatorSubscriptionPort.findCurrent(),
+            subscription = TenantSubscriptionApiMapper.toCurrentResponse(tenantSubscriptionPort.findCurrent(),
                     false);
         } catch (RuntimeException exception) {
-            log.error("Could not resolve operator subscription for {}", path, exception);
+            log.error("Could not resolve tenant subscription for {}", path, exception);
             return true;
         }
         final Map<String, Object> body = new LinkedHashMap<>();

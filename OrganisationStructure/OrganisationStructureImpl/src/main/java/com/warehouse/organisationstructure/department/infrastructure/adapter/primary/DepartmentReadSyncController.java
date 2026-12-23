@@ -16,22 +16,22 @@ public class DepartmentReadSyncController {
 
     private final DepartmentSyncService departmentSyncService;
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     public DepartmentReadSyncController(final DepartmentSyncService departmentSyncService,
-                                        final TenantContext operatorContext) {
+                                        final TenantContext tenantContext) {
         this.departmentSyncService = departmentSyncService;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
-    @PostMapping("/{operatorId}")
-    public ResponseEntity<DepartmentReadSyncResponse> sync(@PathVariable final Long operatorId) {
-        return operatorContext.runAs(TenantId.of(operatorId), () -> {
+    @PostMapping("/{tenantId}")
+    public ResponseEntity<DepartmentReadSyncResponse> sync(@PathVariable final Long tenantId) {
+        return tenantContext.runAs(TenantId.of(tenantId), () -> {
             final int syncedDepartments = departmentSyncService.syncReadModels();
-            return ResponseEntity.ok(new DepartmentReadSyncResponse(operatorId, syncedDepartments));
+            return ResponseEntity.ok(new DepartmentReadSyncResponse(tenantId, syncedDepartments));
         });
     }
 
-    public record DepartmentReadSyncResponse(Long operatorId, int syncedDepartments) {
+    public record DepartmentReadSyncResponse(Long tenantId, int syncedDepartments) {
     }
 }

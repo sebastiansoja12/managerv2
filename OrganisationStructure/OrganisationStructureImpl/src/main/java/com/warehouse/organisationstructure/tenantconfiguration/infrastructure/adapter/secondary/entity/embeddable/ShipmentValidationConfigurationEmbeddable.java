@@ -1,0 +1,42 @@
+package com.warehouse.organisationstructure.tenantconfiguration.infrastructure.adapter.secondary.entity.embeddable;
+
+import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.ShipmentValidationConfiguration;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+
+@Embeddable
+public class ShipmentValidationConfigurationEmbeddable {
+
+    @Column(name = "shipment_validate_address_data")
+    private boolean validateAddressData;
+
+    @Column(name = "shipment_require_sender_reference")
+    private boolean requireSenderReference;
+
+    @Column(name = "shipment_validate_postal_code")
+    private boolean validatePostalCode;
+
+    public ShipmentValidationConfigurationEmbeddable() {
+    }
+
+    public static ShipmentValidationConfigurationEmbeddable from(
+            final ShipmentValidationConfiguration configuration) {
+        final ShipmentValidationConfiguration source = configuration != null
+                ? configuration
+                : ShipmentValidationConfiguration.defaultConfiguration();
+        final ShipmentValidationConfigurationEmbeddable embeddable =
+                new ShipmentValidationConfigurationEmbeddable();
+        embeddable.validateAddressData = source.isValidateAddressData();
+        embeddable.requireSenderReference = source.isRequireSenderReference();
+        embeddable.validatePostalCode = source.isValidatePostalCode();
+        return embeddable;
+    }
+
+    public ShipmentValidationConfiguration toModel() {
+        return new ShipmentValidationConfiguration(
+                validateAddressData,
+                requireSenderReference,
+                validatePostalCode
+        );
+    }
+}

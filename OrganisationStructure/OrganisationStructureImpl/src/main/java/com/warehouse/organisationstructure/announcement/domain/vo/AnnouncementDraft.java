@@ -11,6 +11,6 @@ public record AnnouncementDraft(String title,
                                 AnnouncementSeverity severity,
                                 Instant validFrom,
                                 Instant validTo,
-                                Set<TenantId> targetOperatorIds,
+                                Set<TenantId> targetTenantIds,
                                 Set<String> targetRoles) {
 }

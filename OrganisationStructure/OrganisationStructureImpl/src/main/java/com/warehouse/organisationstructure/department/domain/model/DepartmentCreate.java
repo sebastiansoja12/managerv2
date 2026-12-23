@@ -27,7 +27,7 @@ public class DepartmentCreate {
     
     private DepartmentType departmentType;
 
-    private TenantId operatorId;
+    private TenantId tenantId;
 
     private UserId adminUserId;
 
@@ -63,11 +63,11 @@ public class DepartmentCreate {
                             final String email,
                             final CountryCode countryCode,
                             final DepartmentType departmentType,
-                            final TenantId operatorId,
+                            final TenantId tenantId,
                             final UserId adminUserId) {
         this(departmentCode, city, street, postalCode, taxId, telephoneNumber, openingHours, email, countryCode,
                 departmentType);
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.adminUserId = adminUserId;
     }
 
@@ -147,8 +147,8 @@ public class DepartmentCreate {
         return email;
     }
 
-    public TenantId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public UserId getAdminUserId() {
@@ -159,8 +159,8 @@ public class DepartmentCreate {
         this.email = email;
     }
 
-    public void setOperatorId(final TenantId operatorId) {
-        this.operatorId = operatorId;
+    public void setTenantId(final TenantId tenantId) {
+        this.tenantId = tenantId;
     }
 
     public void setAdminUserId(final UserId adminUserId) {

@@ -40,7 +40,7 @@ class AnnouncementTest {
     }
 
     @Test
-    void shouldShowTargetedAnnouncementOnlyToMatchingOperatorAndRole() {
+    void shouldShowTargetedAnnouncementOnlyToMatchingTenantAndRole() {
         final Announcement announcement = announcement(null, null, Set.of(TenantId.of(20L)),
                 Set.of("ADMIN", "SUPERADMIN"));
 
@@ -76,7 +76,7 @@ class AnnouncementTest {
     }
 
     @Test
-    void shouldRejectNonPositiveTargetOperator() {
+    void shouldRejectNonPositiveTargetTenant() {
         assertThrows(IllegalArgumentException.class,
                 () -> announcement(null, null, Set.of(TenantId.of(0L)), Set.of()));
     }
@@ -107,15 +107,15 @@ class AnnouncementTest {
         assertThat(announcement.state().updatedAt()).isEqualTo(NOW);
     }
 
-    private AnnouncementAudience audience(final Long operatorId, final String role) {
-        return new AnnouncementAudience(TenantId.of(operatorId), role);
+    private AnnouncementAudience audience(final Long tenantId, final String role) {
+        return new AnnouncementAudience(TenantId.of(tenantId), role);
     }
 
     private Announcement announcement(final Instant validFrom,
                                       final Instant validTo,
-                                      final Set<TenantId> operators,
+                                      final Set<TenantId> tenants,
                                       final Set<String> roles) {
         return factory.create(new AnnouncementDraft("Przestój", "Planowany przestój systemu",
-                AnnouncementSeverity.WARNING, validFrom, validTo, operators, roles), "owner");
+                AnnouncementSeverity.WARNING, validFrom, validTo, tenants, roles), "owner");
     }
 }

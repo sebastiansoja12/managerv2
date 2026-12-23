@@ -20,7 +20,7 @@ public record DepartmentSnapshot(
         DepartmentType departmentType,
         Department.Status status,
         Coordinates coordinates,
-        TenantId operatorId,
+        TenantId tenantId,
         Instant createdAt,
         Instant updatedAt,
         UserId adminUserId,

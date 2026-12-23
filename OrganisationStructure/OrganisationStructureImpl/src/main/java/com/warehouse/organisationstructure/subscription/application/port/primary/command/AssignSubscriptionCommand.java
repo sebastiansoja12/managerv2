@@ -5,7 +5,7 @@ import com.warehouse.organisationstructure.subscription.domain.enumeration.Subsc
 
 import java.time.LocalDate;
 
-public record AssignSubscriptionCommand(TenantId operatorId,
+public record AssignSubscriptionCommand(TenantId tenantId,
                                         SubscriptionPlan plan,
                                         LocalDate startDate,
                                         LocalDate endDate) {

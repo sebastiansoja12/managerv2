@@ -4,8 +4,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.cfg.DateTimeFeature;
-import com.warehouse.organisationstructure.subscription.InMemoryOperatorSubscriptionStore;
-import com.warehouse.organisationstructure.subscription.application.port.primary.OperatorSubscriptionPortImpl;
+import com.warehouse.organisationstructure.subscription.InMemoryTenantSubscriptionStore;
+import com.warehouse.organisationstructure.subscription.application.port.primary.TenantSubscriptionPortImpl;
 import com.warehouse.organisationstructure.subscription.domain.enumeration.SubscriptionPlan;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,33 +14,33 @@ import org.springframework.mock.web.MockHttpServletResponse;
 
 import java.util.Set;
 
-import static com.warehouse.organisationstructure.subscription.OperatorSubscriptionFixture.IMPERSONATING_PLATFORM_OWNER;
-import static com.warehouse.organisationstructure.subscription.OperatorSubscriptionFixture.NOW;
-import static com.warehouse.organisationstructure.subscription.OperatorSubscriptionFixture.OPERATOR_ID;
-import static com.warehouse.organisationstructure.subscription.OperatorSubscriptionFixture.STARTER_SUBSCRIPTION;
-import static com.warehouse.organisationstructure.subscription.OperatorSubscriptionFixture.TODAY;
-import static com.warehouse.organisationstructure.subscription.OperatorSubscriptionFixture.clockAt;
-import static com.warehouse.organisationstructure.subscription.OperatorSubscriptionFixture.subscription;
+import static com.warehouse.organisationstructure.subscription.TenantSubscriptionFixture.IMPERSONATING_PLATFORM_OWNER;
+import static com.warehouse.organisationstructure.subscription.TenantSubscriptionFixture.NOW;
+import static com.warehouse.organisationstructure.subscription.TenantSubscriptionFixture.TENANT_ID;
+import static com.warehouse.organisationstructure.subscription.TenantSubscriptionFixture.STARTER_SUBSCRIPTION;
+import static com.warehouse.organisationstructure.subscription.TenantSubscriptionFixture.TODAY;
+import static com.warehouse.organisationstructure.subscription.TenantSubscriptionFixture.clockAt;
+import static com.warehouse.organisationstructure.subscription.TenantSubscriptionFixture.subscription;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class SubscriptionAccessInterceptorTest {
 
     private final ObjectMapper objectMapper = JsonMapper.builder().configureForJackson2().disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS).build();
 
-    private InMemoryOperatorSubscriptionStore store;
+    private InMemoryTenantSubscriptionStore store;
 
     private SubscriptionAccessInterceptor interceptor;
 
     @BeforeEach
     void setUp() {
-        store = new InMemoryOperatorSubscriptionStore(Set.of(OPERATOR_ID));
-        store.actAsOperator(OPERATOR_ID);
+        store = new InMemoryTenantSubscriptionStore(Set.of(TENANT_ID));
+        store.actAsTenant(TENANT_ID);
         interceptor = new SubscriptionAccessInterceptor(
-                new OperatorSubscriptionPortImpl(store, store, store, store, STARTER_SUBSCRIPTION, clockAt(NOW)), objectMapper);
+                new TenantSubscriptionPortImpl(store, store, store, store, STARTER_SUBSCRIPTION, clockAt(NOW)), objectMapper);
     }
 
     @Test
-    void shouldBlockOperatorRequestWhenSubscriptionExpired() throws Exception {
+    void shouldBlockTenantRequestWhenSubscriptionExpired() throws Exception {
         store.save(subscription(SubscriptionPlan.BASIC, TODAY.minusMonths(1), TODAY.minusDays(1)));
         final MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -57,7 +57,7 @@ class SubscriptionAccessInterceptorTest {
     }
 
     @Test
-    void shouldBlockOperatorRequestWhenSubscriptionHasNotStarted() throws Exception {
+    void shouldBlockTenantRequestWhenSubscriptionHasNotStarted() throws Exception {
         store.save(subscription(SubscriptionPlan.MINI, TODAY.plusDays(1), TODAY.plusMonths(1)));
         final MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -70,7 +70,7 @@ class SubscriptionAccessInterceptorTest {
     }
 
     @Test
-    void shouldBlockOperatorRequestWhenNoPlanIsAssigned() throws Exception {
+    void shouldBlockTenantRequestWhenNoPlanIsAssigned() throws Exception {
         final MockHttpServletResponse response = new MockHttpServletResponse();
 
         final boolean proceed = interceptor.preHandle(new MockHttpServletRequest("GET", "/shipments"), response,
@@ -83,7 +83,7 @@ class SubscriptionAccessInterceptorTest {
     }
 
     @Test
-    void shouldLetOperatorRequestThroughWhenSubscriptionActive() throws Exception {
+    void shouldLetTenantRequestThroughWhenSubscriptionActive() throws Exception {
         store.save(subscription(SubscriptionPlan.ENTERPRISE, TODAY, TODAY));
 
         assertThat(interceptor.preHandle(new MockHttpServletRequest("POST", "/shipments"),
@@ -103,7 +103,7 @@ class SubscriptionAccessInterceptorTest {
     }
 
     @Test
-    void shouldKeepPlatformPathsAvailableWhenOperatorUserHasNoPlan() throws Exception {
+    void shouldKeepPlatformPathsAvailableWhenTenantUserHasNoPlan() throws Exception {
         assertThat(preHandle("POST", "/platform/auth/login")).isTrue();
         assertThat(preHandle("POST", "/platform/auth/refresh")).isTrue();
         assertThat(preHandle("GET", "/platform/auth/me")).isTrue();

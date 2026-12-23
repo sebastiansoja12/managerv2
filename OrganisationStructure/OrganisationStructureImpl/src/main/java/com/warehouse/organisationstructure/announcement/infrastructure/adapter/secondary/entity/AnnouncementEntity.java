@@ -47,9 +47,9 @@ public class AnnouncementEntity {
     private Instant validTo;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "announcement_target_operators", joinColumns = @JoinColumn(name = "announcement_id"))
-    @Column(name = "operator_id", nullable = false)
-    private Set<Long> targetOperatorIds = new LinkedHashSet<>();
+    @CollectionTable(name = "announcement_target_tenants", joinColumns = @JoinColumn(name = "announcement_id"))
+    @Column(name = "tenant_id", nullable = false)
+    private Set<Long> targetTenantIds = new LinkedHashSet<>();
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "announcement_target_roles", joinColumns = @JoinColumn(name = "announcement_id"))
@@ -75,7 +75,7 @@ public class AnnouncementEntity {
         this.severity = state.severity();
         this.validFrom = state.validFrom();
         this.validTo = state.validTo();
-        this.targetOperatorIds = state.targetOperatorIds().stream()
+        this.targetTenantIds = state.targetTenantIds().stream()
                 .map(TenantId::value)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         this.targetRoles = new LinkedHashSet<>(state.targetRoles());
@@ -86,7 +86,7 @@ public class AnnouncementEntity {
 
     public AnnouncementState state() {
         return new AnnouncementState(AnnouncementId.of(id), title, message, severity, validFrom, validTo,
-                targetOperatorIds.stream().map(TenantId::of).collect(Collectors.toCollection(LinkedHashSet::new)),
+                targetTenantIds.stream().map(TenantId::of).collect(Collectors.toCollection(LinkedHashSet::new)),
                 new LinkedHashSet<>(targetRoles), createdBy, createdAt, updatedAt);
     }
 }

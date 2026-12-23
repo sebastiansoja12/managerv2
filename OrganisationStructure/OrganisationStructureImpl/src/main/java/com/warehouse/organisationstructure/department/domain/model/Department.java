@@ -181,7 +181,7 @@ public class Department extends BelongsToTenant {
 
     public DepartmentSnapshot snapshot() {
 		return new DepartmentSnapshot(departmentId, departmentCode, address, taxId, telephoneNumber, openingHours, email,
-				departmentType, status, coordinates, operatorId(), createdAt, updatedAt, adminUserId, createdBy,
+				departmentType, status, coordinates, tenantId(), createdAt, updatedAt, adminUserId, createdBy,
 				lastModifiedBy, statusChangeReason, statusChangedAt);
     }
 

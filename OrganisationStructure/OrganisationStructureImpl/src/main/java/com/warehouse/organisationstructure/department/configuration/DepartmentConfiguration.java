@@ -26,7 +26,7 @@ import com.warehouse.organisationstructure.department.domain.service.DepartmentS
 import com.warehouse.organisationstructure.department.domain.service.WorkTransferTargetSelector;
 import com.warehouse.organisationstructure.department.api.DepartmentLifecycleParticipant;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.primary.InactiveDepartmentArchiveJob;
-import com.warehouse.organisationstructure.api.OperatorApiService;
+import com.warehouse.organisationstructure.api.TenantApiService;
 import com.warehouse.commonassets.context.TenantContext;
 import org.springframework.beans.factory.ObjectProvider;
 import com.warehouse.organisationstructure.department.domain.validator.Validator;
@@ -37,7 +37,7 @@ import com.warehouse.organisationstructure.department.infrastructure.adapter.sec
 import com.warehouse.organisationstructure.department.infrastructure.adapter.secondary.entity.DepartmentEntity;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.secondary.entity.readmodel.DepartmentReadEntity;
 import com.warehouse.geocoding.api.GeocodingCoordinatesService;
-import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPort;
+import com.warehouse.organisationstructure.tenantconfiguration.application.port.primary.TenantConfigurationPort;
 
 @Configuration
 public class DepartmentConfiguration {
@@ -94,8 +94,8 @@ public class DepartmentConfiguration {
 
     @Bean(name = "department.departmentCapacityServicePort")
     public DepartmentCapacityServicePort departmentCapacityServicePort(final DepartmentRepository departmentRepository,
-                                                                       final OperatorConfigurationPort operatorConfigurationPort) {
-        return new DepartmentCapacityServiceAdapter(departmentRepository, operatorConfigurationPort);
+                                                                       final TenantConfigurationPort tenantConfigurationPort) {
+        return new DepartmentCapacityServiceAdapter(departmentRepository, tenantConfigurationPort);
     }
 
     @Bean
@@ -114,17 +114,17 @@ public class DepartmentConfiguration {
 
     @Bean
     public InactiveDepartmentArchiveJob inactiveDepartmentArchiveJob(final DepartmentPort departmentPort,
-                                                                     final OperatorApiService operatorApiService,
-                                                                     final TenantContext operatorContext,
+                                                                     final TenantApiService tenantApiService,
+                                                                     final TenantContext tenantContext,
                                                                      final ScheduledJobLock scheduledJobLock) {
-        return new InactiveDepartmentArchiveJob(departmentPort, operatorApiService, operatorContext,
+        return new InactiveDepartmentArchiveJob(departmentPort, tenantApiService, tenantContext,
                 scheduledJobLock);
     }
 
     @Bean
     public DepartmentStatusPolicyServicePort departmentStatusPolicyServicePort(
-            final OperatorConfigurationPort operatorConfigurationPort) {
-        return new DepartmentStatusPolicyServiceAdapter(operatorConfigurationPort);
+            final TenantConfigurationPort tenantConfigurationPort) {
+        return new DepartmentStatusPolicyServiceAdapter(tenantConfigurationPort);
     }
 
     @Bean

@@ -33,7 +33,7 @@ public class AnnouncementAudienceServiceAdapter implements AnnouncementAudienceS
             return Optional.of(new AnnouncementAudience(null, null));
         }
         return Optional.of(new AnnouncementAudience(
-                user.operatorId() != null ? TenantId.of(user.operatorId().value()) : null, user.role()));
+                user.tenantId() != null ? TenantId.of(user.tenantId().value()) : null, user.role()));
     }
 
     @Override

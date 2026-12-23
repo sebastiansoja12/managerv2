@@ -34,7 +34,7 @@ class AnnouncementMapperTest {
         final PlatformAnnouncementResponse response = AnnouncementResponseMapper.toPlatformResponse(announcement());
 
         assertThat(response.status()).isEqualTo("ACTIVE");
-        assertThat(response.targetOperatorIds()).containsExactly(20L);
+        assertThat(response.targetTenantIds()).containsExactly(20L);
         assertThat(response.targetRoles()).containsExactly("ADMIN");
         assertThat(response.createdBy()).isEqualTo("owner");
     }
@@ -47,9 +47,9 @@ class AnnouncementMapperTest {
                 "Treść", " critical ", null, null, List.of(20L), List.of("ADMIN")));
 
         assertThat(defaultDraft.severity()).isEqualTo(AnnouncementSeverity.INFO);
-        assertThat(defaultDraft.targetOperatorIds()).isNull();
+        assertThat(defaultDraft.targetTenantIds()).isNull();
         assertThat(criticalDraft.severity()).isEqualTo(AnnouncementSeverity.CRITICAL);
-        assertThat(criticalDraft.targetOperatorIds()).containsExactly(TenantId.of(20L));
+        assertThat(criticalDraft.targetTenantIds()).containsExactly(TenantId.of(20L));
     }
 
     @Test

@@ -13,18 +13,18 @@ import com.warehouse.organisationstructure.department.domain.service.DepartmentS
 public class DepartmentReadModelRebuildApiServiceAdapter implements DepartmentReadModelRebuildApiService {
 
     private final DepartmentSyncService departmentSyncService;
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     public DepartmentReadModelRebuildApiServiceAdapter(final DepartmentSyncService departmentSyncService,
-                                                       final TenantContext operatorContext) {
+                                                       final TenantContext tenantContext) {
         this.departmentSyncService = departmentSyncService;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
     @Override
-    public int rebuildReadModels(final Long operatorId,
+    public int rebuildReadModels(final Long tenantId,
                                  final LocalDate dateFrom,
                                  final LocalDate dateTo) {
-        return this.operatorContext.runAs(TenantId.of(operatorId), this.departmentSyncService::syncReadModels);
+        return this.tenantContext.runAs(TenantId.of(tenantId), this.departmentSyncService::syncReadModels);
     }
 }

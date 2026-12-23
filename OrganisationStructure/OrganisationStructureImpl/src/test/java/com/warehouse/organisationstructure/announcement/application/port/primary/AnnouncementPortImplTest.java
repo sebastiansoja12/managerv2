@@ -58,7 +58,7 @@ class AnnouncementPortImplTest {
     void shouldReturnOnlyAnnouncementsVisibleToCurrentUserOrderedBySeverity() {
         publish("Informacja", AnnouncementSeverity.INFO, Set.of());
         publish("Awaria", AnnouncementSeverity.CRITICAL, Set.of());
-        publish("Inny operator", AnnouncementSeverity.CRITICAL, Set.of(TenantId.of(99L)));
+        publish("Inny tenant", AnnouncementSeverity.CRITICAL, Set.of(TenantId.of(99L)));
         audience.audience = Optional.of(new AnnouncementAudience(TenantId.of(20L), "USER"));
 
         final List<AnnouncementResult> visible = port.findVisible();
@@ -75,7 +75,7 @@ class AnnouncementPortImplTest {
                 draft("Nowa treść", AnnouncementSeverity.WARNING, Set.of(TenantId.of(20L)))));
 
         assertThat(revised.announcementId()).isEqualTo(announcement.announcementId());
-        assertThat(revised.targetOperatorIds()).containsExactly(TenantId.of(20L));
+        assertThat(revised.targetTenantIds()).containsExactly(TenantId.of(20L));
         assertThat(repository.findById(announcement.announcementId()).orElseThrow().state().message())
                 .isEqualTo("Nowa treść");
     }
@@ -101,14 +101,14 @@ class AnnouncementPortImplTest {
 
     private AnnouncementResult publish(final String message,
                                        final AnnouncementSeverity severity,
-                                       final Set<TenantId> operators) {
-        return port.publish(new PublishAnnouncementCommand(draft(message, severity, operators)));
+                                       final Set<TenantId> tenants) {
+        return port.publish(new PublishAnnouncementCommand(draft(message, severity, tenants)));
     }
 
     private AnnouncementDraft draft(final String message,
                                     final AnnouncementSeverity severity,
-                                    final Set<TenantId> operators) {
-        return new AnnouncementDraft(null, message, severity, null, null, operators, Set.of());
+                                    final Set<TenantId> tenants) {
+        return new AnnouncementDraft(null, message, severity, null, null, tenants, Set.of());
     }
 
     private static final class FakeAudience implements AnnouncementAudienceServicePort {
@@ -148,7 +148,7 @@ class AnnouncementPortImplTest {
             final AnnouncementId id = state.announcementId() != null ? state.announcementId()
                     : AnnouncementId.of(++sequence);
             final AnnouncementState stored = new AnnouncementState(id, state.title(), state.message(),
-                    state.severity(), state.validFrom(), state.validTo(), state.targetOperatorIds(),
+                    state.severity(), state.validFrom(), state.validTo(), state.targetTenantIds(),
                     state.targetRoles(), state.createdBy(), state.createdAt(), state.updatedAt());
             announcements.put(id, stored);
             return Announcement.rehydrate(stored);

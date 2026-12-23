@@ -48,7 +48,7 @@ public final class Announcement {
 
     private Instant validTo;
 
-    private Set<TenantId> targetOperatorIds;
+    private Set<TenantId> targetTenantIds;
 
     private Set<String> targetRoles;
 
@@ -59,12 +59,12 @@ public final class Announcement {
         this.createdBy = state.createdBy();
         this.createdAt = Objects.requireNonNull(state.createdAt(), AnnouncementFailureReason.CREATED_AT_REQUIRED.message());
         applyContent(new AnnouncementDraft(state.title(), state.message(), state.severity(), state.validFrom(),
-                state.validTo(), state.targetOperatorIds(), state.targetRoles()), state.updatedAt());
+                state.validTo(), state.targetTenantIds(), state.targetRoles()), state.updatedAt());
     }
 
     static Announcement publish(final AnnouncementDraft draft, final String author, final Instant now) {
         return new Announcement(new AnnouncementState(null, draft.title(), draft.message(), draft.severity(),
-                draft.validFrom(), draft.validTo(), draft.targetOperatorIds(), draft.targetRoles(), author, now, now));
+                draft.validFrom(), draft.validTo(), draft.targetTenantIds(), draft.targetRoles(), author, now, now));
     }
 
     public static Announcement rehydrate(final AnnouncementState state) {
@@ -92,19 +92,19 @@ public final class Announcement {
         if (audience == null) {
             return true;
         }
-        final boolean operatorMatches = targetOperatorIds.isEmpty()
-                || (audience.operatorId() != null && targetOperatorIds.contains(audience.operatorId()));
+        final boolean tenantMatches = targetTenantIds.isEmpty()
+                || (audience.tenantId() != null && targetTenantIds.contains(audience.tenantId()));
         final boolean roleMatches = targetRoles.isEmpty()
                 || (audience.role() != null && targetRoles.contains(audience.role()));
-        return operatorMatches && roleMatches;
+        return tenantMatches && roleMatches;
     }
 
     public boolean isGlobal() {
-        return targetOperatorIds.isEmpty() && targetRoles.isEmpty();
+        return targetTenantIds.isEmpty() && targetRoles.isEmpty();
     }
 
     public AnnouncementState state() {
-        return new AnnouncementState(announcementId, title, message, severity, validFrom, validTo, targetOperatorIds,
+        return new AnnouncementState(announcementId, title, message, severity, validFrom, validTo, targetTenantIds,
                 targetRoles, createdBy, createdAt, updatedAt);
     }
 
@@ -114,14 +114,14 @@ public final class Announcement {
         }
         final String normalizedTitle = normalizeTitle(draft.title());
         final String normalizedMessage = requireMessage(draft.message());
-        final Set<TenantId> operators = copyOperatorIds(draft.targetOperatorIds());
+        final Set<TenantId> tenants = copyTenantIds(draft.targetTenantIds());
         final Set<String> roles = copyRoles(draft.targetRoles());
         this.title = normalizedTitle;
         this.message = normalizedMessage;
         this.severity = draft.severity() != null ? draft.severity() : AnnouncementSeverity.INFO;
         this.validFrom = draft.validFrom();
         this.validTo = draft.validTo();
-        this.targetOperatorIds = operators;
+        this.targetTenantIds = tenants;
         this.targetRoles = roles;
         this.updatedAt = Objects.requireNonNull(now, AnnouncementFailureReason.UPDATED_AT_REQUIRED.message());
     }
@@ -148,15 +148,15 @@ public final class Announcement {
         return normalized;
     }
 
-    private static Set<TenantId> copyOperatorIds(final Set<TenantId> operatorIds) {
-        if (operatorIds == null || operatorIds.isEmpty()) {
+    private static Set<TenantId> copyTenantIds(final Set<TenantId> tenantIds) {
+        if (tenantIds == null || tenantIds.isEmpty()) {
             return Set.of();
         }
-        if (operatorIds.stream().anyMatch(operatorId -> operatorId == null || operatorId.value() == null
-                || operatorId.value() <= 0)) {
-            throw new IllegalArgumentException(AnnouncementFailureReason.INVALID_TARGET_OPERATOR.message());
+        if (tenantIds.stream().anyMatch(tenantId -> tenantId == null || tenantId.value() == null
+                || tenantId.value() <= 0)) {
+            throw new IllegalArgumentException(AnnouncementFailureReason.INVALID_TARGET_TENANT.message());
         }
-        return Collections.unmodifiableSet(new LinkedHashSet<>(operatorIds));
+        return Collections.unmodifiableSet(new LinkedHashSet<>(tenantIds));
     }
 
     private static Set<String> copyRoles(final Set<String> roles) {

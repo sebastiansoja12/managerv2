@@ -4,5 +4,5 @@ import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.Instant;
 
-public record AssignStarterSubscriptionCommand(TenantId operatorId, Instant operatorCreatedAt) {
+public record AssignStarterSubscriptionCommand(TenantId tenantId, Instant tenantCreatedAt) {
 }
