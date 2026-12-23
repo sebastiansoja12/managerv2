@@ -13,5 +13,5 @@ public interface AsyncJobPort {
 
     AsyncJobSnapshot get(final AsyncJobId jobId);
 
-    List<AsyncJobSnapshot> findLatest(final TenantId operatorId, final int limit);
+    List<AsyncJobSnapshot> findLatest(final TenantId tenantId, final int limit);
 }

@@ -13,5 +13,5 @@ public interface AsyncJobRepository {
 
     Optional<AsyncJob> findById(final AsyncJobId id);
 
-    List<AsyncJob> findLatestByOperatorId(final TenantId operatorId, final int limit);
+    List<AsyncJob> findLatestByTenantId(final TenantId tenantId, final int limit);
 }

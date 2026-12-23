@@ -1,6 +1,6 @@
 package com.warehouse.chat.infrastructure.adapter.secondary;
 
-import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.auth.CurrentTenantService;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.chat.application.port.secondary.ChatUserServicePort;
@@ -16,14 +16,14 @@ import java.util.Optional;
 public class ChatUserServiceAdapter implements ChatUserServicePort {
 
     private final CurrentUserApiService currentUserApiService;
-    private final CurrentOperatorService currentOperatorService;
+    private final CurrentTenantService currentTenantService;
     private final UserApiService userApiService;
 
     public ChatUserServiceAdapter(final CurrentUserApiService currentUserApiService,
-                                 final CurrentOperatorService currentOperatorService,
+                                 final CurrentTenantService currentTenantService,
                                  final UserApiService userApiService) {
         this.currentUserApiService = currentUserApiService;
-        this.currentOperatorService = currentOperatorService;
+        this.currentTenantService = currentTenantService;
         this.userApiService = userApiService;
     }
 
@@ -33,15 +33,15 @@ public class ChatUserServiceAdapter implements ChatUserServicePort {
     }
 
     @Override
-    public TenantId currentOperatorId() {
-        return currentOperatorService.getCurrentOperatorId();
+    public TenantId currentTenantId() {
+        return currentTenantService.getCurrentTenantId();
     }
 
     @Override
     public Optional<ChatRecipient> findRecipient(final UserId userId) {
         return Optional.ofNullable(userApiService.findById(userId))
                 .map(recipient -> new ChatRecipient(
-                        recipient.operatorId() == null ? null : TenantId.of(recipient.operatorId().value()),
+                        recipient.tenantId() == null ? null : TenantId.of(recipient.tenantId().value()),
                         !Boolean.TRUE.equals(recipient.deleted())));
     }
 
@@ -54,7 +54,7 @@ public class ChatUserServiceAdapter implements ChatUserServicePort {
                         user.firstName(), user.lastName(),
                         user.departmentCode() == null ? null : new DepartmentCode(user.departmentCode()),
                         user.role(),
-                        user.operatorId() == null ? null : TenantId.of(user.operatorId().value())))
+                        user.tenantId() == null ? null : TenantId.of(user.tenantId().value())))
                 .toList();
     }
 }

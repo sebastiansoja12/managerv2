@@ -12,7 +12,7 @@ public interface ChatUserServicePort {
 
     UserId currentUserId();
 
-    TenantId currentOperatorId();
+    TenantId currentTenantId();
 
     Optional<ChatRecipient> findRecipient(final UserId userId);
 

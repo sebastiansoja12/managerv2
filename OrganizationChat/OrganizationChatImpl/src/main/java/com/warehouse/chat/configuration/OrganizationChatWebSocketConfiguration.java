@@ -1,7 +1,7 @@
 package com.warehouse.chat.configuration;
 
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.organisationstructure.api.OperatorSubscriptionApiService;
+import com.warehouse.organisationstructure.api.TenantSubscriptionApiService;
 import com.warehouse.chat.infrastructure.adapter.primary.OrganizationChatPresenceWebSocketAdapter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -33,21 +33,21 @@ class OrganizationChatWebSocketConfiguration implements WebSocketMessageBrokerCo
 
     private final String[] allowedOrigins;
 
-    private final OperatorSubscriptionApiService operatorSubscriptionApiService;
+    private final TenantSubscriptionApiService tenantSubscriptionApiService;
 
     OrganizationChatWebSocketConfiguration(
             @Value("${auth.cors.allowed-origins:http://localhost:3000,https://managerv2gui.onrender.com, https://neighbors-billing-ownership-houston.trycloudflare.com/}")
             final String[] allowedOrigins,
-            final OperatorSubscriptionApiService operatorSubscriptionApiService) {
+            final TenantSubscriptionApiService tenantSubscriptionApiService) {
         this.allowedOrigins = allowedOrigins;
-        this.operatorSubscriptionApiService = operatorSubscriptionApiService;
+        this.tenantSubscriptionApiService = tenantSubscriptionApiService;
     }
 
     @Override
     public void registerStompEndpoints(final StompEndpointRegistry registry) {
         registry.addEndpoint("/chat/ws")
                 .setAllowedOrigins(allowedOrigins)
-                .addInterceptors(new AuthenticatedChatHandshakeInterceptor(operatorSubscriptionApiService))
+                .addInterceptors(new AuthenticatedChatHandshakeInterceptor(tenantSubscriptionApiService))
                 .setHandshakeHandler(new UserIdHandshakeHandler());
     }
 
@@ -86,11 +86,11 @@ class OrganizationChatWebSocketConfiguration implements WebSocketMessageBrokerCo
 
     private static final class AuthenticatedChatHandshakeInterceptor implements HandshakeInterceptor {
 
-        private final OperatorSubscriptionApiService operatorSubscriptionApiService;
+        private final TenantSubscriptionApiService tenantSubscriptionApiService;
 
         private AuthenticatedChatHandshakeInterceptor(
-                final OperatorSubscriptionApiService operatorSubscriptionApiService) {
-            this.operatorSubscriptionApiService = operatorSubscriptionApiService;
+                final TenantSubscriptionApiService tenantSubscriptionApiService) {
+            this.tenantSubscriptionApiService = tenantSubscriptionApiService;
         }
 
         @Override
@@ -104,7 +104,7 @@ class OrganizationChatWebSocketConfiguration implements WebSocketMessageBrokerCo
             if (!authenticated) {
                 return false;
             }
-            if (!operatorSubscriptionApiService.isCurrentAccessAllowed()) {
+            if (!tenantSubscriptionApiService.isCurrentAccessAllowed()) {
                 response.setStatusCode(HttpStatus.PAYMENT_REQUIRED);
                 return false;
             }

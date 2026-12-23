@@ -41,9 +41,9 @@ public class ProcessLogReadEntity extends ProcessLogBaseEntity {
     }
 
     @Override
-    public void assignOperator(final TenantId operatorId) {
-        super.assignOperator(operatorId);
-        this.communicationLogs.forEach(child -> child.assignOperator(operatorId));
+    public void assignTenant(final TenantId tenantId) {
+        super.assignTenant(tenantId);
+        this.communicationLogs.forEach(child -> child.assignTenant(tenantId));
     }
 
     public static class ProcessLogReadEntityBuilder extends ProcessLogBaseEntity.ProcessLogBaseEntityBuilder<ProcessLogReadEntity, ProcessLogReadEntityBuilder> {

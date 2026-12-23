@@ -16,7 +16,7 @@ public record HandoverTokenIssuedIntegrationEvent(
         UUID eventId,
         ShipmentId shipmentId,
         TrackingNumber trackingNumber,
-        TenantId operatorId,
+        TenantId tenantId,
         String code,
         String recipientEmail,
         String recipientFirstName,
@@ -27,7 +27,7 @@ public record HandoverTokenIssuedIntegrationEvent(
     @Override
     public String toString() {
         return "HandoverTokenIssuedIntegrationEvent[eventId=" + eventId + ", shipmentId=" + shipmentId
-                + ", trackingNumber=" + trackingNumber + ", operatorId=" + operatorId + ", expiresAt=" + expiresAt
+                + ", trackingNumber=" + trackingNumber + ", tenantId=" + tenantId + ", expiresAt=" + expiresAt
                 + ", occurredAt=" + occurredAt + "]";
     }
 }

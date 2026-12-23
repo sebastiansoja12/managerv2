@@ -25,7 +25,7 @@ public class ChatResponseMapper {
         return new ChatParticipantDto(participant.userId(), participant.username(), participant.firstName(),
                 participant.lastName(),
                 participant.departmentCode() == null ? null : participant.departmentCode().value(),
-                participant.role(), participant.operatorId());
+                participant.role(), participant.tenantId());
     }
 
     public com.warehouse.chat.api.ChatConversationDto toApi(final OpenChatConversationResult result) {

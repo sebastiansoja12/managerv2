@@ -86,7 +86,7 @@ class ShipmentMailRequestMapperTest {
     }
 
     @Test
-    void shouldSkipRecipientWhenOperatorDoesNotNotifyRecipient() {
+    void shouldSkipRecipientWhenTenantDoesNotNotifyRecipient() {
         final List<MailRequest> requests = mapper.mapDelivered(shipment(ShipmentStatus.DELIVERY,
                 party("Jan", "jan@example.com", "PL"), party("Anna", "anna@example.com", "PL")), null, false);
 

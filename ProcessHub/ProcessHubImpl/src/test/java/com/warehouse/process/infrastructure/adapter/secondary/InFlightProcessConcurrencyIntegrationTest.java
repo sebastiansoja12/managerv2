@@ -63,7 +63,7 @@ class InFlightProcessConcurrencyIntegrationTest {
     private ProcessLogStoreService processLogStoreService;
 
     @Autowired
-    private TenantContextProvider operatorContextProvider;
+    private TenantContextProvider tenantContextProvider;
 
     @Autowired
     private ProcessRepository processRepository;
@@ -123,7 +123,7 @@ class InFlightProcessConcurrencyIntegrationTest {
     @RepeatedTest(5)
     void shouldStoreChangesOfTwoInstancesRegisteringOnSameProcess() throws Exception {
         final InFlightProcessService otherInstance = new InFlightProcessService(processLogStoreService,
-                new OperatorContextAdapter(operatorContextProvider, new TenantContext()), Clock.systemUTC());
+                new TenantContextAdapter(tenantContextProvider, new TenantContext()), Clock.systemUTC());
         final ProcessId processId = openProcess();
         final List<Callable<Void>> tasks = new ArrayList<>(registrations(instance, processId, "local"));
         tasks.add(() -> {

@@ -9,5 +9,5 @@ public record ChatParticipantDto(UserId userId,
                                  String lastName,
                                  String departmentCode,
                                  String role,
-                                 TenantId operatorId) {
+                                 TenantId tenantId) {
 }

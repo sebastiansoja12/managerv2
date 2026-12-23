@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ProcessId;
-import com.warehouse.process.application.port.secondary.OperatorContextPort;
+import com.warehouse.process.application.port.secondary.TenantContextPort;
 import com.warehouse.process.domain.event.ProcessEvent;
 import com.warehouse.process.domain.event.ProcessFinished;
 import com.warehouse.process.domain.event.ProcessInterrupted;
@@ -26,21 +26,21 @@ public class InFlightProcessService {
 
     private final ConcurrentMap<ProcessId, InFlightProcess> inFlightProcesses = new ConcurrentHashMap<>();
     private final ProcessLogStoreService processLogStoreService;
-    private final OperatorContextPort operatorContextPort;
+    private final TenantContextPort tenantContextPort;
     private final Clock clock;
 
     public InFlightProcessService(final ProcessLogStoreService processLogStoreService,
-                                  final OperatorContextPort operatorContextPort,
+                                  final TenantContextPort tenantContextPort,
                                   final Clock clock) {
         this.processLogStoreService = processLogStoreService;
-        this.operatorContextPort = operatorContextPort;
+        this.tenantContextPort = tenantContextPort;
         this.clock = clock;
     }
 
     public void open(final ProcessLog processLog) {
         this.processLogStoreService.create(processLog);
         this.inFlightProcesses.put(processLog.processId(),
-                new InFlightProcess(processLog, this.operatorContextPort.getCurrentOperatorId()));
+                new InFlightProcess(processLog, this.tenantContextPort.getCurrentTenantId()));
     }
 
     public void change(final ProcessId processId,
@@ -76,15 +76,15 @@ public class InFlightProcessService {
     }
 
     private Optional<InFlightProcess> findInFlight(final ProcessId processId) {
-        final TenantId operatorId = this.operatorContextPort.getCurrentOperatorId();
+        final TenantId tenantId = this.tenantContextPort.getCurrentTenantId();
         return Optional.ofNullable(this.inFlightProcesses.get(processId))
-                .filter(process -> process.belongsTo(operatorId));
+                .filter(process -> process.belongsTo(tenantId));
     }
 
     private void storeUnfinished(final List<InFlightProcess> processes) {
         for (final InFlightProcess process : processes) {
             try {
-                this.operatorContextPort.runAs(process.operatorId(),
+                this.tenantContextPort.runAs(process.tenantId(),
                         () -> store(process, processLog -> { }, this::interruptionEvent));
             } catch (final RuntimeException exception) {
                 log.error("In-flight process {} was not stored and stays in memory", process.processId(), exception);

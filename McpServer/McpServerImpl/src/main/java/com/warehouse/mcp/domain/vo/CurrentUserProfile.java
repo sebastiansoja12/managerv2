@@ -9,5 +9,5 @@ public record CurrentUserProfile(UserId userId,
                                  String lastName,
                                  String role,
                                  String departmentCode,
-                                 TenantId operatorId) {
+                                 TenantId tenantId) {
 }

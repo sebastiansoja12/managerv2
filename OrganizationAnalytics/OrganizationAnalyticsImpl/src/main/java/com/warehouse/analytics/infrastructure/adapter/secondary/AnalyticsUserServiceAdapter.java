@@ -6,14 +6,14 @@ import com.warehouse.commonassets.repository.TenantContextProvider;
 
 public class AnalyticsUserServiceAdapter implements AnalyticsUserServicePort {
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
-    public AnalyticsUserServiceAdapter(final TenantContextProvider operatorContextProvider) {
-        this.operatorContextProvider = operatorContextProvider;
+    public AnalyticsUserServiceAdapter(final TenantContextProvider tenantContextProvider) {
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
     public UserId currentUserId() {
-        return this.operatorContextProvider.currentUserId();
+        return this.tenantContextProvider.currentUserId();
     }
 }

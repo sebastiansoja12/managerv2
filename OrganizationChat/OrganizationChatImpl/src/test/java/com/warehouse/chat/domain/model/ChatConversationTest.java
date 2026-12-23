@@ -82,11 +82,11 @@ class ChatConversationTest {
 
     @Test
     void shouldRejectInactiveAndForeignRecipients() {
-        assertThatThrownBy(() -> new ChatRecipient(OPERATOR_ID, false).requireAvailableTo(OPERATOR_ID))
+        assertThatThrownBy(() -> new ChatRecipient(TENANT_ID, false).requireAvailableTo(TENANT_ID))
                 .isInstanceOf(ChatException.class).hasFieldOrPropertyWithValue("reason", NOT_FOUND);
-        assertThatThrownBy(() -> new ChatRecipient(TenantId.of(99L), true).requireAvailableTo(OPERATOR_ID))
+        assertThatThrownBy(() -> new ChatRecipient(TenantId.of(99L), true).requireAvailableTo(TENANT_ID))
                 .isInstanceOf(ChatException.class).hasFieldOrPropertyWithValue("reason", ACCESS_DENIED);
-        assertThatThrownBy(() -> new ChatRecipient(null, true).requireAvailableTo(OPERATOR_ID))
+        assertThatThrownBy(() -> new ChatRecipient(null, true).requireAvailableTo(TENANT_ID))
                 .isInstanceOf(ChatException.class).hasFieldOrPropertyWithValue("reason", ACCESS_DENIED);
     }
 }

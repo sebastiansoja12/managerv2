@@ -6,7 +6,7 @@ import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 
-import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.auth.CurrentTenantService;
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.process.ProcessHubTestFixtures;
 import com.warehouse.process.application.port.primary.ProcessPort;
@@ -21,7 +21,7 @@ class ProcessResourceAdapterTest {
     private final ProcessQueryPort processQueryPort = mock(ProcessQueryPort.class);
 
     private final ProcessResourceAdapter adapter = new ProcessResourceAdapter(mock(ProcessPort.class),
-            processQueryPort, mock(CurrentOperatorService.class));
+            processQueryPort, mock(CurrentTenantService.class));
 
     @Test
     void shouldReturnProcessDetailsWithoutRequestPayloads() {

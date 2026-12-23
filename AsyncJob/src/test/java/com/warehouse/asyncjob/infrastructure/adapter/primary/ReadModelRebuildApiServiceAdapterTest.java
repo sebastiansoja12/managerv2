@@ -37,7 +37,7 @@ class ReadModelRebuildApiServiceAdapterTest {
     }
 
     @Test
-    void shouldStartRebuildForOperator() {
+    void shouldStartRebuildForTenant() {
         final AsyncJobSnapshot job = AsyncJob.pending(ReadModelType.SHIPMENT, TenantId.of(20L), FROM, TO).snapshot();
         when(asyncJobPort.createReadModelRebuildJob(new CreateReadModelRebuildJobCommand(ReadModelType.SHIPMENT,
                 TenantId.of(20L), FROM, TO))).thenReturn(job);
@@ -46,7 +46,7 @@ class ReadModelRebuildApiServiceAdapterTest {
 
         assertThat(dto.jobId()).isEqualTo(job.id().value());
         assertThat(dto.status()).isEqualTo("PENDING");
-        assertThat(dto.operatorId()).isEqualTo(20L);
+        assertThat(dto.tenantId()).isEqualTo(20L);
     }
 
     @Test
@@ -69,7 +69,7 @@ class ReadModelRebuildApiServiceAdapterTest {
     }
 
     @Test
-    void shouldReturnLatestJobsOfOperator() {
+    void shouldReturnLatestJobsOfTenant() {
         when(asyncJobPort.findLatest(TenantId.of(20L), 10)).thenReturn(List.of(
                 AsyncJob.pending(ReadModelType.DEPARTMENT, TenantId.of(20L), FROM, TO).snapshot()));
 

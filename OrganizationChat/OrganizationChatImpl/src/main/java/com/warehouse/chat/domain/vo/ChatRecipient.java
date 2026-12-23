@@ -6,13 +6,13 @@ import com.warehouse.commonassets.identificator.TenantId;
 import static com.warehouse.chat.domain.exception.ChatException.Reason.ACCESS_DENIED;
 import static com.warehouse.chat.domain.exception.ChatException.Reason.NOT_FOUND;
 
-public record ChatRecipient(TenantId operatorId, boolean active) {
+public record ChatRecipient(TenantId tenantId, boolean active) {
 
-    public void requireAvailableTo(final TenantId requestingOperatorId) {
+    public void requireAvailableTo(final TenantId requestingTenantId) {
         if (!active) {
             throw new ChatException(NOT_FOUND, "Chat recipient was not found or is inactive");
         }
-        if (!requestingOperatorId.equals(operatorId)) {
+        if (!requestingTenantId.equals(tenantId)) {
             throw new ChatException(ACCESS_DENIED, "Chat recipient belongs to another organization");
         }
     }

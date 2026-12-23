@@ -64,10 +64,10 @@ class AsyncJobPortImplTest {
 
     @Test
     void shouldLimitLatestJobsTo100() {
-        when(this.asyncJobRepository.findLatestByOperatorId(TenantId.of(7L), 100)).thenReturn(List.of());
+        when(this.asyncJobRepository.findLatestByTenantId(TenantId.of(7L), 100)).thenReturn(List.of());
 
         this.asyncJobPort.findLatest(TenantId.of(7L), 500);
 
-        verify(this.asyncJobRepository).findLatestByOperatorId(TenantId.of(7L), 100);
+        verify(this.asyncJobRepository).findLatestByTenantId(TenantId.of(7L), 100);
     }
 }

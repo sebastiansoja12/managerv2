@@ -5,9 +5,9 @@ import java.time.Instant;
 import com.warehouse.process.domain.vo.ProcessLogSnapshot;
 import com.warehouse.process.domain.vo.ServiceExchange;
 
-public final class ProcessOperatorConfigurationRetrieved extends ProcessExchangeRegistered {
+public final class ProcessTenantConfigurationRetrieved extends ProcessExchangeRegistered {
 
-    public ProcessOperatorConfigurationRetrieved(final ProcessLogSnapshot snapshot,
+    public ProcessTenantConfigurationRetrieved(final ProcessLogSnapshot snapshot,
                                                  final ServiceExchange exchange,
                                                  final Instant timestamp) {
         super(snapshot, exchange, timestamp);

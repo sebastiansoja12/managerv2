@@ -6,7 +6,7 @@ import com.warehouse.commonassets.identificator.TenantId;
 import java.time.LocalDate;
 
 public record CreateReadModelRebuildJobCommand(ReadModelType readModelType,
-                                               TenantId operatorId,
+                                               TenantId tenantId,
                                                LocalDate dateFrom,
                                                LocalDate dateTo) {
 }

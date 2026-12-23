@@ -20,7 +20,7 @@ import java.util.UUID;
         name = "chat_messages",
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_chat_message_client_id",
-                columnNames = {"operator_id", "sender_user_id", "client_message_id"}
+                columnNames = {"tenant_id", "sender_user_id", "client_message_id"}
         )
 )
 public class ChatMessageEntity extends BelongsToTenant {

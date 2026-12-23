@@ -25,9 +25,9 @@ public class InMemoryChatPresenceStore implements ChatPresenceRepository {
     }
 
     @Override
-    public List<UserId> findOnlineUsers(final TenantId operatorId) {
+    public List<UserId> findOnlineUsers(final TenantId tenantId) {
         return sessions.values().stream()
-                .filter(presence -> operatorId.equals(presence.operatorId()))
+                .filter(presence -> tenantId.equals(presence.tenantId()))
                 .map(ChatPresence::userId)
                 .distinct()
                 .toList();

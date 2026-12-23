@@ -9,5 +9,5 @@ public interface ReadModelRebuildServicePort {
 
     ReadModelType type();
 
-    void rebuild(final TenantId operatorId, final LocalDate dateFrom, final LocalDate dateTo);
+    void rebuild(final TenantId tenantId, final LocalDate dateFrom, final LocalDate dateTo);
 }

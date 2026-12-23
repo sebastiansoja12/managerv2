@@ -25,8 +25,8 @@ public class AuditLogConfiguration {
     @Bean("auditLogEntryBaseRepository")
     public TenantFilteredRepository<AuditLogEntryEntity> auditLogEntryBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -37,9 +37,9 @@ public class AuditLogConfiguration {
     }
 
     @Bean
-    public AuditLogActorServicePort auditLogActorServicePort(final TenantContextProvider operatorContextProvider,
+    public AuditLogActorServicePort auditLogActorServicePort(final TenantContextProvider tenantContextProvider,
                                                              final UserApiService userApiService) {
-        return new AuditLogActorServiceAdapter(operatorContextProvider, userApiService);
+        return new AuditLogActorServiceAdapter(tenantContextProvider, userApiService);
     }
 
     @Bean

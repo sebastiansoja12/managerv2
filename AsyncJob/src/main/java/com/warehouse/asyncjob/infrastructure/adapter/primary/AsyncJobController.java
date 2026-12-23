@@ -43,7 +43,7 @@ public class AsyncJobController {
         validateDateRange(request);
         log.info("Async job for {} started", type);
         final AsyncJobSnapshot job = this.asyncJobPort.createReadModelRebuildJob(new CreateReadModelRebuildJobCommand(
-                type, TenantId.of(request.operatorId()), request.dateFrom(), request.dateTo()));
+                type, TenantId.of(request.tenantId()), request.dateFrom(), request.dateTo()));
         return ResponseEntity.accepted().body(new CreateAsyncJobResponse(job.id().value()));
     }
 

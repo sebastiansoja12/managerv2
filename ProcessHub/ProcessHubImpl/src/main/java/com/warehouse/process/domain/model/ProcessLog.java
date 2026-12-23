@@ -153,10 +153,10 @@ public class ProcessLog {
         registerExchange(ExchangeType.SUPPLIER_CONFIGURATION, exchange, retrievedBy, now);
     }
 
-    public void registerOperatorConfiguration(final ServiceExchange exchange,
+    public void registerTenantConfiguration(final ServiceExchange exchange,
                                               final UserId retrievedBy,
                                               final Instant now) {
-        registerExchange(ExchangeType.OPERATOR_CONFIGURATION, exchange, retrievedBy, now);
+        registerExchange(ExchangeType.TENANT_CONFIGURATION, exchange, retrievedBy, now);
     }
 
     public void registerShipmentIdentification(final ServiceExchange exchange,

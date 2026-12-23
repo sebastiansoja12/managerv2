@@ -56,13 +56,13 @@ class OrganizationChatPortImplTest {
         chatPort = new OrganizationChatPortImpl(repository, userServicePort, eventPublisher,
                 Clock.fixed(NOW, ZoneOffset.UTC), presenceRepository, presenceNotificationServicePort);
         lenient().when(userServicePort.currentUserId()).thenReturn(CURRENT_USER_ID);
-        lenient().when(userServicePort.currentOperatorId()).thenReturn(OPERATOR_ID);
+        lenient().when(userServicePort.currentTenantId()).thenReturn(TENANT_ID);
     }
 
     @Test
     void shouldReturnExistingConversationWithoutPersistingIt() {
         final ChatConversation conversation = conversation();
-        when(userServicePort.findRecipient(PARTICIPANT_USER_ID)).thenReturn(Optional.of(new ChatRecipient(OPERATOR_ID, true)));
+        when(userServicePort.findRecipient(PARTICIPANT_USER_ID)).thenReturn(Optional.of(new ChatRecipient(TENANT_ID, true)));
         when(repository.findDirectConversation(PARTICIPANTS)).thenReturn(Optional.of(conversation));
 
         final OpenChatConversationResult result = chatPort.openDirectConversation(PARTICIPANT_USER_ID);
@@ -75,7 +75,7 @@ class OrganizationChatPortImplTest {
 
     @Test
     void shouldCreateConversationThroughRepositoryPort() {
-        when(userServicePort.findRecipient(PARTICIPANT_USER_ID)).thenReturn(Optional.of(new ChatRecipient(OPERATOR_ID, true)));
+        when(userServicePort.findRecipient(PARTICIPANT_USER_ID)).thenReturn(Optional.of(new ChatRecipient(TENANT_ID, true)));
 
         final OpenChatConversationResult result = chatPort.openDirectConversation(PARTICIPANT_USER_ID);
 
@@ -219,21 +219,21 @@ class OrganizationChatPortImplTest {
 
     @Test
     void shouldConnectPresenceAndNotifyOnlineUsersInTheOrganization() {
-        when(userServicePort.findRecipient(CURRENT_USER_ID)).thenReturn(Optional.of(new ChatRecipient(OPERATOR_ID, true)));
-        when(presenceRepository.findOnlineUsers(OPERATOR_ID)).thenReturn(List.of(CURRENT_USER_ID, PARTICIPANT_USER_ID));
+        when(userServicePort.findRecipient(CURRENT_USER_ID)).thenReturn(Optional.of(new ChatRecipient(TENANT_ID, true)));
+        when(presenceRepository.findOnlineUsers(TENANT_ID)).thenReturn(List.of(CURRENT_USER_ID, PARTICIPANT_USER_ID));
 
         chatPort.connectPresence("session-1", CURRENT_USER_ID);
 
-        verify(presenceRepository).connect(new ChatPresence("session-1", CURRENT_USER_ID, OPERATOR_ID));
+        verify(presenceRepository).connect(new ChatPresence("session-1", CURRENT_USER_ID, TENANT_ID));
         verify(presenceNotificationServicePort).notifyUsers(
                 List.of(CURRENT_USER_ID, PARTICIPANT_USER_ID), List.of(CURRENT_USER_ID, PARTICIPANT_USER_ID));
     }
 
     @Test
     void shouldDisconnectPresenceAndNotifyRemainingOnlineUsers() {
-        final ChatPresence disconnectedPresence = new ChatPresence("session-1", CURRENT_USER_ID, OPERATOR_ID);
+        final ChatPresence disconnectedPresence = new ChatPresence("session-1", CURRENT_USER_ID, TENANT_ID);
         when(presenceRepository.disconnect("session-1")).thenReturn(Optional.of(disconnectedPresence));
-        when(presenceRepository.findOnlineUsers(OPERATOR_ID)).thenReturn(List.of(PARTICIPANT_USER_ID));
+        when(presenceRepository.findOnlineUsers(TENANT_ID)).thenReturn(List.of(PARTICIPANT_USER_ID));
 
         chatPort.disconnectPresence("session-1");
 

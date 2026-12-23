@@ -21,7 +21,7 @@ public class DepartmentReadModelRebuildServiceAdapter implements ReadModelRebuil
     }
 
     @Override
-    public void rebuild(final TenantId operatorId, final LocalDate dateFrom, final LocalDate dateTo) {
-        this.rebuildApiService.rebuildReadModels(operatorId.getValue(), dateFrom, dateTo);
+    public void rebuild(final TenantId tenantId, final LocalDate dateFrom, final LocalDate dateTo) {
+        this.rebuildApiService.rebuildReadModels(tenantId.getValue(), dateFrom, dateTo);
     }
 }

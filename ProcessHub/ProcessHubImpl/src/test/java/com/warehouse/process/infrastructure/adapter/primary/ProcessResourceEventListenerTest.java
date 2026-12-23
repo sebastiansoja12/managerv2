@@ -43,7 +43,7 @@ import com.warehouse.process.infrastructure.event.ShipmentHandoverRejectionCommu
 import com.warehouse.process.infrastructure.event.ShipmentOutForDeliveryCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
-import com.warehouse.process.infrastructure.event.OperatorConfigurationCommunicationEvent;
+import com.warehouse.process.infrastructure.event.TenantConfigurationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentIdentificationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryInstructionCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierConfigurationCommunicationEvent;
@@ -107,8 +107,8 @@ class ProcessResourceEventListenerTest {
                         (Consumer<ProcessPort>) port -> port.registerSupplierAssignment(COMMAND)),
                 arguments(new SupplierConfigurationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
                         (Consumer<ProcessPort>) port -> port.registerSupplierConfiguration(COMMAND)),
-                arguments(new OperatorConfigurationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
-                        (Consumer<ProcessPort>) port -> port.registerOperatorConfiguration(COMMAND)),
+                arguments(new TenantConfigurationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
+                        (Consumer<ProcessPort>) port -> port.registerTenantConfiguration(COMMAND)),
                 arguments(new ShipmentIdentificationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
                         (Consumer<ProcessPort>) port -> port.registerShipmentIdentification(COMMAND)),
                 arguments(new DeliveryInstructionCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),

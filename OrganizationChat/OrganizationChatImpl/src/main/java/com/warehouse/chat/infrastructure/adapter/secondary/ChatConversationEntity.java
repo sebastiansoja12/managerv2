@@ -19,7 +19,7 @@ import java.time.Instant;
         name = "chat_conversations",
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_chat_direct_conversation",
-                columnNames = {"operator_id", "first_user_id", "second_user_id"}
+                columnNames = {"tenant_id", "first_user_id", "second_user_id"}
         )
 )
 public class ChatConversationEntity extends BelongsToTenant {
@@ -46,12 +46,12 @@ public class ChatConversationEntity extends BelongsToTenant {
     }
 
     public ChatConversationEntity(final ChatConversationId id,
-                                  final TenantId operatorId,
+                                  final TenantId tenantId,
                                   final UserId firstUserId,
                                   final UserId secondUserId,
                                   final Instant createdAt, final Instant lastMessageAt) {
         this.id = id;
-        assignOperator(operatorId);
+        assignTenant(tenantId);
         this.firstUserId = firstUserId;
         this.secondUserId = secondUserId;
         this.createdAt = createdAt;
@@ -62,8 +62,8 @@ public class ChatConversationEntity extends BelongsToTenant {
         return id;
     }
 
-    public TenantId getOperatorId() {
-        return operatorId();
+    public TenantId getTenantId() {
+        return tenantId();
     }
 
     public UserId getFirstUserId() {

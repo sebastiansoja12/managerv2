@@ -12,11 +12,11 @@ public interface ReadModelRebuildApiService {
     List<String> readModelTypes();
 
     ReadModelRebuildJobDto start(final String readModelType,
-                                 final Long operatorId,
+                                 final Long tenantId,
                                  final LocalDate dateFrom,
                                  final LocalDate dateTo);
 
     Optional<ReadModelRebuildJobDto> find(final UUID jobId);
 
-    List<ReadModelRebuildJobDto> findLatest(final Long operatorId, final int limit);
+    List<ReadModelRebuildJobDto> findLatest(final Long tenantId, final int limit);
 }

@@ -12,12 +12,12 @@ final class InFlightProcess {
 
     private final ReentrantLock lock = new ReentrantLock();
     private final ProcessLog processLog;
-    private final TenantId operatorId;
+    private final TenantId tenantId;
     private boolean stored;
 
-    InFlightProcess(final ProcessLog processLog, final TenantId operatorId) {
+    InFlightProcess(final ProcessLog processLog, final TenantId tenantId) {
         this.processLog = processLog;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
     }
 
     boolean change(final Consumer<ProcessLog> change) {
@@ -56,15 +56,15 @@ final class InFlightProcess {
         }
     }
 
-    boolean belongsTo(final TenantId operatorId) {
-        return this.operatorId.equals(operatorId);
+    boolean belongsTo(final TenantId tenantId) {
+        return this.tenantId.equals(tenantId);
     }
 
     ProcessId processId() {
         return this.processLog.processId();
     }
 
-    TenantId operatorId() {
-        return this.operatorId;
+    TenantId tenantId() {
+        return this.tenantId;
     }
 }

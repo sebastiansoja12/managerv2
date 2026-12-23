@@ -20,7 +20,7 @@ import java.time.Instant;
         name = "chat_participants",
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_chat_participant",
-                columnNames = {"operator_id", "conversation_id", "user_id"}
+                columnNames = {"tenant_id", "conversation_id", "user_id"}
         )
 )
 public class ChatParticipantEntity extends BelongsToTenant {

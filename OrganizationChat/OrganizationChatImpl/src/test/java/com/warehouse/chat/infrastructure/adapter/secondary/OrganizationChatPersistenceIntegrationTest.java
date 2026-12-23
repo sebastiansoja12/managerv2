@@ -1,6 +1,6 @@
 package com.warehouse.chat.infrastructure.adapter.secondary;
 
-import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.auth.CurrentTenantService;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.chat.OrganizationChatApiService;
@@ -46,7 +46,7 @@ class OrganizationChatPersistenceIntegrationTest {
 
     private final OrganizationChatRepository repository;
     private final TenantFilteredRepository<ChatParticipantEntity> participantRepository;
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
     private final TestEntityManager entityManager;
     private final OrganizationChatPort chatPort;
     private final OrganizationChatApiService apiService;
@@ -55,14 +55,14 @@ class OrganizationChatPersistenceIntegrationTest {
     OrganizationChatPersistenceIntegrationTest(final OrganizationChatRepository repository,
                                                @Qualifier("chatParticipantBaseRepository")
                                                final TenantFilteredRepository<ChatParticipantEntity> participantRepository,
-                                               final TenantContextProvider operatorContextProvider,
+                                               final TenantContextProvider tenantContextProvider,
                                                final TestEntityManager entityManager,
                                                final OrganizationChatPort chatPort,
                                                final OrganizationChatApiService apiService,
                                                final SimpMessagingTemplate template) {
         this.repository = repository;
         this.participantRepository = participantRepository;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.entityManager = entityManager;
         this.chatPort = chatPort;
         this.apiService = apiService;
@@ -88,11 +88,11 @@ class OrganizationChatPersistenceIntegrationTest {
         assertThat(participantExists(CURRENT_USER_ID)).isTrue();
         assertThat(participantExists(PARTICIPANT_USER_ID)).isTrue();
         assertThat(repository.findMessage(CURRENT_USER_ID, CLIENT_MESSAGE_ID)).contains(message);
-        when(operatorContextProvider.currentOperatorId()).thenReturn(TenantId.of(99L));
+        when(tenantContextProvider.currentTenantId()).thenReturn(TenantId.of(99L));
         assertThat(repository.findConversation(CONVERSATION_ID)).isEmpty();
         assertThat(repository.findMessage(CURRENT_USER_ID, CLIENT_MESSAGE_ID)).isEmpty();
         assertThat(participantExists(CURRENT_USER_ID)).isFalse();
-        when(operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
     }
 
     @Test
@@ -157,16 +157,16 @@ class OrganizationChatPersistenceIntegrationTest {
         }
 
         @Bean
-        CurrentOperatorService currentOperatorService() {
-            final CurrentOperatorService service = mock(CurrentOperatorService.class);
-            when(service.getCurrentOperatorId()).thenReturn(OPERATOR_ID);
+        CurrentTenantService currentTenantService() {
+            final CurrentTenantService service = mock(CurrentTenantService.class);
+            when(service.getCurrentTenantId()).thenReturn(TENANT_ID);
             return service;
         }
 
         @Bean
-        TenantContextProvider operatorContextProvider() {
+        TenantContextProvider tenantContextProvider() {
             final TenantContextProvider provider = mock(TenantContextProvider.class);
-            when(provider.currentOperatorId()).thenReturn(OPERATOR_ID);
+            when(provider.currentTenantId()).thenReturn(TENANT_ID);
             return provider;
         }
 

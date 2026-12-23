@@ -25,6 +25,6 @@ public class CurrentUserServiceAdapter implements CurrentUserServicePort {
                 user.lastName(),
                 user.role(),
                 user.departmentCode(),
-                user.operatorId() != null ? TenantId.of(user.operatorId().value()) : null);
+                user.tenantId() != null ? TenantId.of(user.tenantId().value()) : null);
     }
 }

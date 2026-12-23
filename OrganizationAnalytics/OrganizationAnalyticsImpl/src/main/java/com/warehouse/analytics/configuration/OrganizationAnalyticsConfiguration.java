@@ -39,8 +39,8 @@ public class OrganizationAnalyticsConfiguration {
     @Bean("departmentCostBaseRepository")
     public TenantFilteredRepository<DepartmentCostEntity> departmentCostBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -69,8 +69,8 @@ public class OrganizationAnalyticsConfiguration {
     }
 
     @Bean
-    public AnalyticsUserServicePort analyticsUserServicePort(final TenantContextProvider operatorContextProvider) {
-        return new AnalyticsUserServiceAdapter(operatorContextProvider);
+    public AnalyticsUserServicePort analyticsUserServicePort(final TenantContextProvider tenantContextProvider) {
+        return new AnalyticsUserServiceAdapter(tenantContextProvider);
     }
 
     @Bean

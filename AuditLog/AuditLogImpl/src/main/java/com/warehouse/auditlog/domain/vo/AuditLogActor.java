@@ -7,13 +7,13 @@ import com.warehouse.commonassets.identificator.Username;
 
 import java.util.Objects;
 
-public record AuditLogActor(TenantId operatorId,
+public record AuditLogActor(TenantId tenantId,
                             DepartmentId departmentId,
                             UserId userId,
                             Username username) {
 
     public AuditLogActor {
-        Objects.requireNonNull(operatorId, "AuditLog operator ID cannot be null");
+        Objects.requireNonNull(tenantId, "AuditLog tenant ID cannot be null");
     }
 
     public boolean system() {

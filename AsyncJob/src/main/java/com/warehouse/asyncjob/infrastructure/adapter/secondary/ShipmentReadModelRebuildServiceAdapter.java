@@ -21,7 +21,7 @@ public class ShipmentReadModelRebuildServiceAdapter implements ReadModelRebuildS
     }
 
     @Override
-    public void rebuild(final TenantId operatorId, final LocalDate dateFrom, final LocalDate dateTo) {
-        this.rebuildApiService.rebuildReadModels(operatorId, dateFrom, dateTo);
+    public void rebuild(final TenantId tenantId, final LocalDate dateFrom, final LocalDate dateTo) {
+        this.rebuildApiService.rebuildReadModels(tenantId, dateFrom, dateTo);
     }
 }

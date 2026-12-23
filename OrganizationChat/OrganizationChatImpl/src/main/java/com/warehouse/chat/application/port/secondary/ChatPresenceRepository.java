@@ -13,5 +13,5 @@ public interface ChatPresenceRepository {
 
     Optional<ChatPresence> disconnect(final String sessionId);
 
-    List<UserId> findOnlineUsers(final TenantId operatorId);
+    List<UserId> findOnlineUsers(final TenantId tenantId);
 }

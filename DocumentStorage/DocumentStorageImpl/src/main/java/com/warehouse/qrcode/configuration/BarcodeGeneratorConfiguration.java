@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.BufferedImageHttpMessageConverter;
 import org.springframework.http.converter.HttpMessageConverter;
 
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.qrcode.application.port.primary.QrCodePort;
 import com.warehouse.qrcode.application.port.primary.QrCodePortImpl;
 import com.warehouse.qrcode.application.port.secondary.LabelConfigurationServicePort;
@@ -37,8 +37,8 @@ public class BarcodeGeneratorConfiguration {
 
     @Bean
     public LabelConfigurationServicePort labelConfigurationServicePort(
-            final OperatorConfigurationApiService operatorConfigurationApiService) {
-        return new LabelConfigurationServiceAdapter(operatorConfigurationApiService);
+            final TenantConfigurationApiService tenantConfigurationApiService) {
+        return new LabelConfigurationServiceAdapter(tenantConfigurationApiService);
     }
 
     @Bean

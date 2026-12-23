@@ -4,5 +4,5 @@ import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.mail.domain.vo.ShipmentNotificationPolicy;
 
 public interface ShipmentNotificationPolicyPort {
-    ShipmentNotificationPolicy policyFor(final TenantId operatorId);
+    ShipmentNotificationPolicy policyFor(final TenantId tenantId);
 }

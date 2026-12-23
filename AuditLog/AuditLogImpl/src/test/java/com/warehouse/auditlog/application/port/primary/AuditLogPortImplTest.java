@@ -88,7 +88,7 @@ class AuditLogPortImplTest {
     }
 
     @Test
-    void shouldNotRecordWhenOperatorContextIsMissing() {
+    void shouldNotRecordWhenTenantContextIsMissing() {
         when(auditLogEntryRepository.exists(EVENT_ID)).thenReturn(false);
         when(auditLogActorServicePort.currentActor()).thenReturn(Optional.empty());
 

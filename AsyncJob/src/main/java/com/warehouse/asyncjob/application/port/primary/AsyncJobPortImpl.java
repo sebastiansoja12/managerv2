@@ -31,7 +31,7 @@ public class AsyncJobPortImpl implements AsyncJobPort {
     @Transactional
     public AsyncJobSnapshot createReadModelRebuildJob(final CreateReadModelRebuildJobCommand command) {
         final AsyncJob job = this.asyncJobRepository.save(AsyncJob.pending(command.readModelType(),
-                command.operatorId(), command.dateFrom(), command.dateTo()));
+                command.tenantId(), command.dateFrom(), command.dateTo()));
         final AsyncJobId jobId = job.getId();
         this.asyncJobSchedulerServicePort.scheduleAfterCommit(() -> this.asyncJobExecutionService.execute(jobId));
         return job.snapshot();
@@ -47,8 +47,8 @@ public class AsyncJobPortImpl implements AsyncJobPort {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AsyncJobSnapshot> findLatest(final TenantId operatorId, final int limit) {
-        return this.asyncJobRepository.findLatestByOperatorId(operatorId, Math.max(1, Math.min(limit, 100))).stream()
+    public List<AsyncJobSnapshot> findLatest(final TenantId tenantId, final int limit) {
+        return this.asyncJobRepository.findLatestByTenantId(tenantId, Math.max(1, Math.min(limit, 100))).stream()
                 .map(AsyncJob::snapshot)
                 .toList();
     }

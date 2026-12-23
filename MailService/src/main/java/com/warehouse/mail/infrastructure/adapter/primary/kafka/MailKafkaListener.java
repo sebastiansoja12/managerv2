@@ -53,6 +53,6 @@ public class MailKafkaListener {
     }
 
     private ShipmentNotificationPolicy policyFor(final ShipmentChangedIntegrationEvent event) {
-        return this.shipmentNotificationPolicyPort.policyFor(event.operatorId());
+        return this.shipmentNotificationPolicyPort.policyFor(event.tenantId());
     }
 }

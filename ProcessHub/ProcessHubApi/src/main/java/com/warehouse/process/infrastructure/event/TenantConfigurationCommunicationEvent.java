@@ -4,9 +4,9 @@ import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.identificator.ProcessId;
 
-public class OperatorConfigurationCommunicationEvent extends ServiceCommunicationEvent {
+public class TenantConfigurationCommunicationEvent extends ServiceCommunicationEvent {
 
-    public OperatorConfigurationCommunicationEvent(final ProcessId processLogId,
+    public TenantConfigurationCommunicationEvent(final ProcessId processLogId,
                                                    final ServiceType serviceType,
                                                    final ServiceType targetServiceType,
                                                    final ProcessType processType,

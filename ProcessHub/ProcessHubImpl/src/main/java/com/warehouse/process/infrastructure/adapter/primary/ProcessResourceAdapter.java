@@ -1,6 +1,6 @@
 package com.warehouse.process.infrastructure.adapter.primary;
 
-import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.auth.CurrentTenantService;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.process.application.port.primary.ProcessPort;
@@ -17,20 +17,20 @@ public class ProcessResourceAdapter implements ProcessHubApiService {
 
     private final ProcessQueryPort processQueryPort;
 
-    private final CurrentOperatorService currentOperatorService;
+    private final CurrentTenantService currentTenantService;
 
     public ProcessResourceAdapter(final ProcessPort processPort,
                                   final ProcessQueryPort processQueryPort,
-                                  final CurrentOperatorService currentOperatorService) {
+                                  final CurrentTenantService currentTenantService) {
         this.processPort = processPort;
         this.processQueryPort = processQueryPort;
-        this.currentOperatorService = currentOperatorService;
+        this.currentTenantService = currentTenantService;
     }
 
     @Override
     public ProcessIdDto initialize(final InitializeProcessRequestDto request) {
         final ProcessId processId = this.processPort.initialize(
-                RequestMapper.map(request, this.currentOperatorService.getCurrentOperatorId()));
+                RequestMapper.map(request, this.currentTenantService.getCurrentTenantId()));
         return ResponseMapper.map(processId);
     }
 

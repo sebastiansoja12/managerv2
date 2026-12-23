@@ -12,26 +12,26 @@ import java.util.Optional;
 
 public class AuditLogActorServiceAdapter implements AuditLogActorServicePort {
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final UserApiService userApiService;
 
-    public AuditLogActorServiceAdapter(final TenantContextProvider operatorContextProvider,
+    public AuditLogActorServiceAdapter(final TenantContextProvider tenantContextProvider,
                                        final UserApiService userApiService) {
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.userApiService = userApiService;
     }
 
     @Override
     public Optional<AuditLogActor> currentActor() {
-        return this.operatorContextProvider.currentContext()
-                .filter(context -> context.operatorId() != null)
+        return this.tenantContextProvider.currentContext()
+                .filter(context -> context.tenantId() != null)
                 .map(this::toActor);
     }
 
     private AuditLogActor toActor(final TenantDetails context) {
         final UserId userId = context.userId();
-        return new AuditLogActor(context.operatorId(), context.departmentId(), userId,
+        return new AuditLogActor(context.tenantId(), context.departmentId(), userId,
                 userId == null ? null : new Username(this.userApiService.findById(userId).username()));
     }
 }

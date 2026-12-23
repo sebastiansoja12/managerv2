@@ -10,5 +10,5 @@ public record ChatParticipant(UserId userId,
                               String lastName,
                               DepartmentCode departmentCode,
                               String role,
-                              TenantId operatorId) {
+                              TenantId tenantId) {
 }

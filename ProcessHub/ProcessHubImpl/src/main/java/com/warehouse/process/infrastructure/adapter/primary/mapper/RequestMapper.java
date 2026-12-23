@@ -14,11 +14,11 @@ import com.warehouse.process.infrastructure.dto.*;
 
 public abstract class RequestMapper {
 
-    public static InitializeProcessCommand map(final InitializeProcessRequestDto request, final TenantId operatorId) {
-        return new InitializeProcessCommand(request.request(), map(request.deviceInformation(), operatorId));
+    public static InitializeProcessCommand map(final InitializeProcessRequestDto request, final TenantId tenantId) {
+        return new InitializeProcessCommand(request.request(), map(request.deviceInformation(), tenantId));
     }
 
-    public static DeviceInformation map(final DeviceInformationDto deviceInformation, final TenantId operatorId) {
+    public static DeviceInformation map(final DeviceInformationDto deviceInformation, final TenantId tenantId) {
         final DeviceId deviceId = new DeviceId(deviceInformation.deviceId().value());
         final String version = deviceInformation.version();
         final DepartmentCode departmentCode = new DepartmentCode(deviceInformation.departmentCode().value());

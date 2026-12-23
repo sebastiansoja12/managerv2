@@ -29,9 +29,9 @@ import com.warehouse.mail.infrastructure.adapter.secondary.MailAttachmentService
 import com.warehouse.mail.infrastructure.adapter.secondary.MailTemplateReadRepository;
 import com.warehouse.mail.infrastructure.adapter.secondary.MailTemplateRepositoryImpl;
 import com.warehouse.mail.infrastructure.adapter.secondary.NotificationEventPublisherImpl;
-import com.warehouse.mail.infrastructure.adapter.secondary.OperatorShipmentNotificationPolicyAdapter;
+import com.warehouse.mail.infrastructure.adapter.secondary.TenantShipmentNotificationPolicyAdapter;
 import com.warehouse.mail.infrastructure.adapter.secondary.SmtpMailServiceAdapter;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationEventPublisher;
@@ -108,8 +108,8 @@ public class MailConfiguration {
 
     @Bean
     public ShipmentNotificationPolicyPort shipmentNotificationPolicyPort(
-            final OperatorConfigurationApiService operatorConfigurationApiService) {
-        return new OperatorShipmentNotificationPolicyAdapter(operatorConfigurationApiService);
+            final TenantConfigurationApiService tenantConfigurationApiService) {
+        return new TenantShipmentNotificationPolicyAdapter(tenantConfigurationApiService);
     }
 
     @Bean

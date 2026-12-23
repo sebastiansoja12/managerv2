@@ -31,8 +31,8 @@ public class AsyncJobRepositoryImpl implements AsyncJobRepository {
     }
 
     @Override
-    public List<AsyncJob> findLatestByOperatorId(final TenantId operatorId, final int limit) {
-        return this.repository.findAllByOperatorIdOrderByCreatedAtDesc(operatorId.getValue(), PageRequest.of(0, limit))
+    public List<AsyncJob> findLatestByTenantId(final TenantId tenantId, final int limit) {
+        return this.repository.findAllByTenantIdOrderByCreatedAtDesc(tenantId.getValue(), PageRequest.of(0, limit))
                 .stream()
                 .map(this.mapper::toDomain)
                 .toList();

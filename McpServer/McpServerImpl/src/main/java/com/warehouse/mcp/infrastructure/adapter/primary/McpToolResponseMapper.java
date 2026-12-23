@@ -51,7 +51,7 @@ public class McpToolResponseMapper {
                 user.firstName() != null ? user.firstName() : "",
                 user.lastName() != null ? user.lastName() : "").trim();
         return new CurrentUserToolResponse(user.username(), fullName.isEmpty() ? null : fullName, user.role(),
-                user.departmentCode(), user.operatorId() != null ? user.operatorId().value() : null);
+                user.departmentCode(), user.tenantId() != null ? user.tenantId().value() : null);
     }
 
     public ShipmentToolResponse map(final ShipmentOverview shipment) {

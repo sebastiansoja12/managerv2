@@ -12,5 +12,5 @@ import com.warehouse.asyncjob.infrastructure.adapter.secondary.entity.AsyncJobEn
 @Repository
 public interface AsyncJobJpaRepository extends JpaRepository<AsyncJobEntity, UUID> {
 
-    List<AsyncJobEntity> findAllByOperatorIdOrderByCreatedAtDesc(Long operatorId, Pageable pageable);
+    List<AsyncJobEntity> findAllByTenantIdOrderByCreatedAtDesc(Long tenantId, Pageable pageable);
 }

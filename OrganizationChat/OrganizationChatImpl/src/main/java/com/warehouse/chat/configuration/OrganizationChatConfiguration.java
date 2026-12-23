@@ -1,6 +1,6 @@
 package com.warehouse.chat.configuration;
 
-import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.auth.CurrentTenantService;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.chat.OrganizationChatApiService;
@@ -74,29 +74,29 @@ public class OrganizationChatConfiguration {
     @Bean("chatConversationBaseRepository")
     public BaseRepository<ChatConversationEntity> chatConversationBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean("chatParticipantBaseRepository")
     public BaseRepository<ChatParticipantEntity> chatParticipantBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean("chatMessageBaseRepository")
     public BaseRepository<ChatMessageEntity> chatMessageBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
     public ChatUserServicePort chatUserServicePort(final CurrentUserApiService currentUserApiService,
-                                                  final CurrentOperatorService currentOperatorService,
+                                                  final CurrentTenantService currentTenantService,
                                                   final UserApiService userApiService) {
-        return new ChatUserServiceAdapter(currentUserApiService, currentOperatorService, userApiService);
+        return new ChatUserServiceAdapter(currentUserApiService, currentTenantService, userApiService);
     }
 
     @Bean

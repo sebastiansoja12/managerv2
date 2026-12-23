@@ -30,7 +30,7 @@ public class AuditLogEntryPersistenceMapper {
                 actor.userId() == null ? null : actor.userId().value(),
                 actor.username() == null ? null : actor.username().value(),
                 auditLogEntry.occurredAt());
-        entity.assignOperator(actor.operatorId());
+        entity.assignTenant(actor.tenantId());
         return entity;
     }
 
@@ -45,7 +45,7 @@ public class AuditLogEntryPersistenceMapper {
                                 change.getCurrentValue()))
                         .toList(),
                 new AuditLogActor(
-                        entity.operatorId(),
+                        entity.tenantId(),
                         entity.getDepartmentId() == null ? null : new DepartmentId(entity.getDepartmentId()),
                         entity.getUserId() == null ? null : new UserId(entity.getUserId()),
                         entity.getUsername() == null ? null : new Username(entity.getUsername())),
