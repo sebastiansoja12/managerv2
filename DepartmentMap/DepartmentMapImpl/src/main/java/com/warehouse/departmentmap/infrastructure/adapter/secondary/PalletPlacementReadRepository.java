@@ -10,9 +10,9 @@ import java.util.Optional;
 
 public interface PalletPlacementReadRepository extends JpaRepository<PalletPlacementEntity, PalletPlacementId> {
 
-    Optional<PalletPlacementEntity> findByOperatorIdValueAndPalletTrackingNumberValue(final Long operatorId,
+    Optional<PalletPlacementEntity> findByTenantIdValueAndPalletTrackingNumberValue(final Long tenantId,
                                                                                      final String palletTrackingNumber);
 
-    List<PalletPlacementEntity> findByOperatorIdValueAndPalletTrackingNumberValueContainingOrderByPalletTrackingNumberValueAsc(
-            final Long operatorId, final String fragment, final Pageable pageable);
+    List<PalletPlacementEntity> findByTenantIdValueAndPalletTrackingNumberValueContainingOrderByPalletTrackingNumberValueAsc(
+            final Long tenantId, final String fragment, final Pageable pageable);
 }

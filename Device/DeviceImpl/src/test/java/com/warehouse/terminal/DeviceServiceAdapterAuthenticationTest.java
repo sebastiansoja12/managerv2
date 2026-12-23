@@ -47,14 +47,14 @@ class DeviceServiceAdapterAuthenticationTest {
     private DepartmentRepository departmentRepository;
 
     @Mock
-    private TenantContext operatorContext;
+    private TenantContext tenantContext;
 
     private DeviceServiceAdapter deviceServiceAdapter;
 
     @BeforeEach
     void setUp() {
         this.deviceServiceAdapter = new DeviceServiceAdapter(devicePairService, deviceGenericService,
-                new DeviceOwnerLookup(userService, departmentRepository, operatorContext), Clock.systemUTC());
+                new DeviceOwnerLookup(userService, departmentRepository, tenantContext), Clock.systemUTC());
     }
 
     @Test

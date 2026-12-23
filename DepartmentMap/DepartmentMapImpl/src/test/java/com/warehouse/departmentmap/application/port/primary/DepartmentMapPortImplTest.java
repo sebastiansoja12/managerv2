@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 import static com.warehouse.departmentmap.DepartmentMapFixture.DEPARTMENT_ID;
-import static com.warehouse.departmentmap.DepartmentMapFixture.OPERATOR_ID;
+import static com.warehouse.departmentmap.DepartmentMapFixture.TENANT_ID;
 import static com.warehouse.departmentmap.DepartmentMapFixture.USER_ID;
 import static com.warehouse.departmentmap.DepartmentMapFixture.pallet;
 import static com.warehouse.departmentmap.DepartmentMapFixture.rack;
@@ -34,7 +34,7 @@ class DepartmentMapPortImplTest {
 
     @BeforeEach
     void setUp() {
-        this.store = new InMemoryDepartmentMapStore(Set.of(DEPARTMENT_ID), OPERATOR_ID, USER_ID);
+        this.store = new InMemoryDepartmentMapStore(Set.of(DEPARTMENT_ID), TENANT_ID, USER_ID);
         this.departmentMapPort = new DepartmentMapPortImpl(store, store, store, store, store,
                 new StorageLocationSynchronizer());
         this.palletLocationPort = new PalletLocationPortImpl(store, store, store, store);
@@ -46,7 +46,7 @@ class DepartmentMapPortImplTest {
                 new CreateDepartmentMapCommand(DEPARTMENT_ID, "Hall A", 40, 25, 1));
 
         assertEquals(0L, view.departmentMap().getVersion());
-        assertEquals(OPERATOR_ID, view.departmentMap().getOperatorId());
+        assertEquals(TENANT_ID, view.departmentMap().getTenantId());
         assertEquals(1, departmentMapPort.findMaps(DEPARTMENT_ID).size());
     }
 

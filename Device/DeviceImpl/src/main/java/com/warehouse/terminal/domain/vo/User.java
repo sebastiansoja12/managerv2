@@ -6,13 +6,13 @@ import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.Username;
 
-public record User(UserId userId, DepartmentCode departmentCode, Username username, TenantId operatorId) {
+public record User(UserId userId, DepartmentCode departmentCode, Username username, TenantId tenantId) {
     public static User from(final UserDto user) {
         if (user == null) {
             return null;
         }
-        final TenantId operatorId = user.operatorId() != null ? new TenantId(user.operatorId().value()) : null;
+        final TenantId tenantId = user.tenantId() != null ? new TenantId(user.tenantId().value()) : null;
         return new User(new UserId(user.userId().value()), new DepartmentCode(user.departmentCode()),
-                new Username(user.username()), operatorId);
+                new Username(user.username()), tenantId);
     }
 }

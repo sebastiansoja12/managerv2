@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 
 class DriverPortImplTest {
 
-    private static final TenantId OPERATOR_ID = new TenantId(1L);
+    private static final TenantId TENANT_ID = new TenantId(1L);
 
     private CarrierRepository carrierRepository;
     private DriverPortImpl driverPort;
@@ -33,12 +33,12 @@ class DriverPortImplTest {
     @BeforeEach
     void setUp() {
         this.carrierRepository = mock(CarrierRepository.class);
-        this.driverPort = new DriverPortImpl(this.carrierRepository, () -> OPERATOR_ID);
+        this.driverPort = new DriverPortImpl(this.carrierRepository, () -> TENANT_ID);
     }
 
     @Test
     void shouldAddDriverToCarrier() {
-        when(this.carrierRepository.findById(new CarrierId(1L), OPERATOR_ID)).thenReturn(Optional.of(carrier(List.of())));
+        when(this.carrierRepository.findById(new CarrierId(1L), TENANT_ID)).thenReturn(Optional.of(carrier(List.of())));
         when(this.carrierRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         final DriverDetails details = this.driverPort.addDriver(new CarrierId(1L),
@@ -52,7 +52,7 @@ class DriverPortImplTest {
     @Test
     void shouldChangeSingleDriverField() {
         final Carrier carrier = carrier(List.of(new CarrierDriver(new DriverId(4L), "Jan", "Kowalski", null, null, true)));
-        when(this.carrierRepository.findByDriverId(new DriverId(4L), OPERATOR_ID)).thenReturn(Optional.of(carrier));
+        when(this.carrierRepository.findByDriverId(new DriverId(4L), TENANT_ID)).thenReturn(Optional.of(carrier));
         when(this.carrierRepository.save(carrier)).thenReturn(carrier);
 
         final DriverDetails details = this.driverPort.changeDriver(new DriverId(4L), new DriverChange.LicenseNumber("ABC"));
@@ -62,7 +62,7 @@ class DriverPortImplTest {
 
     @Test
     void shouldListOnlyActiveDrivers() {
-        when(this.carrierRepository.findAll(OPERATOR_ID, false)).thenReturn(List.of(carrier(List.of(
+        when(this.carrierRepository.findAll(TENANT_ID, false)).thenReturn(List.of(carrier(List.of(
                 new CarrierDriver(new DriverId(3L), "Adam", "Nowak", null, null, false),
                 new CarrierDriver(new DriverId(4L), "Jan", "Kowalski", null, null, true)))));
 
@@ -73,14 +73,14 @@ class DriverPortImplTest {
 
     @Test
     void shouldRejectUnknownDriver() {
-        when(this.carrierRepository.findByDriverId(new DriverId(9L), OPERATOR_ID)).thenReturn(Optional.empty());
+        when(this.carrierRepository.findByDriverId(new DriverId(9L), TENANT_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> this.driverPort.changeDriver(new DriverId(9L), new DriverChange.Active(false)))
                 .isInstanceOf(DriverHubException.class);
     }
 
     private static Carrier carrier(final List<CarrierDriver> drivers) {
-        return new Carrier(new CarrierId(1L), OPERATOR_ID, "Trans-Pol", null, null, null, null, true, null,
+        return new Carrier(new CarrierId(1L), TENANT_ID, "Trans-Pol", null, null, null, null, true, null,
                 new ArrayList<>(drivers), List.of());
     }
 }

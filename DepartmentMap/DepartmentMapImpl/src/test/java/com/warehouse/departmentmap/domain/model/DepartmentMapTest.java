@@ -15,7 +15,7 @@ import static com.warehouse.departmentmap.DepartmentMapFixture.DEPARTMENT_ID;
 import static com.warehouse.departmentmap.DepartmentMapFixture.DIRECTION_CODES;
 import static com.warehouse.departmentmap.DepartmentMapFixture.KT1;
 import static com.warehouse.departmentmap.DepartmentMapFixture.NOW;
-import static com.warehouse.departmentmap.DepartmentMapFixture.OPERATOR_ID;
+import static com.warehouse.departmentmap.DepartmentMapFixture.TENANT_ID;
 import static com.warehouse.departmentmap.DepartmentMapFixture.PO1;
 import static com.warehouse.departmentmap.DepartmentMapFixture.chute;
 import static com.warehouse.departmentmap.DepartmentMapFixture.emptyMap;
@@ -31,7 +31,7 @@ class DepartmentMapTest {
 
     @Test
     void shouldCreateEmptyMapForDepartment() {
-        final DepartmentMap departmentMap = DepartmentMap.create(OPERATOR_ID, DEPARTMENT_ID, "  Hall A  ", 40, 20,
+        final DepartmentMap departmentMap = DepartmentMap.create(TENANT_ID, DEPARTMENT_ID, "  Hall A  ", 40, 20,
                 0.5, NOW);
 
         assertEquals("Hall A", departmentMap.getName());
@@ -43,13 +43,13 @@ class DepartmentMapTest {
     @Test
     void shouldRejectMapWithInvalidDimensions() {
         assertThrows(DepartmentMapException.class,
-                () -> DepartmentMap.create(OPERATOR_ID, DEPARTMENT_ID, "Hall", 0, 20, 1, NOW));
+                () -> DepartmentMap.create(TENANT_ID, DEPARTMENT_ID, "Hall", 0, 20, 1, NOW));
         assertThrows(DepartmentMapException.class,
-                () -> DepartmentMap.create(OPERATOR_ID, DEPARTMENT_ID, "Hall", 20, 20, 0, NOW));
+                () -> DepartmentMap.create(TENANT_ID, DEPARTMENT_ID, "Hall", 20, 20, 0, NOW));
         assertThrows(DepartmentMapException.class,
-                () -> DepartmentMap.create(OPERATOR_ID, DEPARTMENT_ID, " ", 20, 20, 1, NOW));
+                () -> DepartmentMap.create(TENANT_ID, DEPARTMENT_ID, " ", 20, 20, 1, NOW));
         assertThrows(DepartmentMapException.class,
-                () -> DepartmentMap.create(OPERATOR_ID, null, "Hall", 20, 20, 1, NOW));
+                () -> DepartmentMap.create(TENANT_ID, null, "Hall", 20, 20, 1, NOW));
     }
 
     @Test

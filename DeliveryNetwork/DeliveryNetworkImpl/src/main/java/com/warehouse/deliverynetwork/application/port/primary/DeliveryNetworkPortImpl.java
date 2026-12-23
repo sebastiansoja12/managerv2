@@ -42,7 +42,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
 
     private final DepartmentDirectoryServicePort departmentDirectoryServicePort;
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final DeliveryPathFinder deliveryPathFinder;
 
@@ -59,7 +59,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
     public DeliveryNetworkPortImpl(
             final DeliveryNetworkRepository deliveryNetworkRepository,
             final DepartmentDirectoryServicePort departmentDirectoryServicePort,
-            final TenantContextProvider operatorContextProvider,
+            final TenantContextProvider tenantContextProvider,
             final DeliveryPathFinder deliveryPathFinder,
             final DomainEventPublisher domainEventPublisher,
             final ShipmentDeliveryServicePort shipmentDeliveryServicePort,
@@ -68,7 +68,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
             final DeliveryNetworkConfigurationServicePort deliveryNetworkConfigurationServicePort) {
         this.deliveryNetworkRepository = deliveryNetworkRepository;
         this.departmentDirectoryServicePort = departmentDirectoryServicePort;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.deliveryPathFinder = deliveryPathFinder;
         this.domainEventPublisher = domainEventPublisher;
         this.shipmentDeliveryServicePort = shipmentDeliveryServicePort;
@@ -87,7 +87,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
     @Transactional
     public DeliveryNetworkResult replaceCurrentNetwork(final ReplaceDeliveryNetworkCommand command) {
         final DeliveryNetwork deliveryNetwork = loadCurrentNetwork();
-        final List<DepartmentNode> departments = this.departmentDirectoryServicePort.getCurrentOperatorDepartments();
+        final List<DepartmentNode> departments = this.departmentDirectoryServicePort.getCurrentTenantDepartments();
         final DepartmentConnectionPolicies policies = connectionPolicies();
         final List<DepartmentConnection> connections = command.connections()
                 .stream()
@@ -159,7 +159,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
         final DeliveryNetwork deliveryNetwork = loadCurrentNetwork();
         final DeliveryNetworkSnapshot previousSnapshot = deliveryNetwork.snapshot();
         deliveryNetwork.connectToNearestSortingFacilities(departmentId,
-                this.departmentDirectoryServicePort.getCurrentOperatorDepartments(),
+                this.departmentDirectoryServicePort.getCurrentTenantDepartments(),
                 rules.sortingFacilityConnectionCount(), rules.maxAutoConnectionDistanceInKilometers(),
                 rules.bidirectionalByDefault());
         if (previousSnapshot.connections().equals(deliveryNetwork.connections())) {
@@ -176,7 +176,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
         if (!connectionPolicies().forDepartment(departmentId).requireSortingConnectionForActivation()) {
             return true;
         }
-        final List<DepartmentNode> departments = this.departmentDirectoryServicePort.getCurrentOperatorDepartments();
+        final List<DepartmentNode> departments = this.departmentDirectoryServicePort.getCurrentTenantDepartments();
         final boolean sortingFacility = departments.stream()
                 .anyMatch(department -> department.departmentId().equals(departmentId)
                         && department.isSortingFacility());
@@ -197,7 +197,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
             final DepartmentId sourceDepartmentId,
             final DepartmentId targetDepartmentId) {
         return this.deliveryPathFinder.findShortestPath(loadCurrentNetwork(),
-                this.departmentDirectoryServicePort.getCurrentOperatorDepartments(),
+                this.departmentDirectoryServicePort.getCurrentTenantDepartments(),
                 sourceDepartmentId, targetDepartmentId);
     }
 
@@ -207,7 +207,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
         return this.shipmentDeliveryRouteFactory.create(trackingNumber,
                 this.shipmentDeliveryServicePort.getShipmentDepartments(trackingNumber),
                 this::loadCurrentNetwork,
-                this.departmentDirectoryServicePort::getCurrentOperatorDepartments);
+                this.departmentDirectoryServicePort::getCurrentTenantDepartments);
     }
 
     @Override
@@ -223,13 +223,13 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
     }
 
     private DeliveryNetwork loadCurrentNetwork() {
-        final TenantId operatorId = currentOperatorId();
+        final TenantId tenantId = currentTenantId();
         return this.deliveryNetworkRepository.find()
-                .orElseGet(() -> DeliveryNetwork.empty(operatorId));
+                .orElseGet(() -> DeliveryNetwork.empty(tenantId));
     }
 
-    private TenantId currentOperatorId() {
-        return this.operatorContextProvider.currentOperatorId();
+    private TenantId currentTenantId() {
+        return this.tenantContextProvider.currentTenantId();
     }
 
     private DepartmentConnection connection(final DepartmentConnectionCommand connection,
@@ -243,7 +243,7 @@ public class DeliveryNetworkPortImpl implements DeliveryNetworkPort {
     }
 
     private DepartmentDirectory currentDepartmentDirectory() {
-        return new DepartmentDirectory(this.departmentDirectoryServicePort.getCurrentOperatorDepartments());
+        return new DepartmentDirectory(this.departmentDirectoryServicePort.getCurrentTenantDepartments());
     }
 
     private DeliveryNetworkResult replace(

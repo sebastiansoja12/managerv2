@@ -24,18 +24,18 @@ public class MobileRepositoryImpl implements DeviceRepository<Mobile> {
 
     private final TenantFilteredRepository<MobileEntity> repository;
 
-    private final NoTenantContextRepository<MobileEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<MobileEntity> noTenantContextRepository;
 
     private final ModelToEntityMapper toEntityMapper;
 
     private final EntityToModelMapper toModelMapper;
 
     public MobileRepositoryImpl(final TenantFilteredRepository<MobileEntity> repository,
-                                final NoTenantContextRepository<MobileEntity> noOperatorContextRepository,
+                                final NoTenantContextRepository<MobileEntity> noTenantContextRepository,
                                 final ModelToEntityMapper toEntityMapper,
                                 final EntityToModelMapper toModelMapper) {
         this.repository = repository;
-        this.noOperatorContextRepository = noOperatorContextRepository;
+        this.noTenantContextRepository = noTenantContextRepository;
         this.toEntityMapper = toEntityMapper;
         this.toModelMapper = toModelMapper;
     }
@@ -49,7 +49,7 @@ public class MobileRepositoryImpl implements DeviceRepository<Mobile> {
 
     @Override
     public Optional<Mobile> findByIdForAuthentication(final DeviceId deviceId) {
-        return noOperatorContextRepository.createCriteria(MobileEntity.class)
+        return noTenantContextRepository.createCriteria(MobileEntity.class)
                 .eq("deviceId.value", deviceId.value())
                 .one()
                 .map(toModelMapper::map);

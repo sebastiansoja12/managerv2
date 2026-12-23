@@ -18,7 +18,7 @@ public final class GeocodingTestFixtures {
             new GeocodingConfigurationId(UUID.fromString("11111111-1111-1111-1111-111111111111"));
     public static final GeocodingConfigurationId OTHER_CONFIGURATION_ID =
             new GeocodingConfigurationId(UUID.fromString("22222222-2222-2222-2222-222222222222"));
-    public static final TenantId OPERATOR_ID = TenantId.of(77L);
+    public static final TenantId TENANT_ID = TenantId.of(77L);
 
     private GeocodingTestFixtures() {
     }
@@ -36,7 +36,7 @@ public final class GeocodingTestFixtures {
                 true,
                 true,
                 GeocodingProvider.GEOAPIFY);
-        configuration.assignOperator(OPERATOR_ID);
+        configuration.assignTenant(TENANT_ID);
         return configuration;
     }
 
@@ -53,7 +53,7 @@ public final class GeocodingTestFixtures {
                 true,
                 true,
                 GeocodingProvider.POSITION_STACK);
-        configuration.assignOperator(OPERATOR_ID);
+        configuration.assignTenant(TENANT_ID);
         return configuration;
     }
 
@@ -70,7 +70,7 @@ public final class GeocodingTestFixtures {
                 false,
                 false,
                 GeocodingProvider.POSITION_STACK);
-        configuration.assignOperator(OPERATOR_ID);
+        configuration.assignTenant(TENANT_ID);
         return configuration;
     }
 
@@ -140,7 +140,7 @@ public final class GeocodingTestFixtures {
                 true,
                 true,
                 GeocodingProvider.GEOAPIFY);
-        entity.assignOperator(OPERATOR_ID);
+        entity.assignTenant(TENANT_ID);
         return entity;
     }
 }

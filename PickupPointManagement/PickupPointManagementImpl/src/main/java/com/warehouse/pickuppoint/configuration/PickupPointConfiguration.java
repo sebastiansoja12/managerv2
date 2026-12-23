@@ -7,9 +7,9 @@ import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
-import com.warehouse.pickuppoint.application.port.secondary.OperatorFeatureServicePort;
-import com.warehouse.pickuppoint.infrastructure.adapter.secondary.OperatorFeatureServiceAdapter;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
+import com.warehouse.pickuppoint.application.port.secondary.TenantFeatureServicePort;
+import com.warehouse.pickuppoint.infrastructure.adapter.secondary.TenantFeatureServiceAdapter;
 import com.warehouse.pickuppoint.api.PickupPointApiService;
 import com.warehouse.pickuppoint.api.PickupPointReadModelRebuildApiService;
 import com.warehouse.pickuppoint.application.port.primary.PickupPointPort;
@@ -55,15 +55,15 @@ public class PickupPointConfiguration {
     @Bean("pickupPointBaseRepository")
     public TenantFilteredRepository<PickupPointEntity> pickupPointBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean("pickupPointReadRepository")
     public TenantFilteredRepository<PickupPointReadEntity> pickupPointReadRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -98,8 +98,8 @@ public class PickupPointConfiguration {
     @Bean
     public PickupPointReadModelRebuildApiService pickupPointReadModelRebuildApiService(
             final PickupPointReadModelSyncPort pickupPointReadModelSyncPort,
-            final TenantContext operatorContext) {
-        return new PickupPointReadModelRebuildApiServiceAdapter(pickupPointReadModelSyncPort, operatorContext);
+            final TenantContext tenantContext) {
+        return new PickupPointReadModelRebuildApiServiceAdapter(pickupPointReadModelSyncPort, tenantContext);
     }
 
     @Bean
@@ -140,15 +140,15 @@ public class PickupPointConfiguration {
     @Bean
     public PickupPointConfigurationService pickupPointConfigurationService(
             final PickupPointCoordinatesServicePort pickupPointCoordinatesServicePort,
-            final OperatorFeatureServicePort pickupPointOperatorFeatureServicePort) {
+            final TenantFeatureServicePort pickupPointTenantFeatureServicePort) {
         return new PickupPointConfigurationService(pickupPointCoordinatesServicePort,
-                pickupPointOperatorFeatureServicePort);
+                pickupPointTenantFeatureServicePort);
     }
 
     @Bean
-    public OperatorFeatureServicePort pickupPointOperatorFeatureServicePort(
-            final OperatorConfigurationApiService operatorConfigurationApiService) {
-        return new OperatorFeatureServiceAdapter(operatorConfigurationApiService);
+    public TenantFeatureServicePort pickupPointTenantFeatureServicePort(
+            final TenantConfigurationApiService tenantConfigurationApiService) {
+        return new TenantFeatureServiceAdapter(tenantConfigurationApiService);
     }
 
     @Bean

@@ -5,8 +5,8 @@ import java.time.Instant;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.infrastructure.dto.GeocodingConfigurationCreateDto;
 
-public record OperatorGeocodingConfigurationCreateEvent(
-        TenantId operatorId,
+public record TenantGeocodingConfigurationCreateEvent(
+        TenantId tenantId,
         GeocodingConfigurationCreateDto configuration,
         Instant timestamp
 ) {

@@ -21,7 +21,7 @@ import java.util.Objects;
 public class Carrier {
 
     private final CarrierId carrierId;
-    private final TenantId operatorId;
+    private final TenantId tenantId;
     private String name;
     private TaxId taxId;
     private String phone;
@@ -32,18 +32,18 @@ public class Carrier {
     private final List<CarrierDriver> drivers;
     private final List<CarrierVehicle> vehicles;
 
-    public Carrier(final CarrierId carrierId, final TenantId operatorId, final String name, final TaxId taxId,
+    public Carrier(final CarrierId carrierId, final TenantId tenantId, final String name, final TaxId taxId,
                    final String phone, final String email, final TransportType defaultTransportType,
                    final boolean active, final Instant created, final List<CarrierDriver> drivers,
                    final List<CarrierVehicle> vehicles) {
         if (carrierId == null || carrierId.getValue() == null) {
             throw new IllegalArgumentException("Carrier id is required");
         }
-        if (operatorId == null || operatorId.getValue() == null) {
-            throw new IllegalArgumentException("Operator id is required");
+        if (tenantId == null || tenantId.getValue() == null) {
+            throw new IllegalArgumentException("Tenant id is required");
         }
         this.carrierId = carrierId;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.name = requiredName(name);
         this.taxId = normalizeTaxId(taxId);
         this.phone = Text.trim(phone);
@@ -55,9 +55,9 @@ public class Carrier {
         this.vehicles = vehicles == null ? new ArrayList<>() : new ArrayList<>(vehicles);
     }
 
-    public static Carrier register(final TenantId operatorId, final String name, final TaxId taxId,
+    public static Carrier register(final TenantId tenantId, final String name, final TaxId taxId,
                                    final String phone, final String email, final TransportType defaultTransportType) {
-        return new Carrier(CarrierId.generate(), operatorId, name, taxId, phone, email, defaultTransportType, true,
+        return new Carrier(CarrierId.generate(), tenantId, name, taxId, phone, email, defaultTransportType, true,
                 Instant.now(), List.of(), List.of());
     }
 
@@ -146,8 +146,8 @@ public class Carrier {
         return carrierId;
     }
 
-    public TenantId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public String getName() {

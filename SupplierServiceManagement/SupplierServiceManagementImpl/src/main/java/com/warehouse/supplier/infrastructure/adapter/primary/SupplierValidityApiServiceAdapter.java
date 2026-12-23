@@ -18,12 +18,12 @@ public class SupplierValidityApiServiceAdapter implements SupplierValidityApiSer
     }
 
     @Override
-    public int invalidateDriverLicenses(final TenantId operatorId) {
-        return driverLicenseObserverPort.run(operatorId);
+    public int invalidateDriverLicenses(final TenantId tenantId) {
+        return driverLicenseObserverPort.run(tenantId);
     }
 
     @Override
-    public int invalidateDangerousGoodCertifications(final TenantId operatorId) {
-        return dangerousGoodObserverPort.run(operatorId);
+    public int invalidateDangerousGoodCertifications(final TenantId tenantId) {
+        return dangerousGoodObserverPort.run(tenantId);
     }
 }

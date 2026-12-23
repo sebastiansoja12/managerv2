@@ -5,21 +5,21 @@ import com.warehouse.organisationstructure.api.dto.ProofOfDeliveryModeDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentDeliveryConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLabelConfigurationDto;
-import com.warehouse.supplierconfiguration.domain.vo.OperatorBaseline;
+import com.warehouse.supplierconfiguration.domain.vo.TenantBaseline;
 
 import java.util.Map;
 import java.util.Set;
 
-public final class OperatorBaselineMapper {
+public final class TenantBaselineMapper {
 
-    private OperatorBaselineMapper() {
+    private TenantBaselineMapper() {
     }
 
-    public static OperatorBaseline map(final ShipmentConfigurationDto configuration) {
+    public static TenantBaseline map(final ShipmentConfigurationDto configuration) {
         if (configuration == null) {
-            return OperatorBaseline.none();
+            return TenantBaseline.none();
         }
-        return new OperatorBaseline(
+        return new TenantBaseline(
                 requiredSettings(configuration.deliveryConfiguration()),
                 preferenceDefaults(configuration.labelConfiguration()),
                 maxDeliveryAttempts(configuration.deliveryConfiguration()));

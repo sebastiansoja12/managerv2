@@ -4,7 +4,7 @@ import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.helper.Result;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.supplier.application.port.secondary.MailServicePort;
-import com.warehouse.supplier.application.port.secondary.OperatorServicePort;
+import com.warehouse.supplier.application.port.secondary.TenantServicePort;
 import com.warehouse.supplier.application.port.secondary.SupplierRepository;
 import com.warehouse.supplier.domain.model.Supplier;
 import com.warehouse.supplier.domain.service.DriverLicenseService;
@@ -19,37 +19,37 @@ public class DriverLicenseObserverPortImpl implements DriverLicenseObserverPort 
 
     private final DriverLicenseService driverLicenseService;
 
-    private final OperatorServicePort operatorServicePort;
+    private final TenantServicePort tenantServicePort;
 
     private final SupplierRepository supplierRepository;
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     private final MailServicePort mailServicePort;
 
     public DriverLicenseObserverPortImpl(final DriverLicenseService driverLicenseService,
-                                         final OperatorServicePort operatorServicePort,
+                                         final TenantServicePort tenantServicePort,
                                          final SupplierRepository supplierRepository,
-                                         final TenantContext operatorContext,
+                                         final TenantContext tenantContext,
                                          final MailServicePort mailServicePort) {
         this.driverLicenseService = driverLicenseService;
-        this.operatorServicePort = operatorServicePort;
+        this.tenantServicePort = tenantServicePort;
         this.supplierRepository = supplierRepository;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
         this.mailServicePort = mailServicePort;
     }
 
     @Override
     public void run() {
         log.info("===============  Checking driver licenses validity ===============");
-        this.operatorServicePort.findActiveOperators().forEach(this::run);
+        this.tenantServicePort.findActiveTenants().forEach(this::run);
         log.info("===============  Checking driver licenses validity finished ===============");
     }
 
     @Override
-    public int run(final TenantId operatorId) {
+    public int run(final TenantId tenantId) {
         final Instant now = Instant.now();
-        return this.operatorContext.runAs(operatorId, () -> {
+        return this.tenantContext.runAs(tenantId, () -> {
             int invalidated = 0;
             for (final Supplier supplier : this.supplierRepository.findAllWithInvalidDriverLicense(now)) {
                 final Result<Void, String> result =

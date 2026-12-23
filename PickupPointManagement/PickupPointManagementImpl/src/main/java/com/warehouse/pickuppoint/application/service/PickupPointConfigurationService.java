@@ -2,7 +2,7 @@ package com.warehouse.pickuppoint.application.service;
 
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.pickuppoint.application.port.primary.command.PickupPointConfigurationCommand;
-import com.warehouse.pickuppoint.application.port.secondary.OperatorFeatureServicePort;
+import com.warehouse.pickuppoint.application.port.secondary.TenantFeatureServicePort;
 import com.warehouse.pickuppoint.application.port.secondary.PickupPointCoordinatesServicePort;
 import com.warehouse.pickuppoint.domain.enumeration.PickupPointType;
 import com.warehouse.pickuppoint.domain.exception.PickupPointTypeNotEnabledException;
@@ -17,12 +17,12 @@ public class PickupPointConfigurationService {
 
     private final PickupPointCoordinatesServicePort pickupPointCoordinatesServicePort;
 
-    private final OperatorFeatureServicePort operatorFeatureServicePort;
+    private final TenantFeatureServicePort tenantFeatureServicePort;
 
     public PickupPointConfigurationService(final PickupPointCoordinatesServicePort pickupPointCoordinatesServicePort,
-                                           final OperatorFeatureServicePort operatorFeatureServicePort) {
+                                           final TenantFeatureServicePort tenantFeatureServicePort) {
         this.pickupPointCoordinatesServicePort = pickupPointCoordinatesServicePort;
-        this.operatorFeatureServicePort = operatorFeatureServicePort;
+        this.tenantFeatureServicePort = tenantFeatureServicePort;
     }
 
     public PickupPoint create(
@@ -68,7 +68,7 @@ public class PickupPointConfigurationService {
     }
 
     private void ensureTypeEnabled(final PickupPointType type) {
-        if (type != null && !this.operatorFeatureServicePort.currentFeatures().contains(type.requiredFeature())) {
+        if (type != null && !this.tenantFeatureServicePort.currentFeatures().contains(type.requiredFeature())) {
             throw new PickupPointTypeNotEnabledException(type, type.requiredFeature());
         }
     }

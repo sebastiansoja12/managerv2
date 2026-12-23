@@ -4,7 +4,7 @@ import com.warehouse.commonassets.enumeration.Feature;
 
 import java.util.Set;
 
-public interface OperatorFeatureServicePort {
+public interface TenantFeatureServicePort {
 
     Set<Feature> currentFeatures();
 }

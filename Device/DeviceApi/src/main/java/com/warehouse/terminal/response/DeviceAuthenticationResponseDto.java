@@ -12,7 +12,7 @@ public record DeviceAuthenticationResponseDto(Boolean value,
                                               DepartmentCodeDto departmentCode,
                                               UserIdDto userId,
                                               UsernameDto username,
-                                              TenantId operatorId,
+                                              TenantId tenantId,
                                               DepartmentId departmentId) {
 
     public static DeviceAuthenticationResponseDto invalid() {

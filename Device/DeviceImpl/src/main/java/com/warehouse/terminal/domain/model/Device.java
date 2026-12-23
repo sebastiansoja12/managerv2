@@ -48,8 +48,8 @@ public interface Device {
 
     DepartmentCode getDepartmentCode();
 
-    default TenantId getOperatorId() {
-        return Optional.ofNullable(getOwnership()).map(OwnershipProfile::getOperatorId).orElse(null);
+    default TenantId getTenantId() {
+        return Optional.ofNullable(getOwnership()).map(OwnershipProfile::getTenantId).orElse(null);
     }
 
     default boolean isShared() {

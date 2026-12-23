@@ -32,40 +32,40 @@ import java.util.Optional;
 @EntityScan(basePackageClasses = DepartmentMapEntity.class)
 public class DepartmentMapPersistenceTestConfiguration {
 
-    public static final TenantId OPERATOR_ID = TenantId.of(10L);
+    public static final TenantId TENANT_ID = TenantId.of(10L);
     public static final DepartmentId DEPARTMENT_ID = new DepartmentId(100L);
 
     @Bean
-    public TenantContextProvider operatorContextProvider() {
-        return () -> Optional.of(new TenantDetails(OPERATOR_ID, new UserId(7L), DEPARTMENT_ID));
+    public TenantContextProvider tenantContextProvider() {
+        return () -> Optional.of(new TenantDetails(TENANT_ID, new UserId(7L), DEPARTMENT_ID));
     }
 
     @Bean
     public DepartmentMapRepository departmentMapRepository(final EntityManager entityManager,
-                                                           final TenantContextProvider operatorContextProvider) {
+                                                           final TenantContextProvider tenantContextProvider) {
         return new DepartmentMapRepositoryImpl(
-                new BaseRepository<DepartmentMapEntity>(entityManager, operatorContextProvider), entityManager);
+                new BaseRepository<DepartmentMapEntity>(entityManager, tenantContextProvider), entityManager);
     }
 
     @Bean
     public StorageLocationRepository storageLocationRepository(final EntityManager entityManager,
-                                                               final TenantContextProvider operatorContextProvider,
+                                                               final TenantContextProvider tenantContextProvider,
                                                                final PalletPlacementReadRepository palletPlacementReadRepository) {
         return new StorageLocationRepositoryImpl(
-                new BaseRepository<StorageLocationEntity>(entityManager, operatorContextProvider),
-                palletPlacementReadRepository, operatorContextProvider, entityManager);
+                new BaseRepository<StorageLocationEntity>(entityManager, tenantContextProvider),
+                palletPlacementReadRepository, tenantContextProvider, entityManager);
     }
 
     @Bean
     public PalletMovementRepository palletMovementRepository(final EntityManager entityManager,
-                                                             final TenantContextProvider operatorContextProvider) {
+                                                             final TenantContextProvider tenantContextProvider) {
         return new PalletMovementRepositoryImpl(
-                new BaseRepository<PalletMovementEntity>(entityManager, operatorContextProvider));
+                new BaseRepository<PalletMovementEntity>(entityManager, tenantContextProvider));
     }
 
     @Bean
-    public CurrentUserServicePort currentUserServicePort(final TenantContextProvider operatorContextProvider) {
-        return new CurrentUserServiceAdapter(operatorContextProvider);
+    public CurrentUserServicePort currentUserServicePort(final TenantContextProvider tenantContextProvider) {
+        return new CurrentUserServiceAdapter(tenantContextProvider);
     }
 
     @Bean

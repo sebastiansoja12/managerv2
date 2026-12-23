@@ -10,8 +10,8 @@ import java.util.Optional;
 
 public interface CarrierRepository {
     Carrier save(final Carrier carrier);
-    Optional<Carrier> findById(final CarrierId carrierId, final TenantId operatorId);
-    Optional<Carrier> findActiveById(final CarrierId carrierId, final TenantId operatorId);
-    Optional<Carrier> findByDriverId(final DriverId driverId, final TenantId operatorId);
-    List<Carrier> findAll(final TenantId operatorId, final boolean activeOnly);
+    Optional<Carrier> findById(final CarrierId carrierId, final TenantId tenantId);
+    Optional<Carrier> findActiveById(final CarrierId carrierId, final TenantId tenantId);
+    Optional<Carrier> findByDriverId(final DriverId driverId, final TenantId tenantId);
+    List<Carrier> findAll(final TenantId tenantId, final boolean activeOnly);
 }

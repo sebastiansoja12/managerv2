@@ -313,7 +313,7 @@ class DevicePairPortImplActivationTest {
     }
 
     private DeviceActivationCode userPairingCode() {
-        return DeviceActivationCode.issueForUser(DeviceAccessFixture.OWNER_ID, DeviceAccessFixture.OPERATOR_ID,
+        return DeviceActivationCode.issueForUser(DeviceAccessFixture.OWNER_ID, DeviceAccessFixture.TENANT_ID,
                 DeviceAccessFixture.DEPARTMENT_CODE, "hash", Instant.now(), Duration.ofMinutes(15));
     }
 }

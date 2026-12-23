@@ -36,9 +36,9 @@ public class TerminalConfiguration {
                                            final DeviceVersionService deviceVersionService,
                                            final DevicePairValidationService devicePairValidationService,
                                            final DeviceActivationService deviceActivationService,
-                                           final TenantContext operatorContext) {
+                                           final TenantContext tenantContext) {
         return new DevicePairPortImpl(deviceGenericService, userService, devicePairService, deviceVersionService,
-                devicePairValidationService, deviceActivationService, operatorContext);
+                devicePairValidationService, deviceActivationService, tenantContext);
     }
 
     @Bean
@@ -146,9 +146,9 @@ public class TerminalConfiguration {
                                              final DeviceGenericService deviceGenericService,
                                              final UserService userService,
                                              final DepartmentRepository departmentRepository,
-                                             final TenantContext operatorContext) {
+                                             final TenantContext tenantContext) {
         return new DeviceServiceAdapter(devicePairService, deviceGenericService,
-                new DeviceOwnerLookup(userService, departmentRepository, operatorContext), Clock.systemUTC());
+                new DeviceOwnerLookup(userService, departmentRepository, tenantContext), Clock.systemUTC());
     }
 
     @Bean

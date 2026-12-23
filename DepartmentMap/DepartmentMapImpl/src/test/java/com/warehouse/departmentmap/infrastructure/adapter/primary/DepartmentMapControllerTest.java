@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.warehouse.departmentmap.DepartmentMapFixture.DEPARTMENT_ID;
-import static com.warehouse.departmentmap.DepartmentMapFixture.OPERATOR_ID;
+import static com.warehouse.departmentmap.DepartmentMapFixture.TENANT_ID;
 import static com.warehouse.departmentmap.DepartmentMapFixture.USER_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -33,7 +33,7 @@ class DepartmentMapControllerTest {
 
     @BeforeEach
     void setUp() {
-        final InMemoryDepartmentMapStore store = new InMemoryDepartmentMapStore(Set.of(DEPARTMENT_ID), OPERATOR_ID,
+        final InMemoryDepartmentMapStore store = new InMemoryDepartmentMapStore(Set.of(DEPARTMENT_ID), TENANT_ID,
                 USER_ID);
         final DepartmentMapController controller = new DepartmentMapController(
                 new DepartmentMapPortImpl(store, store, store, store, store, new StorageLocationSynchronizer()),

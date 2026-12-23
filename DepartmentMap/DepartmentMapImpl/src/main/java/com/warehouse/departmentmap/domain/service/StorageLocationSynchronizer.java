@@ -37,7 +37,7 @@ public class StorageLocationSynchronizer {
         }
         final List<StorageLocation> created = definitions.values().stream()
                 .map(definition -> StorageLocation.define(definition, departmentMap.getDepartmentMapId(),
-                        departmentMap.getOperatorId()))
+                        departmentMap.getTenantId()))
                 .toList();
         return new Plan(created, changed, removed);
     }

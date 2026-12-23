@@ -5,5 +5,5 @@ import com.warehouse.commonassets.identificator.TenantId;
 public interface DangerousGoodObserverPort {
     void run();
 
-    int run(final TenantId operatorId);
+    int run(final TenantId tenantId);
 }

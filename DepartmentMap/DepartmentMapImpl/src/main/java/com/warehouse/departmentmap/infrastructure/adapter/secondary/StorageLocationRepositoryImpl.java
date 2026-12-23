@@ -32,16 +32,16 @@ public class StorageLocationRepositoryImpl implements StorageLocationRepository 
 
     private final TenantFilteredRepository<StorageLocationEntity> repository;
     private final PalletPlacementReadRepository palletPlacementReadRepository;
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
     private final EntityManager entityManager;
 
     public StorageLocationRepositoryImpl(final TenantFilteredRepository<StorageLocationEntity> repository,
                                          final PalletPlacementReadRepository palletPlacementReadRepository,
-                                         final TenantContextProvider operatorContextProvider,
+                                         final TenantContextProvider tenantContextProvider,
                                          final EntityManager entityManager) {
         this.repository = repository;
         this.palletPlacementReadRepository = palletPlacementReadRepository;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.entityManager = entityManager;
     }
 
@@ -95,8 +95,8 @@ public class StorageLocationRepositoryImpl implements StorageLocationRepository 
     @Override
     @Transactional(readOnly = true)
     public Optional<StorageLocation> findByPallet(final PalletTrackingNumber palletTrackingNumber) {
-        return this.palletPlacementReadRepository.findByOperatorIdValueAndPalletTrackingNumberValue(
-                        this.operatorContextProvider.currentOperatorId().getValue(), palletTrackingNumber.value())
+        return this.palletPlacementReadRepository.findByTenantIdValueAndPalletTrackingNumberValue(
+                        this.tenantContextProvider.currentTenantId().getValue(), palletTrackingNumber.value())
                 .map(PalletPlacementEntity::getLocationId)
                 .flatMap(this::findById);
     }
@@ -105,8 +105,8 @@ public class StorageLocationRepositoryImpl implements StorageLocationRepository 
     @Transactional(readOnly = true)
     public List<StorageLocation> findByPalletNumberFragment(final String fragment, final int limit) {
         final List<MapElementId> locationIds = this.palletPlacementReadRepository
-                .findByOperatorIdValueAndPalletTrackingNumberValueContainingOrderByPalletTrackingNumberValueAsc(
-                        this.operatorContextProvider.currentOperatorId().getValue(), fragment,
+                .findByTenantIdValueAndPalletTrackingNumberValueContainingOrderByPalletTrackingNumberValueAsc(
+                        this.tenantContextProvider.currentTenantId().getValue(), fragment,
                         PageRequest.of(0, limit))
                 .stream()
                 .map(PalletPlacementEntity::getLocationId)

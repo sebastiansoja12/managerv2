@@ -205,7 +205,7 @@ public class DeviceController {
         final UserDto user = this.currentUserApiService.getCurrentUser();
         final DevicePairingCodeCommand command = new DevicePairingCodeCommand(
                 new UserId(user.userId().value()),
-                TenantId.of(user.operatorId().value()),
+                TenantId.of(user.tenantId().value()),
                 new DepartmentCode(user.departmentCode()));
         return ResponseEntity.ok().body(responseMapper.map(this.devicePairPort.issuePairingCode(command)));
     }

@@ -32,7 +32,7 @@ public class EntityToModelMapper {
                 mapNetwork(entity.getNetwork()),
                 mapSecurity(entity.getSecurity()),
                 mapLocation(entity.getLocation()),
-                mapOwnership(entity.getUserId(), entity.getDepartmentCode(), entity.getOwnership(), entity.operatorId()),
+                mapOwnership(entity.getUserId(), entity.getDepartmentCode(), entity.getOwnership(), entity.tenantId()),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
                 coalesce(entity.getVersion(), appVersion(entity.getSoftware())),
@@ -51,7 +51,7 @@ public class EntityToModelMapper {
                 mapNetwork(entity.getNetwork()),
                 mapSecurity(entity.getSecurity()),
                 mapLocation(entity.getLocation()),
-                mapOwnership(entity.getUserId(), entity.getDepartmentCode(), entity.getOwnership(), entity.operatorId()),
+                mapOwnership(entity.getUserId(), entity.getDepartmentCode(), entity.getOwnership(), entity.tenantId()),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
                 coalesce(entity.getVersion(), appVersion(entity.getSoftware())),
@@ -67,7 +67,7 @@ public class EntityToModelMapper {
                 mapIdentity(entity.getIdentity()),
                 mapHardware(entity.getHardware()),
                 mapNetwork(entity.getNetwork()),
-                mapOwnership(entity.getUserId(), entity.getDepartmentCode(), entity.getOwnership(), entity.operatorId()),
+                mapOwnership(entity.getUserId(), entity.getDepartmentCode(), entity.getOwnership(), entity.tenantId()),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
                 entity.getScanType(),
@@ -191,7 +191,7 @@ public class EntityToModelMapper {
     private OwnershipProfile mapOwnership(final UserId userId,
                                           final DepartmentCode departmentCode,
                                           final Ownership ownership,
-                                          final TenantId operatorId) {
+                                          final TenantId tenantId) {
         return new OwnershipProfile(
                 ownership != null ? ownership.getAssignedAt() : null,
                 ownership != null ? ownership.getAssignedRole() : null,
@@ -201,7 +201,7 @@ public class EntityToModelMapper {
                 ownership != null ? ownership.getUnassignedAt() : null,
                 userId,
                 ownership != null ? ownership.getVehicleId() : null,
-                operatorId,
+                tenantId,
                 ownership != null ? ownership.getAssignmentMode() : null);
     }
 }

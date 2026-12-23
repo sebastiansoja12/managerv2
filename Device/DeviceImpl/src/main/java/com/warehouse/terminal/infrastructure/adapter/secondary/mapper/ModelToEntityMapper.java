@@ -47,7 +47,7 @@ public class ModelToEntityMapper {
         entity.setSecurity(mapSecurity(terminal.getSecurity()));
         entity.setLocation(mapLocation(terminal.getLocation()));
         entity.setOwnership(mapOwnership(terminal.getOwnership()));
-        entity.assignOperator(resolveOperatorId(terminal.getOwnership()));
+        entity.assignTenant(resolveTenantId(terminal.getOwnership()));
         return entity;
     }
 
@@ -67,7 +67,7 @@ public class ModelToEntityMapper {
         entity.setSecurity(mapSecurity(mobile.getSecurity()));
         entity.setLocation(mapLocation(mobile.getLocation()));
         entity.setOwnership(mapOwnership(mobile.getOwnership()));
-        entity.assignOperator(resolveOperatorId(mobile.getOwnership()));
+        entity.assignTenant(resolveTenantId(mobile.getOwnership()));
         return entity;
     }
 
@@ -82,7 +82,7 @@ public class ModelToEntityMapper {
         entity.setOwnership(mapOwnership(scanner.getOwnership()));
         entity.setScanType(scanner.getScanType());
         entity.setScannerType(scanner.getScannerType());
-        entity.assignOperator(resolveOperatorId(scanner.getOwnership()));
+        entity.assignTenant(resolveTenantId(scanner.getOwnership()));
         return entity;
     }
 
@@ -225,8 +225,8 @@ public class ModelToEntityMapper {
                 location.getLastLocationUpdateAt());
     }
 
-    private TenantId resolveOperatorId(final OwnershipProfile ownership) {
-        return ownership != null ? ownership.getOperatorId() : null;
+    private TenantId resolveTenantId(final OwnershipProfile ownership) {
+        return ownership != null ? ownership.getTenantId() : null;
     }
 
     private Ownership mapOwnership(final OwnershipProfile ownership) {

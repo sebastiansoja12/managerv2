@@ -38,22 +38,22 @@ public class DepartmentMapConfiguration {
     @Bean
     public BaseRepository<DepartmentMapEntity> departmentMapEntityRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
     public BaseRepository<StorageLocationEntity> departmentMapStorageLocationEntityRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
     public BaseRepository<PalletMovementEntity> departmentMapPalletMovementEntityRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -67,9 +67,9 @@ public class DepartmentMapConfiguration {
     public StorageLocationRepository departmentMapStorageLocationRepository(
             @Qualifier("departmentMapStorageLocationEntityRepository") final BaseRepository<StorageLocationEntity> repository,
             final PalletPlacementReadRepository palletPlacementReadRepository,
-            final TenantContextProvider operatorContextProvider,
+            final TenantContextProvider tenantContextProvider,
             final EntityManager entityManager) {
-        return new StorageLocationRepositoryImpl(repository, palletPlacementReadRepository, operatorContextProvider,
+        return new StorageLocationRepositoryImpl(repository, palletPlacementReadRepository, tenantContextProvider,
                 entityManager);
     }
 
@@ -93,8 +93,8 @@ public class DepartmentMapConfiguration {
 
     @Bean
     public CurrentUserServicePort departmentMapCurrentUserServicePort(
-            final TenantContextProvider operatorContextProvider) {
-        return new CurrentUserServiceAdapter(operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new CurrentUserServiceAdapter(tenantContextProvider);
     }
 
     @Bean

@@ -15,7 +15,7 @@ import static org.mockito.Mockito.when;
 class PickupPointReadModelRebuildApiServiceAdapterTest {
 
     @Test
-    void shouldRebuildReadModelsForOperator() {
+    void shouldRebuildReadModelsForTenant() {
         final PickupPointReadModelSyncPort pickupPointReadModelSyncPort = mock(PickupPointReadModelSyncPort.class);
         final PickupPointReadModelRebuildApiServiceAdapter adapter =
                 new PickupPointReadModelRebuildApiServiceAdapter(pickupPointReadModelSyncPort, new TenantContext());

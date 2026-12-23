@@ -50,7 +50,7 @@ class DeliveryNetworkControllerTest {
     }
 
     @Test
-    void shouldReturnCurrentOperatorNetwork() {
+    void shouldReturnCurrentTenantNetwork() {
         when(this.deliveryNetworkPort.getCurrentNetwork()).thenReturn(network(1L, 2L));
 
         final ResponseEntity<DeliveryNetworkApiResponse> response = this.controller.getCurrentNetwork();
@@ -59,7 +59,7 @@ class DeliveryNetworkControllerTest {
     }
 
     @Test
-    void shouldReplaceCompleteCurrentOperatorNetwork() {
+    void shouldReplaceCompleteCurrentTenantNetwork() {
         final ReplaceDeliveryNetworkApiRequest request = new ReplaceDeliveryNetworkApiRequest(List.of(
                 connectionApi(2L, 1L)));
         when(this.deliveryNetworkPort.replaceCurrentNetwork(org.mockito.ArgumentMatchers.any()))

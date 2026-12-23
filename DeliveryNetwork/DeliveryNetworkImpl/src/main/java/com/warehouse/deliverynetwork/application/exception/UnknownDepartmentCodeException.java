@@ -7,6 +7,6 @@ import com.warehouse.commonassets.identificator.DepartmentCode;
 public class UnknownDepartmentCodeException extends ProblemDetailsException {
 
     public UnknownDepartmentCodeException(final DepartmentCode departmentCode) {
-        super(ProblemCode.UNKNOWN_DEPARTMENT_CODE, 400, "Department code does not exist in the operator directory: " + departmentCode.getValue());
+        super(ProblemCode.UNKNOWN_DEPARTMENT_CODE, 400, "Department code does not exist in the tenant directory: " + departmentCode.getValue());
     }
 }

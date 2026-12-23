@@ -15,34 +15,34 @@ public class DeviceOwnerLookup {
 
     private final UserService userService;
     private final DepartmentRepository departmentRepository;
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     public DeviceOwnerLookup(final UserService userService,
                              final DepartmentRepository departmentRepository,
-                             final TenantContext operatorContext) {
+                             final TenantContext tenantContext) {
         this.userService = userService;
         this.departmentRepository = departmentRepository;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
-    public Optional<Username> findUsername(final TenantId operatorId, final UserId userId) {
-        if (operatorId == null || userId == null) {
+    public Optional<Username> findUsername(final TenantId tenantId, final UserId userId) {
+        if (tenantId == null || userId == null) {
             return Optional.empty();
         }
         try {
-            return Optional.ofNullable(this.operatorContext.runAs(operatorId,
+            return Optional.ofNullable(this.tenantContext.runAs(tenantId,
                     () -> this.userService.findByUserId(userId).username()));
         } catch (final RuntimeException exception) {
             return Optional.empty();
         }
     }
 
-    public Optional<DepartmentId> findDepartmentId(final TenantId operatorId, final DepartmentCode departmentCode) {
-        if (operatorId == null || departmentCode == null) {
+    public Optional<DepartmentId> findDepartmentId(final TenantId tenantId, final DepartmentCode departmentCode) {
+        if (tenantId == null || departmentCode == null) {
             return Optional.empty();
         }
         try {
-            return Optional.ofNullable(this.operatorContext.runAs(operatorId,
+            return Optional.ofNullable(this.tenantContext.runAs(tenantId,
                     () -> this.departmentRepository.findByDepartmentCode(departmentCode).getDepartmentId()));
         } catch (final RuntimeException exception) {
             return Optional.empty();

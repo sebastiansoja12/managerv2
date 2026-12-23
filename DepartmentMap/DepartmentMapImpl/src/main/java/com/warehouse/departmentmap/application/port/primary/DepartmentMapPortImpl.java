@@ -77,7 +77,7 @@ public class DepartmentMapPortImpl implements DepartmentMapPort {
         }
 
         final DepartmentMap map = DepartmentMap.create(
-                this.currentUserServicePort.currentOperatorId(), command.departmentId(), command.name(),
+                this.currentUserServicePort.currentTenantId(), command.departmentId(), command.name(),
                 command.width(), command.height(), command.gridSize(), Instant.now());
         final DepartmentMap departmentMap = this.departmentMapRepository.save(map);
         log.info("Department map {} created for department {}", departmentMap.getDepartmentMapId().value(),

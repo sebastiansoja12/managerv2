@@ -3,7 +3,7 @@ package com.warehouse.supplierconfiguration.application.service;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.supplierconfiguration.application.exception.SupplierConfigurationConflictException;
-import com.warehouse.supplierconfiguration.application.port.secondary.OperatorBaselineServicePort;
+import com.warehouse.supplierconfiguration.application.port.secondary.TenantBaselineServicePort;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationHistoryRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationPolicyRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationRepository;
@@ -24,23 +24,23 @@ public class SupplierConfigurationService {
     private final SupplierConfigurationRepository supplierConfigurationRepository;
     private final SupplierConfigurationPolicyRepository supplierConfigurationPolicyRepository;
     private final SupplierConfigurationHistoryRepository supplierConfigurationHistoryRepository;
-    private final OperatorBaselineServicePort operatorBaselineServicePort;
+    private final TenantBaselineServicePort tenantBaselineServicePort;
 
     public SupplierConfigurationService(
             final SupplierConfigurationRepository supplierConfigurationRepository,
             final SupplierConfigurationPolicyRepository supplierConfigurationPolicyRepository,
             final SupplierConfigurationHistoryRepository supplierConfigurationHistoryRepository,
-            final OperatorBaselineServicePort operatorBaselineServicePort) {
+            final TenantBaselineServicePort tenantBaselineServicePort) {
         this.supplierConfigurationRepository = supplierConfigurationRepository;
         this.supplierConfigurationPolicyRepository = supplierConfigurationPolicyRepository;
         this.supplierConfigurationHistoryRepository = supplierConfigurationHistoryRepository;
-        this.operatorBaselineServicePort = operatorBaselineServicePort;
+        this.tenantBaselineServicePort = tenantBaselineServicePort;
     }
 
     public SupplierConfigurationPolicy currentPolicy() {
         return this.supplierConfigurationPolicyRepository.findCurrent()
                 .orElseGet(SupplierConfigurationPolicy::empty)
-                .withOperatorBaseline(this.operatorBaselineServicePort.currentBaseline());
+                .withTenantBaseline(this.tenantBaselineServicePort.currentBaseline());
     }
 
     public SupplierConfigurationPolicy findPolicyForChange(final Long expectedVersion) {
@@ -54,7 +54,7 @@ public class SupplierConfigurationService {
 
     public SupplierConfigurationPolicy storePolicy(final SupplierConfigurationPolicy policy) {
         return this.supplierConfigurationPolicyRepository.save(policy)
-                .withOperatorBaseline(this.operatorBaselineServicePort.currentBaseline());
+                .withTenantBaseline(this.tenantBaselineServicePort.currentBaseline());
     }
 
     public SupplierConfiguration findOrDefault(final SupplierId supplierId,

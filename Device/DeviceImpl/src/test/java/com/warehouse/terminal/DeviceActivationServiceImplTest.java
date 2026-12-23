@@ -64,7 +64,7 @@ class DeviceActivationServiceImplTest {
         final ArgumentCaptor<DeviceActivationCode> captor = ArgumentCaptor.forClass(DeviceActivationCode.class);
 
         deviceActivationService.issueForUser(new DevicePairingCodeCommand(DeviceAccessFixture.OWNER_ID,
-                DeviceAccessFixture.OPERATOR_ID, DeviceAccessFixture.DEPARTMENT_CODE));
+                DeviceAccessFixture.TENANT_ID, DeviceAccessFixture.DEPARTMENT_CODE));
 
         verify(deviceActivationCodeRepository).deleteUnusedByUserId(DeviceAccessFixture.OWNER_ID);
         verify(deviceActivationCodeRepository).save(captor.capture());

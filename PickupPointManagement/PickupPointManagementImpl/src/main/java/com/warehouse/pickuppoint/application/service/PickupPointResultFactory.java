@@ -17,7 +17,7 @@ public class PickupPointResultFactory {
     }
 
     public PickupPointResult create(final PickupPoint pickupPoint, final Instant timestamp) {
-        return create(pickupPoint, this.pickupPointDepartmentService.getCurrentOperatorDepartments(), timestamp);
+        return create(pickupPoint, this.pickupPointDepartmentService.getCurrentTenantDepartments(), timestamp);
     }
 
     public PickupPointResult create(

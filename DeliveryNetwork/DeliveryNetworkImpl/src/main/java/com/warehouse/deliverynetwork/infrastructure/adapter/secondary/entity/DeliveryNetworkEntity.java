@@ -23,8 +23,8 @@ import java.util.Set;
 @Table(
         name = "delivery_network",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_delivery_network_operator",
-                columnNames = "operator_id"))
+                name = "uk_delivery_network_tenant",
+                columnNames = "tenant_id"))
 public class DeliveryNetworkEntity extends BelongsToTenant {
 
     @EmbeddedId

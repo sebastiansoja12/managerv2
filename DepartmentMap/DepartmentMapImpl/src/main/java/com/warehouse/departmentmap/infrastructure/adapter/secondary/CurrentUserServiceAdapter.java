@@ -7,19 +7,19 @@ import com.warehouse.departmentmap.application.port.secondary.CurrentUserService
 
 public class CurrentUserServiceAdapter implements CurrentUserServicePort {
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
-    public CurrentUserServiceAdapter(final TenantContextProvider operatorContextProvider) {
-        this.operatorContextProvider = operatorContextProvider;
+    public CurrentUserServiceAdapter(final TenantContextProvider tenantContextProvider) {
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
-    public TenantId currentOperatorId() {
-        return this.operatorContextProvider.currentOperatorId();
+    public TenantId currentTenantId() {
+        return this.tenantContextProvider.currentTenantId();
     }
 
     @Override
     public UserId currentUserId() {
-        return this.operatorContextProvider.currentUserId();
+        return this.tenantContextProvider.currentUserId();
     }
 }

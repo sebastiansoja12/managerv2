@@ -54,7 +54,7 @@ class CarrierTest {
     }
 
     @Test
-    void shouldRequireOperator() {
+    void shouldRequireTenant() {
         assertThatThrownBy(() -> Carrier.register(null, "Trans-Pol", null, null, null, null))
                 .isInstanceOf(IllegalArgumentException.class);
     }

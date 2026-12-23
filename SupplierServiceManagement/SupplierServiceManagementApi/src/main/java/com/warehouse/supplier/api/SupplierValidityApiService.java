@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.TenantId;
 
 public interface SupplierValidityApiService {
 
-    int invalidateDriverLicenses(final TenantId operatorId);
+    int invalidateDriverLicenses(final TenantId tenantId);
 
-    int invalidateDangerousGoodCertifications(final TenantId operatorId);
+    int invalidateDangerousGoodCertifications(final TenantId tenantId);
 }

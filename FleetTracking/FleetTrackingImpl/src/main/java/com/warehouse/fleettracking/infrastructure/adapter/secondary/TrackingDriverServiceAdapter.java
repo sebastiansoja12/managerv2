@@ -13,23 +13,23 @@ import java.util.Optional;
 
 public class TrackingDriverServiceAdapter implements TrackingDriverServicePort {
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final UserApiService userApiService;
 
     private final DepartmentApiService departmentApiService;
 
-    public TrackingDriverServiceAdapter(final TenantContextProvider operatorContextProvider,
+    public TrackingDriverServiceAdapter(final TenantContextProvider tenantContextProvider,
                                        final UserApiService userApiService,
                                        final DepartmentApiService departmentApiService) {
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.userApiService = userApiService;
         this.departmentApiService = departmentApiService;
     }
 
     @Override
     public Optional<TrackingDriver> currentDriver() {
-        return this.operatorContextProvider.currentContext()
+        return this.tenantContextProvider.currentContext()
                 .map(TenantDetails::userId)
                 .map(userId -> new TrackingDriver(userId,
                         new Username(this.userApiService.findById(userId).username())));
@@ -37,7 +37,7 @@ public class TrackingDriverServiceAdapter implements TrackingDriverServicePort {
 
     @Override
     public Optional<DepartmentCode> currentDepartmentCode() {
-        return this.operatorContextProvider.currentContext()
+        return this.tenantContextProvider.currentContext()
                 .map(TenantDetails::departmentId)
                 .flatMap(this.departmentApiService::findDepartmentCode);
     }

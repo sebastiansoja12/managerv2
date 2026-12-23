@@ -24,18 +24,18 @@ public class TerminalRepositoryImpl implements DeviceRepository<Terminal> {
 
     private final TenantFilteredRepository<TerminalEntity> repository;
 
-    private final NoTenantContextRepository<TerminalEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<TerminalEntity> noTenantContextRepository;
 
     private final ModelToEntityMapper toEntityMapper;
 
     private final EntityToModelMapper toModelMapper;
 
     public TerminalRepositoryImpl(final TenantFilteredRepository<TerminalEntity> repository,
-                                  final NoTenantContextRepository<TerminalEntity> noOperatorContextRepository,
+                                  final NoTenantContextRepository<TerminalEntity> noTenantContextRepository,
                                   final ModelToEntityMapper toEntityMapper,
                                   final EntityToModelMapper toModelMapper) {
         this.repository = repository;
-        this.noOperatorContextRepository = noOperatorContextRepository;
+        this.noTenantContextRepository = noTenantContextRepository;
         this.toEntityMapper = toEntityMapper;
         this.toModelMapper = toModelMapper;
     }
@@ -49,7 +49,7 @@ public class TerminalRepositoryImpl implements DeviceRepository<Terminal> {
 
     @Override
     public Optional<Terminal> findByIdForAuthentication(final DeviceId deviceId) {
-        return noOperatorContextRepository.createCriteria(TerminalEntity.class)
+        return noTenantContextRepository.createCriteria(TerminalEntity.class)
                 .eq("deviceId.value", deviceId.value())
                 .one()
                 .map(toModelMapper::map);

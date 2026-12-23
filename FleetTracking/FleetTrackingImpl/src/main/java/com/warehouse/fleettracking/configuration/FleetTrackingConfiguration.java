@@ -28,15 +28,15 @@ public class FleetTrackingConfiguration {
     @Bean("trackingSessionBaseRepository")
     public TenantFilteredRepository<TrackingSessionEntity> trackingSessionBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean("trackingPositionBaseRepository")
     public TenantFilteredRepository<TrackingPositionEntity> trackingPositionBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -50,10 +50,10 @@ public class FleetTrackingConfiguration {
     }
 
     @Bean
-    public TrackingDriverServicePort trackingDriverServicePort(final TenantContextProvider operatorContextProvider,
+    public TrackingDriverServicePort trackingDriverServicePort(final TenantContextProvider tenantContextProvider,
                                                                final UserApiService userApiService,
                                                                final DepartmentApiService departmentApiService) {
-        return new TrackingDriverServiceAdapter(operatorContextProvider, userApiService, departmentApiService);
+        return new TrackingDriverServiceAdapter(tenantContextProvider, userApiService, departmentApiService);
     }
 
     @Bean

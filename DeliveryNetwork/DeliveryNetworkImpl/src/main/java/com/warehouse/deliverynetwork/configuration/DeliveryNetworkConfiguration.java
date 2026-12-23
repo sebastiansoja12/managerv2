@@ -26,7 +26,7 @@ import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.Department
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.DeliveryNetworkConfigurationServiceAdapter;
 import com.warehouse.deliverynetwork.infrastructure.adapter.primary.DeliveryNetworkDepartmentLifecycleParticipant;
 import com.warehouse.deliverynetwork.application.port.secondary.DeliveryNetworkConfigurationServicePort;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentLifecycleParticipant;
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.ShipmentDeliveryServiceAdapter;
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.document.PdfShipmentRouteDocumentServiceAdapter;
@@ -51,8 +51,8 @@ public class DeliveryNetworkConfiguration {
     @Bean("deliveryNetworkBaseRepository")
     public BaseRepository<DeliveryNetworkEntity> deliveryNetworkBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -134,7 +134,7 @@ public class DeliveryNetworkConfiguration {
     public DeliveryNetworkPort deliveryNetworkPort(
             final DeliveryNetworkRepository deliveryNetworkRepository,
             final DepartmentDirectoryServicePort departmentDirectoryServicePort,
-            final TenantContextProvider operatorContextProvider,
+            final TenantContextProvider tenantContextProvider,
             final DeliveryPathFinder deliveryPathFinder,
             final DomainEventPublisher domainEventPublisher,
             final ShipmentDeliveryServicePort shipmentDeliveryServicePort,
@@ -144,7 +144,7 @@ public class DeliveryNetworkConfiguration {
         return new DeliveryNetworkPortImpl(
                 deliveryNetworkRepository,
                 departmentDirectoryServicePort,
-                operatorContextProvider,
+                tenantContextProvider,
                 deliveryPathFinder,
                 domainEventPublisher,
                 shipmentDeliveryServicePort,
@@ -155,8 +155,8 @@ public class DeliveryNetworkConfiguration {
 
     @Bean
     public DeliveryNetworkConfigurationServicePort deliveryNetworkConfigurationServicePort(
-            final OperatorConfigurationApiService operatorConfigurationApiService) {
-        return new DeliveryNetworkConfigurationServiceAdapter(operatorConfigurationApiService);
+            final TenantConfigurationApiService tenantConfigurationApiService) {
+        return new DeliveryNetworkConfigurationServiceAdapter(tenantConfigurationApiService);
     }
 
     @Bean

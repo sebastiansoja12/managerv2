@@ -14,7 +14,7 @@ public class DeviceActivationCode {
     private final DeviceActivationCodeId activationCodeId;
     private final DeviceId deviceId;
     private final UserId userId;
-    private final TenantId operatorId;
+    private final TenantId tenantId;
     private final DepartmentCode departmentCode;
     private final String codeHash;
     private final Instant createdAt;
@@ -24,7 +24,7 @@ public class DeviceActivationCode {
     public DeviceActivationCode(final DeviceActivationCodeId activationCodeId,
                                 final DeviceId deviceId,
                                 final UserId userId,
-                                final TenantId operatorId,
+                                final TenantId tenantId,
                                 final DepartmentCode departmentCode,
                                 final String codeHash,
                                 final Instant createdAt,
@@ -33,7 +33,7 @@ public class DeviceActivationCode {
         this.activationCodeId = activationCodeId;
         this.deviceId = deviceId;
         this.userId = userId;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.departmentCode = departmentCode;
         this.codeHash = codeHash;
         this.createdAt = createdAt;
@@ -50,12 +50,12 @@ public class DeviceActivationCode {
     }
 
     public static DeviceActivationCode issueForUser(final UserId userId,
-                                                    final TenantId operatorId,
+                                                    final TenantId tenantId,
                                                     final DepartmentCode departmentCode,
                                                     final String codeHash,
                                                     final Instant timestamp,
                                                     final Duration validity) {
-        return new DeviceActivationCode(DeviceActivationCodeId.generate(), null, userId, operatorId, departmentCode,
+        return new DeviceActivationCode(DeviceActivationCodeId.generate(), null, userId, tenantId, departmentCode,
                 codeHash, timestamp, timestamp.plus(validity), null);
     }
 
@@ -79,8 +79,8 @@ public class DeviceActivationCode {
         return userId;
     }
 
-    public TenantId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public DepartmentCode getDepartmentCode() {

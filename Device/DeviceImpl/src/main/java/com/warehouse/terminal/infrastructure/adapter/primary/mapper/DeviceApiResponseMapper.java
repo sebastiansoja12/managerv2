@@ -31,7 +31,7 @@ public interface DeviceApiResponseMapper {
                 device.getDepartmentCode() != null ? new DepartmentCodeDto(device.getDepartmentCode().value()) : null,
                 userId != null ? new UserIdDto(userId.value()) : null,
                 username != null ? new UsernameDto(username.value()) : null,
-                device.getOperatorId(),
+                device.getTenantId(),
                 departmentId);
     }
 

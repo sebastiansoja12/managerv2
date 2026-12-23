@@ -65,7 +65,7 @@ class DeviceValidatorServiceImplTest {
     void shouldAcceptOwnerOnPersonalDevice() {
         givenDevice(DeviceAssignmentMode.PERSONAL);
         when(userServicePort.findUserByUsername("owner")).thenReturn(new User(DeviceAccessFixture.OWNER_ID,
-                DeviceAccessFixture.DEPARTMENT_CODE, new Username("owner"), DeviceAccessFixture.OPERATOR_ID));
+                DeviceAccessFixture.DEPARTMENT_CODE, new Username("owner"), DeviceAccessFixture.TENANT_ID));
 
         assertDoesNotThrow(() -> validatorService.validateDevice(request("owner")));
     }
@@ -86,7 +86,7 @@ class DeviceValidatorServiceImplTest {
 
     private void givenUser(final String username, final DepartmentCode departmentCode) {
         when(userServicePort.findUserByUsername(username)).thenReturn(new User(DeviceAccessFixture.OTHER_USER_ID,
-                departmentCode, new Username(username), DeviceAccessFixture.OPERATOR_ID));
+                departmentCode, new Username(username), DeviceAccessFixture.TENANT_ID));
     }
 
     private DeviceValidationRequest request(final String username) {

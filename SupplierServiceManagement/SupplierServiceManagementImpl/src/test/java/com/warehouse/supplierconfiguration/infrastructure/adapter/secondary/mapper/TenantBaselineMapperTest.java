@@ -6,23 +6,23 @@ import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentDeliveryConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLabelConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentLabelFormatDto;
-import com.warehouse.supplierconfiguration.domain.vo.OperatorBaseline;
+import com.warehouse.supplierconfiguration.domain.vo.TenantBaseline;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class OperatorBaselineMapperTest {
+class TenantBaselineMapperTest {
 
     @Test
-    void shouldReturnNoBaselineWhenOperatorHasNoConfiguration() {
-        assertThat(OperatorBaselineMapper.map(null)).isEqualTo(OperatorBaseline.none());
+    void shouldReturnNoBaselineWhenTenantHasNoConfiguration() {
+        assertThat(TenantBaselineMapper.map(null)).isEqualTo(TenantBaseline.none());
     }
 
     @Test
-    void shouldMapOperatorConfigurationToCourierBaseline() {
-        final OperatorBaseline baseline = OperatorBaselineMapper.map(configuration(
+    void shouldMapTenantConfigurationToCourierBaseline() {
+        final TenantBaseline baseline = TenantBaselineMapper.map(configuration(
                 ProofOfDeliveryModeDto.SIGNATURE_AND_PHOTO, 2, true));
 
         assertThat(baseline.requiredSettings()).containsExactlyInAnyOrder(
@@ -34,8 +34,8 @@ class OperatorBaselineMapperTest {
     }
 
     @Test
-    void shouldRequireNothingWhenOperatorDoesNotRequireProofOfDelivery() {
-        final OperatorBaseline baseline = OperatorBaselineMapper.map(configuration(ProofOfDeliveryModeDto.NONE, 0,
+    void shouldRequireNothingWhenTenantDoesNotRequireProofOfDelivery() {
+        final TenantBaseline baseline = TenantBaselineMapper.map(configuration(ProofOfDeliveryModeDto.NONE, 0,
                 false));
 
         assertThat(baseline.requiredSettings()).isEmpty();
@@ -45,7 +45,7 @@ class OperatorBaselineMapperTest {
     @ParameterizedTest
     @EnumSource(value = ProofOfDeliveryModeDto.class, names = {"SIGNATURE", "PHOTO"})
     void shouldRequireProofOfDeliveryForEachConfirmationMode(final ProofOfDeliveryModeDto mode) {
-        final OperatorBaseline baseline = OperatorBaselineMapper.map(configuration(mode, 3, false));
+        final TenantBaseline baseline = TenantBaselineMapper.map(configuration(mode, 3, false));
 
         assertThat(baseline.requires(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY)).isTrue();
     }
@@ -53,7 +53,7 @@ class OperatorBaselineMapperTest {
     @ParameterizedTest
     @EnumSource(value = ProofOfDeliveryModeDto.class, names = {"SIGNATURE", "SIGNATURE_AND_PHOTO"})
     void shouldRequireRecipientSignatureForSignatureModes(final ProofOfDeliveryModeDto mode) {
-        final OperatorBaseline baseline = OperatorBaselineMapper.map(configuration(mode, 3, false));
+        final TenantBaseline baseline = TenantBaselineMapper.map(configuration(mode, 3, false));
 
         assertThat(baseline.requires(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE)).isTrue();
     }
@@ -61,7 +61,7 @@ class OperatorBaselineMapperTest {
     @ParameterizedTest
     @EnumSource(value = ProofOfDeliveryModeDto.class, names = {"NONE", "PHOTO"})
     void shouldNotRequireRecipientSignatureForOtherModes(final ProofOfDeliveryModeDto mode) {
-        final OperatorBaseline baseline = OperatorBaselineMapper.map(configuration(mode, 3, false));
+        final TenantBaseline baseline = TenantBaselineMapper.map(configuration(mode, 3, false));
 
         assertThat(baseline.requires(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE)).isFalse();
     }

@@ -59,7 +59,7 @@ public class DevicePairPortImpl implements DevicePairPort {
 
     private final DeviceActivationService deviceActivationService;
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     public DevicePairPortImpl(final DeviceGenericService deviceGenericService,
                               final UserService userService,
@@ -67,14 +67,14 @@ public class DevicePairPortImpl implements DevicePairPort {
                               final DeviceVersionService deviceVersionService,
                               final DevicePairValidationService devicePairValidationService,
                               final DeviceActivationService deviceActivationService,
-                              final TenantContext operatorContext) {
+                              final TenantContext tenantContext) {
         this.deviceGenericService = deviceGenericService;
         this.userService = userService;
         this.devicePairService = devicePairService;
         this.deviceVersionService = deviceVersionService;
         this.devicePairValidationService = devicePairValidationService;
         this.deviceActivationService = deviceActivationService;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
     @Override
@@ -180,7 +180,7 @@ public class DevicePairPortImpl implements DevicePairPort {
             throw DeviceAccessException.missingInstallationId();
         }
         final String externalSystemId = INSTALLATION_ID_PREFIX + command.installationId().trim();
-        return this.operatorContext.runAs(activationCode.getOperatorId(), activationCode.getUserId(),
+        return this.tenantContext.runAs(activationCode.getTenantId(), activationCode.getUserId(),
                 () -> this.deviceGenericService.findByExternalSystemId(externalSystemId)
                         .map(device -> assignToUser(device, activationCode.getUserId()))
                         .orElseGet(() -> createUserDevice(externalSystemId, activationCode, command)));
@@ -214,7 +214,7 @@ public class DevicePairPortImpl implements DevicePairPort {
         software.setOsVersion(StringUtils.trimToNull(command.osVersion()));
         software.setAppVersion(StringUtils.trimToNull(command.appVersion()));
         final OwnershipProfile ownership = OwnershipProfile.initializeOwnership("", activationCode.getUserId(),
-                activationCode.getDepartmentCode(), null, activationCode.getOperatorId());
+                activationCode.getDepartmentCode(), null, activationCode.getTenantId());
         final Device device = switch (deviceType) {
             case TERMINAL -> new Terminal(deviceId, identity, hardware, software, new DeviceNetwork(),
                     new DeviceLocation(), ownership);

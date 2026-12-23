@@ -37,7 +37,7 @@ public class DeviceActivationServiceImpl implements DeviceActivationService {
     public DeviceActivationCodeIssue issueForUser(final DevicePairingCodeCommand command) {
         final ActivationCode activationCode = ActivationCode.generate();
         final DeviceActivationCode deviceActivationCode = DeviceActivationCode.issueForUser(command.userId(),
-                command.operatorId(), command.departmentCode(), activationCode.hash(), Instant.now(),
+                command.tenantId(), command.departmentCode(), activationCode.hash(), Instant.now(),
                 activationCodeValidity);
         this.deviceActivationCodeRepository.deleteUnusedByUserId(command.userId());
         this.deviceActivationCodeRepository.save(deviceActivationCode);

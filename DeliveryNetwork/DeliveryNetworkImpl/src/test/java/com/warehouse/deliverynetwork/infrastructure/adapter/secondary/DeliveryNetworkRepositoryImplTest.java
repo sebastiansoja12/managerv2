@@ -43,7 +43,7 @@ class DeliveryNetworkRepositoryImplTest {
     }
 
     @Test
-    void shouldCreateNetworkWhenCurrentOperatorHasNoConfiguration() {
+    void shouldCreateNetworkWhenCurrentTenantHasNoConfiguration() {
         when(this.criteria.one()).thenReturn(Optional.empty());
 
         this.deliveryNetworkRepository.save(network());
@@ -56,7 +56,7 @@ class DeliveryNetworkRepositoryImplTest {
     void shouldUpdateNetworkFoundByTenantFilteredCriteria() {
         final DeliveryNetworkEntity existingEntity = new DeliveryNetworkEntity(
                 DeliveryNetworkId.generate(), Set.of());
-        existingEntity.assignOperator(TenantId.of(10L));
+        existingEntity.assignTenant(TenantId.of(10L));
         when(this.criteria.one()).thenReturn(Optional.of(existingEntity));
 
         this.deliveryNetworkRepository.save(network());

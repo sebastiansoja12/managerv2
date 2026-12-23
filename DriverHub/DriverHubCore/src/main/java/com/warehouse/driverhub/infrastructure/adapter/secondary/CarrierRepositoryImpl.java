@@ -41,34 +41,34 @@ public class CarrierRepositoryImpl implements CarrierRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Carrier> findById(final CarrierId carrierId, final TenantId operatorId) {
+    public Optional<Carrier> findById(final CarrierId carrierId, final TenantId tenantId) {
         return byId(carrierId)
                 .one()
-                .filter(entity -> Objects.equals(entity.operatorId(), operatorId))
+                .filter(entity -> Objects.equals(entity.tenantId(), tenantId))
                 .map(CarrierEntityMapper::toModel);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Carrier> findActiveById(final CarrierId carrierId, final TenantId operatorId) {
+    public Optional<Carrier> findActiveById(final CarrierId carrierId, final TenantId tenantId) {
         return byId(carrierId)
                 .isTrue("active")
                 .one()
-                .filter(entity -> Objects.equals(entity.operatorId(), operatorId))
+                .filter(entity -> Objects.equals(entity.tenantId(), tenantId))
                 .map(CarrierEntityMapper::toActiveModel);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Carrier> findByDriverId(final DriverId driverId, final TenantId operatorId) {
+    public Optional<Carrier> findByDriverId(final DriverId driverId, final TenantId tenantId) {
         return this.driverReadRepository.findById(driverId)
                 .map(CarrierDriverEntity::getCarrierId)
-                .flatMap(carrierId -> findById(carrierId, operatorId));
+                .flatMap(carrierId -> findById(carrierId, tenantId));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Carrier> findAll(final TenantId operatorId, final boolean activeOnly) {
+    public List<Carrier> findAll(final TenantId tenantId, final boolean activeOnly) {
         final Criteria<CarrierEntity> criteria = this.repository.createCriteria(CarrierEntity.class);
         if (activeOnly) {
             criteria.isTrue("active");
@@ -76,7 +76,7 @@ public class CarrierRepositoryImpl implements CarrierRepository {
         return criteria.asc("name")
                 .list()
                 .stream()
-                .filter(entity -> Objects.equals(entity.operatorId(), operatorId))
+                .filter(entity -> Objects.equals(entity.tenantId(), tenantId))
                 .map(CarrierEntityMapper::toModel)
                 .toList();
     }

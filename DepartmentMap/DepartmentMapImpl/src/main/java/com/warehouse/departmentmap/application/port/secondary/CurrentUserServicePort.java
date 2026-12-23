@@ -4,6 +4,6 @@ import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 public interface CurrentUserServicePort {
-    TenantId currentOperatorId();
+    TenantId currentTenantId();
     UserId currentUserId();
 }

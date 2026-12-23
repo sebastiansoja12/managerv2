@@ -24,18 +24,18 @@ public class ScannerRepositoryImpl implements DeviceRepository<Scanner> {
 
     private final TenantFilteredRepository<ScannerEntity> repository;
 
-    private final NoTenantContextRepository<ScannerEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<ScannerEntity> noTenantContextRepository;
 
     private final ModelToEntityMapper toEntityMapper;
 
     private final EntityToModelMapper toModelMapper;
 
     public ScannerRepositoryImpl(final TenantFilteredRepository<ScannerEntity> repository,
-                                 final NoTenantContextRepository<ScannerEntity> noOperatorContextRepository,
+                                 final NoTenantContextRepository<ScannerEntity> noTenantContextRepository,
                                  final ModelToEntityMapper toEntityMapper,
                                  final EntityToModelMapper toModelMapper) {
         this.repository = repository;
-        this.noOperatorContextRepository = noOperatorContextRepository;
+        this.noTenantContextRepository = noTenantContextRepository;
         this.toEntityMapper = toEntityMapper;
         this.toModelMapper = toModelMapper;
     }
@@ -49,7 +49,7 @@ public class ScannerRepositoryImpl implements DeviceRepository<Scanner> {
 
     @Override
     public Optional<Scanner> findByIdForAuthentication(final DeviceId deviceId) {
-        return noOperatorContextRepository.createCriteria(ScannerEntity.class)
+        return noTenantContextRepository.createCriteria(ScannerEntity.class)
                 .eq("deviceId.value", deviceId.value())
                 .one()
                 .map(toModelMapper::map);

@@ -4,6 +4,6 @@ import com.warehouse.commonassets.identificator.TenantId;
 
 import java.util.Set;
 
-public interface OperatorServicePort {
-    Set<TenantId> findActiveOperators();
+public interface TenantServicePort {
+    Set<TenantId> findActiveTenants();
 }

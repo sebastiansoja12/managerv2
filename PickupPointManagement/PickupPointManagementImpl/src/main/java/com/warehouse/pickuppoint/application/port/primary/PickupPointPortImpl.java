@@ -124,7 +124,7 @@ public class PickupPointPortImpl implements PickupPointPort {
     public Optional<PickupPointResult> get(final PickupPointId pickupPointId) {
         final Instant timestamp = this.clock.instant();
         final Map<DepartmentId, PickupPointDepartment> departments =
-                this.pickupPointDepartmentService.getCurrentOperatorDepartments();
+                this.pickupPointDepartmentService.getCurrentTenantDepartments();
         return this.pickupPointRepository.findById(pickupPointId)
                 .map(pickupPoint -> this.pickupPointResultFactory.create(pickupPoint, departments, timestamp));
     }
@@ -134,7 +134,7 @@ public class PickupPointPortImpl implements PickupPointPort {
     public List<PickupPointResult> get(final List<PickupPointId> pickupPointIds) {
         final Instant timestamp = this.clock.instant();
         final Map<DepartmentId, PickupPointDepartment> departments =
-                this.pickupPointDepartmentService.getCurrentOperatorDepartments();
+                this.pickupPointDepartmentService.getCurrentTenantDepartments();
         return this.pickupPointRepository.findByIds(pickupPointIds).stream()
                 .map(pickupPoint -> this.pickupPointResultFactory.create(pickupPoint, departments, timestamp))
                 .toList();

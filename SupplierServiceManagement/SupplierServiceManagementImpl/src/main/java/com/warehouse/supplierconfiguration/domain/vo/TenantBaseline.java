@@ -5,17 +5,17 @@ import com.warehouse.commonassets.enumeration.SupplierSetting;
 import java.util.Map;
 import java.util.Set;
 
-public record OperatorBaseline(Set<SupplierSetting> requiredSettings,
+public record TenantBaseline(Set<SupplierSetting> requiredSettings,
                                Map<SupplierSetting, Boolean> preferenceDefaults,
                                Integer maxDeliveryAttempts) {
 
-    public OperatorBaseline {
+    public TenantBaseline {
         requiredSettings = Set.copyOf(requiredSettings);
         preferenceDefaults = Map.copyOf(preferenceDefaults);
     }
 
-    public static OperatorBaseline none() {
-        return new OperatorBaseline(Set.of(), Map.of(), null);
+    public static TenantBaseline none() {
+        return new TenantBaseline(Set.of(), Map.of(), null);
     }
 
     public boolean requires(final SupplierSetting setting) {

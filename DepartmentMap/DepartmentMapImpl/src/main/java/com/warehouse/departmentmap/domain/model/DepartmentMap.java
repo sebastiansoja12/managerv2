@@ -28,7 +28,7 @@ public class DepartmentMap {
     private static final int MAX_NAME_LENGTH = 120;
 
     private final DepartmentMapId departmentMapId;
-    private final TenantId operatorId;
+    private final TenantId tenantId;
     private final DepartmentId departmentId;
     private final Instant createdAt;
     private final Long version;
@@ -40,7 +40,7 @@ public class DepartmentMap {
     private Instant updatedAt;
 
     public DepartmentMap(final DepartmentMapId departmentMapId,
-                         final TenantId operatorId,
+                         final TenantId tenantId,
                          final DepartmentId departmentId,
                          final String name,
                          final double width,
@@ -51,7 +51,7 @@ public class DepartmentMap {
                          final Instant createdAt,
                          final Instant updatedAt) {
         this.departmentMapId = departmentMapId;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.departmentId = departmentId;
         this.name = name;
         this.width = width;
@@ -63,7 +63,7 @@ public class DepartmentMap {
         this.updatedAt = updatedAt;
     }
 
-    public static DepartmentMap create(final TenantId operatorId,
+    public static DepartmentMap create(final TenantId tenantId,
                                        final DepartmentId departmentId,
                                        final String name,
                                        final double width,
@@ -74,7 +74,7 @@ public class DepartmentMap {
             throw DepartmentMapException.invalid("Department id is required");
         }
         validateDimensions(width, height, gridSize);
-        return new DepartmentMap(DepartmentMapId.generate(), operatorId,
+        return new DepartmentMap(DepartmentMapId.generate(), tenantId,
                 departmentId, normalizeName(name), width, height, gridSize,
                 List.of(), null, now, now);
     }
@@ -141,8 +141,8 @@ public class DepartmentMap {
         return departmentMapId;
     }
 
-    public TenantId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public DepartmentId getDepartmentId() {

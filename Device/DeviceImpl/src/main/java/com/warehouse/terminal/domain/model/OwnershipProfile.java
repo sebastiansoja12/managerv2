@@ -18,12 +18,12 @@ public class OwnershipProfile {
     private String assignedRole;
     private Instant assignedAt;
     private Instant unassignedAt;
-    private final TenantId operatorId;
+    private final TenantId tenantId;
     private DeviceAssignmentMode assignmentMode;
 
 	public OwnershipProfile(final Instant assignedAt, final String assignedRole, final DepartmentCode departmentCode,
 			final UserId previousUserId, final TeamId teamId, final Instant unassignedAt, final UserId userId,
-			final VehicleId vehicleId, final TenantId operatorId, final DeviceAssignmentMode assignmentMode) {
+			final VehicleId vehicleId, final TenantId tenantId, final DeviceAssignmentMode assignmentMode) {
         this.assignedAt = assignedAt;
         this.assignedRole = assignedRole;
         this.departmentCode = departmentCode;
@@ -32,7 +32,7 @@ public class OwnershipProfile {
         this.unassignedAt = unassignedAt;
         this.userId = userId;
         this.vehicleId = vehicleId;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.assignmentMode = assignmentMode;
     }
 
@@ -40,13 +40,13 @@ public class OwnershipProfile {
                                                        final UserId userId,
                                                        final DepartmentCode departmentCode,
                                                        final VehicleId vehicleId,
-                                                       final TenantId operatorId) {
+                                                       final TenantId tenantId) {
         return new OwnershipProfile(Instant.now(), assignedRole, departmentCode, null, null, null, userId, null,
-                operatorId, DeviceAssignmentMode.PERSONAL);
+                tenantId, DeviceAssignmentMode.PERSONAL);
     }
 
-    public TenantId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public DeviceAssignmentMode getAssignmentMode() {

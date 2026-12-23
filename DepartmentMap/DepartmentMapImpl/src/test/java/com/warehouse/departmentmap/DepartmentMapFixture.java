@@ -21,7 +21,7 @@ import java.util.Set;
 
 public final class DepartmentMapFixture {
 
-    public static final TenantId OPERATOR_ID = TenantId.of(10L);
+    public static final TenantId TENANT_ID = TenantId.of(10L);
     public static final UserId USER_ID = new UserId(7L);
     public static final DepartmentId DEPARTMENT_ID = new DepartmentId(100L);
     public static final Instant NOW = Instant.parse("2026-10-18T10:00:00Z");
@@ -36,11 +36,11 @@ public final class DepartmentMapFixture {
     }
 
     public static DepartmentMap emptyMap() {
-        return DepartmentMap.create(OPERATOR_ID, DEPARTMENT_ID, "Hall A", 50, 30, 1, NOW);
+        return DepartmentMap.create(TENANT_ID, DEPARTMENT_ID, "Hall A", 50, 30, 1, NOW);
     }
 
     public static DepartmentMap persistedMap(final List<MapElement> elements) {
-        return new DepartmentMap(DepartmentMapId.generate(), OPERATOR_ID, DEPARTMENT_ID, "Hall A", 50, 30, 1,
+        return new DepartmentMap(DepartmentMapId.generate(), TENANT_ID, DEPARTMENT_ID, "Hall A", 50, 30, 1,
                 elements, 0L, NOW, NOW);
     }
 
@@ -70,13 +70,13 @@ public final class DepartmentMapFixture {
 
     public static StorageLocation location(final String code, final int capacity) {
         return StorageLocation.define(new StorageLocationDefinition(MapElementId.generate(), code, capacity),
-                DepartmentMapId.generate(), OPERATOR_ID);
+                DepartmentMapId.generate(), TENANT_ID);
     }
 
     public static StorageLocation location(final DepartmentMapId departmentMapId, final String code,
                                            final int capacity) {
         return StorageLocation.define(new StorageLocationDefinition(MapElementId.generate(), code, capacity),
-                departmentMapId, OPERATOR_ID);
+                departmentMapId, TENANT_ID);
     }
 
     public static PalletTrackingNumber pallet(final String value) {

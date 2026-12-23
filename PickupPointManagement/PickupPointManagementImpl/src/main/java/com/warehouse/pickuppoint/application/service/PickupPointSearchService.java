@@ -28,7 +28,7 @@ public class PickupPointSearchService {
 
     public PickupPointPageResult search(final SearchPickupPointsCommand command, final Instant timestamp) {
         final Map<DepartmentId, PickupPointDepartment> departments =
-                this.pickupPointDepartmentService.getCurrentOperatorDepartments();
+                this.pickupPointDepartmentService.getCurrentTenantDepartments();
         final Set<DepartmentId> eligibleDepartmentIds = command.eligibilitySearch()
                 ? PickupPointDepartmentPolicy.activeDepartmentIds(departments.values())
                 : Set.of();

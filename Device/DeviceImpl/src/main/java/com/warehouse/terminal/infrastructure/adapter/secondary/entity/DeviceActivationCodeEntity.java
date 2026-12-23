@@ -27,8 +27,8 @@ public class DeviceActivationCodeEntity {
     @Column(name = "user_id")
     private Long userId;
 
-    @Column(name = "operator_id")
-    private Long operatorId;
+    @Column(name = "tenant_id")
+    private Long tenantId;
 
     @Column(name = "department_code")
     private String departmentCode;
@@ -51,7 +51,7 @@ public class DeviceActivationCodeEntity {
     public DeviceActivationCodeEntity(final UUID activationCodeId,
                                       final DeviceId deviceId,
                                       final Long userId,
-                                      final Long operatorId,
+                                      final Long tenantId,
                                       final String departmentCode,
                                       final String codeHash,
                                       final Instant createdAt,
@@ -60,7 +60,7 @@ public class DeviceActivationCodeEntity {
         this.activationCodeId = activationCodeId;
         this.deviceId = deviceId;
         this.userId = userId;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.departmentCode = departmentCode;
         this.codeHash = codeHash;
         this.createdAt = createdAt;
@@ -80,8 +80,8 @@ public class DeviceActivationCodeEntity {
         return userId;
     }
 
-    public Long getOperatorId() {
-        return operatorId;
+    public Long getTenantId() {
+        return tenantId;
     }
 
     public String getDepartmentCode() {
