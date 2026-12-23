@@ -7,7 +7,7 @@
 
 - `DepartmentService` owns departments, their type, status, code, and coordinates.
 - `DeliveryNetwork` owns direct delivery connections and path finding over those connections.
-- `OrganisationStructure` owns operators and their configuration, but it does not own the delivery graph.
+- `OrganisationStructure` owns tenants and their configuration, but it does not own the delivery graph.
 - Shipment and logistics modules consume the published `DeliveryNetworkApi` contract. They must not read delivery
   network persistence directly.
 
@@ -68,7 +68,7 @@ com.warehouse.deliverynetwork
 
 | Term | Meaning |
 |---|---|
-| `DeliveryNetwork` | The complete delivery graph configured for one operator. It is the aggregate root. |
+| `DeliveryNetwork` | The complete delivery graph configured for one tenant. It is the aggregate root. |
 | `DepartmentConnection` | One direct, bidirectional delivery connection between two departments. |
 | `DepartmentNode` | A read-only view of a department needed to validate the graph: ID, code, type, and status. It is not owned or persisted by this context. |
 | `DeliveryPath` | An ordered list of departments through which a shipment must travel. |
@@ -86,16 +86,16 @@ as `KT1 <-> NCS`; they must not create a second reverse row.
 
 ## Aggregate and invariants
 
-There is one `DeliveryNetwork` aggregate per `OperatorId`. The aggregate contains a set of canonical
+There is one `DeliveryNetwork` aggregate per `TenantId`. The aggregate contains a set of canonical
 `DepartmentConnection` values.
 
 Hard invariants:
 
 1. A connection joins two different departments.
-2. Both departments exist and belong to the current operator.
+2. Both departments exist and belong to the current tenant.
 3. A canonical department pair can occur only once.
 4. Archived and deleted departments cannot be added to new connections.
-5. Every non-sorting department participating in the operator's network has a direct connection to at least one
+5. Every non-sorting department participating in the tenant's network has a direct connection to at least one
    non-archived, non-deleted department of type `SORTING_FACILITY`.
 6. Sorting facilities are exempt from rule 5. This matches the current GUI validation.
 7. The aggregate is replaced only when the complete proposed graph satisfies all invariants.
@@ -110,7 +110,7 @@ The primary application port should expose operations at the graph level:
 
 | Use case | Purpose |
 |---|---|
-| `getCurrentNetwork` | Return the current operator's canonical connections. |
+| `getCurrentNetwork` | Return the current tenant's canonical connections. |
 | `replaceCurrentNetwork` | Validate and atomically replace the complete set submitted by the editor. |
 | `areDirectlyConnected` | Check whether a shipment can move directly between two departments. |
 | `findDeliveryPath` | Return the shortest path by number of department hops. |
@@ -121,8 +121,8 @@ invariant.
 
 `replaceCurrentNetwork` application flow:
 
-1. Resolve the current `OperatorId` from `OperatorContextProvider`.
-2. Load the operator's department directory through `DepartmentDirectoryServicePort`.
+1. Resolve the current `TenantId` from `TenantContextProvider`.
+2. Load the tenant's department directory through `DepartmentDirectoryServicePort`.
 3. Build canonical connections from the submitted department ID pairs.
 4. Ask the `DeliveryNetwork` aggregate to validate and replace its connections.
 5. Persist the aggregate in one transaction.
@@ -138,7 +138,7 @@ Planned secondary ports in `DeliveryNetworkImpl`:
 
 | Port | Responsibility |
 |---|---|
-| `DeliveryNetworkRepository` | Load and persist the current operator's network aggregate. The repository adapter uses `BaseRepository` tenant filtering, so application code does not pass `OperatorId` to repository queries. |
+| `DeliveryNetworkRepository` | Load and persist the current tenant's network aggregate. The repository adapter uses `BaseRepository` tenant filtering, so application code does not pass `TenantId` to repository queries. |
 | `DepartmentDirectoryServicePort` | Supply the department data required for validation. |
 
 `DepartmentDirectoryServiceAdapter` implements `DepartmentDirectoryServicePort` and calls `DepartmentServiceApi`.
@@ -154,8 +154,8 @@ projection containing:
 - `DepartmentStatusDto`
 - optional coordinates for the network map
 
-The API query remains implicitly scoped to the current operator. `DeliveryNetwork` must still verify tenant ownership
-and must never accept an `OperatorId` supplied by the GUI as the authority for a write.
+The API query remains implicitly scoped to the current tenant. `DeliveryNetwork` must still verify tenant ownership
+and must never accept an `TenantId` supplied by the GUI as the authority for a write.
 
 `DeliveryNetworkApiService` exposes stable, read-only cross-module contracts:
 
@@ -169,7 +169,7 @@ The editor HTTP controller belongs to `DeliveryNetworkImpl` as a primary adapter
 The editor uses `GET /delivery-networks/current` and `PUT /delivery-networks/current`. The write request contains the
 complete set of canonical department pairs with typed department IDs. HTTP `DepartmentIdApi.value` is serialized as
 a decimal string so JavaScript clients cannot lose `Long` precision; the primary mapper converts it to `DepartmentId`.
-Neither endpoint accepts `OperatorId`; tenant scope comes exclusively from the authenticated operator context.
+Neither endpoint accepts `TenantId`; tenant scope comes exclusively from the authenticated tenant context.
 
 ## Persistence design
 
@@ -182,7 +182,7 @@ owned by the Department aggregate.
 | Column | Purpose |
 |---|---|
 | `delivery_network_id` | Technical primary key represented in persistence by `DeliveryNetworkId`. |
-| `operator_id` | Unique tenant owner inherited by the persistence entity from `BelongsToOperator`. |
+| `tenant_id` | Unique tenant owner inherited by the persistence entity from `BelongsToTenant`. |
 | `version` | Optimistic-lock version for concurrent editor sessions. |
 | `updated_at` | Last successful replacement time. |
 
@@ -197,10 +197,10 @@ owned by the Department aggregate.
 
 Database constraints:
 
-- unique `operator_id` in `delivery_network`;
+- unique `tenant_id` in `delivery_network`;
 - unique `(delivery_network_id, first_department_id, second_department_id)`;
 - check `first_department_id < second_department_id`;
-- foreign key from `operator_id` to the operator table;
+- foreign key from `tenant_id` to the tenant table;
 - foreign key from `delivery_network_id` to the parent network;
 - foreign keys from both department columns to `department.department_id`;
 - indexes on `(delivery_network_id, first_department_id)` and `(delivery_network_id, second_department_id)`;
@@ -208,7 +208,7 @@ Database constraints:
   until the network is reconciled.
 
 Persistence entities store typed identifiers and must not define JPA relationships to Department entities from
-another module. `DeliveryNetworkEntity` extends `BelongsToOperator`, and `DeliveryNetworkRepositoryImpl` queries it
+another module. `DeliveryNetworkEntity` extends `BelongsToTenant`, and `DeliveryNetworkRepositoryImpl` queries it
 through the tenant filtering already provided by `BaseRepository`.
 
 During replacement, persistence reconciles the child collection by its canonical department pair. Unchanged
@@ -222,7 +222,7 @@ The network must be revalidated when a department is archived, deleted, or chang
 application listener in `DeliveryNetworkImpl` consuming a stable integration event published by `DepartmentService`.
 
 The listener should not silently invent a replacement sorting connection. It may remove connections that can no
-longer be used and mark the network as requiring configuration. The operator must explicitly choose the new graph.
+longer be used and mark the network as requiring configuration. The tenant must explicitly choose the new graph.
 Until Department integration events exist, `getCurrentNetwork` and `replaceCurrentNetwork` should validate against the
 current department directory so stale connections are never treated as usable routes.
 
@@ -242,7 +242,7 @@ The design needs explicit failures for:
 - self-connection;
 - duplicate connection;
 - unknown department;
-- department owned by another operator;
+- department owned by another tenant;
 - archived or deleted department;
 - missing direct sorting-facility connection, including all offending department codes;
 - missing delivery path;
@@ -269,7 +269,7 @@ its current consolidated warning.
 - every non-sorting department is checked against an eligible sorting facility;
 - sorting facilities themselves are exempt from that check;
 - archived and deleted departments cannot satisfy validation;
-- networks and queries are isolated by operator;
+- networks and queries are isolated by tenant;
 - replacement is atomic and rejects stale optimistic-lock versions;
 - direct paths contain two departments;
 - indirect paths contain the expected intermediate departments;

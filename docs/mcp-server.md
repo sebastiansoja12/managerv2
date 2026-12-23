@@ -13,7 +13,7 @@ reject them, and the MCP endpoint rejects API keys and JWTs. Keys are managed un
 | `POST` | `/auth/me/mcp-keys/{mcpKeyId}/reveal` | Reveals only the caller's active key; response uses `Cache-Control: no-store`. |
 
 MCP keys can also be managed in the GUI under **User profile → MCP key**. Keys are masked by default. The eye button reveals the key for five seconds; leaving the window hides it immediately. In **Users → MCP access**,
-ADMIN/SUPERADMIN users can manage users within their existing operator, department and role scope: revoke keys,
+ADMIN/SUPERADMIN users can manage users within their existing tenant, department and role scope: revoke keys,
 block MCP entirely, or choose `NONE`, `READ` or `WRITE` (read and write) for each system area. Disabling MCP
 revokes all dedicated keys and prevents new keys; re-enabling access does not restore revoked keys.
 
@@ -34,7 +34,7 @@ Encrypted copies use the existing `CREDENTIALS_ENCRYPTION_KEY`; migrations add `
 `users.encrypted_api_key`. Normal metadata responses never include secrets. Revocation removes the encrypted copy.
 Older hash-only keys cannot be recovered; only keys generated after this change can be revealed or copied.
 
-Missing, unknown, revoked or expired keys return `401`; a principal without MCP access returns `403`. Operator
+Missing, unknown, revoked or expired keys return `401`; a principal without MCP access returns `403`. Tenant
 blocking and session revocation also invalidate MCP keys issued earlier.
 
 Migration from API keys: an MCP key replaces the API key in the MCP client configuration. During a
@@ -43,7 +43,7 @@ still accepts API keys on the MCP endpoint and logs a warning on each use; it is
 
 | Tool | Parameters | Notes |
 | --- | --- | --- |
-| `whoami` | none | Current user, role, department and operator. |
+| `whoami` | none | Current user, role, department and tenant. |
 | `find_shipment` | `trackingNumber` | Status, dates, masked sender/recipient (initials, city, postal code) and the 10 newest events. |
 | `get_process` | `processId` (UUID) | Process status, fault, device and communication steps without request payloads. |
 | `list_devices` | optional `status`, `departmentCode` | Up to 50 devices with assignment mode, heartbeat and signed-in operator; requires MANAGER or higher. |
@@ -53,7 +53,7 @@ still accepts API keys on the MCP endpoint and logs a warning on each use; it is
 | `list_deliveries` | optional `departmentCode`, `courierCode`, `limit` | Newest deliveries (25 by default, at most 100) with route, courier, conditions and steps. |
 | `get_delivery` | `deliveryId` or `trackingNumber` | One delivery with all steps. |
 | `list_couriers` | none | Couriers of the caller's department; requires MANAGER or higher. |
-| `get_configuration` | `section` | One operator configuration section: `SHIPMENT`, `DEPARTMENTS`, `FLEET`, `COMMUNICATION`, `REGIONAL`, `SORTING` or `PICKUP_POINTS`. |
+| `get_configuration` | `section` | One tenant configuration section: `SHIPMENT`, `DEPARTMENTS`, `FLEET`, `COMMUNICATION`, `REGIONAL`, `SORTING` or `PICKUP_POINTS`. |
 
 Tools that change data require MANAGER or higher (`change_department_status` requires ADMIN). Every tool method is annotated
 with `@Mcp(minimumLevel = ...)` (enforced by `McpServerArchitectureTest`); `McpAccessAspect` rejects calls that were not
@@ -74,7 +74,7 @@ left out keep their current values.
 | `update_courier` / `set_courier_active` | `courierCode` and the fields to change / `active` | Edit, activate or deactivate a courier. |
 | `update_configuration` | `section`, `changes` (JSON object) | Changes only the given fields of a configuration section; unknown fields are rejected. |
 
-All tools run in the operator context of the MCP key owner. `MCP_SERVER_ENABLED=false` disables the endpoint
+All tools run in the tenant context of the MCP key owner. `MCP_SERVER_ENABLED=false` disables the endpoint
 and `MCP_WRITE_ENABLED=false` disables only the tools that change data. Example for Claude Code:
 
 ```bash

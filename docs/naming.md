@@ -5,9 +5,10 @@
 | Tenant | The company that uses the system. Its data is isolated from other tenants. |
 | Operator | The person using a terminal, scanner or other device. |
 
-Do not use "operator" for the company in new code. Older code still does; the rename is tracked in FFT-344.
+Do not use "operator" for the company. Applied Liquibase changesets keep the old names because they must not be edited;
+`2026-12-23-operator-to-tenant.xml` renames the tables, columns, constraints and indexes.
 
-## Target names
+## Names
 
 | Area | Old name | New name |
 |---|---|---|
@@ -26,8 +27,7 @@ Do not use "operator" for the company in new code. Older code still does; the re
 | Log label and MDC key | `OPERATOR=`, `operator` | `TENANT=`, `tenant` |
 | GUI texts (PL, EN, DE) | Operator | Tenant |
 
-JSON, claim, header, table, column and path names are contracts. Change them only in the stories that cover them
-(FFT-353, FFT-354 and FFT-355), not together with Java types.
+The old contract names are not accepted any more: the backend, the separate services and the GUI must be deployed together.
 
 ## Names that stay
 

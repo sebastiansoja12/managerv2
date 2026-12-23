@@ -192,7 +192,7 @@ Listeners:
 - The event infrastructure (`com.warehouse.eventoutbox`: annotations, registry, listeners, translators, outbox) lives
   in the standalone `EventOutbox` module, which must not depend on `Common` or any manager module. Separate services
   (e.g. ReturningTrackManager) depend only on `EventOutbox`, import `EventOutboxConfiguration` and own an
-  `integration_event_outbox` table in their database. Service-specific context (operator, tenant) is added through a
+  `integration_event_outbox` table in their database. Service-specific context (for example the tenant) is added through a
   single `IntegrationEventContext` bean; the manager application uses `TenantIntegrationEventContext` in `Common`.
 - Tracing crosses the outbox through `OutboxTracing`: the W3C `traceparent` of the business transaction is stored in
   the outbox headers and the relay sends inside an `outbox publish` producer span that continues it. It is active only

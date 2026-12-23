@@ -52,22 +52,22 @@ They are scheduled by Quartz with a clustered JDBC job store:
   `MANAGER_COURIER_ASSIGNMENT_RUN_MAX_RETRIES`, `MANAGER_COURIER_ASSIGNMENT_RUN_PENDING_RECOVERY_DELAY`,
   `MANAGER_COURIER_ASSIGNMENT_RUN_RETENTION`, `MANAGER_COURIER_ASSIGNMENT_TRANSACTION_TIMEOUT_SECONDS`
 
-## Operator and Courier Settings
+## Tenant and Courier Settings
 
-Courier settings are resolved in `SupplierConfigurationPolicy` from three levels: the operator shipment
-configuration (OrganisationStructure), the settings enforced for all couriers of the operator, and the courier's
+Courier settings are resolved in `SupplierConfigurationPolicy` from three levels: the tenant shipment
+configuration (OrganisationStructure), the settings enforced for all couriers of the tenant, and the courier's
 own values. Consumers read only the result through `SupplierConfigurationApiService`.
 
-- Mandatory requirements: the operator `proofOfDelivery` mode makes `REQUIRE_PROOF_OF_DELIVERY` required, together
+- Mandatory requirements: the tenant `proofOfDelivery` mode makes `REQUIRE_PROOF_OF_DELIVERY` required, together
   with `REQUIRE_RECIPIENT_SIGNATURE` for the signature modes and `REQUIRE_DELIVERY_PHOTO` for the photo modes. A
   courier may only tighten them; saving a courier value that turns one off is rejected with
-  `RELAXES_OPERATOR_REQUIREMENT`, and an enforced setting that relaxes it loses to the operator.
+  `RELAXES_TENANT_REQUIREMENT`, and an enforced setting that relaxes it loses to the tenant.
 - The signature and the proof of delivery are enforced on terminal handover. Without a required signature the shipment
   is rejected with `MISSING_SIGNATURE`. When only a proof of delivery is required, a signature or the handover code is
   enough; without either the shipment is rejected with `MISSING_PROOF_OF_DELIVERY`. The delivery photo is not checked
   yet, because the terminal does not send one.
-- Delivery attempts: the operator `maxDeliveryAttempts` is the upper limit. A courier may set the same or fewer;
-  more is rejected with `EXCEEDS_OPERATOR_LIMIT`.
+- Delivery attempts: the tenant `maxDeliveryAttempts` is the upper limit. A courier may set the same or fewer;
+  more is rejected with `EXCEEDS_TENANT_LIMIT`.
 - The attempt limit is enforced in the terminal processes with the settings of the signed-in courier. Each missed
   delivery is saved in `delivery_missed_details`, and reports repeated on the same day count as one attempt. The
   response contains the attempt number and the limit. A shipment that has reached the limit is not sent out for
@@ -75,11 +75,11 @@ own values. Consumers read only the result through `SupplierConfigurationApiServ
 - After a missed delivery the shipment stays `OUT_FOR_DELIVERY` until the department accepts it back on the terminal.
   Acceptance adds a `DEPOT` step to the delivery and keeps the assigned courier, who can then send the shipment out
   again. A shipment that has reached the limit can be accepted back too.
-- Preferences: the operator `autoGenerateLabels` is the `AUTO_GENERATE_LABELS` value of every courier who has not
-  chosen their own, and a courier value overrides it. Resetting a courier configuration restores the operator value.
-- Only values chosen by the courier are stored. Operator and policy values are applied on read, so a courier follows
-  every later change of the operator configuration.
-- The operator sorting scans (`requireInboundScan`, `requireSortScan`, `requireOutboundScan`) are warehouse scans
+- Preferences: the tenant `autoGenerateLabels` is the `AUTO_GENERATE_LABELS` value of every courier who has not
+  chosen their own, and a courier value overrides it. Resetting a courier configuration restores the tenant value.
+- Only values chosen by the courier are stored. Tenant and policy values are applied on read, so a courier follows
+  every later change of the tenant configuration.
+- The tenant sorting scans (`requireInboundScan`, `requireSortScan`, `requireOutboundScan`) are warehouse scans
   and are not a baseline for the courier `REQUIRE_PICKUP_SCAN` and `REQUIRE_DELIVERY_SCAN`.
 - `REQUIRE_PICKUP_SCAN` is enforced on terminal collect. A shipment sent with `IdentificationMethod` `MANUAL` is
   rejected with the `SCAN_REQUIRED` error code. When `SKIP_INVALID_SHIPMENTS` is off, nothing in the request is
@@ -88,13 +88,13 @@ own values. Consumers read only the result through `SupplierConfigurationApiServ
 
 ## Shipment Validation
 
-A superadmin of the operator sets the validation rules with `PUT /operator-configurations/shipment/validation`. They
+A superadmin of the tenant sets the validation rules with `PUT /tenant-configurations/shipment/validation`. They
 are checked when a shipment is created. A rejected shipment returns status 400 with the reason in `properties.code`;
 the customer API `POST /external/shipments` returns only the message text.
 
 | Rule | Default | Effect | Problem codes |
 | --- | --- | --- | --- |
-| `validateAddressData` | on | The recipient address of a courier shipment must be found by the default geocoding provider of the operator. | `RECIPIENT_ADDRESS_NOT_FOUND` |
+| `validateAddressData` | on | The recipient address of a courier shipment must be found by the default geocoding provider of the tenant. | `RECIPIENT_ADDRESS_NOT_FOUND` |
 | `validatePostalCode` | on | The sender and recipient cities must match their postal codes in the postal code table. | `SENDER_CITY_POSTAL_CODE_MISMATCH`, `RECIPIENT_CITY_POSTAL_CODE_MISMATCH` |
 | `requireSenderReference` | off | `customerReference` is mandatory. | `SENDER_REFERENCE_REQUIRED` |
 

@@ -4,7 +4,7 @@
 - Bulk change of the courier for up to 100 deliveries; deliveries finished or taken over in the meantime are skipped.
 - Courier work of a department in the delivery read model: to do, failed and completed today counts per courier, deliveries waiting without a courier and the last attempt status.
 - Courier pickup scan requirement enforced on terminal collect: manually entered shipments are rejected with an error code, alone or with the whole request depending on the skip invalid shipments setting.
-- Handover token: when the operator requires it, ShipmentManagement requests a one-time code as a shipment goes out for delivery, DeliveryProtection issues it and e-mails it to the recipient, and the courier enters it at handover, with a signature fallback when it cannot be checked.
+- Handover token: when the tenant requires it, ShipmentManagement requests a one-time code as a shipment goes out for delivery, DeliveryProtection issues it and e-mails it to the recipient, and the courier enters it at handover, with a signature fallback when it cannot be checked.
 - Public client return request flow in ShipmentManagement: the client enters the tracking number, receives a six-digit confirmation code by e-mail and confirms it to register the return, with code expiry, failed-attempt lockout, issuance limits per shipment and a scheduled cleanup of expired codes.
 - Service tokens issued by Authorization for internal calls from the manager to ReturningTrackManager.
 - Problem codes for client return request confirmation codes.
@@ -13,8 +13,8 @@
 - Return package assignment to users, assignee and processor usernames in return details and resilient ReturningTrackManager calls with retry and circuit breaker.
 - Warehouse worker role and warehouse device user type for users, devices, announcements, pallet handling, the process hub and terminal processes.
 - Out for delivery shipment status and process type, delivering department tracking number prefix mode and department acceptance time.
-- Unpaid invoices with a payment deadline issued on shipment creation, manual invoices and manual payments, and platform owner switching of operator payments.
-- Operator features stored in their own table that gate shipment options, reroutes, tracking integrations, returns, service points and parcel lockers.
+- Unpaid invoices with a payment deadline issued on shipment creation, manual invoices and manual payments, and platform owner switching of tenant payments.
+- Tenant features stored in their own table that gate shipment options, reroutes, tracking integrations, returns, service points and parcel lockers.
 - Central `ProblemCode` catalogue carried by `ProblemDetailsException` and used by the global exception handler and every module instead of local exception handlers.
 - Non-blocking integration event consumer retries with dead letter topics, a switchable relay or Debezium outbox publisher, EventOutboxConnect Kafka Connect transforms and platform panel endpoints for system variables and integration dead letters.
 - Shared JwtSecurity module with the access token decoder, authentication filter and stateless security setup used by DeliveryProtection, PalletHandlingManager, RouteTrackerFlow and ReturningTrackManager.
@@ -22,20 +22,21 @@
 - Generic resilient call executor with retry and circuit breaker, row locking in criteria queries, time-ordered id generation and a database-backed scheduled job lock.
 - AWS deployment to a single EC2 host with Aurora IAM authentication through the AWS Advanced JDBC Wrapper, Terraform scripts and HTTPS on app.managerv2.net behind Cloudflare.
 - Gitleaks scanning, a local secrets generator and container log rotation.
-- E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, operator isolation, device activation, delivery return, missed delivery and warehouse access.
+- E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, tenant isolation, device activation, delivery return, missed delivery and warehouse access.
 
 ### Changed
-- Operator delivery settings take precedence over courier settings: couriers may tighten the operator requirements and delivery attempt limit but not relax them, and follow the operator label preference until they choose their own.
-- Renamed the operator delivery switch to `requireHandoverToken`.
+- Renamed operator to tenant for the company using the system: code, REST paths and JSON fields, the JWT claim, Kafka headers, topics and events, database tables and columns, permission, logs and MCP texts. Operator now means only the person using a device. The backend, the separate services and the GUI must be deployed together, and users must sign in again.
+- Tenant delivery settings take precedence over courier settings: couriers may tighten the tenant requirements and delivery attempt limit but not relax them, and follow the tenant label preference until they choose their own.
+- Renamed the tenant delivery switch to `requireHandoverToken`.
 - A handed-over shipment is saved together with the recipient signature and a `shipment.handed-over` integration event, and the delivery is completed by the consumer of that event instead of a synchronous call.
-- Handover reads of the supplier and operator configuration are recorded in the process log.
+- Handover reads of the supplier and tenant configuration are recorded in the process log.
 - Manual shipment status changes and shipment delivery updates over REST require the administrator or manager update permission.
 - Return tokens are keyed on the return shipment instead of the shipment the return was created from; the terminal validates the token on the scanned return shipment and links it to the original one.
 - Returned, redirected and return draft shipments are created as child shipment aggregates of the original through `ShipmentFactory`, with guarded type, relation and canceled-state invariants and optimistic locking.
-- Return event deduplication and return processing state use operator-scoped JPA repositories with row locks instead of JDBC.
+- Return event deduplication and return processing state use tenant-scoped JPA repositories with row locks instead of JDBC.
 - Terminal requests are split into typed reject, return and missed messages and run through a shared executor with role checks; delivery return requests are logged through the asset converter.
 - Rebuilt ProcessHub on hexagonal layers with locked commands and a read model synced from event snapshots.
-- Rebuilt DeliveryProtection as a single hexagonal module with operator-scoped JWT security.
+- Rebuilt DeliveryProtection as a single hexagonal module with tenant-scoped JWT security.
 - Moved department capacity balancing from ShipmentManagement into OrganisationStructure.
 - Switched JWT signing to RSA key pairs verified with the public key in every service.
 - Removed Lombok from all modules and dropped the unused Utility caching module.
@@ -55,15 +56,15 @@
 ### Added
 - FleetTracking API and implementation modules with driver tracking sessions, batched GPS position ingestion from terminals, accuracy, sequence and plausible-speed filtering, last known vehicle positions, route history and `tracking_session`/`tracking_position` tables.
 - `/fleet-tracking/sessions` REST endpoints for starting, reporting positions to, finishing and listing active tracking sessions and reading a session route.
-- IncidentManagement API and implementation modules for reporting, assigning, commenting, resolving and reopening shipment incidents with statistics and operator-scoped persistence.
+- IncidentManagement API and implementation modules for reporting, assigning, commenting, resolving and reopening shipment incidents with statistics and tenant-scoped persistence.
 - AuditLog module consuming audit entries from Kafka and exposing them through a paginated REST endpoint, with audit recording for shipments, deliveries, pallets, pickup points and the delivery network.
 - PalletManagement module with pallet lists, details, documents, carrier assignment, pallet transports and pallet unloading.
 - DepartmentMap module with department layouts, storage locations, directions and pallet placement, movement and reservation.
 - `@Mcp(minimumLevel = ...)` annotation required on every MCP tool method (checked by an architecture test) and enforced by `McpAccessAspect`; it requires MCP key authentication and the given role level and replaces the role checks in the MCP ports.
 - Dedicated MCP keys (`mcp_` prefix, hashed, with name, expiry, last use and revocation) managed under `/auth/me/mcp-keys` and a separate security filter chain for the MCP endpoint; API keys no longer authenticate MCP requests unless `api.exposure.mcp-legacy-api-key-enabled` is set.
 - McpServer module exposing read-only and command tools for shipments, deliveries, departments, couriers, devices, processes and configuration with personal-data masking.
-- PlatformAdministration module for platform owners: operator users, departments, couriers, devices, API keys, sessions, access blocking, read-model rebuilds, data export and erasure, announcements, system status, maintenance mode and platform audit log.
-- Operator subscriptions, superadmin impersonation with operator consent and impersonation tokens.
+- PlatformAdministration module for platform owners: tenant users, departments, couriers, devices, API keys, sessions, access blocking, read-model rebuilds, data export and erasure, announcements, system status, maintenance mode and platform audit log.
+- Tenant subscriptions, superadmin impersonation with tenant consent and impersonation tokens.
 - User onboarding with required consents, consent versions and tutorial status.
 - Department lifecycle with status policies, daily capacity, configuration overrides, archiving of inactive departments and lifecycle participants in delivery network and logistics.
 - Department load endpoint, shipment acceptance and capacity-based destination department balancing in LogisticsOrchestrator.
@@ -73,7 +74,7 @@
 - Device activation with one-time activation codes, hashed pair keys and operator sessions for terminals and phones.
 - Supplier configuration, supplier user accounts created through `SupplierCreatedEvent` and courier invitation e-mails.
 - Template-based mail service over SMTP driven by shipment Kafka events, including collected, reroute and external shipment templates.
-- Operator configuration for shipment policies, notifications, labels, tracking number prefixes, sorting, pickup points, fleet communication and regional settings.
+- Tenant configuration for shipment policies, notifications, labels, tracking number prefixes, sorting, pickup points, fleet communication and regional settings.
 - `COLLECTED` shipment status, shipment content, parcel details, lifecycle timestamps, shipment source and party country codes.
 - `HANDOVER` shipment status set when a shipment is handed over for delivery, with a `ShipmentStatusChanged` event published after the shipment is saved.
 - Organization chat participants endpoint.
@@ -82,14 +83,14 @@
 - Shipment pricing through Billing with payment state tracking; unpaid shipments cannot leave draft statuses.
 - Issued invoices sent by e-mail with the PDF attached from document storage.
 - Business customer accounts authenticated by API key on a dedicated external security chain and rejected on every other authentication path.
-- Payments switch, payment deadline and seller billing data in the operator payment configuration and courier assignment policies in the department configuration.
+- Payments switch, payment deadline and seller billing data in the tenant payment configuration and courier assignment policies in the department configuration.
 - Courier and department assignment runs in LogisticsOrchestrator that assign awaiting deliveries to couriers in batches with locking, metrics and recovery, scheduled by Quartz with a clustered JDBC job store.
 - Platform jobs for courier assignment orchestration, recovery and cleanup, with department assignment runs visible to platform administrators.
 - Courier assignment data in the delivery read model.
 - Supplier delivery areas with couriers and supplier validity checks in the supplier API, and carrier vehicle creation in the carrier API.
 - MCP commands for couriers and vehicles.
 - `LOST` shipment status, login throttling, password policy and refresh token revocation.
-- Billing and courier assignment identifiers, immutable `Money` arithmetic and conditional updates in the operator-filtered repository.
+- Billing and courier assignment identifiers, immutable `Money` arithmetic and conditional updates in the tenant-filtered repository.
 - EventOutbox module with an integration event registry, typed Kafka listeners, domain event translation and a transactional `integration_event_outbox` with retries, a dead-letter topic and OpenTelemetry trace propagation.
 - Jaeger, Elasticsearch, Kibana and a Logstash event journal in docker compose that indexes every Kafka topic with its headers.
 - OrganizationAnalytics module with a department cost register, performance report and shipment volume forecast (`/analytics`), backed by daily shipment registration and delivery statistics.
@@ -104,23 +105,23 @@
 - Rebuilt AsyncJob and the legacy logistics package as hexagonal DDD modules.
 - Terminal requests use tracking numbers instead of shipment ids and are resolved in DeliveryOperation.
 - Moved QR code and CSV generators into DocumentStorage and build labels from shipment and delivery contracts.
-- Kafka outbox publishes on a dedicated executor with capped exponential backoff and validates operator headers in the record interceptor.
-- Log lines resolve operator and user from the security context.
+- Kafka outbox publishes on a dedicated executor with capped exponential backoff and validates tenant headers in the record interceptor.
+- Log lines resolve tenant and user from the security context.
 - Modeled organization users as a role-based account hierarchy with account levels and audiences.
 - Department code is carried explicitly instead of through the deprecated department ownership base class.
 - Restricted `/fleet-tracking/**` endpoints to authenticated users.
 - Shipments created through MCP no longer send a client price; the price comes from Billing.
-- Shipment, delivery, pallet, supplier, operator, department, pickup-point, audit, mail and invitation events are published as translated integration events through the outbox and consumed by typed listeners instead of direct Kafka sends; ReturningTrackManager uses the outbox with its own table.
+- Shipment, delivery, pallet, supplier, tenant, department, pickup-point, audit, mail and invitation events are published as translated integration events through the outbox and consumed by typed listeners instead of direct Kafka sends; ReturningTrackManager uses the outbox with its own table.
 - Deliveries track their current department and sync delivery details and pallet tracking numbers into the shipment read model.
 - Public shipment creation is limited per client and reroute tokens are limited within a time window.
 - Remaining REST controllers are protected with `AccessUserControl` and ReturningTrackManager validates the JWT issuer and audience.
-- Route log reads in RouteTrackerFlow are scoped to the current operator.
+- Route log reads in RouteTrackerFlow are scoped to the current tenant.
 
 ### Fixed
 - Driver license and dangerous good certification invalidation job for suppliers.
 - Bean cycle when reading the platform owner username.
 - Unique current delivery target and missing delivery destination department resolution.
-- Operator context leaking between Kafka records.
+- Tenant context leaking between Kafka records.
 
 ### Deprecated
 - Removed the PathFinder lookup from shipment management in favor of delivery areas.
@@ -129,7 +130,7 @@
 ## [2026.3] - 2026-07-16
 
 ### Added
-- PickupPointManagement API and implementation modules with pickup-point types, capabilities, shipment-size policies, opening schedules, lifecycle rules and operator-scoped persistence.
+- PickupPointManagement API and implementation modules with pickup-point types, capabilities, shipment-size policies, opening schedules, lifecycle rules and tenant-scoped persistence.
 - Pickup-point REST endpoints for creation, editing, status changes, detail lookup, eligibility checks and paginated search by text, street, city, country, network and map bounds.
 - Automatic pickup-point coordinate resolution and shipment delivery-department determination through the existing coordinates and routing modules.
 - Dedicated `pickup_point_read_model` table synchronized through domain events, application-level integration-event translation, Kafka and a primary-adapter listener.
@@ -140,13 +141,13 @@
 - OrganizationChat API and implementation modules with persistent direct conversations, message notifications and WebSocket presence tracking.
 - Shipment application results and a result factory for assembling department, route and optional return information before REST mapping.
 - Return search, processing and completion operations exposed through the Manager shipment API.
-- Operator-aware domain model across organisation, authorization, departments, shipments, suppliers, returns, processes and devices.
-- OrganisationStructure module with operator aggregate, configuration, management endpoints and provisioning events.
-- Initial operator provisioning for departments and users after operator creation.
-- Operator identity in JWT claims, current-user/current-operator APIs and MDC logging context.
-- Database changelogs for operators, operator configuration, audit tables, process logs, communication logs, shipment read models and supporting dictionaries.
+- Tenant-aware domain model across organisation, authorization, departments, shipments, suppliers, returns, processes and devices.
+- OrganisationStructure module with tenant aggregate, configuration, management endpoints and provisioning events.
+- Initial tenant provisioning for departments and users after tenant creation.
+- Tenant identity in JWT claims, current-user/current-tenant APIs and MDC logging context.
+- Database changelogs for tenants, tenant configuration, audit tables, process logs, communication logs, shipment read models and supporting dictionaries.
 - GeocodingService module with provider configuration, encrypted API keys, geocoding requests, result snapshots and REST API.
-- User and role-permission management APIs with operator-scoped access control.
+- User and role-permission management APIs with tenant-scoped access control.
 - Department read model synchronization, numeric department identifiers and map coordinates.
 - Kafka domain-event infrastructure, outbox support and shipment lifecycle events.
 - RouteTracker integration with JWT authentication, current user context, shipment event consumption and enriched route history data.
@@ -156,7 +157,7 @@
 
 ### Changed
 - Kept pickup-point state transitions in the domain model while making persistence entities immutable representations mapped from snapshots.
-- Moved pickup-point search to its separate read-model entity and table, with operator filtering provided by `BelongsToOperator` and `OperatorFilteredRepository`.
+- Moved pickup-point search to its separate read-model entity and table, with tenant filtering provided by `BelongsToTenant` and `TenantFilteredRepository`.
 - Reworked pickup-point projection flow to publish a domain event after persistence, translate it in the application layer and synchronize the read model through Kafka.
 - Replaced client-provided pickup-point coordinates with automatic address-based resolution.
 - Changed shipment loading ports to return application results instead of exposing `Shipment` to primary adapters.
@@ -165,7 +166,7 @@
 - Limited return-detail lookup to shipments in `RETURN` status and made optional return enrichment tolerant of ReturningTrackManager outages.
 - Added the `CREATED -> PROCESSING -> COMPLETED` return lifecycle while preserving cancellation rules.
 - Renamed module implementations from `Core` to `Impl`.
-- Scoped common repositories, process logs, suppliers, shipments, returns and departments by operator context.
+- Scoped common repositories, process logs, suppliers, shipments, returns and departments by tenant context.
 - Reworked authentication responses, refresh-token handling and auth cookie configuration.
 - Refactored supplier handling with delivery area, department code, vehicle and supported package type updates.
 - Refactored geocoding and PathFinder integration around configurable providers.
@@ -184,7 +185,7 @@
 - Shipment department country mapping.
 - Route detail ownership persistence in RouteTracker.
 - Kafka and Docker configuration problems.
-- Authentication and architecture tests after operator, Kafka and RouteTracker refactors.
+- Authentication and architecture tests after tenant, Kafka and RouteTracker refactors.
 - Voronoi, supplier, process hub and database fixtures after the read-model changes.
 
 ### Deprecated
