@@ -38,7 +38,7 @@ public class HandoverTokenController {
             return ResponseEntity.badRequest().build();
         }
         final HandoverTokenVerification verification = handoverTokenPort.redeem(
-                requestMapper.map(redeemRequest, userContext.operatorId(), userContext.userId()));
+                requestMapper.map(redeemRequest, userContext.tenantId(), userContext.userId()));
         return ResponseEntity.ok(responseMapper.map(verification));
     }
 

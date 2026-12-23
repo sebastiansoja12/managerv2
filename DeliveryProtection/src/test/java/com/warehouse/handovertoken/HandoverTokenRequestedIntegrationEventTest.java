@@ -8,7 +8,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.TrackingNumber;
 import com.warehouse.handovertoken.infrastructure.adapter.primary.kafka.event.HandoverTokenRequestedIntegrationEvent;
@@ -22,7 +22,7 @@ class HandoverTokenRequestedIntegrationEventTest {
               "requestId": "5f1d2c3e-1a2b-4c5d-8e9f-0a1b2c3d4e5f",
               "shipmentId": {"value": 1},
               "trackingNumber": {"value": "TRK-1"},
-              "operatorId": {"value": 7},
+              "tenantId": {"value": 7},
               "recipientEmail": "recipient@example.com",
               "recipientFirstName": "Anna",
               "recipientCountryCode": "PL",
@@ -41,7 +41,7 @@ class HandoverTokenRequestedIntegrationEventTest {
         assertThat(event.requestId()).isEqualTo(UUID.fromString("5f1d2c3e-1a2b-4c5d-8e9f-0a1b2c3d4e5f"));
         assertThat(event.shipmentId()).isEqualTo(new ShipmentId(1L));
         assertThat(event.trackingNumber()).isEqualTo(new TrackingNumber("TRK-1"));
-        assertThat(event.operatorId()).isEqualTo(new OperatorId(7L));
+        assertThat(event.tenantId()).isEqualTo(new TenantId(7L));
         assertThat(event.recipientEmail()).isEqualTo("recipient@example.com");
         assertThat(event.recipientFirstName()).isEqualTo("Anna");
         assertThat(event.recipientCountryCode()).isEqualTo("PL");
@@ -71,9 +71,9 @@ class HandoverTokenRequestedIntegrationEventTest {
     }
 
     @Test
-    void shouldRejectRequestWithoutOperatorId() {
-        assertThatThrownBy(() -> read(REQUEST_PUBLISHED_BY_SHIPMENT_MANAGEMENT.replace("\"operatorId\"", "\"other\"")))
-                .hasStackTraceContaining("operatorId");
+    void shouldRejectRequestWithoutTenantId() {
+        assertThatThrownBy(() -> read(REQUEST_PUBLISHED_BY_SHIPMENT_MANAGEMENT.replace("\"tenantId\"", "\"other\"")))
+                .hasStackTraceContaining("tenantId");
     }
 
     @Test

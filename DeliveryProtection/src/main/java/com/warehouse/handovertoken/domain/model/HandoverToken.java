@@ -6,7 +6,7 @@ import java.time.Instant;
 
 import com.warehouse.deliveryprotection.identificator.HandoverTokenId;
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.handovertoken.domain.enumeration.HandoverTokenStatus;
@@ -21,7 +21,7 @@ public class HandoverToken {
     private final HandoverTokenId handoverTokenId;
     private final HandoverTokenRequestId requestId;
     private final ShipmentId shipmentId;
-    private final OperatorId operatorId;
+    private final TenantId tenantId;
     private final String tokenDigest;
     private HandoverTokenStatus status;
     private int failedAttempts;
@@ -40,7 +40,7 @@ public class HandoverToken {
         this.handoverTokenId = state.handoverTokenId();
         this.requestId = state.requestId();
         this.shipmentId = state.shipmentId();
-        this.operatorId = state.operatorId();
+        this.tenantId = state.tenantId();
         this.tokenDigest = state.tokenDigest();
         this.status = state.status();
         this.failedAttempts = state.failedAttempts();
@@ -58,12 +58,12 @@ public class HandoverToken {
 
     static HandoverToken issue(final HandoverTokenRequestId requestId,
                                final ShipmentId shipmentId,
-                               final OperatorId operatorId,
+                               final TenantId tenantId,
                                final String tokenDigest,
                                final Instant requestedAt,
                                final Instant expiresAt,
                                final Instant issuedAt) {
-        return new HandoverToken(new HandoverTokenState(HandoverTokenId.nextId(), requestId, shipmentId, operatorId,
+        return new HandoverToken(new HandoverTokenState(HandoverTokenId.nextId(), requestId, shipmentId, tenantId,
                 tokenDigest, HandoverTokenStatus.ISSUED, 0, requestedAt, expiresAt, issuedAt, issuedAt, null, null,
                 null, null, null, null));
     }
@@ -126,13 +126,13 @@ public class HandoverToken {
     }
 
     public HandoverTokenState state() {
-        return new HandoverTokenState(handoverTokenId, requestId, shipmentId, operatorId, tokenDigest, status,
+        return new HandoverTokenState(handoverTokenId, requestId, shipmentId, tenantId, tokenDigest, status,
                 failedAttempts, requestedAt, expiresAt, createdAt, updatedAt, consumedAt, revokedAt, lockedAt,
                 revocationReason, redeemedBy, version);
     }
 
     public HandoverTokenSnapshot snapshot() {
-        return new HandoverTokenSnapshot(handoverTokenId, requestId, shipmentId, operatorId, status, requestedAt,
+        return new HandoverTokenSnapshot(handoverTokenId, requestId, shipmentId, tenantId, status, requestedAt,
                 expiresAt, consumedAt, revokedAt, lockedAt, revocationReason, redeemedBy);
     }
 
@@ -153,8 +153,8 @@ public class HandoverToken {
         return shipmentId;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public String getTokenDigest() {

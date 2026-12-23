@@ -3,7 +3,7 @@ package com.warehouse.returntoken.infrastructure.adapter.secondary.entity;
 import java.time.Instant;
 
 import com.warehouse.deliveryprotection.identificator.DeviceId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ReturnTokenLookupFailureId;
 import com.warehouse.deliveryprotection.identificator.UserId;
 
@@ -27,8 +27,8 @@ public class ReturnTokenLookupFailureEntity {
     @AttributeOverride(name = "value", column = @Column(name = "device_id"))
     private DeviceId deviceId;
 
-    @AttributeOverride(name = "value", column = @Column(name = "operator_id", nullable = false))
-    private OperatorId operatorId;
+    @AttributeOverride(name = "value", column = @Column(name = "tenant_id", nullable = false))
+    private TenantId tenantId;
 
     @Column(name = "failed_at", nullable = false)
     private Instant failedAt;
@@ -37,12 +37,12 @@ public class ReturnTokenLookupFailureEntity {
     }
 
     public ReturnTokenLookupFailureEntity(final ReturnTokenLookupFailureId id, final UserId userId,
-                                          final DeviceId deviceId, final OperatorId operatorId,
+                                          final DeviceId deviceId, final TenantId tenantId,
                                           final Instant failedAt) {
         this.id = id;
         this.userId = userId;
         this.deviceId = deviceId;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.failedAt = failedAt;
     }
 }

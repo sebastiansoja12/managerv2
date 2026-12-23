@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.returntoken.application.port.secondary.ReturnTokenRepository;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
@@ -17,38 +17,38 @@ class InMemoryReturnTokenRepository implements ReturnTokenRepository {
     private final List<ReturnToken> returnTokens = new ArrayList<>();
 
     @Override
-    public Optional<ReturnToken> findActiveByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId) {
+    public Optional<ReturnToken> findActiveByShipmentId(final ShipmentId shipmentId, final TenantId tenantId) {
         return returnTokens.stream()
                 .filter(returnToken -> returnToken.getShipmentId().equals(shipmentId))
-                .filter(returnToken -> returnToken.getOperatorId().equals(operatorId))
+                .filter(returnToken -> returnToken.getTenantId().equals(tenantId))
                 .filter(returnToken -> ReturnTokenStatus.ISSUED.equals(returnToken.getStatus()))
                 .findFirst();
     }
 
     @Override
-    public Optional<ReturnToken> findLatestByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId) {
+    public Optional<ReturnToken> findLatestByShipmentId(final ShipmentId shipmentId, final TenantId tenantId) {
         return returnTokens.stream()
                 .filter(returnToken -> returnToken.getShipmentId().equals(shipmentId))
-                .filter(returnToken -> returnToken.getOperatorId().equals(operatorId))
+                .filter(returnToken -> returnToken.getTenantId().equals(tenantId))
                 .max(Comparator.comparing(ReturnToken::getCreatedAt));
     }
 
     @Override
     public boolean existsActiveByDigest(final DepartmentId departmentId, final String tokenDigest,
-                                        final OperatorId operatorId) {
+                                        final TenantId tenantId) {
         return returnTokens.stream()
                 .filter(returnToken -> returnToken.getDepartmentId().equals(departmentId))
-                .filter(returnToken -> returnToken.getOperatorId().equals(operatorId))
+                .filter(returnToken -> returnToken.getTenantId().equals(tenantId))
                 .filter(returnToken -> returnToken.getTokenDigest().equals(tokenDigest))
                 .anyMatch(returnToken -> ReturnTokenStatus.ISSUED.equals(returnToken.getStatus()));
     }
 
     @Override
     public Optional<ReturnToken> findActiveByDigest(final DepartmentId departmentId, final String tokenDigest,
-                                                    final OperatorId operatorId) {
+                                                    final TenantId tenantId) {
         return returnTokens.stream()
                 .filter(returnToken -> returnToken.getDepartmentId().equals(departmentId))
-                .filter(returnToken -> returnToken.getOperatorId().equals(operatorId))
+                .filter(returnToken -> returnToken.getTenantId().equals(tenantId))
                 .filter(returnToken -> returnToken.getTokenDigest().equals(tokenDigest))
                 .filter(returnToken -> ReturnTokenStatus.ISSUED.equals(returnToken.getStatus()))
                 .findFirst();
@@ -57,10 +57,10 @@ class InMemoryReturnTokenRepository implements ReturnTokenRepository {
     @Override
     public Optional<ReturnToken> findLatestRedeemedByDigest(final DepartmentId departmentId,
                                                             final String tokenDigest,
-                                                            final OperatorId operatorId) {
+                                                            final TenantId tenantId) {
         return returnTokens.stream()
                 .filter(returnToken -> returnToken.getDepartmentId().equals(departmentId))
-                .filter(returnToken -> returnToken.getOperatorId().equals(operatorId))
+                .filter(returnToken -> returnToken.getTenantId().equals(tenantId))
                 .filter(returnToken -> returnToken.getTokenDigest().equals(tokenDigest))
                 .filter(returnToken -> ReturnTokenStatus.CONSUMED.equals(returnToken.getStatus()))
                 .max(Comparator.comparing(ReturnToken::getConsumedAt));

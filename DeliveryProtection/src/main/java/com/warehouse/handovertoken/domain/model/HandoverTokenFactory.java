@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.handovertoken.domain.service.HandoverTokenCodeGenerator;
 import com.warehouse.handovertoken.domain.service.HandoverTokenCodeHasher;
@@ -35,10 +35,10 @@ public class HandoverTokenFactory {
 
     public IssuedHandoverToken create(final HandoverTokenRequestId requestId,
                                       final ShipmentId shipmentId,
-                                      final OperatorId operatorId,
+                                      final TenantId tenantId,
                                       final Instant requestedAt) {
         final HandoverTokenCode code = codeGenerator.generate();
-        final HandoverToken handoverToken = HandoverToken.issue(requestId, shipmentId, operatorId,
+        final HandoverToken handoverToken = HandoverToken.issue(requestId, shipmentId, tenantId,
                 codeHasher.hash(shipmentId, code), requestedAt, requestedAt.plus(lifetime), clock.instant());
         return new IssuedHandoverToken(handoverToken, code);
     }

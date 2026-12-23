@@ -1,6 +1,6 @@
 package com.warehouse.handovertoken;
 
-import static com.warehouse.handovertoken.HandoverTokenFixture.OPERATOR_ID;
+import static com.warehouse.handovertoken.HandoverTokenFixture.TENANT_ID;
 import static com.warehouse.handovertoken.HandoverTokenFixture.RECIPIENT;
 import static com.warehouse.handovertoken.HandoverTokenFixture.LIFETIME;
 import static com.warehouse.handovertoken.HandoverTokenFixture.SHIPMENT_ID;
@@ -89,10 +89,10 @@ class HandoverTokenIntegrationTest {
         final Map<String, Object> row = rows.get(0);
         assertThat(row.get("TOPIC")).isEqualTo("handover-token.issued");
         assertThat(row.get("MESSAGE_KEY")).isEqualTo("1");
-        assertThat(String.valueOf(row.get("HEADERS"))).contains("\"operatorId\":\"7\"")
+        assertThat(String.valueOf(row.get("HEADERS"))).contains("\"tenantId\":\"7\"")
                 .doesNotContain("departmentId");
         assertThat(String.valueOf(row.get("PAYLOAD")))
-                .contains("\"shipmentId\":{\"value\":1}", "\"operatorId\":{\"value\":7}",
+                .contains("\"shipmentId\":{\"value\":1}", "\"tenantId\":{\"value\":7}",
                         "\"trackingNumber\":{\"value\":\"TRK-1\"}", "\"recipientEmail\":\"recipient@example.com\"")
                 .containsPattern("\"code\":\"\\d{6}\"")
                 .contains("\"expiresAt\":\"" + REQUESTED_AT.plus(LIFETIME) + "\"")
@@ -111,7 +111,7 @@ class HandoverTokenIntegrationTest {
     }
 
     private IssueHandoverTokenCommand command() {
-        return new IssueHandoverTokenCommand(requestId(1L), SHIPMENT_ID, TRACKING_NUMBER, OPERATOR_ID, RECIPIENT,
+        return new IssueHandoverTokenCommand(requestId(1L), SHIPMENT_ID, TRACKING_NUMBER, TENANT_ID, RECIPIENT,
                 REQUESTED_AT);
     }
 

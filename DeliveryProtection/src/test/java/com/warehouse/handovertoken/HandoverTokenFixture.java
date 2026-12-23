@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import com.warehouse.deliveryprotection.identificator.HandoverTokenId;
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.TrackingNumber;
 import com.warehouse.deliveryprotection.identificator.UserId;
@@ -24,7 +24,7 @@ public final class HandoverTokenFixture {
     public static final String DIGEST = "D";
     public static final String OTHER_DIGEST = "X";
     public static final ShipmentId SHIPMENT_ID = new ShipmentId(1L);
-    public static final OperatorId OPERATOR_ID = new OperatorId(7L);
+    public static final TenantId TENANT_ID = new TenantId(7L);
     public static final UserId USER_ID = new UserId(11L);
     public static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("TRK-1");
     public static final HandoverRecipient RECIPIENT = new HandoverRecipient("recipient@example.com", "Anna", "PL");
@@ -40,7 +40,7 @@ public final class HandoverTokenFixture {
 
     public static HandoverToken issued(final Instant requestedAt) {
         return HandoverToken.rehydrate(new HandoverTokenState(HandoverTokenId.nextId(),
-                new HandoverTokenRequestId(UUID.randomUUID()), SHIPMENT_ID, OPERATOR_ID, DIGEST,
+                new HandoverTokenRequestId(UUID.randomUUID()), SHIPMENT_ID, TENANT_ID, DIGEST,
                 HandoverTokenStatus.ISSUED, 0, requestedAt, requestedAt.plus(LIFETIME), requestedAt, requestedAt,
                 null, null, null, null, null, 0L));
     }

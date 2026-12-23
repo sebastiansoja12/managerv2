@@ -21,7 +21,7 @@ public class HandoverTokenRequestListener {
     @IntegrationEventListener(group = "delivery-protection-handover-token-requested")
     public void handle(final HandoverTokenRequestedIntegrationEvent event) {
         handoverTokenPort.issue(new IssueHandoverTokenCommand(new HandoverTokenRequestId(event.requestId()),
-                event.shipmentId(), event.trackingNumber(), event.operatorId(),
+                event.shipmentId(), event.trackingNumber(), event.tenantId(),
                 new HandoverRecipient(event.recipientEmail(), event.recipientFirstName(),
                         event.recipientCountryCode()),
                 event.requestedAt()));

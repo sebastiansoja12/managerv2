@@ -7,4 +7,5 @@
     <include file="tables/return_tokens.xml" relativeToChangelogFile="true"/>
     <include file="tables/return_token_lookup_failures.xml" relativeToChangelogFile="true"/>
     <include file="tables/handover_tokens.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-23-operator-to-tenant.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

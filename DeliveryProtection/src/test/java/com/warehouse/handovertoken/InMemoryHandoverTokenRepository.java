@@ -9,7 +9,7 @@ import java.util.Optional;
 
 import com.warehouse.deliveryprotection.identificator.HandoverTokenId;
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.handovertoken.application.port.secondary.HandoverTokenRepository;
 import com.warehouse.handovertoken.domain.model.HandoverToken;
@@ -25,18 +25,18 @@ class InMemoryHandoverTokenRepository implements HandoverTokenRepository {
     }
 
     @Override
-    public boolean existsRequestedAfter(final ShipmentId shipmentId, final OperatorId operatorId,
+    public boolean existsRequestedAfter(final ShipmentId shipmentId, final TenantId tenantId,
                                         final Instant requestedAt) {
-        return findLatestByShipmentId(shipmentId, operatorId)
+        return findLatestByShipmentId(shipmentId, tenantId)
                 .filter(handoverToken -> handoverToken.getRequestedAt().isAfter(requestedAt))
                 .isPresent();
     }
 
     @Override
-    public Optional<HandoverToken> findLatestByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId) {
+    public Optional<HandoverToken> findLatestByShipmentId(final ShipmentId shipmentId, final TenantId tenantId) {
         return all().stream()
                 .filter(handoverToken -> handoverToken.getShipmentId().equals(shipmentId))
-                .filter(handoverToken -> handoverToken.getOperatorId().equals(operatorId))
+                .filter(handoverToken -> handoverToken.getTenantId().equals(tenantId))
                 .max(Comparator.comparing(HandoverToken::getRequestedAt));
     }
 

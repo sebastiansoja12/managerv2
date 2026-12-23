@@ -44,7 +44,7 @@ public class ReturnTokenController {
     @PostMapping
     public ResponseEntity<ReturnTokenResponseDto> processReturnToken(@AuthenticationPrincipal final UserContext userContext,
                                                                     @RequestBody final ReturnTokenRequestDto returnTokenRequest) {
-        final ReturnTokenRequest request = requestMapper.map(returnTokenRequest, userContext.operatorId(), userContext.userId());
+        final ReturnTokenRequest request = requestMapper.map(returnTokenRequest, userContext.tenantId(), userContext.userId());
         final ReturnTokenResponse response = returnTokenPort.signWith(request);
         return ResponseEntity.ok(responseMapper.map(response));
     }
@@ -53,7 +53,7 @@ public class ReturnTokenController {
     public ResponseEntity<ReturnTokenStatusDto> getReturnToken(@AuthenticationPrincipal final UserContext userContext,
                                                          @Param("shipment_id") final Long value) {
         final ShipmentId shipmentId = new ShipmentId(value);
-        final ReturnToken returnToken = returnTokenPort.getReturnToken(shipmentId, userContext.operatorId());
+        final ReturnToken returnToken = returnTokenPort.getReturnToken(shipmentId, userContext.tenantId());
         return ResponseEntity.ok(responseMapper.map(returnToken));
     }
 
@@ -62,7 +62,7 @@ public class ReturnTokenController {
             @AuthenticationPrincipal final UserContext userContext,
             @RequestBody final ReturnTokenVerifyRequestDto verifyRequest) {
         final ReturnTokenVerification verification = returnTokenPort.verify(
-                requestMapper.map(verifyRequest, userContext.operatorId(), userContext.userId()));
+                requestMapper.map(verifyRequest, userContext.tenantId(), userContext.userId()));
         return ResponseEntity.ok(responseMapper.map(verification));
     }
 
@@ -82,7 +82,7 @@ public class ReturnTokenController {
     @PostMapping("/redeem")
     public ResponseEntity<Void> redeemReturnToken(@AuthenticationPrincipal final UserContext userContext,
                                                   @RequestBody final ReturnTokenVerifyRequestDto redeemRequest) {
-        returnTokenPort.redeem(requestMapper.map(redeemRequest, userContext.operatorId(), userContext.userId()));
+        returnTokenPort.redeem(requestMapper.map(redeemRequest, userContext.tenantId(), userContext.userId()));
         return ResponseEntity.noContent().build();
     }
 
@@ -91,13 +91,13 @@ public class ReturnTokenController {
             @AuthenticationPrincipal final UserContext userContext,
             @RequestBody final ReturnTokenIssuanceRequestDto issuanceRequest) {
         return ResponseEntity.ok(responseMapper.map(returnTokenPort.issue(
-                requestMapper.map(issuanceRequest, userContext.operatorId(), userContext.userId()))));
+                requestMapper.map(issuanceRequest, userContext.tenantId(), userContext.userId()))));
     }
 
     @PostMapping("/revocations")
     public ResponseEntity<Void> revokeReturnTokens(@AuthenticationPrincipal final UserContext userContext,
                                                    @RequestBody final ReturnTokenRevocationRequestDto revocationRequest) {
-        returnTokenPort.revoke(requestMapper.map(revocationRequest, userContext.operatorId(), userContext.userId()));
+        returnTokenPort.revoke(requestMapper.map(revocationRequest, userContext.tenantId(), userContext.userId()));
         return ResponseEntity.noContent().build();
     }
 

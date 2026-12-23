@@ -24,14 +24,14 @@ public class ReturnTokenIntegrationEventTranslator {
     public ReturnTokenIssuedIntegrationEvent translate(final ReturnTokenIssued event) {
         final ReturnTokenSnapshot snapshot = event.getSnapshot();
         return new ReturnTokenIssuedIntegrationEvent(UUID.randomUUID(), snapshot.returnTokenId(),
-                snapshot.shipmentId(), snapshot.departmentId(), snapshot.operatorId(), snapshot.expiresAt(), event.getTimestamp());
+                snapshot.shipmentId(), snapshot.departmentId(), snapshot.tenantId(), snapshot.expiresAt(), event.getTimestamp());
     }
 
     @IntegrationEventTranslation
     public ReturnTokenRevokedIntegrationEvent translate(final ReturnTokenRevoked event) {
         final ReturnTokenSnapshot snapshot = event.getSnapshot();
         return new ReturnTokenRevokedIntegrationEvent(UUID.randomUUID(), snapshot.returnTokenId(),
-                snapshot.shipmentId(), snapshot.departmentId(), snapshot.operatorId(),
+                snapshot.shipmentId(), snapshot.departmentId(), snapshot.tenantId(),
                 snapshot.revocationReason().name(), event.getTimestamp());
     }
 
@@ -39,21 +39,21 @@ public class ReturnTokenIntegrationEventTranslator {
     public ReturnTokenLockedIntegrationEvent translate(final ReturnTokenLocked event) {
         final ReturnTokenSnapshot snapshot = event.getSnapshot();
         return new ReturnTokenLockedIntegrationEvent(UUID.randomUUID(), snapshot.returnTokenId(),
-                snapshot.shipmentId(), snapshot.departmentId(), snapshot.operatorId(), event.getTimestamp());
+                snapshot.shipmentId(), snapshot.departmentId(), snapshot.tenantId(), event.getTimestamp());
     }
 
     @IntegrationEventTranslation
     public ReturnTokenRedeemedIntegrationEvent translate(final ReturnTokenRedeemed event) {
         final ReturnTokenSnapshot snapshot = event.getSnapshot();
         return new ReturnTokenRedeemedIntegrationEvent(UUID.randomUUID(), snapshot.returnTokenId(),
-                snapshot.shipmentId(), snapshot.departmentId(), snapshot.operatorId(), event.getTimestamp());
+                snapshot.shipmentId(), snapshot.departmentId(), snapshot.tenantId(), event.getTimestamp());
     }
 
     @IntegrationEventTranslation
     public ReturnAuthorizedIntegrationEvent translate(final ReturnAuthorized event) {
         final ReturnTokenSnapshot snapshot = event.getSnapshot();
         return new ReturnAuthorizedIntegrationEvent(UUID.randomUUID(), snapshot.returnTokenId(),
-                snapshot.shipmentId(), snapshot.departmentId(), snapshot.operatorId(), snapshot.redeemedBy(),
+                snapshot.shipmentId(), snapshot.departmentId(), snapshot.tenantId(), snapshot.redeemedBy(),
                 event.getTimestamp());
     }
 }

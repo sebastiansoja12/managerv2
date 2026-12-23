@@ -3,7 +3,7 @@ package com.warehouse.handovertoken;
 import static com.warehouse.handovertoken.HandoverTokenFixture.CODE_HASHER;
 import static com.warehouse.handovertoken.HandoverTokenFixture.LIFETIME;
 import static com.warehouse.handovertoken.HandoverTokenFixture.MAX_FAILED_ATTEMPTS;
-import static com.warehouse.handovertoken.HandoverTokenFixture.OPERATOR_ID;
+import static com.warehouse.handovertoken.HandoverTokenFixture.TENANT_ID;
 import static com.warehouse.handovertoken.HandoverTokenFixture.RECIPIENT;
 import static com.warehouse.handovertoken.HandoverTokenFixture.REQUESTED_AT;
 import static com.warehouse.handovertoken.HandoverTokenFixture.SHIPMENT_ID;
@@ -23,7 +23,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.handovertoken.application.port.primary.command.IssueHandoverTokenCommand;
 import com.warehouse.handovertoken.application.port.primary.command.RedeemHandoverTokenCommand;
@@ -119,14 +119,14 @@ class HandoverTokenServiceTest {
     @Test
     void shouldReportNotIssuedWithoutToken() {
         final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(
-                new HandoverTokenCode("123456"), OPERATOR_ID));
+                new HandoverTokenCode("123456"), TENANT_ID));
 
         assertThat(verification).isEqualTo(HandoverTokenVerification.NOT_ISSUED);
     }
 
     @Test
     void shouldReportNotIssuedWithoutTokenAndWithoutCode() {
-        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(null, OPERATOR_ID));
+        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(null, TENANT_ID));
 
         assertThat(verification).isEqualTo(HandoverTokenVerification.NOT_ISSUED);
     }
@@ -138,7 +138,7 @@ class HandoverTokenServiceTest {
         for (final HandoverTokenCode blankCode : Arrays.asList(null, new HandoverTokenCode(null),
                 new HandoverTokenCode(""), new HandoverTokenCode("  "))) {
             final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(blankCode,
-                    OPERATOR_ID));
+                    TENANT_ID));
 
             assertThat(verification).isEqualTo(HandoverTokenVerification.CODE_REQUIRED);
         }
@@ -149,9 +149,9 @@ class HandoverTokenServiceTest {
     @Test
     void shouldRequireCodeForConsumedToken() {
         final HandoverTokenCode code = issueToken();
-        handoverTokenService.redeem(redeemCommand(code, OPERATOR_ID));
+        handoverTokenService.redeem(redeemCommand(code, TENANT_ID));
 
-        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(null, OPERATOR_ID));
+        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(null, TENANT_ID));
 
         assertThat(verification).isEqualTo(HandoverTokenVerification.CODE_REQUIRED);
     }
@@ -161,7 +161,7 @@ class HandoverTokenServiceTest {
         final HandoverTokenCode code = issueToken();
         revokeStoredToken();
 
-        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(code, OPERATOR_ID));
+        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(code, TENANT_ID));
 
         assertThat(verification).isEqualTo(HandoverTokenVerification.NOT_ISSUED);
         assertThat(handoverTokenRepository.all().get(0).getFailedAttempts()).isZero();
@@ -172,7 +172,7 @@ class HandoverTokenServiceTest {
         issueToken();
         revokeStoredToken();
 
-        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(null, OPERATOR_ID));
+        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(null, TENANT_ID));
 
         assertThat(verification).isEqualTo(HandoverTokenVerification.NOT_ISSUED);
     }
@@ -181,7 +181,7 @@ class HandoverTokenServiceTest {
     void shouldRedeemMatchingCode() {
         final HandoverTokenCode code = issueToken();
 
-        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(code, OPERATOR_ID));
+        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(code, TENANT_ID));
 
         assertThat(verification).isEqualTo(HandoverTokenVerification.CONFIRMED);
         final HandoverToken handoverToken = handoverTokenRepository.all().get(0);
@@ -193,9 +193,9 @@ class HandoverTokenServiceTest {
     @Test
     void shouldConfirmRepeatedRedemption() {
         final HandoverTokenCode code = issueToken();
-        handoverTokenService.redeem(redeemCommand(code, OPERATOR_ID));
+        handoverTokenService.redeem(redeemCommand(code, TENANT_ID));
 
-        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(code, OPERATOR_ID));
+        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(code, TENANT_ID));
 
         assertThat(verification).isEqualTo(HandoverTokenVerification.CONFIRMED);
         assertThat(handoverTokenRepository.all().get(0).getStatus()).isEqualTo(HandoverTokenStatus.CONSUMED);
@@ -206,7 +206,7 @@ class HandoverTokenServiceTest {
         issueToken();
 
         final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(
-                new HandoverTokenCode("000000"), OPERATOR_ID));
+                new HandoverTokenCode("000000"), TENANT_ID));
 
         assertThat(verification).isEqualTo(HandoverTokenVerification.INVALID);
         assertThat(handoverTokenRepository.all().get(0).getFailedAttempts()).isEqualTo(1);
@@ -219,9 +219,9 @@ class HandoverTokenServiceTest {
         final HandoverTokenCode wrongCode = new HandoverTokenCode("not-the-code");
 
         for (int attempt = 0; attempt < MAX_FAILED_ATTEMPTS; attempt++) {
-            handoverTokenService.redeem(redeemCommand(wrongCode, OPERATOR_ID));
+            handoverTokenService.redeem(redeemCommand(wrongCode, TENANT_ID));
         }
-        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(code, OPERATOR_ID));
+        final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(code, TENANT_ID));
 
         assertThat(handoverTokenRepository.all().get(0).getStatus()).isEqualTo(HandoverTokenStatus.LOCKED);
         assertThat(verification).isEqualTo(HandoverTokenVerification.LOCKED);
@@ -235,18 +235,18 @@ class HandoverTokenServiceTest {
                 new HandoverTokenFactory(lateClock, LIFETIME, new HandoverTokenCodeGenerator(), CODE_HASHER),
                 publishedEvents::add, lateClock, CODE_HASHER, MAX_FAILED_ATTEMPTS);
 
-        final HandoverTokenVerification verification = lateService.redeem(redeemCommand(code, OPERATOR_ID));
+        final HandoverTokenVerification verification = lateService.redeem(redeemCommand(code, TENANT_ID));
 
         assertThat(verification).isEqualTo(HandoverTokenVerification.EXPIRED);
         assertThat(handoverTokenRepository.all().get(0).getStatus()).isEqualTo(HandoverTokenStatus.ISSUED);
     }
 
     @Test
-    void shouldNotFindTokenOfAnotherOperator() {
+    void shouldNotFindTokenOfAnotherTenant() {
         final HandoverTokenCode code = issueToken();
 
         final HandoverTokenVerification verification = handoverTokenService.redeem(redeemCommand(code,
-                new OperatorId(99L)));
+                new TenantId(99L)));
 
         assertThat(verification).isEqualTo(HandoverTokenVerification.NOT_ISSUED);
         assertThat(handoverTokenRepository.all().get(0).getStatus()).isEqualTo(HandoverTokenStatus.ISSUED);
@@ -263,12 +263,12 @@ class HandoverTokenServiceTest {
         return ((HandoverTokenIssued) publishedEvents.get(0)).code();
     }
 
-    private RedeemHandoverTokenCommand redeemCommand(final HandoverTokenCode code, final OperatorId operatorId) {
-        return new RedeemHandoverTokenCommand(SHIPMENT_ID, code, operatorId, USER_ID);
+    private RedeemHandoverTokenCommand redeemCommand(final HandoverTokenCode code, final TenantId tenantId) {
+        return new RedeemHandoverTokenCommand(SHIPMENT_ID, code, tenantId, USER_ID);
     }
 
     private IssueHandoverTokenCommand command(final HandoverTokenRequestId requestId, final Instant requestedAt) {
-        return new IssueHandoverTokenCommand(requestId, SHIPMENT_ID, TRACKING_NUMBER, OPERATOR_ID, RECIPIENT,
+        return new IssueHandoverTokenCommand(requestId, SHIPMENT_ID, TRACKING_NUMBER, TENANT_ID, RECIPIENT,
                 requestedAt);
     }
 }

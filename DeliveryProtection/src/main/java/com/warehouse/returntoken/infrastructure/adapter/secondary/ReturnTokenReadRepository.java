@@ -5,26 +5,26 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
 import com.warehouse.returntoken.infrastructure.adapter.secondary.entity.ReturnTokenEntity;
 import com.warehouse.deliveryprotection.identificator.ReturnTokenId;
 
 public interface ReturnTokenReadRepository extends JpaRepository<ReturnTokenEntity, ReturnTokenId> {
-    Optional<ReturnTokenEntity> findByShipmentIdAndStatusAndOperatorId(final ShipmentId shipmentId,
+    Optional<ReturnTokenEntity> findByShipmentIdAndStatusAndTenantId(final ShipmentId shipmentId,
                                                                        final ReturnTokenStatus status,
-                                                                       final OperatorId operatorId);
+                                                                       final TenantId tenantId);
 
-    Optional<ReturnTokenEntity> findFirstByShipmentIdAndOperatorIdOrderByCreatedAtDesc(final ShipmentId shipmentId,
-                                                                                       final OperatorId operatorId);
+    Optional<ReturnTokenEntity> findFirstByShipmentIdAndTenantIdOrderByCreatedAtDesc(final ShipmentId shipmentId,
+                                                                                       final TenantId tenantId);
 
-    boolean existsByDepartmentIdAndTokenDigestAndStatusAndOperatorId(final DepartmentId departmentId,
+    boolean existsByDepartmentIdAndTokenDigestAndStatusAndTenantId(final DepartmentId departmentId,
                                                                      final String tokenDigest,
                                                                      final ReturnTokenStatus status,
-                                                                     final OperatorId operatorId);
+                                                                     final TenantId tenantId);
 
-    Optional<ReturnTokenEntity> findFirstByDepartmentIdAndTokenDigestAndStatusAndOperatorIdOrderByConsumedAtDesc(
+    Optional<ReturnTokenEntity> findFirstByDepartmentIdAndTokenDigestAndStatusAndTenantIdOrderByConsumedAtDesc(
             final DepartmentId departmentId, final String tokenDigest, final ReturnTokenStatus status,
-            final OperatorId operatorId);
+            final TenantId tenantId);
 }

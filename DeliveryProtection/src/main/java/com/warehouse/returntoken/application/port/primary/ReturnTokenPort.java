@@ -1,6 +1,6 @@
 package com.warehouse.returntoken.application.port.primary;
 
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import java.util.List;
 
@@ -24,7 +24,7 @@ public interface ReturnTokenPort {
 
     void redeem(final ReturnTokenCodeCommand command);
 
-    ReturnToken getReturnToken(final ShipmentId shipmentId, final OperatorId operatorId);
+    ReturnToken getReturnToken(final ShipmentId shipmentId, final TenantId tenantId);
 
     List<ReturnPackageResponse> issue(final IssueReturnTokensCommand command);
 

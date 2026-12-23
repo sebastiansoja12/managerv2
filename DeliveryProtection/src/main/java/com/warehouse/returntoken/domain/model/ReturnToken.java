@@ -19,7 +19,7 @@ public class ReturnToken {
     private final String tokenDigest;
     private final ShipmentId shipmentId;
     private final DepartmentId departmentId;
-    private final OperatorId operatorId;
+    private final TenantId tenantId;
     private ReturnTokenStatus status;
     private int failedAttempts;
     private final Instant expiresAt;
@@ -39,7 +39,7 @@ public class ReturnToken {
         this.tokenDigest = state.tokenDigest();
         this.shipmentId = state.shipmentId();
         this.departmentId = state.departmentId();
-        this.operatorId = state.operatorId();
+        this.tenantId = state.tenantId();
         this.status = state.status();
         this.failedAttempts = state.failedAttempts();
         this.expiresAt = state.expiresAt();
@@ -58,12 +58,12 @@ public class ReturnToken {
     static ReturnToken issue(final String tokenDigest,
                              final ShipmentId shipmentId,
                              final DepartmentId departmentId,
-                             final OperatorId operatorId,
+                             final TenantId tenantId,
                              final UserId issuedBy,
                              final Instant issuedAt,
                              final Instant expiresAt) {
         return new ReturnToken(new ReturnTokenState(ReturnTokenId.nextId(), tokenDigest, shipmentId, departmentId,
-                operatorId, ReturnTokenStatus.ISSUED, 0, expiresAt, issuedAt, issuedAt, null, null, null, null,
+                tenantId, ReturnTokenStatus.ISSUED, 0, expiresAt, issuedAt, issuedAt, null, null, null, null,
                 issuedBy, null, null, null));
     }
 
@@ -129,13 +129,13 @@ public class ReturnToken {
     }
 
     public ReturnTokenState state() {
-        return new ReturnTokenState(returnTokenId, tokenDigest, shipmentId, departmentId, operatorId, status,
+        return new ReturnTokenState(returnTokenId, tokenDigest, shipmentId, departmentId, tenantId, status,
                 failedAttempts, expiresAt, createdAt, updatedAt, consumedAt, revokedAt, lockedAt, revocationReason,
                 issuedBy, redeemedBy, revokedBy, version);
     }
 
     public ReturnTokenSnapshot snapshot() {
-        return new ReturnTokenSnapshot(returnTokenId, shipmentId, departmentId, operatorId, status, expiresAt,
+        return new ReturnTokenSnapshot(returnTokenId, shipmentId, departmentId, tenantId, status, expiresAt,
                 createdAt, consumedAt, revokedAt, lockedAt, revocationReason, issuedBy, redeemedBy, revokedBy);
     }
 
@@ -160,8 +160,8 @@ public class ReturnToken {
         return departmentId;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public ReturnTokenStatus getStatus() {

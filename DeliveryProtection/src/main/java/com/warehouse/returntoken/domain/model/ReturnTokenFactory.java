@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.function.Predicate;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.returntoken.domain.exception.ReturnTokenCodeExhaustedException;
@@ -36,7 +36,7 @@ public class ReturnTokenFactory {
 
     public IssuedReturnToken create(final ShipmentId shipmentId,
                                     final DepartmentId departmentId,
-                                    final OperatorId operatorId,
+                                    final TenantId tenantId,
                                     final UserId issuedBy,
                                     final Predicate<String> digestTaken) {
         final Instant now = clock.instant();
@@ -45,7 +45,7 @@ public class ReturnTokenFactory {
             final String digest = codeHasher.hash(code);
             if (!digestTaken.test(digest)) {
                 final ReturnToken returnToken = ReturnToken.issue(digest, shipmentId, departmentId,
-                        operatorId, issuedBy, now, now.plus(lifetime));
+                        tenantId, issuedBy, now, now.plus(lifetime));
                 return new IssuedReturnToken(returnToken, code);
             }
         }

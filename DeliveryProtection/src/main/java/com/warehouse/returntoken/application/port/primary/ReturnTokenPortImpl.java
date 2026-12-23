@@ -5,7 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokensCommand;
 import com.warehouse.returntoken.application.port.primary.command.RevokeReturnTokensCommand;
@@ -34,7 +34,7 @@ public class ReturnTokenPortImpl implements ReturnTokenPort {
         request.checkAllShipmentsHaveCorrectDeliveryStatus();
         final List<ReturnPackageResponse> returnPackageResponses = request.filterOutAllLockedShipments()
                 .stream()
-                .map(returnPackageRequest -> returnTokenService.sign(returnPackageRequest, request.operatorId(),
+                .map(returnPackageRequest -> returnTokenService.sign(returnPackageRequest, request.tenantId(),
                         request.userId()))
                 .toList();
         log.info("Generated return tokens for {} shipments", returnPackageResponses.size());
@@ -57,8 +57,8 @@ public class ReturnTokenPortImpl implements ReturnTokenPort {
     }
 
     @Override
-    public ReturnToken getReturnToken(final ShipmentId shipmentId, final OperatorId operatorId) {
-        return returnTokenService.findByShipmentId(shipmentId, operatorId);
+    public ReturnToken getReturnToken(final ShipmentId shipmentId, final TenantId tenantId) {
+        return returnTokenService.findByShipmentId(shipmentId, tenantId);
     }
 
     @Override

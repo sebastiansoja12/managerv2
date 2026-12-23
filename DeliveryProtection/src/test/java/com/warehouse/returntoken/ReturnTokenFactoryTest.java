@@ -4,7 +4,7 @@ import static com.warehouse.returntoken.ReturnTokenFixture.CODE_HASHER;
 import static com.warehouse.returntoken.ReturnTokenFixture.DEPARTMENT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.LIFETIME;
 import static com.warehouse.returntoken.ReturnTokenFixture.NOW;
-import static com.warehouse.returntoken.ReturnTokenFixture.OPERATOR_ID;
+import static com.warehouse.returntoken.ReturnTokenFixture.TENANT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.SHIPMENT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.USER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,14 +35,14 @@ class ReturnTokenFactoryTest {
     @Test
     void shouldIssueTokenWithDigestOfReturnedCode() {
         final IssuedReturnToken issuedReturnToken = returnTokenFactory.create(SHIPMENT_ID, DEPARTMENT_ID,
-                OPERATOR_ID, USER_ID, digest -> false);
+                TENANT_ID, USER_ID, digest -> false);
 
         final ReturnToken returnToken = issuedReturnToken.returnToken();
         assertThat(issuedReturnToken.code().value()).matches("\\d{6}");
         assertThat(returnToken.getTokenDigest()).isEqualTo(CODE_HASHER.hash(issuedReturnToken.code()));
         assertThat(returnToken.getShipmentId()).isEqualTo(SHIPMENT_ID);
         assertThat(returnToken.getDepartmentId()).isEqualTo(DEPARTMENT_ID);
-        assertThat(returnToken.getOperatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(returnToken.getTenantId()).isEqualTo(TENANT_ID);
         assertThat(returnToken.getIssuedBy()).isEqualTo(USER_ID);
         assertThat(returnToken.getStatus()).isEqualTo(ReturnTokenStatus.ISSUED);
         assertThat(returnToken.getFailedAttempts()).isZero();
@@ -55,7 +55,7 @@ class ReturnTokenFactoryTest {
         final ReturnTokenFactory factory = factoryDrawing("111111", "222222");
         final String takenDigest = CODE_HASHER.hash(new ReturnTokenCode("111111"));
 
-        final IssuedReturnToken issued = factory.create(SHIPMENT_ID, DEPARTMENT_ID, OPERATOR_ID, USER_ID,
+        final IssuedReturnToken issued = factory.create(SHIPMENT_ID, DEPARTMENT_ID, TENANT_ID, USER_ID,
                 takenDigest::equals);
 
         assertThat(issued.code().value()).isEqualTo("222222");
@@ -73,7 +73,7 @@ class ReturnTokenFactoryTest {
                     }
                 }, CODE_HASHER);
 
-        assertThatThrownBy(() -> factory.create(SHIPMENT_ID, DEPARTMENT_ID, OPERATOR_ID, USER_ID, digest -> true))
+        assertThatThrownBy(() -> factory.create(SHIPMENT_ID, DEPARTMENT_ID, TENANT_ID, USER_ID, digest -> true))
                 .isInstanceOf(ReturnTokenCodeExhaustedException.class);
         assertThat(draws.get()).isEqualTo(10);
     }

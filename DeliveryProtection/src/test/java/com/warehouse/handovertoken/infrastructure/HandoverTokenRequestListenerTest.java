@@ -48,7 +48,7 @@ class HandoverTokenRequestListenerTest {
     private static final String FIRST_NAME = "Anna";
     private static final String REQUEST = """
             {"requestId":"5f1d2c3e-1a2b-4c5d-8e9f-0a1b2c3d4e5f","shipmentId":{"value":1},
-            "trackingNumber":{"value":"TRK-1"},"operatorId":{"value":7},"recipientEmail":"recipient@example.com",
+            "trackingNumber":{"value":"TRK-1"},"tenantId":{"value":7},"recipientEmail":"recipient@example.com",
             "recipientFirstName":"Anna","recipientCountryCode":"PL","requestedAt":"%s"}
             """.formatted(Instant.now().truncatedTo(ChronoUnit.SECONDS));
 
@@ -132,7 +132,7 @@ class HandoverTokenRequestListenerTest {
                 .getBytes(StandardCharsets.UTF_8));
         record.headers().add("ce_type", "handover-token.requested".getBytes(StandardCharsets.UTF_8));
         record.headers().add("eventVersion", "1".getBytes(StandardCharsets.UTF_8));
-        record.headers().add("operatorId", "7".getBytes(StandardCharsets.UTF_8));
+        record.headers().add("tenantId", "7".getBytes(StandardCharsets.UTF_8));
         return record;
     }
 

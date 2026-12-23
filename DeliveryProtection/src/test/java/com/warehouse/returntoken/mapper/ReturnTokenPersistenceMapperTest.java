@@ -7,7 +7,7 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ReturnTokenId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
@@ -24,7 +24,7 @@ class ReturnTokenPersistenceMapperTest {
     @Test
     void shouldKeepEveryFieldInDomainToEntityToDomainRoundTrip() {
         final ReturnToken returnToken = ReturnToken.rehydrate(new ReturnTokenState(new ReturnTokenId(1L), "digest",
-                new ShipmentId(2L), new DepartmentId(3L), new OperatorId(4L), ReturnTokenStatus.REVOKED, 2,
+                new ShipmentId(2L), new DepartmentId(3L), new TenantId(4L), ReturnTokenStatus.REVOKED, 2,
                 Instant.parse("2026-12-10T00:00:00Z"), Instant.parse("2026-12-01T00:00:00Z"),
                 Instant.parse("2026-12-02T00:00:00Z"), Instant.parse("2026-12-03T00:00:00Z"),
                 Instant.parse("2026-12-04T00:00:00Z"), Instant.parse("2026-12-05T00:00:00Z"),
