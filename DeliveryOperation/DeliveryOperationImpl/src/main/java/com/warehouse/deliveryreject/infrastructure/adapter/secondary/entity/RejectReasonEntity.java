@@ -1,121 +1,91 @@
 package com.warehouse.deliveryreject.infrastructure.adapter.secondary.entity;
 
-import com.warehouse.commonassets.identificator.DepartmentCode;
+import com.warehouse.commonassets.identificator.DeliveryRejectId;
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.SupplierCode;
-import com.warehouse.deliveryreject.domain.model.DeliveryReject;
+import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.model.BelongsToOperator;
 
-import jakarta.persistence.*;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "reject_reason")
-public class RejectReasonEntity {
+public class RejectReasonEntity extends BelongsToOperator {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @EmbeddedId
+    @AttributeOverride(name = "value", column = @Column(name = "delivery_reject_id"))
+    private DeliveryRejectId deliveryRejectId;
 
     @Column(name = "reason")
     private String reason;
 
-    @Column(name = "shipment_id")
+    @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "shipment_id"))
     private ShipmentId shipmentId;
 
     @Column(name = "recipient")
     private String recipient;
 
-    @Column(name = "reject_department_code")
-    @AttributeOverride(name = "value", column = @Column(name = "reject_department_code"))
-    private DepartmentCode rejectDepartmentCode;
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "department_id"))
+    private DepartmentId departmentId;
 
-    @Column(name = "supplier_code")
-    @AttributeOverride(name = "value", column = @Column(name = "supplier_code"))
-    private SupplierCode supplierCode;
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "supplier_id"))
+    private SupplierId supplierId;
 
     @Column(name = "delivery_status")
     private String deliveryStatus;
 
-
-    public RejectReasonEntity() {
+    protected RejectReasonEntity() {
     }
 
-    public RejectReasonEntity(final Long id, final String reason,
+    public RejectReasonEntity(final DeliveryRejectId deliveryRejectId,
+                              final String reason,
                               final ShipmentId shipmentId,
                               final String recipient,
-                              final DepartmentCode rejectDepartmentCode,
-                              final SupplierCode supplierCode,
+                              final DepartmentId departmentId,
+                              final SupplierId supplierId,
                               final String deliveryStatus) {
-        this.id = id;
+        this.deliveryRejectId = deliveryRejectId;
         this.reason = reason;
         this.shipmentId = shipmentId;
         this.recipient = recipient;
-        this.rejectDepartmentCode = rejectDepartmentCode;
-        this.supplierCode = supplierCode;
+        this.departmentId = departmentId;
+        this.supplierId = supplierId;
         this.deliveryStatus = deliveryStatus;
     }
 
-    public static RejectReasonEntity from(final DeliveryReject deliveryReject) {
-        return new RejectReasonEntity(null, deliveryReject.getRejectReason().getValue(),
-                deliveryReject.getShipmentId(), "Jan Kowalski",
-                deliveryReject.getDepartmentCode(),
-                deliveryReject.getSupplierCode(),
-                deliveryReject.getDeliveryStatus().toString());
-    }
-
-    public String getDeliveryStatus() {
-        return deliveryStatus;
-    }
-
-    public void setDeliveryStatus(final String deliveryStatus) {
-        this.deliveryStatus = deliveryStatus;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(final Long id) {
-        this.id = id;
+    public DeliveryRejectId getDeliveryRejectId() {
+        return deliveryRejectId;
     }
 
     public String getReason() {
         return reason;
     }
 
-    public void setReason(final String reason) {
-        this.reason = reason;
-    }
-
     public ShipmentId getShipmentId() {
         return shipmentId;
-    }
-
-    public void setShipmentId(final ShipmentId shipmentId) {
-        this.shipmentId = shipmentId;
     }
 
     public String getRecipient() {
         return recipient;
     }
 
-    public void setRecipient(final String recipient) {
-        this.recipient = recipient;
+    public DepartmentId getDepartmentId() {
+        return departmentId;
     }
 
-    public DepartmentCode getRejectDepartmentCode() {
-        return rejectDepartmentCode;
+    public SupplierId getSupplierId() {
+        return supplierId;
     }
 
-    public void setRejectDepartmentCode(final DepartmentCode rejectDepartmentCode) {
-        this.rejectDepartmentCode = rejectDepartmentCode;
-    }
-
-    public SupplierCode getSupplierCode() {
-        return supplierCode;
-    }
-
-    public void setSupplierCode(final SupplierCode supplierCode) {
-        this.supplierCode = supplierCode;
+    public String getDeliveryStatus() {
+        return deliveryStatus;
     }
 }

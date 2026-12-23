@@ -1,4 +1,4 @@
-package com.warehouse.deliveryreject.domain.port.secondary;
+package com.warehouse.deliveryreject.application.port.secondary;
 
 import java.util.Optional;
 

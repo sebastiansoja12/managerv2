@@ -19,7 +19,7 @@ import com.warehouse.delivery.dto.VersionDto;
 import com.warehouse.deliveryreject.domain.vo.DeliveryRejectResponseDetails;
 import org.mapstruct.Mapper;
 
-import com.warehouse.deliveryreject.domain.vo.DeliveryRejectResponse;
+import com.warehouse.deliveryreject.application.port.primary.result.DeliveryRejectResponse;
 import com.warehouse.deliveryreject.domain.vo.RejectReason;
 import com.warehouse.deliveryreject.dto.DeliveryRejectResponseDetailsDto;
 import com.warehouse.deliveryreject.dto.RejectReasonDto;
@@ -37,16 +37,16 @@ public interface DeliveryRejectResponseMapper {
             return null;
         }
         return new DeliveryRejectResponseDetailsDto(
-                map(details.getShipmentId()),
-                map(details.getNewShipmentId()),
-                map(details.getDeliveryStatus()),
-                map(details.getDepartmentCode()),
-                map(details.getSupplierCode()),
-                map(details.getRejectReason()),
-                details.getSuccess(),
-                details.getErrorMessage(),
-                details.getTrackingNumber(),
-                details.getNewTrackingNumber());
+                map(details.shipmentId()),
+                map(details.newShipmentId()),
+                map(details.deliveryStatus()),
+                map(details.departmentCode()),
+                map(details.supplierCode()),
+                map(details.rejectReason()),
+                details.success(),
+                details.errorMessage(),
+                details.trackingNumber(),
+                details.newTrackingNumber());
     }
 
     default DeviceInformationDto map(final DeviceInformation deviceInformation) {
@@ -79,7 +79,7 @@ public interface DeliveryRejectResponseMapper {
     }
 
     default RejectReasonDto map(final RejectReason rejectReason) {
-        return rejectReason != null ? new RejectReasonDto(rejectReason.getValue()) : null;
+        return rejectReason != null ? new RejectReasonDto(rejectReason.value()) : null;
     }
 
     default DeliveryStatusDto map(final DeliveryStatus deliveryStatus) {

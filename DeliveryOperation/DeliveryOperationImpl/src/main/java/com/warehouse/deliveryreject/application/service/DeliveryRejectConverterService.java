@@ -1,15 +1,14 @@
-package com.warehouse.deliveryreject.domain.service;
+package com.warehouse.deliveryreject.application.service;
 
+import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.deliveryreject.domain.model.DeliveryReject;
-import com.warehouse.deliveryreject.domain.model.DeliveryRejectDetails;
+import com.warehouse.deliveryreject.domain.vo.DeliveryRejectDetails;
 import com.warehouse.deliveryreject.domain.vo.DeliveryRejectResponseDetails;
-import com.warehouse.deliveryreject.domain.vo.Person;
 import com.warehouse.deliveryreject.domain.vo.ShipmentRejectResponse;
-import com.warehouse.commonassets.identificator.TrackingNumber;
 
 public interface DeliveryRejectConverterService {
-    DeliveryReject convertToDeliveryReject(final DeliveryRejectDetails deliveryReject, final Person recipient);
     DeliveryRejectResponseDetails convertToDeliveryRejectResponseDetails(final DeliveryReject deliveryReject,
                                                                          final ShipmentRejectResponse response,
-                                                                  final TrackingNumber trackingNumber);
+                                                                         final DeliveryRejectDetails details,
+                                                                         final DepartmentCode departmentCode);
 }

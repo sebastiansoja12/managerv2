@@ -1,9 +1,9 @@
-package com.warehouse.deliveryreject.domain.port.secondary;
+package com.warehouse.deliveryreject.application.port.secondary;
 
 import java.util.List;
 
 import com.warehouse.commonassets.identificator.ProcessId;
-import com.warehouse.deliveryreject.domain.model.ShipmentRejectRequest;
+import com.warehouse.deliveryreject.domain.vo.ShipmentRejectRequest;
 import com.warehouse.deliveryreject.domain.vo.ShipmentRejectResponse;
 
 public interface RejectShipmentServicePort {

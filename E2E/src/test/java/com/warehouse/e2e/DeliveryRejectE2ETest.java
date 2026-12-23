@@ -27,11 +27,13 @@ import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class DeliveryRejectE2ETest extends AbstractE2ETest {
 
     private static final Duration ASYNC_TIMEOUT = Duration.ofSeconds(30);
+    private static final SupplierId REJECTING_SUPPLIER_ID = new SupplierId(930051L);
 
     private TerminalSoapClient.SoapResponse response;
 
@@ -124,7 +126,7 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
     @Test
     void shouldRegisterRejectReasonWithDepartmentOfAuthenticatedDevice() {
         final Map<String, Object> rejectReason = jdbcClient.sql("""
-                        SELECT reason, reject_department_code, supplier_code, delivery_status
+                        SELECT reason, department_id, operator_id, supplier_id, delivery_status
                         FROM reject_reason
                         WHERE shipment_id = :shipmentId
                         """)
@@ -133,8 +135,9 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
                 .singleRow();
 
         assertThat(rejectReason.get("reason")).isEqualTo(REJECT_REASON);
-        assertThat(rejectReason.get("reject_department_code")).isEqualTo(DEPARTMENT_CODE.value());
-        assertThat(rejectReason.get("supplier_code")).isEqualTo(SUPPLIER_CODE.value());
+        assertThat(((Number) rejectReason.get("department_id")).longValue()).isEqualTo(DEPARTMENT_ID.value());
+        assertThat(rejectReason.get("operator_id")).isNotNull();
+        assertThat(((Number) rejectReason.get("supplier_id")).longValue()).isEqualTo(REJECTING_SUPPLIER_ID.value());
         assertThat(rejectReason.get("delivery_status")).isEqualTo("REJECTED");
     }
 

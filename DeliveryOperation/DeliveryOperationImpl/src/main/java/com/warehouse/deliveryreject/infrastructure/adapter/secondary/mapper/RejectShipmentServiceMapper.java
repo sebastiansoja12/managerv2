@@ -3,7 +3,7 @@ package com.warehouse.deliveryreject.infrastructure.adapter.secondary.mapper;
 import java.util.List;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.deliveryreject.domain.model.ShipmentRejectRequest;
+import com.warehouse.deliveryreject.domain.vo.ShipmentRejectRequest;
 import com.warehouse.deliveryreject.domain.vo.ShipmentRejectResponse;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectRequestDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectRequestItemDto;
@@ -28,10 +28,10 @@ public class RejectShipmentServiceMapper {
 
     private ShipmentRejectRequestItemDto mapRequest(final ShipmentRejectRequest request) {
         return new ShipmentRejectRequestItemDto(
-                request.getShipmentId().getValue(),
-                request.getProcessType().name(),
-                request.getDeliveryStatus().name(),
-                request.getShipmentStatus() == null ? null : request.getShipmentStatus().name()
+                request.shipmentId().getValue(),
+                request.processType().name(),
+                request.deliveryStatus().name(),
+                null
         );
     }
 

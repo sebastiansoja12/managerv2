@@ -120,7 +120,8 @@ class BoundedContext {
                 classes().that().areEnums()
                         .and().resideInAPackage(pack(DOMAIN_PACKAGE + ".."))
                         .should().beAssignableTo(COMMON_ENUM_VALUE)
-                        .orShould().beAssignableTo(pack(DOMAIN_ENUM_PACKAGE) + ".EnumValue");
+                        .orShould().beAssignableTo(pack(DOMAIN_ENUM_PACKAGE) + ".EnumValue")
+                        .allowEmptyShould(true);
     }
 
     private void setUpClasses() {

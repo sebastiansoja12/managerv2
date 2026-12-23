@@ -4,7 +4,7 @@ import java.util.Optional;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.deliveryreject.domain.port.secondary.ShipmentIdentificationServicePort;
+import com.warehouse.deliveryreject.application.port.secondary.ShipmentIdentificationServicePort;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentTrackingDto;
 

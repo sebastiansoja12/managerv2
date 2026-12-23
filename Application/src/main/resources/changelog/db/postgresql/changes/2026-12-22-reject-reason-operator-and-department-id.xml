@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-22-reject-reason-delivery-reject-id" author="s-soja">
+        <sql>
+            ALTER TABLE reject_reason ALTER COLUMN id DROP IDENTITY IF EXISTS;
+        </sql>
+        <renameColumn tableName="reject_reason" oldColumnName="id" newColumnName="delivery_reject_id"
+                      columnDataType="BIGINT"/>
+    </changeSet>
+    <changeSet id="2026-12-22-reject-reason-operator-and-department-id" author="s-soja">
+        <addColumn tableName="reject_reason">
+            <column name="operator_id" type="BIGINT"/>
+            <column name="department_id" type="BIGINT"/>
+        </addColumn>
+        <sql>
+            UPDATE reject_reason
+            SET department_id = department.department_id,
+                operator_id = department.operator_id
+            FROM department
+            WHERE department.department_code = reject_reason.reject_department_code
+        </sql>
+        <dropColumn tableName="reject_reason" columnName="reject_department_code"/>
+    </changeSet>
+    <changeSet id="2026-12-22-reject-reason-supplier-id" author="s-soja">
+        <addColumn tableName="reject_reason">
+            <column name="supplier_id" type="BIGINT"/>
+        </addColumn>
+        <sql>
+            UPDATE reject_reason
+            SET supplier_id = suppliers.supplier_id
+            FROM suppliers
+            WHERE suppliers.supplier_code = reject_reason.supplier_code
+              AND suppliers.operator_id = reject_reason.operator_id
+        </sql>
+        <dropColumn tableName="reject_reason" columnName="supplier_code"/>
+    </changeSet>
+</databaseChangeLog>

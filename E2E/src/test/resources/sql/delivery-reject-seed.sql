@@ -16,3 +16,7 @@ VALUES ('e2e-reject-delivery-0001', 900000001, 'SHIPMENT', '900000001', 'OUTBOUN
 INSERT INTO delivery_step (id, delivery_id, step_number, attempted_at, outcome, delivery_status, comment)
 VALUES ('6f1c5e2a-0e7b-4c39-9a51-0d6f4f0e2001', 'e2e-reject-delivery-0001', 1, now(), 'IN_PROGRESS', 'DEPOT',
         'Shipment created');
+
+INSERT INTO suppliers (supplier_id, supplier_code, department_id, first_name, last_name, status, city, country,
+                       created_at, operator_id)
+VALUES (930051, 'e2eSupplier', 1, 'Kurier', 'E2E', 'ACTIVE', 'Katowice', 'PL', now(), 1);
