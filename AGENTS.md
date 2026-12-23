@@ -22,6 +22,7 @@
 - Add finals in interface method args
 - Do not use simple identificators (Long, String etc) when there is available identificator object (OperatorId, ShipmentId etc.), when not - create one
 - Do NOT add comments
+- DO NOT use .get() on Optional
 
 ---
 
@@ -386,3 +387,4 @@ Prefer changing state of aggregate instead of checking something and updating st
 - Do not run build or test commands unless explicitly asked by the user.
 - Do not commit changes unless explicitly asked by the user.
 - DO NOT add comments in code
+- DO NOT use .get() on Optional. Prefer using ifPresent or other way
