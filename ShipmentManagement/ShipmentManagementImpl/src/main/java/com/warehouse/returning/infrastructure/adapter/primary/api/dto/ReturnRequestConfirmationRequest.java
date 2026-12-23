@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record ReturnRequestConfirmationRequest(
-        @NotNull @Valid OperatorIdApi operatorId,
+        @NotNull @Valid TenantIdApi tenantId,
         @NotNull @Valid TrackingNumberApi trackingNumber,
         @NotBlank @Pattern(regexp = "\\d{6}", message = "Code must have 6 digits") String code,
         @Pattern(

@@ -8,20 +8,20 @@ import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
 
 import java.util.Optional;
 
-public class OperatorContextDepartmentCodeAdapter implements CurrentDepartmentCodePort {
+public class TenantContextDepartmentCodeAdapter implements CurrentDepartmentCodePort {
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
     private final DepartmentServicePort departmentServicePort;
 
-    public OperatorContextDepartmentCodeAdapter(final TenantContextProvider operatorContextProvider,
+    public TenantContextDepartmentCodeAdapter(final TenantContextProvider tenantContextProvider,
                                                 final DepartmentServicePort departmentServicePort) {
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.departmentServicePort = departmentServicePort;
     }
 
     @Override
     public Optional<DepartmentCode> currentDepartmentCode() {
-        return operatorContextProvider.currentContext()
+        return tenantContextProvider.currentContext()
                 .map(TenantDetails::departmentId)
                 .map(departmentServicePort::getDepartmentCode);
     }

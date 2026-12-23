@@ -32,9 +32,9 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
     }
 
     @Override
-    public Optional<ReturnRequestShipment> findForReturnRequest(final TenantId operatorId,
+    public Optional<ReturnRequestShipment> findForReturnRequest(final TenantId tenantId,
                                                                 final TrackingNumber trackingNumber) {
-        return shipmentApiService.findShipmentForReturnRequest(operatorId, trackingNumber).map(mapper::map);
+        return shipmentApiService.findShipmentForReturnRequest(tenantId, trackingNumber).map(mapper::map);
     }
 
     @Override

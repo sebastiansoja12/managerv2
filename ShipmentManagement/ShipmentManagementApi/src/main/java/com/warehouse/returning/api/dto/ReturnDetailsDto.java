@@ -25,7 +25,7 @@ public record ReturnDetailsDto(
         StringValueDto assignedToUsername,
         StringValueDto processedByUsername,
         StringValueDto reasonCode,
-        TenantId operatorId,
+        TenantId tenantId,
         Instant createdAt,
         Instant updatedAt) {
 

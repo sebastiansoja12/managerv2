@@ -196,8 +196,8 @@ public class LogisticsConfiguration {
 	@Bean
 	public LogisticsService logisticsService(final DeliveryServicePort deliveryServicePort,
                                              final DepartmentServicePort departmentServicePort,
-                                             final TenantContextProvider operatorContextProvider) {
-		return new LogisticsServiceImpl(deliveryServicePort, departmentServicePort, operatorContextProvider);
+                                             final TenantContextProvider tenantContextProvider) {
+		return new LogisticsServiceImpl(deliveryServicePort, departmentServicePort, tenantContextProvider);
 	}
 
     @Bean("logistics.deliveryServicePort")
@@ -265,8 +265,8 @@ public class LogisticsConfiguration {
 
     @Bean
     public SupplierServicePort supplierServicePort(final SupplierApiService supplierApiService,
-                                                   final TenantContextProvider operatorContextProvider) {
-        return new SupplierServiceAdapter(supplierApiService, operatorContextProvider);
+                                                   final TenantContextProvider tenantContextProvider) {
+        return new SupplierServiceAdapter(supplierApiService, tenantContextProvider);
     }
 
     @Bean

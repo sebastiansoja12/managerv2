@@ -89,7 +89,7 @@ class DeliveryPortImplTest {
     private DeliveryRepository deliveryRepository;
     private ShipmentServicePort shipmentServicePort;
     private DomainEventPublisher domainEventPublisher;
-    private TenantContextProvider operatorContextProvider;
+    private TenantContextProvider tenantContextProvider;
     private SignatureRepository signatureRepository;
     private DeliveryPortImpl deliveryPort;
 
@@ -98,16 +98,16 @@ class DeliveryPortImplTest {
         this.deliveryRepository = mock(DeliveryRepository.class);
         this.shipmentServicePort = mock(ShipmentServicePort.class);
         this.domainEventPublisher = mock(DomainEventPublisher.class);
-        this.operatorContextProvider = mock(TenantContextProvider.class);
+        this.tenantContextProvider = mock(TenantContextProvider.class);
         this.signatureRepository = mock(SignatureRepository.class);
         final DeliveryFinder deliveryFinder = new DeliveryFinder(this.deliveryRepository);
         final DeliveryChangeService deliveryChangeService = new DeliveryChangeService(this.deliveryRepository,
                 this.domainEventPublisher);
         this.deliveryPort = new DeliveryPortImpl(this.deliveryRepository, this.shipmentServicePort,
-                this.operatorContextProvider, this.signatureRepository, deliveryFinder, deliveryChangeService,
+                this.tenantContextProvider, this.signatureRepository, deliveryFinder, deliveryChangeService,
                 new DeliveryRelationResolver(this.deliveryRepository,
                         this.shipmentServicePort),
-                new DeliveryCompletionService(this.operatorContextProvider, this.shipmentServicePort,
+                new DeliveryCompletionService(this.tenantContextProvider, this.shipmentServicePort,
                         this.signatureRepository, deliveryChangeService),
                 new PalletDeliveryService(this.deliveryRepository, this.shipmentServicePort, deliveryFinder,
                         deliveryChangeService));
@@ -790,12 +790,12 @@ class DeliveryPortImplTest {
     }
 
     @Test
-    void shouldRegisterAttemptWithOperatorContextAndAssignedSupplier() {
+    void shouldRegisterAttemptWithTenantContextAndAssignedSupplier() {
         final Delivery delivery = shipmentDelivery(new ShipmentId(10L));
         delivery.assignSupplier(new SupplierId(4L), new VehicleId(9L));
         when(this.deliveryRepository.findById(delivery.getDeliveryId())).thenReturn(Optional.of(delivery));
-        when(this.operatorContextProvider.currentUserId()).thenReturn(USER_ID);
-        when(this.operatorContextProvider.currentDepartmentId()).thenReturn(new DepartmentId(7L));
+        when(this.tenantContextProvider.currentUserId()).thenReturn(USER_ID);
+        when(this.tenantContextProvider.currentDepartmentId()).thenReturn(new DepartmentId(7L));
 
         final DeliverySnapshot snapshot = this.deliveryPort.registerAttempt(new RegisterDeliveryAttemptCommand(
                 delivery.getDeliveryId(), DeliveryStatus.REJECTED, "Recipient absent"));
@@ -809,8 +809,8 @@ class DeliveryPortImplTest {
     void shouldFinishDeliveryAndPublishCompletedEvent() {
         final Delivery delivery = shipmentDelivery(new ShipmentId(10L));
         when(this.deliveryRepository.findById(delivery.getDeliveryId())).thenReturn(Optional.of(delivery));
-        when(this.operatorContextProvider.currentUserId()).thenReturn(USER_ID);
-        when(this.operatorContextProvider.currentDepartmentId()).thenReturn(new DepartmentId(7L));
+        when(this.tenantContextProvider.currentUserId()).thenReturn(USER_ID);
+        when(this.tenantContextProvider.currentDepartmentId()).thenReturn(new DepartmentId(7L));
 
         final DeliverySnapshot snapshot = this.deliveryPort.finishDelivery(delivery.getDeliveryId());
 
@@ -891,8 +891,8 @@ class DeliveryPortImplTest {
     void shouldNotMarkShipmentDeliveredWhenFinishingPalletDelivery() {
         final Delivery delivery = Delivery.forPallet(DeliveryTarget.pallet("p-1"), null, null, USER_ID);
         when(this.deliveryRepository.findById(delivery.getDeliveryId())).thenReturn(Optional.of(delivery));
-        when(this.operatorContextProvider.currentUserId()).thenReturn(USER_ID);
-        when(this.operatorContextProvider.currentDepartmentId()).thenReturn(new DepartmentId(7L));
+        when(this.tenantContextProvider.currentUserId()).thenReturn(USER_ID);
+        when(this.tenantContextProvider.currentDepartmentId()).thenReturn(new DepartmentId(7L));
 
         this.deliveryPort.finishDelivery(delivery.getDeliveryId());
 

@@ -22,18 +22,18 @@ import java.util.Optional;
 public class ShipmentDepartmentResolutionService {
 
     private final PickupPointServicePort pickupPointServicePort;
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
     private final DestinationDepartmentResolver destinationDepartmentResolver;
     private final ShipmentReadModelRepository shipmentReadModelRepository;
     private final DepartmentServicePort departmentServicePort;
 
     public ShipmentDepartmentResolutionService(final PickupPointServicePort pickupPointServicePort,
-                                               final TenantContextProvider operatorContextProvider,
+                                               final TenantContextProvider tenantContextProvider,
                                                final DestinationDepartmentResolver destinationDepartmentResolver,
                                                final ShipmentReadModelRepository shipmentReadModelRepository,
                                                final DepartmentServicePort departmentServicePort) {
         this.pickupPointServicePort = pickupPointServicePort;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.destinationDepartmentResolver = destinationDepartmentResolver;
         this.shipmentReadModelRepository = shipmentReadModelRepository;
         this.departmentServicePort = departmentServicePort;
@@ -96,7 +96,7 @@ public class ShipmentDepartmentResolutionService {
         if (command.getSource() == ShipmentSource.EXTERNAL) {
             return Result.success(null);
         }
-        return validateDepartmentId(operatorContextProvider.currentDepartmentId(),
+        return validateDepartmentId(tenantContextProvider.currentDepartmentId(),
                 ErrorCode.ORIGIN_DEPARTMENT_NOT_AVAILABLE);
     }
 

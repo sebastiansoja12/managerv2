@@ -19,17 +19,17 @@ public class ReturnTokenRedemptionListener {
 
     private final ProcessHubEventPublisher processHubEventPublisher;
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     public ReturnTokenRedemptionListener(final ProcessHubEventPublisher processHubEventPublisher,
-                                         final TenantContext operatorContext) {
+                                         final TenantContext tenantContext) {
         this.processHubEventPublisher = processHubEventPublisher;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
     @IntegrationEventListener(group = "delivery-operation-return-token-redemption")
     public void handle(final ReturnTokenRedemptionRecordedIntegrationEvent event) {
-        operatorContext.runAs(new TenantId(event.operatorId().value()), () ->
+        tenantContext.runAs(new TenantId(event.tenantId().value()), () ->
                 processHubEventPublisher.publish(new ReturnTokenRedemptionCommunicationEvent(
                         new ProcessId(event.processId().value()),
                         ServiceType.RETURNING_TRACK_MANAGER,

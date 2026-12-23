@@ -32,18 +32,18 @@ class ReturnTokenRedemptionListenerTest {
     private static final Instant OCCURRED_AT = Instant.parse("2026-12-10T10:15:30Z");
 
     private final ProcessHubEventPublisher publisher = mock(ProcessHubEventPublisher.class);
-    private final TenantContext operatorContext = mock(TenantContext.class);
-    private final ReturnTokenRedemptionListener listener = new ReturnTokenRedemptionListener(publisher, operatorContext);
+    private final TenantContext tenantContext = mock(TenantContext.class);
+    private final ReturnTokenRedemptionListener listener = new ReturnTokenRedemptionListener(publisher, tenantContext);
 
     @Test
-    void shouldPublishCommunicationAsEventOperator() {
+    void shouldPublishCommunicationAsEventTenant() {
         doAnswer(invocation -> {
             invocation.<Runnable>getArgument(1).run();
             return null;
-        }).when(operatorContext).runAs(eq(new TenantId(5L)), any(Runnable.class));
+        }).when(tenantContext).runAs(eq(new TenantId(5L)), any(Runnable.class));
 
         listener.handle(new ReturnTokenRedemptionRecordedIntegrationEvent(UUID.randomUUID(), new ProcessId(PROCESS_ID),
-                new ShipmentId(456L), new com.warehouse.returning.api.identificator.OperatorId(5L),
+                new ShipmentId(456L), new com.warehouse.returning.api.identificator.TenantId(5L),
                 "ReturnTokenRedeemRequest{shipmentId=456}", null, "Return token rejected by delivery protection",
                 OCCURRED_AT));
 

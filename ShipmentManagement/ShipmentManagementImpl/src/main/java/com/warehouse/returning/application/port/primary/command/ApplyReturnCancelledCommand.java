@@ -11,13 +11,13 @@ import java.util.UUID;
 
 public record ApplyReturnCancelledCommand(UUID eventId, ShipmentId shipmentId, ShipmentId returnShipmentId,
                                                   ReturnPackageId returnPackageId, DepartmentId departmentId,
-                                                  TenantId operatorId, UserId userId) {
+                                                  TenantId tenantId, UserId userId) {
 
     public ApplyReturnCancelledCommand {
         Objects.requireNonNull(eventId, "Event ID is required");
         Objects.requireNonNull(shipmentId, "Shipment ID is required");
         Objects.requireNonNull(returnPackageId, "Return package ID is required");
         Objects.requireNonNull(departmentId, "Department ID is required");
-        Objects.requireNonNull(operatorId, "Operator ID is required");
+        Objects.requireNonNull(tenantId, "Tenant ID is required");
     }
 }

@@ -33,8 +33,8 @@ public class IncidentConfiguration {
     @Bean("incidentBaseRepository")
     public TenantFilteredRepository<IncidentEntity> incidentBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -45,10 +45,10 @@ public class IncidentConfiguration {
     }
 
     @Bean
-    public IncidentActorServicePort incidentActorServicePort(final TenantContextProvider operatorContextProvider,
+    public IncidentActorServicePort incidentActorServicePort(final TenantContextProvider tenantContextProvider,
                                                              final UserApiService userApiService,
                                                              final DepartmentApiService departmentApiService) {
-        return new IncidentActorServiceAdapter(operatorContextProvider, userApiService, departmentApiService);
+        return new IncidentActorServiceAdapter(tenantContextProvider, userApiService, departmentApiService);
     }
 
     @Bean

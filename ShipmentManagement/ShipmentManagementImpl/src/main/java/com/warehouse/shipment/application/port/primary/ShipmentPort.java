@@ -68,7 +68,7 @@ public interface ShipmentPort {
 
     ShipmentResult unloadShipmentFromPallet(final ShipmentId shipmentId);
 
-    Optional<TenantId> findOperator(final TrackingNumber trackingNumber);
+    Optional<TenantId> findTenant(final TrackingNumber trackingNumber);
 
     Optional<ShipmentResult> findSourceShipment(final ShipmentId shipmentId);
 
@@ -127,7 +127,7 @@ public interface ShipmentPort {
 
     boolean hasAnyShipment();
 
-    boolean isOperatorActive(final TenantId operatorId);
+    boolean isTenantActive(final TenantId tenantId);
 
     ShipmentOwnerContext findContext(final TrackingNumber trackingNumber);
 

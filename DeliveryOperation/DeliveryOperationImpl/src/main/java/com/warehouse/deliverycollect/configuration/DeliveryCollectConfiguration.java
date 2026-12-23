@@ -48,10 +48,10 @@ public class DeliveryCollectConfiguration {
     @Bean
     public SupplierConfigurationServicePort deliveryCollectSupplierConfigurationServicePort(
             final SupplierConfigurationApiService supplierConfigurationApiService,
-            final TenantContextProvider operatorContextProvider,
+            final TenantContextProvider tenantContextProvider,
             final ProcessHubEventPublisher processHubEventPublisher,
             final ObjectConvertToStringService objectConvertToStringService) {
-        return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, operatorContextProvider,
+        return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, tenantContextProvider,
                 processHubEventPublisher, objectConvertToStringService);
     }
 

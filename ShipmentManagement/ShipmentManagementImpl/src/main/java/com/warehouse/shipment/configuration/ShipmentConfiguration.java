@@ -33,8 +33,8 @@ import com.warehouse.shipment.application.port.primary.ShipmentCustomerPortImpl;
 import com.warehouse.shipment.application.port.secondary.BillingCustomerServicePort;
 import com.warehouse.shipment.application.port.secondary.ShipmentActorServicePort;
 import com.warehouse.shipment.infrastructure.adapter.secondary.BillingCustomerServiceAdapter;
-import com.warehouse.organisationstructure.api.OperatorApiService;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.pickuppoint.api.PickupPointApiService;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.application.port.primary.ShipmentQueryPort;
@@ -68,7 +68,7 @@ import com.warehouse.shipment.infrastructure.adapter.primary.validator.ShipmentR
 import com.warehouse.shipment.infrastructure.adapter.secondary.*;
 import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentEntity;
 import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentReadEntity;
-import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.OperatorShipmentConfigurationMapper;
+import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.TenantShipmentConfigurationMapper;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPersistenceMapper;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.DestinationDepartmentRequestMapper;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPricingRequestMapper;
@@ -162,7 +162,7 @@ public class ShipmentConfiguration {
                                      final DomainEventPublisher domainEventPublisher,
                                      final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService,
                                      final PostalCodeServicePort postalCodeServicePort,
-                                     final OperatorServicePort shipmentOperatorServicePort,
+                                     final TenantServicePort shipmentTenantServicePort,
                                      final ShipmentCreationService shipmentCreationService,
                                      final ShipmentAddressChangeService shipmentAddressChangeService,
                                      final ShipmentFactory shipmentFactory) {
@@ -178,7 +178,7 @@ public class ShipmentConfiguration {
 				shipmentConfigurationServicePort,
                 shipmentDeliveryStrategyResolver, shipmentStatusChangeStrategyResolver,
                 domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
-                shipmentCountryService, shipmentOperatorServicePort,
+                shipmentCountryService, shipmentTenantServicePort,
                 new ShipmentCreationValidationService(shipmentCountryService, addressValidationService,
                         shipmentFeatureValidationService, new ShipmentStateValidatorServiceImpl(),
                         postalCodeServicePort),
@@ -206,18 +206,18 @@ public class ShipmentConfiguration {
     }
 
     @Bean
-    public OperatorServicePort shipmentOperatorServicePort(final OperatorApiService operatorApiService) {
-        return new OperatorServiceAdapter(operatorApiService);
+    public TenantServicePort shipmentTenantServicePort(final TenantApiService tenantApiService) {
+        return new TenantServiceAdapter(tenantApiService);
     }
 
     @Bean
     public ShipmentDepartmentResolutionService shipmentDepartmentResolutionService(
             final PickupPointServicePort pickupPointServicePort,
-            final TenantContextProvider operatorContextProvider,
+            final TenantContextProvider tenantContextProvider,
             final DestinationDepartmentResolver shipmentDestinationDepartmentResolver,
             final ShipmentReadModelRepository shipmentReadModelRepository,
             final DepartmentServicePort departmentServicePort) {
-        return new ShipmentDepartmentResolutionService(pickupPointServicePort, operatorContextProvider,
+        return new ShipmentDepartmentResolutionService(pickupPointServicePort, tenantContextProvider,
                 shipmentDestinationDepartmentResolver, shipmentReadModelRepository, departmentServicePort);
     }
 
@@ -227,9 +227,9 @@ public class ShipmentConfiguration {
             final DeliveryAreaApiService deliveryAreaApiService,
             final VoronoiService voronoiService,
             final DepartmentApiService departmentApiService,
-            final OperatorConfigurationApiService operatorConfigurationApiService) {
+            final TenantConfigurationApiService tenantConfigurationApiService) {
         return new DestinationDepartmentResolverAdapter(geocodingCoordinatesService, deliveryAreaApiService,
-                voronoiService, departmentApiService, operatorConfigurationApiService,
+                voronoiService, departmentApiService, tenantConfigurationApiService,
                 new DestinationDepartmentRequestMapper());
     }
 
@@ -374,32 +374,32 @@ public class ShipmentConfiguration {
 
 	@Bean
 	public ShipmentConfigurationPort shipmentConfigurationServicePort(
-			final OperatorConfigurationApiService operatorConfigurationApiService,
-			final OperatorShipmentConfigurationMapper operatorShipmentConfigurationMapper,
+			final TenantConfigurationApiService tenantConfigurationApiService,
+			final TenantShipmentConfigurationMapper tenantShipmentConfigurationMapper,
             final CurrentDepartmentCodePort currentDepartmentCodePort) {
 		return new ShipmentConfigurationServiceAdapter(
-                operatorConfigurationApiService,
-                operatorShipmentConfigurationMapper,
+                tenantConfigurationApiService,
+                tenantShipmentConfigurationMapper,
                 currentDepartmentCodePort);
 	}
 
     @Bean
     public CurrentDepartmentCodePort currentDepartmentCodePort(
-            final TenantContextProvider operatorContextProvider,
+            final TenantContextProvider tenantContextProvider,
             final DepartmentServicePort departmentServicePort) {
-        return new OperatorContextDepartmentCodeAdapter(operatorContextProvider, departmentServicePort);
+        return new TenantContextDepartmentCodeAdapter(tenantContextProvider, departmentServicePort);
     }
 
 	@Bean
-	public OperatorShipmentConfigurationMapper operatorShipmentConfigurationMapper() {
-		return new OperatorShipmentConfigurationMapper();
+	public TenantShipmentConfigurationMapper tenantShipmentConfigurationMapper() {
+		return new TenantShipmentConfigurationMapper();
 	}
 
 	@Bean
 	public ShipmentApiService shipmentApiService(final ShipmentPort shipmentPort,
                                                 final ShipmentApiServiceMapper shipmentApiServiceMapper,
-                                                final TenantContext operatorContext) {
-		return new ShipmentApiServiceAdapter(shipmentPort, shipmentApiServiceMapper, operatorContext);
+                                                final TenantContext tenantContext) {
+		return new ShipmentApiServiceAdapter(shipmentPort, shipmentApiServiceMapper, tenantContext);
 	}
 
 	@Bean
@@ -533,10 +533,10 @@ public class ShipmentConfiguration {
 
 	@Bean
 	public ShipmentRepository shipmentRepository(final TenantFilteredRepository<ShipmentEntity> repository,
-                                                 final NoTenantContextRepository<ShipmentEntity> noOperatorContextRepository,
+                                                 final NoTenantContextRepository<ShipmentEntity> noTenantContextRepository,
                                                  final ShipmentPersistenceMapper persistenceMapper) {
 		LOGGER_FACTORY.getLogger(ShipmentConfiguration.class).warn("Using Shipment repository");
-		return new ShipmentRepositoryImpl(repository, noOperatorContextRepository, persistenceMapper);
+		return new ShipmentRepositoryImpl(repository, noTenantContextRepository, persistenceMapper);
 	}
 
 	@Bean

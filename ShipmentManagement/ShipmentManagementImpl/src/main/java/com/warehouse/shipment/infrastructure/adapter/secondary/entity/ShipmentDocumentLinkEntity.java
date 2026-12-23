@@ -31,10 +31,10 @@ public class ShipmentDocumentLinkEntity extends BelongsToTenant {
     }
 
     public ShipmentDocumentLinkEntity(final UUID shipmentDocumentId, final ShipmentId shipmentId,
-                                      final UUID documentId, final TenantId operatorId) {
+                                      final UUID documentId, final TenantId tenantId) {
         this.shipmentDocumentId = shipmentDocumentId;
         this.shipmentId = shipmentId;
         this.documentId = documentId;
-        assignOperator(operatorId);
+        assignTenant(tenantId);
     }
 }

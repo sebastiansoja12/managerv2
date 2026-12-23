@@ -21,7 +21,7 @@ import com.warehouse.geocoding.api.AddressNotFoundException;
 import com.warehouse.geocoding.api.GeocodingAddressDto;
 import com.warehouse.geocoding.api.GeocodingCoordinatesDto;
 import com.warehouse.geocoding.api.GeocodingCoordinatesService;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.deliveryarea.api.DeliveryAreaApiService;
 import com.warehouse.organisationstructure.deliveryarea.api.dto.DeliveryLocationDto;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
@@ -60,7 +60,7 @@ class DestinationDepartmentResolverAdapterTest {
     private DepartmentApiService departmentApiService;
 
     @Mock
-    private OperatorConfigurationApiService operatorConfigurationApiService;
+    private TenantConfigurationApiService tenantConfigurationApiService;
 
     private DestinationDepartmentResolverAdapter adapter;
 
@@ -68,7 +68,7 @@ class DestinationDepartmentResolverAdapterTest {
     void setUp() {
         this.adapter = new DestinationDepartmentResolverAdapter(this.geocodingCoordinatesService,
                 this.deliveryAreaApiService, this.voronoiService, this.departmentApiService,
-                this.operatorConfigurationApiService, new DestinationDepartmentRequestMapper());
+                this.tenantConfigurationApiService, new DestinationDepartmentRequestMapper());
         lenient().when(this.geocodingCoordinatesService.findCoordinates(GEOCODING_ADDRESS))
                 .thenReturn(new GeocodingCoordinatesDto(50.26, 19.02));
         lenient().when(this.deliveryAreaApiService.findServingDepartment(new DeliveryLocationDto(50.26, 19.02)))

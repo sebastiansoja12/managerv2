@@ -185,7 +185,7 @@ class ReturnPortImplTest {
     }
 
     @Test
-    void shouldRejectAssigneeOutsideOperator() {
+    void shouldRejectAssigneeOutsideTenant() {
         final ReturnPackageId returnId = givenReturnOfAccessibleDepartment();
         when(users.findById(new UserId(42L))).thenReturn(Optional.empty());
 

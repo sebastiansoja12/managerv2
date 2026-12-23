@@ -185,15 +185,15 @@ class DeliveryReadModelRepositoryImplTest {
     static class Config {
 
         @Bean
-        TenantContextProvider operatorContextProvider() {
+        TenantContextProvider tenantContextProvider() {
             return () -> Optional.of(new TenantDetails(TenantId.of(10L), new UserId(7L), new DepartmentId(1L)));
         }
 
         @Bean
         DeliveryReadModelRepository deliveryReadModelRepository(final EntityManager entityManager,
-                                                                final TenantContextProvider operatorContextProvider) {
+                                                                final TenantContextProvider tenantContextProvider) {
             return new DeliveryReadModelRepositoryImpl(
-                    new BaseRepository<DeliveryReadEntity>(entityManager, operatorContextProvider),
+                    new BaseRepository<DeliveryReadEntity>(entityManager, tenantContextProvider),
                     new DeliveryReadModelMapper());
         }
     }

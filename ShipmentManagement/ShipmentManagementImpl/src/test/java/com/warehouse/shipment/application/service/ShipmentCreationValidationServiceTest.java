@@ -29,7 +29,7 @@ import com.warehouse.shipment.domain.vo.LengthUnit;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.Weight;
 import com.warehouse.shipment.domain.vo.WeightUnit;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.domain.vo.conf.ShipmentLimits;
 import com.warehouse.shipment.domain.vo.conf.ShipmentServiceLevel;
 import com.warehouse.shipment.domain.vo.conf.ShipmentValidationRules;
@@ -66,7 +66,7 @@ class ShipmentCreationValidationServiceTest {
 
     @Test
     void shouldReturnPartiesWithCountriesAndDefaultServiceLevel() {
-        final OperatorShipmentConfiguration configuration = configuration(false, OVERSIZED_ALLOWED, ALL_FEATURES);
+        final TenantShipmentConfiguration configuration = configuration(false, OVERSIZED_ALLOWED, ALL_FEATURES);
 
         final ShipmentCandidate shipment = this.service.validate(command(), configuration).getSuccess();
 
@@ -164,7 +164,7 @@ class ShipmentCreationValidationServiceTest {
                 .isEqualTo(ErrorCode.SHIPMENT_EXTENDED_LIMITATIONS);
     }
 
-    private ErrorCode failure(final OperatorShipmentConfiguration configuration) {
+    private ErrorCode failure(final TenantShipmentConfiguration configuration) {
         return this.service.validate(command(), configuration).getFailure();
     }
 
@@ -181,15 +181,15 @@ class ShipmentCreationValidationServiceTest {
                 .telephoneNumber("123456789").city(city).postalCode(postalCode).street("Mariacka 1").build();
     }
 
-    private OperatorShipmentConfiguration configuration(final boolean requireSenderReference,
+    private TenantShipmentConfiguration configuration(final boolean requireSenderReference,
                                                         final ShipmentLimits limits, final Set<Feature> features) {
         return configuration(new ShipmentValidationRules(true, requireSenderReference, true), limits, features);
     }
 
-    private OperatorShipmentConfiguration configuration(final ShipmentValidationRules rules,
+    private TenantShipmentConfiguration configuration(final ShipmentValidationRules rules,
                                                         final ShipmentLimits limits, final Set<Feature> features) {
-        final OperatorShipmentConfiguration defaults = OperatorShipmentConfiguration.defaults();
-        return new OperatorShipmentConfiguration(
+        final TenantShipmentConfiguration defaults = TenantShipmentConfiguration.defaults();
+        return new TenantShipmentConfiguration(
                 rules,
                 defaults.labelSettings(), limits, defaults.workflowSettings(), defaults.trackingNumberRule(),
                 defaults.notificationSettings(), defaults.paymentsEnabled(), features);

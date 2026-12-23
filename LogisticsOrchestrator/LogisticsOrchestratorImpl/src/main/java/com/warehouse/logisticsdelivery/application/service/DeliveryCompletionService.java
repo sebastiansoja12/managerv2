@@ -18,7 +18,7 @@ import java.time.Instant;
 
 public class DeliveryCompletionService {
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final ShipmentServicePort shipmentServicePort;
 
@@ -26,11 +26,11 @@ public class DeliveryCompletionService {
 
     private final DeliveryChangeService deliveryChangeService;
 
-    public DeliveryCompletionService(final TenantContextProvider operatorContextProvider,
+    public DeliveryCompletionService(final TenantContextProvider tenantContextProvider,
                                      final ShipmentServicePort shipmentServicePort,
                                      final SignatureRepository signatureRepository,
                                      final DeliveryChangeService deliveryChangeService) {
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.shipmentServicePort = shipmentServicePort;
         this.signatureRepository = signatureRepository;
         this.deliveryChangeService = deliveryChangeService;
@@ -38,8 +38,8 @@ public class DeliveryCompletionService {
 
     public DeliverySnapshot finish(final Delivery delivery, final SignatureId signatureId,
                                    final HandoverReceipt handoverReceipt) {
-        delivery.complete(delivery.getSupplierId(), this.operatorContextProvider.currentUserId(),
-                this.operatorContextProvider.currentDepartmentId(), signatureId, handoverReceipt);
+        delivery.complete(delivery.getSupplierId(), this.tenantContextProvider.currentUserId(),
+                this.tenantContextProvider.currentDepartmentId(), signatureId, handoverReceipt);
         if (delivery.getTarget().type() == DeliveryTargetType.SHIPMENT && delivery.getShipmentId() != null) {
             this.shipmentServicePort.markDelivered(delivery.getShipmentId(), handoverReceipt);
         }

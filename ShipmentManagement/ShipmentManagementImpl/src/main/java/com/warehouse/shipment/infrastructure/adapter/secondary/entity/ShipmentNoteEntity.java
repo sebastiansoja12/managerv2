@@ -57,13 +57,13 @@ public class ShipmentNoteEntity extends BelongsToTenant {
     protected ShipmentNoteEntity() {
     }
 
-    public ShipmentNoteEntity(final UUID noteId, final ShipmentId shipmentId, final TenantId operatorId,
+    public ShipmentNoteEntity(final UUID noteId, final ShipmentId shipmentId, final TenantId tenantId,
                               final String body, final boolean internal, final UserId authorUserId,
                               final Instant createdAt, final IncidentId incidentId,
                               final IncidentNoteType incidentNoteType, final String incidentReason) {
         this.noteId = noteId;
         this.shipmentId = shipmentId;
-        assignOperator(operatorId);
+        assignTenant(tenantId);
         this.body = body;
         this.internal = internal;
         this.authorUserId = authorUserId;

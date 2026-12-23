@@ -39,7 +39,7 @@ class ReturnRequestCodeTest {
         final ReturnRequestCode code = factory.issue(shipment(), new TenantId(7L));
 
         assertThat(code.state().email()).isEqualTo("jan@x.pl");
-        assertThat(code.state().operatorId()).isEqualTo(new TenantId(7L));
+        assertThat(code.state().tenantId()).isEqualTo(new TenantId(7L));
         assertThat(code.state().expiresAt()).isEqualTo(NOW.plus(Duration.ofMinutes(15)));
         assertThat(code.isActive(NOW)).isTrue();
     }

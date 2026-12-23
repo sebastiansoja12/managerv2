@@ -21,14 +21,14 @@ import java.util.stream.Collectors;
 public class ShipmentRepositoryImpl implements ShipmentRepository {
 
     private final TenantFilteredRepository<ShipmentEntity> writeRepository;
-    private final NoTenantContextRepository<ShipmentEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<ShipmentEntity> noTenantContextRepository;
     private final ShipmentPersistenceMapper persistenceMapper;
 
     public ShipmentRepositoryImpl(final TenantFilteredRepository<ShipmentEntity> writeRepository,
-                                  final NoTenantContextRepository<ShipmentEntity> noOperatorContextRepository,
+                                  final NoTenantContextRepository<ShipmentEntity> noTenantContextRepository,
                                   final ShipmentPersistenceMapper persistenceMapper) {
         this.writeRepository = writeRepository;
-        this.noOperatorContextRepository = noOperatorContextRepository;
+        this.noTenantContextRepository = noTenantContextRepository;
         this.persistenceMapper = persistenceMapper;
     }
 
@@ -142,11 +142,11 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
     }
 
     @Override
-    public Optional<TenantId> findOperatorIdByTrackingNumber(final TrackingNumber trackingNumber) {
-        return noOperatorContextRepository.createCriteria(ShipmentEntity.class)
+    public Optional<TenantId> findTenantIdByTrackingNumber(final TrackingNumber trackingNumber) {
+        return noTenantContextRepository.createCriteria(ShipmentEntity.class)
                 .eq("trackingNumber.value", trackingNumber.value())
                 .one()
-                .map(ShipmentEntity::operatorId);
+                .map(ShipmentEntity::tenantId);
     }
 
     @Override
@@ -187,10 +187,10 @@ public class ShipmentRepositoryImpl implements ShipmentRepository {
 
     @Override
     public ShipmentOwnerContext findContext(final TrackingNumber trackingNumber) {
-        return noOperatorContextRepository.createCriteria(ShipmentEntity.class)
+        return noTenantContextRepository.createCriteria(ShipmentEntity.class)
                 .eq("trackingNumber.value", trackingNumber.value())
                 .one()
-                .map(shipment -> new ShipmentOwnerContext(shipment.operatorId()))
+                .map(shipment -> new ShipmentOwnerContext(shipment.tenantId()))
                 .orElseThrow(() -> new ShipmentNotFoundException("Shipment: " + trackingNumber.value() + " was not found"));
     }
 }

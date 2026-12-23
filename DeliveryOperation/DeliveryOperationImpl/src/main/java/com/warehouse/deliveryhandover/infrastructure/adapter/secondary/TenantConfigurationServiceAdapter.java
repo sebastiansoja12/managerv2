@@ -3,32 +3,32 @@ package com.warehouse.deliveryhandover.infrastructure.adapter.secondary;
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.identificator.ProcessId;
-import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.deliveryhandover.application.port.secondary.TenantConfigurationServicePort;
 import com.warehouse.deliveryhandover.domain.vo.ReceiverPolicy;
-import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.OperatorConfigurationRequestDto;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.TenantConfigurationRequestDto;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentDeliveryConfigurationDto;
 import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.infrastructure.event.OperatorConfigurationCommunicationEvent;
+import com.warehouse.process.infrastructure.event.TenantConfigurationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.xmlconverter.ObjectConvertToStringService;
 
 import java.time.Instant;
 import java.util.Optional;
 
-public class OperatorConfigurationServiceAdapter implements OperatorConfigurationServicePort {
+public class TenantConfigurationServiceAdapter implements TenantConfigurationServicePort {
 
-    private final OperatorConfigurationApiService operatorConfigurationApiService;
+    private final TenantConfigurationApiService tenantConfigurationApiService;
 
     private final ProcessHubEventPublisher processHubEventPublisher;
 
     private final ObjectConvertToStringService objectConvertToStringService;
 
-    public OperatorConfigurationServiceAdapter(final OperatorConfigurationApiService operatorConfigurationApiService,
+    public TenantConfigurationServiceAdapter(final TenantConfigurationApiService tenantConfigurationApiService,
                                                final ProcessHubEventPublisher processHubEventPublisher,
                                                final ObjectConvertToStringService objectConvertToStringService) {
-        this.operatorConfigurationApiService = operatorConfigurationApiService;
+        this.tenantConfigurationApiService = tenantConfigurationApiService;
         this.processHubEventPublisher = processHubEventPublisher;
         this.objectConvertToStringService = objectConvertToStringService;
     }
@@ -41,7 +41,7 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
     @Override
     public ReceiverPolicy getReceiverPolicy(final ProcessId processId) {
         final String requestLog = objectConvertToStringService.convertToString(
-                new OperatorConfigurationRequestDto(processId));
+                new TenantConfigurationRequestDto(processId));
         final Optional<ShipmentDeliveryConfigurationDto> configuration;
         final Instant startedAt = Instant.now();
         try {
@@ -56,7 +56,7 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
     }
 
     private Optional<ShipmentDeliveryConfigurationDto> findDeliveryConfiguration() {
-        return Optional.ofNullable(operatorConfigurationApiService.getCurrentShipmentConfiguration())
+        return Optional.ofNullable(tenantConfigurationApiService.getCurrentShipmentConfiguration())
                 .map(ShipmentConfigurationDto::deliveryConfiguration);
     }
 
@@ -67,7 +67,7 @@ public class OperatorConfigurationServiceAdapter implements OperatorConfiguratio
 
     private void publishCommunication(final ProcessId processId,
                                       final ServiceCall serviceCall) {
-        processHubEventPublisher.publish(new OperatorConfigurationCommunicationEvent(
+        processHubEventPublisher.publish(new TenantConfigurationCommunicationEvent(
                 processId,
                 ServiceType.DELIVERY_OPERATION,
                 ServiceType.ORGANISATION_STRUCTURE,

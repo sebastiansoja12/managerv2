@@ -49,8 +49,8 @@ class ReturnProcessingPortImplTest {
     void shouldChangeShipmentAndPublishWithEventContextUntilTransactionCommits() {
         final ApplyReturnProcessingStartedCommand legacyCommand = new ApplyReturnProcessingStartedCommand(
                 command.eventId(), command.shipmentId(), null, command.returnPackageId(),
-                command.departmentId(), command.operatorId(), command.userId());
-        context.assignOperatorContext(new TenantId(99L), new UserId(98L), new DepartmentId(97L));
+                command.departmentId(), command.tenantId(), command.userId());
+        context.assignTenantContext(new TenantId(99L), new UserId(98L), new DepartmentId(97L));
         final Authentication previous = SecurityContextHolder.getContext().getAuthentication();
         when(transactions.getTransaction(any())).thenAnswer(invocation -> {
             assertEventContext();
@@ -86,7 +86,7 @@ class ReturnProcessingPortImplTest {
     void shouldRollBackAndRestoreContextWhenPublicationFails() {
         final ApplyReturnProcessingStartedCommand legacyCommand = new ApplyReturnProcessingStartedCommand(
                 command.eventId(), command.shipmentId(), null, command.returnPackageId(),
-                command.departmentId(), command.operatorId(), command.userId());
+                command.departmentId(), command.tenantId(), command.userId());
         when(transactions.getTransaction(any())).thenReturn(transaction);
         when(consumedEvents.tryConsume(command.eventId())).thenReturn(true);
         when(shipments.getShipment(command.shipmentId()))
@@ -133,7 +133,7 @@ class ReturnProcessingPortImplTest {
     void shouldCreateReturnShipmentForReturnRegisteredWithoutDraft() {
         final ApplyReturnProcessingStartedCommand legacyCommand = new ApplyReturnProcessingStartedCommand(
                 command.eventId(), command.shipmentId(), null, command.returnPackageId(),
-                command.departmentId(), command.operatorId(), command.userId());
+                command.departmentId(), command.tenantId(), command.userId());
         when(transactions.getTransaction(any())).thenReturn(transaction);
         when(consumedEvents.tryConsume(command.eventId())).thenReturn(true);
         when(shipments.getShipment(command.shipmentId()))
@@ -148,7 +148,7 @@ class ReturnProcessingPortImplTest {
     private void assertEventContext() {
         final UsernameTenantPasswordAuthenticationToken authentication =
                 (UsernameTenantPasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-        assertEquals(command.operatorId(), authentication.getOperatorId());
+        assertEquals(command.tenantId(), authentication.getTenantId());
         assertEquals(command.departmentId(), authentication.getDepartmentId());
         assertEquals(command.userId(), authentication.getPrincipal());
     }
@@ -208,7 +208,7 @@ class ReturnProcessingPortImplTest {
                 .thenReturn(new ReturnableShipment(command.shipmentId(), null, ShipmentStatus.RETURN, null));
 
         port.applyCancelled(new ApplyReturnCancelledCommand(command.eventId(), command.shipmentId(), null,
-                command.returnPackageId(), command.departmentId(), command.operatorId(), command.userId()));
+                command.returnPackageId(), command.departmentId(), command.tenantId(), command.userId()));
 
         verify(shipments).restoreAfterReturnCancellation(command.shipmentId());
         verify(shipments, never()).cancelReturnShipment(any());
@@ -334,12 +334,12 @@ class ReturnProcessingPortImplTest {
     private ApplyReturnCompletedCommand completion() {
         return new ApplyReturnCompletedCommand(command.eventId(), command.shipmentId(), returnShipmentId,
                 command.returnPackageId(),
-                command.departmentId(), command.operatorId(), command.userId());
+                command.departmentId(), command.tenantId(), command.userId());
     }
 
     private ApplyReturnCancelledCommand cancellation() {
         return new ApplyReturnCancelledCommand(command.eventId(), command.shipmentId(), returnShipmentId,
                 command.returnPackageId(),
-                command.departmentId(), command.operatorId(), command.userId());
+                command.departmentId(), command.tenantId(), command.userId());
     }
 }

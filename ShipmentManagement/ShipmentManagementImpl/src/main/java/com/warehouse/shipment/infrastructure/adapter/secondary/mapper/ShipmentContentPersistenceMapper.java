@@ -12,9 +12,9 @@ import com.warehouse.shipment.infrastructure.adapter.secondary.entity.ShipmentNo
 
 public class ShipmentContentPersistenceMapper {
 
-    public ShipmentNoteEntity toEntity(final ShipmentNote note, final TenantId operatorId) {
+    public ShipmentNoteEntity toEntity(final ShipmentNote note, final TenantId tenantId) {
         final ShipmentNoteIncidentSource incidentSource = note.incidentSource();
-        return new ShipmentNoteEntity(note.noteId(), note.shipmentId(), operatorId,
+        return new ShipmentNoteEntity(note.noteId(), note.shipmentId(), tenantId,
                 note.body(), note.internal(), note.authorUserId(), note.createdAt(),
                 incidentSource == null ? null : incidentSource.incidentId(),
                 incidentSource == null ? null : incidentSource.type(),

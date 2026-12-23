@@ -44,7 +44,7 @@ public class ReturnDetailsMapper {
                 username(response.assignedTo()),
                 username(response.processedBy()),
                 response.reasonCode() == null ? null : new StringValueDto(response.reasonCode().value()),
-                response.operatorId(), response.createdAt(), response.updatedAt());
+                response.tenantId(), response.createdAt(), response.updatedAt());
     }
 
     public ReturnPageDto map(final ReturnPageApi response) {

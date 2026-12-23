@@ -8,11 +8,11 @@ import java.util.List;
 
 public interface DepartmentAssignmentApiService {
 
-    AssignmentOrchestrationDto orchestrate(final TenantId operatorId);
+    AssignmentOrchestrationDto orchestrate(final TenantId tenantId);
 
-    int recover(final TenantId operatorId);
+    int recover(final TenantId tenantId);
 
-    int cleanup(final TenantId operatorId);
+    int cleanup(final TenantId tenantId);
 
-    List<DepartmentAssignmentRunDto> findLatestRuns(final TenantId operatorId, final int limit);
+    List<DepartmentAssignmentRunDto> findLatestRuns(final TenantId tenantId, final int limit);
 }

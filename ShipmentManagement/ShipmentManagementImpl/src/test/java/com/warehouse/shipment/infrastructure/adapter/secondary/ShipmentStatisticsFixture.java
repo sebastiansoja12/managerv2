@@ -22,9 +22,9 @@ import java.util.concurrent.atomic.AtomicLong;
 
 final class ShipmentStatisticsFixture {
 
-    static final TenantId OPERATOR = new TenantId(1L);
+    static final TenantId TENANT = new TenantId(1L);
 
-    static final TenantId OTHER_OPERATOR = new TenantId(2L);
+    static final TenantId OTHER_TENANT = new TenantId(2L);
 
     static final DepartmentId KATOWICE = new DepartmentId(10L);
 
@@ -35,7 +35,7 @@ final class ShipmentStatisticsFixture {
     private ShipmentStatisticsFixture() {
     }
 
-    static ShipmentReadEntity shipment(final TenantId operatorId,
+    static ShipmentReadEntity shipment(final TenantId tenantId,
                                        final DepartmentId originDepartmentId,
                                        final ShipmentStatus status,
                                        final LocalDateTime createdAt,
@@ -64,7 +64,7 @@ final class ShipmentStatisticsFixture {
                 .deliveredAt(deliveredAt)
                 .incidentReported(false)
                 .build();
-        entity.assignOperator(operatorId);
+        entity.assignTenant(tenantId);
         return entity;
     }
 

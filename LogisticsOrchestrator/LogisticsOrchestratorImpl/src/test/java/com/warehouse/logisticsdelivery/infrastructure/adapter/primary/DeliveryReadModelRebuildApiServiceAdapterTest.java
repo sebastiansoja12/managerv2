@@ -15,7 +15,7 @@ import static org.mockito.Mockito.when;
 class DeliveryReadModelRebuildApiServiceAdapterTest {
 
     @Test
-    void shouldRebuildReadModelsForOperator() {
+    void shouldRebuildReadModelsForTenant() {
         final DeliveryReadModelPort deliveryReadModelPort = mock(DeliveryReadModelPort.class);
         final DeliveryReadModelRebuildApiServiceAdapter adapter =
                 new DeliveryReadModelRebuildApiServiceAdapter(deliveryReadModelPort, new TenantContext());

@@ -15,39 +15,39 @@ public class DepartmentAssignmentApiServiceAdapter implements DepartmentAssignme
 
     private final DepartmentAssignmentPort departmentAssignmentPort;
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     private final DepartmentAssignmentRunApiMapper mapper;
 
     public DepartmentAssignmentApiServiceAdapter(final DepartmentAssignmentPort departmentAssignmentPort,
-                                                 final TenantContext operatorContext,
+                                                 final TenantContext tenantContext,
                                                  final DepartmentAssignmentRunApiMapper mapper) {
         this.departmentAssignmentPort = departmentAssignmentPort;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
         this.mapper = mapper;
     }
 
     @Override
-    public AssignmentOrchestrationDto orchestrate(final TenantId operatorId) {
-        final AssignmentOrchestration orchestration = this.operatorContext.runAs(operatorId,
+    public AssignmentOrchestrationDto orchestrate(final TenantId tenantId) {
+        final AssignmentOrchestration orchestration = this.tenantContext.runAs(tenantId,
                 this.departmentAssignmentPort::orchestrate);
         return new AssignmentOrchestrationDto(orchestration.configuredDepartments(),
                 orchestration.triggeredDepartments());
     }
 
     @Override
-    public int recover(final TenantId operatorId) {
-        return this.operatorContext.runAs(operatorId, this.departmentAssignmentPort::recover);
+    public int recover(final TenantId tenantId) {
+        return this.tenantContext.runAs(tenantId, this.departmentAssignmentPort::recover);
     }
 
     @Override
-    public int cleanup(final TenantId operatorId) {
-        return this.operatorContext.runAs(operatorId, this.departmentAssignmentPort::cleanup);
+    public int cleanup(final TenantId tenantId) {
+        return this.tenantContext.runAs(tenantId, this.departmentAssignmentPort::cleanup);
     }
 
     @Override
-    public List<DepartmentAssignmentRunDto> findLatestRuns(final TenantId operatorId, final int limit) {
-        return this.operatorContext.runAs(operatorId, () -> this.departmentAssignmentPort.findLatestRuns(limit))
+    public List<DepartmentAssignmentRunDto> findLatestRuns(final TenantId tenantId, final int limit) {
+        return this.tenantContext.runAs(tenantId, () -> this.departmentAssignmentPort.findLatestRuns(limit))
                 .stream()
                 .map(this.mapper::toDto)
                 .toList();

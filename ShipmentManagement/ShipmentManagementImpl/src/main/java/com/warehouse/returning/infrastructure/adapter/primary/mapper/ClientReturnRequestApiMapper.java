@@ -7,28 +7,28 @@ import com.warehouse.returning.application.port.primary.command.RequestReturnCod
 import com.warehouse.returning.application.port.primary.result.ClientReturnCreated;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
 import com.warehouse.returning.domain.vo.ReturnRequestCodeValue;
-import com.warehouse.returning.domain.vo.ReturnRequestOperator;
+import com.warehouse.returning.domain.vo.ReturnRequestTenant;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ClientReturnCreatedResponse;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestCodeRequest;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestConfirmationRequest;
-import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestOperatorResponse;
+import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestTenantResponse;
 
 public class ClientReturnRequestApiMapper {
 
     public RequestReturnCodeCommand map(final ReturnRequestCodeRequest request) {
-        return new RequestReturnCodeCommand(new TenantId(request.operatorId().value()),
+        return new RequestReturnCodeCommand(new TenantId(request.tenantId().value()),
                 new TrackingNumber(request.trackingNumber().value().trim()), request.email());
     }
 
     public ConfirmReturnRequestCommand map(final ReturnRequestConfirmationRequest request) {
-        return new ConfirmReturnRequestCommand(new TenantId(request.operatorId().value()),
+        return new ConfirmReturnRequestCommand(new TenantId(request.tenantId().value()),
                 new TrackingNumber(request.trackingNumber().value().trim()),
                 new ReturnRequestCodeValue(request.code()),
                 request.reasonCode() == null ? ReasonCode.NO_LONGER_NEEDED : ReasonCode.valueOf(request.reasonCode()));
     }
 
-    public ReturnRequestOperatorResponse map(final ReturnRequestOperator operator) {
-        return new ReturnRequestOperatorResponse(operator.operatorId(), operator.name());
+    public ReturnRequestTenantResponse map(final ReturnRequestTenant tenant) {
+        return new ReturnRequestTenantResponse(tenant.tenantId(), tenant.name());
     }
 
     public ClientReturnCreatedResponse map(final ClientReturnCreated created) {

@@ -22,19 +22,19 @@ public class ReturnPackage {
     private DepartmentId returnedDepartmentId;
     private UserId assignedTo;
     private UserId processedBy;
-    private TenantId operatorId;
+    private TenantId tenantId;
     private ReasonCode reasonCode;
     private Instant createdAt;
     private Instant updatedAt;
 
 	public ReturnPackage(final DepartmentId assignedDepartmentId, final UserId assignedTo,
-			final TenantId operatorId, final UserId processedBy, final String reason, final ReasonCode reasonCode,
+			final TenantId tenantId, final UserId processedBy, final String reason, final ReasonCode reasonCode,
 			final DepartmentId returnedDepartmentId, final ReturnPackageId returnPackageId,
             final ReturnToken returnToken, final ShipmentId shipmentId) {
         validateCreationData(assignedDepartmentId, assignedTo, reason, reasonCode, shipmentId);
         this.assignedDepartmentId = assignedDepartmentId;
         this.assignedTo = assignedTo;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.processedBy = processedBy;
         this.reason = reason;
         this.reasonCode = reasonCode;
@@ -101,8 +101,8 @@ public class ReturnPackage {
         return createdAt;
     }
 
-    public TenantId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public UserId getProcessedBy() {

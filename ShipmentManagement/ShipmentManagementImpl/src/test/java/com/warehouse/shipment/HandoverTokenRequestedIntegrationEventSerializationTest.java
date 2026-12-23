@@ -63,12 +63,12 @@ class HandoverTokenRequestedIntegrationEventSerializationTest {
         assertThat(stored.getTopic()).isEqualTo("handover-token.requested");
         assertThat(stored.getEventType()).isEqualTo("handover-token.requested");
         assertThat(stored.getMessageKey()).isEqualTo("1");
-        assertThat(stored.getHeaders()).containsEntry("operatorId", "7");
+        assertThat(stored.getHeaders()).containsEntry("tenantId", "7");
         final JsonNode payload = JsonMapper.builder().build().readTree(stored.getPayload());
         assertThat(payload.get("requestId").asString()).isEqualTo("5f1d2c3e-1a2b-4c5d-8e9f-0a1b2c3d4e5f");
         assertThat(payload.get("shipmentId").get("value").asLong()).isEqualTo(1L);
         assertThat(payload.get("trackingNumber").get("value").asString()).isEqualTo("TRK-1");
-        assertThat(payload.get("operatorId").get("value").asLong()).isEqualTo(7L);
+        assertThat(payload.get("tenantId").get("value").asLong()).isEqualTo(7L);
         assertThat(payload.get("recipientEmail").asString()).isEqualTo("recipient@example.com");
         assertThat(payload.get("recipientFirstName").asString()).isEqualTo("Anna");
         assertThat(payload.get("recipientCountryCode").asString()).isEqualTo("PL");
@@ -76,10 +76,10 @@ class HandoverTokenRequestedIntegrationEventSerializationTest {
     }
 
     private IntegrationEventOutboxAdapter outboxAdapter(final ObjectMapper objectMapper) {
-        final TenantContextProvider operatorContextProvider = () -> Optional.of(
+        final TenantContextProvider tenantContextProvider = () -> Optional.of(
                 new TenantDetails(new TenantId(7L), new UserId(3L), new DepartmentId(5L)));
         final TenantIntegrationEventContext eventContext = new TenantIntegrationEventContext(
-                new StaticListableBeanFactory(Map.of("operatorContextProvider", operatorContextProvider))
+                new StaticListableBeanFactory(Map.of("tenantContextProvider", tenantContextProvider))
                         .getBeanProvider(TenantContextProvider.class));
         final IntegrationEventRegistry registry = new IntegrationEventRegistry();
         registry.register(HandoverTokenRequestedIntegrationEvent.class);

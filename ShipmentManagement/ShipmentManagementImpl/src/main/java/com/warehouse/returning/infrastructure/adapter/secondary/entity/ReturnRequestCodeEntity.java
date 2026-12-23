@@ -56,11 +56,11 @@ public class ReturnRequestCodeEntity extends BelongsToTenant {
         this.expiresAt = state.expiresAt();
         this.failedAttempts = state.failedAttempts();
         this.usedAt = state.usedAt();
-        assignOperator(state.operatorId());
+        assignTenant(state.tenantId());
     }
 
     public ReturnRequestCodeState toState() {
-        return new ReturnRequestCodeState(returnRequestCodeId, shipmentId, operatorId(),
+        return new ReturnRequestCodeState(returnRequestCodeId, shipmentId, tenantId(),
                 new ReturnRequestCodeValue(code), email, createdAt, expiresAt, failedAttempts, usedAt);
     }
 }

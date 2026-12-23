@@ -39,7 +39,7 @@ class ShipmentExternalControllerTest {
     private static final UUID EXTERNAL_ID = UUID.fromString("5f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5f");
 
     private static final String BODY = """
-            {"operatorId":999,"shipment":{}}""";
+            {"tenantId":999,"shipment":{}}""";
 
     private ShipmentPort shipmentPort;
 
@@ -63,7 +63,7 @@ class ShipmentExternalControllerTest {
     }
 
     @Test
-    void shouldTakeOperatorFromApiKeyNotFromBody() throws Exception {
+    void shouldTakeTenantFromApiKeyNotFromBody() throws Exception {
         givenShipped(true);
 
         this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
@@ -72,7 +72,7 @@ class ShipmentExternalControllerTest {
         final ArgumentCaptor<ShipmentCreateCommand> command = ArgumentCaptor.forClass(ShipmentCreateCommand.class);
         verify(this.shipmentPort).ship(command.capture());
         assertThat(command.getValue().getBillingCustomerId()).isEqualTo(CUSTOMER_ID);
-        verify(this.shipmentPort, never()).isOperatorActive(any());
+        verify(this.shipmentPort, never()).isTenantActive(any());
         assertThat(Arrays.stream(ExternalShipmentCreateRequestApi.class.getRecordComponents())
                 .map(component -> component.getName())).containsExactly("shipment");
     }

@@ -89,8 +89,8 @@ public class ShipmentApiServiceMapper {
         );
     }
 
-    public ShipmentPaymentReferenceDto mapPaymentReference(final TenantId operatorId, final ShipmentResult shipment) {
-        return new ShipmentPaymentReferenceDto(operatorId,
+    public ShipmentPaymentReferenceDto mapPaymentReference(final TenantId tenantId, final ShipmentResult shipment) {
+        return new ShipmentPaymentReferenceDto(tenantId,
                 shipment.snapshot().paymentState() == null
                         ? null : PaymentStateDto.valueOf(shipment.snapshot().paymentState().name()),
                 shipment.snapshot().priceQuoteId(),

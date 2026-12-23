@@ -8,7 +8,7 @@ import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher
 import com.warehouse.shipment.application.port.primary.command.*;
 import com.warehouse.shipment.application.port.primary.result.*;
 import com.warehouse.shipment.application.port.secondary.Logger;
-import com.warehouse.shipment.application.port.secondary.OperatorServicePort;
+import com.warehouse.shipment.application.port.secondary.TenantServicePort;
 import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPort;
 import com.warehouse.shipment.application.port.secondary.ShipmentRepository;
 import com.warehouse.shipment.application.service.*;
@@ -27,7 +27,7 @@ import com.warehouse.shipment.domain.service.ShipmentFeatureValidationService;
 import com.warehouse.shipment.domain.service.ShipmentStateValidatorService;
 import com.warehouse.shipment.domain.service.ShipmentStateValidatorServiceImpl;
 import com.warehouse.shipment.domain.vo.*;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.domain.vo.conf.ShipmentWorkflowSettings;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,7 +49,7 @@ public class ShipmentPortImpl implements ShipmentPort {
     private final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService;
     private final AddressValidationService addressValidationService;
     private final ShipmentCountryService shipmentCountryService;
-    private final OperatorServicePort operatorServicePort;
+    private final TenantServicePort tenantServicePort;
     private final ShipmentCreationValidationService shipmentCreationValidationService;
     private final ShipmentCreationService shipmentCreationService;
     private final ShipmentAddressChangeService shipmentAddressChangeService;
@@ -71,7 +71,7 @@ public class ShipmentPortImpl implements ShipmentPort {
                             final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService,
                             final AddressValidationService addressValidationService,
                             final ShipmentCountryService shipmentCountryService,
-                            final OperatorServicePort operatorServicePort,
+                            final TenantServicePort tenantServicePort,
                             final ShipmentCreationValidationService shipmentCreationValidationService,
                             final ShipmentCreationService shipmentCreationService,
                             final ShipmentAddressChangeService shipmentAddressChangeService,
@@ -90,7 +90,7 @@ public class ShipmentPortImpl implements ShipmentPort {
         this.shipmentDepartmentResolutionService = shipmentDepartmentResolutionService;
         this.addressValidationService = addressValidationService;
         this.shipmentCountryService = shipmentCountryService;
-        this.operatorServicePort = operatorServicePort;
+        this.tenantServicePort = tenantServicePort;
         this.shipmentCreationValidationService = shipmentCreationValidationService;
         this.shipmentCreationService = shipmentCreationService;
         this.shipmentAddressChangeService = shipmentAddressChangeService;
@@ -100,7 +100,7 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     public Result<ShipmentCreateResponse, ErrorCode> ship(final ShipmentCreateCommand command) {
-        final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+        final TenantShipmentConfiguration shipmentConfiguration = currentConfiguration();
 
         final Result<ShipmentCandidate, ErrorCode> validation =
                 this.shipmentCreationValidationService.validate(command, shipmentConfiguration);
@@ -252,7 +252,7 @@ public class ShipmentPortImpl implements ShipmentPort {
 
         if (request.shipmentType() == ShipmentType.CHILD) {
             final ShipmentId parentShipmentId = ShipmentId.nextId();
-            final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+            final TenantShipmentConfiguration shipmentConfiguration = currentConfiguration();
             final DepartmentId parentDestinationDepartmentId = this.shipmentDepartmentResolutionService
                     .resolveSameRouteDestinationDepartmentId(shipment.getShipmentId(),
                             Address.from(shipment.getRecipient()));
@@ -408,8 +408,8 @@ public class ShipmentPortImpl implements ShipmentPort {
     }
 
     @Override
-    public Optional<TenantId> findOperator(final TrackingNumber trackingNumber) {
-        return this.shipmentRepository.findOperatorIdByTrackingNumber(trackingNumber);
+    public Optional<TenantId> findTenant(final TrackingNumber trackingNumber) {
+        return this.shipmentRepository.findTenantIdByTrackingNumber(trackingNumber);
     }
 
     @Override
@@ -573,7 +573,7 @@ public class ShipmentPortImpl implements ShipmentPort {
     public void redirectShipmentToSender(final ShipmentId shipmentId) {
         final Shipment shipment = find(shipmentId);
         final ShipmentId redirectedShipmentId = shipment.getShipmentRelatedId();
-        final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+        final TenantShipmentConfiguration shipmentConfiguration = currentConfiguration();
         final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
                 .resolveSameRouteDestinationDepartmentId(shipment.getShipmentId(),
                         Address.from(shipment.getSender()));
@@ -624,7 +624,7 @@ public class ShipmentPortImpl implements ShipmentPort {
     public ShipmentId createReturnShipmentDraft(final ShipmentId shipmentId) {
         final Shipment shipment = find(shipmentId);
         final ShipmentId returnShipmentId = ShipmentId.nextId();
-        final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+        final TenantShipmentConfiguration shipmentConfiguration = currentConfiguration();
         final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
                 .resolveReversedRouteDestinationDepartmentId(shipment.getShipmentId(),
                         Address.from(shipment.getSender()));
@@ -677,7 +677,7 @@ public class ShipmentPortImpl implements ShipmentPort {
     public void returnToSender(final ShipmentId shipmentId) {
         final Shipment shipment = find(shipmentId);
         final ShipmentId returnedShipmentId = shipment.getShipmentRelatedId();
-        final OperatorShipmentConfiguration shipmentConfiguration = currentConfiguration();
+        final TenantShipmentConfiguration shipmentConfiguration = currentConfiguration();
         final DepartmentId destinationDepartmentId = this.shipmentDepartmentResolutionService
                 .resolveReversedRouteDestinationDepartmentId(shipment.getShipmentId(),
                         Address.from(shipment.getSender()));
@@ -697,8 +697,8 @@ public class ShipmentPortImpl implements ShipmentPort {
     }
 
     @Override
-    public boolean isOperatorActive(final TenantId operatorId) {
-        return this.operatorServicePort.isActive(operatorId);
+    public boolean isTenantActive(final TenantId tenantId) {
+        return this.tenantServicePort.isActive(tenantId);
     }
 
     @Override
@@ -755,8 +755,8 @@ public class ShipmentPortImpl implements ShipmentPort {
         return this.shipmentRepository.findByTrackingNumber(trackingNumber);
     }
 
-    private OperatorShipmentConfiguration currentConfiguration() {
-        return this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration();
+    private TenantShipmentConfiguration currentConfiguration() {
+        return this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration();
     }
 
     private void publishStatusChanged(final ShipmentSnapshot previousSnapshot, final Shipment shipment) {

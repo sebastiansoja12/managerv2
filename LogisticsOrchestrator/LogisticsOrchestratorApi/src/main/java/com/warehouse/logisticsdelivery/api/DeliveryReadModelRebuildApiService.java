@@ -6,5 +6,5 @@ import java.time.LocalDate;
 
 public interface DeliveryReadModelRebuildApiService {
 
-    int rebuildReadModels(final TenantId operatorId, final LocalDate dateFrom, final LocalDate dateTo);
+    int rebuildReadModels(final TenantId tenantId, final LocalDate dateFrom, final LocalDate dateTo);
 }

@@ -24,25 +24,25 @@ public class SupplierConfigurationServiceAdapter implements SupplierConfiguratio
 
     private final SupplierConfigurationApiService supplierConfigurationApiService;
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final ProcessHubEventPublisher processHubEventPublisher;
 
     private final XmlToStringService xmlToStringService;
 
     public SupplierConfigurationServiceAdapter(final SupplierConfigurationApiService supplierConfigurationApiService,
-                                               final TenantContextProvider operatorContextProvider,
+                                               final TenantContextProvider tenantContextProvider,
                                                final ProcessHubEventPublisher processHubEventPublisher,
                                                final XmlToStringService xmlToStringService) {
         this.supplierConfigurationApiService = supplierConfigurationApiService;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.processHubEventPublisher = processHubEventPublisher;
         this.xmlToStringService = xmlToStringService;
     }
 
     @Override
     public boolean isDepartmentCodeCopiedFromDevice(final ProcessId processId) {
-        return operatorContextProvider.currentContext()
+        return tenantContextProvider.currentContext()
                 .map(TenantDetails::userId)
                 .flatMap(userId -> findConfiguration(processId, userId))
                 .map(configuration -> configuration.isEnabled(SupplierSetting.COPY_DEPARTMENT_CODE_FROM_DEVICE))

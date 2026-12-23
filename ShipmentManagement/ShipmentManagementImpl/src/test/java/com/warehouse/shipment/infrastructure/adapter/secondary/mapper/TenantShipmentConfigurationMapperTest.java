@@ -25,7 +25,7 @@ import com.warehouse.organisationstructure.api.dto.TrackingNumberDateFormatDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberPrefixModeDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.domain.vo.conf.ShipmentLabelFormat;
 import com.warehouse.shipment.domain.vo.conf.ShipmentNotificationChannel;
 import com.warehouse.shipment.domain.vo.conf.ShipmentServiceLevel;
@@ -34,9 +34,9 @@ import com.warehouse.shipment.domain.vo.conf.TrackingNumberPrefixMode;
 import com.warehouse.shipment.domain.vo.conf.TrackingNumberSource;
 import org.junit.jupiter.api.Test;
 
-class OperatorShipmentConfigurationMapperTest {
+class TenantShipmentConfigurationMapperTest {
 
-    private final OperatorShipmentConfigurationMapper mapper = new OperatorShipmentConfigurationMapper();
+    private final TenantShipmentConfigurationMapper mapper = new TenantShipmentConfigurationMapper();
 
     @Test
     void shouldMapShipmentConfigurationDtoToDomainVo() {
@@ -66,7 +66,7 @@ class OperatorShipmentConfigurationMapperTest {
                 new ShipmentNotificationConfigurationDto(false, true, false, true, ShipmentNotificationChannelDto.BOTH)
         );
 
-        final OperatorShipmentConfiguration configuration = mapper.map(dto, new DepartmentCode("PO1"), Set.of());
+        final TenantShipmentConfiguration configuration = mapper.map(dto, new DepartmentCode("PO1"), Set.of());
 
         assertThat(configuration.validationRules().validateAddressData()).isFalse();
         assertThat(configuration.validationRules().requireSenderReference()).isTrue();
@@ -87,9 +87,9 @@ class OperatorShipmentConfigurationMapperTest {
 
     @Test
     void shouldReturnDefaultsWhenDtoIsNull() {
-        final OperatorShipmentConfiguration configuration = mapper.map(null, null, Set.of());
+        final TenantShipmentConfiguration configuration = mapper.map(null, null, Set.of());
 
-        assertThat(configuration).isEqualTo(OperatorShipmentConfiguration.defaults());
+        assertThat(configuration).isEqualTo(TenantShipmentConfiguration.defaults());
     }
 
     @Test

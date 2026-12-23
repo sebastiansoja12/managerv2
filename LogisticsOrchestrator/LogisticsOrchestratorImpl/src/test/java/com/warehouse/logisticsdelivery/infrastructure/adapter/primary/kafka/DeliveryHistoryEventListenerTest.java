@@ -41,7 +41,7 @@ class DeliveryHistoryEventListenerTest {
         final Delivery delivery = shipmentDelivery(new ShipmentId(10L));
         final DeliveryChangedIntegrationEvent event = new DeliveryModifiedIntegrationEvent(
                 new DeliveryEventDataMapper().map(delivery.snapshot()), OCCURRED_AT);
-        event.assignOperatorContext(TenantId.of(7L), USER_ID, new DepartmentId(3L));
+        event.assignTenantContext(TenantId.of(7L), USER_ID, new DepartmentId(3L));
 
         listener.handle(event);
 

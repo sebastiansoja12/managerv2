@@ -3,7 +3,7 @@ package com.warehouse.deliveryhandover.application.port.primary;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.deliveryhandover.application.port.primary.command.DeliveryHandoverRequest;
 import com.warehouse.deliveryhandover.application.port.primary.result.DeliveryHandoverResponse;
-import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.deliveryhandover.application.port.secondary.TenantConfigurationServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ShipmentHandoverServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.SupplierConfigurationServicePort;
@@ -27,7 +27,7 @@ public class DeliveryHandoverPortImpl implements DeliveryHandoverPort {
 
     private final SupplierConfigurationServicePort supplierConfigurationServicePort;
 
-    private final OperatorConfigurationServicePort operatorConfigurationServicePort;
+    private final TenantConfigurationServicePort tenantConfigurationServicePort;
 
     private final HandoverCodeVerifier handoverCodeVerifier;
 
@@ -37,13 +37,13 @@ public class DeliveryHandoverPortImpl implements DeliveryHandoverPort {
 
     public DeliveryHandoverPortImpl(final ShipmentHandoverServicePort shipmentHandoverServicePort,
                                     final SupplierConfigurationServicePort supplierConfigurationServicePort,
-                                    final OperatorConfigurationServicePort operatorConfigurationServicePort,
+                                    final TenantConfigurationServicePort tenantConfigurationServicePort,
                                     final HandoverCodeVerifier handoverCodeVerifier,
                                     final DeliveryScanValidator deliveryScanValidator,
                                     final ProcessHubServicePort processHubServicePort) {
         this.shipmentHandoverServicePort = shipmentHandoverServicePort;
         this.supplierConfigurationServicePort = supplierConfigurationServicePort;
-        this.operatorConfigurationServicePort = operatorConfigurationServicePort;
+        this.tenantConfigurationServicePort = tenantConfigurationServicePort;
         this.handoverCodeVerifier = handoverCodeVerifier;
         this.deliveryScanValidator = deliveryScanValidator;
         this.processHubServicePort = processHubServicePort;
@@ -60,7 +60,7 @@ public class DeliveryHandoverPortImpl implements DeliveryHandoverPort {
                 supplierConfigurationServicePort.getSupplierConfigRequirements(processId);
         final HandoverRequirements requirements = new HandoverRequirements(
                 supplierRequirements.signatureRequired(),
-                operatorConfigurationServicePort.getReceiverPolicy(processId),
+                tenantConfigurationServicePort.getReceiverPolicy(processId),
                 supplierRequirements.deliveryScanRequired(),
                 supplierRequirements.skipInvalidShipments(),
                 supplierRequirements.proofOfDeliveryRequired());

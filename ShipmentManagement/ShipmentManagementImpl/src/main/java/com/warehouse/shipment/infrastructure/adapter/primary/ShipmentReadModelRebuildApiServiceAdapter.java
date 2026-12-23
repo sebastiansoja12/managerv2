@@ -13,18 +13,18 @@ import com.warehouse.shipment.infrastructure.ShipmentReadModelRebuildApiService;
 public class ShipmentReadModelRebuildApiServiceAdapter implements ShipmentReadModelRebuildApiService {
 
     private final ShipmentReadModelSyncPort syncPort;
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     public ShipmentReadModelRebuildApiServiceAdapter(final ShipmentReadModelSyncPort syncPort,
-                                                     final TenantContext operatorContext) {
+                                                     final TenantContext tenantContext) {
         this.syncPort = syncPort;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
     @Override
-    public int rebuildReadModels(final TenantId operatorId,
+    public int rebuildReadModels(final TenantId tenantId,
                                  final LocalDate dateFrom,
                                  final LocalDate dateTo) {
-        return this.operatorContext.runAs(operatorId, () -> this.syncPort.syncReadModels(dateFrom, dateTo));
+        return this.tenantContext.runAs(tenantId, () -> this.syncPort.syncReadModels(dateFrom, dateTo));
     }
 }

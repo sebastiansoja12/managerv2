@@ -3,8 +3,8 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.primary;
 import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.logisticsdelivery.application.port.primary.DepartmentAssignmentPort;
-import com.warehouse.organisationstructure.api.OperatorApiService;
-import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
+import com.warehouse.organisationstructure.api.TenantApiService;
+import com.warehouse.organisationstructure.api.dto.TenantIdDto;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.slf4j.Logger;
@@ -16,32 +16,32 @@ public class AssignmentRecoveryJob extends QuartzJobBean {
 
     private static final Logger log = LoggerFactory.getLogger(AssignmentRecoveryJob.class);
 
-    private final OperatorApiService operatorApiService;
+    private final TenantApiService tenantApiService;
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     private final DepartmentAssignmentPort departmentAssignmentPort;
 
-    public AssignmentRecoveryJob(final OperatorApiService operatorApiService,
-                               final TenantContext operatorContext,
+    public AssignmentRecoveryJob(final TenantApiService tenantApiService,
+                               final TenantContext tenantContext,
                                final DepartmentAssignmentPort departmentAssignmentPort) {
-        this.operatorApiService = operatorApiService;
-        this.operatorContext = operatorContext;
+        this.tenantApiService = tenantApiService;
+        this.tenantContext = tenantContext;
         this.departmentAssignmentPort = departmentAssignmentPort;
     }
 
     @Override
     protected void executeInternal(final JobExecutionContext context) {
-        for (final OperatorIdDto operator : this.operatorApiService.findActiveOperators()) {
-            final TenantId operatorId = new TenantId(operator.value());
+        for (final TenantIdDto tenant : this.tenantApiService.findActiveTenants()) {
+            final TenantId tenantId = new TenantId(tenant.value());
             try {
-                final int redispatched = this.operatorContext.runAs(operatorId, this.departmentAssignmentPort::recover);
+                final int redispatched = this.tenantContext.runAs(tenantId, this.departmentAssignmentPort::recover);
                 if (redispatched > 0) {
-                    log.warn("Re-dispatched {} department assignment runs of operator {}", redispatched,
-                            operator.value());
+                    log.warn("Re-dispatched {} department assignment runs of tenant {}", redispatched,
+                            tenant.value());
                 }
             } catch (final RuntimeException exception) {
-                log.warn("Courier assignment recovery failed for operator {}: {}", operator.value(),
+                log.warn("Courier assignment recovery failed for tenant {}: {}", tenant.value(),
                         exception.getMessage());
             }
         }

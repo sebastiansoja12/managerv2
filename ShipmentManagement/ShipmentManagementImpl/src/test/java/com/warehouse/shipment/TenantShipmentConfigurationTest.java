@@ -3,7 +3,7 @@ package com.warehouse.shipment;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.domain.vo.conf.ShipmentLabelFormat;
 import com.warehouse.shipment.domain.vo.conf.ShipmentLabelSettings;
 import com.warehouse.shipment.domain.vo.conf.ShipmentLimits;
@@ -17,11 +17,11 @@ import com.warehouse.shipment.domain.vo.conf.TrackingNumberRule;
 import com.warehouse.shipment.domain.vo.conf.TrackingNumberSource;
 import org.junit.jupiter.api.Test;
 
-class OperatorShipmentConfigurationTest {
+class TenantShipmentConfigurationTest {
 
     @Test
     void shouldUseDefaultSectionsWhenConfigurationIsIncomplete() {
-        final OperatorShipmentConfiguration configuration = new OperatorShipmentConfiguration(
+        final TenantShipmentConfiguration configuration = new TenantShipmentConfiguration(
                 null,
                 new ShipmentLabelSettings(true, true, true, null),
                 null,
@@ -44,8 +44,8 @@ class OperatorShipmentConfigurationTest {
     }
 
     @Test
-    void shouldExposeDefaultsForOperatorShipmentConfiguration() {
-        final OperatorShipmentConfiguration defaults = OperatorShipmentConfiguration.defaults();
+    void shouldExposeDefaultsForTenantShipmentConfiguration() {
+        final TenantShipmentConfiguration defaults = TenantShipmentConfiguration.defaults();
 
         assertThat(defaults.workflowSettings().defaultStatus()).isEqualTo(ShipmentStatus.CREATED);
         assertThat(defaults.workflowSettings().defaultServiceLevel()).isEqualTo(ShipmentServiceLevel.STANDARD);
@@ -57,32 +57,32 @@ class OperatorShipmentConfigurationTest {
 
     @Test
     void shouldNotRequireHandoverTokenByDefault() {
-        final OperatorShipmentConfiguration shorterConstructor = new OperatorShipmentConfiguration(
+        final TenantShipmentConfiguration shorterConstructor = new TenantShipmentConfiguration(
                 null, null, null, null, null, null);
 
-        assertThat(OperatorShipmentConfiguration.defaults().handoverTokenRequired()).isFalse();
+        assertThat(TenantShipmentConfiguration.defaults().handoverTokenRequired()).isFalse();
         assertThat(shorterConstructor.handoverTokenRequired()).isFalse();
-        assertThat(new OperatorShipmentConfiguration(null, null, null, null, null, null, true, null)
+        assertThat(new TenantShipmentConfiguration(null, null, null, null, null, null, true, null)
                 .handoverTokenRequired()).isFalse();
     }
 
     @Test
     void shouldEnableNoFeaturesWhenFeatureSetIsMissing() {
-        final OperatorShipmentConfiguration configuration = new OperatorShipmentConfiguration(
+        final TenantShipmentConfiguration configuration = new TenantShipmentConfiguration(
                 null, null, null, null, null, null, false, null);
 
         assertThat(configuration.features()).isEmpty();
-        assertThat(new OperatorShipmentConfiguration(null, null, null, null, null, null).features()).isEmpty();
+        assertThat(new TenantShipmentConfiguration(null, null, null, null, null, null).features()).isEmpty();
     }
 
     @Test
     void shouldEnableNoFeaturesByDefault() {
-        assertThat(OperatorShipmentConfiguration.defaults().features()).isEmpty();
+        assertThat(TenantShipmentConfiguration.defaults().features()).isEmpty();
     }
 
     @Test
     void shouldRequireHandoverTokenWhenConfigured() {
-        final OperatorShipmentConfiguration configuration = new OperatorShipmentConfiguration(
+        final TenantShipmentConfiguration configuration = new TenantShipmentConfiguration(
                 null, null, null, null, null, null, false, null, true);
 
         assertThat(configuration.handoverTokenRequired()).isTrue();

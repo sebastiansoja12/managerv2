@@ -17,13 +17,13 @@ public class ReturnRequestCodeRepositoryAdapter implements ReturnRequestCodeRepo
     private static final String EXPIRES_AT = "expiresAt";
 
     private final TenantFilteredRepository<ReturnRequestCodeEntity> repository;
-    private final NoTenantContextRepository<ReturnRequestCodeEntity> allOperatorsRepository;
+    private final NoTenantContextRepository<ReturnRequestCodeEntity> allTenantsRepository;
 
     public ReturnRequestCodeRepositoryAdapter(
             final TenantFilteredRepository<ReturnRequestCodeEntity> repository,
-            final NoTenantContextRepository<ReturnRequestCodeEntity> allOperatorsRepository) {
+            final NoTenantContextRepository<ReturnRequestCodeEntity> allTenantsRepository) {
         this.repository = repository;
-        this.allOperatorsRepository = allOperatorsRepository;
+        this.allTenantsRepository = allTenantsRepository;
     }
 
     @Override
@@ -53,7 +53,7 @@ public class ReturnRequestCodeRepositoryAdapter implements ReturnRequestCodeRepo
 
     @Override
     public void deleteExpiredBefore(final Instant expiredBefore) {
-        allOperatorsRepository.createCriteria(ReturnRequestCodeEntity.class)
+        allTenantsRepository.createCriteria(ReturnRequestCodeEntity.class)
                 .lt(EXPIRES_AT, expiredBefore)
                 .list()
                 .forEach(repository::delete);

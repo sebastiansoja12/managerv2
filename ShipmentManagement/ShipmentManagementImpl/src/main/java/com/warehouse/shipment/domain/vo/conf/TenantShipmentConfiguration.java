@@ -5,7 +5,7 @@ import com.warehouse.commonassets.enumeration.Feature;
 import java.util.Objects;
 import java.util.Set;
 
-public record OperatorShipmentConfiguration(
+public record TenantShipmentConfiguration(
         ShipmentValidationRules validationRules,
         ShipmentLabelSettings labelSettings,
         ShipmentLimits limits,
@@ -17,7 +17,7 @@ public record OperatorShipmentConfiguration(
         boolean handoverTokenRequired
 ) {
 
-    private static final OperatorShipmentConfiguration DEFAULT = new OperatorShipmentConfiguration(
+    private static final TenantShipmentConfiguration DEFAULT = new TenantShipmentConfiguration(
             ShipmentValidationRules.defaults(),
             ShipmentLabelSettings.defaults(),
             ShipmentLimits.defaults(),
@@ -29,7 +29,7 @@ public record OperatorShipmentConfiguration(
             false
     );
 
-    public OperatorShipmentConfiguration {
+    public TenantShipmentConfiguration {
         validationRules = Objects.requireNonNullElse(validationRules, ShipmentValidationRules.defaults());
         labelSettings = Objects.requireNonNullElse(labelSettings, ShipmentLabelSettings.defaults());
         limits = Objects.requireNonNullElse(limits, ShipmentLimits.defaults());
@@ -39,7 +39,7 @@ public record OperatorShipmentConfiguration(
         features = features == null ? Set.of() : Set.copyOf(features);
     }
 
-    public OperatorShipmentConfiguration(final ShipmentValidationRules validationRules,
+    public TenantShipmentConfiguration(final ShipmentValidationRules validationRules,
                                          final ShipmentLabelSettings labelSettings,
                                          final ShipmentLimits limits,
                                          final ShipmentWorkflowSettings workflowSettings,
@@ -51,7 +51,7 @@ public record OperatorShipmentConfiguration(
                 paymentsEnabled, features, false);
     }
 
-    public OperatorShipmentConfiguration(final ShipmentValidationRules validationRules,
+    public TenantShipmentConfiguration(final ShipmentValidationRules validationRules,
                                          final ShipmentLabelSettings labelSettings,
                                          final ShipmentLimits limits,
                                          final ShipmentWorkflowSettings workflowSettings,
@@ -62,7 +62,7 @@ public record OperatorShipmentConfiguration(
                 paymentsEnabled, null);
     }
 
-    public OperatorShipmentConfiguration(final ShipmentValidationRules validationRules,
+    public TenantShipmentConfiguration(final ShipmentValidationRules validationRules,
                                          final ShipmentLabelSettings labelSettings,
                                          final ShipmentLimits limits,
                                          final ShipmentWorkflowSettings workflowSettings,
@@ -72,7 +72,7 @@ public record OperatorShipmentConfiguration(
                 false);
     }
 
-    public static OperatorShipmentConfiguration defaults() {
+    public static TenantShipmentConfiguration defaults() {
         return DEFAULT;
     }
 }

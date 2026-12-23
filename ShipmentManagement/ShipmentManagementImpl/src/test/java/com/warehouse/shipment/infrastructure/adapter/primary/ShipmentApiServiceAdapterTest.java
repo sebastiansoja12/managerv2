@@ -177,17 +177,17 @@ class ShipmentApiServiceAdapterTest {
     }
 
     @Test
-    void shouldReturnPaymentReferenceOfShipmentOperator() {
+    void shouldReturnPaymentReferenceOfShipmentTenant() {
         final TrackingNumber trackingNumber = new TrackingNumber("TRK-PAY");
         final Shipment shipment = Shipment.rehydrate(new ShipmentId(1L), null, null, ShipmentStatus.CREATED, null,
                 null, null, null, null, false, false, null, trackingNumber, null, null, null, null, null, null, null,
                 null, null, null, null, null, PaymentState.UNPAID, new PriceQuoteId(20L), new BillingCustomerId(55L), false, null);
-        when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.of(TenantId.of(10L)));
+        when(shipmentPort.findTenant(trackingNumber)).thenReturn(Optional.of(TenantId.of(10L)));
         when(shipmentPort.loadShipment(trackingNumber)).thenReturn(new ShipmentResult(shipment.snapshot()));
 
         final ShipmentPaymentReferenceDto reference = adapter.findPaymentReference(trackingNumber).orElseThrow();
 
-        assertEquals(TenantId.of(10L), reference.operatorId());
+        assertEquals(TenantId.of(10L), reference.tenantId());
         assertEquals(PaymentStateDto.UNPAID, reference.paymentState());
         assertEquals(new PriceQuoteId(20L), reference.priceQuoteId());
         assertEquals(new BillingCustomerId(55L), reference.billingCustomerId());
@@ -199,7 +199,7 @@ class ShipmentApiServiceAdapterTest {
         final Shipment shipment = Shipment.rehydrate(new ShipmentId(1L), null, null, ShipmentStatus.CREATED, null,
                 null, null, null, null, false, false, null, trackingNumber, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null, false, null);
-        when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.of(TenantId.of(10L)));
+        when(shipmentPort.findTenant(trackingNumber)).thenReturn(Optional.of(TenantId.of(10L)));
         when(shipmentPort.loadShipment(trackingNumber)).thenReturn(new ShipmentResult(shipment.snapshot()));
 
         final ShipmentPaymentReferenceDto reference = adapter.findPaymentReference(trackingNumber).orElseThrow();
@@ -211,7 +211,7 @@ class ShipmentApiServiceAdapterTest {
     @Test
     void shouldReturnNoPaymentReferenceWhenShipmentDoesNotExist() {
         final TrackingNumber trackingNumber = new TrackingNumber("UNKNOWN");
-        when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.empty());
+        when(shipmentPort.findTenant(trackingNumber)).thenReturn(Optional.empty());
 
         assertTrue(adapter.findPaymentReference(trackingNumber).isEmpty());
     }
@@ -219,13 +219,13 @@ class ShipmentApiServiceAdapterTest {
     @Test
     void shouldReturnEmptyRerouteDetailsWhenShipmentDoesNotExist() {
         final TrackingNumber trackingNumber = new TrackingNumber("UNKNOWN");
-        when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.empty());
+        when(shipmentPort.findTenant(trackingNumber)).thenReturn(Optional.empty());
 
         assertTrue(adapter.getShipmentForReroute(trackingNumber).isEmpty());
     }
 
     @Test
-    void shouldNotFindShipmentForReturnRequestOutsideTheOperator() {
+    void shouldNotFindShipmentForReturnRequestOutsideTheTenant() {
         final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
         when(shipmentPort.findForReturnRequest(trackingNumber)).thenReturn(Optional.empty());
 
@@ -233,7 +233,7 @@ class ShipmentApiServiceAdapterTest {
     }
 
     @Test
-    void shouldFindShipmentForReturnRequestInTheOperatorContext() {
+    void shouldFindShipmentForReturnRequestInTheTenantContext() {
         final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
         final Shipment shipment = ShipmentFixture.builder()
                 .shipmentId(new ShipmentId(5L))
@@ -253,7 +253,7 @@ class ShipmentApiServiceAdapterTest {
                 .orElseThrow();
 
         assertEquals(new TenantId(7L), searchedAs.get());
-        verify(shipmentPort, never()).findOperator(trackingNumber);
+        verify(shipmentPort, never()).findTenant(trackingNumber);
         assertEquals(new ShipmentId(5L), details.shipmentId());
         assertEquals(ShipmentStatus.DELIVERY, details.status());
         assertEquals("anna@x.pl", details.recipient().email());

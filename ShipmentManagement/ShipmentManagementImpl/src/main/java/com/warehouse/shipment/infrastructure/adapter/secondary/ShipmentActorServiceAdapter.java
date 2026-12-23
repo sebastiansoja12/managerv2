@@ -15,19 +15,19 @@ import java.util.Set;
 @Component
 public class ShipmentActorServiceAdapter implements ShipmentActorServicePort {
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final UserApiService userApiService;
 
-    public ShipmentActorServiceAdapter(final TenantContextProvider operatorContextProvider,
+    public ShipmentActorServiceAdapter(final TenantContextProvider tenantContextProvider,
                                        final UserApiService userApiService) {
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.userApiService = userApiService;
     }
 
     @Override
     public UserId currentUserId() {
-        return operatorContextProvider.currentUserId();
+        return tenantContextProvider.currentUserId();
     }
 
     @Override

@@ -53,10 +53,10 @@ public class ReturningConfiguration implements WebMvcConfigurer {
     public ReturnProcessingPort returnProcessingPort(
             final ShipmentServicePort shipmentServicePort,
             final ReturnConsumedEventServicePort consumedEventServicePort,
-            final TenantContext operatorContext,
+            final TenantContext tenantContext,
             final TransactionTemplate transactionTemplate) {
         return new ReturnProcessingPortImpl(
-                shipmentServicePort, consumedEventServicePort, operatorContext, transactionTemplate);
+                shipmentServicePort, consumedEventServicePort, tenantContext, transactionTemplate);
     }
 
     @Override

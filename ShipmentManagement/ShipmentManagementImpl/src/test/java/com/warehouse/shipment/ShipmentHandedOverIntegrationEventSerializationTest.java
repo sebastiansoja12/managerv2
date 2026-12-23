@@ -50,14 +50,14 @@ class ShipmentHandedOverIntegrationEventSerializationTest {
     private final OutboxEventRepository outboxEventRepository = mock(OutboxEventRepository.class);
 
     @Test
-    void shouldCarryOnlySignatureIdAndOperatorContextThroughOutbox() {
+    void shouldCarryOnlySignatureIdAndTenantContextThroughOutbox() {
         publish(new ShipmentHandedOverIntegrationEvent(new ShipmentId(1L), new SignatureId(55L),
                 new HandoverReceiptData(HandoverPlace.NEIGHBOUR, "Ewa Sąsiadka", "nr 5"), HANDED_OVER_AT));
 
         final OutboxEvent stored = stored();
         assertThat(stored.getTopic()).isEqualTo("shipment.handed-over");
         assertThat(stored.getMessageKey()).isEqualTo("1");
-        assertThat(stored.getHeaders()).containsEntry("operatorId", "7")
+        assertThat(stored.getHeaders()).containsEntry("tenantId", "7")
                 .containsEntry("userId", "3").containsEntry("departmentId", "5");
         final ShipmentHandedOverIntegrationEvent received = JsonMapper.builder().configureForJackson2().build()
                 .readValue(stored.getPayload(), ShipmentHandedOverIntegrationEvent.class);
@@ -87,10 +87,10 @@ class ShipmentHandedOverIntegrationEventSerializationTest {
     }
 
     private IntegrationEventOutboxAdapter outboxAdapter(final ObjectMapper objectMapper) {
-        final TenantContextProvider operatorContextProvider = () -> Optional.of(
+        final TenantContextProvider tenantContextProvider = () -> Optional.of(
                 new TenantDetails(new TenantId(7L), new UserId(3L), new DepartmentId(5L)));
         final TenantIntegrationEventContext eventContext = new TenantIntegrationEventContext(
-                new StaticListableBeanFactory(Map.of("operatorContextProvider", operatorContextProvider))
+                new StaticListableBeanFactory(Map.of("tenantContextProvider", tenantContextProvider))
                         .getBeanProvider(TenantContextProvider.class));
         final IntegrationEventRegistry registry = new IntegrationEventRegistry();
         registry.register(ShipmentHandedOverIntegrationEvent.class);

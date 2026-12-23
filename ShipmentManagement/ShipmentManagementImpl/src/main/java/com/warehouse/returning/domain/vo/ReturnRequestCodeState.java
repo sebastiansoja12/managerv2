@@ -7,7 +7,7 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 
 public record ReturnRequestCodeState(ReturnRequestCodeId returnRequestCodeId,
                                      ShipmentId shipmentId,
-                                     TenantId operatorId,
+                                     TenantId tenantId,
                                      ReturnRequestCodeValue value,
                                      String email,
                                      Instant createdAt,

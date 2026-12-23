@@ -2,7 +2,7 @@ package com.warehouse.shipment.domain.service;
 
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.model.Shipment;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.domain.vo.conf.ShipmentLimits;
 import com.warehouse.shipment.domain.vo.conf.ShipmentMetrics;
 
@@ -16,7 +16,7 @@ public class ShipmentStateValidatorServiceImpl implements ShipmentStateValidator
 	}
 
 	@Override
-	public Result<Void, String> validateShipmentLimitations(final OperatorShipmentConfiguration shipmentConfiguration,
+	public Result<Void, String> validateShipmentLimitations(final TenantShipmentConfiguration shipmentConfiguration,
 															final ShipmentMetrics shipmentMetrics) {
 		final ShipmentLimits shipmentLimits = shipmentConfiguration.limits();
 

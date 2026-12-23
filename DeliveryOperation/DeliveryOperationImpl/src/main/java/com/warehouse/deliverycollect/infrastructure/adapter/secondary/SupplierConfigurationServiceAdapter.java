@@ -24,25 +24,25 @@ public class SupplierConfigurationServiceAdapter implements SupplierConfiguratio
 
     private final SupplierConfigurationApiService supplierConfigurationApiService;
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final ProcessHubEventPublisher processHubEventPublisher;
 
     private final ObjectConvertToStringService objectConvertToStringService;
 
     public SupplierConfigurationServiceAdapter(final SupplierConfigurationApiService supplierConfigurationApiService,
-                                               final TenantContextProvider operatorContextProvider,
+                                               final TenantContextProvider tenantContextProvider,
                                                final ProcessHubEventPublisher processHubEventPublisher,
                                                final ObjectConvertToStringService objectConvertToStringService) {
         this.supplierConfigurationApiService = supplierConfigurationApiService;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.processHubEventPublisher = processHubEventPublisher;
         this.objectConvertToStringService = objectConvertToStringService;
     }
 
     @Override
     public PickupRequirements findPickupRequirements(final ProcessId processId) {
-        return operatorContextProvider.currentContext()
+        return tenantContextProvider.currentContext()
                 .map(TenantDetails::userId)
                 .flatMap(userId -> findConfiguration(processId, userId))
                 .map(configuration -> new PickupRequirements(

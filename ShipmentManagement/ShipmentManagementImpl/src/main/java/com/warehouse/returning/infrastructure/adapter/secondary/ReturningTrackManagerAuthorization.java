@@ -26,7 +26,7 @@ public class ReturningTrackManagerAuthorization {
         final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication instanceof UsernameTenantPasswordAuthenticationToken token
                 && ClientReturnRequester.USER_ID.equals(token.getPrincipal())) {
-            return BEARER + serviceTokenApiService.issueReturnRequestToken(token.getOperatorId(),
+            return BEARER + serviceTokenApiService.issueReturnRequestToken(token.getTenantId(),
                     token.getDepartmentId());
         }
         return BEARER + currentUserApiService.getCurrentUserAuthentication().jwtToken();

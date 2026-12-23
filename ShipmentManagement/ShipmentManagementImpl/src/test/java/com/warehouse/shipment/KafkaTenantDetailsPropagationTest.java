@@ -34,7 +34,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-class KafkaOperatorDetailsPropagationTest {
+class KafkaTenantDetailsPropagationTest {
 
     @AfterEach
     void clearSecurityContext() {
@@ -42,20 +42,20 @@ class KafkaOperatorDetailsPropagationTest {
     }
 
     @Test
-    void shouldPublishShipmentReadModelEventWithCompleteOperatorContextInHeaders() throws Exception {
+    void shouldPublishShipmentReadModelEventWithCompleteTenantContextInHeaders() throws Exception {
         final KafkaTemplate<String, String> kafkaTemplate = mock(KafkaTemplate.class);
         final ObjectMapper objectMapper = mock(ObjectMapper.class);
         final ObjectProvider<TenantContextProvider> contextProviderHolder = mock(ObjectProvider.class);
         final TenantContextProvider contextProvider = mock(TenantContextProvider.class);
         final Environment environment = mock(Environment.class);
         final CompletableFuture<SendResult<String, String>> pendingSend = new CompletableFuture<>();
-        final TenantId operatorId = TenantId.of(11L);
+        final TenantId tenantId = TenantId.of(11L);
         final UserId userId = new UserId(22L);
         final DepartmentId departmentId = new DepartmentId(33L);
 
         when(contextProviderHolder.getIfAvailable()).thenReturn(contextProvider);
         when(contextProvider.currentContext()).thenReturn(Optional.of(
-                new TenantDetails(operatorId, userId, departmentId)));
+                new TenantDetails(tenantId, userId, departmentId)));
         when(environment.resolvePlaceholders(any())).thenReturn("shipment.read-model.sync");
         when(objectMapper.writeValueAsString(any())).thenReturn("{}");
         when(kafkaTemplate.send(any(ProducerRecord.class))).thenReturn(pendingSend);
@@ -72,19 +72,19 @@ class KafkaOperatorDetailsPropagationTest {
 
         assertThat(event).isInstanceOf(TenantAwareEvent.class);
         assertThat(header(record, KafkaEventHeaders.TYPE_ID)).isEqualTo(event.getClass().getName());
-        assertThat(header(record, KafkaEventHeaders.OPERATOR_ID)).isEqualTo("11");
+        assertThat(header(record, KafkaEventHeaders.TENANT_ID)).isEqualTo("11");
         assertThat(header(record, KafkaEventHeaders.USER_ID)).isEqualTo("22");
         assertThat(header(record, KafkaEventHeaders.DEPARTMENT_ID)).isEqualTo("33");
     }
 
     @Test
-    void shouldRestoreCompleteOperatorContextBeforeHandlingKafkaRecord() {
-        final TenantContext operatorContext = new TenantContext();
+    void shouldRestoreCompleteTenantContextBeforeHandlingKafkaRecord() {
+        final TenantContext tenantContext = new TenantContext();
         final KafkaTenantContextRecordInterceptor interceptor =
-                new KafkaTenantContextRecordInterceptor(operatorContext);
+                new KafkaTenantContextRecordInterceptor(tenantContext);
         final ConsumerRecord<String, String> record = new ConsumerRecord<>(
                 "shipment.read-model.sync", 0, 0L, "shipment-1", "{}");
-        addHeader(record, KafkaEventHeaders.OPERATOR_ID, 11L);
+        addHeader(record, KafkaEventHeaders.TENANT_ID, 11L);
         addHeader(record, KafkaEventHeaders.USER_ID, 22L);
         addHeader(record, KafkaEventHeaders.DEPARTMENT_ID, 33L);
 
@@ -92,7 +92,7 @@ class KafkaOperatorDetailsPropagationTest {
 
         final UsernameTenantPasswordAuthenticationToken authentication =
                 (UsernameTenantPasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-        assertThat(authentication.getOperatorId()).isEqualTo(TenantId.of(11L));
+        assertThat(authentication.getTenantId()).isEqualTo(TenantId.of(11L));
         assertThat(authentication.getPrincipal()).isEqualTo(new UserId(22L));
         assertThat(authentication.getDepartmentId()).isEqualTo(new DepartmentId(33L));
 
@@ -101,11 +101,11 @@ class KafkaOperatorDetailsPropagationTest {
     }
 
     @Test
-    void shouldClearStaleOperatorContextWhenKafkaRecordHasNoOperatorHeader() {
-        final TenantContext operatorContext = new TenantContext();
+    void shouldClearStaleTenantContextWhenKafkaRecordHasNoTenantHeader() {
+        final TenantContext tenantContext = new TenantContext();
         final KafkaTenantContextRecordInterceptor interceptor =
-                new KafkaTenantContextRecordInterceptor(operatorContext);
-        operatorContext.assignOperator(TenantId.of(99L));
+                new KafkaTenantContextRecordInterceptor(tenantContext);
+        tenantContext.assignTenant(TenantId.of(99L));
         final ConsumerRecord<String, String> record = new ConsumerRecord<>(
                 "shipment.reroute.requested", 0, 0L, "shipment-1", "{}");
 
@@ -115,7 +115,7 @@ class KafkaOperatorDetailsPropagationTest {
     }
 
     @Test
-    void shouldRejectKafkaRecordWithUserHeaderButNoOperatorHeader() {
+    void shouldRejectKafkaRecordWithUserHeaderButNoTenantHeader() {
         final KafkaTenantContextRecordInterceptor interceptor =
                 new KafkaTenantContextRecordInterceptor(new TenantContext());
         final ConsumerRecord<String, String> record = new ConsumerRecord<>(
@@ -125,21 +125,21 @@ class KafkaOperatorDetailsPropagationTest {
         assertThatThrownBy(() -> interceptor.intercept(record, null))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("shipment.created-0@5")
-                .hasMessageContaining(KafkaEventHeaders.OPERATOR_ID);
+                .hasMessageContaining(KafkaEventHeaders.TENANT_ID);
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 
     @Test
-    void shouldRejectKafkaRecordWithMalformedOperatorHeader() {
+    void shouldRejectKafkaRecordWithMalformedTenantHeader() {
         final KafkaTenantContextRecordInterceptor interceptor =
                 new KafkaTenantContextRecordInterceptor(new TenantContext());
         final ConsumerRecord<String, String> record = new ConsumerRecord<>(
                 "shipment.created", 0, 5L, "shipment-1", "{}");
-        record.headers().add(KafkaEventHeaders.OPERATOR_ID, "abc".getBytes(StandardCharsets.UTF_8));
+        record.headers().add(KafkaEventHeaders.TENANT_ID, "abc".getBytes(StandardCharsets.UTF_8));
 
         assertThatThrownBy(() -> interceptor.intercept(record, null))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("invalid " + KafkaEventHeaders.OPERATOR_ID)
+                .hasMessageContaining("invalid " + KafkaEventHeaders.TENANT_ID)
                 .hasMessageContaining("abc");
     }
 

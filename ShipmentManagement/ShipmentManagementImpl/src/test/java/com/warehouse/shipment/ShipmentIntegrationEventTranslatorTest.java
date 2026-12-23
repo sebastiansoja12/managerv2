@@ -62,7 +62,7 @@ import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentEventDataMapper;
 
 class ShipmentIntegrationEventTranslatorTest {
@@ -70,7 +70,7 @@ class ShipmentIntegrationEventTranslatorTest {
     private final List<IntegrationEvent> published = new ArrayList<>();
     private final Shipment shipment = DataTestCreator.shipment();
     private final ShipmentConfigurationPort shipmentConfigurationPort = mock(ShipmentConfigurationPort.class);
-    private final TenantContextProvider operatorContextProvider = () -> Optional.of(
+    private final TenantContextProvider tenantContextProvider = () -> Optional.of(
             new TenantDetails(new TenantId(7L), new UserId(3L), new DepartmentId(5L)));
 
     private DomainEventTranslationBridge bridge;
@@ -78,11 +78,11 @@ class ShipmentIntegrationEventTranslatorTest {
     @BeforeEach
     void setUp() {
         final IntegrationEventTranslationRegistry registry = new IntegrationEventTranslationRegistry();
-        when(this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration())
-                .thenReturn(OperatorShipmentConfiguration.defaults());
+        when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration())
+                .thenReturn(TenantShipmentConfiguration.defaults());
         registry.postProcessAfterInitialization(
                 new ShipmentIntegrationEventTranslator(new ShipmentEventDataMapper(), this.shipmentConfigurationPort,
-                        this.operatorContextProvider), "shipmentTranslator");
+                        this.tenantContextProvider), "shipmentTranslator");
         this.bridge = new DomainEventTranslationBridge(registry, this.published::add);
     }
 
@@ -208,7 +208,7 @@ class ShipmentIntegrationEventTranslatorTest {
         assertThat(request.requestId()).isNotNull();
         assertEquals(this.shipment.getShipmentId(), request.shipmentId());
         assertEquals(this.shipment.snapshot().trackingNumber(), request.trackingNumber());
-        assertEquals(new TenantId(7L), request.operatorId());
+        assertEquals(new TenantId(7L), request.tenantId());
         assertEquals("test@test.pl", request.recipientEmail());
         assertEquals("test", request.recipientFirstName());
         assertEquals("DE", request.recipientCountryCode());
@@ -265,7 +265,7 @@ class ShipmentIntegrationEventTranslatorTest {
 
     @Test
     void shouldPublishOnlyOriginalEventsWhenConfigurationCannotBeRead() {
-        when(this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration())
+        when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration())
                 .thenThrow(new IllegalStateException("recipient@example.com"));
 
         this.bridge.onDomainEvent(new ShipmentSentOutForDelivery(this.shipment.snapshot(), this.shipment.snapshot(),
@@ -275,7 +275,7 @@ class ShipmentIntegrationEventTranslatorTest {
     }
 
     @Test
-    void shouldPublishOnlyOriginalEventsWhenOperatorContextIsMissing() {
+    void shouldPublishOnlyOriginalEventsWhenTenantContextIsMissing() {
         requireHandoverToken();
         final TenantContextProvider missingContext = Optional::empty;
         final IntegrationEventTranslationRegistry registry = new IntegrationEventTranslationRegistry();
@@ -290,9 +290,9 @@ class ShipmentIntegrationEventTranslatorTest {
     }
 
     private void requireHandoverToken() {
-        final OperatorShipmentConfiguration defaults = OperatorShipmentConfiguration.defaults();
-        when(this.shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration())
-                .thenReturn(new OperatorShipmentConfiguration(defaults.validationRules(), defaults.labelSettings(),
+        final TenantShipmentConfiguration defaults = TenantShipmentConfiguration.defaults();
+        when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration())
+                .thenReturn(new TenantShipmentConfiguration(defaults.validationRules(), defaults.labelSettings(),
                         defaults.limits(), defaults.workflowSettings(), defaults.trackingNumberRule(),
                         defaults.notificationSettings(), false, defaults.features(), true));
     }

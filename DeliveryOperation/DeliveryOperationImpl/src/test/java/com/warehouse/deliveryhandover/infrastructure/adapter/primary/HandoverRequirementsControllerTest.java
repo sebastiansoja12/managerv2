@@ -17,19 +17,19 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.deliveryhandover.application.port.primary.HandoverRequirementsPort;
 import com.warehouse.deliveryhandover.application.port.primary.HandoverRequirementsPortImpl;
-import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.deliveryhandover.application.port.secondary.TenantConfigurationServicePort;
 
 class HandoverRequirementsControllerTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void shouldAnswerWhetherHandoverTokenIsRequired(final boolean required) throws Exception {
-        final OperatorConfigurationServicePort operatorConfigurationServicePort =
-                mock(OperatorConfigurationServicePort.class);
-        when(operatorConfigurationServicePort.getReceiverPolicy())
+        final TenantConfigurationServicePort tenantConfigurationServicePort =
+                mock(TenantConfigurationServicePort.class);
+        when(tenantConfigurationServicePort.getReceiverPolicy())
                 .thenReturn(new ReceiverPolicy(required, !required, required));
         final HandoverRequirementsPort handoverRequirementsPort =
-                new HandoverRequirementsPortImpl(operatorConfigurationServicePort);
+                new HandoverRequirementsPortImpl(tenantConfigurationServicePort);
         final MockMvc mockMvc = MockMvcBuilders
                 .standaloneSetup(new HandoverRequirementsController(handoverRequirementsPort)).build();
 

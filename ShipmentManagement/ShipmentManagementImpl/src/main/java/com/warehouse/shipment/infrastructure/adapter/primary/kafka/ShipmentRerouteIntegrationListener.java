@@ -20,14 +20,14 @@ public class ShipmentRerouteIntegrationListener {
 
     private final ShipmentPort shipmentPort;
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     private final ShipmentRerouteEventMapper mapper;
 
     public ShipmentRerouteIntegrationListener(final ShipmentPort shipmentPort,
-                                              final TenantContext operatorContext) {
+                                              final TenantContext tenantContext) {
         this.shipmentPort = shipmentPort;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
         this.mapper = new ShipmentRerouteEventMapper();
     }
 
@@ -41,7 +41,7 @@ public class ShipmentRerouteIntegrationListener {
         }
 
         try {
-            operatorContext.runAs(context.operatorId(), null, null, () -> shipmentPort.reroute(mapper.map(event)));
+            tenantContext.runAs(context.tenantId(), null, null, () -> shipmentPort.reroute(mapper.map(event)));
         } catch (final ShipmentModificationException | ShipmentRequestRejectedException exception) {
             log.warn("Reroute skipped, shipment {} cannot be rerouted: {}", event.trackingNumber(), exception.getMessage());
             return;

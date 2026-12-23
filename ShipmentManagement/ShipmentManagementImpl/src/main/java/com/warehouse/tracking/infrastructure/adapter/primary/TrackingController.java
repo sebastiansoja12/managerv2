@@ -28,7 +28,7 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/tracking")
 @AccessUserControl
-@PreAuthorize("@operatorFeaturePolicy.isEnabled('TRACKING')")
+@PreAuthorize("@tenantFeaturePolicy.isEnabled('TRACKING')")
 public class TrackingController {
 
     private final TrackingPort trackingPort;

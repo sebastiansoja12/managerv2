@@ -38,15 +38,15 @@ class SupplierConfigurationServiceAdapterTest {
 
     private final SupplierConfigurationApiService supplierConfigurationApiService =
             mock(SupplierConfigurationApiService.class);
-    private final TenantContextProvider operatorContextProvider = mock(TenantContextProvider.class);
+    private final TenantContextProvider tenantContextProvider = mock(TenantContextProvider.class);
     private final ProcessHubEventPublisher processHubEventPublisher = mock(ProcessHubEventPublisher.class);
     private final SupplierConfigurationServiceAdapter adapter = new SupplierConfigurationServiceAdapter(
-            supplierConfigurationApiService, operatorContextProvider, processHubEventPublisher,
+            supplierConfigurationApiService, tenantContextProvider, processHubEventPublisher,
             new ObjectConvertToStringService());
 
     @BeforeEach
     void setUp() {
-        when(operatorContextProvider.currentContext())
+        when(tenantContextProvider.currentContext())
                 .thenReturn(Optional.of(new TenantDetails(null, USER_ID, null)));
     }
 
@@ -94,7 +94,7 @@ class SupplierConfigurationServiceAdapterTest {
 
     @Test
     void shouldNotAskForConfigurationWithoutLoggedUser() {
-        when(operatorContextProvider.currentContext()).thenReturn(Optional.empty());
+        when(tenantContextProvider.currentContext()).thenReturn(Optional.empty());
 
         assertThat(adapter.findPickupRequirements(PROCESS_ID)).isEqualTo(new PickupRequirements(false, false));
 

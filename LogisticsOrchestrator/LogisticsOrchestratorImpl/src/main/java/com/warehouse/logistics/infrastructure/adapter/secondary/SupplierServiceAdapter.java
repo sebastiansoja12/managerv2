@@ -12,17 +12,17 @@ public class SupplierServiceAdapter implements SupplierServicePort {
 
     private final SupplierApiService supplierApiService;
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     public SupplierServiceAdapter(final SupplierApiService supplierApiService,
-                                  final TenantContextProvider operatorContextProvider) {
+                                  final TenantContextProvider tenantContextProvider) {
         this.supplierApiService = supplierApiService;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
     public Optional<SupplierAssignment> findCurrentSupplier() {
-        return operatorContextProvider.currentContext()
+        return tenantContextProvider.currentContext()
                 .map(TenantDetails::userId)
                 .flatMap(supplierApiService::findProfileByUserId)
                 .map(profile -> new SupplierAssignment(profile.supplierId(), profile.vehicleId()));

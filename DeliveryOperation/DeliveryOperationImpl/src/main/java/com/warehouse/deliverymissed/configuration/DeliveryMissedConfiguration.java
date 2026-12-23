@@ -72,10 +72,10 @@ public class DeliveryMissedConfiguration {
 	@Bean("deliveryMissed.supplierConfigurationServicePort")
 	public SupplierConfigurationServicePort supplierConfigurationServicePort(
 			final SupplierConfigurationApiService supplierConfigurationApiService,
-			final TenantContextProvider operatorContextProvider,
+			final TenantContextProvider tenantContextProvider,
 			final ProcessHubEventPublisher processHubEventPublisher,
 			final ObjectConvertToStringService objectConvertToStringService) {
-		return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, operatorContextProvider,
+		return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, tenantContextProvider,
 				processHubEventPublisher, objectConvertToStringService);
 	}
 }

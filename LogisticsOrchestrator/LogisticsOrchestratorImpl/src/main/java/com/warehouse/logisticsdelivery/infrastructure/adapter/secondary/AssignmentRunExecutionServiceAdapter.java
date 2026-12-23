@@ -18,27 +18,27 @@ public class AssignmentRunExecutionServiceAdapter implements AssignmentRunExecut
 
     private final TaskExecutor taskExecutor;
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final ObjectProvider<DepartmentAssignmentPort> departmentAssignmentPort;
 
     public AssignmentRunExecutionServiceAdapter(final TaskExecutor taskExecutor,
-                                                final TenantContext operatorContext,
-                                                final TenantContextProvider operatorContextProvider,
+                                                final TenantContext tenantContext,
+                                                final TenantContextProvider tenantContextProvider,
                                                 final ObjectProvider<DepartmentAssignmentPort> departmentAssignmentPort) {
         this.taskExecutor = taskExecutor;
-        this.operatorContext = operatorContext;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContext = tenantContext;
+        this.tenantContextProvider = tenantContextProvider;
         this.departmentAssignmentPort = departmentAssignmentPort;
     }
 
     @Override
     public void submit(final DepartmentAssignmentRunId runId) {
-        final TenantId operatorId = this.operatorContextProvider.currentOperatorId();
+        final TenantId tenantId = this.tenantContextProvider.currentTenantId();
         try {
-            this.taskExecutor.execute(() -> this.operatorContext.runAs(operatorId,
+            this.taskExecutor.execute(() -> this.tenantContext.runAs(tenantId,
                     () -> this.departmentAssignmentPort.getObject().process(runId)));
         } catch (final TaskRejectedException exception) {
             log.warn("Department assignment run {} was rejected by the executor; the recovery job will re-dispatch it",

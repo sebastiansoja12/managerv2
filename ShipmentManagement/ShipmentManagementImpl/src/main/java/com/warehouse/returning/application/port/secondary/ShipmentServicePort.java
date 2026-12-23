@@ -13,7 +13,7 @@ public interface ShipmentServicePort {
 
     ReturnableShipment getShipment(final TrackingNumber trackingNumber);
 
-    Optional<ReturnRequestShipment> findForReturnRequest(final TenantId operatorId,
+    Optional<ReturnRequestShipment> findForReturnRequest(final TenantId tenantId,
                                                          final TrackingNumber trackingNumber);
 
     void markReturned(final ShipmentId shipmentId);

@@ -33,7 +33,7 @@ import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToke
 import com.warehouse.returning.application.port.primary.command.ConfirmReturnRequestCommand;
 import com.warehouse.returning.application.port.primary.command.RequestReturnCodeCommand;
 import com.warehouse.returning.application.port.primary.result.ClientReturnCreated;
-import com.warehouse.returning.application.port.secondary.OperatorReturnsServicePort;
+import com.warehouse.returning.application.port.secondary.TenantReturnsServicePort;
 import com.warehouse.returning.application.port.secondary.ReturnRequestCodeRepository;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.returning.domain.event.ClientReturnRegistered;
@@ -63,7 +63,7 @@ import com.warehouse.returning.domain.vo.ReturnToken;
 class ClientReturnRequestPortImplTest {
 
     private static final Instant NOW = Instant.parse("2026-12-09T10:00:00Z");
-    private static final TenantId OPERATOR = new TenantId(7L);
+    private static final TenantId TENANT = new TenantId(7L);
     private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("MGR-RET-1");
     private static final ShipmentId SHIPMENT_ID = new ShipmentId(5L);
     private static final ShipmentId RETURN_SHIPMENT_ID = new ShipmentId(6L);
@@ -73,7 +73,7 @@ class ClientReturnRequestPortImplTest {
             new ReturnRequestCodePolicy(Duration.ofMinutes(15), 5, 3, Duration.ofMinutes(30));
 
     private final ShipmentServicePort shipments = mock(ShipmentServicePort.class);
-    private final OperatorReturnsServicePort operatorReturns = mock(OperatorReturnsServicePort.class);
+    private final TenantReturnsServicePort tenantReturns = mock(TenantReturnsServicePort.class);
     private final ReturnRequestCodeRepository codes = mock(ReturnRequestCodeRepository.class);
     private final DomainEventPublisher events = mock(DomainEventPublisher.class);
     private final ReturnCreationService returnCreation = mock(ReturnCreationService.class);
@@ -85,7 +85,7 @@ class ClientReturnRequestPortImplTest {
                     return CODE;
                 }
             });
-    private final ClientReturnRequestPortImpl port = new ClientReturnRequestPortImpl(shipments, operatorReturns,
+    private final ClientReturnRequestPortImpl port = new ClientReturnRequestPortImpl(shipments, tenantReturns,
             codes, new ReturnRequestCodeIssuer(codes, factory, POLICY, events, clock),
             new ClientReturnRegistrar(new ReturnRequestCodeRedeemer(codes, POLICY), returnCreation, shipments, events,
                     clock),
@@ -93,10 +93,10 @@ class ClientReturnRequestPortImplTest {
 
     @Test
     void shouldSendCodeToRecipientEmailOnFile() {
-        givenOperatorAcceptsReturns();
+        givenTenantAcceptsReturns();
         givenShipment(ShipmentStatus.DELIVERY);
 
-        port.requestCode(new RequestReturnCodeCommand(OPERATOR, TRACKING_NUMBER, " JAN@x.pl "));
+        port.requestCode(new RequestReturnCodeCommand(TENANT, TRACKING_NUMBER, " JAN@x.pl "));
 
         final ArgumentCaptor<ReturnRequestCode> code = ArgumentCaptor.forClass(ReturnRequestCode.class);
         verify(codes).save(code.capture());
@@ -108,71 +108,71 @@ class ClientReturnRequestPortImplTest {
 
     @Test
     void shouldRevokeActiveCodeBeforeIssuingNewOne() {
-        givenOperatorAcceptsReturns();
+        givenTenantAcceptsReturns();
         givenShipment(ShipmentStatus.DELIVERY);
-        final ReturnRequestCode previous = factory.issue(shipment(ShipmentStatus.DELIVERY), OPERATOR);
+        final ReturnRequestCode previous = factory.issue(shipment(ShipmentStatus.DELIVERY), TENANT);
         when(codes.findActive(SHIPMENT_ID, NOW)).thenReturn(Optional.of(previous));
 
-        port.requestCode(new RequestReturnCodeCommand(OPERATOR, TRACKING_NUMBER, "jan@x.pl"));
+        port.requestCode(new RequestReturnCodeCommand(TENANT, TRACKING_NUMBER, "jan@x.pl"));
 
         assertThat(previous.isActive(NOW)).isFalse();
         verify(codes).save(previous);
     }
 
     @Test
-    void shouldNotSendCodeForShipmentOfAnotherOperator() {
-        givenOperatorAcceptsReturns();
-        when(shipments.findForReturnRequest(OPERATOR, TRACKING_NUMBER)).thenReturn(Optional.empty());
+    void shouldNotSendCodeForShipmentOfAnotherTenant() {
+        givenTenantAcceptsReturns();
+        when(shipments.findForReturnRequest(TENANT, TRACKING_NUMBER)).thenReturn(Optional.empty());
 
-        port.requestCode(new RequestReturnCodeCommand(OPERATOR, TRACKING_NUMBER, "jan@x.pl"));
+        port.requestCode(new RequestReturnCodeCommand(TENANT, TRACKING_NUMBER, "jan@x.pl"));
 
         verifyNoInteractions(events, codes);
     }
 
     @Test
     void shouldNotSendCodeWhenEmailDoesNotMatch() {
-        givenOperatorAcceptsReturns();
+        givenTenantAcceptsReturns();
         givenShipment(ShipmentStatus.DELIVERY);
 
-        port.requestCode(new RequestReturnCodeCommand(OPERATOR, TRACKING_NUMBER, "someone@else.pl"));
+        port.requestCode(new RequestReturnCodeCommand(TENANT, TRACKING_NUMBER, "someone@else.pl"));
 
         verifyNoInteractions(events, codes);
     }
 
     @Test
-    void shouldNotSendCodeWhenOperatorDisabledReturns() {
-        when(operatorReturns.acceptsReturns(OPERATOR)).thenReturn(false);
+    void shouldNotSendCodeWhenTenantDisabledReturns() {
+        when(tenantReturns.acceptsReturns(TENANT)).thenReturn(false);
 
-        port.requestCode(new RequestReturnCodeCommand(OPERATOR, TRACKING_NUMBER, "jan@x.pl"));
+        port.requestCode(new RequestReturnCodeCommand(TENANT, TRACKING_NUMBER, "jan@x.pl"));
 
         verifyNoInteractions(shipments, events, codes);
     }
 
     @Test
     void shouldNotSendCodeForNonReturnableShipment() {
-        givenOperatorAcceptsReturns();
+        givenTenantAcceptsReturns();
         givenShipment(ShipmentStatus.SENT);
 
-        port.requestCode(new RequestReturnCodeCommand(OPERATOR, TRACKING_NUMBER, "jan@x.pl"));
+        port.requestCode(new RequestReturnCodeCommand(TENANT, TRACKING_NUMBER, "jan@x.pl"));
 
         verifyNoInteractions(events, codes);
     }
 
     @Test
     void shouldRejectCodeRequestsOverLimit() {
-        givenOperatorAcceptsReturns();
+        givenTenantAcceptsReturns();
         givenShipment(ShipmentStatus.DELIVERY);
         when(codes.countIssuedSince(SHIPMENT_ID, NOW.minus(Duration.ofMinutes(30)))).thenReturn(3L);
 
-        assertThatThrownBy(() -> port.requestCode(new RequestReturnCodeCommand(OPERATOR, TRACKING_NUMBER, "jan@x.pl")))
+        assertThatThrownBy(() -> port.requestCode(new RequestReturnCodeCommand(TENANT, TRACKING_NUMBER, "jan@x.pl")))
                 .isInstanceOf(ReturnRequestCodeRequestsExceededException.class);
         verifyNoInteractions(events);
     }
 
     @Test
-    void shouldCreateReturnInOperatorContextAndMailToken() {
+    void shouldCreateReturnInTenantContextAndMailToken() {
         givenShipment(ShipmentStatus.DELIVERY);
-        final ReturnRequestCode code = factory.issue(shipment(ShipmentStatus.DELIVERY), OPERATOR);
+        final ReturnRequestCode code = factory.issue(shipment(ShipmentStatus.DELIVERY), TENANT);
         when(codes.findActive(SHIPMENT_ID, NOW)).thenReturn(Optional.of(code));
         final AtomicReference<UsernameTenantPasswordAuthenticationToken> authentication = new AtomicReference<>();
         when(returnCreation.create(any(), eq(DESTINATION), eq(ClientReturnRequester.USER_ID),
@@ -186,11 +186,11 @@ class ClientReturnRequestPortImplTest {
                 new TrackingNumber("MGR-RET-2"), ShipmentStatus.CREATED, SHIPMENT_ID));
 
         final ClientReturnCreated created = port.confirm(
-                new ConfirmReturnRequestCommand(OPERATOR, TRACKING_NUMBER, CODE, ReasonCode.DAMAGED));
+                new ConfirmReturnRequestCommand(TENANT, TRACKING_NUMBER, CODE, ReasonCode.DAMAGED));
 
         assertThat(created).isEqualTo(new ClientReturnCreated(TRACKING_NUMBER, new TrackingNumber("MGR-RET-2"),
                 new ReturnToken("ABC123")));
-        assertThat(authentication.get().getOperatorId()).isEqualTo(OPERATOR);
+        assertThat(authentication.get().getTenantId()).isEqualTo(TENANT);
         assertThat(authentication.get().getPrincipal()).isEqualTo(ClientReturnRequester.USER_ID);
         assertThat(authentication.get().getDepartmentId()).isEqualTo(DESTINATION);
         assertThat(code.isActive(NOW)).isFalse();
@@ -201,13 +201,13 @@ class ClientReturnRequestPortImplTest {
     @Test
     void shouldNotPublishWhenReturnCannotBeCreated() {
         givenShipment(ShipmentStatus.DELIVERY);
-        final ReturnRequestCode code = factory.issue(shipment(ShipmentStatus.DELIVERY), OPERATOR);
+        final ReturnRequestCode code = factory.issue(shipment(ShipmentStatus.DELIVERY), TENANT);
         when(codes.findActive(SHIPMENT_ID, NOW)).thenReturn(Optional.of(code));
         when(returnCreation.create(any(), any(), any(), any(), any()))
                 .thenThrow(new IllegalStateException("RTM unavailable"));
 
         assertThatThrownBy(() -> port.confirm(
-                new ConfirmReturnRequestCommand(OPERATOR, TRACKING_NUMBER, CODE, ReasonCode.NO_LONGER_NEEDED)))
+                new ConfirmReturnRequestCommand(TENANT, TRACKING_NUMBER, CODE, ReasonCode.NO_LONGER_NEEDED)))
                 .isInstanceOf(IllegalStateException.class);
         verifyNoInteractions(events);
     }
@@ -215,10 +215,10 @@ class ClientReturnRequestPortImplTest {
     @Test
     void shouldSaveFailedAttemptForWrongCode() {
         givenShipment(ShipmentStatus.DELIVERY);
-        final ReturnRequestCode code = factory.issue(shipment(ShipmentStatus.DELIVERY), OPERATOR);
+        final ReturnRequestCode code = factory.issue(shipment(ShipmentStatus.DELIVERY), TENANT);
         when(codes.findActive(SHIPMENT_ID, NOW)).thenReturn(Optional.of(code));
 
-        assertThatThrownBy(() -> port.confirm(new ConfirmReturnRequestCommand(OPERATOR, TRACKING_NUMBER,
+        assertThatThrownBy(() -> port.confirm(new ConfirmReturnRequestCommand(TENANT, TRACKING_NUMBER,
                 new ReturnRequestCodeValue("000000"), ReasonCode.NO_LONGER_NEEDED)))
                 .isInstanceOf(ReturnRequestCodeInvalidException.class);
         assertThat(code.state().failedAttempts()).isEqualTo(1);
@@ -232,17 +232,17 @@ class ClientReturnRequestPortImplTest {
         when(codes.findActive(SHIPMENT_ID, NOW)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> port.confirm(
-                new ConfirmReturnRequestCommand(OPERATOR, TRACKING_NUMBER, CODE, ReasonCode.NO_LONGER_NEEDED)))
+                new ConfirmReturnRequestCommand(TENANT, TRACKING_NUMBER, CODE, ReasonCode.NO_LONGER_NEEDED)))
                 .isInstanceOf(ReturnRequestCodeExpiredException.class);
         verifyNoInteractions(returnCreation);
     }
 
     @Test
     void shouldRejectConfirmationForUnknownShipment() {
-        when(shipments.findForReturnRequest(OPERATOR, TRACKING_NUMBER)).thenReturn(Optional.empty());
+        when(shipments.findForReturnRequest(TENANT, TRACKING_NUMBER)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> port.confirm(
-                new ConfirmReturnRequestCommand(OPERATOR, TRACKING_NUMBER, CODE, ReasonCode.NO_LONGER_NEEDED)))
+                new ConfirmReturnRequestCommand(TENANT, TRACKING_NUMBER, CODE, ReasonCode.NO_LONGER_NEEDED)))
                 .isInstanceOf(ReturnRequestCodeInvalidException.class);
     }
 
@@ -251,17 +251,17 @@ class ClientReturnRequestPortImplTest {
         givenShipment(ShipmentStatus.RETURN);
 
         assertThatThrownBy(() -> port.confirm(
-                new ConfirmReturnRequestCommand(OPERATOR, TRACKING_NUMBER, CODE, ReasonCode.NO_LONGER_NEEDED)))
+                new ConfirmReturnRequestCommand(TENANT, TRACKING_NUMBER, CODE, ReasonCode.NO_LONGER_NEEDED)))
                 .isInstanceOf(ReturnRequestAlreadyRegisteredException.class);
         verifyNoInteractions(returnCreation);
     }
 
-    private void givenOperatorAcceptsReturns() {
-        when(operatorReturns.acceptsReturns(OPERATOR)).thenReturn(true);
+    private void givenTenantAcceptsReturns() {
+        when(tenantReturns.acceptsReturns(TENANT)).thenReturn(true);
     }
 
     private void givenShipment(final ShipmentStatus status) {
-        when(shipments.findForReturnRequest(OPERATOR, TRACKING_NUMBER)).thenReturn(Optional.of(shipment(status)));
+        when(shipments.findForReturnRequest(TENANT, TRACKING_NUMBER)).thenReturn(Optional.of(shipment(status)));
     }
 
     private static ReturnRequestShipment shipment(final ShipmentStatus status) {

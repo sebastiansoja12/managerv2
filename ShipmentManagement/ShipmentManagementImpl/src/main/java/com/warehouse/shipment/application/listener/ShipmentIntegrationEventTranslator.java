@@ -40,14 +40,14 @@ public class ShipmentIntegrationEventTranslator {
     private final ShipmentEventDataMapperPort shipmentEventDataMapper;
 
     private final ShipmentConfigurationPort shipmentConfigurationPort;
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     public ShipmentIntegrationEventTranslator(final ShipmentEventDataMapperPort shipmentEventDataMapper,
                                               final ShipmentConfigurationPort shipmentConfigurationPort,
-                                              final TenantContextProvider operatorContextProvider) {
+                                              final TenantContextProvider tenantContextProvider) {
         this.shipmentEventDataMapper = shipmentEventDataMapper;
         this.shipmentConfigurationPort = shipmentConfigurationPort;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @IntegrationEventTranslation
@@ -102,11 +102,11 @@ public class ShipmentIntegrationEventTranslator {
                 new ShipmentOutForDeliveryIntegrationEvent(shipmentEventData)));
         try {
             final PartySnapshot recipient = shipmentEventData.recipient();
-            if (shipmentConfigurationPort.getCurrentOperatorShipmentConfiguration().handoverTokenRequired()
+            if (shipmentConfigurationPort.getCurrentTenantShipmentConfiguration().handoverTokenRequired()
                     && recipient.email() != null && !recipient.email().isBlank()) {
                 integrationEvents.add(new HandoverTokenRequestedIntegrationEvent(UUID.randomUUID(),
                         shipmentEventData.shipmentId(), shipmentEventData.trackingNumber(),
-                        operatorContextProvider.currentOperatorId(), recipient.email(), recipient.firstName(),
+                        tenantContextProvider.currentTenantId(), recipient.email(), recipient.firstName(),
                         recipient.countryCode(), event.getTimestamp()));
             }
         } catch (final RuntimeException exception) {

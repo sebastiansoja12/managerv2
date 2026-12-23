@@ -34,7 +34,7 @@ public class ReturnIntegrationListener {
         returnProcessingPort.applyProcessingStarted(new ApplyReturnProcessingStartedCommand(
                 event.eventId(), new ShipmentId(event.shipmentId().value()), returnShipmentId(event),
                 event.returnPackageId(),
-                new DepartmentId(event.departmentId().value()), new TenantId(event.operatorId().value()),
+                new DepartmentId(event.departmentId().value()), new TenantId(event.tenantId().value()),
                 event.userId() == null ? null : new UserId(event.userId().value())));
     }
 
@@ -43,7 +43,7 @@ public class ReturnIntegrationListener {
         returnProcessingPort.applyCancelled(new ApplyReturnCancelledCommand(
                 event.eventId(), new ShipmentId(event.shipmentId().value()), returnShipmentId(event),
                 event.returnPackageId(),
-                new DepartmentId(event.departmentId().value()), new TenantId(event.operatorId().value()),
+                new DepartmentId(event.departmentId().value()), new TenantId(event.tenantId().value()),
                 event.userId() == null ? null : new UserId(event.userId().value())));
     }
 
@@ -52,7 +52,7 @@ public class ReturnIntegrationListener {
         returnProcessingPort.applyCompleted(new ApplyReturnCompletedCommand(
                 event.eventId(), new ShipmentId(event.shipmentId().value()), returnShipmentId(event),
                 event.returnPackageId(),
-                new DepartmentId(event.departmentId().value()), new TenantId(event.operatorId().value()),
+                new DepartmentId(event.departmentId().value()), new TenantId(event.tenantId().value()),
                 event.userId() == null ? null : new UserId(event.userId().value())));
     }
 

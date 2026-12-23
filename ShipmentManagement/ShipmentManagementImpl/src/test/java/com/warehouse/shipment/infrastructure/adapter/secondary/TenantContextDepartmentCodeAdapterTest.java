@@ -20,19 +20,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class OperatorContextDepartmentCodeAdapterTest {
+class TenantContextDepartmentCodeAdapterTest {
 
     @Mock
-    private TenantContextProvider operatorContextProvider;
+    private TenantContextProvider tenantContextProvider;
 
     @Mock
     private DepartmentServicePort departmentServicePort;
 
     @Test
-    void shouldLoadDepartmentCodeForCurrentOperatorContext() {
+    void shouldLoadDepartmentCodeForCurrentTenantContext() {
         final DepartmentId departmentId = new DepartmentId(7L);
         final DepartmentCode departmentCode = new DepartmentCode("PO1");
-        when(operatorContextProvider.currentContext())
+        when(tenantContextProvider.currentContext())
                 .thenReturn(Optional.of(new TenantDetails(new TenantId(1L), null, departmentId)));
         when(departmentServicePort.getDepartmentCode(departmentId)).thenReturn(departmentCode);
 
@@ -43,14 +43,14 @@ class OperatorContextDepartmentCodeAdapterTest {
 
     @Test
     void shouldReturnEmptyWhenContextHasNoDepartment() {
-        when(operatorContextProvider.currentContext())
+        when(tenantContextProvider.currentContext())
                 .thenReturn(Optional.of(new TenantDetails(new TenantId(1L), null, null)));
 
         assertThat(adapter().currentDepartmentCode()).isEmpty();
         verify(departmentServicePort, never()).getDepartmentCode(any());
     }
 
-    private OperatorContextDepartmentCodeAdapter adapter() {
-        return new OperatorContextDepartmentCodeAdapter(operatorContextProvider, departmentServicePort);
+    private TenantContextDepartmentCodeAdapter adapter() {
+        return new TenantContextDepartmentCodeAdapter(tenantContextProvider, departmentServicePort);
     }
 }

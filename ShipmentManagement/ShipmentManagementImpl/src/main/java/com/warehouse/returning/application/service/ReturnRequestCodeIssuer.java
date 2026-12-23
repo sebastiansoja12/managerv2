@@ -33,7 +33,7 @@ public class ReturnRequestCodeIssuer {
         this.clock = clock;
     }
 
-    public void issue(final ReturnRequestShipment shipment, final TenantId operatorId) {
+    public void issue(final ReturnRequestShipment shipment, final TenantId tenantId) {
         final Instant now = clock.instant();
         final long issuedInWindow = returnRequestCodeRepository.countIssuedSince(shipment.shipmentId(),
                 now.minus(returnRequestCodePolicy.issueWindow()));
@@ -44,7 +44,7 @@ public class ReturnRequestCodeIssuer {
             activeCode.revoke(now);
             returnRequestCodeRepository.save(activeCode);
         });
-        final ReturnRequestCode code = returnRequestCodeFactory.issue(shipment, operatorId);
+        final ReturnRequestCode code = returnRequestCodeFactory.issue(shipment, tenantId);
         returnRequestCodeRepository.save(code);
         domainEventPublisher.publish(new ReturnRequestCodeIssued(shipment, code.state(), now));
     }

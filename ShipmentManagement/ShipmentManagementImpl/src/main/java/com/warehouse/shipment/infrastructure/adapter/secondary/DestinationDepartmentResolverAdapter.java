@@ -9,7 +9,7 @@ import com.warehouse.shipment.application.port.secondary.DestinationDepartmentRe
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.Address;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.UncoveredPostalCodePolicyDto;
 import com.warehouse.organisationstructure.deliveryarea.api.DeliveryAreaApiService;
@@ -36,7 +36,7 @@ public class DestinationDepartmentResolverAdapter implements DestinationDepartme
 
     private final DepartmentApiService departmentApiService;
 
-    private final OperatorConfigurationApiService operatorConfigurationApiService;
+    private final TenantConfigurationApiService tenantConfigurationApiService;
 
     private final DestinationDepartmentRequestMapper destinationDepartmentRequestMapper;
 
@@ -44,13 +44,13 @@ public class DestinationDepartmentResolverAdapter implements DestinationDepartme
                                                 final DeliveryAreaApiService deliveryAreaApiService,
                                                 final VoronoiService voronoiService,
                                                 final DepartmentApiService departmentApiService,
-                                                final OperatorConfigurationApiService operatorConfigurationApiService,
+                                                final TenantConfigurationApiService tenantConfigurationApiService,
                                                 final DestinationDepartmentRequestMapper destinationDepartmentRequestMapper) {
         this.geocodingCoordinatesService = geocodingCoordinatesService;
         this.deliveryAreaApiService = deliveryAreaApiService;
         this.voronoiService = voronoiService;
         this.departmentApiService = departmentApiService;
-        this.operatorConfigurationApiService = operatorConfigurationApiService;
+        this.tenantConfigurationApiService = tenantConfigurationApiService;
         this.destinationDepartmentRequestMapper = destinationDepartmentRequestMapper;
     }
 
@@ -95,8 +95,8 @@ public class DestinationDepartmentResolverAdapter implements DestinationDepartme
 
     private UncoveredPostalCodePolicyDto uncoveredPostalCodePolicy(final DepartmentId nearestDepartmentId) {
         final DepartmentConfigurationDto configuration = nearestDepartmentId == null
-                ? this.operatorConfigurationApiService.getCurrentDepartmentConfiguration()
-                : this.operatorConfigurationApiService.getDepartmentConfiguration(nearestDepartmentId);
+                ? this.tenantConfigurationApiService.getCurrentDepartmentConfiguration()
+                : this.tenantConfigurationApiService.getDepartmentConfiguration(nearestDepartmentId);
         if (configuration == null || configuration.deliveryAreaPolicy() == null
                 || configuration.deliveryAreaPolicy().uncoveredPostalCodePolicy() == null) {
             return UncoveredPostalCodePolicyDto.WARN;

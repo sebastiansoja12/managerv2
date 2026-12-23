@@ -3,12 +3,12 @@ package com.warehouse.shipment.application.service;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.ShipmentServiceProfile;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.domain.vo.conf.ShipmentMetrics;
 import com.warehouse.shipment.domain.vo.conf.ShipmentServiceLevel;
 
 public record ShipmentCandidate(ShipmentCreateCommand command,
-                                OperatorShipmentConfiguration configuration,
+                                TenantShipmentConfiguration configuration,
                                 Party sender,
                                 Party recipient) {
 

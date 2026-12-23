@@ -48,7 +48,7 @@ public interface ShipmentApiService {
 
     Optional<ShipmentRerouteDetailsDto> getShipmentForReroute(final TrackingNumber trackingNumber);
 
-    Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final TenantId operatorId,
+    Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final TenantId tenantId,
                                                                            final TrackingNumber trackingNumber);
 
     Optional<ShipmentPaymentReferenceDto> findPaymentReference(final TrackingNumber trackingNumber);

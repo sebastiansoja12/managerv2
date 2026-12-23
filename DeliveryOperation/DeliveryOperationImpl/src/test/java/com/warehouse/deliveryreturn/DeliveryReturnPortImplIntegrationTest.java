@@ -82,7 +82,7 @@ public class DeliveryReturnPortImplIntegrationTest {
 	private ProcessHubEventPublisher processHubEventPublisher;
 
 	@MockitoBean
-	private TenantContext operatorContext;
+	private TenantContext tenantContext;
 
 	@MockitoBean
 	private ShipmentIdentificationServicePort shipmentIdentificationServicePort;

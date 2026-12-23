@@ -16,7 +16,7 @@ public record ReturnPackageApi(
         UserIdApi assignedTo,
         UserIdApi processedBy,
         ReasonCodeApi reasonCode,
-        TenantId operatorId,
+        TenantId tenantId,
         Instant createdAt,
         Instant updatedAt) {
 }

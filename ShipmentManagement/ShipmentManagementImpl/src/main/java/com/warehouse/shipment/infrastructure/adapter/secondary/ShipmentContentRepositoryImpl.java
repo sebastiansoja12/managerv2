@@ -22,57 +22,57 @@ import java.util.UUID;
 public class ShipmentContentRepositoryImpl implements ShipmentContentRepository {
 
     private static final String DOCUMENT_IDS_FOR_SHIPMENT = "select link.documentId from shipment.ShipmentDocumentLinkEntity link "
-            + "where link.shipmentId.value = :shipmentId and link.operatorId.value = :operatorId";
+            + "where link.shipmentId.value = :shipmentId and link.tenantId.value = :tenantId";
 
     private final EntityManager entityManager;
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
     private final ShipmentContentPersistenceMapper mapper;
     private final DocumentStorageApiService documentStorageApiService;
 
     public ShipmentContentRepositoryImpl(final EntityManager entityManager,
-                                         final TenantContextProvider operatorContextProvider,
+                                         final TenantContextProvider tenantContextProvider,
                                          final ShipmentContentPersistenceMapper mapper,
                                          final DocumentStorageApiService documentStorageApiService) {
         this.entityManager = entityManager;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.mapper = mapper;
         this.documentStorageApiService = documentStorageApiService;
     }
 
     @Override
     public void saveNote(final ShipmentNote note) {
-        entityManager.persist(mapper.toEntity(note, operatorContextProvider.currentOperatorId()));
+        entityManager.persist(mapper.toEntity(note, tenantContextProvider.currentTenantId()));
     }
 
     @Override
     public void saveIncidentNote(final ShipmentNote note) {
-        entityManager.merge(mapper.toEntity(note, operatorContextProvider.currentOperatorId()));
+        entityManager.merge(mapper.toEntity(note, tenantContextProvider.currentTenantId()));
     }
 
     @Override
     public List<ShipmentNote> listNotes(final ShipmentId shipmentId) {
         return entityManager.createQuery("select note from shipment.ShipmentNoteEntity note "
-                        + "where note.shipmentId.value = :shipmentId and note.operatorId.value = :operatorId "
+                        + "where note.shipmentId.value = :shipmentId and note.tenantId.value = :tenantId "
                         + "order by note.createdAt desc", ShipmentNoteEntity.class)
                 .setParameter("shipmentId", shipmentId.getValue())
-                .setParameter("operatorId", operatorContextProvider.currentOperatorId().getValue())
+                .setParameter("tenantId", tenantContextProvider.currentTenantId().getValue())
                 .getResultStream().map(mapper::toDomain).toList();
     }
 
     @Override
     public void saveDocument(final ShipmentDocumentFile documentFile) {
-        final TenantId operatorId = operatorContextProvider.currentOperatorId();
+        final TenantId tenantId = tenantContextProvider.currentTenantId();
         final ShipmentDocument document = documentFile.document();
         documentStorageApiService.save(mapper.toDocumentFile(documentFile));
         entityManager.persist(new ShipmentDocumentLinkEntity(UUID.randomUUID(),
-                document.shipmentId(), document.documentId(), operatorId));
+                document.shipmentId(), document.documentId(), tenantId));
     }
 
     @Override
     public List<ShipmentDocument> listDocuments(final ShipmentId shipmentId) {
         final List<UUID> documentIds = entityManager.createQuery(DOCUMENT_IDS_FOR_SHIPMENT, UUID.class)
                 .setParameter("shipmentId", shipmentId.getValue())
-                .setParameter("operatorId", operatorContextProvider.currentOperatorId().getValue())
+                .setParameter("tenantId", tenantContextProvider.currentTenantId().getValue())
                 .getResultList();
         return documentStorageApiService.findMetadata(documentIds).stream()
                 .map(metadata -> mapper.toDomain(metadata, shipmentId)).toList();
@@ -84,7 +84,7 @@ public class ShipmentContentRepositoryImpl implements ShipmentContentRepository 
                         + " and link.documentId = :documentId", UUID.class)
                 .setParameter("shipmentId", shipmentId.getValue())
                 .setParameter("documentId", documentId)
-                .setParameter("operatorId", operatorContextProvider.currentOperatorId().getValue())
+                .setParameter("tenantId", tenantContextProvider.currentTenantId().getValue())
                 .setMaxResults(1)
                 .getResultStream().findFirst().isPresent();
         return linked ? documentStorageApiService.findFile(documentId)

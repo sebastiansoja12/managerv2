@@ -24,7 +24,7 @@ class ReturningTrackManagerAuthorizationTest {
 
     private final CurrentUserApiService currentUserApiService = mock(CurrentUserApiService.class);
     private final ServiceTokenApiService serviceTokenApiService = mock(ServiceTokenApiService.class);
-    private final TenantContext operatorContext = new TenantContext();
+    private final TenantContext tenantContext = new TenantContext();
     private final ReturningTrackManagerAuthorization authorization =
             new ReturningTrackManagerAuthorization(currentUserApiService, serviceTokenApiService);
 
@@ -38,7 +38,7 @@ class ReturningTrackManagerAuthorizationTest {
         when(currentUserApiService.getCurrentUserAuthentication())
                 .thenReturn(new CurrentUserAuthenticationDto("user-jwt", null));
 
-        final String header = operatorContext.runAs(new TenantId(7L), new UserId(55L), new DepartmentId(3L),
+        final String header = tenantContext.runAs(new TenantId(7L), new UserId(55L), new DepartmentId(3L),
                 authorization::bearerToken);
 
         assertThat(header).isEqualTo("Bearer user-jwt");
@@ -46,11 +46,11 @@ class ReturningTrackManagerAuthorizationTest {
     }
 
     @Test
-    void shouldIssueServiceTokenInsideOperatorContext() {
+    void shouldIssueServiceTokenInsideTenantContext() {
         when(serviceTokenApiService.issueReturnRequestToken(new TenantId(7L), new DepartmentId(3L)))
                 .thenReturn("service-jwt");
 
-        final String header = operatorContext.runAs(new TenantId(7L), ClientReturnRequester.USER_ID,
+        final String header = tenantContext.runAs(new TenantId(7L), ClientReturnRequester.USER_ID,
                 new DepartmentId(3L), authorization::bearerToken);
 
         assertThat(header).isEqualTo("Bearer service-jwt");

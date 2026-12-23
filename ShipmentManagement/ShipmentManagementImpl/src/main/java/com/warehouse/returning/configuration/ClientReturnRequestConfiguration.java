@@ -12,11 +12,11 @@ import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.repository.NoTenantContextRepository;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.scheduling.ScheduledJobLock;
-import com.warehouse.organisationstructure.api.OperatorApiService;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.returning.application.port.primary.ClientReturnRequestPort;
 import com.warehouse.returning.application.port.primary.ClientReturnRequestPortImpl;
-import com.warehouse.returning.application.port.secondary.OperatorReturnsServicePort;
+import com.warehouse.returning.application.port.secondary.TenantReturnsServicePort;
 import com.warehouse.returning.application.port.secondary.ReturnRequestCodeRepository;
 import com.warehouse.returning.application.port.secondary.ShipmentServicePort;
 import com.warehouse.returning.application.service.ReturnCreationService;
@@ -27,7 +27,7 @@ import com.warehouse.returning.domain.model.ReturnRequestCodeFactory;
 import com.warehouse.returning.domain.service.ReturnRequestCodeValueGenerator;
 import com.warehouse.returning.domain.vo.ReturnRequestCodePolicy;
 import com.warehouse.returning.infrastructure.adapter.primary.ExpiredReturnRequestCodeCleanupJob;
-import com.warehouse.returning.infrastructure.adapter.secondary.OperatorReturnsServiceAdapter;
+import com.warehouse.returning.infrastructure.adapter.secondary.TenantReturnsServiceAdapter;
 import com.warehouse.returning.infrastructure.adapter.secondary.ReturnRequestCodeRepositoryAdapter;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnRequestCodeEntity;
 
@@ -52,17 +52,17 @@ public class ClientReturnRequestConfiguration {
     @Bean
     public ReturnRequestCodeRepository returnRequestCodeRepository(
             final TenantFilteredRepository<ReturnRequestCodeEntity> repository,
-            final NoTenantContextRepository<ReturnRequestCodeEntity> allOperatorsRepository) {
-        return new ReturnRequestCodeRepositoryAdapter(repository, allOperatorsRepository);
+            final NoTenantContextRepository<ReturnRequestCodeEntity> allTenantsRepository) {
+        return new ReturnRequestCodeRepositoryAdapter(repository, allTenantsRepository);
     }
 
     @Bean
-    public OperatorReturnsServicePort operatorReturnsServicePort(
-            final OperatorApiService operatorApiService,
-            final OperatorConfigurationApiService operatorConfigurationApiService,
-            final TenantContext operatorContext) {
-        return new OperatorReturnsServiceAdapter(operatorApiService, operatorConfigurationApiService,
-                operatorContext);
+    public TenantReturnsServicePort tenantReturnsServicePort(
+            final TenantApiService tenantApiService,
+            final TenantConfigurationApiService tenantConfigurationApiService,
+            final TenantContext tenantContext) {
+        return new TenantReturnsServiceAdapter(tenantApiService, tenantConfigurationApiService,
+                tenantContext);
     }
 
     @Bean
@@ -94,13 +94,13 @@ public class ClientReturnRequestConfiguration {
     @Bean
     public ClientReturnRequestPort clientReturnRequestPort(
             final ShipmentServicePort shipmentServicePort,
-            final OperatorReturnsServicePort operatorReturnsServicePort,
+            final TenantReturnsServicePort tenantReturnsServicePort,
             final ReturnRequestCodeRepository returnRequestCodeRepository,
             final ReturnRequestCodeIssuer returnRequestCodeIssuer,
             final ClientReturnRegistrar clientReturnRegistrar,
-            final TenantContext operatorContext) {
-        return new ClientReturnRequestPortImpl(shipmentServicePort, operatorReturnsServicePort,
-                returnRequestCodeRepository, returnRequestCodeIssuer, clientReturnRegistrar, operatorContext,
+            final TenantContext tenantContext) {
+        return new ClientReturnRequestPortImpl(shipmentServicePort, tenantReturnsServicePort,
+                returnRequestCodeRepository, returnRequestCodeIssuer, clientReturnRegistrar, tenantContext,
                 Clock.systemUTC());
     }
 

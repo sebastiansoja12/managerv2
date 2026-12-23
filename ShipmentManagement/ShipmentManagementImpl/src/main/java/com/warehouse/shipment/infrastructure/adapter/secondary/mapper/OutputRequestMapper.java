@@ -31,11 +31,11 @@ public abstract class OutputRequestMapper {
         return new ReturnRequestApi(requests);
     }
 
-    private static TenantId getOperatorId() {
+    private static TenantId getTenantId() {
         final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication instanceof UsernameTenantPasswordAuthenticationToken token) {
-            return token.getOperatorId();
+            return token.getTenantId();
         } else {
             throw new IllegalStateException("No department code found");
         }

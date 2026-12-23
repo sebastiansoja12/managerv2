@@ -47,7 +47,7 @@ class DeviceContextAuthenticatorTest {
         assertThat(authentication).isInstanceOf(UsernameTenantPasswordAuthenticationToken.class);
         final UsernameTenantPasswordAuthenticationToken token = (UsernameTenantPasswordAuthenticationToken) authentication;
         assertThat(token.getDepartmentId()).isEqualTo(new DepartmentId(3L));
-        assertThat(token.getOperatorId()).isEqualTo(TenantId.of(7L));
+        assertThat(token.getTenantId()).isEqualTo(TenantId.of(7L));
     }
 
     @Test

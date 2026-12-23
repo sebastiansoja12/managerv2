@@ -28,8 +28,8 @@ import java.util.Optional;
 
 import static com.warehouse.shipment.infrastructure.adapter.secondary.ShipmentStatisticsFixture.GLIWICE;
 import static com.warehouse.shipment.infrastructure.adapter.secondary.ShipmentStatisticsFixture.KATOWICE;
-import static com.warehouse.shipment.infrastructure.adapter.secondary.ShipmentStatisticsFixture.OPERATOR;
-import static com.warehouse.shipment.infrastructure.adapter.secondary.ShipmentStatisticsFixture.OTHER_OPERATOR;
+import static com.warehouse.shipment.infrastructure.adapter.secondary.ShipmentStatisticsFixture.TENANT;
+import static com.warehouse.shipment.infrastructure.adapter.secondary.ShipmentStatisticsFixture.OTHER_TENANT;
 import static com.warehouse.shipment.infrastructure.adapter.secondary.ShipmentStatisticsFixture.shipment;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -53,22 +53,22 @@ class ShipmentStatisticsRepositoryImplTest {
 
     @BeforeEach
     void setUp() {
-        final TenantContextProvider operatorContextProvider = () -> Optional.of(
-                new TenantDetails(OPERATOR, new UserId(1L), KATOWICE));
+        final TenantContextProvider tenantContextProvider = () -> Optional.of(
+                new TenantDetails(TENANT, new UserId(1L), KATOWICE));
         this.repository = new ShipmentStatisticsRepositoryImpl(
-                new BaseRepository<>(this.entityManager, operatorContextProvider));
+                new BaseRepository<>(this.entityManager, tenantContextProvider));
 
-        persist(shipment(OPERATOR, KATOWICE, ShipmentStatus.SENT, at(2, 9), null, "20.00", Currency.PLN));
-        persist(shipment(OPERATOR, KATOWICE, ShipmentStatus.DELIVERY, at(2, 15), at(4, 12), "30.50", Currency.PLN));
-        persist(shipment(OPERATOR, KATOWICE, ShipmentStatus.CANCELED, at(3, 10), null, "99.00", Currency.PLN));
-        persist(shipment(OPERATOR, KATOWICE, ShipmentStatus.CREATED, at(3, 11), null, null, null));
-        persist(shipment(OPERATOR, KATOWICE, ShipmentStatus.PLANNED, at(3, 12), null, "50.00", Currency.PLN));
-        persist(shipment(OPERATOR, GLIWICE, ShipmentStatus.SENT, at(5, 8), null, "15.00", Currency.EUR));
-        persist(shipment(OPERATOR, null, ShipmentStatus.SENT, at(6, 8), null, "10.00", Currency.PLN));
-        persist(shipment(OPERATOR, KATOWICE, ShipmentStatus.SENT, at(9, 8), null, "70.00", Currency.PLN));
-        persist(shipment(OPERATOR, GLIWICE, ShipmentStatus.DELIVERY, LocalDateTime.of(2026, 10, 20, 8, 0),
+        persist(shipment(TENANT, KATOWICE, ShipmentStatus.SENT, at(2, 9), null, "20.00", Currency.PLN));
+        persist(shipment(TENANT, KATOWICE, ShipmentStatus.DELIVERY, at(2, 15), at(4, 12), "30.50", Currency.PLN));
+        persist(shipment(TENANT, KATOWICE, ShipmentStatus.CANCELED, at(3, 10), null, "99.00", Currency.PLN));
+        persist(shipment(TENANT, KATOWICE, ShipmentStatus.CREATED, at(3, 11), null, null, null));
+        persist(shipment(TENANT, KATOWICE, ShipmentStatus.PLANNED, at(3, 12), null, "50.00", Currency.PLN));
+        persist(shipment(TENANT, GLIWICE, ShipmentStatus.SENT, at(5, 8), null, "15.00", Currency.EUR));
+        persist(shipment(TENANT, null, ShipmentStatus.SENT, at(6, 8), null, "10.00", Currency.PLN));
+        persist(shipment(TENANT, KATOWICE, ShipmentStatus.SENT, at(9, 8), null, "70.00", Currency.PLN));
+        persist(shipment(TENANT, GLIWICE, ShipmentStatus.DELIVERY, LocalDateTime.of(2026, 10, 20, 8, 0),
                 at(3, 9), "40.00", Currency.PLN));
-        persist(shipment(OTHER_OPERATOR, KATOWICE, ShipmentStatus.SENT, at(2, 9), null, "500.00", Currency.PLN));
+        persist(shipment(OTHER_TENANT, KATOWICE, ShipmentStatus.SENT, at(2, 9), null, "500.00", Currency.PLN));
         this.entityManager.flush();
     }
 
@@ -114,7 +114,7 @@ class ShipmentStatisticsRepositoryImplTest {
     }
 
     @Test
-    void shouldFindFirstRegistrationOfCurrentOperator() {
+    void shouldFindFirstRegistrationOfCurrentTenant() {
         assertThat(this.repository.firstRegistration()).contains(LocalDateTime.of(2026, 10, 20, 8, 0));
     }
 

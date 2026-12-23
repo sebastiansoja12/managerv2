@@ -5,7 +5,7 @@ import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
 
-public record ShipmentPaymentReferenceDto(TenantId operatorId,
+public record ShipmentPaymentReferenceDto(TenantId tenantId,
                                           PaymentStateDto paymentState,
                                           PriceQuoteId priceQuoteId,
                                           BillingCustomerId billingCustomerId) {

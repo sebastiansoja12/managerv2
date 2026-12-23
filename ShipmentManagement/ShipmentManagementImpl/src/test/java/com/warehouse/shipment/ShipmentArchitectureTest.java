@@ -348,7 +348,7 @@ class ShipmentArchitectureTest {
     }
 
     @Test
-    void integrationEventsShouldCarryOperatorContext() {
+    void integrationEventsShouldCarryTenantContext() {
         final List<Class<?>> integrationEvents = List.of(
                 ShipmentChangedIntegrationEvent.class,
                 ShipmentCreatedIntegrationEvent.class,
@@ -485,7 +485,7 @@ class ShipmentArchitectureTest {
     }
 
     @Test
-    void domainEventsShouldNotCarryOperatorContextOrDependOnKafka() throws IOException {
+    void domainEventsShouldNotCarryTenantContextOrDependOnKafka() throws IOException {
         assertThat(TenantAwareEvent.class.isAssignableFrom(DomainEvent.class)).isFalse();
         assertThat(TenantAwareContext.class.isAssignableFrom(ShipmentChanged.class)).isFalse();
 

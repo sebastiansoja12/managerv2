@@ -17,7 +17,7 @@ import com.warehouse.organisationstructure.api.dto.TrackingNumberDateFormatDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberPrefixModeDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.domain.vo.conf.ShipmentLabelFormat;
 import com.warehouse.shipment.domain.vo.conf.ShipmentLabelSettings;
 import com.warehouse.shipment.domain.vo.conf.ShipmentLimits;
@@ -33,16 +33,16 @@ import com.warehouse.shipment.domain.vo.conf.TrackingNumberSource;
 
 import java.util.Set;
 
-public class OperatorShipmentConfigurationMapper {
+public class TenantShipmentConfigurationMapper {
 
-    public OperatorShipmentConfiguration map(final ShipmentConfigurationDto configuration,
+    public TenantShipmentConfiguration map(final ShipmentConfigurationDto configuration,
                                              final DepartmentCode currentDepartmentCode,
                                              final Set<Feature> features) {
         if (configuration == null) {
-            return OperatorShipmentConfiguration.defaults();
+            return TenantShipmentConfiguration.defaults();
         }
 
-        return new OperatorShipmentConfiguration(
+        return new TenantShipmentConfiguration(
                 map(configuration.validationConfiguration()),
                 map(configuration.labelConfiguration()),
                 map(configuration.shipmentLimits()),

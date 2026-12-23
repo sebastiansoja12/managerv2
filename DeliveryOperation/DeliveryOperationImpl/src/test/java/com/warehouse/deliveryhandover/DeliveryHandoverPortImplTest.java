@@ -40,7 +40,7 @@ import com.warehouse.deliveryhandover.application.port.primary.DeliveryHandoverP
 import com.warehouse.deliveryhandover.application.port.primary.command.DeliveryHandoverRequest;
 import com.warehouse.deliveryhandover.application.port.primary.result.DeliveryHandoverResponse;
 import com.warehouse.deliveryhandover.application.port.secondary.HandoverTokenServicePort;
-import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.deliveryhandover.application.port.secondary.TenantConfigurationServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ShipmentHandoverServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.SupplierConfigurationServicePort;
@@ -79,7 +79,7 @@ class DeliveryHandoverPortImplTest {
     private HandoverTokenServicePort handoverTokenServicePort;
 
     @Mock
-    private OperatorConfigurationServicePort operatorConfigurationServicePort;
+    private TenantConfigurationServicePort tenantConfigurationServicePort;
 
     @Mock
     private ProcessHubServicePort processHubServicePort;
@@ -89,11 +89,11 @@ class DeliveryHandoverPortImplTest {
     @BeforeEach
     void setUp() {
         deliveryHandoverPort = new DeliveryHandoverPortImpl(shipmentHandoverServicePort, supplierConfigurationServicePort,
-                operatorConfigurationServicePort,
+                tenantConfigurationServicePort,
                 new HandoverCodeVerifier(shipmentHandoverServicePort, handoverTokenServicePort),
                 new DeliveryScanValidator(), processHubServicePort);
         givenSignatureRequired(false);
-        lenient().when(operatorConfigurationServicePort.getReceiverPolicy(PROCESS_ID)).thenReturn(ReceiverPolicy.none());
+        lenient().when(tenantConfigurationServicePort.getReceiverPolicy(PROCESS_ID)).thenReturn(ReceiverPolicy.none());
     }
 
     @Test
@@ -134,7 +134,7 @@ class DeliveryHandoverPortImplTest {
     }
 
     @Test
-    void shouldRejectUncheckedCodeAsProofOfDeliveryWhenOperatorDoesNotRequireCodes() {
+    void shouldRejectUncheckedCodeAsProofOfDeliveryWhenTenantDoesNotRequireCodes() {
         givenProofOfDeliveryRequired();
 
         final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(command(null, null, false, shipment(CODE)));
@@ -303,8 +303,8 @@ class DeliveryHandoverPortImplTest {
     }
 
     @Test
-    void shouldNotCheckCodeWhenOperatorDoesNotRequireIt() {
-        when(operatorConfigurationServicePort.getReceiverPolicy(PROCESS_ID)).thenReturn(ReceiverPolicy.none());
+    void shouldNotCheckCodeWhenTenantDoesNotRequireIt() {
+        when(tenantConfigurationServicePort.getReceiverPolicy(PROCESS_ID)).thenReturn(ReceiverPolicy.none());
         when(shipmentHandoverServicePort.handOver(eq(PROCESS_ID), eq(TRACKING_NUMBER), any()))
                 .thenReturn(HandoverResponse.handedOver(TRACKING_NUMBER, SHIPMENT_ID));
 
@@ -316,15 +316,15 @@ class DeliveryHandoverPortImplTest {
     }
 
     @Test
-    void shouldReadOperatorSwitchOncePerRequest() {
-        when(operatorConfigurationServicePort.getReceiverPolicy(PROCESS_ID)).thenReturn(ReceiverPolicy.none());
+    void shouldReadTenantSwitchOncePerRequest() {
+        when(tenantConfigurationServicePort.getReceiverPolicy(PROCESS_ID)).thenReturn(ReceiverPolicy.none());
         when(shipmentHandoverServicePort.handOver(any(), any(), any()))
                 .thenReturn(HandoverResponse.handedOver(TRACKING_NUMBER, SHIPMENT_ID));
 
         deliveryHandoverPort.handOver(command(null, null, false,
                 shipment(TRACKING_NUMBER, CODE), shipment(OTHER_TRACKING_NUMBER, CODE)));
 
-        verify(operatorConfigurationServicePort, times(1)).getReceiverPolicy(PROCESS_ID);
+        verify(tenantConfigurationServicePort, times(1)).getReceiverPolicy(PROCESS_ID);
     }
 
     @Test
@@ -545,7 +545,7 @@ class DeliveryHandoverPortImplTest {
 
     @ParameterizedTest
     @EnumSource(value = HandoverPlace.class, names = {"NEIGHBOUR", "SAFE_PLACE"})
-    void shouldRejectHandoverToPlaceNotAllowedByOperator(final HandoverPlace handoverPlace) {
+    void shouldRejectHandoverToPlaceNotAllowedByTenant(final HandoverPlace handoverPlace) {
         givenReceiverPolicy(new ReceiverPolicy(false, false, false));
 
         final DeliveryHandoverResponse result = deliveryHandoverPort.handOver(
@@ -559,7 +559,7 @@ class DeliveryHandoverPortImplTest {
     }
 
     @Test
-    void shouldHandOverToNeighbourWhenOperatorAllowsIt() {
+    void shouldHandOverToNeighbourWhenTenantAllowsIt() {
         givenReceiverPolicy(new ReceiverPolicy(false, true, false));
         givenHandOver(TRACKING_NUMBER, SHIPMENT_ID);
 
@@ -640,7 +640,7 @@ class DeliveryHandoverPortImplTest {
     }
 
     private void givenReceiverPolicy(final ReceiverPolicy receiverPolicy) {
-        when(operatorConfigurationServicePort.getReceiverPolicy(PROCESS_ID)).thenReturn(receiverPolicy);
+        when(tenantConfigurationServicePort.getReceiverPolicy(PROCESS_ID)).thenReturn(receiverPolicy);
     }
 
     private DeliveryHandoverRequest placeCommand(final HandoverPlace handoverPlace, final String recipientName,
@@ -670,7 +670,7 @@ class DeliveryHandoverPortImplTest {
     }
 
     private void givenTokenRequired() {
-        when(operatorConfigurationServicePort.getReceiverPolicy(PROCESS_ID)).thenReturn(new ReceiverPolicy(true, false, false));
+        when(tenantConfigurationServicePort.getReceiverPolicy(PROCESS_ID)).thenReturn(new ReceiverPolicy(true, false, false));
     }
 
     private void givenShipment(final TrackingNumber trackingNumber, final ShipmentId shipmentId) {
