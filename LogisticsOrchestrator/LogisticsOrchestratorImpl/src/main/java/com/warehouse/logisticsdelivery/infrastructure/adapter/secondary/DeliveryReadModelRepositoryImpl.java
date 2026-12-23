@@ -42,16 +42,12 @@ public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelReposit
 
     @Override
     public void sync(final DeliveryReadModelSnapshot delivery) {
-        final Optional<DeliveryReadEntity> current = find(delivery.deliveryId());
-        if (current.isPresent() && current.get().isNewerThan(delivery.occurredAt())) {
-            return;
-        }
         final DeliveryReadEntity entity = this.mapper.toEntity(delivery);
-        if (current.isPresent()) {
-            this.repository.update(entity);
-        } else {
-            this.repository.create(entity);
-        }
+        find(delivery.deliveryId()).ifPresentOrElse(current -> {
+            if (!current.isNewerThan(delivery.occurredAt())) {
+                this.repository.update(entity);
+            }
+        }, () -> this.repository.create(entity));
     }
 
     @Override
