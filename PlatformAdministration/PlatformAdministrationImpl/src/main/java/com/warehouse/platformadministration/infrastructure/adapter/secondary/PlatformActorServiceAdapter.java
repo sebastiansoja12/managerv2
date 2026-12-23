@@ -25,6 +25,6 @@ public class PlatformActorServiceAdapter implements PlatformActorServicePort {
                         actor.username(),
                         actor.impersonation(),
                         actor.impersonatedUserId() != null ? new UserId(actor.impersonatedUserId()) : null,
-                        actor.operatorId() != null ? TenantId.of(actor.operatorId()) : null));
+                        actor.tenantId() != null ? TenantId.of(actor.tenantId()) : null));
     }
 }

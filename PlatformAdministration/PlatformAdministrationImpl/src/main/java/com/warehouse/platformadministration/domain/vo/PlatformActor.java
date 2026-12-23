@@ -8,5 +8,5 @@ public record PlatformActor(PlatformOwnerId platformOwnerId,
                             String username,
                             boolean impersonation,
                             UserId impersonatedUserId,
-                            TenantId operatorId) {
+                            TenantId tenantId) {
 }

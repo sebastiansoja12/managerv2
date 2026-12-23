@@ -9,5 +9,5 @@ public interface PlatformAuditRepository {
 
     void save(final PlatformAuditEntry platformAuditEntry);
 
-    List<PlatformAuditEntry> findLatest(final TenantId operatorId, final int limit);
+    List<PlatformAuditEntry> findLatest(final TenantId tenantId, final int limit);
 }

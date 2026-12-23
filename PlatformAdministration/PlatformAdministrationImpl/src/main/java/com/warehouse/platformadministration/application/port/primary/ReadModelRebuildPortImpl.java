@@ -2,9 +2,9 @@ package com.warehouse.platformadministration.application.port.primary;
 
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.command.StartReadModelRebuildCommand;
-import com.warehouse.platformadministration.application.port.secondary.OperatorServicePort;
+import com.warehouse.platformadministration.application.port.secondary.TenantServicePort;
 import com.warehouse.platformadministration.application.port.secondary.ReadModelRebuildServicePort;
-import com.warehouse.platformadministration.domain.exception.OperatorNotFoundException;
+import com.warehouse.platformadministration.domain.exception.TenantNotFoundException;
 import com.warehouse.platformadministration.domain.exception.ReadModelRebuildJobNotFoundException;
 import com.warehouse.platformadministration.domain.vo.ReadModelRebuildJob;
 import org.slf4j.Logger;
@@ -22,13 +22,13 @@ public class ReadModelRebuildPortImpl implements ReadModelRebuildPort {
 
     static final int LATEST_JOBS_LIMIT = 20;
 
-    private final OperatorServicePort operatorServicePort;
+    private final TenantServicePort tenantServicePort;
 
     private final ReadModelRebuildServicePort readModelRebuildServicePort;
 
-    public ReadModelRebuildPortImpl(final OperatorServicePort operatorServicePort,
+    public ReadModelRebuildPortImpl(final TenantServicePort tenantServicePort,
                                     final ReadModelRebuildServicePort readModelRebuildServicePort) {
-        this.operatorServicePort = operatorServicePort;
+        this.tenantServicePort = tenantServicePort;
         this.readModelRebuildServicePort = readModelRebuildServicePort;
     }
 
@@ -38,12 +38,12 @@ public class ReadModelRebuildPortImpl implements ReadModelRebuildPort {
     }
 
     @Override
-    public ReadModelRebuildJob start(final TenantId operatorId, final StartReadModelRebuildCommand command) {
-        requireOperator(operatorId);
+    public ReadModelRebuildJob start(final TenantId tenantId, final StartReadModelRebuildCommand command) {
+        requireTenant(tenantId);
         validate(command);
-        final ReadModelRebuildJob job = readModelRebuildServicePort.start(operatorId, command);
-        log.info("Platform owner started {} read model rebuild {} for operator {}", command.readModelType(),
-                job.jobId(), operatorId.value());
+        final ReadModelRebuildJob job = readModelRebuildServicePort.start(tenantId, command);
+        log.info("Platform owner started {} read model rebuild {} for tenant {}", command.readModelType(),
+                job.jobId(), tenantId.value());
         return job;
     }
 
@@ -54,9 +54,9 @@ public class ReadModelRebuildPortImpl implements ReadModelRebuildPort {
     }
 
     @Override
-    public List<ReadModelRebuildJob> findLatest(final TenantId operatorId) {
-        requireOperator(operatorId);
-        return readModelRebuildServicePort.findLatest(operatorId, LATEST_JOBS_LIMIT);
+    public List<ReadModelRebuildJob> findLatest(final TenantId tenantId) {
+        requireTenant(tenantId);
+        return readModelRebuildServicePort.findLatest(tenantId, LATEST_JOBS_LIMIT);
     }
 
     private void validate(final StartReadModelRebuildCommand command) {
@@ -71,9 +71,9 @@ public class ReadModelRebuildPortImpl implements ReadModelRebuildPort {
         }
     }
 
-    private void requireOperator(final TenantId operatorId) {
-        if (operatorServicePort.findScope(operatorId).isEmpty()) {
-            throw new OperatorNotFoundException(operatorId);
+    private void requireTenant(final TenantId tenantId) {
+        if (tenantServicePort.findScope(tenantId).isEmpty()) {
+            throw new TenantNotFoundException(tenantId);
         }
     }
 }

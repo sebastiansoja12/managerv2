@@ -10,5 +10,5 @@ public interface PlatformAuditPort {
 
     void record(final RecordAuditedRequestCommand command);
 
-    List<PlatformAuditEntry> findLatest(final TenantId operatorId, final int limit);
+    List<PlatformAuditEntry> findLatest(final TenantId tenantId, final int limit);
 }

@@ -22,11 +22,11 @@ public class PlatformAuditRepositoryImpl implements PlatformAuditRepository {
     }
 
     @Override
-    public List<PlatformAuditEntry> findLatest(final TenantId operatorId, final int limit) {
+    public List<PlatformAuditEntry> findLatest(final TenantId tenantId, final int limit) {
         final PageRequest page = PageRequest.of(0, limit);
-        return (operatorId == null
+        return (tenantId == null
                 ? repository.findAllByOrderByCreatedAtDesc(page)
-                : repository.findAllByOperatorIdOrderByCreatedAtDesc(operatorId.value(), page))
+                : repository.findAllByTenantIdOrderByCreatedAtDesc(tenantId.value(), page))
                 .stream()
                 .map(PlatformAuditEntryMapper::toModel)
                 .toList();

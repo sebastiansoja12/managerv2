@@ -3,30 +3,30 @@ package com.warehouse.platformadministration.configuration;
 import com.warehouse.infrastructure.GeocodingApiService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.terminal.DeviceApiService;
-import com.warehouse.platformadministration.application.port.primary.OperatorDataPort;
-import com.warehouse.platformadministration.application.port.primary.OperatorDataPortImpl;
-import com.warehouse.platformadministration.application.port.primary.OperatorDevicePort;
-import com.warehouse.platformadministration.application.port.primary.OperatorDevicePortImpl;
-import com.warehouse.platformadministration.application.port.primary.OperatorOnboardingPort;
-import com.warehouse.platformadministration.application.port.primary.OperatorOnboardingPortImpl;
-import com.warehouse.platformadministration.application.port.secondary.OperatorCourierServicePort;
-import com.warehouse.platformadministration.application.port.secondary.OperatorDataErasureRepository;
-import com.warehouse.platformadministration.application.port.secondary.OperatorDepartmentServicePort;
-import com.warehouse.platformadministration.application.port.secondary.OperatorDeviceServicePort;
-import com.warehouse.platformadministration.application.port.secondary.OperatorGeocodingServicePort;
-import com.warehouse.platformadministration.application.port.secondary.OperatorServicePort;
-import com.warehouse.platformadministration.application.port.secondary.OperatorSessionServicePort;
-import com.warehouse.platformadministration.application.port.secondary.OperatorShipmentServicePort;
-import com.warehouse.platformadministration.application.port.secondary.OperatorShipmentSettingsServicePort;
-import com.warehouse.platformadministration.application.port.secondary.OperatorUserServicePort;
+import com.warehouse.platformadministration.application.port.primary.TenantDataPort;
+import com.warehouse.platformadministration.application.port.primary.TenantDataPortImpl;
+import com.warehouse.platformadministration.application.port.primary.TenantDevicePort;
+import com.warehouse.platformadministration.application.port.primary.TenantDevicePortImpl;
+import com.warehouse.platformadministration.application.port.primary.TenantOnboardingPort;
+import com.warehouse.platformadministration.application.port.primary.TenantOnboardingPortImpl;
+import com.warehouse.platformadministration.application.port.secondary.TenantCourierServicePort;
+import com.warehouse.platformadministration.application.port.secondary.TenantDataErasureRepository;
+import com.warehouse.platformadministration.application.port.secondary.TenantDepartmentServicePort;
+import com.warehouse.platformadministration.application.port.secondary.TenantDeviceServicePort;
+import com.warehouse.platformadministration.application.port.secondary.TenantGeocodingServicePort;
+import com.warehouse.platformadministration.application.port.secondary.TenantServicePort;
+import com.warehouse.platformadministration.application.port.secondary.TenantSessionServicePort;
+import com.warehouse.platformadministration.application.port.secondary.TenantShipmentServicePort;
+import com.warehouse.platformadministration.application.port.secondary.TenantShipmentSettingsServicePort;
+import com.warehouse.platformadministration.application.port.secondary.TenantUserServicePort;
 import com.warehouse.platformadministration.application.port.secondary.PlatformActorServicePort;
 import com.warehouse.platformadministration.application.port.secondary.PlatformAuditRepository;
-import com.warehouse.platformadministration.infrastructure.adapter.secondary.OperatorDataErasureReadRepository;
-import com.warehouse.platformadministration.infrastructure.adapter.secondary.OperatorDataErasureRepositoryImpl;
-import com.warehouse.platformadministration.infrastructure.adapter.secondary.OperatorDeviceServiceAdapter;
-import com.warehouse.platformadministration.infrastructure.adapter.secondary.OperatorGeocodingServiceAdapter;
-import com.warehouse.platformadministration.infrastructure.adapter.secondary.OperatorScopeExecutor;
-import com.warehouse.platformadministration.infrastructure.adapter.secondary.OperatorShipmentServiceAdapter;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.TenantDataErasureReadRepository;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.TenantDataErasureRepositoryImpl;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.TenantDeviceServiceAdapter;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.TenantGeocodingServiceAdapter;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.TenantScopeExecutor;
+import com.warehouse.platformadministration.infrastructure.adapter.secondary.TenantShipmentServiceAdapter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,66 +36,66 @@ import java.time.Clock;
 @Configuration
 public class PlatformOperationsConfiguration {
 
-    @Bean("platformAdministration.operatorDeviceServicePort")
-    public OperatorDeviceServicePort operatorDeviceServicePort(final DeviceApiService deviceApiService,
-                                                               final OperatorScopeExecutor operatorScopeExecutor) {
-        return new OperatorDeviceServiceAdapter(deviceApiService, operatorScopeExecutor);
+    @Bean("platformAdministration.tenantDeviceServicePort")
+    public TenantDeviceServicePort tenantDeviceServicePort(final DeviceApiService deviceApiService,
+                                                               final TenantScopeExecutor tenantScopeExecutor) {
+        return new TenantDeviceServiceAdapter(deviceApiService, tenantScopeExecutor);
     }
 
-    @Bean("platformAdministration.operatorGeocodingServicePort")
-    public OperatorGeocodingServicePort operatorGeocodingServicePort(final GeocodingApiService geocodingApiService,
-                                                                     final OperatorScopeExecutor operatorScopeExecutor) {
-        return new OperatorGeocodingServiceAdapter(geocodingApiService, operatorScopeExecutor);
+    @Bean("platformAdministration.tenantGeocodingServicePort")
+    public TenantGeocodingServicePort tenantGeocodingServicePort(final GeocodingApiService geocodingApiService,
+                                                                     final TenantScopeExecutor tenantScopeExecutor) {
+        return new TenantGeocodingServiceAdapter(geocodingApiService, tenantScopeExecutor);
     }
 
-    @Bean("platformAdministration.operatorShipmentServicePort")
-    public OperatorShipmentServicePort operatorShipmentServicePort(final ShipmentApiService shipmentApiService,
-                                                                   final OperatorScopeExecutor operatorScopeExecutor) {
-        return new OperatorShipmentServiceAdapter(shipmentApiService, operatorScopeExecutor);
-    }
-
-    @Bean
-    public OperatorDataErasureRepository operatorDataErasureRepository(
-            final OperatorDataErasureReadRepository operatorDataErasureReadRepository) {
-        return new OperatorDataErasureRepositoryImpl(operatorDataErasureReadRepository);
+    @Bean("platformAdministration.tenantShipmentServicePort")
+    public TenantShipmentServicePort tenantShipmentServicePort(final ShipmentApiService shipmentApiService,
+                                                                   final TenantScopeExecutor tenantScopeExecutor) {
+        return new TenantShipmentServiceAdapter(shipmentApiService, tenantScopeExecutor);
     }
 
     @Bean
-    public OperatorOnboardingPort operatorOnboardingPort(
-            @Qualifier("platformAdministration.operatorServicePort") final OperatorServicePort operatorServicePort,
-            final OperatorUserServicePort operatorUserServicePort,
-            final OperatorDepartmentServicePort operatorDepartmentServicePort,
-            final OperatorCourierServicePort operatorCourierServicePort,
-            final OperatorGeocodingServicePort operatorGeocodingServicePort,
-            final OperatorShipmentServicePort operatorShipmentServicePort) {
-        return new OperatorOnboardingPortImpl(operatorServicePort, operatorUserServicePort,
-                operatorDepartmentServicePort, operatorCourierServicePort, operatorGeocodingServicePort,
-                operatorShipmentServicePort);
+    public TenantDataErasureRepository tenantDataErasureRepository(
+            final TenantDataErasureReadRepository tenantDataErasureReadRepository) {
+        return new TenantDataErasureRepositoryImpl(tenantDataErasureReadRepository);
     }
 
     @Bean
-    public OperatorDevicePort operatorDevicePort(
-            @Qualifier("platformAdministration.operatorServicePort") final OperatorServicePort operatorServicePort,
-            final OperatorDeviceServicePort operatorDeviceServicePort,
-            final OperatorUserServicePort operatorUserServicePort) {
-        return new OperatorDevicePortImpl(operatorServicePort, operatorDeviceServicePort, operatorUserServicePort);
+    public TenantOnboardingPort tenantOnboardingPort(
+            @Qualifier("platformAdministration.tenantServicePort") final TenantServicePort tenantServicePort,
+            final TenantUserServicePort tenantUserServicePort,
+            final TenantDepartmentServicePort tenantDepartmentServicePort,
+            final TenantCourierServicePort tenantCourierServicePort,
+            final TenantGeocodingServicePort tenantGeocodingServicePort,
+            final TenantShipmentServicePort tenantShipmentServicePort) {
+        return new TenantOnboardingPortImpl(tenantServicePort, tenantUserServicePort,
+                tenantDepartmentServicePort, tenantCourierServicePort, tenantGeocodingServicePort,
+                tenantShipmentServicePort);
     }
 
     @Bean
-    public OperatorDataPort operatorDataPort(
-            @Qualifier("platformAdministration.operatorServicePort") final OperatorServicePort operatorServicePort,
-            final OperatorUserServicePort operatorUserServicePort,
-            final OperatorDepartmentServicePort operatorDepartmentServicePort,
-            final OperatorCourierServicePort operatorCourierServicePort,
-            final OperatorDeviceServicePort operatorDeviceServicePort,
-            final OperatorShipmentSettingsServicePort operatorShipmentSettingsServicePort,
-            final OperatorSessionServicePort operatorSessionServicePort,
+    public TenantDevicePort tenantDevicePort(
+            @Qualifier("platformAdministration.tenantServicePort") final TenantServicePort tenantServicePort,
+            final TenantDeviceServicePort tenantDeviceServicePort,
+            final TenantUserServicePort tenantUserServicePort) {
+        return new TenantDevicePortImpl(tenantServicePort, tenantDeviceServicePort, tenantUserServicePort);
+    }
+
+    @Bean
+    public TenantDataPort tenantDataPort(
+            @Qualifier("platformAdministration.tenantServicePort") final TenantServicePort tenantServicePort,
+            final TenantUserServicePort tenantUserServicePort,
+            final TenantDepartmentServicePort tenantDepartmentServicePort,
+            final TenantCourierServicePort tenantCourierServicePort,
+            final TenantDeviceServicePort tenantDeviceServicePort,
+            final TenantShipmentSettingsServicePort tenantShipmentSettingsServicePort,
+            final TenantSessionServicePort tenantSessionServicePort,
             final PlatformAuditRepository platformAuditRepository,
-            final OperatorDataErasureRepository operatorDataErasureRepository,
+            final TenantDataErasureRepository tenantDataErasureRepository,
             final PlatformActorServicePort platformActorServicePort) {
-        return new OperatorDataPortImpl(operatorServicePort, operatorUserServicePort, operatorDepartmentServicePort,
-                operatorCourierServicePort, operatorDeviceServicePort, operatorShipmentSettingsServicePort,
-                operatorSessionServicePort, platformAuditRepository, operatorDataErasureRepository,
+        return new TenantDataPortImpl(tenantServicePort, tenantUserServicePort, tenantDepartmentServicePort,
+                tenantCourierServicePort, tenantDeviceServicePort, tenantShipmentSettingsServicePort,
+                tenantSessionServicePort, platformAuditRepository, tenantDataErasureRepository,
                 platformActorServicePort, Clock.systemUTC());
     }
 }

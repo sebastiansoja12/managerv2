@@ -11,9 +11,9 @@ public interface ReadModelRebuildPort {
 
     List<String> readModelTypes();
 
-    ReadModelRebuildJob start(final TenantId operatorId, final StartReadModelRebuildCommand command);
+    ReadModelRebuildJob start(final TenantId tenantId, final StartReadModelRebuildCommand command);
 
     ReadModelRebuildJob find(final UUID jobId);
 
-    List<ReadModelRebuildJob> findLatest(final TenantId operatorId);
+    List<ReadModelRebuildJob> findLatest(final TenantId tenantId);
 }

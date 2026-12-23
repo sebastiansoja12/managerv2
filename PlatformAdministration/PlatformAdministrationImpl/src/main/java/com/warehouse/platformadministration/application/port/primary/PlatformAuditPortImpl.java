@@ -31,7 +31,7 @@ public class PlatformAuditPortImpl implements PlatformAuditPort {
     }
 
     @Override
-    public List<PlatformAuditEntry> findLatest(final TenantId operatorId, final int limit) {
-        return platformAuditRepository.findLatest(operatorId, Math.clamp(limit, 1, MAX_LIMIT));
+    public List<PlatformAuditEntry> findLatest(final TenantId tenantId, final int limit) {
+        return platformAuditRepository.findLatest(tenantId, Math.clamp(limit, 1, MAX_LIMIT));
     }
 }

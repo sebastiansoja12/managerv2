@@ -27,9 +27,9 @@ public class PlatformAuditController {
 
     @GetMapping
     public ResponseEntity<List<PlatformAuditEntryResponse>> findLatest(
-            @RequestParam(required = false) final Long operatorId,
+            @RequestParam(required = false) final Long tenantId,
             @RequestParam(defaultValue = "100") final int limit) {
-        return ResponseEntity.ok(platformAuditPort.findLatest(operatorId != null ? TenantId.of(operatorId) : null, limit)
+        return ResponseEntity.ok(platformAuditPort.findLatest(tenantId != null ? TenantId.of(tenantId) : null, limit)
                 .stream()
                 .map(PlatformAdministrationResponseMapper::toResponse)
                 .toList());

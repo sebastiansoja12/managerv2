@@ -12,7 +12,7 @@ public abstract class PlatformAdministrationResponseMapper {
                 entry.id(),
                 entry.platformOwnerId().value(),
                 entry.platformOwnerUsername(),
-                entry.operatorId() != null ? entry.operatorId().value() : null,
+                entry.tenantId() != null ? entry.tenantId().value() : null,
                 entry.impersonatedUserId() != null ? entry.impersonatedUserId().value() : null,
                 entry.impersonation(),
                 entry.httpMethod(),

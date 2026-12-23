@@ -30,7 +30,7 @@ class PlatformAuditPortImplTest {
         when(platformActorServicePort.currentActor()).thenReturn(Optional.of(
                 new PlatformActor(new PlatformOwnerId(1L), "owner", false, null, null)));
 
-        platformAuditPort.record(new RecordAuditedRequestCommand("POST", "/operators/1/departments", 201, false));
+        platformAuditPort.record(new RecordAuditedRequestCommand("POST", "/tenants/1/departments", 201, false));
 
         verify(platformAuditRepository).save(any(PlatformAuditEntry.class));
     }

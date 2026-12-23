@@ -2,11 +2,11 @@ package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.logisticsdelivery.api.DepartmentAssignmentApiService;
-import com.warehouse.platformadministration.application.port.secondary.OperatorJobServicePort;
-import com.warehouse.platformadministration.domain.enumeration.OperatorJobType;
-import com.warehouse.platformadministration.domain.vo.OperatorJobRun;
+import com.warehouse.platformadministration.application.port.secondary.TenantJobServicePort;
+import com.warehouse.platformadministration.domain.enumeration.TenantJobType;
+import com.warehouse.platformadministration.domain.vo.TenantJobRun;
 
-public class CourierAssignmentRecoveryJobServiceAdapter implements OperatorJobServicePort {
+public class CourierAssignmentRecoveryJobServiceAdapter implements TenantJobServicePort {
 
     private final DepartmentAssignmentApiService departmentAssignmentApiService;
 
@@ -15,12 +15,12 @@ public class CourierAssignmentRecoveryJobServiceAdapter implements OperatorJobSe
     }
 
     @Override
-    public OperatorJobType jobType() {
-        return OperatorJobType.COURIER_ASSIGNMENT_RECOVERY;
+    public TenantJobType jobType() {
+        return TenantJobType.COURIER_ASSIGNMENT_RECOVERY;
     }
 
     @Override
-    public OperatorJobRun run(final TenantId operatorId) {
-        return new OperatorJobRun(jobType(), true, departmentAssignmentApiService.recover(operatorId), null);
+    public TenantJobRun run(final TenantId tenantId) {
+        return new TenantJobRun(jobType(), true, departmentAssignmentApiService.recover(tenantId), null);
     }
 }

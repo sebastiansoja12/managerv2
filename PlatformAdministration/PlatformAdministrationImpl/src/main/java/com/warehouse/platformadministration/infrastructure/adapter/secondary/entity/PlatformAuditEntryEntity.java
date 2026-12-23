@@ -24,8 +24,8 @@ public class PlatformAuditEntryEntity {
     @Column(name = "platform_owner_username", nullable = false)
     private String platformOwnerUsername;
 
-    @Column(name = "operator_id")
-    private Long operatorId;
+    @Column(name = "tenant_id")
+    private Long tenantId;
 
     @Column(name = "impersonated_user_id")
     private Long impersonatedUserId;
@@ -54,7 +54,7 @@ public class PlatformAuditEntryEntity {
     public PlatformAuditEntryEntity(final Long id,
                                     final Long platformOwnerId,
                                     final String platformOwnerUsername,
-                                    final Long operatorId,
+                                    final Long tenantId,
                                     final Long impersonatedUserId,
                                     final boolean impersonation,
                                     final String httpMethod,
@@ -65,7 +65,7 @@ public class PlatformAuditEntryEntity {
         this.id = id;
         this.platformOwnerId = platformOwnerId;
         this.platformOwnerUsername = platformOwnerUsername;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.impersonatedUserId = impersonatedUserId;
         this.impersonation = impersonation;
         this.httpMethod = httpMethod;
@@ -91,8 +91,8 @@ public class PlatformAuditEntryEntity {
         return platformOwnerUsername;
     }
 
-    public Long getOperatorId() {
-        return operatorId;
+    public Long getTenantId() {
+        return tenantId;
     }
 
     public Long getImpersonatedUserId() {
@@ -135,8 +135,8 @@ public class PlatformAuditEntryEntity {
         this.platformOwnerUsername = platformOwnerUsername;
     }
 
-    public void setOperatorId(final Long operatorId) {
-        this.operatorId = operatorId;
+    public void setTenantId(final Long tenantId) {
+        this.tenantId = tenantId;
     }
 
     public void setImpersonatedUserId(final Long impersonatedUserId) {
@@ -178,7 +178,7 @@ public class PlatformAuditEntryEntity {
         return Objects.equals(id, other.id)
                 && Objects.equals(platformOwnerId, other.platformOwnerId)
                 && Objects.equals(platformOwnerUsername, other.platformOwnerUsername)
-                && Objects.equals(operatorId, other.operatorId)
+                && Objects.equals(tenantId, other.tenantId)
                 && Objects.equals(impersonatedUserId, other.impersonatedUserId)
                 && impersonation == other.impersonation
                 && Objects.equals(httpMethod, other.httpMethod)
@@ -190,7 +190,7 @@ public class PlatformAuditEntryEntity {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, platformOwnerId, platformOwnerUsername, operatorId, impersonatedUserId, impersonation, httpMethod, path, statusCode, success, createdAt);
+        return Objects.hash(id, platformOwnerId, platformOwnerUsername, tenantId, impersonatedUserId, impersonation, httpMethod, path, statusCode, success, createdAt);
     }
 
     @Override
@@ -198,7 +198,7 @@ public class PlatformAuditEntryEntity {
         return "PlatformAuditEntryEntity(id=" + id
                 + ", platformOwnerId=" + platformOwnerId
                 + ", platformOwnerUsername=" + platformOwnerUsername
-                + ", operatorId=" + operatorId
+                + ", tenantId=" + tenantId
                 + ", impersonatedUserId=" + impersonatedUserId
                 + ", impersonation=" + impersonation
                 + ", httpMethod=" + httpMethod
@@ -213,7 +213,7 @@ public class PlatformAuditEntryEntity {
         private Long id;
         private Long platformOwnerId;
         private String platformOwnerUsername;
-        private Long operatorId;
+        private Long tenantId;
         private Long impersonatedUserId;
         private boolean impersonation;
         private String httpMethod;
@@ -240,8 +240,8 @@ public class PlatformAuditEntryEntity {
             return this;
         }
 
-        public PlatformAuditEntryEntityBuilder operatorId(final Long operatorId) {
-            this.operatorId = operatorId;
+        public PlatformAuditEntryEntityBuilder tenantId(final Long tenantId) {
+            this.tenantId = tenantId;
             return this;
         }
 
@@ -281,7 +281,7 @@ public class PlatformAuditEntryEntity {
         }
 
         public PlatformAuditEntryEntity build() {
-            return new PlatformAuditEntryEntity(id, platformOwnerId, platformOwnerUsername, operatorId, impersonatedUserId, impersonation, httpMethod, path, statusCode, success, createdAt);
+            return new PlatformAuditEntryEntity(id, platformOwnerId, platformOwnerUsername, tenantId, impersonatedUserId, impersonation, httpMethod, path, statusCode, success, createdAt);
         }
     }
 }

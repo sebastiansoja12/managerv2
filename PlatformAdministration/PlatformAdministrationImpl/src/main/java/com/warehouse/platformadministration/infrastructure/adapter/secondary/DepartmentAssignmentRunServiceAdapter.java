@@ -17,8 +17,8 @@ public class DepartmentAssignmentRunServiceAdapter implements DepartmentAssignme
     }
 
     @Override
-    public List<DepartmentAssignmentRunView> findLatest(final TenantId operatorId, final int limit) {
-        return departmentAssignmentApiService.findLatestRuns(operatorId, limit).stream()
+    public List<DepartmentAssignmentRunView> findLatest(final TenantId tenantId, final int limit) {
+        return departmentAssignmentApiService.findLatestRuns(tenantId, limit).stream()
                 .map(this::toView)
                 .toList();
     }

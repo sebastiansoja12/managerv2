@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface DepartmentAssignmentRunServicePort {
 
-    List<DepartmentAssignmentRunView> findLatest(final TenantId operatorId, final int limit);
+    List<DepartmentAssignmentRunView> findLatest(final TenantId tenantId, final int limit);
 }

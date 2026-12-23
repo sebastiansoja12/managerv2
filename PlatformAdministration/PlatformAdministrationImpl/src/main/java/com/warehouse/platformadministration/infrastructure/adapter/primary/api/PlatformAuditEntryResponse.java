@@ -5,7 +5,7 @@ import java.time.Instant;
 public record PlatformAuditEntryResponse(Long id,
                                          Long platformOwnerId,
                                          String platformOwnerUsername,
-                                         Long operatorId,
+                                         Long tenantId,
                                          Long impersonatedUserId,
                                          boolean impersonation,
                                          String httpMethod,

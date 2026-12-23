@@ -3,11 +3,11 @@ package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.logisticsdelivery.api.DepartmentAssignmentApiService;
 import com.warehouse.logisticsdelivery.api.dto.AssignmentOrchestrationDto;
-import com.warehouse.platformadministration.application.port.secondary.OperatorJobServicePort;
-import com.warehouse.platformadministration.domain.enumeration.OperatorJobType;
-import com.warehouse.platformadministration.domain.vo.OperatorJobRun;
+import com.warehouse.platformadministration.application.port.secondary.TenantJobServicePort;
+import com.warehouse.platformadministration.domain.enumeration.TenantJobType;
+import com.warehouse.platformadministration.domain.vo.TenantJobRun;
 
-public class CourierAssignmentOrchestrationJobServiceAdapter implements OperatorJobServicePort {
+public class CourierAssignmentOrchestrationJobServiceAdapter implements TenantJobServicePort {
 
     private final DepartmentAssignmentApiService departmentAssignmentApiService;
 
@@ -16,14 +16,14 @@ public class CourierAssignmentOrchestrationJobServiceAdapter implements Operator
     }
 
     @Override
-    public OperatorJobType jobType() {
-        return OperatorJobType.COURIER_ASSIGNMENT_ORCHESTRATION;
+    public TenantJobType jobType() {
+        return TenantJobType.COURIER_ASSIGNMENT_ORCHESTRATION;
     }
 
     @Override
-    public OperatorJobRun run(final TenantId operatorId) {
-        final AssignmentOrchestrationDto orchestration = departmentAssignmentApiService.orchestrate(operatorId);
-        return new OperatorJobRun(jobType(), true, orchestration.triggeredDepartments(),
+    public TenantJobRun run(final TenantId tenantId) {
+        final AssignmentOrchestrationDto orchestration = departmentAssignmentApiService.orchestrate(tenantId);
+        return new TenantJobRun(jobType(), true, orchestration.triggeredDepartments(),
                 orchestration.configuredDepartments());
     }
 }
