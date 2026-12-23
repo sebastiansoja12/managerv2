@@ -16,10 +16,12 @@ import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.DeliveryAp
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.DeliveryDepartmentLifecycleParticipant;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.DeliveryManagementApiServiceAdapter;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.DeliveryReadModelRebuildApiServiceAdapter;
+import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.mapper.CourierWorkApiMapper;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.mapper.DeliveryApiMapper;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.mapper.DeliveryReadModelResponseMapper;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.mapper.DeliveryRequestMapper;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.mapper.DeliveryResponseMapper;
+import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.validator.CourierWorkRequestValidator;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.*;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DeliveryHistoryEntity;
@@ -79,9 +81,12 @@ public class DeliveryConfiguration {
     }
 
     @Bean
-    public CourierWorkPort courierWorkPort(final DeliveryReadModelRepository deliveryReadModelRepository) {
+    public CourierWorkPort courierWorkPort(final DeliveryReadModelRepository deliveryReadModelRepository,
+                                           final DeliveryFinder deliveryFinder,
+                                           final DeliveryChangeService deliveryChangeService) {
         return new CourierWorkPortImpl(deliveryReadModelRepository,
-                new CourierWorkCalculator(deliveryReadModelRepository), Clock.systemDefaultZone());
+                new CourierWorkCalculator(deliveryReadModelRepository),
+                new CourierWorkReassigner(deliveryFinder, deliveryChangeService), Clock.systemDefaultZone());
     }
 
     @Bean
@@ -89,6 +94,16 @@ public class DeliveryConfiguration {
             final DeliveryReadModelPort deliveryReadModelPort,
             final OperatorContext operatorContext) {
         return new DeliveryReadModelRebuildApiServiceAdapter(deliveryReadModelPort, operatorContext);
+    }
+
+    @Bean
+    public CourierWorkApiMapper courierWorkApiMapper() {
+        return new CourierWorkApiMapper();
+    }
+
+    @Bean
+    public CourierWorkRequestValidator courierWorkRequestValidator() {
+        return new CourierWorkRequestValidator();
     }
 
     @Bean

@@ -1,6 +1,7 @@
 ## [2027.1] - 2027-01-01
 
 ### Added
+- Bulk change of the courier for up to 100 deliveries; deliveries finished or taken over in the meantime are skipped.
 - Courier work of a department in the delivery read model: to do, failed and completed today counts per courier, deliveries waiting without a courier and the last attempt status.
 - Courier pickup scan requirement enforced on terminal collect: manually entered shipments are rejected with an error code, alone or with the whole request depending on the skip invalid shipments setting.
 - Handover token: when the operator requires it, ShipmentManagement requests a one-time code as a shipment goes out for delivery, DeliveryProtection issues it and e-mails it to the recipient, and the courier enters it at handover, with a signature fallback when it cannot be checked.

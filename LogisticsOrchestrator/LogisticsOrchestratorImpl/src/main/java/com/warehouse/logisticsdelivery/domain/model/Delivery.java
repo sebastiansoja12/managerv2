@@ -208,6 +208,14 @@ public class Delivery {
         return since;
     }
 
+    public void transferToSupplier(final SupplierId currentSupplierId, final SupplierId nextSupplierId,
+                                   final VehicleId nextVehicleId) {
+        if (!isActive() || !Objects.equals(this.supplierId, currentSupplierId)) {
+            return;
+        }
+        assignSupplier(nextSupplierId, nextVehicleId);
+    }
+
     public void unassignSupplier() {
         assignSupplier(null, null);
     }
