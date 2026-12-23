@@ -36,15 +36,15 @@ public class PricingConfiguration {
     @Bean("priceListBaseRepository")
     public TenantFilteredRepository<PriceListEntity> priceListBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean("priceQuoteBaseRepository")
     public TenantFilteredRepository<PriceQuoteEntity> priceQuoteBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean

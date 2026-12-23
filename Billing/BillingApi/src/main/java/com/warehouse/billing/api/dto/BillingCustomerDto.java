@@ -6,7 +6,7 @@ import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 
 public record BillingCustomerDto(BillingCustomerId billingCustomerId,
-                                 TenantId operatorId,
+                                 TenantId tenantId,
                                  String companyName,
                                  TaxId taxId,
                                  String street,

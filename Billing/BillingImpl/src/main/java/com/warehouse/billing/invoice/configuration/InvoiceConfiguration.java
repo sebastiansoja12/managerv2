@@ -43,8 +43,8 @@ import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.document.api.DocumentStorageApiService;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
-import com.warehouse.organisationstructure.api.OperatorApiService;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -70,15 +70,15 @@ public class InvoiceConfiguration implements WebMvcConfigurer {
     @Bean("invoiceBaseRepository")
     public TenantFilteredRepository<InvoiceEntity> invoiceBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean("invoiceNumberSequenceBaseRepository")
     public TenantFilteredRepository<InvoiceNumberSequenceEntity> invoiceNumberSequenceBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -92,9 +92,9 @@ public class InvoiceConfiguration implements WebMvcConfigurer {
             final InvoiceNumberSequenceJpaRepository invoiceNumberSequenceJpaRepository,
             @Qualifier("invoiceNumberSequenceBaseRepository")
             final TenantFilteredRepository<InvoiceNumberSequenceEntity> repository,
-            final TenantContextProvider operatorContextProvider) {
+            final TenantContextProvider tenantContextProvider) {
         return new InvoiceNumberSequenceRepositoryImpl(invoiceNumberSequenceJpaRepository, repository,
-                operatorContextProvider);
+                tenantContextProvider);
     }
 
     @Bean
@@ -104,30 +104,30 @@ public class InvoiceConfiguration implements WebMvcConfigurer {
     }
 
     @Bean
-    public InvoiceSellerServicePort invoiceSellerServicePort(final OperatorApiService operatorApiService,
-                                                             final TenantContextProvider operatorContextProvider) {
-        return new InvoiceSellerServiceAdapter(operatorApiService, operatorContextProvider);
+    public InvoiceSellerServicePort invoiceSellerServicePort(final TenantApiService tenantApiService,
+                                                             final TenantContextProvider tenantContextProvider) {
+        return new InvoiceSellerServiceAdapter(tenantApiService, tenantContextProvider);
     }
 
     @Bean
     public InvoiceBuyerServicePort invoiceBuyerServicePort(
             final ShipmentApiService shipmentApiService,
-            final OperatorConfigurationApiService operatorConfigurationApiService,
+            final TenantConfigurationApiService tenantConfigurationApiService,
             final BillingCustomerApiService billingCustomerApiService) {
-        return new InvoiceBuyerServiceAdapter(shipmentApiService, operatorConfigurationApiService,
+        return new InvoiceBuyerServiceAdapter(shipmentApiService, tenantConfigurationApiService,
                 billingCustomerApiService);
     }
 
     @Bean
     public InvoicePaymentDeadlineServicePort invoicePaymentDeadlineServicePort(
-            final OperatorConfigurationApiService operatorConfigurationApiService) {
-        return new InvoicePaymentDeadlineServiceAdapter(operatorConfigurationApiService);
+            final TenantConfigurationApiService tenantConfigurationApiService) {
+        return new InvoicePaymentDeadlineServiceAdapter(tenantConfigurationApiService);
     }
 
     @Bean
-    public InvoiceAuthorServicePort invoiceAuthorServicePort(final OperatorApiService operatorApiService,
-                                                             final TenantContextProvider operatorContextProvider) {
-        return new InvoiceAuthorServiceAdapter(operatorApiService, operatorContextProvider);
+    public InvoiceAuthorServicePort invoiceAuthorServicePort(final TenantApiService tenantApiService,
+                                                             final TenantContextProvider tenantContextProvider) {
+        return new InvoiceAuthorServiceAdapter(tenantApiService, tenantContextProvider);
     }
 
     @Bean

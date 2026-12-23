@@ -34,8 +34,8 @@ public class BillingCustomerConfiguration {
     @Bean("billingCustomerBaseRepository")
     public TenantFilteredRepository<BillingCustomerEntity> billingCustomerBaseRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -48,8 +48,8 @@ public class BillingCustomerConfiguration {
     @Bean
     public BillingCustomerUserServicePort billingCustomerUserServicePort(
             final UserApiService userApiService,
-            final TenantContextProvider operatorContextProvider) {
-        return new BillingCustomerUserServiceAdapter(userApiService, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BillingCustomerUserServiceAdapter(userApiService, tenantContextProvider);
     }
 
     @Bean

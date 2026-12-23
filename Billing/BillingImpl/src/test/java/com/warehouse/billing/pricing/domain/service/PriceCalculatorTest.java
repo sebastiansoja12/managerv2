@@ -69,13 +69,13 @@ class PriceCalculatorTest {
     }
 
     @Test
-    void shouldCopyPriceListForOperatorWithNewId() {
+    void shouldCopyPriceListForTenantWithNewId() {
         final PriceList template = PriceListFixture.defaultPln();
 
-        final PriceList copy = new PriceListFactory().copyForOperator(template, new TenantId(7L));
+        final PriceList copy = new PriceListFactory().copyForTenant(template, new TenantId(7L));
 
         assertThat(copy.id()).isNotEqualTo(template.id());
-        assertThat(copy.operatorId()).isEqualTo(new TenantId(7L));
+        assertThat(copy.tenantId()).isEqualTo(new TenantId(7L));
         assertThat(copy.sizeClasses()).isEqualTo(template.sizeClasses());
         assertThat(copy.vatPercent()).isEqualByComparingTo("23");
     }

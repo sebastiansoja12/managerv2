@@ -21,11 +21,11 @@ public class OnlinePaymentFinder {
         this.lateChargeRefundRepository = lateChargeRefundRepository;
     }
 
-    public Optional<TenantId> findOperator(final ConfirmOnlinePaymentCommand command) {
+    public Optional<TenantId> findTenant(final ConfirmOnlinePaymentCommand command) {
         return Optional.ofNullable(command.paymentId())
-                .flatMap(this.paymentRepository::findOperatorByPaymentId)
+                .flatMap(this.paymentRepository::findTenantByPaymentId)
                 .or(() -> Optional.ofNullable(command.gatewayReference())
-                        .flatMap(this.paymentRepository::findOperatorByGatewayReference));
+                        .flatMap(this.paymentRepository::findTenantByGatewayReference));
     }
 
     public Optional<Payment> find(final ConfirmOnlinePaymentCommand command) {
@@ -35,9 +35,9 @@ public class OnlinePaymentFinder {
                         .flatMap(this.paymentRepository::findByGatewayReference));
     }
 
-    public Optional<TenantId> findOperator(final ConfirmGatewayRefundCommand command) {
-        return this.paymentRepository.findOperatorByGatewayPaymentIntent(command.gatewayPaymentIntent())
-                .or(() -> this.lateChargeRefundRepository.findOperatorByGatewayPaymentIntent(
+    public Optional<TenantId> findTenant(final ConfirmGatewayRefundCommand command) {
+        return this.paymentRepository.findTenantByGatewayPaymentIntent(command.gatewayPaymentIntent())
+                .or(() -> this.lateChargeRefundRepository.findTenantByGatewayPaymentIntent(
                         command.gatewayPaymentIntent()));
     }
 

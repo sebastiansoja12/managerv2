@@ -21,7 +21,7 @@ public interface PricingPort {
 
     PriceList replacePriceList(final ReplacePriceListCommand command);
 
-    void createDefaultPriceList(final TenantId operatorId);
+    void createDefaultPriceList(final TenantId tenantId);
 
     PriceList findTemplate();
 }

@@ -44,9 +44,9 @@ public class PriceListRepositoryImpl implements PriceListRepository {
     }
 
     @Override
-    public Optional<PriceList> findByOperator(final TenantId operatorId) {
+    public Optional<PriceList> findByTenant(final TenantId tenantId) {
         return this.platformRepository.createCriteria(PriceListEntity.class)
-                .eq("operatorId.value", operatorId.getValue())
+                .eq("tenantId.value", tenantId.getValue())
                 .one()
                 .map(this.persistenceMapper::toDomain);
     }

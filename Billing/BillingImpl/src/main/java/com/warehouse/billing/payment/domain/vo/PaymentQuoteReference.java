@@ -6,7 +6,7 @@ import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 
-public record PaymentQuoteReference(TenantId operatorId, boolean paymentRequired, PriceQuoteId priceQuoteId,
+public record PaymentQuoteReference(TenantId tenantId, boolean paymentRequired, PriceQuoteId priceQuoteId,
                                     BillingCustomerId billingCustomerId) {
 
     public boolean createdBy(final BillingCustomerId customerId) {

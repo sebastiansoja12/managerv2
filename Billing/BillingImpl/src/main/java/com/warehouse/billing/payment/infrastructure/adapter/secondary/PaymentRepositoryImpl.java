@@ -74,27 +74,27 @@ public class PaymentRepositoryImpl implements PaymentRepository {
     }
 
     @Override
-    public Optional<TenantId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent) {
+    public Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent) {
         return this.platformRepository.createCriteria(PaymentEntity.class)
                 .eq("gatewayPaymentIntent", gatewayPaymentIntent)
                 .one()
-                .map(PaymentEntity::operatorId);
+                .map(PaymentEntity::tenantId);
     }
 
     @Override
-    public Optional<TenantId> findOperatorByGatewayReference(final String gatewayReference) {
+    public Optional<TenantId> findTenantByGatewayReference(final String gatewayReference) {
         return this.platformRepository.createCriteria(PaymentEntity.class)
                 .eq("gatewayReference", gatewayReference)
                 .one()
-                .map(PaymentEntity::operatorId);
+                .map(PaymentEntity::tenantId);
     }
 
     @Override
-    public Optional<TenantId> findOperatorByPaymentId(final PaymentId paymentId) {
+    public Optional<TenantId> findTenantByPaymentId(final PaymentId paymentId) {
         return this.platformRepository.createCriteria(PaymentEntity.class)
                 .eq("paymentId.value", paymentId.value())
                 .one()
-                .map(PaymentEntity::operatorId);
+                .map(PaymentEntity::tenantId);
     }
 
     @Override

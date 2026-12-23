@@ -25,19 +25,19 @@ import java.util.concurrent.atomic.AtomicReference;
 @EntityScan(basePackageClasses = InvoiceEntity.class)
 public class InvoicePersistenceTestConfiguration {
 
-    public static final TenantId OPERATOR_ID = TenantId.of(10L);
+    public static final TenantId TENANT_ID = TenantId.of(10L);
 
-    public static final AtomicReference<TenantId> CURRENT_OPERATOR = new AtomicReference<>(OPERATOR_ID);
+    public static final AtomicReference<TenantId> CURRENT_TENANT = new AtomicReference<>(TENANT_ID);
 
     @Bean
-    public TenantContextProvider operatorContextProvider() {
-        return () -> Optional.of(new TenantDetails(CURRENT_OPERATOR.get(), new UserId(7L), new DepartmentId(100L)));
+    public TenantContextProvider tenantContextProvider() {
+        return () -> Optional.of(new TenantDetails(CURRENT_TENANT.get(), new UserId(7L), new DepartmentId(100L)));
     }
 
     @Bean
     public InvoiceRepository invoiceRepository(final EntityManager entityManager,
-                                               final TenantContextProvider operatorContextProvider) {
-        return new InvoiceRepositoryImpl(new BaseRepository<InvoiceEntity>(entityManager, operatorContextProvider),
+                                               final TenantContextProvider tenantContextProvider) {
+        return new InvoiceRepositoryImpl(new BaseRepository<InvoiceEntity>(entityManager, tenantContextProvider),
                 new InvoicePersistenceMapper());
     }
 
@@ -45,9 +45,9 @@ public class InvoicePersistenceTestConfiguration {
     public InvoiceNumberSequenceRepository invoiceNumberSequenceRepository(
             final InvoiceNumberSequenceJpaRepository invoiceNumberSequenceJpaRepository,
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
+            final TenantContextProvider tenantContextProvider) {
         return new InvoiceNumberSequenceRepositoryImpl(invoiceNumberSequenceJpaRepository,
-                new BaseRepository<InvoiceNumberSequenceEntity>(entityManager, operatorContextProvider),
-                operatorContextProvider);
+                new BaseRepository<InvoiceNumberSequenceEntity>(entityManager, tenantContextProvider),
+                tenantContextProvider);
     }
 }

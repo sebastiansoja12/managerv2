@@ -137,7 +137,7 @@ class BillingCustomerControllerTest {
     }
 
     @Test
-    void shouldRejectDuplicateTaxIdInOperatorWith409() throws Exception {
+    void shouldRejectDuplicateTaxIdInTenantWith409() throws Exception {
         when(this.billingCustomerPort.create(any())).thenThrow(new BillingCustomerException(
                 BillingCustomerException.Reason.DUPLICATE, "Business customer with this tax id already exists"));
 

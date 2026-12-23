@@ -53,8 +53,8 @@ class InvoicePersistenceIntegrationTest {
     private PlatformTransactionManager transactionManager;
 
     @AfterEach
-    void resetOperator() {
-        InvoicePersistenceTestConfiguration.CURRENT_OPERATOR.set(InvoicePersistenceTestConfiguration.OPERATOR_ID);
+    void resetTenant() {
+        InvoicePersistenceTestConfiguration.CURRENT_TENANT.set(InvoicePersistenceTestConfiguration.TENANT_ID);
     }
 
     @Test
@@ -118,7 +118,7 @@ class InvoicePersistenceIntegrationTest {
     }
 
     @Test
-    void shouldIncrementSequencePerOperatorAndMonth() {
+    void shouldIncrementSequencePerTenantAndMonth() {
         final TransactionTemplate transaction = new TransactionTemplate(this.transactionManager);
 
         final Long first = transaction.execute(status ->
@@ -129,14 +129,14 @@ class InvoicePersistenceIntegrationTest {
                 this.invoiceNumberSequenceRepository.next(InvoiceType.CORRECTION, NOVEMBER));
         final Long december = transaction.execute(status ->
                 this.invoiceNumberSequenceRepository.next(InvoiceType.INVOICE, NOVEMBER.plusMonths(1)));
-        InvoicePersistenceTestConfiguration.CURRENT_OPERATOR.set(TenantId.of(11L));
-        final Long otherOperator = transaction.execute(status ->
+        InvoicePersistenceTestConfiguration.CURRENT_TENANT.set(TenantId.of(11L));
+        final Long otherTenant = transaction.execute(status ->
                 this.invoiceNumberSequenceRepository.next(InvoiceType.INVOICE, NOVEMBER));
 
         assertThat(first).isEqualTo(1L);
         assertThat(second).isEqualTo(2L);
         assertThat(correction).isEqualTo(1L);
         assertThat(december).isEqualTo(1L);
-        assertThat(otherOperator).isEqualTo(1L);
+        assertThat(otherTenant).isEqualTo(1L);
     }
 }

@@ -40,11 +40,11 @@ public class LateChargeRefundRepositoryImpl implements LateChargeRefundRepositor
     }
 
     @Override
-    public Optional<TenantId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent) {
+    public Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent) {
         return this.platformRepository.createCriteria(LateChargeRefundEntity.class)
                 .eq("gatewayPaymentIntent", gatewayPaymentIntent)
                 .one()
-                .map(LateChargeRefundEntity::operatorId);
+                .map(LateChargeRefundEntity::tenantId);
     }
 
     @Override

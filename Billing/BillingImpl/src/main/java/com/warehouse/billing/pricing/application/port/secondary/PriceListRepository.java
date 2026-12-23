@@ -13,7 +13,7 @@ public interface PriceListRepository {
 
     Optional<PriceList> findCurrent();
 
-    Optional<PriceList> findByOperator(final TenantId operatorId);
+    Optional<PriceList> findByTenant(final TenantId tenantId);
 
     Optional<PriceList> findTemplate();
 }

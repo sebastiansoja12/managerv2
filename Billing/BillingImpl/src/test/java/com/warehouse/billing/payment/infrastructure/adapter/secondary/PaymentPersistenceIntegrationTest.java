@@ -79,9 +79,9 @@ class PaymentPersistenceIntegrationTest {
         assertThat(stored.status()).isEqualTo(PaymentStatus.REFUND_PENDING);
         assertThat(stored.refundRequestedAt()).isEqualTo(NOW);
         assertThat(stored.gatewayPaymentIntent()).isEqualTo("pi_refund");
-        assertThat(this.paymentRepository.findOperatorByGatewayPaymentIntent("pi_refund"))
-                .contains(PaymentPersistenceTestConfiguration.OPERATOR_ID);
-        assertThat(this.paymentRepository.findOperatorByGatewayPaymentIntent("pi_unknown")).isEmpty();
+        assertThat(this.paymentRepository.findTenantByGatewayPaymentIntent("pi_refund"))
+                .contains(PaymentPersistenceTestConfiguration.TENANT_ID);
+        assertThat(this.paymentRepository.findTenantByGatewayPaymentIntent("pi_unknown")).isEmpty();
     }
 
     @Test
@@ -111,9 +111,9 @@ class PaymentPersistenceIntegrationTest {
         assertThat(rejectedEntity.getStatus()).isEqualTo(LateChargeRefundStatus.REJECTED);
         assertThat(rejectedEntity.getFailureReason()).isEqualTo("charge_disputed");
         assertThat(byIntent).isTrue();
-        assertThat(this.lateChargeRefundRepository.findOperatorByGatewayPaymentIntent("pi_late_persisted"))
-                .contains(PaymentPersistenceTestConfiguration.OPERATOR_ID);
-        assertThat(this.lateChargeRefundRepository.findOperatorByGatewayPaymentIntent("pi_unknown")).isEmpty();
+        assertThat(this.lateChargeRefundRepository.findTenantByGatewayPaymentIntent("pi_late_persisted"))
+                .contains(PaymentPersistenceTestConfiguration.TENANT_ID);
+        assertThat(this.lateChargeRefundRepository.findTenantByGatewayPaymentIntent("pi_unknown")).isEmpty();
     }
 
     @Test
@@ -141,7 +141,7 @@ class PaymentPersistenceIntegrationTest {
     }
 
     @Test
-    void shouldStoreCheckoutSessionAndResolveItsOperator() {
+    void shouldStoreCheckoutSessionAndResolveItsTenant() {
         final TransactionTemplate transaction = new TransactionTemplate(this.transactionManager);
         final Payment payment = PaymentFixture.newPending(new PaymentId(2L), new PriceQuoteId(21L));
         final CheckoutSession session = new CheckoutSession("cs_test_persisted", "https://checkout/cs_test_persisted",
@@ -154,11 +154,11 @@ class PaymentPersistenceIntegrationTest {
 
         assertThat(stored.checkoutSession()).contains(session);
         assertThat(stored.checkoutAttempt()).isEqualTo(1);
-        assertThat(this.paymentRepository.findOperatorByGatewayReference("cs_test_persisted"))
-                .contains(PaymentPersistenceTestConfiguration.OPERATOR_ID);
-        assertThat(this.paymentRepository.findOperatorByGatewayReference("cs_unknown")).isEmpty();
-        assertThat(this.paymentRepository.findOperatorByPaymentId(new PaymentId(2L)))
-                .contains(PaymentPersistenceTestConfiguration.OPERATOR_ID);
+        assertThat(this.paymentRepository.findTenantByGatewayReference("cs_test_persisted"))
+                .contains(PaymentPersistenceTestConfiguration.TENANT_ID);
+        assertThat(this.paymentRepository.findTenantByGatewayReference("cs_unknown")).isEmpty();
+        assertThat(this.paymentRepository.findTenantByPaymentId(new PaymentId(2L)))
+                .contains(PaymentPersistenceTestConfiguration.TENANT_ID);
     }
 
     @Test

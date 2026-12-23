@@ -15,19 +15,19 @@ public class BillingCustomerUserServiceAdapter implements BillingCustomerUserSer
 
     private final UserApiService userApiService;
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     public BillingCustomerUserServiceAdapter(final UserApiService userApiService,
-                                             final TenantContextProvider operatorContextProvider) {
+                                             final TenantContextProvider tenantContextProvider) {
         this.userApiService = userApiService;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
     public BillingCustomerAccount createUser(final String username, final String name, final String email) {
         final UserDto user = this.userApiService.createBusinessCustomerUser(
                 new CreateBusinessCustomerUserApiRequest(username, name, email, LANGUAGE));
-        return new BillingCustomerAccount(new UserId(user.userId().value()), new TenantId(user.operatorId().value()));
+        return new BillingCustomerAccount(new UserId(user.userId().value()), new TenantId(user.tenantId().value()));
     }
 
     @Override
@@ -37,11 +37,11 @@ public class BillingCustomerUserServiceAdapter implements BillingCustomerUserSer
 
     @Override
     public UserId currentUserId() {
-        return this.operatorContextProvider.currentUserId();
+        return this.tenantContextProvider.currentUserId();
     }
 
     @Override
-    public TenantId currentOperatorId() {
-        return this.operatorContextProvider.currentOperatorId();
+    public TenantId currentTenantId() {
+        return this.tenantContextProvider.currentTenantId();
     }
 }

@@ -11,7 +11,7 @@ public interface LateChargeRefundRepository {
 
     boolean existsByGatewayPaymentIntent(final String gatewayPaymentIntent);
 
-    Optional<TenantId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent);
+    Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent);
 
     void save(final LateChargeRefund lateChargeRefund);
 }

@@ -6,7 +6,7 @@ import com.warehouse.billing.payment.application.port.primary.command.RecordCoun
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentDeadlineServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentGatewayServicePort;
-import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
+import com.warehouse.billing.payment.application.port.secondary.PaymentTenantContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
 import com.warehouse.billing.payment.application.service.ManualPaymentService;
@@ -87,7 +87,7 @@ class PaymentPortImplTest {
                 new PaymentOpeningService(this.pricingPort, paymentDeadlineServicePort, new PaymentFactory(clock)),
                 paymentActorServicePort, this.domainEventPublisher, clock, mock(OnlineCheckoutService.class),
                 mock(OnlinePaymentConfirmationService.class), mock(PaymentQuoteLookupServicePort.class),
-                mock(PaymentOperatorContextServicePort.class), mock(OnlinePaymentFinder.class),
+                mock(PaymentTenantContextServicePort.class), mock(OnlinePaymentFinder.class),
                 mock(PaymentExpiryService.class), mock(PaymentRefundService.class),
                 new CheckoutCloser(this.paymentGatewayServicePort), mock(ManualPaymentService.class));
     }
@@ -105,7 +105,7 @@ class PaymentPortImplTest {
     }
 
     @Test
-    void shouldSetDeadlineFromOperatorConfiguration() {
+    void shouldSetDeadlineFromTenantConfiguration() {
         this.paymentPort.open(new OpenPaymentCommand(PRICE_QUOTE_ID, true));
 
         assertThat(this.paymentPort.findByPriceQuote(PRICE_QUOTE_ID).orElseThrow().deadline())

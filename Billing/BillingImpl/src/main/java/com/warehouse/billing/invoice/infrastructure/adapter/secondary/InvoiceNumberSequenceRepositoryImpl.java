@@ -15,21 +15,21 @@ public class InvoiceNumberSequenceRepositoryImpl implements InvoiceNumberSequenc
 
     private final TenantFilteredRepository<InvoiceNumberSequenceEntity> repository;
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     public InvoiceNumberSequenceRepositoryImpl(
             final InvoiceNumberSequenceJpaRepository invoiceNumberSequenceJpaRepository,
             final TenantFilteredRepository<InvoiceNumberSequenceEntity> repository,
-            final TenantContextProvider operatorContextProvider) {
+            final TenantContextProvider tenantContextProvider) {
         this.invoiceNumberSequenceJpaRepository = invoiceNumberSequenceJpaRepository;
         this.repository = repository;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
     public long next(final InvoiceType type, final YearMonth period) {
         final InvoiceNumberSequenceEntity sequence = this.invoiceNumberSequenceJpaRepository.findForUpdate(
-                        this.operatorContextProvider.currentOperatorId().value(), type, period.toString())
+                        this.tenantContextProvider.currentTenantId().value(), type, period.toString())
                 .orElseGet(() -> {
                     final InvoiceNumberSequenceEntity created = new InvoiceNumberSequenceEntity(
                             InvoiceNumberSequenceId.nextId(), type, period.toString());

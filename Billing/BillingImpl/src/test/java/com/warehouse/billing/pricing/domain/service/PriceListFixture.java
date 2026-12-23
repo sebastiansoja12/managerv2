@@ -25,8 +25,8 @@ public final class PriceListFixture {
         return defaultPln(new TenantId(1L));
     }
 
-    public static PriceList defaultPln(final TenantId operatorId) {
-        return new PriceList(new PriceListId(1L), operatorId, Currency.PLN,
+    public static PriceList defaultPln(final TenantId tenantId) {
+        return new PriceList(new PriceListId(1L), tenantId, Currency.PLN,
                 List.of(sizeClass("S", 8, 38, 64, "12.00"), sizeClass("M", 19, 38, 64, "14.00"),
                         sizeClass("L", 41, 38, 64, "17.00"), sizeClass("XL", 80, 60, 120, "39.00")),
                 List.of(weightBand(0, 5, "0"), weightBand(5, 10, "3.00"), weightBand(10, 25, "8.00"),

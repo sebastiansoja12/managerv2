@@ -41,7 +41,7 @@ class PriceQuoteApiServiceAdapterTest {
         final PricingPort pricingPort = mock(PricingPort.class);
         when(pricingPort.quote(any(QuoteShipmentCommand.class)))
                 .thenThrow(new PriceListException(PriceListException.Reason.NOT_FOUND,
-                        "Price list not found for the current operator"));
+                        "Price list not found for the current tenant"));
         final PriceQuoteApiServiceAdapter adapter = new PriceQuoteApiServiceAdapter(pricingPort,
                 new PricingWebMapper());
 
@@ -49,6 +49,6 @@ class PriceQuoteApiServiceAdapterTest {
                 BigDecimal.TEN, BigDecimal.ONE, ServiceLevelDto.STANDARD, DeliveryOptionDto.COURIER, null, null,
                 null)))
                 .isInstanceOf(PriceListNotFoundApiException.class)
-                .hasMessage("Price list not found for the current operator");
+                .hasMessage("Price list not found for the current tenant");
     }
 }

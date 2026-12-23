@@ -23,11 +23,11 @@ public interface PaymentRepository {
 
     Optional<Payment> findByGatewayPaymentIntent(final String gatewayPaymentIntent);
 
-    Optional<TenantId> findOperatorByGatewayReference(final String gatewayReference);
+    Optional<TenantId> findTenantByGatewayReference(final String gatewayReference);
 
-    Optional<TenantId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent);
+    Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent);
 
-    Optional<TenantId> findOperatorByPaymentId(final PaymentId paymentId);
+    Optional<TenantId> findTenantByPaymentId(final PaymentId paymentId);
 
     List<Payment> findOverduePending(final Instant now, final int limit);
 

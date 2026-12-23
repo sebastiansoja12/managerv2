@@ -25,26 +25,26 @@ import java.util.Optional;
 @EntityScan(basePackageClasses = PaymentEntity.class)
 public class PaymentPersistenceTestConfiguration {
 
-    public static final TenantId OPERATOR_ID = TenantId.of(10L);
+    public static final TenantId TENANT_ID = TenantId.of(10L);
 
     @Bean
-    public TenantContextProvider operatorContextProvider() {
-        return () -> Optional.of(new TenantDetails(OPERATOR_ID, new UserId(7L), new DepartmentId(100L)));
+    public TenantContextProvider tenantContextProvider() {
+        return () -> Optional.of(new TenantDetails(TENANT_ID, new UserId(7L), new DepartmentId(100L)));
     }
 
     @Bean
     public PaymentRepository paymentRepository(final EntityManager entityManager,
-                                               final TenantContextProvider operatorContextProvider) {
-        return new PaymentRepositoryImpl(new BaseRepository<PaymentEntity>(entityManager, operatorContextProvider),
+                                               final TenantContextProvider tenantContextProvider) {
+        return new PaymentRepositoryImpl(new BaseRepository<PaymentEntity>(entityManager, tenantContextProvider),
                 new NoTenantContextBaseRepository<>(entityManager), new PaymentPersistenceMapper());
     }
 
     @Bean
     public LateChargeRefundRepository lateChargeRefundRepository(
             final EntityManager entityManager,
-            final TenantContextProvider operatorContextProvider) {
+            final TenantContextProvider tenantContextProvider) {
         return new LateChargeRefundRepositoryImpl(
-                new BaseRepository<LateChargeRefundEntity>(entityManager, operatorContextProvider),
+                new BaseRepository<LateChargeRefundEntity>(entityManager, tenantContextProvider),
                 new NoTenantContextBaseRepository<>(entityManager));
     }
 }

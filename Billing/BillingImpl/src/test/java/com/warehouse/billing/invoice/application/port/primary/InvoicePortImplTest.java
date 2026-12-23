@@ -77,13 +77,13 @@ import static org.mockito.Mockito.when;
 
 class InvoicePortImplTest {
 
-    private static final TenantId OPERATOR_A = TenantId.of(10L);
+    private static final TenantId TENANT_A = TenantId.of(10L);
 
-    private static final TenantId OPERATOR_B = TenantId.of(11L);
+    private static final TenantId TENANT_B = TenantId.of(11L);
 
     private static final Duration PAYMENT_DEADLINE = Duration.ofHours(72);
 
-    private final AtomicReference<TenantId> currentOperator = new AtomicReference<>(OPERATOR_A);
+    private final AtomicReference<TenantId> currentTenant = new AtomicReference<>(TENANT_A);
 
     private InMemoryInvoiceRepository invoiceRepository;
 
@@ -101,7 +101,7 @@ class InvoicePortImplTest {
     void setUp() {
         this.invoiceRepository = new InMemoryInvoiceRepository();
         final InMemoryInvoiceNumberSequenceRepository sequenceRepository =
-                new InMemoryInvoiceNumberSequenceRepository(this.currentOperator::get);
+                new InMemoryInvoiceNumberSequenceRepository(this.currentTenant::get);
         final PaymentPort paymentPort = mock(PaymentPort.class);
         this.paymentPort = paymentPort;
         this.pricingPort = mock(PricingPort.class);
@@ -392,7 +392,7 @@ class InvoicePortImplTest {
     }
 
     @Test
-    void shouldIncrementSequencePerOperatorAndMonth() {
+    void shouldIncrementSequencePerTenantAndMonth() {
         quoteAt(new PriceQuoteId(21L), PAID_AT.plusSeconds(60));
         quoteAt(new PriceQuoteId(22L), Instant.parse("2026-11-30T23:30:00Z"));
         quoteAt(new PriceQuoteId(23L), PAID_AT);
@@ -400,7 +400,7 @@ class InvoicePortImplTest {
         this.invoicePort.issue(new IssueInvoiceCommand(PRICE_QUOTE_ID));
         this.invoicePort.issue(new IssueInvoiceCommand(new PriceQuoteId(21L)));
         this.invoicePort.issue(new IssueInvoiceCommand(new PriceQuoteId(22L)));
-        this.currentOperator.set(OPERATOR_B);
+        this.currentTenant.set(TENANT_B);
         this.invoicePort.issue(new IssueInvoiceCommand(new PriceQuoteId(23L)));
 
         assertThat(this.invoiceRepository.all()).extracting(Invoice::number)

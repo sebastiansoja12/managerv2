@@ -33,8 +33,8 @@ import java.util.UUID;
 
 @Entity(name = "billing.InvoiceEntity")
 @Table(name = "invoices", uniqueConstraints = {
-        @UniqueConstraint(name = "uq_invoices_price_quote_type", columnNames = {"operator_id", "price_quote_id", "type"}),
-        @UniqueConstraint(name = "uq_invoices_operator_number", columnNames = {"operator_id", "number"})
+        @UniqueConstraint(name = "uq_invoices_price_quote_type", columnNames = {"tenant_id", "price_quote_id", "type"}),
+        @UniqueConstraint(name = "uq_invoices_tenant_number", columnNames = {"tenant_id", "number"})
 })
 public class InvoiceEntity extends BelongsToTenant {
 

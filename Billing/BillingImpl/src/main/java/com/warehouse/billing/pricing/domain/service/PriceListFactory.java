@@ -8,8 +8,8 @@ import java.time.Instant;
 
 public class PriceListFactory {
 
-    public PriceList copyForOperator(final PriceList template, final TenantId operatorId) {
-        return new PriceList(PriceListId.nextId(), operatorId, template.currency(), template.sizeClasses(),
+    public PriceList copyForTenant(final PriceList template, final TenantId tenantId) {
+        return new PriceList(PriceListId.nextId(), tenantId, template.currency(), template.sizeClasses(),
                 template.weightBands(), template.serviceLevelMultipliers(), template.deliveryOptionSurcharges(),
                 template.insurancePercent(), template.vatPercent(), Instant.now());
     }

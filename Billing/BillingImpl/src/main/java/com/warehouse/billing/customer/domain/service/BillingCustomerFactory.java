@@ -18,15 +18,15 @@ public class BillingCustomerFactory {
 
     public BillingCustomer create(final TaxId taxId, final BillingCustomerDetails details,
                                   final BillingCustomerAccount account, final Instant now) {
-        return new BillingCustomer(BillingCustomerId.nextId(), account.operatorId(), taxId, account.userId(),
+        return new BillingCustomer(BillingCustomerId.nextId(), account.tenantId(), taxId, account.userId(),
                 details, BillingCustomerStatus.ACTIVE, now, now);
     }
 
-    public String username(final TenantId operatorId, final TaxId taxId) {
-        return USERNAME_PREFIX + operatorId.value() + "-" + taxId.value();
+    public String username(final TenantId tenantId, final TaxId taxId) {
+        return USERNAME_PREFIX + tenantId.value() + "-" + taxId.value();
     }
 
-    public String userEmail(final TenantId operatorId, final TaxId taxId) {
-        return username(operatorId, taxId) + EMAIL_DOMAIN;
+    public String userEmail(final TenantId tenantId, final TaxId taxId) {
+        return username(tenantId, taxId) + EMAIL_DOMAIN;
     }
 }

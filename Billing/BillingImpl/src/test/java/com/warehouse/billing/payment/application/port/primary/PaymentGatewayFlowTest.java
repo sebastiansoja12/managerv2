@@ -5,7 +5,7 @@ import com.warehouse.billing.payment.application.port.primary.result.CheckoutVie
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentDeadlineServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentGatewayServicePort;
-import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
+import com.warehouse.billing.payment.application.port.secondary.PaymentTenantContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
 import com.warehouse.billing.payment.application.service.ManualPaymentService;
@@ -88,7 +88,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class PaymentGatewayFlowTest {
 
-    private static final TenantId OPERATOR_ID = TenantId.of(10L);
+    private static final TenantId TENANT_ID = TenantId.of(10L);
 
     private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("TRK-1");
 
@@ -139,14 +139,14 @@ class PaymentGatewayFlowTest {
                         this.paymentGatewayServicePort, onlinePaymentCompletion, clock),
                 new OnlinePaymentConfirmationService(onlinePaymentFinder, new InMemoryProcessedWebhookRepository(),
                         onlinePaymentCompletion, paymentRefundService, clock),
-                paymentQuoteLookupServicePort, new DirectOperatorContext(), onlinePaymentFinder,
+                paymentQuoteLookupServicePort, new DirectTenantContext(), onlinePaymentFinder,
                 mock(PaymentExpiryService.class), paymentRefundService, checkoutCloser,
                 mock(ManualPaymentService.class));
     }
 
     @Test
     void shouldReuseOpenCheckoutSession() {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
 
         final CheckoutView first = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
         final CheckoutView second = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
@@ -167,7 +167,7 @@ class PaymentGatewayFlowTest {
         final Payment payment = pendingPayment();
         payment.attachCheckout(new CheckoutSession("cs_old", "https://checkout/old", NOW.minusSeconds(1)), NOW);
         this.paymentRepository.save(payment);
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
 
         final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
@@ -177,7 +177,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldReturnStatusWithoutUrlForPaidPayment() {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
         final CheckoutView opened = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
         this.paymentPort.confirmOnlinePayment(confirmation("evt_1"));
 
@@ -191,7 +191,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldMarkPaidOnCompletedCheckout() {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
         this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
         this.paymentPort.confirmOnlinePayment(confirmation("evt_1"));
@@ -206,7 +206,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldIgnoreAlreadyProcessedWebhookEvent() {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
         this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
         this.paymentPort.confirmOnlinePayment(confirmation("evt_1"));
         final int savesAfterFirstDelivery = this.paymentRepository.saves();
@@ -220,7 +220,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldRejectCheckoutWhenShipmentRequiresNoPayment() {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, false, null, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, false, null, CUSTOMER_ID));
 
         assertThatThrownBy(() -> this.paymentPort.openOnlineCheckout(TRACKING_NUMBER))
                 .isNotInstanceOf(PaymentNotReadyException.class);
@@ -229,7 +229,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldReturn404WithRetryHintWhenPaymentNotOpenedYet() throws Exception {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, null, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, null, CUSTOMER_ID));
 
         externalApi().perform(get("/external/payments/TRK-1"))
                 .andExpect(status().isNotFound())
@@ -246,7 +246,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldHideShipmentOfAnotherBillingCustomer() throws Exception {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID,
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID,
                 OTHER_CUSTOMER_ID));
 
         externalApi().perform(get("/external/payments/TRK-1"))
@@ -257,7 +257,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldHideShipmentCreatedWithoutBillingCustomer() {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, null));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, null));
 
         assertThatThrownBy(() -> this.paymentPort.openOnlineCheckout(TRACKING_NUMBER))
                 .isInstanceOf(PaymentException.class)
@@ -267,7 +267,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldRejectExternalPaymentReadByBlockedCustomer() throws Exception {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID,
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID,
                 CUSTOMER_ID));
         when(this.paymentActorServicePort.findCurrentActiveBillingCustomer()).thenReturn(Optional.empty());
 
@@ -278,7 +278,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldOpenPaymentFromQuoteOnFirstExternalCall() throws Exception {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
 
         externalApi().perform(get("/external/payments/TRK-1"))
                 .andExpect(status().isOk())
@@ -292,7 +292,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldCompleteFakeCheckoutThroughPost() throws Exception {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
         this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
         final PaymentId paymentId = this.paymentRepository.findByPriceQuote(PRICE_QUOTE_ID).orElseThrow().id();
         final FormattingConversionService conversion = new FormattingConversionService();
@@ -318,7 +318,7 @@ class PaymentGatewayFlowTest {
 
     @Test
     void shouldNotOpenCheckoutForTombstonedPayment() {
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
         this.paymentPort.handleShipmentCanceled(PRICE_QUOTE_ID, ShipmentStatus.CREATED);
 
         final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
@@ -333,7 +333,7 @@ class PaymentGatewayFlowTest {
     @Test
     void shouldConfirmPaymentFromMetadataForSupersededSession() {
         this.paymentRepository.save(pendingPaymentWithExpiredSession());
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
         this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
         this.paymentPort.confirmOnlinePayment(new ConfirmOnlinePaymentCommand(new PaymentId(1L), "cs_old", null,
@@ -349,7 +349,7 @@ class PaymentGatewayFlowTest {
     void shouldExpireOldSessionBeforeReplacingIt() {
         final Payment payment = pendingPaymentWithExpiredSession();
         this.paymentRepository.save(payment);
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
 
         this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
@@ -361,7 +361,7 @@ class PaymentGatewayFlowTest {
     @Test
     void shouldConfirmPaymentInsteadOfReplacingCompletedSession() {
         this.paymentRepository.save(pendingPaymentWithExpiredSession());
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
         doReturn(CheckoutClosure.COMPLETED).when(this.paymentGatewayServicePort).expireCheckout("cs_old");
 
         final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
@@ -379,7 +379,7 @@ class PaymentGatewayFlowTest {
         this.paymentRepository.save(new Payment(new PaymentId(1L), PRICE_QUOTE_ID, null,
                 Money.from(new BigDecimal("17.22"), Currency.PLN), null, null, PaymentStatus.PENDING, null, 0, NOW,
                 QUOTED_AT, null, null, null, null, null, null, null, null, 0L));
-        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(OPERATOR_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
+        this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
 
         final CheckoutView view = this.paymentPort.openOnlineCheckout(TRACKING_NUMBER);
 
@@ -430,17 +430,17 @@ class PaymentGatewayFlowTest {
         return Money.from(new BigDecimal(amount), Currency.PLN);
     }
 
-    private static final class DirectOperatorContext implements PaymentOperatorContextServicePort {
+    private static final class DirectTenantContext implements PaymentTenantContextServicePort {
 
         @Override
-        public <T> T runAs(final TenantId operatorId, final Supplier<T> operation) {
-            assertThat(operatorId).isEqualTo(OPERATOR_ID);
+        public <T> T runAs(final TenantId tenantId, final Supplier<T> operation) {
+            assertThat(tenantId).isEqualTo(TENANT_ID);
             return operation.get();
         }
 
         @Override
-        public void runAs(final TenantId operatorId, final Runnable operation) {
-            assertThat(operatorId).isEqualTo(OPERATOR_ID);
+        public void runAs(final TenantId tenantId, final Runnable operation) {
+            assertThat(tenantId).isEqualTo(TENANT_ID);
             operation.run();
         }
     }

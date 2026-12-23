@@ -72,14 +72,14 @@ public class PricingPortImpl implements PricingPort {
     public PriceList getPriceList() {
         return this.priceListRepository.findCurrent()
                 .orElseThrow(() -> new PriceListException(PriceListException.Reason.NOT_FOUND,
-                        "Price list not found for the current operator"));
+                        "Price list not found for the current tenant"));
     }
 
     @Override
     @Transactional
     public PriceList replacePriceList(final ReplacePriceListCommand command) {
         final PriceList priceList = getPriceList();
-        priceList.replace(new PriceList(priceList.id(), priceList.operatorId(), command.currency(),
+        priceList.replace(new PriceList(priceList.id(), priceList.tenantId(), command.currency(),
                 command.sizeClasses(), command.weightBands(), command.serviceLevelMultipliers(),
                 command.deliveryOptionSurcharges(), command.insurancePercent(), command.vatPercent(),
                 this.clock.instant()));
@@ -90,11 +90,11 @@ public class PricingPortImpl implements PricingPort {
 
     @Override
     @Transactional
-    public void createDefaultPriceList(final TenantId operatorId) {
-        if (this.priceListRepository.findByOperator(operatorId).isPresent()) {
+    public void createDefaultPriceList(final TenantId tenantId) {
+        if (this.priceListRepository.findByTenant(tenantId).isPresent()) {
             return;
         }
-        this.priceListRepository.create(this.priceListFactory.copyForOperator(findTemplate(), operatorId));
+        this.priceListRepository.create(this.priceListFactory.copyForTenant(findTemplate(), tenantId));
     }
 
     @Override

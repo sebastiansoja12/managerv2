@@ -5,8 +5,8 @@ import com.warehouse.commonassets.scheduling.ScheduledJobLock;
 import com.warehouse.billing.payment.application.port.primary.PaymentPort;
 import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.TenantId;
-import com.warehouse.organisationstructure.api.OperatorApiService;
-import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
+import com.warehouse.organisationstructure.api.TenantApiService;
+import com.warehouse.organisationstructure.api.dto.TenantIdDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -20,22 +20,22 @@ public class PaymentDeadlineJob {
 
     private final PaymentPort paymentPort;
 
-    private final OperatorApiService operatorApiService;
+    private final TenantApiService tenantApiService;
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     private final Clock clock;
 
     private final ScheduledJobLock scheduledJobLock;
 
     public PaymentDeadlineJob(final PaymentPort paymentPort,
-                              final OperatorApiService operatorApiService,
-                              final TenantContext operatorContext,
+                              final TenantApiService tenantApiService,
+                              final TenantContext tenantContext,
                               final Clock clock,
                               final ScheduledJobLock scheduledJobLock) {
         this.paymentPort = paymentPort;
-        this.operatorApiService = operatorApiService;
-        this.operatorContext = operatorContext;
+        this.tenantApiService = tenantApiService;
+        this.tenantContext = tenantContext;
         this.clock = clock;
         this.scheduledJobLock = scheduledJobLock;
     }
@@ -43,17 +43,17 @@ public class PaymentDeadlineJob {
     @Scheduled(cron = "${billing.payment.deadline-cron:0 */15 * * * *}")
     public void expireOverduePayments() {
         this.scheduledJobLock.executeExclusively("billing-payment-deadline", Duration.ofMinutes(10),
-                Duration.ofMinutes(1), this::expireForActiveOperators);
+                Duration.ofMinutes(1), this::expireForActiveTenants);
     }
 
-    void expireForActiveOperators() {
+    void expireForActiveTenants() {
         final Instant now = this.clock.instant();
-        for (final OperatorIdDto operatorId : this.operatorApiService.findActiveOperators()) {
+        for (final TenantIdDto tenantId : this.tenantApiService.findActiveTenants()) {
             try {
-                this.operatorContext.runAs(new TenantId(operatorId.value()),
+                this.tenantContext.runAs(new TenantId(tenantId.value()),
                         () -> this.paymentPort.expireOverdue(now));
             } catch (final RuntimeException exception) {
-                log.warn("Overdue payments of operator {} were not expired: {}", operatorId.value(),
+                log.warn("Overdue payments of tenant {} were not expired: {}", tenantId.value(),
                         exception.getMessage());
             }
         }

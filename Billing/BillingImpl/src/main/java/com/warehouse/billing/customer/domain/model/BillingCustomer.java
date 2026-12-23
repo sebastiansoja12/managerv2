@@ -15,7 +15,7 @@ public class BillingCustomer {
 
     private final BillingCustomerId id;
 
-    private final TenantId operatorId;
+    private final TenantId tenantId;
 
     private final TaxId taxId;
 
@@ -29,11 +29,11 @@ public class BillingCustomer {
 
     private Instant updatedAt;
 
-    public BillingCustomer(final BillingCustomerId id, final TenantId operatorId, final TaxId taxId,
+    public BillingCustomer(final BillingCustomerId id, final TenantId tenantId, final TaxId taxId,
                            final UserId userId, final BillingCustomerDetails details,
                            final BillingCustomerStatus status, final Instant createdAt, final Instant updatedAt) {
         this.id = id;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.taxId = taxId;
         this.userId = userId;
         this.details = details;
@@ -78,8 +78,8 @@ public class BillingCustomer {
         return id;
     }
 
-    public TenantId operatorId() {
-        return operatorId;
+    public TenantId tenantId() {
+        return tenantId;
     }
 
     public TaxId taxId() {

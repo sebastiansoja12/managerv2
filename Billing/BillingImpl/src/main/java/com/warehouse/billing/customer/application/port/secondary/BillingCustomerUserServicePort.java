@@ -12,5 +12,5 @@ public interface BillingCustomerUserServicePort {
 
     UserId currentUserId();
 
-    TenantId currentOperatorId();
+    TenantId currentTenantId();
 }

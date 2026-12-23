@@ -14,12 +14,12 @@ public class BillingCustomerPersistenceMapper {
                 address.postalCode(), address.city(), address.countryCode(), billingCustomer.details().invoiceEmail(),
                 billingCustomer.status(), billingCustomer.userId(), billingCustomer.createdAt(),
                 billingCustomer.updatedAt());
-        entity.assignOperator(billingCustomer.operatorId());
+        entity.assignTenant(billingCustomer.tenantId());
         return entity;
     }
 
     public BillingCustomer toDomain(final BillingCustomerEntity entity) {
-        return new BillingCustomer(entity.getBillingCustomerId(), entity.operatorId(), entity.getTaxId(),
+        return new BillingCustomer(entity.getBillingCustomerId(), entity.tenantId(), entity.getTaxId(),
                 entity.getUserId(), new BillingCustomerDetails(entity.getCompanyName(),
                 new BillingCustomerAddress(entity.getStreet(), entity.getPostalCode(), entity.getCity(),
                         entity.getCountryCode()), entity.getInvoiceEmail()),

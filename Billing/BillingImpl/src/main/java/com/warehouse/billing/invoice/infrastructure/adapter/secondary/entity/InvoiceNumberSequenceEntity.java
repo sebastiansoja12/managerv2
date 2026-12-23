@@ -14,8 +14,8 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity(name = "billing.InvoiceNumberSequenceEntity")
 @Table(name = "invoice_number_sequences", uniqueConstraints = @UniqueConstraint(
-        name = "uq_invoice_number_sequences_operator_type_period",
-        columnNames = {"operator_id", "invoice_type", "period"}))
+        name = "uq_invoice_number_sequences_tenant_type_period",
+        columnNames = {"tenant_id", "invoice_type", "period"}))
 public class InvoiceNumberSequenceEntity extends BelongsToTenant {
 
     @EmbeddedId

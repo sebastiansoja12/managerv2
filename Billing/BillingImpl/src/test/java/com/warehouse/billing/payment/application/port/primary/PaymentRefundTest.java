@@ -6,7 +6,7 @@ import com.warehouse.billing.payment.application.port.primary.command.OpenPaymen
 import com.warehouse.billing.payment.application.port.primary.command.RecordCounterPaymentCommand;
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentGatewayServicePort;
-import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
+import com.warehouse.billing.payment.application.port.secondary.PaymentTenantContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
 import com.warehouse.billing.payment.application.service.ManualPaymentService;
@@ -110,7 +110,7 @@ class PaymentRefundTest {
                 paymentActorServicePort, this.domainEventPublisher, clock, mock(OnlineCheckoutService.class),
                 new OnlinePaymentConfirmationService(onlinePaymentFinder, new InMemoryProcessedWebhookRepository(),
                         onlinePaymentCompletion, paymentRefundService, clock),
-                mock(PaymentQuoteLookupServicePort.class), new DirectOperatorContext(), onlinePaymentFinder,
+                mock(PaymentQuoteLookupServicePort.class), new DirectTenantContext(), onlinePaymentFinder,
                 mock(PaymentExpiryService.class), paymentRefundService, checkoutCloser,
                 mock(ManualPaymentService.class));
     }
@@ -555,15 +555,15 @@ class PaymentRefundTest {
         return payment;
     }
 
-    private static final class DirectOperatorContext implements PaymentOperatorContextServicePort {
+    private static final class DirectTenantContext implements PaymentTenantContextServicePort {
 
         @Override
-        public <T> T runAs(final TenantId operatorId, final Supplier<T> operation) {
+        public <T> T runAs(final TenantId tenantId, final Supplier<T> operation) {
             return operation.get();
         }
 
         @Override
-        public void runAs(final TenantId operatorId, final Runnable operation) {
+        public void runAs(final TenantId tenantId, final Runnable operation) {
             operation.run();
         }
     }

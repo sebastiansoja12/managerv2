@@ -23,15 +23,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class FakeGatewayControllerTest {
 
-    private static final PaymentId OTHER_OPERATORS_PAYMENT_ID = new PaymentId(7L);
+    private static final PaymentId OTHER_TENANTS_PAYMENT_ID = new PaymentId(7L);
 
     private final PaymentPort paymentPort = mock(PaymentPort.class);
 
     private final MockMvc mockMvc = mockMvc();
 
     @Test
-    void shouldRejectFakeConfirmationOfOtherOperatorsPayment() throws Exception {
-        when(this.paymentPort.findById(OTHER_OPERATORS_PAYMENT_ID)).thenReturn(Optional.empty());
+    void shouldRejectFakeConfirmationOfOtherTenantsPayment() throws Exception {
+        when(this.paymentPort.findById(OTHER_TENANTS_PAYMENT_ID)).thenReturn(Optional.empty());
 
         this.mockMvc.perform(post("/billing/dev/fake-gateway/7/COMPLETED"))
                 .andExpect(status().isNotFound());

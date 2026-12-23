@@ -57,17 +57,17 @@ class InMemoryPaymentRepository implements PaymentRepository {
     }
 
     @Override
-    public Optional<TenantId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent) {
+    public Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent) {
         return findByGatewayPaymentIntent(gatewayPaymentIntent).map(payment -> TenantId.of(10L));
     }
 
     @Override
-    public Optional<TenantId> findOperatorByGatewayReference(final String gatewayReference) {
+    public Optional<TenantId> findTenantByGatewayReference(final String gatewayReference) {
         return findByGatewayReference(gatewayReference).map(payment -> TenantId.of(10L));
     }
 
     @Override
-    public Optional<TenantId> findOperatorByPaymentId(final PaymentId paymentId) {
+    public Optional<TenantId> findTenantByPaymentId(final PaymentId paymentId) {
         return findById(paymentId).map(payment -> TenantId.of(10L));
     }
 

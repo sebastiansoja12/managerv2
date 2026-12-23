@@ -13,26 +13,26 @@ import java.util.Optional;
 
 public class PaymentActorServiceAdapter implements PaymentActorServicePort {
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final BillingCustomerApiService billingCustomerApiService;
 
-    public PaymentActorServiceAdapter(final TenantContextProvider operatorContextProvider,
+    public PaymentActorServiceAdapter(final TenantContextProvider tenantContextProvider,
                                       final BillingCustomerApiService billingCustomerApiService) {
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.billingCustomerApiService = billingCustomerApiService;
     }
 
     @Override
     public PaymentActor currentActor() {
-        final TenantDetails details = this.operatorContextProvider.currentContext()
+        final TenantDetails details = this.tenantContextProvider.currentContext()
                 .orElseThrow(() -> new IllegalStateException("User context is required"));
         return new PaymentActor(details.userId(), details.departmentId());
     }
 
     @Override
     public Optional<BillingCustomerId> findCurrentActiveBillingCustomer() {
-        return this.billingCustomerApiService.findByUser(this.operatorContextProvider.currentUserId())
+        return this.billingCustomerApiService.findByUser(this.tenantContextProvider.currentUserId())
                 .filter(billingCustomer -> BillingCustomerStatusDto.ACTIVE.equals(billingCustomer.status()))
                 .map(BillingCustomerDto::billingCustomerId);
     }

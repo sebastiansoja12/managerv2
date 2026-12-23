@@ -25,7 +25,7 @@ class InMemoryLateChargeRefundRepository implements LateChargeRefundRepository {
     }
 
     @Override
-    public Optional<TenantId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent) {
+    public Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent) {
         return existsByGatewayPaymentIntent(gatewayPaymentIntent) ? Optional.of(TenantId.of(10L)) : Optional.empty();
     }
 

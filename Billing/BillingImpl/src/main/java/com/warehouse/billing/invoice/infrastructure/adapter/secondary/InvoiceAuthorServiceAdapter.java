@@ -4,25 +4,25 @@ import com.warehouse.billing.invoice.application.port.secondary.InvoiceAuthorSer
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.commonassets.repository.TenantDetails;
-import com.warehouse.organisationstructure.api.OperatorApiService;
+import com.warehouse.organisationstructure.api.TenantApiService;
 
 public class InvoiceAuthorServiceAdapter implements InvoiceAuthorServicePort {
 
-    private final OperatorApiService operatorApiService;
+    private final TenantApiService tenantApiService;
 
-    private final TenantContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
-    public InvoiceAuthorServiceAdapter(final OperatorApiService operatorApiService,
-                                       final TenantContextProvider operatorContextProvider) {
-        this.operatorApiService = operatorApiService;
-        this.operatorContextProvider = operatorContextProvider;
+    public InvoiceAuthorServiceAdapter(final TenantApiService tenantApiService,
+                                       final TenantContextProvider tenantContextProvider) {
+        this.tenantApiService = tenantApiService;
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
     public UserId currentAuthor() {
-        return this.operatorContextProvider.currentContext()
+        return this.tenantContextProvider.currentContext()
                 .map(TenantDetails::userId)
-                .orElseGet(() -> this.operatorApiService.getById(this.operatorContextProvider.currentOperatorId())
+                .orElseGet(() -> this.tenantApiService.getById(this.tenantContextProvider.currentTenantId())
                         .registeringUserId());
     }
 }

@@ -54,10 +54,10 @@ public class BillingCustomerPortImpl implements BillingCustomerPort {
             throw new BillingCustomerException(BillingCustomerException.Reason.DUPLICATE,
                     "Business customer with this tax id already exists");
         }
-        final TenantId operatorId = this.billingCustomerUserServicePort.currentOperatorId();
+        final TenantId tenantId = this.billingCustomerUserServicePort.currentTenantId();
         final BillingCustomerAccount account = this.billingCustomerUserServicePort.createUser(
-                this.billingCustomerFactory.username(operatorId, command.taxId()), command.details().companyName(),
-                this.billingCustomerFactory.userEmail(operatorId, command.taxId()));
+                this.billingCustomerFactory.username(tenantId, command.taxId()), command.details().companyName(),
+                this.billingCustomerFactory.userEmail(tenantId, command.taxId()));
         final BillingCustomer billingCustomer = this.billingCustomerFactory.create(command.taxId(),
                 command.details(), account, this.clock.instant());
         this.billingCustomerRepository.create(billingCustomer);
