@@ -1,7 +1,7 @@
 package com.warehouse.auth.configuration;
 
 import com.warehouse.auth.application.service.ApiKeyEncoder;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,12 +23,12 @@ public class ExternalSecurityConfiguration {
     @Order(2)
     public SecurityFilterChain externalSecurityFilterChain(final HttpSecurity http,
                                                            final UserPort userPort,
-                                                           final OperatorAccessPolicy operatorAccessPolicy,
+                                                           final TenantAccessPolicy tenantAccessPolicy,
                                                            final ApiKeyEncoder apiKeyEncoder,
                                                            final ApiExposureProperties apiExposureProperties)
             throws Exception {
         final ExternalApiKeyAuthenticationFilter externalApiKeyAuthenticationFilter =
-                new ExternalApiKeyAuthenticationFilter(userPort, operatorAccessPolicy, apiKeyEncoder,
+                new ExternalApiKeyAuthenticationFilter(userPort, tenantAccessPolicy, apiKeyEncoder,
                         apiExposureProperties);
 
         http

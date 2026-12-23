@@ -29,21 +29,21 @@ public class ImpersonationConsentRepositoryImpl implements ImpersonationConsentR
     }
 
     @Override
-    public Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final TenantId operatorId) {
-        return repository.findFirstByPlatformOwnerIdAndOperatorIdOrderByRequestedAtDesc(platformOwnerId.value(),
-                operatorId.value()).map(this::toModel);
+    public Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final TenantId tenantId) {
+        return repository.findFirstByPlatformOwnerIdAndTenantIdOrderByRequestedAtDesc(platformOwnerId.value(),
+                tenantId.value()).map(this::toModel);
     }
 
     @Override
-    public List<ImpersonationConsent> findRecent(final TenantId operatorId) {
-        return repository.findTop50ByOperatorIdOrderByRequestedAtDesc(operatorId.value())
+    public List<ImpersonationConsent> findRecent(final TenantId tenantId) {
+        return repository.findTop50ByTenantIdOrderByRequestedAtDesc(tenantId.value())
                 .stream()
                 .map(this::toModel)
                 .toList();
     }
 
     private ImpersonationConsentEntity toEntity(final ImpersonationConsent consent) {
-        return new ImpersonationConsentEntity(consent.getId(), consent.getOperatorId().value(),
+        return new ImpersonationConsentEntity(consent.getId(), consent.getTenantId().value(),
                 consent.getPlatformOwnerId().value(), consent.getPlatformOwnerUsername(), consent.getReason(),
                 consent.getStatus(), consent.getRequestedAt(), consent.getRequestExpiresAt(),
                 consent.getDecidedBy() != null ? consent.getDecidedBy().value() : null, consent.getDecidedByUsername(),
@@ -51,7 +51,7 @@ public class ImpersonationConsentRepositoryImpl implements ImpersonationConsentR
     }
 
     private ImpersonationConsent toModel(final ImpersonationConsentEntity entity) {
-        return ImpersonationConsent.restore(entity.getId(), TenantId.of(entity.getOperatorId()),
+        return ImpersonationConsent.restore(entity.getId(), TenantId.of(entity.getTenantId()),
                 new PlatformOwnerId(entity.getPlatformOwnerId()), entity.getPlatformOwnerUsername(), entity.getReason(),
                 entity.getStatus(), entity.getRequestedAt(), entity.getRequestExpiresAt(),
                 entity.getDecidedBy() != null ? new UserId(entity.getDecidedBy()) : null, entity.getDecidedByUsername(),

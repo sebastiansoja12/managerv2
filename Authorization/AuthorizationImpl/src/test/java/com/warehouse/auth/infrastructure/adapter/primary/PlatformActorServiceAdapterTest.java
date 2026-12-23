@@ -43,7 +43,7 @@ class PlatformActorServiceAdapterTest {
     }
 
     @Test
-    void shouldReturnPlatformOwnerImpersonatingOperatorUser() {
+    void shouldReturnPlatformOwnerImpersonatingTenantUser() {
         SecurityContextHolder.getContext().setAuthentication(new UsernameTenantPasswordAuthenticationToken(
                 new UserId(5L), TenantId.of(20L), null, null, List.of()));
         final MockHttpServletRequest request = new MockHttpServletRequest();

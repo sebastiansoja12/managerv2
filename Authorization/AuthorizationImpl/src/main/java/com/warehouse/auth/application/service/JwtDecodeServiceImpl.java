@@ -45,11 +45,11 @@ public class JwtDecodeServiceImpl implements JwtDecodeService {
                 throw new RestException(ProblemCode.INVALID_ACCESS_TOKEN, 401, "Invalid access token type");
             }
 
-            final Long operatorId = extractLongClaim(claims, "operatorId", "operator_id");
+            final Long tenantId = extractLongClaim(claims, "tenantId", "tenant_id");
             final UserId userId = new UserId(claims.get("userId", Long.class));
             final String username = claims.get("username", String.class);
 
-            return new DecodedApiTenant(userId, TenantId.of(operatorId), username);
+            return new DecodedApiTenant(userId, TenantId.of(tenantId), username);
         } catch (JwtException | IllegalArgumentException e) {
             throw new RestException(ProblemCode.INVALID_ACCESS_TOKEN, 401, "Invalid or expired JWT token");
         }

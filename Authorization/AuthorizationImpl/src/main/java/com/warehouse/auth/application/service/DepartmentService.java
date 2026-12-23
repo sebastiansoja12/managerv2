@@ -23,8 +23,8 @@ public class DepartmentService {
         return departmentServicePort.departmentExists(departmentCode);
     }
 
-    public boolean existsByDepartmentId(final DepartmentId departmentId, final TenantId operatorId) {
-        return departmentServicePort.departmentExists(departmentId, operatorId);
+    public boolean existsByDepartmentId(final DepartmentId departmentId, final TenantId tenantId) {
+        return departmentServicePort.departmentExists(departmentId, tenantId);
     }
 
     public DepartmentId getDepartmentId(final DepartmentCode departmentCode) {

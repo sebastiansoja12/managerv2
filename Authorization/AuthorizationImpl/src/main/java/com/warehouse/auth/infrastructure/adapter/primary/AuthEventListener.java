@@ -5,7 +5,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import com.warehouse.auth.event.OperatorCreatedEvent;
+import com.warehouse.auth.event.TenantCreatedEvent;
 import com.warehouse.auth.application.port.primary.command.AdminCreateRequest;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.port.primary.AuthenticationPort;
@@ -68,10 +68,10 @@ public class AuthEventListener {
     }
 
     @EventListener
-    public void handle(final OperatorCreatedEvent event) {
+    public void handle(final TenantCreatedEvent event) {
         final RegisteringUserDto registeringUser = event.getRegisteringUser();
         final DepartmentCode departmentCode = new DepartmentCode(registeringUser.departmentCode().value());
-        final TenantId operatorId = TenantId.of(registeringUser.operatorId().value());
+        final TenantId tenantId = TenantId.of(registeringUser.tenantId().value());
         final UserId userId = userRegistrationService.nextUserId();
         final String password = passwordEncoder.encode(registeringUser.password());
         final String apiKey = apiKeyEncoder.encode(userId, registeringUser.username()).key();
@@ -82,12 +82,12 @@ public class AuthEventListener {
                 registeringUser.lastName(), registeringUser.email(),
                 rolePermissionService.findForRole(OrganizationUser.Role.SUPERADMIN), departmentId,
                 registeringUser.language(), apiKey);
-        user.assignOperator(operatorId);
+        user.assignTenant(tenantId);
         user.markAsInitial();
 
         userRegistrationService.register(user);
         event.getUserCreatedId().accept(userId);
-        log.info("Operator admin user created: {} for operator {}", userId.getValue(), operatorId.getValue());
+        log.info("Tenant admin user created: {} for tenant {}", userId.getValue(), tenantId.getValue());
     }
 
 }

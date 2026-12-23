@@ -7,7 +7,7 @@ public interface SecurityContextServicePort {
 
     UserId currentUserId();
 
-    TenantId currentOperatorId();
+    TenantId currentTenantId();
 
     void clear();
 }

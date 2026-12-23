@@ -21,7 +21,7 @@ public interface UserRepository {
 
     OrganizationUser findById(final UserId userId);
 
-    Optional<OrganizationUser> findByIdInOperator(final UserId userId, final TenantId operatorId);
+    Optional<OrganizationUser> findByIdInTenant(final UserId userId, final TenantId tenantId);
 
     List<OrganizationUser> findAll();
 
@@ -31,7 +31,7 @@ public interface UserRepository {
 
     UserId findInitialUser();
 
-    Optional<OrganizationUser> findActiveSuperadmin(final TenantId operatorId);
+    Optional<OrganizationUser> findActiveSuperadmin(final TenantId tenantId);
 
-    List<UserId> findActiveSuperadminIds(final TenantId operatorId);
+    List<UserId> findActiveSuperadminIds(final TenantId tenantId);
 }

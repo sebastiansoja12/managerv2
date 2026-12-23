@@ -23,7 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import com.warehouse.auth.domain.exception.AuthenticationErrorException;
 import com.warehouse.auth.domain.exception.UserAccessDeniedException;
 import com.warehouse.auth.application.port.primary.command.CreateBusinessCustomerUserCommand;
-import com.warehouse.auth.application.port.primary.command.CreateOperatorUserCommand;
+import com.warehouse.auth.application.port.primary.command.CreateTenantUserCommand;
 import com.warehouse.auth.application.port.primary.command.CreateUserCommand;
 import com.warehouse.auth.domain.model.RefreshToken;
 import com.warehouse.auth.domain.model.RolePermission;
@@ -109,7 +109,7 @@ class AuthenticationPortImplTest {
         apiKeyEncoder = new ApiEncoderImpl(apiKeyProvider);
         port = new AuthenticationPortImpl(authenticationService, userRepository, userRegistrationService, jwtService,
                 new PasswordHasherAdapter(passwordEncoder),
-                departmentService, mailServicePort, apiKeyEncoder, (operatorId, issuedAt, impersonation) -> true,
+                departmentService, mailServicePort, apiKeyEncoder, (tenantId, issuedAt, impersonation) -> true,
                 rolePermissionService, userEventPublisher, new SecurityContextServiceAdapter());
     }
 
@@ -154,7 +154,7 @@ class AuthenticationPortImplTest {
         assertThat(createdUser.getUserId()).isEqualTo(userId);
         assertThat(createdUser.getRole()).isEqualTo(OrganizationUser.Role.BUSINESS_CUSTOMER);
         assertThat(createdUser.isBusinessCustomer()).isTrue();
-        assertThat(createdUser.operatorId()).isEqualTo(TenantId.of(100L));
+        assertThat(createdUser.tenantId()).isEqualTo(TenantId.of(100L));
         assertThat(createdUser.getDepartmentId()).isEqualTo(new DepartmentId(10L));
         assertThat(createdUser.getLanguage()).isEqualTo("pl");
         assertThat(createdUser.getEmail()).isEqualTo("faktury@sklep.pl");
@@ -225,31 +225,31 @@ class AuthenticationPortImplTest {
     }
 
     @Test
-    void shouldCreateOperatorUserInOperatorContextFromCommand() {
-        final CreateOperatorUserCommand command = new CreateOperatorUserCommand(
+    void shouldCreateTenantUserInTenantContextFromCommand() {
+        final CreateTenantUserCommand command = new CreateTenantUserCommand(
                 TenantId.of(123L),
                 "Sebastian",
                 "Soja",
-                "operator-user",
+                "tenant-user",
                 "sebastian@test.pl",
                 "SUPPLIER",
                 new DepartmentCode("TST"),
                 "PL"
         );
 
-        final UserId userId = port.createOperatorUser(command);
+        final UserId userId = port.createTenantUser(command);
 
-        final OrganizationUser createdUser = userRepository.findByUsername("operator-user");
+        final OrganizationUser createdUser = userRepository.findByUsername("tenant-user");
         assertThat(userId).isEqualTo(createdUser.getUserId());
-        assertThat(createdUser.operatorId()).isEqualTo(TenantId.of(123L));
+        assertThat(createdUser.tenantId()).isEqualTo(TenantId.of(123L));
         assertThat(createdUser.getRole()).isEqualTo(OrganizationUser.Role.SUPPLIER);
         assertThat(createdUser.getPassword()).isNotBlank();
         assertThat(createdUser.getDepartmentId()).isEqualTo(new DepartmentId(10L));
         assertThat(createdUser.getApiKey()).isNotNull();
         assertThat(createdUser.getApiKey()).isNotEqualTo("dummy");
-        assertThat(createdUser.getApiKey()).doesNotContain("operator-user");
+        assertThat(createdUser.getApiKey()).doesNotContain("tenant-user");
         assertThat(createdUser.getApiKey()).isEqualTo(
-                apiKeyEncoder.decode(new ApiKey(userId, "operator-user")).key()
+                apiKeyEncoder.decode(new ApiKey(userId, "tenant-user")).key()
         );
     }
 
@@ -259,7 +259,7 @@ class AuthenticationPortImplTest {
         final CreateUserCommand command = new CreateUserCommand(
                 "Sebastian",
                 "Soja",
-                "operator-user",
+                "tenant-user",
                 "sebastian@test.pl",
                 "USER",
                 new DepartmentCode("MISSING"),
@@ -272,7 +272,7 @@ class AuthenticationPortImplTest {
     private void givenUser(final String username,
                            final String rawPassword,
                            final OrganizationUser.Role role,
-                           final TenantId operatorId) {
+                           final TenantId tenantId) {
         final OrganizationUser user = OrganizationUser.createWithRole(
                 new UserId((long) userRepository.users.size() + 1),
                 username,
@@ -286,7 +286,7 @@ class AuthenticationPortImplTest {
                 "api-key-" + username,
                 "PL"
         );
-        user.assignOperator(operatorId);
+        user.assignTenant(tenantId);
         userRepository.createOrUpdate(user);
     }
 
@@ -331,9 +331,9 @@ class AuthenticationPortImplTest {
         }
 
         @Override
-        public Optional<OrganizationUser> findByIdInOperator(final UserId userId, final TenantId operatorId) {
+        public Optional<OrganizationUser> findByIdInTenant(final UserId userId, final TenantId tenantId) {
             return Optional.ofNullable(findById(userId))
-                    .filter(user -> operatorId.equals(user.operatorId()));
+                    .filter(user -> tenantId.equals(user.tenantId()));
         }
 
         @Override
@@ -368,18 +368,18 @@ class AuthenticationPortImplTest {
         }
 
         @Override
-        public Optional<OrganizationUser> findActiveSuperadmin(final TenantId operatorId) {
+        public Optional<OrganizationUser> findActiveSuperadmin(final TenantId tenantId) {
             return users.values().stream()
                     .filter(user -> OrganizationUser.Role.SUPERADMIN.equals(user.getRole()))
-                    .filter(user -> operatorId.equals(user.operatorId()))
+                    .filter(user -> tenantId.equals(user.tenantId()))
                     .findFirst();
         }
 
         @Override
-        public List<UserId> findActiveSuperadminIds(final TenantId operatorId) {
+        public List<UserId> findActiveSuperadminIds(final TenantId tenantId) {
             return users.values().stream()
                     .filter(user -> OrganizationUser.Role.SUPERADMIN.equals(user.getRole()))
-                    .filter(user -> operatorId.equals(user.operatorId()))
+                    .filter(user -> tenantId.equals(user.tenantId()))
                     .map(OrganizationUser::getUserId)
                     .toList();
         }
@@ -434,7 +434,7 @@ class AuthenticationPortImplTest {
         }
 
         @Override
-        public Boolean departmentExists(final DepartmentId departmentId, final TenantId operatorId) {
+        public Boolean departmentExists(final DepartmentId departmentId, final TenantId tenantId) {
             return departmentExists;
         }
 

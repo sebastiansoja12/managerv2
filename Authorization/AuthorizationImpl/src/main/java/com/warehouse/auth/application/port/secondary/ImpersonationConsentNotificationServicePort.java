@@ -4,5 +4,5 @@ import com.warehouse.commonassets.identificator.TenantId;
 
 public interface ImpersonationConsentNotificationServicePort {
 
-    void notifyConsentsChanged(final TenantId operatorId);
+    void notifyConsentsChanged(final TenantId tenantId);
 }

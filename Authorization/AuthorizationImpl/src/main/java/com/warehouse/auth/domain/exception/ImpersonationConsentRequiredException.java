@@ -13,7 +13,7 @@ public class ImpersonationConsentRequiredException extends ProblemDetailsExcepti
 
     public ImpersonationConsentRequiredException(final String reason) {
         super(ProblemCode.valueOf("CONSENT_" + reason), 403,
-                "Operator has not granted access for impersonation (" + reason + ")",
+                "Tenant has not granted access for impersonation (" + reason + ")",
                 Map.of("reason", "CONSENT_" + reason));
         this.reason = reason;
     }

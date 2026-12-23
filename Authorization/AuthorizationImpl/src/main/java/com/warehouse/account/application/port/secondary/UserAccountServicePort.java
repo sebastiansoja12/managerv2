@@ -6,5 +6,5 @@ import com.warehouse.commonassets.identificator.UserId;
 public interface UserAccountServicePort {
     boolean usernameExists(final String username);
     UserId createSupplierUser(final NewSupplierAccount account);
-    void changePassword(final TenantId operatorId, final UserId userId, final String rawPassword);
+    void changePassword(final TenantId tenantId, final UserId userId, final String rawPassword);
 }

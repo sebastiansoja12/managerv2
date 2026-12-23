@@ -16,13 +16,13 @@ class ServiceTokenApiServiceAdapterTest {
 
     @Test
     void shouldIssueOneMinuteTokenForPublicReturnRequests() {
-        final TenantId operatorId = new TenantId(7L);
+        final TenantId tenantId = new TenantId(7L);
         final DepartmentId departmentId = new DepartmentId(3L);
         doReturn("service-jwt").when(jwtService)
-                .generateServiceToken(operatorId, departmentId, "public-return-request", 60_000L);
+                .generateServiceToken(tenantId, departmentId, "public-return-request", 60_000L);
 
         final String token = new ServiceTokenApiServiceAdapter(jwtService)
-                .issueReturnRequestToken(operatorId, departmentId);
+                .issueReturnRequestToken(tenantId, departmentId);
 
         assertThat(token).isEqualTo("service-jwt");
     }

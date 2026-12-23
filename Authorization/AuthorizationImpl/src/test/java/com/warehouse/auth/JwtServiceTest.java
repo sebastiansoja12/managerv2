@@ -158,7 +158,7 @@ public class JwtServiceTest {
     private OrganizationUser user(final UserId userId, final String username, final OrganizationUser.Role role) {
         final OrganizationUser user = OrganizationUser.of(userId, username, "test", "Test", "Test", "test@test.pl", role,
                 new DepartmentId(10L), "");
-        user.assignOperator(TenantId.of(10001L));
+        user.assignTenant(TenantId.of(10001L));
         return user;
     }
 }

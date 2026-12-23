@@ -114,7 +114,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Override
-    public TenantId currentOperatorId() {
-        return this.securityContextServicePort.currentOperatorId();
+    public TenantId currentTenantId() {
+        return this.securityContextServicePort.currentTenantId();
     }
 }

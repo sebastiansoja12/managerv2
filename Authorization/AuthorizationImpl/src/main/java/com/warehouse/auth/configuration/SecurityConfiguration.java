@@ -82,7 +82,7 @@ public class SecurityConfiguration {
                         .requestMatchers(apiExposureProperties.publicSecurityMatchers()).permitAll()
                         .requestMatchers("/auth/login", "/auth/refresh", "/auth/logout", "/auth/csrf").permitAll()
                         .requestMatchers("/platform/auth/login", "/platform/auth/refresh", "/platform/auth/logout").permitAll()
-                        .requestMatchers("/platform/**", "/operators", "/operators/**", "/admin/async-jobs/**")
+                        .requestMatchers("/platform/**", "/tenants", "/tenants/**", "/admin/async-jobs/**")
                         .hasAuthority(PlatformOwnerAuthenticationFilter.PLATFORM_OWNER_AUTHORITY)
                         .requestMatchers(
                                 "/swagger-ui/**",

@@ -6,10 +6,10 @@ import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.port.primary.command.CreateBusinessCustomerUserCommand;
 import com.warehouse.auth.application.port.primary.AuthenticationPort;
 import com.warehouse.auth.application.port.primary.UserPort;
-import com.warehouse.auth.infrastructure.adapter.primary.mapper.OperatorUserRequestMapper;
+import com.warehouse.auth.infrastructure.adapter.primary.mapper.TenantUserRequestMapper;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.ResponseMapper;
 import com.warehouse.auth.infrastructure.dto.CreateBusinessCustomerUserApiRequest;
-import com.warehouse.auth.infrastructure.dto.CreateOperatorUserApiRequest;
+import com.warehouse.auth.infrastructure.dto.CreateTenantUserApiRequest;
 import com.warehouse.auth.infrastructure.dto.UserDto;
 import com.warehouse.auth.infrastructure.dto.UserIdDto;
 import com.warehouse.commonassets.identificator.TenantId;
@@ -46,7 +46,7 @@ public class UserApiServiceAdapter implements UserApiService {
     }
 
     @Override
-    public UserIdDto findInitialUserForOperator() {
+    public UserIdDto findInitialUserForTenant() {
         final UserId userId = userPort.findInitialUser();
         return new UserIdDto(userId.getValue());
     }
@@ -60,8 +60,8 @@ public class UserApiServiceAdapter implements UserApiService {
     }
 
     @Override
-    public UserIdDto createOperatorUser(final TenantId operatorId, final CreateOperatorUserApiRequest request) {
-        final UserId userId = authenticationPort.createOperatorUser(OperatorUserRequestMapper.toCommand(operatorId, request));
+    public UserIdDto createTenantUser(final TenantId tenantId, final CreateTenantUserApiRequest request) {
+        final UserId userId = authenticationPort.createTenantUser(TenantUserRequestMapper.toCommand(tenantId, request));
         return new UserIdDto(userId.value());
     }
 
@@ -104,7 +104,7 @@ public class UserApiServiceAdapter implements UserApiService {
     }
 
     @Override
-    public int anonymizeOperatorUsers() {
+    public int anonymizeTenantUsers() {
         return userPort.anonymizeAll();
     }
 

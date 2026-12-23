@@ -46,7 +46,7 @@ class TenantMdcFilterTest {
 
         filter.doFilter(request, new MockHttpServletResponse(), capturingChain);
 
-        assertThat(capturedMdc).containsEntry("operator", "3")
+        assertThat(capturedMdc).containsEntry("tenant", "3")
                 .containsEntry("user", "7")
                 .containsEntry("username", "jan.kowalski")
                 .containsEntry("method", "GET");
@@ -62,7 +62,7 @@ class TenantMdcFilterTest {
 
         filter.doFilter(request, new MockHttpServletResponse(), capturingChain);
 
-        assertThat(capturedMdc).containsEntry("operator", "PLATFORM")
+        assertThat(capturedMdc).containsEntry("tenant", "PLATFORM")
                 .containsEntry("user", "platform-owner-2")
                 .containsEntry("username", "owner");
     }

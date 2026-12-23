@@ -32,7 +32,7 @@ class ResponseMapperTest {
     private static OrganizationUser user() {
         final OrganizationUser user = OrganizationUser.of(new UserId(1L), "s-soja", "password", "Sebastian", "Soja",
                 "a@a.pl", OrganizationUser.Role.USER, new DepartmentId(10L), "");
-        user.assignOperator(TenantId.of(1L));
+        user.assignTenant(TenantId.of(1L));
         return user;
     }
 }

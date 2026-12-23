@@ -81,7 +81,7 @@ public class DepartmentReadSyncBasicAuthenticationFilter extends OncePerRequestF
         final SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(new UsernameTenantPasswordAuthenticationToken(
                 user.getUserId(),
-                user.operatorId(),
+                user.tenantId(),
                 null,
                 user.getPermissions().stream()
                         .map(permission -> new SimpleGrantedAuthority(permission.getName()))

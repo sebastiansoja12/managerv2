@@ -19,7 +19,7 @@ public interface Account {
 
     AccountLevel getLevel();
 
-    boolean canAccessOperatorPanel();
+    boolean canAccessTenantPanel();
 
     boolean canAccessDepartment(final DepartmentId departmentId);
 }

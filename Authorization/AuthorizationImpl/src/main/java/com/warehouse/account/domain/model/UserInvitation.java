@@ -22,7 +22,7 @@ public class UserInvitation {
     private final Instant createdAt;
     private final Instant expiresAt;
     private Instant acceptedAt;
-    private final TenantId operatorId;
+    private final TenantId tenantId;
 
     public UserInvitation(final UserInvitationId invitationId,
                           final UserId userId,
@@ -32,7 +32,7 @@ public class UserInvitation {
                           final Instant createdAt,
                           final Instant expiresAt,
                           final Instant acceptedAt,
-                          final TenantId operatorId) {
+                          final TenantId tenantId) {
         this.invitationId = invitationId;
         this.userId = userId;
         this.supplierId = supplierId;
@@ -41,7 +41,7 @@ public class UserInvitation {
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
         this.acceptedAt = acceptedAt;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
     }
 
     public static UserInvitation issue(final UserId userId,
@@ -111,7 +111,7 @@ public class UserInvitation {
         return acceptedAt;
     }
 
-    public TenantId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 }

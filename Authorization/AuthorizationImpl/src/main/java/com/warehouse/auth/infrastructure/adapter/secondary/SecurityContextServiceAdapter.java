@@ -15,10 +15,10 @@ public class SecurityContextServiceAdapter implements SecurityContextServicePort
     }
 
     @Override
-    public TenantId currentOperatorId() {
+    public TenantId currentTenantId() {
         final UsernameTenantPasswordAuthenticationToken authentication =
                 (UsernameTenantPasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getOperatorId();
+        return authentication.getTenantId();
     }
 
     @Override

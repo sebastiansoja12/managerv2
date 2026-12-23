@@ -13,32 +13,32 @@ public interface ImpersonationConsentPort {
 
     ImpersonationConsentView request(final PlatformOwnerId platformOwnerId,
                                      final String platformOwnerUsername,
-                                     final TenantId operatorId,
+                                     final TenantId tenantId,
                                      final String reason);
 
-    Optional<ImpersonationConsentView> findLatest(final PlatformOwnerId platformOwnerId, final TenantId operatorId);
+    Optional<ImpersonationConsentView> findLatest(final PlatformOwnerId platformOwnerId, final TenantId tenantId);
 
-    List<ImpersonationConsentView> findPending(final TenantId operatorId);
+    List<ImpersonationConsentView> findPending(final TenantId tenantId);
 
-    List<ImpersonationConsentView> findActive(final TenantId operatorId);
+    List<ImpersonationConsentView> findActive(final TenantId tenantId);
 
     ImpersonationConsentView approve(final Long consentId,
-                                     final TenantId operatorId,
+                                     final TenantId tenantId,
                                      final UserId userId,
                                      final String username,
                                      final int durationMinutes);
 
     ImpersonationConsentView reject(final Long consentId,
-                                    final TenantId operatorId,
+                                    final TenantId tenantId,
                                     final UserId userId,
                                     final String username);
 
     ImpersonationConsentView revoke(final Long consentId,
-                                    final TenantId operatorId,
+                                    final TenantId tenantId,
                                     final UserId userId,
                                     final String username);
 
-    ImpersonationConsent requireGrant(final PlatformOwnerId platformOwnerId, final TenantId operatorId);
+    ImpersonationConsent requireGrant(final PlatformOwnerId platformOwnerId, final TenantId tenantId);
 
-    boolean isGranted(final Long consentId, final PlatformOwnerId platformOwnerId, final TenantId operatorId);
+    boolean isGranted(final Long consentId, final PlatformOwnerId platformOwnerId, final TenantId tenantId);
 }

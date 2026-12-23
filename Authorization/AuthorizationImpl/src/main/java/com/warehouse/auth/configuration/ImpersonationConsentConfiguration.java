@@ -31,7 +31,7 @@ public class ImpersonationConsentConfiguration {
             final UserRepository userRepository) {
         final SimpMessagingTemplate template = messagingTemplate.getIfAvailable();
         if (template == null) {
-            return operatorId -> {
+            return tenantId -> {
             };
         }
         return new ImpersonationConsentNotificationServiceAdapter(template, userRepository);

@@ -21,8 +21,8 @@ public class ImpersonationConsentEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "operator_id", nullable = false)
-    private Long operatorId;
+    @Column(name = "tenant_id", nullable = false)
+    private Long tenantId;
 
     @Column(name = "platform_owner_id", nullable = false)
     private Long platformOwnerId;
@@ -59,7 +59,7 @@ public class ImpersonationConsentEntity {
     }
 
     public ImpersonationConsentEntity(final Long id,
-                                      final Long operatorId,
+                                      final Long tenantId,
                                       final Long platformOwnerId,
                                       final String platformOwnerUsername,
                                       final String reason,
@@ -71,7 +71,7 @@ public class ImpersonationConsentEntity {
                                       final Instant decidedAt,
                                       final Instant accessExpiresAt) {
         this.id = id;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.platformOwnerId = platformOwnerId;
         this.platformOwnerUsername = platformOwnerUsername;
         this.reason = reason;
@@ -88,8 +88,8 @@ public class ImpersonationConsentEntity {
         return id;
     }
 
-    public Long getOperatorId() {
-        return operatorId;
+    public Long getTenantId() {
+        return tenantId;
     }
 
     public Long getPlatformOwnerId() {
@@ -136,8 +136,8 @@ public class ImpersonationConsentEntity {
         this.id = id;
     }
 
-    public void setOperatorId(final Long operatorId) {
-        this.operatorId = operatorId;
+    public void setTenantId(final Long tenantId) {
+        this.tenantId = tenantId;
     }
 
     public void setPlatformOwnerId(final Long platformOwnerId) {
@@ -189,7 +189,7 @@ public class ImpersonationConsentEntity {
             return false;
         }
         return Objects.equals(id, other.id)
-                && Objects.equals(operatorId, other.operatorId)
+                && Objects.equals(tenantId, other.tenantId)
                 && Objects.equals(platformOwnerId, other.platformOwnerId)
                 && Objects.equals(platformOwnerUsername, other.platformOwnerUsername)
                 && Objects.equals(reason, other.reason)
@@ -204,13 +204,13 @@ public class ImpersonationConsentEntity {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, operatorId, platformOwnerId, platformOwnerUsername, reason, status, requestedAt, requestExpiresAt, decidedBy, decidedByUsername, decidedAt, accessExpiresAt);
+        return Objects.hash(id, tenantId, platformOwnerId, platformOwnerUsername, reason, status, requestedAt, requestExpiresAt, decidedBy, decidedByUsername, decidedAt, accessExpiresAt);
     }
 
     @Override
     public String toString() {
         return "ImpersonationConsentEntity(id=" + id
-                + ", operatorId=" + operatorId
+                + ", tenantId=" + tenantId
                 + ", platformOwnerId=" + platformOwnerId
                 + ", platformOwnerUsername=" + platformOwnerUsername
                 + ", reason=" + reason

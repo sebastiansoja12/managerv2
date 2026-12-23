@@ -11,7 +11,7 @@ import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 public record OrganizationUserState(UserId userId,
-                                    TenantId operatorId,
+                                    TenantId tenantId,
                                     String username,
                                     String password,
                                     String firstName,

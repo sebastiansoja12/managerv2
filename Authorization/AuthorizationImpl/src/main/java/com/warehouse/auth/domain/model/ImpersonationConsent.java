@@ -20,7 +20,7 @@ public final class ImpersonationConsent {
 
     private final Long id;
 
-    private final TenantId operatorId;
+    private final TenantId tenantId;
 
     private final PlatformOwnerId platformOwnerId;
 
@@ -43,7 +43,7 @@ public final class ImpersonationConsent {
     private final Instant accessExpiresAt;
 
     private ImpersonationConsent(final Long id,
-                                 final TenantId operatorId,
+                                 final TenantId tenantId,
                                  final PlatformOwnerId platformOwnerId,
                                  final String platformOwnerUsername,
                                  final String reason,
@@ -55,7 +55,7 @@ public final class ImpersonationConsent {
                                  final Instant decidedAt,
                                  final Instant accessExpiresAt) {
         this.id = id;
-        this.operatorId = Objects.requireNonNull(operatorId, "Operator must not be null");
+        this.tenantId = Objects.requireNonNull(tenantId, "Tenant must not be null");
         this.platformOwnerId = Objects.requireNonNull(platformOwnerId, "Platform owner must not be null");
         this.platformOwnerUsername = platformOwnerUsername;
         this.reason = reason;
@@ -68,18 +68,18 @@ public final class ImpersonationConsent {
         this.accessExpiresAt = accessExpiresAt;
     }
 
-    public static ImpersonationConsent request(final TenantId operatorId,
+    public static ImpersonationConsent request(final TenantId tenantId,
                                                final PlatformOwnerId platformOwnerId,
                                                final String platformOwnerUsername,
                                                final String reason,
                                                final Instant now) {
-        return new ImpersonationConsent(null, operatorId, platformOwnerId, platformOwnerUsername,
+        return new ImpersonationConsent(null, tenantId, platformOwnerId, platformOwnerUsername,
                 normalizeReason(reason), ImpersonationConsentStatus.PENDING, now, now.plus(REQUEST_VALIDITY), null,
                 null, null, null);
     }
 
     public static ImpersonationConsent restore(final Long id,
-                                               final TenantId operatorId,
+                                               final TenantId tenantId,
                                                final PlatformOwnerId platformOwnerId,
                                                final String platformOwnerUsername,
                                                final String reason,
@@ -90,7 +90,7 @@ public final class ImpersonationConsent {
                                                final String decidedByUsername,
                                                final Instant decidedAt,
                                                final Instant accessExpiresAt) {
-        return new ImpersonationConsent(id, operatorId, platformOwnerId, platformOwnerUsername, reason, status,
+        return new ImpersonationConsent(id, tenantId, platformOwnerId, platformOwnerUsername, reason, status,
                 requestedAt, requestExpiresAt, decidedBy, decidedByUsername, decidedAt, accessExpiresAt);
     }
 
@@ -136,8 +136,8 @@ public final class ImpersonationConsent {
         return currentStatus == ImpersonationConsentStatus.PENDING || currentStatus == ImpersonationConsentStatus.APPROVED;
     }
 
-    public boolean belongsTo(final PlatformOwnerId owner, final TenantId operator) {
-        return platformOwnerId.equals(owner) && operatorId.equals(operator);
+    public boolean belongsTo(final PlatformOwnerId owner, final TenantId tenant) {
+        return platformOwnerId.equals(owner) && tenantId.equals(tenant);
     }
 
     private ImpersonationConsent decide(final ImpersonationConsentStatus nextStatus,
@@ -145,7 +145,7 @@ public final class ImpersonationConsent {
                                         final String username,
                                         final Instant now,
                                         final Instant nextAccessExpiresAt) {
-        return new ImpersonationConsent(id, operatorId, platformOwnerId, platformOwnerUsername, reason, nextStatus,
+        return new ImpersonationConsent(id, tenantId, platformOwnerId, platformOwnerUsername, reason, nextStatus,
                 requestedAt, requestExpiresAt, userId, username, now, nextAccessExpiresAt);
     }
 
@@ -171,8 +171,8 @@ public final class ImpersonationConsent {
         return id;
     }
 
-    public TenantId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public PlatformOwnerId getPlatformOwnerId() {

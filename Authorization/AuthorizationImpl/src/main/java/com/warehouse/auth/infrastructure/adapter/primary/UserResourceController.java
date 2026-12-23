@@ -7,7 +7,7 @@ import com.warehouse.auth.application.port.primary.command.CreateUserCommand;
 import com.warehouse.auth.domain.vo.UpdateUserCommand;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.port.primary.AuthenticationPort;
-import com.warehouse.auth.application.port.primary.CurrentOperatorPort;
+import com.warehouse.auth.application.port.primary.CurrentTenantPort;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.application.service.JwtDecodeService;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.ResponseMapper;
@@ -36,19 +36,19 @@ public class UserResourceController {
 
     private final JwtDecodeService jwtDecodeService;
 
-    private final CurrentOperatorPort currentOperatorPort;
+    private final CurrentTenantPort currentTenantPort;
 
     private final ResponseMapper responseMapper;
 
     public UserResourceController(final UserPort userPort,
                                   final AuthenticationPort authenticationPort,
                                   final JwtDecodeService jwtDecodeService,
-                                  final CurrentOperatorPort currentOperatorPort,
+                                  final CurrentTenantPort currentTenantPort,
                                   final ResponseMapper responseMapper) {
         this.userPort = userPort;
         this.authenticationPort = authenticationPort;
         this.jwtDecodeService = jwtDecodeService;
-        this.currentOperatorPort = currentOperatorPort;
+        this.currentTenantPort = currentTenantPort;
         this.responseMapper = responseMapper;
     }
 

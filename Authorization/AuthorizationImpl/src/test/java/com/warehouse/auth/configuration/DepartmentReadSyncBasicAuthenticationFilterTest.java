@@ -74,7 +74,7 @@ class DepartmentReadSyncBasicAuthenticationFilterTest {
             assertThat(authentication).isInstanceOf(UsernameTenantPasswordAuthenticationToken.class);
             final UsernameTenantPasswordAuthenticationToken tenantAuthentication = (UsernameTenantPasswordAuthenticationToken) authentication;
             assertThat(tenantAuthentication.getPrincipal()).isEqualTo(new UserId(11L));
-            assertThat(tenantAuthentication.getOperatorId()).isEqualTo(TenantId.of(10001L));
+            assertThat(tenantAuthentication.getTenantId()).isEqualTo(TenantId.of(10001L));
             assertThat(tenantAuthentication.getAuthorities())
                     .extracting("authority")
                     .containsExactly("ROLE_ADMIN_UPDATE");
@@ -123,7 +123,7 @@ class DepartmentReadSyncBasicAuthenticationFilterTest {
                 .deleted(false)
                 .initial(false)
                 .build();
-        user.assignOperator(TenantId.of(10001L));
+        user.assignTenant(TenantId.of(10001L));
         return user;
     }
 }

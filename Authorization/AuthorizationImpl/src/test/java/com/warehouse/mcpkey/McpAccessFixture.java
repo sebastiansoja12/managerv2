@@ -13,10 +13,10 @@ public final class McpAccessFixture {
     }
 
     public static OrganizationUser user(final UserId userId, final OrganizationUser.Role role,
-                                        final TenantId operatorId, final DepartmentId departmentId) {
+                                        final TenantId tenantId, final DepartmentId departmentId) {
         final OrganizationUser user = OrganizationUser.of(userId, "user-" + userId.value(), "password", "Jan", "Nowak",
                 "user@example.com", role, departmentId, null);
-        user.assignOperator(operatorId);
+        user.assignTenant(tenantId);
         return user;
     }
 }

@@ -33,7 +33,7 @@ class UserRepositoryApiKeyTest {
     @Test
     void shouldEncryptApiKeyAndPreserveItWhenUserProfileChanges() {
         final OrganizationUser user = McpAccessFixture.user(McpKeyFixture.OWNER_ID, OrganizationUser.Role.USER,
-                McpKeyFixture.OPERATOR_ID, new DepartmentId(1L));
+                McpKeyFixture.TENANT_ID, new DepartmentId(1L));
         user.issueApiKey("auth-hash", Instant.now());
 
         repository.saveApiKey(user, "raw-api-secret");
@@ -58,7 +58,7 @@ class UserRepositoryApiKeyTest {
     @Test
     void shouldClearEncryptedKeyWhenAuthenticationKeyIsRemoved() {
         final OrganizationUser user = McpAccessFixture.user(McpKeyFixture.OWNER_ID, OrganizationUser.Role.USER,
-                McpKeyFixture.OPERATOR_ID, new DepartmentId(1L));
+                McpKeyFixture.TENANT_ID, new DepartmentId(1L));
         final UserEntity stored = UserEntity.builder().apiKey("auth-hash").encryptedApiKey(cipher.encrypt("raw-api-secret")).build();
         when(scoped.createCriteria(UserEntity.class)).thenReturn(criteria);
         when(criteria.one()).thenReturn(Optional.of(stored));

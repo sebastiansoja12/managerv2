@@ -7,7 +7,7 @@ import com.warehouse.commonassets.identificator.TenantId;
 public interface DepartmentServicePort {
     Boolean departmentExists(final DepartmentCode departmentCode);
 
-    Boolean departmentExists(final DepartmentId departmentId, final TenantId operatorId);
+    Boolean departmentExists(final DepartmentId departmentId, final TenantId tenantId);
 
     DepartmentId getDepartmentId(final DepartmentCode departmentCode);
 

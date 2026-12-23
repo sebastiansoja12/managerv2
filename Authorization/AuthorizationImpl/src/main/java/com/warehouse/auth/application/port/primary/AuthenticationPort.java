@@ -2,7 +2,7 @@ package com.warehouse.auth.application.port.primary;
 
 import com.warehouse.auth.application.port.primary.command.AdminCreateRequest;
 import com.warehouse.auth.application.port.primary.command.CreateBusinessCustomerUserCommand;
-import com.warehouse.auth.application.port.primary.command.CreateOperatorUserCommand;
+import com.warehouse.auth.application.port.primary.command.CreateTenantUserCommand;
 import com.warehouse.auth.application.port.primary.command.CreateSupplierUserCommand;
 import com.warehouse.auth.application.port.primary.command.CreateUserCommand;
 import com.warehouse.auth.application.port.primary.command.RegisterRequest;
@@ -16,7 +16,7 @@ public interface AuthenticationPort {
     AuthenticationResponse refresh(final String refreshToken);
     RegisterResponse signup(final RegisterRequest registerRequest);
     UserId createUser(final CreateUserCommand command);
-    UserId createOperatorUser(final CreateOperatorUserCommand command);
+    UserId createTenantUser(final CreateTenantUserCommand command);
     UserId createSupplierUser(final CreateSupplierUserCommand command);
     UserId createBusinessCustomerUser(final CreateBusinessCustomerUserCommand command);
     UserId createAdminUser(final AdminCreateRequest request);

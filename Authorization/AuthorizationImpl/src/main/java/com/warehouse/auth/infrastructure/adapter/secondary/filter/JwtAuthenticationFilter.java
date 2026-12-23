@@ -6,7 +6,7 @@ import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPort;
 import com.warehouse.auth.application.service.DepartmentService;
 import com.warehouse.auth.application.service.JwtService;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.domain.vo.Impersonation;
 import com.warehouse.auth.infrastructure.adapter.primary.ActingDepartmentHeader;
 import com.warehouse.auth.infrastructure.adapter.secondary.exception.UserNotFoundException;
@@ -53,7 +53,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final PlatformOwnerAuthenticationPort platformOwnerAuthenticationPort;
 
-    private final OperatorAccessPolicy operatorAccessPolicy;
+    private final TenantAccessPolicy tenantAccessPolicy;
 
     private final ApiExposureProperties apiExposureProperties;
 
@@ -65,14 +65,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                    final UserPort userPort,
                                    final AuthCookieService authCookieService,
                                    final PlatformOwnerAuthenticationPort platformOwnerAuthenticationPort,
-                                   final OperatorAccessPolicy operatorAccessPolicy,
+                                   final TenantAccessPolicy tenantAccessPolicy,
                                    final ApiExposureProperties apiExposureProperties,
                                    final DepartmentService departmentService) {
         this.jwtService = jwtService;
         this.userPort = userPort;
         this.authCookieService = authCookieService;
         this.platformOwnerAuthenticationPort = platformOwnerAuthenticationPort;
-        this.operatorAccessPolicy = operatorAccessPolicy;
+        this.tenantAccessPolicy = tenantAccessPolicy;
         this.apiExposureProperties = apiExposureProperties;
         this.departmentService = departmentService;
     }
@@ -97,19 +97,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 final Optional<Impersonation> impersonation = jwtService.extractImpersonation(jwt);
                 final boolean impersonationActive = impersonation
-                        .map(value -> platformOwnerAuthenticationPort.isImpersonationActive(value, user.operatorId()))
+                        .map(value -> platformOwnerAuthenticationPort.isImpersonationActive(value, user.tenantId()))
                         .orElse(true);
 
                 if (impersonationActive
                         && !user.isBusinessCustomer()
                         && jwtService.isTokenValid(jwt, user)
-                        && operatorAccessPolicy.allowsAccess(user.operatorId(),
+                        && tenantAccessPolicy.allowsAccess(user.tenantId(),
                         jwtService.extractIssuedAt(jwt).orElse(null), impersonation.isPresent())) {
                     impersonation.ifPresent(value -> request.setAttribute(IMPERSONATION_ATTRIBUTE, value));
                     request.setAttribute(USERNAME_ATTRIBUTE, username);
                     final SecurityContext context = SecurityContextHolder.createEmptyContext();
                     final UsernameTenantPasswordAuthenticationToken authToken = new UsernameTenantPasswordAuthenticationToken(
-                            user.getUserId(), user.operatorId(), this.jwtService.extractDepartmentId(jwt).orElse(null),
+                            user.getUserId(), user.tenantId(), this.jwtService.extractDepartmentId(jwt).orElse(null),
                             jwt, GrantedAuthorityMapper.map(user));
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     context.setAuthentication(authToken);
@@ -137,7 +137,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             final DepartmentId departmentId,
             final String jwt) {
         final UsernameTenantPasswordAuthenticationToken actingToken = new UsernameTenantPasswordAuthenticationToken(
-                user.getUserId(), user.operatorId(), departmentId, jwt, GrantedAuthorityMapper.map(user));
+                user.getUserId(), user.tenantId(), departmentId, jwt, GrantedAuthorityMapper.map(user));
         actingToken.setDetails(authToken.getDetails());
         return actingToken;
     }

@@ -25,13 +25,13 @@ class DepartmentServiceAdapterTest {
     private DepartmentApiService departmentApiService;
 
     @Mock
-    private TenantContext operatorContext;
+    private TenantContext tenantContext;
 
     private DepartmentServiceAdapter departmentServiceAdapter;
 
     @BeforeEach
     void setUp() {
-        this.departmentServiceAdapter = new DepartmentServiceAdapter(this.departmentApiService, this.operatorContext);
+        this.departmentServiceAdapter = new DepartmentServiceAdapter(this.departmentApiService, this.tenantContext);
     }
 
     @Test

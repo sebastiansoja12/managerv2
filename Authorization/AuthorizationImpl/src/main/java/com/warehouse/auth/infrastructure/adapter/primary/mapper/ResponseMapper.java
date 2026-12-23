@@ -2,7 +2,7 @@ package com.warehouse.auth.infrastructure.adapter.primary.mapper;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.infrastructure.dto.CurrentUserProfileDto;
-import com.warehouse.auth.infrastructure.dto.OperatorIdDto;
+import com.warehouse.auth.infrastructure.dto.TenantIdDto;
 import com.warehouse.auth.infrastructure.dto.RolePermissionApi;
 import com.warehouse.auth.infrastructure.dto.UserDto;
 import com.warehouse.auth.infrastructure.dto.UserIdDto;
@@ -33,9 +33,9 @@ public class ResponseMapper {
 				.map(rolePermission -> new RolePermissionApi(
 						rolePermission.getPermission().getPermission()))
 				.collect(Collectors.toSet());
-        final OperatorIdDto operatorId = new OperatorIdDto(user.getOperatorIdValue());
+        final TenantIdDto tenantId = new TenantIdDto(user.getTenantIdValue());
 		return new UserDto(userId, username, firstName, lastName, email, role, departmentCodeValue, language, rolePermissions, deleted,
-                operatorId, createdAt, updatedAt);
+                tenantId, createdAt, updatedAt);
     }
 
     public CurrentUserProfileDto mapCurrentUser(final OrganizationUser user,
@@ -59,7 +59,7 @@ public class ResponseMapper {
                 user.canAuthenticateWithApiKey(),
                 userDto.rolePermissions(),
                 userDto.deleted(),
-                userDto.operatorId(),
+                userDto.tenantId(),
                 userDto.createdAt(),
                 userDto.updatedAt());
     }

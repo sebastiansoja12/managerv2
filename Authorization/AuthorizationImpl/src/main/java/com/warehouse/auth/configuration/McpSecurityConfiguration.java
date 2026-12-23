@@ -1,7 +1,7 @@
 package com.warehouse.auth.configuration;
 
 import com.warehouse.auth.application.service.ApiKeyEncoder;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
 import com.warehouse.mcpkey.application.port.primary.McpKeyPort;
 import jakarta.servlet.http.HttpServletResponse;
@@ -26,12 +26,12 @@ public class McpSecurityConfiguration {
     public SecurityFilterChain mcpSecurityFilterChain(final HttpSecurity http,
                                                       final McpKeyPort mcpKeyPort,
                                                       final UserPort userPort,
-                                                      final OperatorAccessPolicy operatorAccessPolicy,
+                                                      final TenantAccessPolicy tenantAccessPolicy,
                                                       final ApiKeyEncoder apiKeyEncoder,
                                                       final ApiExposureProperties apiExposureProperties, final McpAccessPort accessPort)
             throws Exception {
         final McpKeyAuthenticationFilter mcpKeyAuthenticationFilter = new McpKeyAuthenticationFilter(mcpKeyPort,
-                userPort, operatorAccessPolicy, apiKeyEncoder, apiExposureProperties, accessPort);
+                userPort, tenantAccessPolicy, apiKeyEncoder, apiExposureProperties, accessPort);
 
         http
                 .securityMatcher(apiExposureProperties.mcpSecurityMatchers())

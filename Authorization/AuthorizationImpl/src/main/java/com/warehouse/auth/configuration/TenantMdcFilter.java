@@ -98,7 +98,7 @@ public class TenantMdcFilter extends OncePerRequestFilter {
     }
 
     private void initMdc(final UsernameTenantPasswordAuthenticationToken token, final HttpServletRequest request) {
-        MDC.put("operator", token.getOperatorId() != null ? String.valueOf(token.getOperatorId().value()) : "N/A");
+        MDC.put("tenant", token.getTenantId() != null ? String.valueOf(token.getTenantId().value()) : "N/A");
         MDC.put("user", token.getPrincipal() instanceof UserId userId ? String.valueOf(userId.value()) : "N/A");
         MDC.put("username", requestAttribute(request, JwtAuthenticationFilter.USERNAME_ATTRIBUTE));
         MDC.put("uri", request.getRequestURL().toString());
@@ -107,7 +107,7 @@ public class TenantMdcFilter extends OncePerRequestFilter {
     }
 
     private void initPlatformOwnerMdc(final PlatformOwnerId platformOwnerId, final HttpServletRequest request) {
-        MDC.put("operator", "PLATFORM");
+        MDC.put("tenant", "PLATFORM");
         MDC.put("user", "platform-owner-" + platformOwnerId.value());
         MDC.put("username", requestAttribute(request, PlatformOwnerAuthenticationFilter.PLATFORM_OWNER_USERNAME_ATTRIBUTE));
         MDC.put("uri", request.getRequestURL().toString());

@@ -16,16 +16,16 @@ public class UserAccountServiceAdapter implements UserAccountServicePort {
     private final AuthenticationPort authenticationPort;
     private final UserPort userPort;
     private final PasswordEncoder passwordEncoder;
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     public UserAccountServiceAdapter(final AuthenticationPort authenticationPort,
                                      final UserPort userPort,
                                      final PasswordEncoder passwordEncoder,
-                                     final TenantContext operatorContext) {
+                                     final TenantContext tenantContext) {
         this.authenticationPort = authenticationPort;
         this.userPort = userPort;
         this.passwordEncoder = passwordEncoder;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
     @Override
@@ -49,8 +49,8 @@ public class UserAccountServiceAdapter implements UserAccountServicePort {
     }
 
     @Override
-    public void changePassword(final TenantId operatorId, final UserId userId, final String rawPassword) {
+    public void changePassword(final TenantId tenantId, final UserId userId, final String rawPassword) {
         final String encodedPassword = this.passwordEncoder.encode(rawPassword);
-        this.operatorContext.runAs(operatorId, userId, () -> this.userPort.changePassword(userId, encodedPassword));
+        this.tenantContext.runAs(tenantId, userId, () -> this.userPort.changePassword(userId, encodedPassword));
     }
 }

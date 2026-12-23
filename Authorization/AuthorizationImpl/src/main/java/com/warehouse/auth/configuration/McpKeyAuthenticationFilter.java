@@ -2,7 +2,7 @@ package com.warehouse.auth.configuration;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.service.ApiKeyEncoder;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
@@ -47,7 +47,7 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
 
     private final UserPort userPort;
 
-    private final OperatorAccessPolicy operatorAccessPolicy;
+    private final TenantAccessPolicy tenantAccessPolicy;
 
     private final ApiKeyEncoder apiKeyEncoder;
 
@@ -55,13 +55,13 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
 
     public McpKeyAuthenticationFilter(final McpKeyPort mcpKeyPort,
                                       final UserPort userPort,
-                                      final OperatorAccessPolicy operatorAccessPolicy,
+                                      final TenantAccessPolicy tenantAccessPolicy,
                                       final ApiKeyEncoder apiKeyEncoder,
                                       final ApiExposureProperties apiExposureProperties, final McpAccessPort accessPort) {
         this.mcpKeyPort = mcpKeyPort;
         this.accessPort = accessPort;
         this.userPort = userPort;
-        this.operatorAccessPolicy = operatorAccessPolicy;
+        this.tenantAccessPolicy = tenantAccessPolicy;
         this.apiKeyEncoder = apiKeyEncoder;
         this.apiExposureProperties = apiExposureProperties;
     }
@@ -83,7 +83,7 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
         final SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(new UsernameTenantPasswordAuthenticationToken(
                 user.getUserId(),
-                user.operatorId(),
+                user.tenantId(),
                 user.getDepartmentId(),
                 null,
                 authorities));
@@ -120,10 +120,10 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private Optional<OrganizationUser> resolveMcpKeyOwner(final McpKeyAuthentication authentication) {
-        return this.userPort.findUserInOperator(authentication.ownerId(), authentication.operatorId())
+        return this.userPort.findUserInTenant(authentication.ownerId(), authentication.tenantId())
                 .filter(user -> !user.isBusinessCustomer())
                 .filter(user -> user.canAuthenticateWithMcpKey(authentication.mcpKeyId()))
-                .filter(user -> this.operatorAccessPolicy.allowsAccess(authentication.operatorId(),
+                .filter(user -> this.tenantAccessPolicy.allowsAccess(authentication.tenantId(),
                         authentication.issuedAt(), false));
     }
 
@@ -132,7 +132,7 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
                         this.apiKeyEncoder.decode(new ApiKey(null, credential)).key())
                 .filter(OrganizationUser::canAuthenticateWithApiKey)
                 .filter(candidate -> !candidate.isBusinessCustomer())
-                .filter(candidate -> this.operatorAccessPolicy.allowsAccess(candidate.operatorId(),
+                .filter(candidate -> this.tenantAccessPolicy.allowsAccess(candidate.tenantId(),
                         candidate.getApiKeyIssuedAt(), false));
         user.ifPresent(candidate -> log.warn("Deprecated API key used for MCP by user {}",
                 candidate.getUserId().value()));
@@ -147,7 +147,7 @@ public class McpKeyAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private void initMdc(final OrganizationUser user, final HttpServletRequest request) {
-        MDC.put("operator", user.operatorId() != null ? user.operatorId().toString() : "N/A");
+        MDC.put("tenant", user.tenantId() != null ? user.tenantId().toString() : "N/A");
         MDC.put("user", user.getUserId().value().toString());
         MDC.put("username", user.getUsername());
         MDC.put("uri", request.getRequestURL().toString());

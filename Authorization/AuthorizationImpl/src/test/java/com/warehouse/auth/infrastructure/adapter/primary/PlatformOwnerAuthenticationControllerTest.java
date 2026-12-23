@@ -144,7 +144,7 @@ class PlatformOwnerAuthenticationControllerTest {
 
         final MvcResult result = mockMvc.perform(post("/platform/auth/impersonations")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"operatorId\":20}"))
+                        .content("{\"tenantId\":20}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userId").value(5))
                 .andExpect(jsonPath("$.username").value("superadmin"))
@@ -156,14 +156,14 @@ class PlatformOwnerAuthenticationControllerTest {
     }
 
     @Test
-    void shouldReturnConflictWhenOperatorHasNoSuperadmin() throws Exception {
+    void shouldReturnConflictWhenTenantHasNoSuperadmin() throws Exception {
         authenticatePlatformOwner();
         when(platformOwnerAuthenticationPort.startImpersonation(PLATFORM_OWNER_ID, TenantId.of(21L)))
-                .thenThrow(new IllegalStateException("Operator 21 has no active superadmin"));
+                .thenThrow(new IllegalStateException("Tenant 21 has no active superadmin"));
 
         mockMvc.perform(post("/platform/auth/impersonations")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"operatorId\":21}"))
+                        .content("{\"tenantId\":21}"))
                 .andExpect(status().isConflict());
     }
 

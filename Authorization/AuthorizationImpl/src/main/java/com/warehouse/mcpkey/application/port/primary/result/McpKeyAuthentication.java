@@ -6,5 +6,5 @@ import com.warehouse.commonassets.identificator.UserId;
 
 import java.time.Instant;
 
-public record McpKeyAuthentication(McpKeyId mcpKeyId, UserId ownerId, TenantId operatorId, Instant issuedAt) {
+public record McpKeyAuthentication(McpKeyId mcpKeyId, UserId ownerId, TenantId tenantId, Instant issuedAt) {
 }

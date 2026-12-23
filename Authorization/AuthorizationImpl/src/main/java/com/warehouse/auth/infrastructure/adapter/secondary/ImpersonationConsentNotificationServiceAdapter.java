@@ -23,23 +23,23 @@ public class ImpersonationConsentNotificationServiceAdapter implements Impersona
     }
 
     @Override
-    public void notifyConsentsChanged(final TenantId operatorId) {
+    public void notifyConsentsChanged(final TenantId tenantId) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    send(operatorId);
+                    send(tenantId);
                 }
             });
             return;
         }
-        send(operatorId);
+        send(tenantId);
     }
 
-    private void send(final TenantId operatorId) {
+    private void send(final TenantId tenantId) {
         final ImpersonationConsentChangedNotificationDto payload =
-                new ImpersonationConsentChangedNotificationDto(operatorId.value());
-        userRepository.findActiveSuperadminIds(operatorId)
+                new ImpersonationConsentChangedNotificationDto(tenantId.value());
+        userRepository.findActiveSuperadminIds(tenantId)
                 .forEach(userId -> messagingTemplate.convertAndSendToUser(String.valueOf(userId.value()),
                         CONSENT_DESTINATION, payload));
     }

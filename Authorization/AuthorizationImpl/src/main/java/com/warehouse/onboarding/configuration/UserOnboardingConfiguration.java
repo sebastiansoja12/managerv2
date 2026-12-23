@@ -22,9 +22,9 @@ public class UserOnboardingConfiguration {
 
     @Bean
     public UserOnboardingRepository userOnboardingRepository(final EntityManager entityManager,
-                                                             final TenantContextProvider operatorContextProvider) {
+                                                             final TenantContextProvider tenantContextProvider) {
         return new UserOnboardingRepositoryImpl(
-                new BaseRepository<UserOnboardingEntity>(entityManager, operatorContextProvider));
+                new BaseRepository<UserOnboardingEntity>(entityManager, tenantContextProvider));
     }
 
     @Bean

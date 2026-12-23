@@ -17,8 +17,8 @@ public class ServiceTokenApiServiceAdapter implements ServiceTokenApiService {
     }
 
     @Override
-    public String issueReturnRequestToken(final TenantId operatorId, final DepartmentId departmentId) {
-        return jwtService.generateServiceToken(operatorId, departmentId, RETURN_REQUEST_PRINCIPAL,
+    public String issueReturnRequestToken(final TenantId tenantId, final DepartmentId departmentId) {
+        return jwtService.generateServiceToken(tenantId, departmentId, RETURN_REQUEST_PRINCIPAL,
                 RETURN_REQUEST_TOKEN_EXPIRATION_MILLIS);
     }
 }

@@ -17,24 +17,24 @@ public class McpKeyRepositoryImpl implements McpKeyRepository {
 
     private final TenantFilteredRepository<McpKeyEntity> repository;
     private final CredentialCipher credentialCipher;
-    private final NoTenantContextRepository<McpKeyEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<McpKeyEntity> noTenantContextRepository;
 
     public McpKeyRepositoryImpl(final TenantFilteredRepository<McpKeyEntity> repository,
-                                final NoTenantContextRepository<McpKeyEntity> noOperatorContextRepository,
+                                final NoTenantContextRepository<McpKeyEntity> noTenantContextRepository,
                                 final CredentialCipher credentialCipher) {
         this.repository = repository;
         this.credentialCipher = credentialCipher;
-        this.noOperatorContextRepository = noOperatorContextRepository;
+        this.noTenantContextRepository = noTenantContextRepository;
     }
 
     @Override
     public void save(final McpKey mcpKey) {
-        if (mcpKey.getOperatorId() == null) {
+        if (mcpKey.getTenantId() == null) {
             this.repository.create(toEntity(mcpKey));
         } else {
-            final McpKeyEntity entity = this.noOperatorContextRepository.createCriteria(McpKeyEntity.class)
+            final McpKeyEntity entity = this.noTenantContextRepository.createCriteria(McpKeyEntity.class)
                     .eq("mcpKeyId.value", mcpKey.getMcpKeyId().value())
-                    .eq("operatorId.value", mcpKey.getOperatorId().value())
+                    .eq("tenantId.value", mcpKey.getTenantId().value())
                     .one().orElseThrow(() -> new IllegalStateException("Stored MCP key was not found"));
             entity.updateState(mcpKey.getStatus(), mcpKey.getLastUsedAt(), mcpKey.getRevokedAt());
             this.repository.update(entity);
@@ -78,7 +78,7 @@ public class McpKeyRepositoryImpl implements McpKeyRepository {
 
     @Override
     public Optional<McpKey> findByKeyHash(final String keyHash) {
-        return this.noOperatorContextRepository.createCriteria(McpKeyEntity.class)
+        return this.noTenantContextRepository.createCriteria(McpKeyEntity.class)
                 .eq("keyHash", keyHash)
                 .one()
                 .map(this::toModel);
@@ -110,6 +110,6 @@ public class McpKeyRepositoryImpl implements McpKeyRepository {
                 entity.getLastUsedAt(),
                 entity.getRevokedAt(),
                 entity.getStatus(),
-                entity.operatorId());
+                entity.tenantId());
     }
 }

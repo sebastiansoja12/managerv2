@@ -14,12 +14,12 @@ public class DepartmentServiceAdapter implements DepartmentServicePort {
 
     private final DepartmentApiService departmentApiService;
 
-    private final TenantContext operatorContext;
+    private final TenantContext tenantContext;
 
     public DepartmentServiceAdapter(final DepartmentApiService departmentApiService,
-                                    final TenantContext operatorContext) {
+                                    final TenantContext tenantContext) {
         this.departmentApiService = departmentApiService;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
     @Override
@@ -28,8 +28,8 @@ public class DepartmentServiceAdapter implements DepartmentServicePort {
     }
 
     @Override
-    public Boolean departmentExists(final DepartmentId departmentId, final TenantId operatorId) {
-        return operatorContext.runAs(operatorId, () -> departmentApiService.checkIfDepartmentExists(departmentId));
+    public Boolean departmentExists(final DepartmentId departmentId, final TenantId tenantId) {
+        return tenantContext.runAs(tenantId, () -> departmentApiService.checkIfDepartmentExists(departmentId));
     }
 
     @Override

@@ -24,7 +24,7 @@ public interface PlatformOwnerAuthenticationPort {
 
     boolean isActive(final PlatformOwnerId platformOwnerId);
 
-    boolean isImpersonationActive(final Impersonation impersonation, final TenantId operatorId);
+    boolean isImpersonationActive(final Impersonation impersonation, final TenantId tenantId);
 
-    ImpersonationSession startImpersonation(final PlatformOwnerId platformOwnerId, final TenantId operatorId);
+    ImpersonationSession startImpersonation(final PlatformOwnerId platformOwnerId, final TenantId tenantId);
 }

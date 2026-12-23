@@ -213,14 +213,14 @@ class UserPortImplAccessTest {
     }
 
     @Test
-    void shouldRejectApiKeyRegenerationOfOtherOperatorsBusinessCustomer() {
+    void shouldRejectApiKeyRegenerationOfOtherTenantsBusinessCustomer() {
         givenCurrentUser(OrganizationUser.Role.MANAGER, OWN_DEPARTMENT);
-        final OrganizationUser otherOperatorsShop = user(2L, OrganizationUser.Role.BUSINESS_CUSTOMER, OWN_DEPARTMENT);
-        otherOperatorsShop.assignOperator(TenantId.of(2L));
-        when(userRepository.findById(otherOperatorsShop.getUserId())).thenReturn(otherOperatorsShop);
+        final OrganizationUser otherTenantsShop = user(2L, OrganizationUser.Role.BUSINESS_CUSTOMER, OWN_DEPARTMENT);
+        otherTenantsShop.assignTenant(TenantId.of(2L));
+        when(userRepository.findById(otherTenantsShop.getUserId())).thenReturn(otherTenantsShop);
 
         assertThrows(UserAccessDeniedException.class,
-                () -> userPort.regenerateBusinessCustomerApiKey(otherOperatorsShop.getUserId()));
+                () -> userPort.regenerateBusinessCustomerApiKey(otherTenantsShop.getUserId()));
 
         verify(userRepository, never()).saveApiKey(any(), any());
     }
@@ -247,7 +247,7 @@ class UserPortImplAccessTest {
     private OrganizationUser user(final Long userId, final OrganizationUser.Role role, final DepartmentId departmentId) {
         final OrganizationUser user = OrganizationUser.of(new UserId(userId), "user-" + userId, "password", "First",
                 "Last", "user" + userId + "@test.pl", role, departmentId, "api-key");
-        user.assignOperator(TenantId.of(1L));
+        user.assignTenant(TenantId.of(1L));
         return user;
     }
 

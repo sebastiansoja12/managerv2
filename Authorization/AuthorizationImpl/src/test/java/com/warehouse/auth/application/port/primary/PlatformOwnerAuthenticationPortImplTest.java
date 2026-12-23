@@ -107,7 +107,7 @@ class PlatformOwnerAuthenticationPortImplTest {
     }
 
     @Test
-    void shouldIssueImpersonationTokenForOperatorSuperadmin() {
+    void shouldIssueImpersonationTokenForTenantSuperadmin() {
         final OrganizationUser superadmin = superadmin();
         when(userRepository.findActiveSuperadmin(TenantId.of(10L))).thenReturn(Optional.of(superadmin));
         when(impersonationConsentPort.requireGrant(PLATFORM_OWNER_ID, TenantId.of(10L))).thenReturn(approvedConsent());
@@ -121,7 +121,7 @@ class PlatformOwnerAuthenticationPortImplTest {
     }
 
     @Test
-    void shouldRejectImpersonationWithoutOperatorConsent() {
+    void shouldRejectImpersonationWithoutTenantConsent() {
         when(userRepository.findActiveSuperadmin(TenantId.of(10L))).thenReturn(Optional.of(superadmin()));
         when(impersonationConsentPort.requireGrant(PLATFORM_OWNER_ID, TenantId.of(10L)))
                 .thenThrow(new ImpersonationConsentRequiredException("REJECTED"));
@@ -148,7 +148,7 @@ class PlatformOwnerAuthenticationPortImplTest {
     }
 
     @Test
-    void shouldRejectImpersonationWhenOperatorHasNoSuperadmin() {
+    void shouldRejectImpersonationWhenTenantHasNoSuperadmin() {
         when(userRepository.findActiveSuperadmin(TenantId.of(11L))).thenReturn(Optional.empty());
 
         assertThrows(IllegalStateException.class, () -> port.startImpersonation(PLATFORM_OWNER_ID, TenantId.of(11L)));
@@ -157,7 +157,7 @@ class PlatformOwnerAuthenticationPortImplTest {
     private OrganizationUser superadmin() {
         final OrganizationUser user = OrganizationUser.of(new UserId(5L), "superadmin", "password", "Super", "Admin",
                 "superadmin@test.pl", OrganizationUser.Role.SUPERADMIN, new DepartmentId(10L), "api-key");
-        user.assignOperator(TenantId.of(10L));
+        user.assignTenant(TenantId.of(10L));
         return user;
     }
 }

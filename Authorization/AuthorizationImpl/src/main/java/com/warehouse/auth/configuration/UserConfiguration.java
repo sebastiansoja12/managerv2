@@ -72,9 +72,9 @@ public class UserConfiguration {
 
     @Bean
     public UserRepository userRepository(final TenantFilteredRepository<UserEntity> repository,
-                                         final NoTenantContextRepository<UserEntity> noOperatorContextRepository,
+                                         final NoTenantContextRepository<UserEntity> noTenantContextRepository,
                                          final CredentialCipher credentialCipher) {
-        return new UserRepositoryImpl(repository, noOperatorContextRepository, credentialCipher);
+        return new UserRepositoryImpl(repository, noTenantContextRepository, credentialCipher);
     }
 
     @Bean

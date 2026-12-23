@@ -1,4 +1,4 @@
 package com.warehouse.auth.infrastructure.dto;
 
-public record StartImpersonationRequestDto(Long operatorId) {
+public record StartImpersonationRequestDto(Long tenantId) {
 }

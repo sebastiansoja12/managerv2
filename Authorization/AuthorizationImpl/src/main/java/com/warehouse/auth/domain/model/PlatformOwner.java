@@ -129,7 +129,7 @@ public class PlatformOwner implements Account {
     }
 
     @Override
-    public boolean canAccessOperatorPanel() {
+    public boolean canAccessTenantPanel() {
         return isActive();
     }
 

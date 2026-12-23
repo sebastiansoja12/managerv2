@@ -91,7 +91,7 @@ public abstract class OrganizationUser extends BelongsToTenant implements Accoun
         user.initial = state.initial();
         user.createdAt = state.createdAt();
         user.updatedAt = state.updatedAt();
-        user.assignOperator(state.operatorId());
+        user.assignTenant(state.tenantId());
         return user;
     }
 
@@ -174,7 +174,7 @@ public abstract class OrganizationUser extends BelongsToTenant implements Accoun
     }
 
     @Override
-    public boolean canAccessOperatorPanel() {
+    public boolean canAccessTenantPanel() {
         return false;
     }
 
@@ -184,7 +184,7 @@ public abstract class OrganizationUser extends BelongsToTenant implements Accoun
     }
 
     public boolean canManage(final OrganizationUser user) {
-        return Objects.equals(operatorId(), user.operatorId())
+        return Objects.equals(tenantId(), user.tenantId())
                 && canAccessDepartment(user.getDepartmentId())
                 && canGrant(user.getLevel());
     }
@@ -267,8 +267,8 @@ public abstract class OrganizationUser extends BelongsToTenant implements Accoun
         return updatedAt;
     }
 
-    public Long getOperatorIdValue() {
-        return this.operatorId().getValue();
+    public Long getTenantIdValue() {
+        return this.tenantId().getValue();
     }
 
     public Set<RolePermission> getPermissions() {
@@ -373,7 +373,7 @@ public abstract class OrganizationUser extends BelongsToTenant implements Accoun
         this.initial = source.initial;
         this.createdAt = source.createdAt;
         this.updatedAt = source.updatedAt;
-        assignOperator(source.operatorId());
+        assignTenant(source.tenantId());
     }
 
     private void replacePermissions(final Set<RolePermission> rolePermissions) {

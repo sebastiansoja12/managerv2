@@ -21,14 +21,14 @@ import com.warehouse.auth.application.port.secondary.SecurityContextServicePort;
 import com.warehouse.auth.infrastructure.adapter.secondary.PasswordHasherAdapter;
 import com.warehouse.auth.infrastructure.adapter.secondary.SecurityContextServiceAdapter;
 
-import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.auth.CurrentTenantService;
 import com.warehouse.commonassets.context.TenantContext;
-import com.warehouse.auth.OperatorUserEventPublisher;
+import com.warehouse.auth.TenantUserEventPublisher;
 import com.warehouse.auth.SupplierUserEventPublisher;
 import com.warehouse.auth.application.port.primary.AuthenticationPort;
 import com.warehouse.auth.application.port.primary.AuthenticationPortImpl;
-import com.warehouse.auth.application.port.primary.CurrentOperatorPort;
-import com.warehouse.auth.application.port.primary.CurrentOperatorPortImpl;
+import com.warehouse.auth.application.port.primary.CurrentTenantPort;
+import com.warehouse.auth.application.port.primary.CurrentTenantPortImpl;
 import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPort;
 import com.warehouse.auth.application.port.primary.PlatformOwnerAuthenticationPortImpl;
 import com.warehouse.auth.application.port.primary.PlatformOwnerManagementPort;
@@ -51,15 +51,15 @@ import com.warehouse.auth.application.service.AuthenticationServiceImpl;
 import com.warehouse.auth.application.service.DepartmentService;
 import com.warehouse.auth.application.service.JwtService;
 import com.warehouse.auth.application.service.JwtServiceImpl;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.domain.service.RefreshTokenGenerator;
 import com.warehouse.auth.application.service.RolePermissionService;
-import com.warehouse.auth.infrastructure.adapter.primary.CurrentOperatorServiceAdapter;
+import com.warehouse.auth.infrastructure.adapter.primary.CurrentTenantServiceAdapter;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.AuthenticationResponseMapper;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.AuthenticationResponseMapperImpl;
 import com.warehouse.auth.infrastructure.adapter.secondary.DepartmentServiceAdapter;
 import com.warehouse.auth.infrastructure.adapter.secondary.MailServiceAdapter;
-import com.warehouse.auth.infrastructure.adapter.secondary.OperatorUserEventPublisherAdapter;
+import com.warehouse.auth.infrastructure.adapter.secondary.TenantUserEventPublisherAdapter;
 import com.warehouse.auth.infrastructure.adapter.secondary.PlatformOwnerReadRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.PlatformOwnerRefreshTokenReadRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.PlatformOwnerRefreshTokenRepositoryImpl;
@@ -98,12 +98,12 @@ public class AuthConfiguration  {
                                                  final DepartmentService departmentService,
                                                  final MailServicePort mailServicePort,
                                                  final ApiKeyEncoder apiKeyEncoder,
-                                                 final OperatorAccessPolicy operatorAccessPolicy,
+                                                 final TenantAccessPolicy tenantAccessPolicy,
                                                  final RolePermissionService rolePermissionService,
                                                  final UserEventPublisher userEventPublisher,
                                                  final SecurityContextServicePort securityContextServicePort) {
 		return new AuthenticationPortImpl(authenticationService, userRepository, userRegistrationService, jwtService,
-				passwordHasher, departmentService, mailServicePort, apiKeyEncoder, operatorAccessPolicy,
+				passwordHasher, departmentService, mailServicePort, apiKeyEncoder, tenantAccessPolicy,
                 rolePermissionService, userEventPublisher, securityContextServicePort);
     }
 
@@ -215,8 +215,8 @@ public class AuthConfiguration  {
     }
 
     @Bean
-    public OperatorUserEventPublisher operatorUserEventPublisher(final ApplicationEventPublisher eventPublisher) {
-        return new OperatorUserEventPublisherAdapter(eventPublisher);
+    public TenantUserEventPublisher tenantUserEventPublisher(final ApplicationEventPublisher eventPublisher) {
+        return new TenantUserEventPublisherAdapter(eventPublisher);
     }
 
     @Bean
@@ -225,13 +225,13 @@ public class AuthConfiguration  {
     }
 
     @Bean
-    public CurrentOperatorService currentOperatorService(final CurrentOperatorPort currentOperatorPort) {
-        return new CurrentOperatorServiceAdapter(currentOperatorPort);
+    public CurrentTenantService currentTenantService(final CurrentTenantPort currentTenantPort) {
+        return new CurrentTenantServiceAdapter(currentTenantPort);
     }
 
     @Bean
-    public CurrentOperatorPort currentOperatorPort(final AuthenticationService authenticationService) {
-        return new CurrentOperatorPortImpl(authenticationService);
+    public CurrentTenantPort currentTenantPort(final AuthenticationService authenticationService) {
+        return new CurrentTenantPortImpl(authenticationService);
     }
 
     @Bean(name = "authentication.responseMapper")
@@ -241,8 +241,8 @@ public class AuthConfiguration  {
 
     @Bean(name = "authentication.departmentServicePort")
     public DepartmentServicePort departmentServicePort(final DepartmentApiService departmentApiService,
-                                                       final TenantContext operatorContext) {
-        return new DepartmentServiceAdapter(departmentApiService, operatorContext);
+                                                       final TenantContext tenantContext) {
+        return new DepartmentServiceAdapter(departmentApiService, tenantContext);
     }
 
 }

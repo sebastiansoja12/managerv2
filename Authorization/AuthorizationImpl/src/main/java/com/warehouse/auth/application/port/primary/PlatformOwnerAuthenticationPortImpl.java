@@ -53,7 +53,7 @@ public class PlatformOwnerAuthenticationPortImpl implements PlatformOwnerAuthent
     @Override
     public PlatformOwnerAuthentication login(final LoginRequest loginRequest) {
         final PlatformOwner platformOwner = platformOwnerRepository.findByUsername(loginRequest.username())
-                .filter(PlatformOwner::canAccessOperatorPanel)
+                .filter(PlatformOwner::canAccessTenantPanel)
                 .filter(owner -> passwordHasher.matches(loginRequest.password(), owner.getPassword()))
                 .orElseThrow(() -> new AuthenticationErrorException("Invalid username or password"));
         return issueAuthentication(platformOwner);
@@ -65,7 +65,7 @@ public class PlatformOwnerAuthenticationPortImpl implements PlatformOwnerAuthent
                 .orElseThrow(() -> new AuthenticationErrorException("Invalid or expired refresh token"));
         platformOwnerRefreshTokenRepository.delete(refreshToken);
         final PlatformOwner platformOwner = platformOwnerRepository.findById(platformOwnerId)
-                .filter(PlatformOwner::canAccessOperatorPanel)
+                .filter(PlatformOwner::canAccessTenantPanel)
                 .orElseThrow(() -> new AuthenticationErrorException("Invalid or expired refresh token"));
         return issueAuthentication(platformOwner);
     }
@@ -97,24 +97,24 @@ public class PlatformOwnerAuthenticationPortImpl implements PlatformOwnerAuthent
     }
 
     @Override
-    public boolean isImpersonationActive(final Impersonation impersonation, final TenantId operatorId) {
+    public boolean isImpersonationActive(final Impersonation impersonation, final TenantId tenantId) {
         return impersonation != null
                 && isActive(impersonation.platformOwnerId())
                 && impersonationConsentPort.isGranted(impersonation.consentId(), impersonation.platformOwnerId(),
-                operatorId);
+                tenantId);
     }
 
     @Override
-    public ImpersonationSession startImpersonation(final PlatformOwnerId platformOwnerId, final TenantId operatorId) {
+    public ImpersonationSession startImpersonation(final PlatformOwnerId platformOwnerId, final TenantId tenantId) {
         final PlatformOwner platformOwner = getPlatformOwner(platformOwnerId);
-        final OrganizationUser user = userRepository.findActiveSuperadmin(operatorId)
-                .orElseThrow(() -> new IllegalStateException("Operator " + operatorId + " has no active superadmin"));
-        final ImpersonationConsent consent = impersonationConsentPort.requireGrant(platformOwnerId, operatorId);
+        final OrganizationUser user = userRepository.findActiveSuperadmin(tenantId)
+                .orElseThrow(() -> new IllegalStateException("Tenant " + tenantId + " has no active superadmin"));
+        final ImpersonationConsent consent = impersonationConsentPort.requireGrant(platformOwnerId, tenantId);
         final String accessToken = jwtService.generateImpersonationToken(user, platformOwner, consent.getId(),
                 consent.getAccessExpiresAt());
-        log.info("Platform owner {} started impersonation of user {} in operator {} (consent {})",
-                platformOwnerId.value(), user.getUserId().value(), operatorId.value(), consent.getId());
-        return new ImpersonationSession(accessToken, user.getUserId(), user.getUsername(), operatorId);
+        log.info("Platform owner {} started impersonation of user {} in tenant {} (consent {})",
+                platformOwnerId.value(), user.getUserId().value(), tenantId.value(), consent.getId());
+        return new ImpersonationSession(accessToken, user.getUserId(), user.getUsername(), tenantId);
     }
 
     private PlatformOwnerAuthentication issueAuthentication(final PlatformOwner platformOwner) {

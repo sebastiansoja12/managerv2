@@ -21,7 +21,7 @@ public interface JwtService {
 
     String generateToken(final OrganizationUser user);
 
-    String generateServiceToken(final TenantId operatorId, final DepartmentId departmentId, final String principal,
+    String generateServiceToken(final TenantId tenantId, final DepartmentId departmentId, final String principal,
                                 final long expirationMillis);
 
     String generateToken(final String firstName, final String username, final OrganizationUser.Role role, final DepartmentCode departmentCode);

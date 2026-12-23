@@ -27,7 +27,7 @@ public interface UserPort {
 
     OrganizationUser findUser(UserId userId);
 
-    Optional<OrganizationUser> findUserInOperator(final UserId userId, final TenantId operatorId);
+    Optional<OrganizationUser> findUserInTenant(final UserId userId, final TenantId tenantId);
 
     Optional<OrganizationUser> findByApiKeyHash(final String apiKeyHash);
 

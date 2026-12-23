@@ -31,9 +31,9 @@ public class SupplierAccountConfiguration {
 
     @Bean
     public UserInvitationRepository userInvitationRepository(final EntityManager entityManager,
-                                                             final TenantContextProvider operatorContextProvider) {
+                                                             final TenantContextProvider tenantContextProvider) {
         return new UserInvitationRepositoryImpl(
-                new BaseRepository<UserInvitationEntity>(entityManager, operatorContextProvider),
+                new BaseRepository<UserInvitationEntity>(entityManager, tenantContextProvider),
                 new NoTenantContextBaseRepository<UserInvitationEntity>(entityManager));
     }
 
@@ -41,8 +41,8 @@ public class SupplierAccountConfiguration {
     public UserAccountServicePort userAccountServicePort(final AuthenticationPort authenticationPort,
                                                          final UserPort userPort,
                                                          final PasswordEncoder passwordEncoder,
-                                                         final TenantContext operatorContext) {
-        return new UserAccountServiceAdapter(authenticationPort, userPort, passwordEncoder, operatorContext);
+                                                         final TenantContext tenantContext) {
+        return new UserAccountServiceAdapter(authenticationPort, userPort, passwordEncoder, tenantContext);
     }
 
     @Bean

@@ -28,7 +28,7 @@ public class UserOnboardingRepositoryImpl implements UserOnboardingRepository {
     public void save(final UserOnboarding onboarding) {
         final UserOnboardingEntity entity = toEntity(onboarding);
         if (findEntity(onboarding.getUserId()).isPresent()) {
-            entity.assignOperator(onboarding.getOperatorId());
+            entity.assignTenant(onboarding.getTenantId());
             this.repository.update(entity);
         } else {
             this.repository.create(entity);
@@ -61,6 +61,6 @@ public class UserOnboardingRepositoryImpl implements UserOnboardingRepository {
                         .toList(),
                 entity.getTutorialStatus(),
                 entity.getTutorialFinishedAt(),
-                entity.operatorId());
+                entity.tenantId());
     }
 }

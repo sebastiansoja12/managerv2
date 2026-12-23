@@ -10,7 +10,7 @@ public interface AuthenticationService {
     LoginResponse refresh(final String refreshToken);
     void logout(final String refreshToken);
     UserId currentUserId();
-    TenantId currentOperatorId();
+    TenantId currentTenantId();
 
     void revokeSessions(final String username);
 }

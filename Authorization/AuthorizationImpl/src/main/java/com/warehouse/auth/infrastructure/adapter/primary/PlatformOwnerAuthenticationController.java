@@ -121,12 +121,12 @@ public class PlatformOwnerAuthenticationController {
             @RequestBody final StartImpersonationRequestDto request,
             final HttpServletResponse servletResponse) {
         final ImpersonationSession session = platformOwnerAuthenticationPort.startImpersonation(platformOwnerId,
-                TenantId.of(request.operatorId()));
+                TenantId.of(request.tenantId()));
         authCookieService.addImpersonationAccessCookie(servletResponse, session.accessToken());
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(new ImpersonationStartedDto(session.userId().value(), session.username(),
-                        session.operatorId().value()));
+                        session.tenantId().value()));
     }
 
     @ExceptionHandler(IllegalStateException.class)

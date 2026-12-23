@@ -65,12 +65,12 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public String generateServiceToken(final TenantId operatorId, final DepartmentId departmentId,
+    public String generateServiceToken(final TenantId tenantId, final DepartmentId departmentId,
                                        final String principal, final long expirationMillis) {
         final Map<String, Object> claimsMap = new HashMap<>();
         claimsMap.put("username", principal);
         claimsMap.put("userId", SERVICE_USER_ID);
-        claimsMap.put("operatorId", operatorId.value());
+        claimsMap.put("tenantId", tenantId.value());
         claimsMap.put("departmentId", departmentId.getValue());
         return sign(claimsMap, principal, expirationMillis);
     }
@@ -131,7 +131,7 @@ public class JwtServiceImpl implements JwtService {
         claimsMap.put("firstName", user.getFirstName());
         claimsMap.put("username", user.getUsername());
         claimsMap.put("userId", user.getUserId().value());
-        claimsMap.put("operatorId", user.operatorId().value());
+        claimsMap.put("tenantId", user.tenantId().value());
         claimsMap.put("departmentId", user.getDepartmentId().getValue());
         return claimsMap;
     }

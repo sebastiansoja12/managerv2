@@ -10,8 +10,8 @@ import java.util.Optional;
 @Repository
 public interface ImpersonationConsentReadRepository extends JpaRepository<ImpersonationConsentEntity, Long> {
 
-    Optional<ImpersonationConsentEntity> findFirstByPlatformOwnerIdAndOperatorIdOrderByRequestedAtDesc(Long platformOwnerId,
-                                                                                                        Long operatorId);
+    Optional<ImpersonationConsentEntity> findFirstByPlatformOwnerIdAndTenantIdOrderByRequestedAtDesc(Long platformOwnerId,
+                                                                                                        Long tenantId);
 
-    List<ImpersonationConsentEntity> findTop50ByOperatorIdOrderByRequestedAtDesc(Long operatorId);
+    List<ImpersonationConsentEntity> findTop50ByTenantIdOrderByRequestedAtDesc(Long tenantId);
 }

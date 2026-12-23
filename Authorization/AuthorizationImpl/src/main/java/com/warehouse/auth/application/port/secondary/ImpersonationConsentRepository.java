@@ -13,7 +13,7 @@ public interface ImpersonationConsentRepository {
 
     Optional<ImpersonationConsent> findById(final Long consentId);
 
-    Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final TenantId operatorId);
+    Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final TenantId tenantId);
 
-    List<ImpersonationConsent> findRecent(final TenantId operatorId);
+    List<ImpersonationConsent> findRecent(final TenantId tenantId);
 }

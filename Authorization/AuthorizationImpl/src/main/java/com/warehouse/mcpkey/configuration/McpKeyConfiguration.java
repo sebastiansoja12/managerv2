@@ -30,17 +30,17 @@ public class McpKeyConfiguration {
 
     @Bean
     public McpKeyRepository mcpKeyRepository(final EntityManager entityManager,
-                                             final TenantContextProvider operatorContextProvider,
+                                             final TenantContextProvider tenantContextProvider,
                                              final CredentialCipher credentialCipher) {
         return new McpKeyRepositoryImpl(
-                new BaseRepository<McpKeyEntity>(entityManager, operatorContextProvider),
+                new BaseRepository<McpKeyEntity>(entityManager, tenantContextProvider),
                 new NoTenantContextBaseRepository<McpKeyEntity>(entityManager), credentialCipher);
     }
 
     @Bean
     public McpAccessRepository mcpAccessRepository(final EntityManager entityManager,
-                                                   final TenantContextProvider operatorContextProvider) {
-        return new McpAccessRepositoryImpl(new BaseRepository<McpAccessEntity>(entityManager, operatorContextProvider));
+                                                   final TenantContextProvider tenantContextProvider) {
+        return new McpAccessRepositoryImpl(new BaseRepository<McpAccessEntity>(entityManager, tenantContextProvider));
     }
 
     @Bean

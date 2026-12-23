@@ -129,7 +129,7 @@ class AccessUserControlEvaluatorTest {
     private OrganizationUser user(final OrganizationUser.Role role) {
         final OrganizationUser user = OrganizationUser.of(USER_ID, "user", "password", "First", "Last",
                 "user@test.pl", role, DEPARTMENT_ID, "api-key");
-        user.assignOperator(TenantId.of(1L));
+        user.assignTenant(TenantId.of(1L));
         return user;
     }
 

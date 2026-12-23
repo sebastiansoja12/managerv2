@@ -19,7 +19,7 @@ class JwtServiceServiceTokenTest {
     private final JwtProvider jwtProvider = mock(JwtProvider.class);
 
     @Test
-    void shouldIssueShortLivedReturnRequestTokenForOperator() {
+    void shouldIssueShortLivedReturnRequestTokenForTenant() {
         doReturn(TestJwtKeys.privateKey()).when(jwtProvider).getPrivateKey();
         doReturn(TestJwtKeys.publicKey()).when(jwtProvider).getPublicKey();
         doReturn("manager-v2").when(jwtProvider).getIssuer();
@@ -35,7 +35,7 @@ class JwtServiceServiceTokenTest {
                 .parseClaimsJws(token)
                 .getBody();
         assertThat(claims.get("tokenType", String.class)).isEqualTo("access");
-        assertThat(claims.get("operatorId", Long.class)).isEqualTo(7L);
+        assertThat(claims.get("tenantId", Long.class)).isEqualTo(7L);
         assertThat(claims.get("departmentId", Long.class)).isEqualTo(3L);
         assertThat(claims.get("userId", Long.class)).isZero();
         assertThat(claims.get("username", String.class)).isEqualTo("public-return-request");

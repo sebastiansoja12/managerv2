@@ -20,18 +20,18 @@ public class UserOnboarding {
     private List<UserConsent> consents;
     private TutorialStatus tutorialStatus;
     private Instant tutorialFinishedAt;
-    private final TenantId operatorId;
+    private final TenantId tenantId;
 
     public UserOnboarding(final UserId userId,
                           final List<UserConsent> consents,
                           final TutorialStatus tutorialStatus,
                           final Instant tutorialFinishedAt,
-                          final TenantId operatorId) {
+                          final TenantId tenantId) {
         this.userId = userId;
         this.consents = List.copyOf(consents);
         this.tutorialStatus = tutorialStatus;
         this.tutorialFinishedAt = tutorialFinishedAt;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
     }
 
     public static UserOnboarding start(final UserId userId) {
@@ -105,7 +105,7 @@ public class UserOnboarding {
         return tutorialFinishedAt;
     }
 
-    public TenantId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 }
