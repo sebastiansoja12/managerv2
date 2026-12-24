@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.infrastructure.adapter.secondary.ShipmentRepositoryImpl;
@@ -22,10 +22,10 @@ import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentPe
 
 class ShipmentRepositoryImplSourceShipmentTest {
 
-    private final OperatorFilteredRepository<ShipmentEntity> writeRepository = mock(OperatorFilteredRepository.class);
+    private final TenantFilteredRepository<ShipmentEntity> writeRepository = mock(TenantFilteredRepository.class);
     private final Criteria<ShipmentEntity> criteria = mock(Criteria.class, RETURNS_SELF);
     private final ShipmentRepositoryImpl repository = new ShipmentRepositoryImpl(writeRepository,
-            mock(NoOperatorContextRepository.class), mock(ShipmentPersistenceMapper.class));
+            mock(NoTenantContextRepository.class), mock(ShipmentPersistenceMapper.class));
 
     @Test
     void shouldLookForSourceAmongShipmentsCreatedBeforeDerivedShipment() {

@@ -12,13 +12,13 @@ import com.warehouse.auth.application.port.secondary.DepartmentServicePort;
 import com.warehouse.auth.application.service.DepartmentService;
 import com.warehouse.auth.application.service.JwtService;
 import com.warehouse.auth.application.service.JwtServiceImpl;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.Impersonation;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import jakarta.servlet.http.Cookie;
@@ -48,7 +48,7 @@ class JwtAuthenticationFilterImpersonationTest {
 
     private final PlatformOwnerAuthenticationPort platformOwnerAuthenticationPort = mock(PlatformOwnerAuthenticationPort.class);
 
-    private final OperatorAccessPolicy operatorAccessPolicy = mock(OperatorAccessPolicy.class);
+    private final TenantAccessPolicy tenantAccessPolicy = mock(TenantAccessPolicy.class);
 
     private JwtService jwtService;
 
@@ -62,13 +62,13 @@ class JwtAuthenticationFilterImpersonationTest {
         jwtService = new JwtServiceImpl(jwtProvider);
         filter = new JwtAuthenticationFilter(jwtService, userPort,
                 new AuthCookieService(new AuthProperties(), jwtProvider), platformOwnerAuthenticationPort,
-                operatorAccessPolicy, new ApiExposureProperties(), new DepartmentService(departmentServicePort));
+                tenantAccessPolicy, new ApiExposureProperties(), new DepartmentService(departmentServicePort));
         superadmin = OrganizationUser.of(new UserId(5L), "superadmin", "password", "Super", "Admin",
                 "superadmin@test.pl", OrganizationUser.Role.SUPERADMIN, new DepartmentId(10L), "api-key");
-        superadmin.assignOperator(OperatorId.of(20L));
+        superadmin.assignTenant(TenantId.of(20L));
         when(userPort.findUser("superadmin")).thenReturn(superadmin);
-        when(operatorAccessPolicy.allowsAccess(eq(OperatorId.of(20L)), any(), eq(false))).thenReturn(true);
-        when(operatorAccessPolicy.allowsAccess(eq(OperatorId.of(20L)), any(), eq(true))).thenReturn(true);
+        when(tenantAccessPolicy.allowsAccess(eq(TenantId.of(20L)), any(), eq(false))).thenReturn(true);
+        when(tenantAccessPolicy.allowsAccess(eq(TenantId.of(20L)), any(), eq(true))).thenReturn(true);
         SecurityContextHolder.clearContext();
     }
 
@@ -79,7 +79,7 @@ class JwtAuthenticationFilterImpersonationTest {
 
     @Test
     void shouldAuthenticateImpersonatedUserAndExposeImpersonation() throws Exception {
-        when(platformOwnerAuthenticationPort.isImpersonationActive(new Impersonation(PLATFORM_OWNER_ID, "owner", 77L), OperatorId.of(20L))).thenReturn(true);
+        when(platformOwnerAuthenticationPort.isImpersonationActive(new Impersonation(PLATFORM_OWNER_ID, "owner", 77L), TenantId.of(20L))).thenReturn(true);
         final MockHttpServletRequest request = request(impersonationToken());
 
         final Authentication authentication = filter(request);
@@ -113,7 +113,7 @@ class JwtAuthenticationFilterImpersonationTest {
 
     @Test
     void shouldRejectImpersonationWithoutActiveOwnerOrConsent() throws Exception {
-        when(platformOwnerAuthenticationPort.isImpersonationActive(new Impersonation(PLATFORM_OWNER_ID, "owner", 77L), OperatorId.of(20L))).thenReturn(false);
+        when(platformOwnerAuthenticationPort.isImpersonationActive(new Impersonation(PLATFORM_OWNER_ID, "owner", 77L), TenantId.of(20L))).thenReturn(false);
         final MockHttpServletRequest request = request(impersonationToken());
 
         final Authentication authentication = filter(request);
@@ -133,8 +133,8 @@ class JwtAuthenticationFilterImpersonationTest {
     }
 
     @Test
-    void shouldRejectUserOfBlockedOperator() throws Exception {
-        when(operatorAccessPolicy.allowsAccess(eq(OperatorId.of(20L)), any(), eq(false))).thenReturn(false);
+    void shouldRejectUserOfBlockedTenant() throws Exception {
+        when(tenantAccessPolicy.allowsAccess(eq(TenantId.of(20L)), any(), eq(false))).thenReturn(false);
 
         final Authentication authentication = filter(request(jwtService.generateToken(superadmin)));
 
@@ -142,9 +142,9 @@ class JwtAuthenticationFilterImpersonationTest {
     }
 
     @Test
-    void shouldPassImpersonationFlagToOperatorAccessPolicy() throws Exception {
-        when(platformOwnerAuthenticationPort.isImpersonationActive(new Impersonation(PLATFORM_OWNER_ID, "owner", 77L), OperatorId.of(20L))).thenReturn(true);
-        when(operatorAccessPolicy.allowsAccess(eq(OperatorId.of(20L)), any(), eq(false))).thenReturn(false);
+    void shouldPassImpersonationFlagToTenantAccessPolicy() throws Exception {
+        when(platformOwnerAuthenticationPort.isImpersonationActive(new Impersonation(PLATFORM_OWNER_ID, "owner", 77L), TenantId.of(20L))).thenReturn(true);
+        when(tenantAccessPolicy.allowsAccess(eq(TenantId.of(20L)), any(), eq(false))).thenReturn(false);
 
         final Authentication authentication = filter(request(impersonationToken()));
 
@@ -174,7 +174,7 @@ class JwtAuthenticationFilterImpersonationTest {
     void shouldIgnoreActingDepartmentOfAdmin() throws Exception {
         final OrganizationUser admin = OrganizationUser.of(new UserId(6L), "admin", "password", "Ad", "Min",
                 "admin@test.pl", OrganizationUser.Role.ADMIN, new DepartmentId(10L), "api-key");
-        admin.assignOperator(OperatorId.of(20L));
+        admin.assignTenant(TenantId.of(20L));
         when(userPort.findUser("admin")).thenReturn(admin);
         when(departmentServicePort.departmentExists(new DepartmentCode("WAW"))).thenReturn(true);
         final MockHttpServletRequest request = request(jwtService.generateToken(admin));

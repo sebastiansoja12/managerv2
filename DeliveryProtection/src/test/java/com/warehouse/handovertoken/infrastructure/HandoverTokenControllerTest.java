@@ -24,7 +24,7 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.handovertoken.application.port.primary.HandoverTokenPort;
@@ -35,7 +35,7 @@ import com.warehouse.security.domain.vo.UserContext;
 
 class HandoverTokenControllerTest {
 
-    private static final UserContext USER_CONTEXT = new UserContext(new UserId(11L), new OperatorId(7L),
+    private static final UserContext USER_CONTEXT = new UserContext(new UserId(11L), new TenantId(7L),
             new DepartmentId(5L));
     private static final String REDEEM_URL = "/handover-tokens/redeem";
     private static final String REQUEST_BODY = "{\"shipmentId\":{\"value\":7},\"code\":\"123456\"}";
@@ -82,7 +82,7 @@ class HandoverTokenControllerTest {
         final RedeemHandoverTokenCommand command = captor.getValue();
         assertThat(command.shipmentId()).isEqualTo(new ShipmentId(7L));
         assertThat(command.code().value()).isEqualTo("123456");
-        assertThat(command.operatorId()).isEqualTo(USER_CONTEXT.operatorId());
+        assertThat(command.tenantId()).isEqualTo(USER_CONTEXT.tenantId());
         assertThat(command.userId()).isEqualTo(USER_CONTEXT.userId());
     }
 

@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CourierWorkFilter;
 import com.warehouse.logisticsdelivery.application.port.primary.command.DeliveryReadFilter;
 import com.warehouse.logisticsdelivery.application.port.primary.command.DeliveryReadSortField;
@@ -31,10 +31,10 @@ import java.util.Optional;
 
 public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelRepository {
 
-    private final OperatorFilteredRepository<DeliveryReadEntity> repository;
+    private final TenantFilteredRepository<DeliveryReadEntity> repository;
     private final DeliveryReadModelMapper mapper;
 
-    public DeliveryReadModelRepositoryImpl(final OperatorFilteredRepository<DeliveryReadEntity> repository,
+    public DeliveryReadModelRepositoryImpl(final TenantFilteredRepository<DeliveryReadEntity> repository,
                                            final DeliveryReadModelMapper mapper) {
         this.repository = repository;
         this.mapper = mapper;

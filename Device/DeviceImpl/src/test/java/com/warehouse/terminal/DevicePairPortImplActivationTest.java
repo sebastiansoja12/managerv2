@@ -21,7 +21,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
@@ -76,7 +76,7 @@ class DevicePairPortImplActivationTest {
     @BeforeEach
     void setUp() {
         this.devicePairPort = new DevicePairPortImpl(deviceGenericService, userService, devicePairService,
-                deviceVersionService, devicePairValidationService, deviceActivationService, new OperatorContext());
+                deviceVersionService, devicePairValidationService, deviceActivationService, new TenantContext());
     }
 
     @Test
@@ -313,7 +313,7 @@ class DevicePairPortImplActivationTest {
     }
 
     private DeviceActivationCode userPairingCode() {
-        return DeviceActivationCode.issueForUser(DeviceAccessFixture.OWNER_ID, DeviceAccessFixture.OPERATOR_ID,
+        return DeviceActivationCode.issueForUser(DeviceAccessFixture.OWNER_ID, DeviceAccessFixture.TENANT_ID,
                 DeviceAccessFixture.DEPARTMENT_CODE, "hash", Instant.now(), Duration.ofMinutes(15));
     }
 }

@@ -17,7 +17,7 @@ import com.warehouse.pallet.domain.model.PalletSearchCriteria;
 import com.warehouse.pallet.domain.model.Weight;
 import com.warehouse.pallet.domain.port.secondary.PalletRepository;
 import com.warehouse.pallet.domain.vo.Dimension;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 import com.warehouse.pallet.domain.vo.SealNumber;
 import com.warehouse.pallet.domain.vo.TrackingNumber;
 import org.springframework.stereotype.Service;
@@ -59,8 +59,8 @@ public class PalletStorageServiceImpl implements PalletStorageService {
 
     @Override
     public Pallet createEmptyPallet(final PalletId palletId, final TrackingNumber trackingNumber,
-                                    final OperatorId operatorId, final DepartmentId originDepartmentId) {
-        final Pallet pallet = Pallet.empty(palletId, trackingNumber, operatorId);
+                                    final TenantId tenantId, final DepartmentId originDepartmentId) {
+        final Pallet pallet = Pallet.empty(palletId, trackingNumber, tenantId);
         pallet.changeOriginDepartmentId(originDepartmentId);
         this.palletRepository.createOrUpdate(pallet);
         return pallet;
@@ -68,10 +68,10 @@ public class PalletStorageServiceImpl implements PalletStorageService {
 
     @Override
     public Pallet createPalletWithShipments(final PalletId palletId, final TrackingNumber trackingNumber,
-                                            final OperatorId operatorId, final DepartmentId originDepartmentId,
+                                            final TenantId tenantId, final DepartmentId originDepartmentId,
                                             final Set<ShipmentId> shipmentIds) {
         shipmentIds.forEach(shipmentId -> ensureShipmentIsNotOnActivePallet(shipmentId, palletId));
-        final Pallet pallet = Pallet.withShipments(palletId, trackingNumber, operatorId, shipmentIds);
+        final Pallet pallet = Pallet.withShipments(palletId, trackingNumber, tenantId, shipmentIds);
         pallet.changeOriginDepartmentId(originDepartmentId);
         this.palletRepository.createOrUpdate(pallet);
         return pallet;

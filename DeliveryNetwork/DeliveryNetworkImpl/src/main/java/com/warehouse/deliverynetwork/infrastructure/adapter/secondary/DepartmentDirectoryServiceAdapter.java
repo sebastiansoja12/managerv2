@@ -24,7 +24,7 @@ public class DepartmentDirectoryServiceAdapter implements DepartmentDirectorySer
     }
 
     @Override
-    public List<DepartmentNode> getCurrentOperatorDepartments() {
+    public List<DepartmentNode> getCurrentTenantDepartments() {
         return this.departmentApiService.getDepartmentDirectory()
                 .stream()
                 .map(this.departmentDirectoryMapper::toModel)

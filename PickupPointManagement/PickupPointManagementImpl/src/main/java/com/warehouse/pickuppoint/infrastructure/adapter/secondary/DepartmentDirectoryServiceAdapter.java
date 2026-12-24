@@ -21,13 +21,13 @@ public class DepartmentDirectoryServiceAdapter implements DepartmentDirectorySer
 
     @Override
     public Optional<PickupPointDepartment> findById(final DepartmentId departmentId) {
-        return getCurrentOperatorDepartments().stream()
+        return getCurrentTenantDepartments().stream()
                 .filter(department -> department.departmentId().equals(departmentId))
                 .findFirst();
     }
 
     @Override
-    public List<PickupPointDepartment> getCurrentOperatorDepartments() {
+    public List<PickupPointDepartment> getCurrentTenantDepartments() {
         return this.departmentApiService.getDepartmentDirectory().stream()
                 .map(this::toDomain)
                 .toList();

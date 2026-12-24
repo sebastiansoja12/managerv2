@@ -6,7 +6,7 @@ import com.warehouse.billing.payment.application.port.secondary.PaymentRepositor
 import com.warehouse.billing.payment.domain.enumeration.PaymentStatus;
 import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.billing.payment.domain.vo.CheckoutSession;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 
@@ -57,18 +57,18 @@ class InMemoryPaymentRepository implements PaymentRepository {
     }
 
     @Override
-    public Optional<OperatorId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent) {
-        return findByGatewayPaymentIntent(gatewayPaymentIntent).map(payment -> OperatorId.of(10L));
+    public Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent) {
+        return findByGatewayPaymentIntent(gatewayPaymentIntent).map(payment -> TenantId.of(10L));
     }
 
     @Override
-    public Optional<OperatorId> findOperatorByGatewayReference(final String gatewayReference) {
-        return findByGatewayReference(gatewayReference).map(payment -> OperatorId.of(10L));
+    public Optional<TenantId> findTenantByGatewayReference(final String gatewayReference) {
+        return findByGatewayReference(gatewayReference).map(payment -> TenantId.of(10L));
     }
 
     @Override
-    public Optional<OperatorId> findOperatorByPaymentId(final PaymentId paymentId) {
-        return findById(paymentId).map(payment -> OperatorId.of(10L));
+    public Optional<TenantId> findTenantByPaymentId(final PaymentId paymentId) {
+        return findById(paymentId).map(payment -> TenantId.of(10L));
     }
 
     @Override

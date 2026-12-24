@@ -1,6 +1,6 @@
 package com.warehouse.shipment.infrastructure.adapter.primary.kafka;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.reroute.api.event.ShipmentRerouteRequestedIntegrationEvent;
@@ -20,14 +20,14 @@ public class ShipmentRerouteIntegrationListener {
 
     private final ShipmentPort shipmentPort;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext tenantContext;
 
     private final ShipmentRerouteEventMapper mapper;
 
     public ShipmentRerouteIntegrationListener(final ShipmentPort shipmentPort,
-                                              final OperatorContext operatorContext) {
+                                              final TenantContext tenantContext) {
         this.shipmentPort = shipmentPort;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
         this.mapper = new ShipmentRerouteEventMapper();
     }
 
@@ -41,7 +41,7 @@ public class ShipmentRerouteIntegrationListener {
         }
 
         try {
-            operatorContext.runAs(context.operatorId(), null, null, () -> shipmentPort.reroute(mapper.map(event)));
+            tenantContext.runAs(context.tenantId(), null, null, () -> shipmentPort.reroute(mapper.map(event)));
         } catch (final ShipmentModificationException | ShipmentRequestRejectedException exception) {
             log.warn("Reroute skipped, shipment {} cannot be rerouted: {}", event.trackingNumber(), exception.getMessage());
             return;

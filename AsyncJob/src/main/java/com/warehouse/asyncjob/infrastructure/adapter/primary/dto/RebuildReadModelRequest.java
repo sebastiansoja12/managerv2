@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 
-public record RebuildReadModelRequest(@NotNull Long operatorId,
+public record RebuildReadModelRequest(@NotNull Long tenantId,
                                       @NotNull LocalDate dateFrom,
                                       @NotNull LocalDate dateTo) {
 }

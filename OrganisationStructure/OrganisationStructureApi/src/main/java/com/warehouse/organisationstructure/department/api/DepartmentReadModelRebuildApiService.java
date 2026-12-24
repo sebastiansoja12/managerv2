@@ -4,5 +4,5 @@ import java.time.LocalDate;
 
 public interface DepartmentReadModelRebuildApiService {
 
-    int rebuildReadModels(Long operatorId, LocalDate dateFrom, LocalDate dateTo);
+    int rebuildReadModels(Long tenantId, LocalDate dateFrom, LocalDate dateTo);
 }

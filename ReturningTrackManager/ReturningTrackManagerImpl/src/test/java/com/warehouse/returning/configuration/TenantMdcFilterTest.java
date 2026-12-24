@@ -14,7 +14,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import com.warehouse.returning.infrastructure.adapter.primary.security.JwtService;
-import com.warehouse.returning.domain.vo.DecodedApiOperator;
+import com.warehouse.returning.domain.vo.DecodedApiTenant;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.UserId;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.RestException;
@@ -31,8 +31,8 @@ class TenantMdcFilterTest {
         request.setCookies(new Cookie("AUTH-TOKEN", "access-token"));
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean filterChainInvoked = new AtomicBoolean(false);
-        when(jwtService.decodeJwt("access-token")).thenReturn(new DecodedApiOperator(
-                new UserId(11L), new DepartmentId(1L), new com.warehouse.returning.domain.vo.OperatorId(10001L), "operator"));
+        when(jwtService.decodeJwt("access-token")).thenReturn(new DecodedApiTenant(
+                new UserId(11L), new DepartmentId(1L), new com.warehouse.returning.domain.vo.TenantId(10001L), "tenant"));
 
         filter.doFilter(request, response, (servletRequest, servletResponse) -> filterChainInvoked.set(true));
 
@@ -80,8 +80,8 @@ class TenantMdcFilterTest {
         request.addHeader("X-XSRF-TOKEN", "csrf");
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean filterChainInvoked = new AtomicBoolean(false);
-        when(jwtService.decodeJwt("access-token")).thenReturn(new DecodedApiOperator(
-                new UserId(11L), new DepartmentId(1L), new com.warehouse.returning.domain.vo.OperatorId(10001L), "operator"));
+        when(jwtService.decodeJwt("access-token")).thenReturn(new DecodedApiTenant(
+                new UserId(11L), new DepartmentId(1L), new com.warehouse.returning.domain.vo.TenantId(10001L), "tenant"));
 
         filter.doFilter(request, response, (servletRequest, servletResponse) -> filterChainInvoked.set(true));
 
@@ -89,24 +89,24 @@ class TenantMdcFilterTest {
     }
 
     @Test
-    void shouldExposeAuthenticatedOperatorToSpringSecurityOnlyDuringRequest() throws Exception {
+    void shouldExposeAuthenticatedTenantToSpringSecurityOnlyDuringRequest() throws Exception {
         final JwtService jwtService = mock(JwtService.class);
         final TenantMdcFilter filter = new TenantMdcFilter(jwtService, "AUTH-TOKEN");
         final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v1/api/returns/123");
         request.addHeader("Authorization", "Bearer access-token");
         final MockHttpServletResponse response = new MockHttpServletResponse();
-        final DecodedApiOperator operator = new DecodedApiOperator(new UserId(11L), new DepartmentId(1L),
-                new com.warehouse.returning.domain.vo.OperatorId(10001L), "operator");
+        final DecodedApiTenant tenant = new DecodedApiTenant(new UserId(11L), new DepartmentId(1L),
+                new com.warehouse.returning.domain.vo.TenantId(10001L), "tenant");
         final AtomicBoolean authenticatedInChain = new AtomicBoolean(false);
-        when(jwtService.decodeJwt("access-token")).thenReturn(operator);
+        when(jwtService.decodeJwt("access-token")).thenReturn(tenant);
 
         filter.doFilter(request, response, (servletRequest, servletResponse) -> authenticatedInChain.set(
                 SecurityContextHolder.getContext().getAuthentication() != null
                         && SecurityContextHolder.getContext().getAuthentication().isAuthenticated()
-                        && operator.equals(SecurityContextHolder.getContext().getAuthentication().getPrincipal())
+                        && tenant.equals(SecurityContextHolder.getContext().getAuthentication().getPrincipal())
                         && "access-token".equals(SecurityContextHolder.getContext().getAuthentication().getCredentials())));
 
-        assertTrue(authenticatedInChain.get(), "operator should be authenticated inside the filter chain");
+        assertTrue(authenticatedInChain.get(), "tenant should be authenticated inside the filter chain");
         assertEquals(null, SecurityContextHolder.getContext().getAuthentication(),
                 "security context must be cleared after the request");
     }

@@ -8,12 +8,12 @@ import static org.mockito.Mockito.when;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.service.ApiEncoderImpl;
 import com.warehouse.auth.application.service.ApiKeyEncoder;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
@@ -41,17 +41,17 @@ class McpKeyAuthenticationFilterTest {
     private static final String LEGACY_API_KEY = "issued-api-key";
     private static final Instant ISSUED_AT = Instant.parse("2026-11-23T10:00:00Z");
     private static final UserId USER_ID = new UserId(5L);
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId TENANT_ID = TenantId.of(20L);
     private static final McpKeyId MCP_KEY_ID = McpKeyId.generate();
 
     private final McpAccessPort accessPort = mock(McpAccessPort.class);
     private final McpKeyPort mcpKeyPort = mock(McpKeyPort.class);
     private final UserPort userPort = mock(UserPort.class);
-    private final OperatorAccessPolicy operatorAccessPolicy = mock(OperatorAccessPolicy.class);
+    private final TenantAccessPolicy tenantAccessPolicy = mock(TenantAccessPolicy.class);
     private final ApiKeyEncoder apiKeyEncoder = apiKeyEncoder();
     private final ApiExposureProperties apiExposureProperties = new ApiExposureProperties();
     private final McpKeyAuthenticationFilter filter = new McpKeyAuthenticationFilter(mcpKeyPort, userPort,
-            operatorAccessPolicy, apiKeyEncoder, apiExposureProperties, accessPort);
+            tenantAccessPolicy, apiKeyEncoder, apiExposureProperties, accessPort);
 
     @BeforeEach
     void setUp() {
@@ -95,7 +95,7 @@ class McpKeyAuthenticationFilterTest {
             final UsernameTenantPasswordAuthenticationToken authentication =
                     (UsernameTenantPasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
             assertThat(authentication.getPrincipal()).isEqualTo(USER_ID);
-            assertThat(authentication.getOperatorId()).isEqualTo(OPERATOR_ID);
+            assertThat(authentication.getTenantId()).isEqualTo(TENANT_ID);
             assertThat(authentication.getDepartmentId()).isEqualTo(new DepartmentId(10L));
             assertThat(authentication.getCredentials()).isNull();
             assertThat(authentication.getAuthorities()).extracting(GrantedAuthority::getAuthority)
@@ -118,7 +118,7 @@ class McpKeyAuthenticationFilterTest {
         assertThat(chainCalled.get()).isFalse();
         assertThat(response.getStatus()).isEqualTo(401);
         assertThat(response.getHeader(HttpHeaders.WWW_AUTHENTICATE)).isEqualTo(McpKeyAuthenticationFilter.BEARER_REALM);
-        verifyNoInteractions(mcpKeyPort, userPort, operatorAccessPolicy);
+        verifyNoInteractions(mcpKeyPort, userPort, tenantAccessPolicy);
     }
 
     @Test
@@ -157,9 +157,9 @@ class McpKeyAuthenticationFilterTest {
     }
 
     @Test
-    void shouldRejectMcpKeyWhenOperatorAccessIsBlocked() throws Exception {
+    void shouldRejectMcpKeyWhenTenantAccessIsBlocked() throws Exception {
         givenActiveMcpKey(userWithMcpKey(MCP_KEY_ID));
-        when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(false);
+        when(tenantAccessPolicy.allowsAccess(TENANT_ID, ISSUED_AT, false)).thenReturn(false);
         final MockHttpServletResponse response = new MockHttpServletResponse();
 
         filter.doFilter(bearer(SECRET.value()), response, (servletRequest, servletResponse) -> {
@@ -185,7 +185,7 @@ class McpKeyAuthenticationFilterTest {
         final OrganizationUser user = userWithMcpKey(null);
         user.issueApiKey(hash(LEGACY_API_KEY), ISSUED_AT);
         when(userPort.findByApiKeyHash(hash(LEGACY_API_KEY))).thenReturn(Optional.of(user));
-        when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(true);
+        when(tenantAccessPolicy.allowsAccess(TENANT_ID, ISSUED_AT, false)).thenReturn(true);
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean chainCalled = new AtomicBoolean(false);
 
@@ -200,10 +200,10 @@ class McpKeyAuthenticationFilterTest {
         apiExposureProperties.setMcpLegacyApiKeyEnabled(true);
         final OrganizationUser user = OrganizationUser.of(USER_ID, "shop-1234567890", "password", "Sklep", "",
                 "faktury@sklep.pl", OrganizationUser.Role.BUSINESS_CUSTOMER, new DepartmentId(10L), null);
-        user.assignOperator(OPERATOR_ID);
+        user.assignTenant(TENANT_ID);
         user.issueApiKey(hash(LEGACY_API_KEY), ISSUED_AT);
         when(userPort.findByApiKeyHash(hash(LEGACY_API_KEY))).thenReturn(Optional.of(user));
-        when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(true);
+        when(tenantAccessPolicy.allowsAccess(TENANT_ID, ISSUED_AT, false)).thenReturn(true);
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean chainCalled = new AtomicBoolean(false);
 
@@ -215,15 +215,15 @@ class McpKeyAuthenticationFilterTest {
 
     private void givenActiveMcpKey(final OrganizationUser user) {
         when(mcpKeyPort.authenticate(SECRET)).thenReturn(Optional.of(
-                new McpKeyAuthentication(MCP_KEY_ID, USER_ID, OPERATOR_ID, ISSUED_AT)));
-        when(userPort.findUserInOperator(USER_ID, OPERATOR_ID)).thenReturn(Optional.of(user));
-        when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(true);
+                new McpKeyAuthentication(MCP_KEY_ID, USER_ID, TENANT_ID, ISSUED_AT)));
+        when(userPort.findUserInTenant(USER_ID, TENANT_ID)).thenReturn(Optional.of(user));
+        when(tenantAccessPolicy.allowsAccess(TENANT_ID, ISSUED_AT, false)).thenReturn(true);
     }
 
     private OrganizationUser userWithMcpKey(final McpKeyId mcpKeyId) {
         final OrganizationUser user = OrganizationUser.of(USER_ID, "manager", "password", "Jan", "Nowak",
                 "manager@test.pl", OrganizationUser.Role.MANAGER, new DepartmentId(10L), null);
-        user.assignOperator(OPERATOR_ID);
+        user.assignTenant(TENANT_ID);
         user.assignMcpKey(mcpKeyId);
         return user;
     }

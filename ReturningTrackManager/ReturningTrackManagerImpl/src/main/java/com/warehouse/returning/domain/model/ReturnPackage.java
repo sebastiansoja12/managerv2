@@ -1,7 +1,7 @@
 package com.warehouse.returning.domain.model;
 
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
 import com.warehouse.returning.domain.event.ReturnPackageCanceled;
 import com.warehouse.returning.domain.event.ReturnPackageProcessingStarted;
@@ -23,7 +23,7 @@ public class ReturnPackage {
     private UserId assignedTo;
     private UserId processedBy;
     private ReasonCode reasonCode;
-    private OperatorId operatorId;
+    private TenantId tenantId;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -50,7 +50,7 @@ public class ReturnPackage {
                          final UserId assignedTo,
                          final UserId processedBy,
                          final ReasonCode reasonCode,
-                         final OperatorId operatorId) {
+                         final TenantId tenantId) {
         this.returnPackageId = returnPackageId;
         this.shipmentId = shipmentId;
         this.returnShipmentId = returnShipmentId;
@@ -62,7 +62,7 @@ public class ReturnPackage {
         this.assignedTo = assignedTo;
         this.processedBy = processedBy;
         this.reasonCode = reasonCode;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
     }
@@ -77,7 +77,7 @@ public class ReturnPackage {
                          final UserId assignedTo,
                          final UserId processedBy,
                          final ReasonCode reasonCode,
-                         final OperatorId operatorId,
+                         final TenantId tenantId,
                          final Instant createdAt,
                          final Instant updatedAt) {
         this.returnPackageId = returnPackageId;
@@ -90,7 +90,7 @@ public class ReturnPackage {
         this.assignedTo = assignedTo;
         this.processedBy = processedBy;
         this.reasonCode = reasonCode;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -119,8 +119,8 @@ public class ReturnPackage {
         return reasonCode;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public DepartmentId getReturnedDepartmentId() {
@@ -212,7 +212,7 @@ public class ReturnPackage {
                 assignedTo,
                 processedBy,
                 reasonCode,
-                operatorId,
+                tenantId,
                 createdAt,
                 updatedAt
         );
@@ -234,7 +234,7 @@ public class ReturnPackage {
         this.assignedTo = builder.assignedTo;
         this.processedBy = builder.processedBy;
         this.reasonCode = builder.reasonCode;
-        this.operatorId = builder.operatorId;
+        this.tenantId = builder.tenantId;
         this.createdAt = builder.createdAt;
         this.updatedAt = builder.updatedAt;
     }
@@ -285,7 +285,7 @@ public class ReturnPackage {
         private UserId assignedTo;
         private UserId processedBy;
         private ReasonCode reasonCode;
-        private OperatorId operatorId;
+        private TenantId tenantId;
         private Instant createdAt;
         private Instant updatedAt;
 
@@ -344,8 +344,8 @@ public class ReturnPackage {
             return this;
         }
 
-        public ReturnPackageBuilder operatorId(final OperatorId operatorId) {
-            this.operatorId = operatorId;
+        public ReturnPackageBuilder tenantId(final TenantId tenantId) {
+            this.tenantId = tenantId;
             return this;
         }
 

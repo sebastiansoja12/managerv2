@@ -18,7 +18,7 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import com.warehouse.e2e.AbstractE2ETest;
-import com.warehouse.e2e.base.E2EOperators;
+import com.warehouse.e2e.base.E2ETenants;
 import com.warehouse.e2e.base.E2ERequests;
 import com.warehouse.e2e.base.E2EUser;
 import com.warehouse.e2e.client.ManagerSessionClient;
@@ -50,11 +50,11 @@ class BillingE2ETest extends AbstractE2ETest {
 
     @BeforeAll
     void seedAndLogin() {
-        executeSqlScript(E2EOperators.TWO_OPERATORS_SEED);
+        executeSqlScript(E2ETenants.TWO_TENANTS_SEED);
         platformOwner = ManagerSessionClient.anonymous(restUrl)
-                .loginPlatformOwner(E2EOperators.PLATFORM_OWNER_USERNAME, E2EUser.PASSWORD);
-        admin = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_B_ADMIN);
-        user = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_B_USER);
+                .loginPlatformOwner(E2ETenants.PLATFORM_OWNER_USERNAME, E2EUser.PASSWORD);
+        admin = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_B_ADMIN);
+        user = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_B_USER);
         assertThat(platformOwner.put(paymentsPath(), "{\"paymentsEnabled\":false}").statusCode()).isEqualTo(200);
     }
 
@@ -84,13 +84,13 @@ class BillingE2ETest extends AbstractE2ETest {
 
     @Test
     @Order(3)
-    void shouldKeepPaymentsOnWhenOperatorSavesPaymentSection() {
-        final JsonNode paymentConfiguration = admin.json(admin.get("/operator-configurations/shipment"))
+    void shouldKeepPaymentsOnWhenTenantSavesPaymentSection() {
+        final JsonNode paymentConfiguration = admin.json(admin.get("/tenant-configurations/shipment"))
                 .get("paymentConfiguration");
         final String request = paymentConfiguration.toString().replace("\"paymentsEnabled\":true", "\"paymentsEnabled\":false");
 
-        final HttpResponse<String> response = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_B_SUPERADMIN)
-                .put("/operator-configurations/shipment/payments", request);
+        final HttpResponse<String> response = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_B_SUPERADMIN)
+                .put("/tenant-configurations/shipment/payments", request);
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(paymentsEnabled()).isTrue();
@@ -199,8 +199,8 @@ class BillingE2ETest extends AbstractE2ETest {
 
     @Test
     @Order(10)
-    void shouldHidePaymentsOfAnotherOperator() {
-        final HttpResponse<String> response = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_A_ADMIN)
+    void shouldHidePaymentsOfAnotherTenant() {
+        final HttpResponse<String> response = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_A_ADMIN)
                 .get("/billing/payments?priceQuoteId=" + paidPriceQuoteId);
 
         assertThat(response.statusCode()).isEqualTo(200);
@@ -252,11 +252,11 @@ class BillingE2ETest extends AbstractE2ETest {
     }
 
     private String paymentsPath() {
-        return "/operators/" + E2EOperators.OPERATOR_B.value() + "/settings/payments";
+        return "/tenants/" + E2ETenants.TENANT_B.value() + "/settings/payments";
     }
 
     private boolean paymentsEnabled() {
-        return platformOwner.json(platformOwner.get("/operators/" + E2EOperators.OPERATOR_B.value() + "/settings/shipment"))
+        return platformOwner.json(platformOwner.get("/tenants/" + E2ETenants.TENANT_B.value() + "/settings/shipment"))
                 .get("paymentConfiguration").get("paymentsEnabled").asBoolean();
     }
 

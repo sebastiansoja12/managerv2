@@ -3,10 +3,10 @@ package com.warehouse.billing.payment.domain.vo;
 import com.warehouse.billing.payment.domain.exception.PaymentException;
 import com.warehouse.billing.payment.domain.exception.PaymentNotReadyException;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 
-public record PaymentQuoteReference(OperatorId operatorId, boolean paymentRequired, PriceQuoteId priceQuoteId,
+public record PaymentQuoteReference(TenantId tenantId, boolean paymentRequired, PriceQuoteId priceQuoteId,
                                     BillingCustomerId billingCustomerId) {
 
     public boolean createdBy(final BillingCustomerId customerId) {

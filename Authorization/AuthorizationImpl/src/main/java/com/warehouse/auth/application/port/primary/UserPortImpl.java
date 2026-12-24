@@ -18,7 +18,7 @@ import com.warehouse.auth.domain.event.UserRoleAddedEvent;
 import com.warehouse.auth.domain.event.UserRoleChangedEvent;
 import com.warehouse.auth.domain.event.UserRoleRemovedEvent;
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.auth.domain.vo.UserDepartmentUpdateRequest;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentCode;
@@ -108,8 +108,8 @@ public class UserPortImpl implements UserPort {
     }
 
     @Override
-    public Optional<OrganizationUser> findUserInOperator(final UserId userId, final OperatorId operatorId) {
-        return userRepository.findByIdInOperator(userId, operatorId);
+    public Optional<OrganizationUser> findUserInTenant(final UserId userId, final TenantId tenantId) {
+        return userRepository.findByIdInTenant(userId, tenantId);
     }
 
     @Override
@@ -183,7 +183,7 @@ public class UserPortImpl implements UserPort {
         final OrganizationUser user = userRepository.findById(userId);
         final OrganizationUser currentUser = currentUser();
         if (user == null || !user.isBusinessCustomer()
-                || !Objects.equals(currentUser.operatorId(), user.operatorId())
+                || !Objects.equals(currentUser.tenantId(), user.tenantId())
                 || !currentUser.canAssignRole(OrganizationUser.Role.BUSINESS_CUSTOMER)) {
             throw new UserAccessDeniedException("Current user cannot regenerate the API key of this business customer");
         }

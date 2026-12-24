@@ -3,7 +3,7 @@ package com.warehouse.auth.infrastructure.adapter.secondary;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.warehouse.auth.application.port.secondary.SecurityContextServicePort;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 
@@ -15,10 +15,10 @@ public class SecurityContextServiceAdapter implements SecurityContextServicePort
     }
 
     @Override
-    public OperatorId currentOperatorId() {
+    public TenantId currentTenantId() {
         final UsernameTenantPasswordAuthenticationToken authentication =
                 (UsernameTenantPasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getOperatorId();
+        return authentication.getTenantId();
     }
 
     @Override

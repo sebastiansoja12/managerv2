@@ -13,6 +13,7 @@
 - Do not run build or test commands after changes unless the user explicitly asks for it.
 - Before implementing anything, read an existing similar file and follow the established local pattern.
 - Department is called Department (DepartmentCode) not Depot (DepotCode).
+- The company using the system is called Tenant (TenantId); operator means only the person using a device. See `docs/naming.md`.
 - Secondary Adapter for communication with external system has in its name Client
 - Mappers are in primary and secondary adapters ONLY
 - Primary adapters are connected with primary ports
@@ -20,7 +21,7 @@
 - Maven config is manager_settings.xml
 - Liquibase changesets author as 's-soja'
 - Add finals in interface method args
-- Do not use simple identificators (Long, String etc) when there is available identificator object (OperatorId, ShipmentId etc.), when not - create one
+- Do not use simple identificators (Long, String etc) when there is available identificator object (TenantId, ShipmentId etc.), when not - create one
 - Do NOT add comments
 - DO NOT use .get() on Optional
 
@@ -191,8 +192,8 @@ Listeners:
 - The event infrastructure (`com.warehouse.eventoutbox`: annotations, registry, listeners, translators, outbox) lives
   in the standalone `EventOutbox` module, which must not depend on `Common` or any manager module. Separate services
   (e.g. ReturningTrackManager) depend only on `EventOutbox`, import `EventOutboxConfiguration` and own an
-  `integration_event_outbox` table in their database. Service-specific context (operator, tenant) is added through a
-  single `IntegrationEventContext` bean; the manager application uses `OperatorIntegrationEventContext` in `Common`.
+  `integration_event_outbox` table in their database. Service-specific context (for example the tenant) is added through a
+  single `IntegrationEventContext` bean; the manager application uses `TenantIntegrationEventContext` in `Common`.
 - Tracing crosses the outbox through `OutboxTracing`: the W3C `traceparent` of the business transaction is stored in
   the outbox headers and the relay sends inside an `outbox publish` producer span that continues it. It is active only
   when Micrometer Tracing is on the service classpath (`spring-boot-starter-opentelemetry`); keep

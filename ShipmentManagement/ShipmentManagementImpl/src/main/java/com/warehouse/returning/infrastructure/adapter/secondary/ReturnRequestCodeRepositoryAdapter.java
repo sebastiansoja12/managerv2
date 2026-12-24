@@ -4,8 +4,8 @@ import java.time.Instant;
 import java.util.Optional;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.returning.application.port.secondary.ReturnRequestCodeRepository;
 import com.warehouse.returning.domain.model.ReturnRequestCode;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnRequestCodeEntity;
@@ -16,14 +16,14 @@ public class ReturnRequestCodeRepositoryAdapter implements ReturnRequestCodeRepo
     private static final String CREATED_AT = "createdAt";
     private static final String EXPIRES_AT = "expiresAt";
 
-    private final OperatorFilteredRepository<ReturnRequestCodeEntity> repository;
-    private final NoOperatorContextRepository<ReturnRequestCodeEntity> allOperatorsRepository;
+    private final TenantFilteredRepository<ReturnRequestCodeEntity> repository;
+    private final NoTenantContextRepository<ReturnRequestCodeEntity> allTenantsRepository;
 
     public ReturnRequestCodeRepositoryAdapter(
-            final OperatorFilteredRepository<ReturnRequestCodeEntity> repository,
-            final NoOperatorContextRepository<ReturnRequestCodeEntity> allOperatorsRepository) {
+            final TenantFilteredRepository<ReturnRequestCodeEntity> repository,
+            final NoTenantContextRepository<ReturnRequestCodeEntity> allTenantsRepository) {
         this.repository = repository;
-        this.allOperatorsRepository = allOperatorsRepository;
+        this.allTenantsRepository = allTenantsRepository;
     }
 
     @Override
@@ -53,7 +53,7 @@ public class ReturnRequestCodeRepositoryAdapter implements ReturnRequestCodeRepo
 
     @Override
     public void deleteExpiredBefore(final Instant expiredBefore) {
-        allOperatorsRepository.createCriteria(ReturnRequestCodeEntity.class)
+        allTenantsRepository.createCriteria(ReturnRequestCodeEntity.class)
                 .lt(EXPIRES_AT, expiredBefore)
                 .list()
                 .forEach(repository::delete);

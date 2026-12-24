@@ -2,11 +2,11 @@ package com.warehouse.deliverynetwork.application.port.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.deliverynetwork.application.exception.ShipmentDestinationDepartmentNotAssignedException;
 import com.warehouse.deliverynetwork.application.exception.ShipmentOriginDepartmentNotAssignedException;
 import com.warehouse.deliverynetwork.application.port.primary.command.DepartmentConnectionCommand;
@@ -56,7 +56,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class DeliveryNetworkPortImplTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    private static final TenantId TENANT_ID = TenantId.of(10L);
 
     @Mock
     private DeliveryNetworkRepository deliveryNetworkRepository;
@@ -65,7 +65,7 @@ class DeliveryNetworkPortImplTest {
     private DepartmentDirectoryServicePort departmentDirectoryServicePort;
 
     @Mock
-    private OperatorContextProvider operatorContextProvider;
+    private TenantContextProvider tenantContextProvider;
 
     @Mock
     private DomainEventPublisher domainEventPublisher;
@@ -85,7 +85,7 @@ class DeliveryNetworkPortImplTest {
         this.deliveryNetworkPort = new DeliveryNetworkPortImpl(
                 this.deliveryNetworkRepository,
                 this.departmentDirectoryServicePort,
-                this.operatorContextProvider,
+                this.tenantContextProvider,
                 new DeliveryPathFinder(),
                 this.domainEventPublisher,
                 this.shipmentDeliveryServicePort,
@@ -95,10 +95,10 @@ class DeliveryNetworkPortImplTest {
     }
 
     @Test
-    void shouldReplaceAndPersistCurrentOperatorNetwork() {
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+    void shouldReplaceAndPersistCurrentTenantNetwork() {
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.empty());
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 branch(1L, "KT1"),
                 sortingFacility(2L, "NCS")));
         final ReplaceDeliveryNetworkCommand command = new ReplaceDeliveryNetworkCommand(List.of(
@@ -111,16 +111,16 @@ class DeliveryNetworkPortImplTest {
         final ArgumentCaptor<DeliveryNetworkChanged> eventCaptor = ArgumentCaptor.forClass(DeliveryNetworkChanged.class);
         verify(this.deliveryNetworkRepository).save(networkCaptor.capture());
         verify(this.domainEventPublisher).publish(eventCaptor.capture());
-        assertEquals(OPERATOR_ID, networkCaptor.getValue().operatorId());
+        assertEquals(TENANT_ID, networkCaptor.getValue().tenantId());
         assertEquals(Set.of(expectedConnection), networkCaptor.getValue().connections());
         assertEquals(Set.of(expectedConnection), result.connections());
-        assertEquals(OPERATOR_ID, eventCaptor.getValue().getSnapshot().operatorId());
+        assertEquals(TENANT_ID, eventCaptor.getValue().getSnapshot().tenantId());
         assertEquals(Set.of(expectedConnection), eventCaptor.getValue().getSnapshot().connections());
     }
 
     @Test
-    void shouldReturnEmptyNetworkWhenOperatorHasNoConfiguration() {
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+    void shouldReturnEmptyNetworkWhenTenantHasNoConfiguration() {
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.empty());
 
         final DeliveryNetworkResult result = this.deliveryNetworkPort.getCurrentNetwork();
@@ -130,9 +130,9 @@ class DeliveryNetworkPortImplTest {
 
     @Test
     void shouldReplaceNetworkUsingCaseInsensitiveDepartmentCodes() {
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.empty());
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 branch(1L, "KT1"),
                 sortingFacility(2L, "NCS")));
         final ReplaceDeliveryNetworkByCodesCommand command = new ReplaceDeliveryNetworkByCodesCommand(
@@ -157,11 +157,11 @@ class DeliveryNetworkPortImplTest {
 
     @Test
     void shouldExportNetworkUsingDepartmentCodes() {
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.of(new DeliveryNetwork(
-                OPERATOR_ID,
+                TENANT_ID,
                 Set.of(connection(1L, 2L)))));
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 branch(1L, "KT1"),
                 sortingFacility(2L, "NCS")));
 
@@ -176,13 +176,13 @@ class DeliveryNetworkPortImplTest {
 
     @Test
     void shouldFindIndirectDeliveryPath() {
-        final DeliveryNetwork deliveryNetwork = new DeliveryNetwork(OPERATOR_ID, Set.of(
+        final DeliveryNetwork deliveryNetwork = new DeliveryNetwork(TENANT_ID, Set.of(
                 connection(1L, 2L),
                 connection(2L, 3L)));
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find())
                 .thenReturn(Optional.of(deliveryNetwork));
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 branch(1L, "KT1"),
                 sortingFacility(2L, "NCS"),
                 branch(3L, "WA1")));
@@ -196,14 +196,14 @@ class DeliveryNetworkPortImplTest {
     @Test
     void shouldFindShipmentDeliveryRouteThroughSortingFacility() {
         final TrackingNumber trackingNumber = new TrackingNumber("TN-1");
-        final DeliveryNetwork deliveryNetwork = new DeliveryNetwork(OPERATOR_ID, Set.of(
+        final DeliveryNetwork deliveryNetwork = new DeliveryNetwork(TENANT_ID, Set.of(
                 connection(1L, 2L),
                 connection(2L, 3L)));
         when(this.shipmentDeliveryServicePort.getShipmentDepartments(trackingNumber)).thenReturn(
                 new ShipmentDepartments(new ShipmentId(100L), trackingNumber, departmentId(1L), departmentId(3L)));
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.of(deliveryNetwork));
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 branch(1L, "KT1"),
                 sortingFacility(2L, "NCS"),
                 branch(3L, "WA1")));
@@ -238,11 +238,11 @@ class DeliveryNetworkPortImplTest {
 
     @Test
     void shouldRemoveAndPersistAllConnectionsForArchivedDepartment() {
-        final DeliveryNetwork deliveryNetwork = new DeliveryNetwork(OPERATOR_ID, Set.of(
+        final DeliveryNetwork deliveryNetwork = new DeliveryNetwork(TENANT_ID, Set.of(
                 connection(1L, 2L),
                 connection(2L, 3L),
                 connection(3L, 4L)));
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.of(deliveryNetwork));
 
         this.deliveryNetworkPort.removeDepartmentConnections(departmentId(2L));
@@ -256,9 +256,9 @@ class DeliveryNetworkPortImplTest {
     @Test
     void shouldUseOneWayConnectionsWhenConfiguredAsDefault() {
         this.connectionRules = new DepartmentConnectionRules(false, 1, 300, false, false);
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.empty());
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 branch(1L, "KT1"),
                 sortingFacility(2L, "NCS"),
                 branch(3L, "KT2")));
@@ -275,9 +275,9 @@ class DeliveryNetworkPortImplTest {
     @Test
     void shouldConnectNewDepartmentToNearestSortingFacilitiesWithinDistance() {
         this.connectionRules = new DepartmentConnectionRules(true, 1, 100, false, true);
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.empty());
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 located(1L, "KT1", DepartmentType.BRANCH, 50.26, 19.02),
                 located(2L, "NCS", DepartmentType.SORTING_FACILITY, 50.30, 18.95),
                 located(3L, "WAW", DepartmentType.SORTING_FACILITY, 52.23, 21.01)));
@@ -292,9 +292,9 @@ class DeliveryNetworkPortImplTest {
     @Test
     void shouldCreateTwoOneWayConnectionsWhenAutoConnectingWithoutBidirectionalDefault() {
         this.connectionRules = new DepartmentConnectionRules(true, 1, 0, false, false);
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.empty());
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 located(1L, "KT1", DepartmentType.BRANCH, 50.26, 19.02),
                 located(3L, "WAW", DepartmentType.SORTING_FACILITY, 52.23, 21.01)));
 
@@ -312,9 +312,9 @@ class DeliveryNetworkPortImplTest {
         this.deliveryNetworkPort.connectDepartmentToSortingFacilities(departmentId(1L));
 
         this.connectionRules = new DepartmentConnectionRules(true, 1, 10, false, true);
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.empty());
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 located(1L, "KT1", DepartmentType.BRANCH, 50.26, 19.02),
                 located(3L, "WAW", DepartmentType.SORTING_FACILITY, 52.23, 21.01)));
 
@@ -325,20 +325,20 @@ class DeliveryNetworkPortImplTest {
 
     @Test
     void shouldRequireSortingConnectionForActivationOnlyWhenConfigured() {
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 branch(1L, "KT1"),
                 sortingFacility(2L, "NCS")));
         assertTrue(this.deliveryNetworkPort.canActivateDepartment(departmentId(1L)));
 
         this.connectionRules = new DepartmentConnectionRules(false, 1, 300, true, true);
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.empty());
 
         assertFalse(this.deliveryNetworkPort.canActivateDepartment(departmentId(1L)));
         assertTrue(this.deliveryNetworkPort.canActivateDepartment(departmentId(2L)));
 
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.of(
-                new DeliveryNetwork(OPERATOR_ID, Set.of(connection(1L, 2L)))));
+                new DeliveryNetwork(TENANT_ID, Set.of(connection(1L, 2L)))));
 
         assertTrue(this.deliveryNetworkPort.canActivateDepartment(departmentId(1L)));
     }
@@ -348,7 +348,7 @@ class DeliveryNetworkPortImplTest {
         this.deliveryNetworkPort = new DeliveryNetworkPortImpl(
                 this.deliveryNetworkRepository,
                 this.departmentDirectoryServicePort,
-                this.operatorContextProvider,
+                this.tenantContextProvider,
                 new DeliveryPathFinder(),
                 this.domainEventPublisher,
                 this.shipmentDeliveryServicePort,
@@ -356,11 +356,11 @@ class DeliveryNetworkPortImplTest {
                 new ShipmentDeliveryRouteFactory(new DeliveryPathFinder()),
                 () -> new DepartmentConnectionPolicies(DepartmentConnectionRules.defaultRules(), java.util.Map.of(
                         departmentId(1L), new DepartmentConnectionRules(false, 1, 300, true, true))));
-        when(this.departmentDirectoryServicePort.getCurrentOperatorDepartments()).thenReturn(List.of(
+        when(this.departmentDirectoryServicePort.getCurrentTenantDepartments()).thenReturn(List.of(
                 branch(1L, "KT1"),
                 branch(3L, "KT2"),
                 sortingFacility(2L, "NCS")));
-        when(this.operatorContextProvider.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.tenantContextProvider.currentTenantId()).thenReturn(TENANT_ID);
         when(this.deliveryNetworkRepository.find()).thenReturn(Optional.empty());
 
         assertFalse(this.deliveryNetworkPort.canActivateDepartment(departmentId(1L)));
@@ -368,9 +368,9 @@ class DeliveryNetworkPortImplTest {
     }
 
     @Test
-    void shouldRequireCurrentOperatorContext() {
-        when(this.operatorContextProvider.currentOperatorId())
-                .thenThrow(new IllegalStateException("Operator context is required"));
+    void shouldRequireCurrentTenantContext() {
+        when(this.tenantContextProvider.currentTenantId())
+                .thenThrow(new IllegalStateException("Tenant context is required"));
 
         assertThrows(IllegalStateException.class, () -> this.deliveryNetworkPort.getCurrentNetwork());
     }

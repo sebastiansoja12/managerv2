@@ -2,7 +2,7 @@ package com.warehouse.mcpkey.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.McpKeyId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.mcpkey.domain.enumeration.McpKeyStatus;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -17,7 +17,7 @@ import java.time.Instant;
 
 @Entity(name = "mcpkey.McpKeyEntity")
 @Table(name = "mcp_keys")
-public class McpKeyEntity extends BelongsToOperator {
+public class McpKeyEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "mcp_key_id", nullable = false))

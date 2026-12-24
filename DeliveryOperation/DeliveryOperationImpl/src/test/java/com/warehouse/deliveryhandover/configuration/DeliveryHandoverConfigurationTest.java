@@ -10,14 +10,14 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.transaction.support.TransactionOperations;
 
 import com.warehouse.auth.CurrentUserApiService;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.deliveryhandover.application.port.primary.HandoverRequirementsPort;
 import com.warehouse.deliveryhandover.application.port.secondary.HandoverTokenServicePort;
-import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.deliveryhandover.application.port.secondary.TenantConfigurationServicePort;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.HandoverTokenServiceAdapter;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.HandoverTokenServiceMockAdapter;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
@@ -31,10 +31,10 @@ class DeliveryHandoverConfigurationTest {
             .withBean(DeliveryApiService.class, () -> mock(DeliveryApiService.class))
             .withBean(TransactionOperations.class, () -> TransactionOperations.withoutTransaction())
             .withBean(SupplierConfigurationApiService.class, () -> mock(SupplierConfigurationApiService.class))
-            .withBean(OperatorContextProvider.class, () -> mock(OperatorContextProvider.class))
+            .withBean(TenantContextProvider.class, () -> mock(TenantContextProvider.class))
             .withBean(ProcessHubEventPublisher.class, () -> mock(ProcessHubEventPublisher.class))
             .withBean(CurrentUserApiService.class, () -> mock(CurrentUserApiService.class))
-            .withBean(OperatorConfigurationApiService.class, () -> mock(OperatorConfigurationApiService.class))
+            .withBean(TenantConfigurationApiService.class, () -> mock(TenantConfigurationApiService.class))
             .withConfiguration(UserConfigurations.of(DeliveryHandoverConfiguration.class));
 
     @Test
@@ -44,7 +44,7 @@ class DeliveryHandoverConfigurationTest {
                     assertThat(context).hasSingleBean(HandoverTokenServicePort.class);
                     assertThat(context.getBean(HandoverTokenServicePort.class))
                             .isInstanceOf(HandoverTokenServiceAdapter.class);
-                    assertThat(context).hasSingleBean(OperatorConfigurationServicePort.class);
+                    assertThat(context).hasSingleBean(TenantConfigurationServicePort.class);
                     assertThat(context).hasSingleBean(HandoverRequirementsPort.class);
                 });
     }

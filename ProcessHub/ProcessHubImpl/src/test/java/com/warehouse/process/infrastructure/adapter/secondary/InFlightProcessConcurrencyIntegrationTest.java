@@ -29,10 +29,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.identificator.ProcessId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.process.application.port.secondary.ProcessRepository;
 import com.warehouse.process.application.service.InFlightProcessService;
 import com.warehouse.process.application.service.ProcessLogStoreService;
@@ -63,7 +63,7 @@ class InFlightProcessConcurrencyIntegrationTest {
     private ProcessLogStoreService processLogStoreService;
 
     @Autowired
-    private OperatorContextProvider operatorContextProvider;
+    private TenantContextProvider tenantContextProvider;
 
     @Autowired
     private ProcessRepository processRepository;
@@ -123,7 +123,7 @@ class InFlightProcessConcurrencyIntegrationTest {
     @RepeatedTest(5)
     void shouldStoreChangesOfTwoInstancesRegisteringOnSameProcess() throws Exception {
         final InFlightProcessService otherInstance = new InFlightProcessService(processLogStoreService,
-                new OperatorContextAdapter(operatorContextProvider, new OperatorContext()), Clock.systemUTC());
+                new TenantContextAdapter(tenantContextProvider, new TenantContext()), Clock.systemUTC());
         final ProcessId processId = openProcess();
         final List<Callable<Void>> tasks = new ArrayList<>(registrations(instance, processId, "local"));
         tasks.add(() -> {

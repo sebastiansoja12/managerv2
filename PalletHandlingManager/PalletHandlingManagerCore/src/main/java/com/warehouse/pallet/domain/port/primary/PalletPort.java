@@ -12,7 +12,7 @@ import com.warehouse.pallet.domain.model.PalletRouteChangedRequest;
 import com.warehouse.pallet.domain.model.PalletSearchCriteria;
 import com.warehouse.pallet.domain.model.SealNumberRequest;
 import com.warehouse.pallet.domain.model.ShipmentAttachRequest;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 import com.warehouse.pallet.domain.vo.TrackingNumber;
 
 import com.warehouse.pallet.configuration.identificator.DepartmentId;
@@ -26,31 +26,31 @@ import java.util.Set;
 
 public interface PalletPort {
     void createPallet(final Pallet pallet);
-    Pallet createEmptyPallet(final OperatorId operatorId, final DepartmentId originDepartmentId);
-    Pallet createPalletWithShipments(final OperatorId operatorId, final DepartmentId originDepartmentId,
+    Pallet createEmptyPallet(final TenantId tenantId, final DepartmentId originDepartmentId);
+    Pallet createPalletWithShipments(final TenantId tenantId, final DepartmentId originDepartmentId,
                                      final Set<ShipmentId> shipmentIds);
     void updatePallet(final Pallet pallet);
     void deletePallet(final PalletId palletId);
-    Pallet getPallet(final PalletId palletId, final OperatorId operatorId);
-    Pallet getPalletByTrackingNumber(final TrackingNumber trackingNumber, final OperatorId operatorId);
+    Pallet getPallet(final PalletId palletId, final TenantId tenantId);
+    Pallet getPalletByTrackingNumber(final TrackingNumber trackingNumber, final TenantId tenantId);
     PalletPage findPallets(final PalletSearchCriteria criteria);
-    Pallet cancelPallet(final PalletId palletId, final OperatorId operatorId);
+    Pallet cancelPallet(final PalletId palletId, final TenantId tenantId);
 
-    Pallet revertLoading(final PalletId palletId, final OperatorId operatorId);
+    Pallet revertLoading(final PalletId palletId, final TenantId tenantId);
 
-    Pallet unload(final PalletId palletId, final OperatorId operatorId);
-    List<PalletHistoryEntry> getHistory(final PalletId palletId, final OperatorId operatorId);
+    Pallet unload(final PalletId palletId, final TenantId tenantId);
+    List<PalletHistoryEntry> getHistory(final PalletId palletId, final TenantId tenantId);
     void handlePalletLoaded(final PalletLoadedRequest palletLoadedRequest);
     void handleDeliveryRouteChanged(final PalletRouteChangedRequest palletRouteChangedRequest);
     void determinePalletHandlingPriority(final PalletId palletId);
     void addSealNumber(final SealNumberRequest sealNumberRequest);
     void assignDriver(final AssignDriverRequest assignDriverRequest);
     void attachShipments(final ShipmentAttachRequest shipmentAttachRequest);
-    Pallet removeShipment(final PalletId palletId, final ShipmentId shipmentId, final OperatorId operatorId);
-    Pallet changeGrossWeight(final PalletId palletId, final Weight grossWeight, final OperatorId operatorId);
-    Pallet defineMaxGrossWeight(final PalletId palletId, final BigDecimal maxGrossWeight, final OperatorId operatorId);
-    Pallet updatePallet(final PalletId palletId, final PalletUpdate update, final OperatorId operatorId);
-    Pallet changeStatus(final PalletId palletId, final PalletStatus targetStatus, final OperatorId operatorId);
+    Pallet removeShipment(final PalletId palletId, final ShipmentId shipmentId, final TenantId tenantId);
+    Pallet changeGrossWeight(final PalletId palletId, final Weight grossWeight, final TenantId tenantId);
+    Pallet defineMaxGrossWeight(final PalletId palletId, final BigDecimal maxGrossWeight, final TenantId tenantId);
+    Pallet updatePallet(final PalletId palletId, final PalletUpdate update, final TenantId tenantId);
+    Pallet changeStatus(final PalletId palletId, final PalletStatus targetStatus, final TenantId tenantId);
     Pallet changeDepartments(final PalletId palletId, final DepartmentId originDepartmentId,
-                             final DepartmentId destinationDepartmentId, final OperatorId operatorId);
+                             final DepartmentId destinationDepartmentId, final TenantId tenantId);
 }

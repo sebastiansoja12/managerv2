@@ -16,7 +16,7 @@ public class ReturnIntegrationEventContext implements IntegrationEventContext {
     public Map<String, String> attributes(final IntegrationEvent event) {
         final Map<String, String> attributes = new LinkedHashMap<>();
         if (event instanceof final ReturnLifecycleIntegrationEvent returnEvent) {
-            attributes.put(KafkaEventHeaders.OPERATOR_ID, String.valueOf(returnEvent.operatorId().value()));
+            attributes.put(KafkaEventHeaders.TENANT_ID, String.valueOf(returnEvent.tenantId().value()));
             attributes.put(KafkaEventHeaders.DEPARTMENT_ID, String.valueOf(returnEvent.departmentId().value()));
             if (returnEvent.userId() != null) {
                 attributes.put(KafkaEventHeaders.USER_ID, String.valueOf(returnEvent.userId().value()));

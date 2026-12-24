@@ -1,7 +1,7 @@
 package com.warehouse.deliveryhandover.configuration;
 
 import com.warehouse.auth.CurrentUserApiService;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.commonassets.resilience.ResiliencePolicy;
 import com.warehouse.commonassets.resilience.ResilientCallExecutor;
 import com.warehouse.deliveryhandover.api.DeliveryHandoverApiService;
@@ -10,7 +10,7 @@ import com.warehouse.deliveryhandover.application.port.primary.DeliveryHandoverP
 import com.warehouse.deliveryhandover.application.port.primary.HandoverRequirementsPort;
 import com.warehouse.deliveryhandover.application.port.primary.HandoverRequirementsPortImpl;
 import com.warehouse.deliveryhandover.application.port.secondary.HandoverTokenServicePort;
-import com.warehouse.deliveryhandover.application.port.secondary.OperatorConfigurationServicePort;
+import com.warehouse.deliveryhandover.application.port.secondary.TenantConfigurationServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ShipmentHandoverServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.SupplierConfigurationServicePort;
@@ -20,7 +20,7 @@ import com.warehouse.deliveryhandover.infrastructure.adapter.primary.DeliveryHan
 import com.warehouse.deliveryhandover.infrastructure.adapter.primary.mapper.DeliveryHandoverApiMapper;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.*;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
@@ -49,11 +49,11 @@ public class DeliveryHandoverConfiguration {
     public DeliveryHandoverPort deliveryHandoverPort(
             final ShipmentHandoverServicePort shipmentHandoverServicePort,
             final SupplierConfigurationServicePort deliveryHandoverSupplierConfigurationServicePort,
-            final OperatorConfigurationServicePort operatorConfigurationServicePort,
+            final TenantConfigurationServicePort tenantConfigurationServicePort,
             final HandoverCodeVerifier handoverCodeVerifier,
             final ProcessHubServicePort deliveryHandoverProcessHubServicePort) {
         return new DeliveryHandoverPortImpl(shipmentHandoverServicePort, deliveryHandoverSupplierConfigurationServicePort,
-                operatorConfigurationServicePort, handoverCodeVerifier, new DeliveryScanValidator(),
+                tenantConfigurationServicePort, handoverCodeVerifier, new DeliveryScanValidator(),
                 deliveryHandoverProcessHubServicePort);
     }
 
@@ -89,25 +89,25 @@ public class DeliveryHandoverConfiguration {
     @Bean
     public SupplierConfigurationServicePort deliveryHandoverSupplierConfigurationServicePort(
             final SupplierConfigurationApiService supplierConfigurationApiService,
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContextProvider tenantContextProvider,
             final ProcessHubEventPublisher processHubEventPublisher,
             final ObjectConvertToStringService objectConvertToStringService) {
-        return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, operatorContextProvider,
+        return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, tenantContextProvider,
                 processHubEventPublisher, objectConvertToStringService);
     }
 
     @Bean
     public HandoverRequirementsPort handoverRequirementsPort(
-            final OperatorConfigurationServicePort operatorConfigurationServicePort) {
-        return new HandoverRequirementsPortImpl(operatorConfigurationServicePort);
+            final TenantConfigurationServicePort tenantConfigurationServicePort) {
+        return new HandoverRequirementsPortImpl(tenantConfigurationServicePort);
     }
 
     @Bean
-    public OperatorConfigurationServicePort operatorConfigurationServicePort(
-            final OperatorConfigurationApiService operatorConfigurationApiService,
+    public TenantConfigurationServicePort tenantConfigurationServicePort(
+            final TenantConfigurationApiService tenantConfigurationApiService,
             final ProcessHubEventPublisher processHubEventPublisher,
             final ObjectConvertToStringService objectConvertToStringService) {
-        return new OperatorConfigurationServiceAdapter(operatorConfigurationApiService, processHubEventPublisher,
+        return new TenantConfigurationServiceAdapter(tenantConfigurationApiService, processHubEventPublisher,
                 objectConvertToStringService);
     }
 

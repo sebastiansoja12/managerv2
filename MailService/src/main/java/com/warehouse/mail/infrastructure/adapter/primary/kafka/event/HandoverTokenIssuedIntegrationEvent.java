@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
@@ -16,7 +16,7 @@ public record HandoverTokenIssuedIntegrationEvent(
         UUID eventId,
         ShipmentId shipmentId,
         TrackingNumber trackingNumber,
-        OperatorId operatorId,
+        TenantId tenantId,
         String code,
         String recipientEmail,
         String recipientFirstName,
@@ -27,7 +27,7 @@ public record HandoverTokenIssuedIntegrationEvent(
     @Override
     public String toString() {
         return "HandoverTokenIssuedIntegrationEvent[eventId=" + eventId + ", shipmentId=" + shipmentId
-                + ", trackingNumber=" + trackingNumber + ", operatorId=" + operatorId + ", expiresAt=" + expiresAt
+                + ", trackingNumber=" + trackingNumber + ", tenantId=" + tenantId + ", expiresAt=" + expiresAt
                 + ", occurredAt=" + occurredAt + "]";
     }
 }

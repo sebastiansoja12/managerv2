@@ -13,9 +13,9 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.auth.CurrentTenantService;
 import com.warehouse.commonassets.enumeration.ProcessStatus;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.process.application.port.primary.ProcessPort;
@@ -40,17 +40,17 @@ public class ProcessLogController {
 
     private final ProcessQueryPort processQueryPort;
 
-    private final CurrentOperatorService currentOperatorService;
+    private final CurrentTenantService currentTenantService;
 
     private final TraceIdProvider traceIdProvider;
 
     public ProcessLogController(final ProcessPort processPort,
                                 final ProcessQueryPort processQueryPort,
-                                final CurrentOperatorService currentOperatorService,
+                                final CurrentTenantService currentTenantService,
                                 final TraceIdProvider traceIdProvider) {
         this.processPort = processPort;
         this.processQueryPort = processQueryPort;
-        this.currentOperatorService = currentOperatorService;
+        this.currentTenantService = currentTenantService;
         this.traceIdProvider = traceIdProvider;
     }
 
@@ -78,8 +78,8 @@ public class ProcessLogController {
     @AccessUserControl(minimumLevel = AccountLevel.SUPERADMIN)
     @Operation(summary = "[TEST] Create process log", description = "⚠️ Test Endpoint")
     public ResponseEntity<?> create(@RequestBody final InitializeProcessRequestDto request) {
-        final OperatorId operatorId = currentOperatorService.getCurrentOperatorId();
-        return ResponseEntity.ok().body(processPort.initialize(RequestMapper.map(request, operatorId)));
+        final TenantId tenantId = currentTenantService.getCurrentTenantId();
+        return ResponseEntity.ok().body(processPort.initialize(RequestMapper.map(request, tenantId)));
     }
 
     @DeleteMapping("/{processStatus}/{processId}")

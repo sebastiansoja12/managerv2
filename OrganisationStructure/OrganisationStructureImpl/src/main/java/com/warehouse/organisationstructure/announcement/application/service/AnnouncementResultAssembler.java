@@ -19,7 +19,7 @@ public class AnnouncementResultAssembler {
         final AnnouncementState state = announcement.state();
         return new AnnouncementResult(state.announcementId(), state.title(), state.message(), state.severity(),
                 announcement.statusAt(Instant.now(clock)), state.validFrom(), state.validTo(),
-                state.targetOperatorIds(), state.targetRoles(), state.createdBy(), state.createdAt(),
+                state.targetTenantIds(), state.targetRoles(), state.createdBy(), state.createdAt(),
                 state.updatedAt());
     }
 }

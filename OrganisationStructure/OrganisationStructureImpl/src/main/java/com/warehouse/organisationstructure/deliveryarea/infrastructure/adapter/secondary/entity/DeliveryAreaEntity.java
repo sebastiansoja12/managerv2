@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.deliveryarea.infrastructure.adapter.
 
 import com.warehouse.commonassets.identificator.DeliveryAreaId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.organisationstructure.deliveryarea.domain.enumeration.DeliveryAreaSource;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CollectionTable;
@@ -25,7 +25,7 @@ import java.util.List;
 
 @Table(name = "delivery_area")
 @Entity(name = "deliveryarea.DeliveryAreaEntity")
-public class DeliveryAreaEntity extends BelongsToOperator {
+public class DeliveryAreaEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false, updatable = false))

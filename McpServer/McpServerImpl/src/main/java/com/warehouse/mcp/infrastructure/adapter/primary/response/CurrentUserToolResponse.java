@@ -4,5 +4,5 @@ public record CurrentUserToolResponse(String username,
                                       String fullName,
                                       String role,
                                       String departmentCode,
-                                      Long operatorId) {
+                                      Long tenantId) {
 }

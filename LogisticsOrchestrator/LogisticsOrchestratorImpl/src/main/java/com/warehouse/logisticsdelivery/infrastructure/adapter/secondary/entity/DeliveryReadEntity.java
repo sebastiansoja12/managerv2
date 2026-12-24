@@ -5,7 +5,7 @@ import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryStepOutcome;
@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 @Entity(name = "delivery.DeliveryReadEntity")
 @Table(name = "delivery_rd")
-public class DeliveryReadEntity extends BelongsToOperator {
+public class DeliveryReadEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "id", column = @Column(name = "id", nullable = false))

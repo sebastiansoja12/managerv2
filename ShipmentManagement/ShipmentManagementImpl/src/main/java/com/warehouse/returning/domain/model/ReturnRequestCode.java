@@ -2,7 +2,7 @@ package com.warehouse.returning.domain.model;
 
 import java.time.Instant;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.returning.domain.exception.ReturnRequestCodeAttemptsExceededException;
 import com.warehouse.returning.domain.exception.ReturnRequestCodeExpiredException;
@@ -16,7 +16,7 @@ public final class ReturnRequestCode {
 
     private final ReturnRequestCodeId returnRequestCodeId;
     private final ShipmentId shipmentId;
-    private final OperatorId operatorId;
+    private final TenantId tenantId;
     private final ReturnRequestCodeValue value;
     private final String email;
     private final Instant createdAt;
@@ -27,7 +27,7 @@ public final class ReturnRequestCode {
     private ReturnRequestCode(final ReturnRequestCodeState state) {
         this.returnRequestCodeId = state.returnRequestCodeId();
         this.shipmentId = state.shipmentId();
-        this.operatorId = state.operatorId();
+        this.tenantId = state.tenantId();
         this.value = state.value();
         this.email = state.email();
         this.createdAt = state.createdAt();
@@ -37,13 +37,13 @@ public final class ReturnRequestCode {
     }
 
     static ReturnRequestCode issue(final ShipmentId shipmentId,
-                                   final OperatorId operatorId,
+                                   final TenantId tenantId,
                                    final ReturnRequestCodeValue value,
                                    final String email,
                                    final Instant now,
                                    final Instant expiresAt) {
         return new ReturnRequestCode(new ReturnRequestCodeState(ReturnRequestCodeId.random(), shipmentId,
-                operatorId, value, email, now, expiresAt, 0, null));
+                tenantId, value, email, now, expiresAt, 0, null));
     }
 
     public static ReturnRequestCode rehydrate(final ReturnRequestCodeState state) {
@@ -78,7 +78,7 @@ public final class ReturnRequestCode {
     }
 
     public ReturnRequestCodeState state() {
-        return new ReturnRequestCodeState(returnRequestCodeId, shipmentId, operatorId, value, email, createdAt,
+        return new ReturnRequestCodeState(returnRequestCodeId, shipmentId, tenantId, value, email, createdAt,
                 expiresAt, failedAttempts, usedAt);
     }
 }

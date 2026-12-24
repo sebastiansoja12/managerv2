@@ -7,7 +7,7 @@ import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.ExternalId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 
 import jakarta.persistence.AttributeOverride;
@@ -22,7 +22,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "terminals")
-public class TerminalEntity extends BelongsToOperator {
+public class TerminalEntity extends BelongsToTenant {
 
     public DeviceId getId() {
         return deviceId;

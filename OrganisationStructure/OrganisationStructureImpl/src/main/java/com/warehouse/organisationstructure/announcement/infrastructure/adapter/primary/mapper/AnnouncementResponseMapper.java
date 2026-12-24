@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.mapper;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.announcement.application.port.primary.command.PublishAnnouncementCommand;
 import com.warehouse.organisationstructure.announcement.application.port.primary.command.ReviseAnnouncementCommand;
 import com.warehouse.organisationstructure.announcement.application.port.primary.result.AnnouncementResult;
@@ -38,7 +38,7 @@ public final class AnnouncementResponseMapper {
         return new PlatformAnnouncementResponse(idValue(announcement.announcementId()), announcement.title(),
                 announcement.message(), announcement.severity().name(), announcement.status().name(),
                 announcement.validFrom(), announcement.validTo(),
-                announcement.targetOperatorIds().stream().map(OperatorId::value).toList(),
+                announcement.targetTenantIds().stream().map(TenantId::value).toList(),
                 List.copyOf(announcement.targetRoles()),
                 announcement.createdBy(), announcement.createdAt(), announcement.updatedAt());
     }
@@ -54,7 +54,7 @@ public final class AnnouncementResponseMapper {
 
     public static AnnouncementDraft toDraft(final AnnouncementRequest request) {
         return new AnnouncementDraft(request.title(), request.message(), severity(request.severity()),
-                request.validFrom(), request.validTo(), operatorIds(request.targetOperatorIds()),
+                request.validFrom(), request.validTo(), tenantIds(request.targetTenantIds()),
                 request.targetRoles() != null ? new LinkedHashSet<>(request.targetRoles()) : null);
     }
 
@@ -62,12 +62,12 @@ public final class AnnouncementResponseMapper {
         return announcementId != null ? announcementId.getValue() : null;
     }
 
-    private static Set<OperatorId> operatorIds(final List<Long> operatorIds) {
-        if (operatorIds == null) {
+    private static Set<TenantId> tenantIds(final List<Long> tenantIds) {
+        if (tenantIds == null) {
             return null;
         }
-        return operatorIds.stream()
-                .map(OperatorId::of)
+        return tenantIds.stream()
+                .map(TenantId::of)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 

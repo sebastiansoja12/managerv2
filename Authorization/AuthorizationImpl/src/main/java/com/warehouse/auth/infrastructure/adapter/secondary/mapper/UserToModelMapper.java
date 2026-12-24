@@ -9,7 +9,7 @@ public abstract class UserToModelMapper {
     public static OrganizationUser map(final UserEntity entity) {
         return OrganizationUser.rehydrate(new OrganizationUserState(
                 entity.getUserId(),
-                entity.operatorId(),
+                entity.tenantId(),
                 entity.getUsername(),
                 entity.getPassword(),
                 entity.getFirstName(),

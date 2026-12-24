@@ -2,7 +2,7 @@ package com.warehouse.billing.invoice.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
 import com.warehouse.commonassets.identificator.InvoiceNumberSequenceId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
@@ -14,9 +14,9 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity(name = "billing.InvoiceNumberSequenceEntity")
 @Table(name = "invoice_number_sequences", uniqueConstraints = @UniqueConstraint(
-        name = "uq_invoice_number_sequences_operator_type_period",
-        columnNames = {"operator_id", "invoice_type", "period"}))
-public class InvoiceNumberSequenceEntity extends BelongsToOperator {
+        name = "uq_invoice_number_sequences_tenant_type_period",
+        columnNames = {"tenant_id", "invoice_type", "period"}))
+public class InvoiceNumberSequenceEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id"))

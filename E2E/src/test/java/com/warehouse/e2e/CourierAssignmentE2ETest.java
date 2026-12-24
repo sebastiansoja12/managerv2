@@ -26,10 +26,10 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.dao.DataIntegrityViolationException;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.logisticsdelivery.application.port.primary.DepartmentAssignmentPort;
 import com.warehouse.logisticsdelivery.application.port.primary.result.AssignmentOrchestration;
 import com.warehouse.logisticsdelivery.domain.enumeration.DepartmentAssignmentRunStatus;
@@ -40,7 +40,7 @@ import com.warehouse.organisationstructure.department.api.DepartmentReadModelReb
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class CourierAssignmentE2ETest extends AbstractE2ETest {
 
-    private static final OperatorId OPERATOR_ID = new OperatorId(1L);
+    private static final TenantId TENANT_ID = new TenantId(1L);
     private static final DepartmentId DEPARTMENT_ID = new DepartmentId(1L);
     private static final long FIRST_COURIER = 920001L;
     private static final long SECOND_COURIER = 920002L;
@@ -50,17 +50,17 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
 
     private final DepartmentAssignmentPort departmentAssignmentPort;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext tenantContext;
 
     private final DepartmentReadModelRebuildApiService departmentReadModelRebuildApiService;
 
     CourierAssignmentE2ETest(@LocalServerPort final int serverPort, final DataSource dataSource,
                              final DepartmentAssignmentPort departmentAssignmentPort,
-                             final OperatorContext operatorContext,
+                             final TenantContext tenantContext,
                              final DepartmentReadModelRebuildApiService departmentReadModelRebuildApiService) {
         super(serverPort, dataSource);
         this.departmentAssignmentPort = departmentAssignmentPort;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
         this.departmentReadModelRebuildApiService = departmentReadModelRebuildApiService;
     }
 
@@ -69,7 +69,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
         executeSqlScript(LogisticsE2EFixture.TERMINAL_DEVICE_SEED);
         executeSqlScript("sql/courier-assignment-seed.sql");
         executeSqlScript("sql/courier-assignment-parcels.sql");
-        asOperator(() -> departmentReadModelRebuildApiService.rebuildReadModels(OPERATOR_ID.value(),
+        asTenant(() -> departmentReadModelRebuildApiService.rebuildReadModels(TENANT_ID.value(),
                 LocalDate.now().minusYears(10), LocalDate.now().plusDays(1)));
     }
 
@@ -86,7 +86,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
     @Test
     @Order(2)
     void shouldAssignEligibleParcelsInKeysetBatches() {
-        final AssignmentOrchestration orchestration = asOperator(departmentAssignmentPort::orchestrate);
+        final AssignmentOrchestration orchestration = asTenant(departmentAssignmentPort::orchestrate);
 
         final DepartmentAssignmentRunSnapshot run = awaitFinishedRun(1);
 
@@ -112,7 +112,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
         jdbcClient.sql("UPDATE delivery SET supplier_id = 920003 WHERE id LIKE 'e2e-courier-delivery-%' "
                 + "AND CAST(substring(id from 22) AS INT) BETWEEN 32 AND 60").update();
 
-        asOperator(departmentAssignmentPort::orchestrate);
+        asTenant(departmentAssignmentPort::orchestrate);
         final DepartmentAssignmentRunSnapshot run = awaitFinishedRun(2);
 
         assertThat(run.status()).isEqualTo(DepartmentAssignmentRunStatus.COMPLETED);
@@ -129,7 +129,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
         final UUID runId = UUID.randomUUID();
         insertRun(runId, DEPARTMENT_ID.getValue(), "PROCESSING", "e2e-courier-delivery-43", "-1 minute");
 
-        final int redispatched = asOperator(departmentAssignmentPort::recover);
+        final int redispatched = asTenant(departmentAssignmentPort::recover);
         final DepartmentAssignmentRunSnapshot run = awaitRun(runId);
 
         assertThat(redispatched).isEqualTo(1);
@@ -151,9 +151,9 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
 
         try {
             final CompletableFuture<Void> first = CompletableFuture.runAsync(
-                    () -> asOperator(() -> process(runId)), workers);
+                    () -> asTenant(() -> process(runId)), workers);
             final CompletableFuture<Void> second = CompletableFuture.runAsync(
-                    () -> asOperator(() -> process(runId)), workers);
+                    () -> asTenant(() -> process(runId)), workers);
             CompletableFuture.allOf(first, second).join();
         } finally {
             workers.shutdown();
@@ -175,7 +175,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
     private void insertRun(final UUID runId, final Long departmentId, final String status, final String cursorDeliveryId,
                            final String leaseOffset) {
         jdbcClient.sql("""
-                        INSERT INTO department_assignment_run (id, version, operator_id, department_id, date_field,
+                        INSERT INTO department_assignment_run (id, version, tenant_id, department_id, date_field,
                                                                window_from, window_to, backlog_from, batch_size, status,
                                                                cursor_date, cursor_id, retries, lease_owner, lease_until,
                                                                created_at, updated_at)
@@ -213,13 +213,13 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
     }
 
     private List<DepartmentAssignmentRunSnapshot> departmentRuns() {
-        return asOperator(() -> departmentAssignmentPort.findLatestRuns(50)).stream()
+        return asTenant(() -> departmentAssignmentPort.findLatestRuns(50)).stream()
                 .filter(run -> run.departmentId().equals(DEPARTMENT_ID))
                 .toList();
     }
 
-    private <T> T asOperator(final Supplier<T> operation) {
-        return operatorContext.runAs(OPERATOR_ID, operation);
+    private <T> T asTenant(final Supplier<T> operation) {
+        return tenantContext.runAs(TENANT_ID, operation);
     }
 
     private Long supplierOf(final int parcel) {

@@ -4,7 +4,7 @@ import com.warehouse.asyncjob.domain.enumeration.AsyncJobStatus;
 import com.warehouse.asyncjob.domain.enumeration.ReadModelType;
 import com.warehouse.asyncjob.domain.vo.AsyncJobId;
 import com.warehouse.asyncjob.domain.vo.AsyncJobSnapshot;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,7 +16,7 @@ public class AsyncJob {
     private final ReadModelType readModelType;
     private final LocalDate dateFrom;
     private final LocalDate dateTo;
-    private final OperatorId operatorId;
+    private final TenantId tenantId;
     private final Instant createdAt;
     private Instant startedAt;
     private Instant finishedAt;
@@ -27,7 +27,7 @@ public class AsyncJob {
                     final ReadModelType readModelType,
                     final LocalDate dateFrom,
                     final LocalDate dateTo,
-                    final OperatorId operatorId,
+                    final TenantId tenantId,
                     final Instant createdAt,
                     final Instant startedAt,
                     final Instant finishedAt,
@@ -37,7 +37,7 @@ public class AsyncJob {
         this.readModelType = readModelType;
         this.dateFrom = dateFrom;
         this.dateTo = dateTo;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.createdAt = createdAt;
         this.startedAt = startedAt;
         this.finishedAt = finishedAt;
@@ -45,10 +45,10 @@ public class AsyncJob {
     }
 
     public static AsyncJob pending(final ReadModelType readModelType,
-                                   final OperatorId operatorId,
+                                   final TenantId tenantId,
                                    final LocalDate dateFrom,
                                    final LocalDate dateTo) {
-        return new AsyncJob(AsyncJobId.generate(), AsyncJobStatus.PENDING, readModelType, dateFrom, dateTo, operatorId,
+        return new AsyncJob(AsyncJobId.generate(), AsyncJobStatus.PENDING, readModelType, dateFrom, dateTo, tenantId,
                 Instant.now(), null, null, null);
     }
 
@@ -70,7 +70,7 @@ public class AsyncJob {
     }
 
     public AsyncJobSnapshot snapshot() {
-        return new AsyncJobSnapshot(id, status, readModelType, dateFrom, dateTo, operatorId, createdAt, startedAt,
+        return new AsyncJobSnapshot(id, status, readModelType, dateFrom, dateTo, tenantId, createdAt, startedAt,
                 finishedAt, error);
     }
 
@@ -90,7 +90,7 @@ public class AsyncJob {
         return dateTo;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 }

@@ -5,7 +5,7 @@ import com.warehouse.logisticsdelivery.application.port.secondary.DepartmentAssi
 import com.warehouse.logisticsdelivery.domain.enumeration.AssignmentWindowType;
 import com.warehouse.logisticsdelivery.domain.enumeration.CourierAssignmentDateField;
 import com.warehouse.logisticsdelivery.domain.vo.DepartmentAssignmentConfig;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationsDto;
 import com.warehouse.organisationstructure.api.dto.DepartmentCourierAssignmentPolicyDto;
@@ -24,16 +24,16 @@ public class DepartmentAssignmentConfigServiceAdapter implements DepartmentAssig
 
     private static final String ACTIVE_STATUS = "ACTIVE";
 
-    private final OperatorConfigurationApiService operatorConfigurationApiService;
+    private final TenantConfigurationApiService tenantConfigurationApiService;
 
     private final DepartmentApiService departmentApiService;
 
     private final ZoneId defaultZone;
 
-    public DepartmentAssignmentConfigServiceAdapter(final OperatorConfigurationApiService operatorConfigurationApiService,
+    public DepartmentAssignmentConfigServiceAdapter(final TenantConfigurationApiService tenantConfigurationApiService,
                                                     final DepartmentApiService departmentApiService,
                                                     final ZoneId defaultZone) {
-        this.operatorConfigurationApiService = operatorConfigurationApiService;
+        this.tenantConfigurationApiService = tenantConfigurationApiService;
         this.departmentApiService = departmentApiService;
         this.defaultZone = defaultZone;
     }
@@ -41,9 +41,9 @@ public class DepartmentAssignmentConfigServiceAdapter implements DepartmentAssig
     @Override
     public List<DepartmentAssignmentConfig> findConfigs() {
         final DepartmentConfigurationsDto configurations =
-                this.operatorConfigurationApiService.getDepartmentConfigurations();
-        final ZoneId operatorZone = zone(Optional.ofNullable(
-                this.operatorConfigurationApiService.getCurrentRegionalConfiguration())
+                this.tenantConfigurationApiService.getDepartmentConfigurations();
+        final ZoneId tenantZone = zone(Optional.ofNullable(
+                this.tenantConfigurationApiService.getCurrentRegionalConfiguration())
                 .map(RegionalConfigurationDto::timeZone)
                 .orElse(null), this.defaultZone);
         return this.departmentApiService.getAllDepartments().stream()
@@ -53,20 +53,20 @@ public class DepartmentAssignmentConfigServiceAdapter implements DepartmentAssig
                 .map(DepartmentId::new)
                 .flatMap(departmentId -> Optional.ofNullable(configurations.forDepartment(departmentId))
                         .map(DepartmentConfigurationDto::courierAssignmentPolicy)
-                        .map(policy -> toConfig(departmentId, policy, operatorZone))
+                        .map(policy -> toConfig(departmentId, policy, tenantZone))
                         .stream())
                 .toList();
     }
 
     private DepartmentAssignmentConfig toConfig(final DepartmentId departmentId,
                                                 final DepartmentCourierAssignmentPolicyDto policy,
-                                                final ZoneId operatorZone) {
+                                                final ZoneId tenantZone) {
         return new DepartmentAssignmentConfig(departmentId, policy.enabled(),
                 policy.dateField() == null ? CourierAssignmentDateField.DESTINATION_ARRIVAL
                         : CourierAssignmentDateField.valueOf(policy.dateField().name()),
                 policy.windowType() == null ? AssignmentWindowType.ROLLING
                         : AssignmentWindowType.valueOf(policy.windowType().name()),
-                policy.windowStart(), policy.windowEnd(), zone(policy.timeZone(), operatorZone),
+                policy.windowStart(), policy.windowEnd(), zone(policy.timeZone(), tenantZone),
                 Duration.ofMinutes(policy.processingDelayMinutes()), Duration.ofMinutes(policy.overlapMinutes()),
                 Duration.ofHours(policy.maxWindowHours()), Duration.ofDays(policy.lookbackDays()),
                 policy.batchSize());

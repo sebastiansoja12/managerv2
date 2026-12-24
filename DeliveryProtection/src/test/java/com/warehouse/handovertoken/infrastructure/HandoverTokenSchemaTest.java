@@ -18,7 +18,7 @@ import org.springframework.test.context.TestPropertySource;
 
 import com.warehouse.deliveryprotection.identificator.HandoverTokenId;
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.handovertoken.domain.enumeration.HandoverTokenStatus;
 import com.warehouse.handovertoken.domain.enumeration.RevocationReason;
@@ -38,7 +38,7 @@ import com.warehouse.handovertoken.infrastructure.adapter.secondary.mapper.Hando
 class HandoverTokenSchemaTest {
 
     private static final ShipmentId SHIPMENT_ID = new ShipmentId(7L);
-    private static final OperatorId OPERATOR_ID = new OperatorId(3L);
+    private static final TenantId TENANT_ID = new TenantId(3L);
     private static final Instant NOW = Instant.parse("2026-12-13T10:00:00Z");
 
     @EntityScan(basePackageClasses = HandoverTokenEntity.class)
@@ -59,7 +59,7 @@ class HandoverTokenSchemaTest {
                 NOW)));
 
         final HandoverToken latest = repository
-                .findFirstByShipmentIdAndOperatorIdOrderByRequestedAtDesc(SHIPMENT_ID, OPERATOR_ID)
+                .findFirstByShipmentIdAndTenantIdOrderByRequestedAtDesc(SHIPMENT_ID, TENANT_ID)
                 .map(mapper::toDomain)
                 .orElseThrow();
 
@@ -83,7 +83,7 @@ class HandoverTokenSchemaTest {
                                         final Instant requestedAt) {
         final boolean revoked = HandoverTokenStatus.REVOKED.equals(status);
         return HandoverToken.rehydrate(new HandoverTokenState(new HandoverTokenId(id),
-                new HandoverTokenRequestId(requestId), SHIPMENT_ID, OPERATOR_ID, "digest-" + id, status, 0,
+                new HandoverTokenRequestId(requestId), SHIPMENT_ID, TENANT_ID, "digest-" + id, status, 0,
                 requestedAt, requestedAt.plus(Duration.ofHours(24)), requestedAt, requestedAt, null,
                 revoked ? requestedAt : null, null, revoked ? RevocationReason.REISSUED : null, null, null));
     }

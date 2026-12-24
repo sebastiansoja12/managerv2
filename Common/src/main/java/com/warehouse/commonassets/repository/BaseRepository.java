@@ -3,29 +3,29 @@ package com.warehouse.commonassets.repository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.identificator.TenantId;
+import com.warehouse.commonassets.model.BelongsToTenant;
 
 import jakarta.persistence.EntityManager;
 
 @Repository
-public class BaseRepository<T extends BelongsToOperator> implements OperatorFilteredRepository<T> {
+public class BaseRepository<T extends BelongsToTenant> implements TenantFilteredRepository<T> {
 
     private final EntityManager entityManager;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     public BaseRepository(final EntityManager entityManager,
-                          final OperatorContextProvider operatorContextProvider) {
+                          final TenantContextProvider tenantContextProvider) {
         this.entityManager = entityManager;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
     @Transactional
     public void create(final T object) {
-        if (object.operatorId() == null) {
-            final OperatorId operatorId = operatorContextProvider.currentOperatorId();
-            object.assignOperator(operatorId);
+        if (object.tenantId() == null) {
+            final TenantId tenantId = tenantContextProvider.currentTenantId();
+            object.assignTenant(tenantId);
         }
         this.entityManager.persist(object);
     }
@@ -33,9 +33,9 @@ public class BaseRepository<T extends BelongsToOperator> implements OperatorFilt
     @Override
     @Transactional
     public void update(final T object) {
-        if (object.operatorId() == null) {
-            final OperatorId operatorId = operatorContextProvider.currentOperatorId();
-            object.assignOperator(operatorId);
+        if (object.tenantId() == null) {
+            final TenantId tenantId = tenantContextProvider.currentTenantId();
+            object.assignTenant(tenantId);
         }
         this.entityManager.merge(object);
     }
@@ -43,8 +43,8 @@ public class BaseRepository<T extends BelongsToOperator> implements OperatorFilt
     @Override
     @Transactional
     public T updateAndFlush(final T object) {
-        if (object.operatorId() == null) {
-            object.assignOperator(operatorContextProvider.currentOperatorId());
+        if (object.tenantId() == null) {
+            object.assignTenant(tenantContextProvider.currentTenantId());
         }
         final T managed = this.entityManager.merge(object);
         this.entityManager.flush();
@@ -54,7 +54,7 @@ public class BaseRepository<T extends BelongsToOperator> implements OperatorFilt
     @Override
     public ConditionalUpdate<T> createUpdate(final Class<T> clazz) {
         final ConditionalUpdate<T> update = new ConditionalUpdate<>(entityManager, clazz);
-        update.eq("operatorId.value", operatorContextProvider.currentOperatorId().getValue());
+        update.eq("tenantId.value", tenantContextProvider.currentTenantId().getValue());
         return update;
     }
 
@@ -66,7 +66,7 @@ public class BaseRepository<T extends BelongsToOperator> implements OperatorFilt
     @Override
     public Criteria<T> createCriteria(final Class<T> clazz) {
         final Criteria<T> criteria = new Criteria<>(entityManager, clazz);
-        criteria.eq("operatorId.value", operatorContextProvider.currentOperatorId().getValue());
+        criteria.eq("tenantId.value", tenantContextProvider.currentTenantId().getValue());
         return criteria;
     }
 }

@@ -18,14 +18,14 @@ import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
-import com.warehouse.commonassets.event.integration.context.OperatorIntegrationEventContext;
+import com.warehouse.commonassets.event.integration.context.TenantIntegrationEventContext;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.eventoutbox.integration.registry.IntegrationEventRegistry;
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxEventRepository;
 import com.warehouse.eventoutbox.outbox.application.port.secondary.OutboxTracing;
@@ -51,7 +51,7 @@ class HandoverTokenRequestedIntegrationEventSerializationTest {
     void shouldSerializeRequestForDeliveryProtectionThroughManagerOutbox() {
         final HandoverTokenRequestedIntegrationEvent request = new HandoverTokenRequestedIntegrationEvent(
                 UUID.fromString("5f1d2c3e-1a2b-4c5d-8e9f-0a1b2c3d4e5f"), new ShipmentId(1L),
-                new TrackingNumber("TRK-1"), new OperatorId(7L), "recipient@example.com", "Anna", "PL",
+                new TrackingNumber("TRK-1"), new TenantId(7L), "recipient@example.com", "Anna", "PL",
                 Instant.parse("2026-12-13T10:00:00Z"));
 
         new ApplicationContextRunner()
@@ -63,12 +63,12 @@ class HandoverTokenRequestedIntegrationEventSerializationTest {
         assertThat(stored.getTopic()).isEqualTo("handover-token.requested");
         assertThat(stored.getEventType()).isEqualTo("handover-token.requested");
         assertThat(stored.getMessageKey()).isEqualTo("1");
-        assertThat(stored.getHeaders()).containsEntry("operatorId", "7");
+        assertThat(stored.getHeaders()).containsEntry("tenantId", "7");
         final JsonNode payload = JsonMapper.builder().build().readTree(stored.getPayload());
         assertThat(payload.get("requestId").asString()).isEqualTo("5f1d2c3e-1a2b-4c5d-8e9f-0a1b2c3d4e5f");
         assertThat(payload.get("shipmentId").get("value").asLong()).isEqualTo(1L);
         assertThat(payload.get("trackingNumber").get("value").asString()).isEqualTo("TRK-1");
-        assertThat(payload.get("operatorId").get("value").asLong()).isEqualTo(7L);
+        assertThat(payload.get("tenantId").get("value").asLong()).isEqualTo(7L);
         assertThat(payload.get("recipientEmail").asString()).isEqualTo("recipient@example.com");
         assertThat(payload.get("recipientFirstName").asString()).isEqualTo("Anna");
         assertThat(payload.get("recipientCountryCode").asString()).isEqualTo("PL");
@@ -76,11 +76,11 @@ class HandoverTokenRequestedIntegrationEventSerializationTest {
     }
 
     private IntegrationEventOutboxAdapter outboxAdapter(final ObjectMapper objectMapper) {
-        final OperatorContextProvider operatorContextProvider = () -> Optional.of(
-                new OperatorDetails(new OperatorId(7L), new UserId(3L), new DepartmentId(5L)));
-        final OperatorIntegrationEventContext eventContext = new OperatorIntegrationEventContext(
-                new StaticListableBeanFactory(Map.of("operatorContextProvider", operatorContextProvider))
-                        .getBeanProvider(OperatorContextProvider.class));
+        final TenantContextProvider tenantContextProvider = () -> Optional.of(
+                new TenantDetails(new TenantId(7L), new UserId(3L), new DepartmentId(5L)));
+        final TenantIntegrationEventContext eventContext = new TenantIntegrationEventContext(
+                new StaticListableBeanFactory(Map.of("tenantContextProvider", tenantContextProvider))
+                        .getBeanProvider(TenantContextProvider.class));
         final IntegrationEventRegistry registry = new IntegrationEventRegistry();
         registry.register(HandoverTokenRequestedIntegrationEvent.class);
         return new IntegrationEventOutboxAdapter(

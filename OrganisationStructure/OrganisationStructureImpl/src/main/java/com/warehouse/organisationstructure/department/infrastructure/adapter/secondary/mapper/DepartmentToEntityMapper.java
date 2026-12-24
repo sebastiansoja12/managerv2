@@ -22,7 +22,7 @@ public abstract class DepartmentToEntityMapper {
 				department.getUpdatedAt(), department.getAdminUserId(), department.getCreatedBy(),
 				department.getLastModifiedBy(), department.getStatusChangeReason(),
 				department.getStatusChangedAt());
-		entity.assignOperator(department.operatorId());
+		entity.assignTenant(department.tenantId());
 		return entity;
 	}
     

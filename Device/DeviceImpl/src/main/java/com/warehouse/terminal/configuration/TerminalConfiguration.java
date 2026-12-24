@@ -8,8 +8,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.warehouse.auth.UserApiService;
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.terminal.DeviceApiService;
 import com.warehouse.terminal.domain.port.primary.DevicePairPort;
@@ -36,9 +36,9 @@ public class TerminalConfiguration {
                                            final DeviceVersionService deviceVersionService,
                                            final DevicePairValidationService devicePairValidationService,
                                            final DeviceActivationService deviceActivationService,
-                                           final OperatorContext operatorContext) {
+                                           final TenantContext tenantContext) {
         return new DevicePairPortImpl(deviceGenericService, userService, devicePairService, deviceVersionService,
-                devicePairValidationService, deviceActivationService, operatorContext);
+                devicePairValidationService, deviceActivationService, tenantContext);
     }
 
     @Bean
@@ -79,9 +79,9 @@ public class TerminalConfiguration {
     }
 
     @Bean
-    public DeviceVersionRepository deviceVersionRepository(final OperatorFilteredRepository<TerminalEntity> terminalRepository,
-                                                           final OperatorFilteredRepository<MobileEntity> mobileRepository,
-                                                           final OperatorFilteredRepository<ScannerEntity> scannerRepository,
+    public DeviceVersionRepository deviceVersionRepository(final TenantFilteredRepository<TerminalEntity> terminalRepository,
+                                                           final TenantFilteredRepository<MobileEntity> mobileRepository,
+                                                           final TenantFilteredRepository<ScannerEntity> scannerRepository,
                                                            final DeviceVersionReadRepository deviceVersionReadRepository) {
         return new DeviceVersionRepositoryImpl(terminalRepository, mobileRepository, scannerRepository,
                 deviceVersionReadRepository);
@@ -146,9 +146,9 @@ public class TerminalConfiguration {
                                              final DeviceGenericService deviceGenericService,
                                              final UserService userService,
                                              final DepartmentRepository departmentRepository,
-                                             final OperatorContext operatorContext) {
+                                             final TenantContext tenantContext) {
         return new DeviceServiceAdapter(devicePairService, deviceGenericService,
-                new DeviceOwnerLookup(userService, departmentRepository, operatorContext), Clock.systemUTC());
+                new DeviceOwnerLookup(userService, departmentRepository, tenantContext), Clock.systemUTC());
     }
 
     @Bean

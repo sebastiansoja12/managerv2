@@ -1,6 +1,6 @@
 package com.warehouse.driverhub.domain.model;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.driverhub.domain.enumeration.TransportType;
 import com.warehouse.driverhub.domain.enumeration.VehicleType;
@@ -22,7 +22,7 @@ class CarrierTest {
 
     @Test
     void shouldRegisterCarrierWithDriverAndVehicle() {
-        final Carrier carrier = Carrier.register(new OperatorId(1L), " Trans-Pol ", TaxId.of(" 1234567890 "), null, null,
+        final Carrier carrier = Carrier.register(new TenantId(1L), " Trans-Pol ", TaxId.of(" 1234567890 "), null, null,
                 null);
 
         carrier.addDriver("Jan", "Kowalski", "500600700", null);
@@ -44,24 +44,24 @@ class CarrierTest {
 
     @Test
     void shouldRejectDuplicatedVehicleAndBlankName() {
-        final Carrier carrier = Carrier.register(new OperatorId(1L), "Trans-Pol", null, null, null, null);
+        final Carrier carrier = Carrier.register(new TenantId(1L), "Trans-Pol", null, null, null, null);
         carrier.addVehicle("SK 1", null, null, VehicleType.VAN, null, null);
 
         assertThatThrownBy(() -> carrier.addVehicle("sk 1", null, null, VehicleType.VAN, null, null))
                 .isInstanceOf(DriverHubException.class);
-        assertThatThrownBy(() -> Carrier.register(new OperatorId(1L), " ", null, null, null, null))
+        assertThatThrownBy(() -> Carrier.register(new TenantId(1L), " ", null, null, null, null))
                 .isInstanceOf(DriverHubException.class);
     }
 
     @Test
-    void shouldRequireOperator() {
+    void shouldRequireTenant() {
         assertThatThrownBy(() -> Carrier.register(null, "Trans-Pol", null, null, null, null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void shouldChangeSingleFields() {
-        final Carrier carrier = Carrier.register(new OperatorId(1L), "Trans-Pol", null, "1", null, null);
+        final Carrier carrier = Carrier.register(new TenantId(1L), "Trans-Pol", null, "1", null, null);
 
         carrier.apply(new CarrierChange.Name(" Trans-Pol 2 "));
         carrier.apply(new CarrierChange.Phone(" "));
@@ -78,7 +78,7 @@ class CarrierTest {
 
     @Test
     void shouldChangeDriverAndVehicleFields() {
-        final Carrier carrier = new Carrier(new CarrierId(1L), new OperatorId(1L), "Trans-Pol", null, null, null, null,
+        final Carrier carrier = new Carrier(new CarrierId(1L), new TenantId(1L), "Trans-Pol", null, null, null, null,
                 true, null,
                 List.of(new CarrierDriver(new DriverId(5L), "Jan", "Kowalski", null, null, true)),
                 List.of(new CarrierVehicle(new VehicleId(7L), "SK 1", null, null, VehicleType.TRUCK, null, null, true),

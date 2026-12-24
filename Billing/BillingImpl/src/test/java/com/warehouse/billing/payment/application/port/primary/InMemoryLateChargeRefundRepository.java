@@ -2,7 +2,7 @@ package com.warehouse.billing.payment.application.port.primary;
 
 import com.warehouse.billing.payment.application.port.secondary.LateChargeRefundRepository;
 import com.warehouse.billing.payment.domain.model.LateChargeRefund;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,8 +25,8 @@ class InMemoryLateChargeRefundRepository implements LateChargeRefundRepository {
     }
 
     @Override
-    public Optional<OperatorId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent) {
-        return existsByGatewayPaymentIntent(gatewayPaymentIntent) ? Optional.of(OperatorId.of(10L)) : Optional.empty();
+    public Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent) {
+        return existsByGatewayPaymentIntent(gatewayPaymentIntent) ? Optional.of(TenantId.of(10L)) : Optional.empty();
     }
 
     @Override

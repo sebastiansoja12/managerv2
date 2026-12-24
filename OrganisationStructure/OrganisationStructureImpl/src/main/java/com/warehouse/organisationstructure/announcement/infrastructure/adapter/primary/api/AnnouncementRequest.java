@@ -11,6 +11,6 @@ public record AnnouncementRequest(@Size(max = 200) String title,
                                   String severity,
                                   Instant validFrom,
                                   Instant validTo,
-                                  List<Long> targetOperatorIds,
+                                  List<Long> targetTenantIds,
                                   List<String> targetRoles) {
 }

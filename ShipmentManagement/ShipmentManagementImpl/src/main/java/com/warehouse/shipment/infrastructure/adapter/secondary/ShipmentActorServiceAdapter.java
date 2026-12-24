@@ -3,7 +3,7 @@ package com.warehouse.shipment.infrastructure.adapter.secondary;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.auth.infrastructure.dto.UserDto;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.shipment.application.port.secondary.ShipmentActorServicePort;
 import org.springframework.stereotype.Component;
 
@@ -15,19 +15,19 @@ import java.util.Set;
 @Component
 public class ShipmentActorServiceAdapter implements ShipmentActorServicePort {
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final UserApiService userApiService;
 
-    public ShipmentActorServiceAdapter(final OperatorContextProvider operatorContextProvider,
+    public ShipmentActorServiceAdapter(final TenantContextProvider tenantContextProvider,
                                        final UserApiService userApiService) {
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.userApiService = userApiService;
     }
 
     @Override
     public UserId currentUserId() {
-        return operatorContextProvider.currentUserId();
+        return tenantContextProvider.currentUserId();
     }
 
     @Override

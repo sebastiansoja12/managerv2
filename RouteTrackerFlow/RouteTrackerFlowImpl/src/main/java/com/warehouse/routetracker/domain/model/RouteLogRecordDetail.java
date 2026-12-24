@@ -4,7 +4,7 @@ import com.warehouse.routetracker.domain.enumeration.ProcessType;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.vo.TerminalId;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
-import com.warehouse.routetracker.domain.vo.identifier.OperatorId;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.SupplierId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 
@@ -18,7 +18,7 @@ public class RouteLogRecordDetail {
     private TerminalId terminalId;
     private String version;
     private UserId userId;
-    private OperatorId operatorId;
+    private TenantId tenantId;
     private SupplierId supplierId;
     private DepartmentId departmentId;
     private ShipmentStatus shipmentStatus;
@@ -32,7 +32,7 @@ public class RouteLogRecordDetail {
                                 final TerminalId terminalId,
                                 final String version,
                                 final UserId userId,
-                                final OperatorId operatorId,
+                                final TenantId tenantId,
                                 final SupplierId supplierId,
                                 final DepartmentId departmentId,
                                 final ShipmentStatus shipmentStatus,
@@ -45,7 +45,7 @@ public class RouteLogRecordDetail {
         this.terminalId = terminalId;
         this.version = version;
         this.userId = userId;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.supplierId = supplierId;
         this.departmentId = departmentId;
         this.shipmentStatus = shipmentStatus;
@@ -130,8 +130,8 @@ public class RouteLogRecordDetail {
         return userId;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public SupplierId getSupplierId() {
@@ -182,8 +182,8 @@ public class RouteLogRecordDetail {
         this.userId = userId;
     }
 
-    public void setOperatorId(final OperatorId operatorId) {
-        this.operatorId = operatorId;
+    public void setTenantId(final TenantId tenantId) {
+        this.tenantId = tenantId;
     }
 
     public void setSupplierId(final SupplierId supplierId) {
@@ -227,7 +227,7 @@ public class RouteLogRecordDetail {
                 && Objects.equals(terminalId, other.terminalId)
                 && Objects.equals(version, other.version)
                 && Objects.equals(userId, other.userId)
-                && Objects.equals(operatorId, other.operatorId)
+                && Objects.equals(tenantId, other.tenantId)
                 && Objects.equals(supplierId, other.supplierId)
                 && Objects.equals(departmentId, other.departmentId)
                 && Objects.equals(shipmentStatus, other.shipmentStatus)
@@ -239,7 +239,7 @@ public class RouteLogRecordDetail {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, eventId, terminalId, version, userId, operatorId, supplierId, departmentId, shipmentStatus, description, timestamp, processType, request);
+        return Objects.hash(id, eventId, terminalId, version, userId, tenantId, supplierId, departmentId, shipmentStatus, description, timestamp, processType, request);
     }
 
     public static class RouteLogRecordDetailBuilder {
@@ -249,7 +249,7 @@ public class RouteLogRecordDetail {
         private TerminalId terminalId;
         private String version;
         private UserId userId;
-        private OperatorId operatorId;
+        private TenantId tenantId;
         private SupplierId supplierId;
         private DepartmentId departmentId;
         private ShipmentStatus shipmentStatus;
@@ -286,8 +286,8 @@ public class RouteLogRecordDetail {
             return this;
         }
 
-        public RouteLogRecordDetailBuilder operatorId(final OperatorId operatorId) {
-            this.operatorId = operatorId;
+        public RouteLogRecordDetailBuilder tenantId(final TenantId tenantId) {
+            this.tenantId = tenantId;
             return this;
         }
 
@@ -327,7 +327,7 @@ public class RouteLogRecordDetail {
         }
 
         public RouteLogRecordDetail build() {
-            return new RouteLogRecordDetail(id, eventId, terminalId, version, userId, operatorId, supplierId, departmentId, shipmentStatus, description, timestamp, processType, request);
+            return new RouteLogRecordDetail(id, eventId, terminalId, version, userId, tenantId, supplierId, departmentId, shipmentStatus, description, timestamp, processType, request);
         }
     }
 }

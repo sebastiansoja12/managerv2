@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.process.application.port.primary.query.FindProcessLogsQuery;
 import com.warehouse.process.application.port.primary.result.ProcessLogPage;
 import com.warehouse.process.application.port.secondary.ProcessReadModelRepository;
@@ -24,12 +24,12 @@ public class ProcessReadModelRepositoryImpl implements ProcessReadModelRepositor
 
     private static final String USER_ID = "deviceInformation.userId.value";
 
-    private final OperatorFilteredRepository<ProcessLogReadEntity> processLogs;
-    private final OperatorFilteredRepository<CommunicationLogReadEntity> communicationLogs;
+    private final TenantFilteredRepository<ProcessLogReadEntity> processLogs;
+    private final TenantFilteredRepository<CommunicationLogReadEntity> communicationLogs;
     private final ProcessLogEntityMapper mapper;
 
-    public ProcessReadModelRepositoryImpl(final OperatorFilteredRepository<ProcessLogReadEntity> processLogs,
-                                          final OperatorFilteredRepository<CommunicationLogReadEntity> communicationLogs,
+    public ProcessReadModelRepositoryImpl(final TenantFilteredRepository<ProcessLogReadEntity> processLogs,
+                                          final TenantFilteredRepository<CommunicationLogReadEntity> communicationLogs,
                                           final ProcessLogEntityMapper mapper) {
         this.processLogs = processLogs;
         this.communicationLogs = communicationLogs;

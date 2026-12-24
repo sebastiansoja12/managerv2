@@ -1,7 +1,7 @@
 package com.warehouse.returning.application.port.secondary;
 
 import com.warehouse.returning.domain.vo.ReturnRequestShipment;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import java.util.Optional;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -13,7 +13,7 @@ public interface ShipmentServicePort {
 
     ReturnableShipment getShipment(final TrackingNumber trackingNumber);
 
-    Optional<ReturnRequestShipment> findForReturnRequest(final OperatorId operatorId,
+    Optional<ReturnRequestShipment> findForReturnRequest(final TenantId tenantId,
                                                          final TrackingNumber trackingNumber);
 
     void markReturned(final ShipmentId shipmentId);

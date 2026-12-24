@@ -1,7 +1,7 @@
 package com.warehouse.onboarding.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.onboarding.domain.enumeration.TutorialStatus;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CollectionTable;
@@ -21,7 +21,7 @@ import java.util.List;
 
 @Entity(name = "onboarding.UserOnboardingEntity")
 @Table(name = "user_onboarding")
-public class UserOnboardingEntity extends BelongsToOperator {
+public class UserOnboardingEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "user_id", nullable = false))

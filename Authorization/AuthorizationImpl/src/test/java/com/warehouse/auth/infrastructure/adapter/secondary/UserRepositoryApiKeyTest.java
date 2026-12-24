@@ -3,8 +3,8 @@ package com.warehouse.auth.infrastructure.adapter.secondary;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.UserEntity;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
 import com.warehouse.mcpkey.McpAccessFixture;
 import com.warehouse.mcpkey.McpKeyFixture;
@@ -24,8 +24,8 @@ import static org.mockito.Mockito.when;
 @SuppressWarnings("unchecked")
 class UserRepositoryApiKeyTest {
 
-    private final OperatorFilteredRepository<UserEntity> scoped = mock(OperatorFilteredRepository.class);
-    private final NoOperatorContextRepository<UserEntity> noContext = mock(NoOperatorContextRepository.class);
+    private final TenantFilteredRepository<UserEntity> scoped = mock(TenantFilteredRepository.class);
+    private final NoTenantContextRepository<UserEntity> noContext = mock(NoTenantContextRepository.class);
     private final Criteria<UserEntity> criteria = mock(Criteria.class, RETURNS_SELF);
     private final CredentialCipher cipher = new CredentialCipher("api-key-test-encryption-key");
     private final UserRepositoryImpl repository = new UserRepositoryImpl(scoped, noContext, cipher);
@@ -33,7 +33,7 @@ class UserRepositoryApiKeyTest {
     @Test
     void shouldEncryptApiKeyAndPreserveItWhenUserProfileChanges() {
         final OrganizationUser user = McpAccessFixture.user(McpKeyFixture.OWNER_ID, OrganizationUser.Role.USER,
-                McpKeyFixture.OPERATOR_ID, new DepartmentId(1L));
+                McpKeyFixture.TENANT_ID, new DepartmentId(1L));
         user.issueApiKey("auth-hash", Instant.now());
 
         repository.saveApiKey(user, "raw-api-secret");
@@ -58,7 +58,7 @@ class UserRepositoryApiKeyTest {
     @Test
     void shouldClearEncryptedKeyWhenAuthenticationKeyIsRemoved() {
         final OrganizationUser user = McpAccessFixture.user(McpKeyFixture.OWNER_ID, OrganizationUser.Role.USER,
-                McpKeyFixture.OPERATOR_ID, new DepartmentId(1L));
+                McpKeyFixture.TENANT_ID, new DepartmentId(1L));
         final UserEntity stored = UserEntity.builder().apiKey("auth-hash").encryptedApiKey(cipher.encrypt("raw-api-secret")).build();
         when(scoped.createCriteria(UserEntity.class)).thenReturn(criteria);
         when(criteria.one()).thenReturn(Optional.of(stored));

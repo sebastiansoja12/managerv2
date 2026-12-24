@@ -1,7 +1,7 @@
 package com.warehouse.mail.infrastructure.adapter.primary.kafka;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.mail.application.port.primary.MailPort;
 import com.warehouse.mail.domain.model.MailMessage;
 import com.warehouse.mail.domain.model.MailRequest;
@@ -30,12 +30,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MailKafkaListenerTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(3L);
+    private static final TenantId TENANT_ID = TenantId.of(3L);
 
     private final RecordingMailPort mailPort = new RecordingMailPort();
-    private final Map<OperatorId, ShipmentNotificationPolicy> policies = new HashMap<>();
+    private final Map<TenantId, ShipmentNotificationPolicy> policies = new HashMap<>();
     private final MailKafkaListener listener = new MailKafkaListener(mailPort, shipmentMailRequestMapper(),
-            operatorId -> policies.getOrDefault(operatorId, ShipmentNotificationPolicy.unrestricted()));
+            tenantId -> policies.getOrDefault(tenantId, ShipmentNotificationPolicy.unrestricted()));
     private final ShipmentEventData shipment = shipment(ShipmentStatus.SENT,
             party("Jan", "jan@example.com", "PL"), party("Anna", "anna@example.com", "PL"));
 
@@ -80,30 +80,30 @@ class MailKafkaListenerTest {
     }
 
     @Test
-    void shouldSkipRecipientMailsDisabledByOperatorConfiguration() {
-        policies.put(OPERATOR_ID, new ShipmentNotificationPolicy(false, false, false));
+    void shouldSkipRecipientMailsDisabledByTenantConfiguration() {
+        policies.put(TENANT_ID, new ShipmentNotificationPolicy(false, false, false));
 
-        listener.handle(operatorEvent(new ShipmentCreatedIntegrationEvent(shipment, null)));
-        listener.handle(operatorEvent(new ShipmentOutForDeliveryIntegrationEvent(shipment)));
-        listener.handle(operatorEvent(new ShipmentDeliveredIntegrationEvent(shipment)));
+        listener.handle(tenantEvent(new ShipmentCreatedIntegrationEvent(shipment, null)));
+        listener.handle(tenantEvent(new ShipmentOutForDeliveryIntegrationEvent(shipment)));
+        listener.handle(tenantEvent(new ShipmentDeliveredIntegrationEvent(shipment)));
 
         assertEquals(List.of("shipment.created.sender", "shipment.out-for-delivery.sender",
                 "shipment.delivered.sender"), mailPort.templateKeys());
     }
 
     @Test
-    void shouldApplyOperatorConfigurationPerMilestone() {
-        policies.put(OPERATOR_ID, new ShipmentNotificationPolicy(false, true, false));
+    void shouldApplyTenantConfigurationPerMilestone() {
+        policies.put(TENANT_ID, new ShipmentNotificationPolicy(false, true, false));
 
-        listener.handle(operatorEvent(new ShipmentCreatedIntegrationEvent(shipment, null)));
-        listener.handle(operatorEvent(new ShipmentOutForDeliveryIntegrationEvent(shipment)));
+        listener.handle(tenantEvent(new ShipmentCreatedIntegrationEvent(shipment, null)));
+        listener.handle(tenantEvent(new ShipmentOutForDeliveryIntegrationEvent(shipment)));
 
         assertEquals(List.of("shipment.created.sender", "shipment.out-for-delivery.sender",
                 "shipment.out-for-delivery.recipient"), mailPort.templateKeys());
     }
 
-    private static <T extends ShipmentChangedIntegrationEvent> T operatorEvent(final T event) {
-        event.assignOperatorId(OPERATOR_ID);
+    private static <T extends ShipmentChangedIntegrationEvent> T tenantEvent(final T event) {
+        event.assignTenantId(TENANT_ID);
         return event;
     }
 

@@ -24,7 +24,7 @@ public abstract class UserToEntityMapper {
                 .createdAt(user.createdAt())
                 .updatedAt(user.updatedAt())
                 .build();
-        entity.assignOperator(user.operatorId());
+        entity.assignTenant(user.tenantId());
         return entity;
     }
 }

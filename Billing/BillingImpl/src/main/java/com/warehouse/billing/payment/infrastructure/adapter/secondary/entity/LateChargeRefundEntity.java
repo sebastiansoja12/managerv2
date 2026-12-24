@@ -2,7 +2,7 @@ package com.warehouse.billing.payment.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.billing.payment.domain.enumeration.LateChargeRefundStatus;
 import com.warehouse.commonassets.identificator.PaymentId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.commonassets.model.Money;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
@@ -18,7 +18,7 @@ import java.time.Instant;
 
 @Entity(name = "billing.LateChargeRefundEntity")
 @Table(name = "payment_late_refunds")
-public class LateChargeRefundEntity extends BelongsToOperator {
+public class LateChargeRefundEntity extends BelongsToTenant {
 
     @Id
     @Column(name = "session_id")

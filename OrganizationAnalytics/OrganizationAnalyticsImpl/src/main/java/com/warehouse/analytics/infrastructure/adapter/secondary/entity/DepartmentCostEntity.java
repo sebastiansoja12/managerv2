@@ -5,7 +5,7 @@ import com.warehouse.commonassets.enumeration.Currency;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentCostId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -21,7 +21,7 @@ import java.time.LocalDate;
 
 @Entity(name = "analytics.DepartmentCostEntity")
 @Table(name = "department_cost")
-public class DepartmentCostEntity extends BelongsToOperator {
+public class DepartmentCostEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id"))

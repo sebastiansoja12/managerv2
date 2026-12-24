@@ -102,7 +102,7 @@ class ShipmentPricingServiceAdapterTest {
     @Test
     void shouldReturnNotPriceableWhenPriceListIsMissing() {
         when(this.priceQuoteApiService.quote(any(PriceQuoteRequestDto.class)))
-                .thenThrow(new PriceListNotFoundApiException("Price list not found for the current operator"));
+                .thenThrow(new PriceListNotFoundApiException("Price list not found for the current tenant"));
 
         final Result<PricedShipment, ErrorCode> result = this.adapter.quote(defaultCommand(),
                 ShipmentServiceLevel.STANDARD);

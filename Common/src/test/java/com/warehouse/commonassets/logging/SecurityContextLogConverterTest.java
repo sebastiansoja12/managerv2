@@ -7,8 +7,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 import ch.qos.logback.classic.spi.LoggingEvent;
@@ -17,11 +17,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class SecurityContextLogConverterTest {
 
-    private final OperatorLogConverter operatorConverter = new OperatorLogConverter();
+    private final TenantLogConverter tenantConverter = new TenantLogConverter();
 
     private final UserLogConverter userConverter = new UserLogConverter();
 
-    private final OperatorContext operatorContext = new OperatorContext();
+    private final TenantContext tenantContext = new TenantContext();
 
     @AfterEach
     void tearDown() {
@@ -29,19 +29,19 @@ class SecurityContextLogConverterTest {
     }
 
     @Test
-    void shouldResolveOperatorFromRunAs() {
-        final LoggingEvent event = event(Map.of("operator", "5", "user", "50"));
+    void shouldResolveTenantFromRunAs() {
+        final LoggingEvent event = event(Map.of("tenant", "5", "user", "50"));
 
-        final String operator = operatorContext.runAs(new OperatorId(1L), () -> operatorConverter.convert(event));
-        final String user = operatorContext.runAs(new OperatorId(1L), () -> userConverter.convert(event));
+        final String tenant = tenantContext.runAs(new TenantId(1L), () -> tenantConverter.convert(event));
+        final String user = tenantContext.runAs(new TenantId(1L), () -> userConverter.convert(event));
 
-        assertThat(operator).isEqualTo("1");
+        assertThat(tenant).isEqualTo("1");
         assertThat(user).isEqualTo("N/A");
     }
 
     @Test
     void shouldResolveUserFromRunAs() {
-        final String user = operatorContext.runAs(new OperatorId(1L), new UserId(10L),
+        final String user = tenantContext.runAs(new TenantId(1L), new UserId(10L),
                 () -> userConverter.convert(event(Collections.emptyMap())));
 
         assertThat(user).isEqualTo("10");
@@ -49,7 +49,7 @@ class SecurityContextLogConverterTest {
 
     @Test
     void shouldFallBackToMdcWithoutAuthentication() {
-        assertThat(operatorConverter.convert(event(Map.of("operator", "PLATFORM")))).isEqualTo("PLATFORM");
+        assertThat(tenantConverter.convert(event(Map.of("tenant", "PLATFORM")))).isEqualTo("PLATFORM");
         assertThat(userConverter.convert(event(Collections.emptyMap()))).isEqualTo("N/A");
     }
 

@@ -24,7 +24,7 @@ class ReturnReadModelMapperTest {
                 () -> assertEquals(new ShipmentId(789L), mapped.getReturnShipmentId()),
                 () -> assertEquals(ReturnStatus.PROCESSING, mapped.getReturnStatus()),
                 () -> assertEquals(snapshot.assignedDepartmentId(), mapped.getAssignedDepartmentId()),
-                () -> assertEquals(snapshot.operatorId(), mapped.getOperatorId()),
+                () -> assertEquals(snapshot.tenantId(), mapped.getTenantId()),
                 () -> assertEquals(snapshot.reasonCode(), mapped.getReasonCode()),
                 () -> assertEquals(snapshot.updatedAt(), mapped.getUpdatedAt())
         );
@@ -35,6 +35,6 @@ class ReturnReadModelMapperTest {
         return new ReturnPackageSnapshot(snapshot.returnPackageId(), snapshot.shipmentId(), returnShipmentId,
                 snapshot.reason(), snapshot.returnStatus(), snapshot.returnToken(), snapshot.assignedDepartmentId(),
                 snapshot.returnedDepartmentId(), snapshot.assignedTo(), snapshot.processedBy(), snapshot.reasonCode(),
-                snapshot.operatorId(), snapshot.createdAt(), snapshot.updatedAt());
+                snapshot.tenantId(), snapshot.createdAt(), snapshot.updatedAt());
     }
 }

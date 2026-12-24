@@ -10,18 +10,18 @@ import com.warehouse.billing.invoice.infrastructure.adapter.secondary.mapper.Inv
 import com.warehouse.commonassets.identificator.InvoiceId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.util.List;
 import java.util.Optional;
 
 public class InvoiceRepositoryImpl implements InvoiceRepository {
 
-    private final OperatorFilteredRepository<InvoiceEntity> repository;
+    private final TenantFilteredRepository<InvoiceEntity> repository;
 
     private final InvoicePersistenceMapper persistenceMapper;
 
-    public InvoiceRepositoryImpl(final OperatorFilteredRepository<InvoiceEntity> repository,
+    public InvoiceRepositoryImpl(final TenantFilteredRepository<InvoiceEntity> repository,
                                  final InvoicePersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.persistenceMapper = persistenceMapper;

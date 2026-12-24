@@ -40,8 +40,8 @@ public final class EndpointScopes {
 
     private static final List<String> PLATFORM_OWNER_PATTERNS = List.of(
             "/platform/**",
-            "/operators",
-            "/operators/**",
+            "/tenants",
+            "/tenants/**",
             "/admin/async-jobs/**"
     );
 
@@ -62,8 +62,8 @@ public final class EndpointScopes {
             "POST /devices/current-user/sessions",
             "DELETE /devices/current-user/sessions",
             "POST /devices/current-user/pairing-codes",
-            "GET /operator-configurations",
-            "GET /operator-configurations/**",
+            "GET /tenant-configurations",
+            "GET /tenant-configurations/**",
             "POST /billing/dev/fake-gateway/**"
     );
 

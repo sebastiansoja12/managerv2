@@ -8,17 +8,17 @@ import com.warehouse.auditlog.domain.vo.AuditLogEventId;
 import com.warehouse.auditlog.infrastructure.adapter.secondary.entity.AuditLogEntryEntity;
 import com.warehouse.auditlog.infrastructure.adapter.secondary.mapper.AuditLogEntryPersistenceMapper;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.util.List;
 
 public class AuditLogEntryRepositoryImpl implements AuditLogEntryRepository {
 
-    private final OperatorFilteredRepository<AuditLogEntryEntity> repository;
+    private final TenantFilteredRepository<AuditLogEntryEntity> repository;
 
     private final AuditLogEntryPersistenceMapper persistenceMapper;
 
-    public AuditLogEntryRepositoryImpl(final OperatorFilteredRepository<AuditLogEntryEntity> repository,
+    public AuditLogEntryRepositoryImpl(final TenantFilteredRepository<AuditLogEntryEntity> repository,
                                        final AuditLogEntryPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.persistenceMapper = persistenceMapper;

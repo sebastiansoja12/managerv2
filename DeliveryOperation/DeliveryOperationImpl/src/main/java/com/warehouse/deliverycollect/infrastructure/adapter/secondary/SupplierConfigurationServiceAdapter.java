@@ -8,8 +8,8 @@ import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.deliverycollect.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliverycollect.domain.vo.PickupRequirements;
 import com.warehouse.deliverycollect.infrastructure.adapter.secondary.api.SupplierConfigurationRequestDto;
@@ -24,26 +24,26 @@ public class SupplierConfigurationServiceAdapter implements SupplierConfiguratio
 
     private final SupplierConfigurationApiService supplierConfigurationApiService;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final ProcessHubEventPublisher processHubEventPublisher;
 
     private final ObjectConvertToStringService objectConvertToStringService;
 
     public SupplierConfigurationServiceAdapter(final SupplierConfigurationApiService supplierConfigurationApiService,
-                                               final OperatorContextProvider operatorContextProvider,
+                                               final TenantContextProvider tenantContextProvider,
                                                final ProcessHubEventPublisher processHubEventPublisher,
                                                final ObjectConvertToStringService objectConvertToStringService) {
         this.supplierConfigurationApiService = supplierConfigurationApiService;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.processHubEventPublisher = processHubEventPublisher;
         this.objectConvertToStringService = objectConvertToStringService;
     }
 
     @Override
     public PickupRequirements findPickupRequirements(final ProcessId processId) {
-        return operatorContextProvider.currentContext()
-                .map(OperatorDetails::userId)
+        return tenantContextProvider.currentContext()
+                .map(TenantDetails::userId)
                 .flatMap(userId -> findConfiguration(processId, userId))
                 .map(configuration -> new PickupRequirements(
                         configuration.isEnabled(SupplierSetting.REQUIRE_PICKUP_SCAN),

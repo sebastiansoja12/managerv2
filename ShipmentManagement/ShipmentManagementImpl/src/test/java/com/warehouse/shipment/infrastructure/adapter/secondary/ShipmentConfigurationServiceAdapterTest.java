@@ -5,7 +5,7 @@ import static org.mockito.Mockito.when;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.DefaultShipmentStatusDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentWorkflowConfigurationDto;
@@ -14,8 +14,8 @@ import com.warehouse.organisationstructure.api.dto.TrackingNumberPrefixModeDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
 import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
 import com.warehouse.shipment.application.port.secondary.CurrentDepartmentCodePort;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
-import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.OperatorShipmentConfigurationMapper;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
+import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.TenantShipmentConfigurationMapper;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -27,14 +27,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class ShipmentConfigurationServiceAdapterTest {
 
     @Mock
-    private OperatorConfigurationApiService operatorConfigurationApiService;
+    private TenantConfigurationApiService tenantConfigurationApiService;
 
     @Mock
     private CurrentDepartmentCodePort currentDepartmentCodePort;
 
     @Test
-    void shouldGetCurrentOperatorShipmentConfiguration() {
-        when(operatorConfigurationApiService.getCurrentShipmentConfiguration())
+    void shouldGetCurrentTenantShipmentConfiguration() {
+        when(tenantConfigurationApiService.getCurrentShipmentConfiguration())
                 .thenReturn(new ShipmentConfigurationDto(
                         null,
                         null,
@@ -53,19 +53,19 @@ class ShipmentConfigurationServiceAdapterTest {
                 ));
 
         final ShipmentConfigurationServiceAdapter adapter = new ShipmentConfigurationServiceAdapter(
-                operatorConfigurationApiService,
-                new OperatorShipmentConfigurationMapper(),
+                tenantConfigurationApiService,
+                new TenantShipmentConfigurationMapper(),
                 currentDepartmentCodePort
         );
 
-        final OperatorShipmentConfiguration configuration = adapter.getCurrentOperatorShipmentConfiguration();
+        final TenantShipmentConfiguration configuration = adapter.getCurrentTenantShipmentConfiguration();
 
         assertThat(configuration.workflowSettings().defaultStatus()).isEqualTo(ShipmentStatus.PREPARED);
     }
 
     @Test
     void shouldSupplyCurrentDepartmentCodeToDepartmentBasedTrackingRule() {
-        when(operatorConfigurationApiService.getCurrentShipmentConfiguration())
+        when(tenantConfigurationApiService.getCurrentShipmentConfiguration())
                 .thenReturn(new ShipmentConfigurationDto(
                         null,
                         null,
@@ -85,12 +85,12 @@ class ShipmentConfigurationServiceAdapterTest {
                 ));
         when(currentDepartmentCodePort.currentDepartmentCode()).thenReturn(Optional.of(new DepartmentCode("PO1")));
         final ShipmentConfigurationServiceAdapter adapter = new ShipmentConfigurationServiceAdapter(
-                operatorConfigurationApiService,
-                new OperatorShipmentConfigurationMapper(),
+                tenantConfigurationApiService,
+                new TenantShipmentConfigurationMapper(),
                 currentDepartmentCodePort
         );
 
-        final OperatorShipmentConfiguration configuration = adapter.getCurrentOperatorShipmentConfiguration();
+        final TenantShipmentConfiguration configuration = adapter.getCurrentTenantShipmentConfiguration();
 
         assertThat(configuration.trackingNumberRule().key()).isEqualTo("PO1");
     }

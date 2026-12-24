@@ -3,7 +3,7 @@ package com.warehouse.returning.infrastructure.adapter.secondary.entity;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 
 @Entity(name = "returning.ReturnConsumedEventEntity")
 @Table(name = "return_consumed_event")
-public class ReturnConsumedEventEntity extends BelongsToOperator {
+public class ReturnConsumedEventEntity extends BelongsToTenant {
 
     @Id
     @Column(name = "event_id", nullable = false)

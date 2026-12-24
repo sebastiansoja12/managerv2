@@ -1,8 +1,8 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary.entity;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -14,7 +14,7 @@ import java.util.UUID;
 
 @Entity(name = "shipment.ShipmentDocumentLinkEntity")
 @Table(name = "shipment_document")
-public class ShipmentDocumentLinkEntity extends BelongsToOperator {
+public class ShipmentDocumentLinkEntity extends BelongsToTenant {
 
     @Id
     @Column(name = "shipment_document_id", nullable = false)
@@ -31,10 +31,10 @@ public class ShipmentDocumentLinkEntity extends BelongsToOperator {
     }
 
     public ShipmentDocumentLinkEntity(final UUID shipmentDocumentId, final ShipmentId shipmentId,
-                                      final UUID documentId, final OperatorId operatorId) {
+                                      final UUID documentId, final TenantId tenantId) {
         this.shipmentDocumentId = shipmentDocumentId;
         this.shipmentId = shipmentId;
         this.documentId = documentId;
-        assignOperator(operatorId);
+        assignTenant(tenantId);
     }
 }

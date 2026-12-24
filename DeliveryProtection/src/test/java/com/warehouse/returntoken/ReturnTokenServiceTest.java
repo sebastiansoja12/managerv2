@@ -6,7 +6,7 @@ import static com.warehouse.returntoken.ReturnTokenFixture.DEPARTMENT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.LIFETIME;
 import static com.warehouse.returntoken.ReturnTokenFixture.MAX_FAILED_ATTEMPTS;
 import static com.warehouse.returntoken.ReturnTokenFixture.NOW;
-import static com.warehouse.returntoken.ReturnTokenFixture.OPERATOR_ID;
+import static com.warehouse.returntoken.ReturnTokenFixture.TENANT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.OTHER_CODE;
 import static com.warehouse.returntoken.ReturnTokenFixture.OTHER_SHIPMENT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.SHIPMENT_ID;
@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
 import com.warehouse.deliveryprotection.identificator.DeviceId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.returntoken.application.port.primary.command.IssueReturnTokenCommand;
@@ -96,7 +96,7 @@ class ReturnTokenServiceTest {
         returnTokenRepository.createOrUpdate(ReturnTokenFixture.issued(OTHER_SHIPMENT_ID, CODE, NOW.plusSeconds(60)));
 
         final ReturnPackageResponse response = service.sign(
-                new ReturnPackageRequest(SHIPMENT_ID, DEPARTMENT_ID, DeliveryStatus.RETURN, false), OPERATOR_ID,
+                new ReturnPackageRequest(SHIPMENT_ID, DEPARTMENT_ID, DeliveryStatus.RETURN, false), TENANT_ID,
                 USER_ID);
 
         assertThat(response.returnToken().getTokenDigest()).isEqualTo(CODE_HASHER.hash(OTHER_CODE));
@@ -123,7 +123,7 @@ class ReturnTokenServiceTest {
     void shouldReturnActiveTokenForShipment() {
         final ReturnPackageResponse signed = sign();
 
-        final ReturnToken returnToken = returnTokenService.findByShipmentId(SHIPMENT_ID, OPERATOR_ID);
+        final ReturnToken returnToken = returnTokenService.findByShipmentId(SHIPMENT_ID, TENANT_ID);
 
         assertThat(returnToken.getReturnTokenId()).isEqualTo(signed.returnToken().getReturnTokenId());
         assertThat(returnToken.getExpiresAt()).isEqualTo(NOW.plus(LIFETIME));
@@ -131,7 +131,7 @@ class ReturnTokenServiceTest {
 
     @Test
     void shouldThrowWhenShipmentHasNoActiveToken() {
-        assertThatThrownBy(() -> returnTokenService.findByShipmentId(SHIPMENT_ID, OPERATOR_ID))
+        assertThatThrownBy(() -> returnTokenService.findByShipmentId(SHIPMENT_ID, TENANT_ID))
                 .isInstanceOf(ReturnTokenNotFoundException.class);
     }
 
@@ -139,17 +139,17 @@ class ReturnTokenServiceTest {
     void shouldBeValidForIssuedToken() {
         returnTokenRepository.createOrUpdate(ReturnTokenFixture.issued());
 
-        final ReturnTokenVerification verification = returnTokenService.verify(command(CODE, OPERATOR_ID));
+        final ReturnTokenVerification verification = returnTokenService.verify(command(CODE, TENANT_ID));
 
         assertThat(verification).isEqualTo(ReturnTokenVerification.VALID);
     }
 
     @Test
-    void shouldBeInvalidWhenTokenBelongsToAnotherOperator() {
+    void shouldBeInvalidWhenTokenBelongsToAnotherTenant() {
         returnTokenRepository.createOrUpdate(ReturnTokenFixture.issued());
 
         final ReturnTokenVerification verification = returnTokenService.verify(
-                command(CODE, new OperatorId(99L)));
+                command(CODE, new TenantId(99L)));
 
         assertThat(verification).isEqualTo(ReturnTokenVerification.INVALID);
     }
@@ -159,7 +159,7 @@ class ReturnTokenServiceTest {
         final ReturnToken returnToken = ReturnTokenFixture.issued();
         returnTokenRepository.createOrUpdate(returnToken);
 
-        final ReturnTokenVerification verification = returnTokenService.verify(command(OTHER_CODE, OPERATOR_ID));
+        final ReturnTokenVerification verification = returnTokenService.verify(command(OTHER_CODE, TENANT_ID));
 
         assertThat(verification).isEqualTo(ReturnTokenVerification.INVALID);
         assertThat(returnToken.getFailedAttempts()).isEqualTo(1);
@@ -172,11 +172,11 @@ class ReturnTokenServiceTest {
         returnTokenRepository.createOrUpdate(returnToken);
 
         for (int attempt = 0; attempt < MAX_FAILED_ATTEMPTS; attempt++) {
-            returnTokenService.verify(command(OTHER_CODE, OPERATOR_ID));
+            returnTokenService.verify(command(OTHER_CODE, TENANT_ID));
         }
 
         assertThat(returnToken.getStatus()).isEqualTo(ReturnTokenStatus.LOCKED);
-        assertThat(returnTokenService.verify(command(CODE, OPERATOR_ID))).isEqualTo(ReturnTokenVerification.LOCKED);
+        assertThat(returnTokenService.verify(command(CODE, TENANT_ID))).isEqualTo(ReturnTokenVerification.LOCKED);
         assertThat(publishedEventTypes()).containsExactly(ReturnTokenLocked.class);
     }
 
@@ -185,11 +185,11 @@ class ReturnTokenServiceTest {
         final ReturnToken returnToken = ReturnTokenFixture.issued();
         returnTokenRepository.createOrUpdate(returnToken);
 
-        returnTokenService.redeem(command(CODE, OPERATOR_ID));
+        returnTokenService.redeem(command(CODE, TENANT_ID));
 
         assertThat(returnToken.getStatus()).isEqualTo(ReturnTokenStatus.CONSUMED);
         assertThat(returnToken.getRedeemedBy()).isEqualTo(USER_ID);
-        assertThat(returnTokenService.verify(command(CODE, OPERATOR_ID))).isEqualTo(ReturnTokenVerification.CONSUMED);
+        assertThat(returnTokenService.verify(command(CODE, TENANT_ID))).isEqualTo(ReturnTokenVerification.CONSUMED);
         assertThat(publishedEventTypes()).containsExactly(ReturnTokenRedeemed.class, ReturnAuthorized.class);
     }
 
@@ -198,7 +198,7 @@ class ReturnTokenServiceTest {
         final ReturnToken returnToken = ReturnTokenFixture.issued();
         returnTokenRepository.createOrUpdate(returnToken);
 
-        final ReturnTokenCodeCommand wrongCodeCommand = command(OTHER_CODE, OPERATOR_ID);
+        final ReturnTokenCodeCommand wrongCodeCommand = command(OTHER_CODE, TENANT_ID);
 
         assertThatThrownBy(() -> returnTokenService.redeem(wrongCodeCommand))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
@@ -208,7 +208,7 @@ class ReturnTokenServiceTest {
 
     @Test
     void shouldRejectRedemptionWhenShipmentHasNoToken() {
-        final ReturnTokenCodeCommand command = command(CODE, OPERATOR_ID);
+        final ReturnTokenCodeCommand command = command(CODE, TENANT_ID);
 
         assertThatThrownBy(() -> returnTokenService.redeem(command))
                 .isInstanceOf(ReturnTokenRedemptionException.class)
@@ -220,7 +220,7 @@ class ReturnTokenServiceTest {
     void shouldIssueCodeForEveryRequestedReturn() {
         final List<ReturnPackageResponse> responses = returnTokenService.issueAll(new IssueReturnTokensCommand(List.of(
                 new IssueReturnTokenCommand(SHIPMENT_ID, DEPARTMENT_ID),
-                new IssueReturnTokenCommand(OTHER_SHIPMENT_ID, DEPARTMENT_ID)), OPERATOR_ID, USER_ID));
+                new IssueReturnTokenCommand(OTHER_SHIPMENT_ID, DEPARTMENT_ID)), TENANT_ID, USER_ID));
 
         assertThat(responses).extracting(ReturnPackageResponse::shipmentId)
                 .containsExactly(SHIPMENT_ID, OTHER_SHIPMENT_ID);
@@ -235,7 +235,7 @@ class ReturnTokenServiceTest {
         publishedEvents.clear();
 
         returnTokenService.revokeAll(new RevokeReturnTokensCommand(List.of(SHIPMENT_ID, OTHER_SHIPMENT_ID),
-                OPERATOR_ID, USER_ID));
+                TENANT_ID, USER_ID));
 
         assertThat(signed.returnToken().getStatus()).isEqualTo(ReturnTokenStatus.REVOKED);
         assertThat(signed.returnToken().getRevocationReason()).isEqualTo(RevocationReason.COMPENSATED);
@@ -245,7 +245,7 @@ class ReturnTokenServiceTest {
     @Test
     void shouldIgnoreRepeatedCompensation() {
         sign();
-        final RevokeReturnTokensCommand command = new RevokeReturnTokensCommand(List.of(SHIPMENT_ID), OPERATOR_ID,
+        final RevokeReturnTokensCommand command = new RevokeReturnTokensCommand(List.of(SHIPMENT_ID), TENANT_ID,
                 USER_ID);
         returnTokenService.revokeAll(command);
         publishedEvents.clear();
@@ -280,7 +280,7 @@ class ReturnTokenServiceTest {
         assertThat(lookup.outcome()).isEqualTo(ReturnTokenLookupOutcome.NOT_FOUND);
         assertThat(lookup.shipmentId()).isNull();
         assertThat(lookupFailureRepository.all()).containsExactly(
-                new InMemoryReturnTokenLookupFailureRepository.Failure(USER_ID, DEVICE_ID, OPERATOR_ID, NOW));
+                new InMemoryReturnTokenLookupFailureRepository.Failure(USER_ID, DEVICE_ID, TENANT_ID, NOW));
     }
 
     @Test
@@ -301,7 +301,7 @@ class ReturnTokenServiceTest {
 
         assertThat(lookup.outcome()).isEqualTo(ReturnTokenLookupOutcome.NOT_FOUND);
         assertThat(lookupFailureRepository.all()).containsExactly(
-                new InMemoryReturnTokenLookupFailureRepository.Failure(USER_ID, null, OPERATOR_ID, NOW));
+                new InMemoryReturnTokenLookupFailureRepository.Failure(USER_ID, null, TENANT_ID, NOW));
     }
 
     @Test
@@ -356,7 +356,7 @@ class ReturnTokenServiceTest {
     private void recordFailures(final int count, final UserId userId, final DeviceId deviceId,
                                 final Instant failedAt) {
         for (int index = 0; index < count; index++) {
-            lookupFailureRepository.record(userId, deviceId, OPERATOR_ID, failedAt);
+            lookupFailureRepository.record(userId, deviceId, TENANT_ID, failedAt);
         }
     }
 
@@ -371,12 +371,12 @@ class ReturnTokenServiceTest {
 
     private ReturnTokenLookupCommand lookupCommand(final ReturnTokenCode code, final DepartmentId departmentId,
                                                    final UserId userId, final DeviceId deviceId) {
-        return new ReturnTokenLookupCommand(code, departmentId, OPERATOR_ID, userId, deviceId);
+        return new ReturnTokenLookupCommand(code, departmentId, TENANT_ID, userId, deviceId);
     }
 
     private ReturnPackageResponse sign() {
         return returnTokenService.sign(new ReturnPackageRequest(SHIPMENT_ID, DEPARTMENT_ID, null, false),
-                OPERATOR_ID, USER_ID);
+                TENANT_ID, USER_ID);
     }
 
     private List<Class<?>> publishedEventTypes() {
@@ -385,7 +385,7 @@ class ReturnTokenServiceTest {
                 .toList();
     }
 
-    private ReturnTokenCodeCommand command(final ReturnTokenCode code, final OperatorId operatorId) {
-        return new ReturnTokenCodeCommand(SHIPMENT_ID, code, operatorId, USER_ID);
+    private ReturnTokenCodeCommand command(final ReturnTokenCode code, final TenantId tenantId) {
+        return new ReturnTokenCodeCommand(SHIPMENT_ID, code, tenantId, USER_ID);
     }
 }

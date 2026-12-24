@@ -15,7 +15,7 @@ import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ClientRetu
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestAcceptedResponse;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestCodeRequest;
 import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestConfirmationRequest;
-import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestOperatorResponse;
+import com.warehouse.returning.infrastructure.adapter.primary.api.dto.ReturnRequestTenantResponse;
 import com.warehouse.returning.infrastructure.adapter.primary.mapper.ClientReturnRequestApiMapper;
 
 import jakarta.validation.Valid;
@@ -31,9 +31,9 @@ public class ClientReturnRequestController {
         this.clientReturnRequestPort = clientReturnRequestPort;
     }
 
-    @GetMapping("/operators")
-    public List<ReturnRequestOperatorResponse> operators() {
-        return clientReturnRequestPort.findOperators().stream().map(mapper::map).toList();
+    @GetMapping("/tenants")
+    public List<ReturnRequestTenantResponse> tenants() {
+        return clientReturnRequestPort.findTenants().stream().map(mapper::map).toList();
     }
 
     @PostMapping("/codes")

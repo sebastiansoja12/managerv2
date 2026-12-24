@@ -10,7 +10,7 @@ import com.warehouse.shipment.domain.service.ShipmentFeatureValidationService;
 import com.warehouse.shipment.domain.service.ShipmentStateValidatorService;
 import com.warehouse.shipment.domain.vo.Address;
 import com.warehouse.shipment.domain.vo.Party;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 
 public class ShipmentCreationValidationService {
 
@@ -37,7 +37,7 @@ public class ShipmentCreationValidationService {
     }
 
     public Result<ShipmentCandidate, ErrorCode> validate(final ShipmentCreateCommand command,
-                                                         final OperatorShipmentConfiguration configuration) {
+                                                         final TenantShipmentConfiguration configuration) {
         try {
             return Result.success(validatedShipment(command, configuration));
         } catch (final ShipmentRequestRejectedException exception) {
@@ -46,7 +46,7 @@ public class ShipmentCreationValidationService {
     }
 
     private ShipmentCandidate validatedShipment(final ShipmentCreateCommand command,
-                                                final OperatorShipmentConfiguration configuration) {
+                                                final TenantShipmentConfiguration configuration) {
         checkSenderReference(command, configuration);
         final Party sender = this.shipmentCountryService.assignCountry(
                 command.getSender(), ErrorCode.SENDER_POSTAL_CODE_NOT_FOUND);
@@ -63,7 +63,7 @@ public class ShipmentCreationValidationService {
     }
 
     private void checkSenderReference(final ShipmentCreateCommand command,
-                                      final OperatorShipmentConfiguration configuration) {
+                                      final TenantShipmentConfiguration configuration) {
         rejectOnFailure(configuration.validationRules().validateSenderReference(command.getCustomerReference()));
     }
 

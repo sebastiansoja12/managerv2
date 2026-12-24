@@ -22,7 +22,7 @@ class PalletLoadedKafkaListenerTest {
               "eventType": "pallet.loaded",
               "version": 1,
               "occurredAt": "2026-10-17T10:00:00Z",
-              "operatorId": {"value": 1},
+              "tenantId": {"value": 1},
               "userId": {"value": 2},
               "departmentId": null
             }

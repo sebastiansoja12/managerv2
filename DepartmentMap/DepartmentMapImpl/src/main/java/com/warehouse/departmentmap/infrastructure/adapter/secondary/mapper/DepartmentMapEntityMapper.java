@@ -23,12 +23,12 @@ public final class DepartmentMapEntityMapper {
                 IntStream.range(0, elements.size())
                         .mapToObj(index -> toEntity(departmentMap, elements.get(index), index))
                         .toList());
-        entity.assignOperator(departmentMap.getOperatorId());
+        entity.assignTenant(departmentMap.getTenantId());
         return entity;
     }
 
     public static DepartmentMap toModel(final DepartmentMapEntity entity) {
-        return new DepartmentMap(entity.getDepartmentMapId(), entity.operatorId(), entity.getDepartmentId(),
+        return new DepartmentMap(entity.getDepartmentMapId(), entity.tenantId(), entity.getDepartmentId(),
                 entity.getName(), entity.getWidth(), entity.getHeight(), entity.getGridSize(),
                 entity.getElements().stream().map(DepartmentMapEntityMapper::toModel).toList(),
                 entity.getVersion(), entity.getCreatedAt(), entity.getUpdatedAt());

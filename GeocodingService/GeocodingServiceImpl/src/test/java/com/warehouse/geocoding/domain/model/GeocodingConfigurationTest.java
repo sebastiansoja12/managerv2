@@ -1,7 +1,7 @@
 package com.warehouse.geocoding.domain.model;
 
 import static com.warehouse.geocoding.GeocodingTestFixtures.CONFIGURATION_ID;
-import static com.warehouse.geocoding.GeocodingTestFixtures.OPERATOR_ID;
+import static com.warehouse.geocoding.GeocodingTestFixtures.TENANT_ID;
 import static com.warehouse.geocoding.GeocodingTestFixtures.configuration;
 import static com.warehouse.geocoding.GeocodingTestFixtures.updateCommand;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -93,10 +93,10 @@ class GeocodingConfigurationTest {
     }
 
     @Test
-    void shouldKeepOperatorContextAssignedToConfiguration() {
+    void shouldKeepTenantContextAssignedToConfiguration() {
         final GeocodingConfiguration configuration = configuration();
 
-        assertEquals(OPERATOR_ID, configuration.operatorId());
+        assertEquals(TENANT_ID, configuration.tenantId());
     }
 
     @Test

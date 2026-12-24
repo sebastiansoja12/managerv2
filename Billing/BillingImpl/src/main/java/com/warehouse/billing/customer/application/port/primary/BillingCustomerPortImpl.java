@@ -14,7 +14,7 @@ import com.warehouse.billing.customer.domain.model.BillingCustomer;
 import com.warehouse.billing.customer.domain.service.BillingCustomerFactory;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerAccount;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,10 +54,10 @@ public class BillingCustomerPortImpl implements BillingCustomerPort {
             throw new BillingCustomerException(BillingCustomerException.Reason.DUPLICATE,
                     "Business customer with this tax id already exists");
         }
-        final OperatorId operatorId = this.billingCustomerUserServicePort.currentOperatorId();
+        final TenantId tenantId = this.billingCustomerUserServicePort.currentTenantId();
         final BillingCustomerAccount account = this.billingCustomerUserServicePort.createUser(
-                this.billingCustomerFactory.username(operatorId, command.taxId()), command.details().companyName(),
-                this.billingCustomerFactory.userEmail(operatorId, command.taxId()));
+                this.billingCustomerFactory.username(tenantId, command.taxId()), command.details().companyName(),
+                this.billingCustomerFactory.userEmail(tenantId, command.taxId()));
         final BillingCustomer billingCustomer = this.billingCustomerFactory.create(command.taxId(),
                 command.details(), account, this.clock.instant());
         this.billingCustomerRepository.create(billingCustomer);

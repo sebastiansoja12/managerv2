@@ -30,7 +30,7 @@ import org.springframework.web.client.RestClient;
 import com.warehouse.returning.AuthenticatedCaller;
 import com.warehouse.returning.application.service.ReturnProcessingFixture;
 import com.warehouse.returning.domain.vo.DeviceId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.infrastructure.adapter.secondary.security.CurrentUserService;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnStatus;
@@ -64,7 +64,7 @@ class ReturnTokenServiceAdapterTest {
 
     @BeforeEach
     void setUp() {
-        AuthenticatedCaller.authenticate(new OperatorId(7L));
+        AuthenticatedCaller.authenticate(new TenantId(7L));
     }
 
     @AfterEach

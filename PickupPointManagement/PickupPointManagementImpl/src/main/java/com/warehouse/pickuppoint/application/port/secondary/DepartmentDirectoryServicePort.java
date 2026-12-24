@@ -10,5 +10,5 @@ public interface DepartmentDirectoryServicePort {
 
     Optional<PickupPointDepartment> findById(final DepartmentId departmentId);
 
-    List<PickupPointDepartment> getCurrentOperatorDepartments();
+    List<PickupPointDepartment> getCurrentTenantDepartments();
 }

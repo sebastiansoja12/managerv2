@@ -1,6 +1,6 @@
 package com.warehouse.deliverynetwork.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.deliverynetwork.application.port.secondary.DeliveryNetworkRepository;
 import com.warehouse.deliverynetwork.domain.model.DeliveryNetwork;
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.entity.DeliveryNetworkEntity;
@@ -10,12 +10,12 @@ import java.util.Optional;
 
 public class DeliveryNetworkRepositoryImpl implements DeliveryNetworkRepository {
 
-    private final OperatorFilteredRepository<DeliveryNetworkEntity> repository;
+    private final TenantFilteredRepository<DeliveryNetworkEntity> repository;
 
     private final DeliveryNetworkPersistenceMapper persistenceMapper;
 
     public DeliveryNetworkRepositoryImpl(
-            final OperatorFilteredRepository<DeliveryNetworkEntity> repository,
+            final TenantFilteredRepository<DeliveryNetworkEntity> repository,
             final DeliveryNetworkPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.persistenceMapper = persistenceMapper;

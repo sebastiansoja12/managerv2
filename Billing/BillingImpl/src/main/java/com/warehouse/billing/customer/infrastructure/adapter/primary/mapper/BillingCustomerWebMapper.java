@@ -48,7 +48,7 @@ public class BillingCustomerWebMapper {
 
     public BillingCustomerDto toDto(final BillingCustomer billingCustomer) {
         final BillingCustomerAddress address = billingCustomer.details().address();
-        return new BillingCustomerDto(billingCustomer.id(), billingCustomer.operatorId(),
+        return new BillingCustomerDto(billingCustomer.id(), billingCustomer.tenantId(),
                 billingCustomer.details().companyName(), billingCustomer.taxId(), address.street(),
                 address.postalCode(), address.city(), address.countryCode(), billingCustomer.details().invoiceEmail(),
                 BillingCustomerStatusDto.valueOf(billingCustomer.status().name()), billingCustomer.userId());

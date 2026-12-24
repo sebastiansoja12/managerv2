@@ -2,7 +2,7 @@ package com.warehouse.billing.payment.application.port.primary;
 
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentGatewayServicePort;
-import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
+import com.warehouse.billing.payment.application.port.secondary.PaymentTenantContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.service.OnlineCheckoutService;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
@@ -78,7 +78,7 @@ class PaymentExpiryTest {
         this.paymentPort = new PaymentPortImpl(this.paymentRepository, mock(PaymentOpeningService.class),
                 mock(PaymentActorServicePort.class), this.domainEventPublisher, clock,
                 mock(OnlineCheckoutService.class), mock(OnlinePaymentConfirmationService.class),
-                mock(PaymentQuoteLookupServicePort.class), mock(PaymentOperatorContextServicePort.class),
+                mock(PaymentQuoteLookupServicePort.class), mock(PaymentTenantContextServicePort.class),
                 mock(OnlinePaymentFinder.class), paymentExpiryService, mock(PaymentRefundService.class),
                 new CheckoutCloser(this.paymentGatewayServicePort), mock(ManualPaymentService.class));
     }

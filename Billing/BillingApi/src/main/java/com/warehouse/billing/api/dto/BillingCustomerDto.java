@@ -1,12 +1,12 @@
 package com.warehouse.billing.api.dto;
 
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 
 public record BillingCustomerDto(BillingCustomerId billingCustomerId,
-                                 OperatorId operatorId,
+                                 TenantId tenantId,
                                  String companyName,
                                  TaxId taxId,
                                  String street,

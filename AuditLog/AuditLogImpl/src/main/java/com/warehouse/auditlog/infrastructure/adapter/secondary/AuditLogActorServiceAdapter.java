@@ -5,33 +5,33 @@ import com.warehouse.auditlog.domain.vo.AuditLogActor;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.Username;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 
 import java.util.Optional;
 
 public class AuditLogActorServiceAdapter implements AuditLogActorServicePort {
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final UserApiService userApiService;
 
-    public AuditLogActorServiceAdapter(final OperatorContextProvider operatorContextProvider,
+    public AuditLogActorServiceAdapter(final TenantContextProvider tenantContextProvider,
                                        final UserApiService userApiService) {
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.userApiService = userApiService;
     }
 
     @Override
     public Optional<AuditLogActor> currentActor() {
-        return this.operatorContextProvider.currentContext()
-                .filter(context -> context.operatorId() != null)
+        return this.tenantContextProvider.currentContext()
+                .filter(context -> context.tenantId() != null)
                 .map(this::toActor);
     }
 
-    private AuditLogActor toActor(final OperatorDetails context) {
+    private AuditLogActor toActor(final TenantDetails context) {
         final UserId userId = context.userId();
-        return new AuditLogActor(context.operatorId(), context.departmentId(), userId,
+        return new AuditLogActor(context.tenantId(), context.departmentId(), userId,
                 userId == null ? null : new Username(this.userApiService.findById(userId).username()));
     }
 }

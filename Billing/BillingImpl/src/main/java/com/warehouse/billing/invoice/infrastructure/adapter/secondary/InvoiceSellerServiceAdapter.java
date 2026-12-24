@@ -3,10 +3,10 @@ package com.warehouse.billing.invoice.infrastructure.adapter.secondary;
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceSellerServicePort;
 import com.warehouse.billing.invoice.domain.vo.InvoiceParty;
 import com.warehouse.billing.invoice.domain.vo.InvoiceSeller;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.organisationstructure.api.OperatorApiService;
-import com.warehouse.organisationstructure.api.dto.OperatorConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.OperatorDto;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.organisationstructure.api.TenantApiService;
+import com.warehouse.organisationstructure.api.dto.TenantConfigurationDto;
+import com.warehouse.organisationstructure.api.dto.TenantDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.ShipmentPaymentConfigurationDto;
 
@@ -15,28 +15,28 @@ import java.util.function.Function;
 
 public class InvoiceSellerServiceAdapter implements InvoiceSellerServicePort {
 
-    private final OperatorApiService operatorApiService;
+    private final TenantApiService tenantApiService;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
-    public InvoiceSellerServiceAdapter(final OperatorApiService operatorApiService,
-                                       final OperatorContextProvider operatorContextProvider) {
-        this.operatorApiService = operatorApiService;
-        this.operatorContextProvider = operatorContextProvider;
+    public InvoiceSellerServiceAdapter(final TenantApiService tenantApiService,
+                                       final TenantContextProvider tenantContextProvider) {
+        this.tenantApiService = tenantApiService;
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
     public InvoiceSeller currentSeller() {
-        final OperatorDto operator = this.operatorApiService.getById(this.operatorContextProvider.currentOperatorId());
-        final Optional<ShipmentPaymentConfigurationDto> billing = Optional.ofNullable(operator.configuration())
-                .map(OperatorConfigurationDto::shipmentConfiguration)
+        final TenantDto tenant = this.tenantApiService.getById(this.tenantContextProvider.currentTenantId());
+        final Optional<ShipmentPaymentConfigurationDto> billing = Optional.ofNullable(tenant.configuration())
+                .map(TenantConfigurationDto::shipmentConfiguration)
                 .map(ShipmentConfigurationDto::paymentConfiguration);
-        return new InvoiceSeller(new InvoiceParty(operator.companyName(), operator.taxId(),
+        return new InvoiceSeller(new InvoiceParty(tenant.companyName(), tenant.taxId(),
                 billing(billing, ShipmentPaymentConfigurationDto::billingStreet),
                 billing(billing, ShipmentPaymentConfigurationDto::billingPostalCode),
                 billing(billing, ShipmentPaymentConfigurationDto::billingCity),
                 billing(billing, ShipmentPaymentConfigurationDto::billingCountryCode),
-                operator.contactEmail()),
+                tenant.contactEmail()),
                 billing(billing, ShipmentPaymentConfigurationDto::bankAccount));
     }
 

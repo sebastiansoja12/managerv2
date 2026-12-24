@@ -15,14 +15,14 @@ import com.warehouse.auth.application.service.ApiKeyEncoder;
 import com.warehouse.auth.application.service.DepartmentService;
 import com.warehouse.auth.application.service.JwtService;
 import com.warehouse.auth.domain.service.LoginThrottle;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.auth.infrastructure.adapter.secondary.UserReadRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticationFilter;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.PlatformOwnerAuthenticationFilter;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import jakarta.servlet.Filter;
 import jakarta.servlet.http.Cookie;
@@ -54,35 +54,35 @@ class ExternalSecurityConfigurationTest {
     private static final String SHOP_JWT = "shop-jwt";
     private static final String ADMIN_JWT = "admin-jwt";
     private static final Instant ISSUED_AT = Instant.parse("2026-11-24T10:00:00Z");
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId TENANT_ID = TenantId.of(20L);
 
     private final Filter springSecurityFilterChain;
     private final UserPort userPort;
-    private final OperatorAccessPolicy operatorAccessPolicy;
+    private final TenantAccessPolicy tenantAccessPolicy;
     private final JwtService jwtService;
     private final ApiKeyEncoder apiKeyEncoder;
 
     ExternalSecurityConfigurationTest(@Qualifier("springSecurityFilterChain") final Filter springSecurityFilterChain,
                                       final UserPort userPort,
-                                      final OperatorAccessPolicy operatorAccessPolicy,
+                                      final TenantAccessPolicy tenantAccessPolicy,
                                       final JwtService jwtService,
                                       final ApiKeyEncoder apiKeyEncoder) {
         this.springSecurityFilterChain = springSecurityFilterChain;
         this.userPort = userPort;
-        this.operatorAccessPolicy = operatorAccessPolicy;
+        this.tenantAccessPolicy = tenantAccessPolicy;
         this.jwtService = jwtService;
         this.apiKeyEncoder = apiKeyEncoder;
     }
 
     @BeforeEach
     void setUp() {
-        reset(userPort, operatorAccessPolicy, jwtService);
+        reset(userPort, tenantAccessPolicy, jwtService);
         final OrganizationUser shop = user(new UserId(7L), "shop-1234567890",
                 OrganizationUser.Role.BUSINESS_CUSTOMER, SHOP_API_KEY);
         final OrganizationUser admin = user(new UserId(8L), "admin", OrganizationUser.Role.ADMIN, ADMIN_API_KEY);
         when(userPort.findByApiKeyHash(hash(SHOP_API_KEY))).thenReturn(Optional.of(shop));
         when(userPort.findByApiKeyHash(hash(ADMIN_API_KEY))).thenReturn(Optional.of(admin));
-        when(operatorAccessPolicy.allowsAccess(any(), any(), anyBoolean())).thenReturn(true);
+        when(tenantAccessPolicy.allowsAccess(any(), any(), anyBoolean())).thenReturn(true);
         givenJwt(SHOP_JWT, shop);
         givenJwt(ADMIN_JWT, admin);
     }
@@ -218,7 +218,7 @@ class ExternalSecurityConfigurationTest {
                                   final String apiKey) {
         final OrganizationUser user = OrganizationUser.of(userId, username, "password", "Jan", "Nowak",
                 username + "@test.pl", role, new DepartmentId(10L), null);
-        user.assignOperator(OPERATOR_ID);
+        user.assignTenant(TENANT_ID);
         user.issueApiKey(hash(apiKey), ISSUED_AT);
         return user;
     }
@@ -237,8 +237,8 @@ class ExternalSecurityConfigurationTest {
         }
 
         @Bean
-        OperatorAccessPolicy operatorAccessPolicy() {
-            return mock(OperatorAccessPolicy.class);
+        TenantAccessPolicy tenantAccessPolicy() {
+            return mock(TenantAccessPolicy.class);
         }
 
         @Bean
@@ -282,10 +282,10 @@ class ExternalSecurityConfigurationTest {
         JwtAuthenticationFilter jwtAuthenticationFilter(final JwtService jwtService,
                                                         final UserPort userPort,
                                                         final AuthCookieService authCookieService,
-                                                        final OperatorAccessPolicy operatorAccessPolicy,
+                                                        final TenantAccessPolicy tenantAccessPolicy,
                                                         final ApiExposureProperties apiExposureProperties) {
             return new JwtAuthenticationFilter(jwtService, userPort, authCookieService,
-                    mock(PlatformOwnerAuthenticationPort.class), operatorAccessPolicy, apiExposureProperties,
+                    mock(PlatformOwnerAuthenticationPort.class), tenantAccessPolicy, apiExposureProperties,
                     new DepartmentService(mock(DepartmentServicePort.class)));
         }
 

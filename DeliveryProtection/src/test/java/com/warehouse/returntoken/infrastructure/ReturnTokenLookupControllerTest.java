@@ -22,7 +22,7 @@ import org.springframework.web.method.support.ModelAndViewContainer;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
 import com.warehouse.deliveryprotection.identificator.DeviceId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.returntoken.application.port.primary.ReturnTokenPort;
@@ -34,7 +34,7 @@ import com.warehouse.security.domain.vo.UserContext;
 
 class ReturnTokenLookupControllerTest {
 
-    private static final UserContext USER_CONTEXT = new UserContext(new UserId(11L), new OperatorId(7L),
+    private static final UserContext USER_CONTEXT = new UserContext(new UserId(11L), new TenantId(7L),
             new DepartmentId(5L));
     private static final String REQUEST_BODY = "{\"token\":\"123456\",\"deviceId\":\"TL:1\"}";
 
@@ -93,7 +93,7 @@ class ReturnTokenLookupControllerTest {
         final ReturnTokenLookupCommand command = captor.getValue();
         assertThat(command.code().value()).isEqualTo("123456");
         assertThat(command.departmentId()).isEqualTo(USER_CONTEXT.departmentId());
-        assertThat(command.operatorId()).isEqualTo(USER_CONTEXT.operatorId());
+        assertThat(command.tenantId()).isEqualTo(USER_CONTEXT.tenantId());
         assertThat(command.userId()).isEqualTo(USER_CONTEXT.userId());
         assertThat(command.deviceId()).isEqualTo(new DeviceId("TL:1"));
     }

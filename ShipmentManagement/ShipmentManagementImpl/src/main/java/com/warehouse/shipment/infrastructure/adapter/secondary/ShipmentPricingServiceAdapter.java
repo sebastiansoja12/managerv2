@@ -36,7 +36,7 @@ public class ShipmentPricingServiceAdapter implements ShipmentPricingServicePort
         } catch (final ShipmentNotPriceableApiException exception) {
             return Result.failure(ErrorCode.SHIPMENT_NOT_PRICEABLE);
         } catch (final PriceListNotFoundApiException exception) {
-            log.warn("Shipment cannot be priced because the current operator has no price list");
+            log.warn("Shipment cannot be priced because the current tenant has no price list");
             return Result.failure(ErrorCode.SHIPMENT_NOT_PRICEABLE);
         }
     }

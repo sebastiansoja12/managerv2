@@ -1,13 +1,13 @@
 package com.warehouse.pallet.domain.vo;
 
 import com.warehouse.pallet.configuration.identificator.DepartmentId;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 
-public record UserContext(UserId userId, OperatorId operatorId, DepartmentId departmentId) {
+public record UserContext(UserId userId, TenantId tenantId, DepartmentId departmentId) {
 
     public UserContext {
-        if (userId == null || operatorId == null || departmentId == null) {
-            throw new IllegalArgumentException("User context requires user, operator and department");
+        if (userId == null || tenantId == null || departmentId == null) {
+            throw new IllegalArgumentException("User context requires user, tenant and department");
         }
     }
 }

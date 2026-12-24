@@ -5,7 +5,7 @@ import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnStatus;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ReturnPackageSnapshot;
 import com.warehouse.returning.domain.vo.ReturnPage;
 import org.junit.jupiter.api.Test;
@@ -37,12 +37,12 @@ class ReturnReadModelServiceTest {
     @Test
     void shouldReadReturnsFromReadModel() {
         final DepartmentId departmentId = new DepartmentId(3L);
-        final OperatorId operatorId = new OperatorId(7L);
+        final TenantId tenantId = new TenantId(7L);
         final ReturnPage page = new ReturnPage(
                 List.of(ReturnProcessingFixture.returning(ReturnStatus.CREATED)), 0, 50, 1, 1);
-        when(readModelRepository.findByDepartmentIdAndOperatorId(departmentId, operatorId, 0, 50)).thenReturn(page);
+        when(readModelRepository.findByDepartmentIdAndTenantId(departmentId, tenantId, 0, 50)).thenReturn(page);
 
-        final ReturnPage result = service.getReturns(departmentId, operatorId, 0, 50);
+        final ReturnPage result = service.getReturns(departmentId, tenantId, 0, 50);
 
         assertSame(page, result);
         verifyNoInteractions(returnRepository);

@@ -1,7 +1,7 @@
 package com.warehouse.deliverymissed.configuration;
 
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.deliverymissed.application.port.primary.DeliveryMissedPort;
 import com.warehouse.deliverymissed.application.port.primary.DeliveryMissedPortImpl;
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryInstructionServicePort;
@@ -65,17 +65,17 @@ public class DeliveryMissedConfiguration {
 
 	@Bean
 	public DeliveryMissedDetailsRepository deliveryMissedDetailsRepository(
-			final OperatorFilteredRepository<DeliveryMissedDetailsEntity> repository) {
+			final TenantFilteredRepository<DeliveryMissedDetailsEntity> repository) {
 		return new DeliveryMissedDetailsRepositoryImpl(repository);
 	}
 
 	@Bean("deliveryMissed.supplierConfigurationServicePort")
 	public SupplierConfigurationServicePort supplierConfigurationServicePort(
 			final SupplierConfigurationApiService supplierConfigurationApiService,
-			final OperatorContextProvider operatorContextProvider,
+			final TenantContextProvider tenantContextProvider,
 			final ProcessHubEventPublisher processHubEventPublisher,
 			final ObjectConvertToStringService objectConvertToStringService) {
-		return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, operatorContextProvider,
+		return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, tenantContextProvider,
 				processHubEventPublisher, objectConvertToStringService);
 	}
 }

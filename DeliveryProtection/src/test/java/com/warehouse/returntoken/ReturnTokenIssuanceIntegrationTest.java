@@ -1,7 +1,7 @@
 package com.warehouse.returntoken;
 
 import static com.warehouse.returntoken.ReturnTokenFixture.DEPARTMENT_ID;
-import static com.warehouse.returntoken.ReturnTokenFixture.OPERATOR_ID;
+import static com.warehouse.returntoken.ReturnTokenFixture.TENANT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.OTHER_SHIPMENT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.SHIPMENT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.USER_ID;
@@ -24,7 +24,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestConstructor;
 
 import com.warehouse.deliveryprotection.event.DeliveryProtectionIntegrationEventContext;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.eventoutbox.configuration.EventOutboxConfiguration;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.OutboxEventJpaRepository;
@@ -146,7 +146,7 @@ class ReturnTokenIssuanceIntegrationTest {
     void shouldRevokeIssuedCodesAsCompensationOnlyOnce() {
         final List<ReturnPackageResponse> responses = returnTokenPort.issue(issueCommand());
         final RevokeReturnTokensCommand revocation = new RevokeReturnTokensCommand(
-                List.of(SHIPMENT_ID, OTHER_SHIPMENT_ID), OPERATOR_ID, USER_ID);
+                List.of(SHIPMENT_ID, OTHER_SHIPMENT_ID), TENANT_ID, USER_ID);
 
         returnTokenPort.revoke(revocation);
         returnTokenPort.revoke(revocation);
@@ -161,10 +161,10 @@ class ReturnTokenIssuanceIntegrationTest {
     }
 
     @Test
-    void shouldNotRevokeCodesOfAnotherOperator() {
+    void shouldNotRevokeCodesOfAnotherTenant() {
         returnTokenPort.issue(issueCommand());
 
-        returnTokenPort.revoke(new RevokeReturnTokensCommand(List.of(SHIPMENT_ID), new OperatorId(99L), USER_ID));
+        returnTokenPort.revoke(new RevokeReturnTokensCommand(List.of(SHIPMENT_ID), new TenantId(99L), USER_ID));
 
         assertThat(activeToken(SHIPMENT_ID).getStatus()).isEqualTo(ReturnTokenStatus.ISSUED);
         assertThat(outboxCount("return-token.revoked")).isZero();
@@ -183,7 +183,7 @@ class ReturnTokenIssuanceIntegrationTest {
                 String.class, "return.authorized")).isEqualTo("return.authorized");
         assertThat(jdbc.queryForObject("SELECT payload FROM integration_event_outbox WHERE event_type = ?",
                 String.class, "return.authorized"))
-                .contains("\"shipmentId\":{\"value\":1}", "\"operatorId\":{\"value\":7}")
+                .contains("\"shipmentId\":{\"value\":1}", "\"tenantId\":{\"value\":7}")
                 .doesNotContain(code.value());
     }
 
@@ -202,11 +202,11 @@ class ReturnTokenIssuanceIntegrationTest {
     private IssueReturnTokensCommand issueCommand() {
         return new IssueReturnTokensCommand(List.of(
                 new IssueReturnTokenCommand(SHIPMENT_ID, DEPARTMENT_ID),
-                new IssueReturnTokenCommand(OTHER_SHIPMENT_ID, DEPARTMENT_ID)), OPERATOR_ID, USER_ID);
+                new IssueReturnTokenCommand(OTHER_SHIPMENT_ID, DEPARTMENT_ID)), TENANT_ID, USER_ID);
     }
 
     private ReturnTokenCodeCommand redemption(final ReturnTokenCode code) {
-        return new ReturnTokenCodeCommand(SHIPMENT_ID, code, OPERATOR_ID, USER_ID);
+        return new ReturnTokenCodeCommand(SHIPMENT_ID, code, TENANT_ID, USER_ID);
     }
 
     private ReturnTokenCode wrongCode(final ReturnTokenCode code) {
@@ -214,11 +214,11 @@ class ReturnTokenIssuanceIntegrationTest {
     }
 
     private ReturnToken activeToken(final ShipmentId shipmentId) {
-        return returnTokenPort.getReturnToken(shipmentId, OPERATOR_ID);
+        return returnTokenPort.getReturnToken(shipmentId, TENANT_ID);
     }
 
     private ReturnToken latestToken(final ShipmentId shipmentId) {
-        return returnTokenRepository.findLatestByShipmentId(shipmentId, OPERATOR_ID).orElseThrow();
+        return returnTokenRepository.findLatestByShipmentId(shipmentId, TENANT_ID).orElseThrow();
     }
 
     private Long outboxCount(final String eventType) {

@@ -7,7 +7,7 @@ import com.warehouse.billing.pricing.domain.vo.PriceListSnapshot;
 import com.warehouse.billing.pricing.domain.vo.SizeClass;
 import com.warehouse.billing.pricing.domain.vo.WeightBand;
 import com.warehouse.commonassets.enumeration.Currency;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceListId;
 
 import java.math.BigDecimal;
@@ -20,7 +20,7 @@ public class PriceList {
 
     private final PriceListId id;
 
-    private final OperatorId operatorId;
+    private final TenantId tenantId;
 
     private Currency currency;
 
@@ -38,7 +38,7 @@ public class PriceList {
 
     private Instant updatedAt;
 
-    public PriceList(final PriceListId id, final OperatorId operatorId, final Currency currency,
+    public PriceList(final PriceListId id, final TenantId tenantId, final Currency currency,
                      final List<SizeClass> sizeClasses, final List<WeightBand> weightBands,
                      final Map<ServiceLevel, BigDecimal> serviceLevelMultipliers,
                      final Map<DeliveryOption, BigDecimal> deliveryOptionSurcharges,
@@ -52,7 +52,7 @@ public class PriceList {
                     "Price list must define a surcharge for every delivery option");
         }
         this.id = id;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.currency = currency;
         this.sizeClasses = List.copyOf(sizeClasses);
         this.weightBands = List.copyOf(weightBands);
@@ -82,8 +82,8 @@ public class PriceList {
         return id;
     }
 
-    public OperatorId operatorId() {
-        return operatorId;
+    public TenantId tenantId() {
+        return tenantId;
     }
 
     public Currency currency() {

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.returning.domain.exception.ReturnRequestCodeAttemptsExceededException;
@@ -36,17 +36,17 @@ class ReturnRequestCodeTest {
 
     @Test
     void shouldIssueCodeForRecipientEmailOnFile() {
-        final ReturnRequestCode code = factory.issue(shipment(), new OperatorId(7L));
+        final ReturnRequestCode code = factory.issue(shipment(), new TenantId(7L));
 
         assertThat(code.state().email()).isEqualTo("jan@x.pl");
-        assertThat(code.state().operatorId()).isEqualTo(new OperatorId(7L));
+        assertThat(code.state().tenantId()).isEqualTo(new TenantId(7L));
         assertThat(code.state().expiresAt()).isEqualTo(NOW.plus(Duration.ofMinutes(15)));
         assertThat(code.isActive(NOW)).isTrue();
     }
 
     @Test
     void shouldRedeemMatchingCode() {
-        final ReturnRequestCode code = factory.issue(shipment(), new OperatorId(7L));
+        final ReturnRequestCode code = factory.issue(shipment(), new TenantId(7L));
 
         code.redeem(CODE, NOW.plusSeconds(60), POLICY);
 
@@ -57,7 +57,7 @@ class ReturnRequestCodeTest {
 
     @Test
     void shouldCountFailedAttemptForWrongCode() {
-        final ReturnRequestCode code = factory.issue(shipment(), new OperatorId(7L));
+        final ReturnRequestCode code = factory.issue(shipment(), new TenantId(7L));
 
         assertThatThrownBy(() -> code.redeem(WRONG, NOW, POLICY))
                 .isInstanceOf(ReturnRequestCodeInvalidException.class);
@@ -66,7 +66,7 @@ class ReturnRequestCodeTest {
 
     @Test
     void shouldExpireAfterMaxFailedAttempts() {
-        final ReturnRequestCode code = factory.issue(shipment(), new OperatorId(7L));
+        final ReturnRequestCode code = factory.issue(shipment(), new TenantId(7L));
         for (int attempt = 0; attempt < 4; attempt++) {
             assertThatThrownBy(() -> code.redeem(WRONG, NOW, POLICY))
                     .isInstanceOf(ReturnRequestCodeInvalidException.class);
@@ -81,7 +81,7 @@ class ReturnRequestCodeTest {
 
     @Test
     void shouldRejectCodeAfterExpiry() {
-        final ReturnRequestCode code = factory.issue(shipment(), new OperatorId(7L));
+        final ReturnRequestCode code = factory.issue(shipment(), new TenantId(7L));
 
         assertThatThrownBy(() -> code.redeem(CODE, NOW.plus(Duration.ofMinutes(15)), POLICY))
                 .isInstanceOf(ReturnRequestCodeExpiredException.class);
@@ -89,7 +89,7 @@ class ReturnRequestCodeTest {
 
     @Test
     void shouldRejectReusedCode() {
-        final ReturnRequestCode code = factory.issue(shipment(), new OperatorId(7L));
+        final ReturnRequestCode code = factory.issue(shipment(), new TenantId(7L));
         code.redeem(CODE, NOW, POLICY);
 
         assertThatThrownBy(() -> code.redeem(CODE, NOW, POLICY))
@@ -98,7 +98,7 @@ class ReturnRequestCodeTest {
 
     @Test
     void shouldDeactivateRevokedCode() {
-        final ReturnRequestCode code = factory.issue(shipment(), new OperatorId(7L));
+        final ReturnRequestCode code = factory.issue(shipment(), new TenantId(7L));
 
         code.revoke(NOW);
 
@@ -107,7 +107,7 @@ class ReturnRequestCodeTest {
 
     @Test
     void shouldRestorePersistedState() {
-        final ReturnRequestCode issued = factory.issue(shipment(), new OperatorId(7L));
+        final ReturnRequestCode issued = factory.issue(shipment(), new TenantId(7L));
 
         assertThat(ReturnRequestCode.rehydrate(issued.state()).state()).isEqualTo(issued.state());
     }

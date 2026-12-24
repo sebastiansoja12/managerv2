@@ -2,7 +2,7 @@ package com.warehouse.returning.infrastructure.adapter.secondary.mapper;
 
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.domain.vo.ReturnPackageSnapshot;
 import com.warehouse.returning.domain.vo.ReturnToken;
@@ -42,9 +42,9 @@ public final class ReturnReadModelMapper {
                         : new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.UserId(
                                 snapshot.processedBy().value()),
                 snapshot.reasonCode(),
-                snapshot.operatorId() == null ? null
-                        : new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(
-                                snapshot.operatorId().value()),
+                snapshot.tenantId() == null ? null
+                        : new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId(
+                                snapshot.tenantId().value()),
                 snapshot.createdAt(),
                 snapshot.updatedAt());
     }
@@ -65,7 +65,7 @@ public final class ReturnReadModelMapper {
                 .assignedTo(entity.getAssignedTo() == null ? null : new UserId(entity.getAssignedTo().getValue()))
                 .processedBy(entity.getProcessedBy() == null ? null : new UserId(entity.getProcessedBy().getValue()))
                 .reasonCode(entity.getReasonCode())
-                .operatorId(entity.getOperatorId() == null ? null : new OperatorId(entity.getOperatorId().getValue()))
+                .tenantId(entity.getTenantId() == null ? null : new TenantId(entity.getTenantId().getValue()))
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();

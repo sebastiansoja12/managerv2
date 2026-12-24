@@ -8,18 +8,18 @@ import com.warehouse.analytics.infrastructure.adapter.secondary.mapper.Departmen
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentCostId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.util.List;
 import java.util.Optional;
 
 public class DepartmentCostRepositoryImpl implements DepartmentCostRepository {
 
-    private final OperatorFilteredRepository<DepartmentCostEntity> repository;
+    private final TenantFilteredRepository<DepartmentCostEntity> repository;
 
     private final DepartmentCostPersistenceMapper persistenceMapper;
 
-    public DepartmentCostRepositoryImpl(final OperatorFilteredRepository<DepartmentCostEntity> repository,
+    public DepartmentCostRepositoryImpl(final TenantFilteredRepository<DepartmentCostEntity> repository,
                                         final DepartmentCostPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.persistenceMapper = persistenceMapper;

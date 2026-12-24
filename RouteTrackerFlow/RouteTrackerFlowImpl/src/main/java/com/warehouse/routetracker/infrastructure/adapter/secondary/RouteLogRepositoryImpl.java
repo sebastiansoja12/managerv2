@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
 import com.warehouse.routetracker.domain.port.secondary.RouteLogRepository;
 import com.warehouse.routetracker.domain.vo.RouteProcess;
-import com.warehouse.routetracker.domain.vo.identifier.OperatorId;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.infrastructure.adapter.primary.api.ShipmentId;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordEntity;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.exception.RouteLogException;
@@ -59,9 +59,9 @@ public class RouteLogRepositoryImpl implements RouteLogRepository {
     }
 
     @Override
-    public RouteLogRecord find(final ShipmentId shipmentId, final OperatorId operatorId) {
+    public RouteLogRecord find(final ShipmentId shipmentId, final TenantId tenantId) {
         return this.routeLogRecordReadRepository
-                .findByShipmentIdAndOperatorId(shipmentId, operatorId.value())
+                .findByShipmentIdAndTenantId(shipmentId, tenantId.value())
                 .map(this.logToModelMapper::map)
                 .orElseThrow(() -> new RouteLogException("Route log does not exist"));
     }
@@ -81,9 +81,9 @@ public class RouteLogRepositoryImpl implements RouteLogRepository {
     }
 
     @Override
-    public List<RouteLogRecord> findAll(final OperatorId operatorId) {
+    public List<RouteLogRecord> findAll(final TenantId tenantId) {
         return routeLogRecordReadRepository
-                .findAllByOperatorId(operatorId.value())
+                .findAllByTenantId(tenantId.value())
                 .stream()
                 .map(mapper::mapToRecord)
                 .collect(Collectors.toList());

@@ -1,7 +1,7 @@
 package com.warehouse.returning.application.service;
 
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnStatus;
@@ -35,7 +35,7 @@ public final class ReturnProcessingFixture {
                 .assignedTo(new UserId(11L))
                 .processedBy(new UserId(12L))
                 .reasonCode(ReasonCode.DAMAGED)
-                .operatorId(new OperatorId(7L))
+                .tenantId(new TenantId(7L))
                 .createdAt(Instant.parse("2026-09-01T12:00:00Z"))
                 .updatedAt(Instant.parse("2026-09-01T12:00:00Z"))
                 .build();

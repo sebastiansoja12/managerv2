@@ -29,8 +29,8 @@ public class PickupPointDepartmentService {
                 .orElseThrow(() -> new PickupPointDepartmentNotFoundException(departmentId));
     }
 
-    public Map<DepartmentId, PickupPointDepartment> getCurrentOperatorDepartments() {
-        return this.departmentDirectoryServicePort.getCurrentOperatorDepartments().stream()
+    public Map<DepartmentId, PickupPointDepartment> getCurrentTenantDepartments() {
+        return this.departmentDirectoryServicePort.getCurrentTenantDepartments().stream()
                 .collect(Collectors.toMap(PickupPointDepartment::departmentId, Function.identity()));
     }
 

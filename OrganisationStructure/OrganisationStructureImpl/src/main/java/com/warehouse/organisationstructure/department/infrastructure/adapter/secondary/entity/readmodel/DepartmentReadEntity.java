@@ -6,7 +6,7 @@ import org.hibernate.envers.Audited;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.secondary.entity.DepartmentAddress;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.secondary.entity.DepartmentCoordinates;
 import com.warehouse.organisationstructure.department.infrastructure.adapter.secondary.entity.TaxId;
@@ -17,7 +17,7 @@ import jakarta.persistence.*;
 @Entity(name = "department.DepartmentReadEntity")
 @Table(name = "department_rd")
 @Audited
-public class DepartmentReadEntity extends BelongsToOperator {
+public class DepartmentReadEntity extends BelongsToTenant {
 
     @Id
     @Column(name = "department_id", nullable = false)

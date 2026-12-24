@@ -1,12 +1,12 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
-import com.warehouse.platformadministration.application.port.secondary.OperatorJobServicePort;
-import com.warehouse.platformadministration.domain.enumeration.OperatorJobType;
-import com.warehouse.platformadministration.domain.vo.OperatorJobRun;
+import com.warehouse.commonassets.identificator.TenantId;
+import com.warehouse.platformadministration.application.port.secondary.TenantJobServicePort;
+import com.warehouse.platformadministration.domain.enumeration.TenantJobType;
+import com.warehouse.platformadministration.domain.vo.TenantJobRun;
 import com.warehouse.supplier.api.SupplierValidityApiService;
 
-public class DangerousGoodValidationJobServiceAdapter implements OperatorJobServicePort {
+public class DangerousGoodValidationJobServiceAdapter implements TenantJobServicePort {
 
     private final SupplierValidityApiService supplierValidityApiService;
 
@@ -15,13 +15,13 @@ public class DangerousGoodValidationJobServiceAdapter implements OperatorJobServ
     }
 
     @Override
-    public OperatorJobType jobType() {
-        return OperatorJobType.DANGEROUS_GOOD_CERTIFICATION_VALIDATION;
+    public TenantJobType jobType() {
+        return TenantJobType.DANGEROUS_GOOD_CERTIFICATION_VALIDATION;
     }
 
     @Override
-    public OperatorJobRun run(final OperatorId operatorId) {
-        return new OperatorJobRun(jobType(), false,
-                supplierValidityApiService.invalidateDangerousGoodCertifications(operatorId), null);
+    public TenantJobRun run(final TenantId tenantId) {
+        return new TenantJobRun(jobType(), false,
+                supplierValidityApiService.invalidateDangerousGoodCertifications(tenantId), null);
     }
 }

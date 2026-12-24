@@ -15,7 +15,7 @@ import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.model.Device;
@@ -205,7 +205,7 @@ public class DeviceController {
         final UserDto user = this.currentUserApiService.getCurrentUser();
         final DevicePairingCodeCommand command = new DevicePairingCodeCommand(
                 new UserId(user.userId().value()),
-                OperatorId.of(user.operatorId().value()),
+                TenantId.of(user.tenantId().value()),
                 new DepartmentCode(user.departmentCode()));
         return ResponseEntity.ok().body(responseMapper.map(this.devicePairPort.issuePairingCode(command)));
     }

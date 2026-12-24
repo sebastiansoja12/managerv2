@@ -4,8 +4,8 @@ import java.time.LocalDate;
 
 import org.springframework.stereotype.Service;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.shipment.application.port.primary.ShipmentReadModelSyncPort;
 import com.warehouse.shipment.infrastructure.ShipmentReadModelRebuildApiService;
 
@@ -13,18 +13,18 @@ import com.warehouse.shipment.infrastructure.ShipmentReadModelRebuildApiService;
 public class ShipmentReadModelRebuildApiServiceAdapter implements ShipmentReadModelRebuildApiService {
 
     private final ShipmentReadModelSyncPort syncPort;
-    private final OperatorContext operatorContext;
+    private final TenantContext tenantContext;
 
     public ShipmentReadModelRebuildApiServiceAdapter(final ShipmentReadModelSyncPort syncPort,
-                                                     final OperatorContext operatorContext) {
+                                                     final TenantContext tenantContext) {
         this.syncPort = syncPort;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
     @Override
-    public int rebuildReadModels(final OperatorId operatorId,
+    public int rebuildReadModels(final TenantId tenantId,
                                  final LocalDate dateFrom,
                                  final LocalDate dateTo) {
-        return this.operatorContext.runAs(operatorId, () -> this.syncPort.syncReadModels(dateFrom, dateTo));
+        return this.tenantContext.runAs(tenantId, () -> this.syncPort.syncReadModels(dateFrom, dateTo));
     }
 }

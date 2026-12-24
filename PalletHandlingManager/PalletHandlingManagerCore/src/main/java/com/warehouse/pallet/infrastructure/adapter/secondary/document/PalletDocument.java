@@ -10,7 +10,7 @@ import com.warehouse.pallet.domain.model.Pallet;
 import com.warehouse.pallet.domain.model.Weight;
 import com.warehouse.pallet.domain.vo.Dimension;
 import com.warehouse.pallet.domain.vo.MaxPalletWeight;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 import com.warehouse.pallet.domain.vo.SealNumber;
 import com.warehouse.pallet.domain.vo.TrackingNumber;
 import com.warehouse.pallet.infrastructure.adapter.secondary.enumeration.PalletType;
@@ -27,7 +27,7 @@ public class PalletDocument {
     @AttributeOverride(name = "value", column = @Column(name = "pallet_id"))
     private final PalletId palletId;
     private final TrackingNumber trackingNumber;
-    private final OperatorId operatorId;
+    private final TenantId tenantId;
     private final Set<ShipmentId> shipmentIds;
     @AttributeOverride(name = "value", column = @Column(name = "origin_department"))
     private final DepartmentId originDepartmentId;
@@ -52,7 +52,7 @@ public class PalletDocument {
     private final Boolean mixedDestinationsAllowed;
 
 	public static PalletDocument from(final Pallet pallet) {
-		return new PalletDocument(pallet.getPalletId(), pallet.getTrackingNumber(), pallet.getOperatorId(),
+		return new PalletDocument(pallet.getPalletId(), pallet.getTrackingNumber(), pallet.getTenantId(),
                 pallet.getShipmentIds(), pallet.getOriginDepartmentId(),
 				pallet.getDestinationDepartmentId(), pallet.getCreated(), pallet.getModified(), pallet.getPalletStatus(),
 				pallet.getStorageStatus(), DriverDocument.from(pallet.getDriver()), pallet.getPalletWeight(),
@@ -65,7 +65,7 @@ public class PalletDocument {
 
     public PalletDocument(final PalletId palletId,
                           final TrackingNumber trackingNumber,
-                          final OperatorId operatorId,
+                          final TenantId tenantId,
                           final Set<ShipmentId> shipmentIds,
                           final DepartmentId originDepartmentId,
                           final DepartmentId destinationDepartmentId,
@@ -84,7 +84,7 @@ public class PalletDocument {
                           final Boolean mixedDestinationsAllowed) {
         this.palletId = palletId;
         this.trackingNumber = trackingNumber;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.shipmentIds = shipmentIds;
         this.originDepartmentId = originDepartmentId;
         this.destinationDepartmentId = destinationDepartmentId;
@@ -143,8 +143,8 @@ public class PalletDocument {
         return trackingNumber;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public PalletStatus getPalletStatus() {

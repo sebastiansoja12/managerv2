@@ -24,14 +24,14 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -74,7 +74,7 @@ class ShipmentApiServiceAdapterTest {
 
     @BeforeEach
     void setUp() {
-        this.adapter = new ShipmentApiServiceAdapter(this.shipmentPort, new ShipmentApiServiceMapper(), new OperatorContext());
+        this.adapter = new ShipmentApiServiceAdapter(this.shipmentPort, new ShipmentApiServiceMapper(), new TenantContext());
     }
 
     @Test
@@ -177,17 +177,17 @@ class ShipmentApiServiceAdapterTest {
     }
 
     @Test
-    void shouldReturnPaymentReferenceOfShipmentOperator() {
+    void shouldReturnPaymentReferenceOfShipmentTenant() {
         final TrackingNumber trackingNumber = new TrackingNumber("TRK-PAY");
         final Shipment shipment = Shipment.rehydrate(new ShipmentId(1L), null, null, ShipmentStatus.CREATED, null,
                 null, null, null, null, false, false, null, trackingNumber, null, null, null, null, null, null, null,
                 null, null, null, null, null, PaymentState.UNPAID, new PriceQuoteId(20L), new BillingCustomerId(55L), false, null);
-        when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.of(OperatorId.of(10L)));
+        when(shipmentPort.findTenant(trackingNumber)).thenReturn(Optional.of(TenantId.of(10L)));
         when(shipmentPort.loadShipment(trackingNumber)).thenReturn(new ShipmentResult(shipment.snapshot()));
 
         final ShipmentPaymentReferenceDto reference = adapter.findPaymentReference(trackingNumber).orElseThrow();
 
-        assertEquals(OperatorId.of(10L), reference.operatorId());
+        assertEquals(TenantId.of(10L), reference.tenantId());
         assertEquals(PaymentStateDto.UNPAID, reference.paymentState());
         assertEquals(new PriceQuoteId(20L), reference.priceQuoteId());
         assertEquals(new BillingCustomerId(55L), reference.billingCustomerId());
@@ -199,7 +199,7 @@ class ShipmentApiServiceAdapterTest {
         final Shipment shipment = Shipment.rehydrate(new ShipmentId(1L), null, null, ShipmentStatus.CREATED, null,
                 null, null, null, null, false, false, null, trackingNumber, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null, false, null);
-        when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.of(OperatorId.of(10L)));
+        when(shipmentPort.findTenant(trackingNumber)).thenReturn(Optional.of(TenantId.of(10L)));
         when(shipmentPort.loadShipment(trackingNumber)).thenReturn(new ShipmentResult(shipment.snapshot()));
 
         final ShipmentPaymentReferenceDto reference = adapter.findPaymentReference(trackingNumber).orElseThrow();
@@ -211,7 +211,7 @@ class ShipmentApiServiceAdapterTest {
     @Test
     void shouldReturnNoPaymentReferenceWhenShipmentDoesNotExist() {
         final TrackingNumber trackingNumber = new TrackingNumber("UNKNOWN");
-        when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.empty());
+        when(shipmentPort.findTenant(trackingNumber)).thenReturn(Optional.empty());
 
         assertTrue(adapter.findPaymentReference(trackingNumber).isEmpty());
     }
@@ -219,21 +219,21 @@ class ShipmentApiServiceAdapterTest {
     @Test
     void shouldReturnEmptyRerouteDetailsWhenShipmentDoesNotExist() {
         final TrackingNumber trackingNumber = new TrackingNumber("UNKNOWN");
-        when(shipmentPort.findOperator(trackingNumber)).thenReturn(Optional.empty());
+        when(shipmentPort.findTenant(trackingNumber)).thenReturn(Optional.empty());
 
         assertTrue(adapter.getShipmentForReroute(trackingNumber).isEmpty());
     }
 
     @Test
-    void shouldNotFindShipmentForReturnRequestOutsideTheOperator() {
+    void shouldNotFindShipmentForReturnRequestOutsideTheTenant() {
         final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
         when(shipmentPort.findForReturnRequest(trackingNumber)).thenReturn(Optional.empty());
 
-        assertTrue(adapter.findShipmentForReturnRequest(new OperatorId(8L), trackingNumber).isEmpty());
+        assertTrue(adapter.findShipmentForReturnRequest(new TenantId(8L), trackingNumber).isEmpty());
     }
 
     @Test
-    void shouldFindShipmentForReturnRequestInTheOperatorContext() {
+    void shouldFindShipmentForReturnRequestInTheTenantContext() {
         final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
         final Shipment shipment = ShipmentFixture.builder()
                 .shipmentId(new ShipmentId(5L))
@@ -249,11 +249,11 @@ class ShipmentApiServiceAdapterTest {
         });
 
         final ShipmentReturnRequestDetailsDto details = adapter
-                .findShipmentForReturnRequest(new OperatorId(7L), trackingNumber)
+                .findShipmentForReturnRequest(new TenantId(7L), trackingNumber)
                 .orElseThrow();
 
-        assertEquals(new OperatorId(7L), searchedAs.get());
-        verify(shipmentPort, never()).findOperator(trackingNumber);
+        assertEquals(new TenantId(7L), searchedAs.get());
+        verify(shipmentPort, never()).findTenant(trackingNumber);
         assertEquals(new ShipmentId(5L), details.shipmentId());
         assertEquals(ShipmentStatus.DELIVERY, details.status());
         assertEquals("anna@x.pl", details.recipient().email());

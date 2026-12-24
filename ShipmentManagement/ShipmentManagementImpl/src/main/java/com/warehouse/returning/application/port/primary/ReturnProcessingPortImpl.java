@@ -1,6 +1,6 @@
 package com.warehouse.returning.application.port.primary;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.ReturnStatus;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.returning.application.port.primary.command.ApplyReturnProcessingStartedCommand;
@@ -17,22 +17,22 @@ public class ReturnProcessingPortImpl implements ReturnProcessingPort {
 
     private final ShipmentServicePort shipmentServicePort;
     private final ReturnConsumedEventServicePort returnConsumedEventServicePort;
-    private final OperatorContext operatorContext;
+    private final TenantContext tenantContext;
     private final TransactionTemplate transactionTemplate;
 
     public ReturnProcessingPortImpl(final ShipmentServicePort shipmentServicePort,
                                     final ReturnConsumedEventServicePort returnConsumedEventServicePort,
-                                    final OperatorContext operatorContext,
+                                    final TenantContext tenantContext,
                                     final TransactionTemplate transactionTemplate) {
         this.shipmentServicePort = shipmentServicePort;
         this.returnConsumedEventServicePort = returnConsumedEventServicePort;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
         this.transactionTemplate = transactionTemplate;
     }
 
     @Override
     public void applyProcessingStarted(final ApplyReturnProcessingStartedCommand command) {
-        operatorContext.runAs(command.operatorId(), command.userId(), command.departmentId(),
+        tenantContext.runAs(command.tenantId(), command.userId(), command.departmentId(),
                 () -> transactionTemplate.executeWithoutResult(status -> {
                     if (returnConsumedEventServicePort.lockAndCheckCancelled(command.returnPackageId())
                             || !returnConsumedEventServicePort.tryConsume(command.eventId())) {
@@ -47,7 +47,7 @@ public class ReturnProcessingPortImpl implements ReturnProcessingPort {
 
     @Override
     public void applyCancelled(final ApplyReturnCancelledCommand command) {
-        operatorContext.runAs(command.operatorId(), command.userId(), command.departmentId(),
+        tenantContext.runAs(command.tenantId(), command.userId(), command.departmentId(),
                 () -> transactionTemplate.executeWithoutResult(status -> {
                     if (returnConsumedEventServicePort.lockAndCheckCancelled(command.returnPackageId())
                             || !returnConsumedEventServicePort.tryConsume(command.eventId())) {
@@ -60,7 +60,7 @@ public class ReturnProcessingPortImpl implements ReturnProcessingPort {
 
     @Override
     public void applyCompleted(final ApplyReturnCompletedCommand command) {
-        operatorContext.runAs(command.operatorId(), command.userId(), command.departmentId(),
+        tenantContext.runAs(command.tenantId(), command.userId(), command.departmentId(),
                 () -> transactionTemplate.executeWithoutResult(status -> {
                     if (returnConsumedEventServicePort.lockAndCheckCancelled(command.returnPackageId())
                             || !returnConsumedEventServicePort.tryConsume(command.eventId())) {

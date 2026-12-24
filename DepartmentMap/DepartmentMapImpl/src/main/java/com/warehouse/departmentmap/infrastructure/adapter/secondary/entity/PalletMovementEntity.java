@@ -5,7 +5,7 @@ import com.warehouse.commonassets.identificator.MapElementId;
 import com.warehouse.commonassets.identificator.PalletMovementId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.departmentmap.domain.enumeration.PalletMovementType;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -20,7 +20,7 @@ import java.time.Instant;
 
 @Entity(name = "departmentmap.PalletMovementEntity")
 @Table(name = "department_map_pallet_movements")
-public class PalletMovementEntity extends BelongsToOperator {
+public class PalletMovementEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "movement_id", nullable = false))

@@ -1,7 +1,7 @@
 package com.warehouse.logistics.infrastructure.adapter.primary;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.terminal.DeviceApiService;
 import com.warehouse.terminal.dto.DepartmentCodeDto;
@@ -38,7 +38,7 @@ class DeviceContextAuthenticatorTest {
                 new DepartmentCodeDto("KT1"),
                 new UserIdDto(101L),
                 new UsernameDto("aezlgwa"),
-                OperatorId.of(7L),
+                TenantId.of(7L),
                 new DepartmentId(3L)));
 
         authenticator.authenticateByPairKey("pair-key");
@@ -47,7 +47,7 @@ class DeviceContextAuthenticatorTest {
         assertThat(authentication).isInstanceOf(UsernameTenantPasswordAuthenticationToken.class);
         final UsernameTenantPasswordAuthenticationToken token = (UsernameTenantPasswordAuthenticationToken) authentication;
         assertThat(token.getDepartmentId()).isEqualTo(new DepartmentId(3L));
-        assertThat(token.getOperatorId()).isEqualTo(OperatorId.of(7L));
+        assertThat(token.getTenantId()).isEqualTo(TenantId.of(7L));
     }
 
     @Test
@@ -58,7 +58,7 @@ class DeviceContextAuthenticatorTest {
                 new DepartmentCodeDto("KT1"),
                 null,
                 null,
-                OperatorId.of(7L),
+                TenantId.of(7L),
                 new DepartmentId(3L)));
 
         assertThatThrownBy(() -> authenticator.authenticateByPairKey("pair-key"))

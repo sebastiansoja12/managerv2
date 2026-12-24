@@ -35,7 +35,7 @@ public class DeliveryNetworkAuditLogListener {
         final Set<DepartmentConnection> previousConnections = event.getPreviousSnapshot()
                 .map(DeliveryNetworkSnapshot::connections)
                 .orElseGet(Set::of);
-        this.auditLogServicePort.record(new DeliveryNetworkAuditLog(snapshot.operatorId(),
+        this.auditLogServicePort.record(new DeliveryNetworkAuditLog(snapshot.tenantId(),
                 DeliveryNetworkAuditLogType.CONNECTIONS_CHANGED,
                 changes(previousConnections, snapshot.connections())));
     }

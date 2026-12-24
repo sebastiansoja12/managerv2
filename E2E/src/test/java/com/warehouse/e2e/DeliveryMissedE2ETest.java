@@ -26,7 +26,7 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
 
     private static final Duration ASYNC_TIMEOUT = Duration.ofSeconds(30);
 
-    private static final String COURIER_WITH_OPERATOR_LIMIT = "0031";
+    private static final String COURIER_WITH_TENANT_LIMIT = "0031";
 
     private static final String COURIER_WITH_SINGLE_ATTEMPT = "0032";
 
@@ -45,7 +45,7 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
         executeSqlScript(TERMINAL_DEVICE_SEED);
         executeSqlScript(DELIVERY_MISSED_SEED);
 
-        response = reportMissed(COURIER_WITH_OPERATOR_LIMIT, MISSED_SHIPMENT_TRACKING_NUMBER);
+        response = reportMissed(COURIER_WITH_TENANT_LIMIT, MISSED_SHIPMENT_TRACKING_NUMBER);
     }
 
     @Test
@@ -76,8 +76,8 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
     void shouldCountReportRepeatedTheSameDayOnce() {
         final TrackingNumber missed = new TrackingNumber("E2E-MISSED-0501");
 
-        assertAttempt(reportMissed(COURIER_WITH_OPERATOR_LIMIT, missed), missed, "1", "2");
-        assertAttempt(reportMissed(COURIER_WITH_OPERATOR_LIMIT, missed), missed, "1", "2");
+        assertAttempt(reportMissed(COURIER_WITH_TENANT_LIMIT, missed), missed, "1", "2");
+        assertAttempt(reportMissed(COURIER_WITH_TENANT_LIMIT, missed), missed, "1", "2");
 
         assertThat(savedAttempts(missed)).containsExactly(1);
     }
@@ -86,13 +86,13 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
     void shouldSaveNextAttemptOnAnotherDay() {
         final TrackingNumber missedBefore = new TrackingNumber("E2E-MISSED-0502");
 
-        assertAttempt(reportMissed(COURIER_WITH_OPERATOR_LIMIT, missedBefore), missedBefore, "2", "2");
+        assertAttempt(reportMissed(COURIER_WITH_TENANT_LIMIT, missedBefore), missedBefore, "2", "2");
 
         assertThat(savedAttempts(missedBefore)).containsExactly(1, 2);
     }
 
     @Test
-    void shouldUseCourierLimitWhenItIsLowerThanOperatorLimit() {
+    void shouldUseCourierLimitWhenItIsLowerThanTenantLimit() {
         final TrackingNumber missed = new TrackingNumber("E2E-MISSED-0505");
 
         assertAttempt(reportMissed(COURIER_WITH_SINGLE_ATTEMPT, missed), missed, "1", "1");
@@ -104,7 +104,7 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
         final TrackingNumber untried = new TrackingNumber("E2E-MISSED-0504");
 
         final TerminalSoapClient.SoapResponse outForDelivery = terminalSoapClient.sendOutForDeliveryRequest(
-                LogisticsE2EFixture.outForDeliveryRequest(COURIER_WITH_OPERATOR_LIMIT, List.of(exhausted, untried)));
+                LogisticsE2EFixture.outForDeliveryRequest(COURIER_WITH_TENANT_LIMIT, List.of(exhausted, untried)));
 
         assertThat(outForDelivery.elements("OutForDeliveryResponseDetails/OutForDeliveryResponseDetail"))
                 .as("SOAP response: %s", outForDelivery.body())
@@ -123,14 +123,14 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
 
         assertThat(sendOut(shipment)).isEqualTo(sentOut);
         awaitDeliverySteps(shipment, "DEPOT", "DELIVERY");
-        assertAttempt(reportMissed(COURIER_WITH_OPERATOR_LIMIT, shipment), shipment, "1", "2");
+        assertAttempt(reportMissed(COURIER_WITH_TENANT_LIMIT, shipment), shipment, "1", "2");
         returnToDepartment(shipment);
         awaitDeliverySteps(shipment, "DEPOT", "DELIVERY", "DEPOT");
         moveAttemptsToPreviousDay(shipment);
 
         assertThat(sendOut(shipment)).isEqualTo(sentOut);
         awaitDeliverySteps(shipment, "DEPOT", "DELIVERY", "DEPOT", "DELIVERY");
-        assertAttempt(reportMissed(COURIER_WITH_OPERATOR_LIMIT, shipment), shipment, "2", "2");
+        assertAttempt(reportMissed(COURIER_WITH_TENANT_LIMIT, shipment), shipment, "2", "2");
         returnToDepartment(shipment);
         awaitDeliverySteps(shipment, "DEPOT", "DELIVERY", "DEPOT", "DELIVERY", "DEPOT");
 
@@ -142,7 +142,7 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
 
     private Map<String, String> sendOut(final TrackingNumber trackingNumber) {
         return terminalSoapClient.sendOutForDeliveryRequest(LogisticsE2EFixture.outForDeliveryRequest(
-                        COURIER_WITH_OPERATOR_LIMIT, List.of(trackingNumber)))
+                        COURIER_WITH_TENANT_LIMIT, List.of(trackingNumber)))
                 .elements("OutForDeliveryResponseDetails/OutForDeliveryResponseDetail")
                 .getFirst();
     }
@@ -197,7 +197,7 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
                         FROM delivery_missed_details missed
                         JOIN shipment ON shipment.shipment_id = missed.shipment_id
                         WHERE shipment.tracking_number = :trackingNumber
-                          AND missed.operator_id = 1
+                          AND missed.tenant_id = 1
                         ORDER BY missed.delivery_attempt_number
                         """)
                 .param("trackingNumber", trackingNumber.value())

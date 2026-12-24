@@ -1,6 +1,6 @@
 package com.warehouse.chat.configuration;
 
-import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.auth.CurrentTenantService;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.chat.OrganizationChatApiService;
@@ -25,8 +25,8 @@ import com.warehouse.chat.infrastructure.adapter.secondary.OrganizationChatRepos
 import com.warehouse.chat.infrastructure.adapter.secondary.mapper.ChatPersistenceMapper;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -62,11 +62,11 @@ public class OrganizationChatConfiguration {
     @Bean
     public OrganizationChatRepository organizationChatRepository(
             @Qualifier("chatConversationBaseRepository")
-            final OperatorFilteredRepository<ChatConversationEntity> conversationRepository,
+            final TenantFilteredRepository<ChatConversationEntity> conversationRepository,
             @Qualifier("chatParticipantBaseRepository")
-            final OperatorFilteredRepository<ChatParticipantEntity> participantRepository,
+            final TenantFilteredRepository<ChatParticipantEntity> participantRepository,
             @Qualifier("chatMessageBaseRepository")
-            final OperatorFilteredRepository<ChatMessageEntity> messageRepository) {
+            final TenantFilteredRepository<ChatMessageEntity> messageRepository) {
         return new OrganizationChatRepositoryImpl(conversationRepository, participantRepository, messageRepository,
                 new ChatPersistenceMapper());
     }
@@ -74,29 +74,29 @@ public class OrganizationChatConfiguration {
     @Bean("chatConversationBaseRepository")
     public BaseRepository<ChatConversationEntity> chatConversationBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean("chatParticipantBaseRepository")
     public BaseRepository<ChatParticipantEntity> chatParticipantBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean("chatMessageBaseRepository")
     public BaseRepository<ChatMessageEntity> chatMessageBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
     public ChatUserServicePort chatUserServicePort(final CurrentUserApiService currentUserApiService,
-                                                  final CurrentOperatorService currentOperatorService,
+                                                  final CurrentTenantService currentTenantService,
                                                   final UserApiService userApiService) {
-        return new ChatUserServiceAdapter(currentUserApiService, currentOperatorService, userApiService);
+        return new ChatUserServiceAdapter(currentUserApiService, currentTenantService, userApiService);
     }
 
     @Bean

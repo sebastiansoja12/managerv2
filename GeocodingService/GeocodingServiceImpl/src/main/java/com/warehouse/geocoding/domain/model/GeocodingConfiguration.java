@@ -2,13 +2,13 @@ package com.warehouse.geocoding.domain.model;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
 import com.warehouse.commonassets.identificator.GeocodingConfigurationId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.geocoding.domain.vo.GeocodingConfigurationSnapshot;
 import com.warehouse.geocoding.domain.vo.GeocodingConfigurationUpdateCommand;
 
 import java.util.Objects;
 
-public class GeocodingConfiguration extends BelongsToOperator {
+public class GeocodingConfiguration extends BelongsToTenant {
 
     private GeocodingConfigurationId geocodingConfigurationId;
     private String apiUrl;

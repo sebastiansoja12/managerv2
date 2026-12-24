@@ -17,7 +17,7 @@ public class ShipmentKafkaEventMapper {
                 com.warehouse.routetracker.domain.enumeration.ShipmentStatus.valueOf(
                         payload.shipmentStatus().name()),
                 payload.updatedAt(),
-                event.operatorId(),
+                event.tenantId(),
                 event.departmentId(),
                 event.userId()
         );

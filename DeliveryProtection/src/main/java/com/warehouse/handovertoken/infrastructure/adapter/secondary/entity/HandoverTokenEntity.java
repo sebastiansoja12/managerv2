@@ -4,7 +4,7 @@ import java.time.Instant;
 
 import com.warehouse.deliveryprotection.identificator.HandoverTokenId;
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.handovertoken.domain.enumeration.HandoverTokenStatus;
@@ -30,8 +30,8 @@ public class HandoverTokenEntity {
     private ShipmentId shipmentId;
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "operator_id", nullable = false))
-    private OperatorId operatorId;
+    @AttributeOverride(name = "value", column = @Column(name = "tenant_id", nullable = false))
+    private TenantId tenantId;
 
     @Column(name = "token_digest", nullable = false)
     private String tokenDigest;
@@ -83,7 +83,7 @@ public class HandoverTokenEntity {
         this.handoverTokenId = state.handoverTokenId();
         this.requestId = state.requestId();
         this.shipmentId = state.shipmentId();
-        this.operatorId = state.operatorId();
+        this.tenantId = state.tenantId();
         this.tokenDigest = state.tokenDigest();
         this.status = state.status();
         this.failedAttempts = state.failedAttempts();
@@ -100,7 +100,7 @@ public class HandoverTokenEntity {
     }
 
     public HandoverTokenState toState() {
-        return new HandoverTokenState(handoverTokenId, requestId, shipmentId, operatorId, tokenDigest, status,
+        return new HandoverTokenState(handoverTokenId, requestId, shipmentId, tenantId, tokenDigest, status,
                 failedAttempts, requestedAt, expiresAt, createdAt, updatedAt, consumedAt, revokedAt, lockedAt,
                 revocationReason, redeemedBy, version);
     }

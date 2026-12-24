@@ -39,7 +39,7 @@ public class PalletStorageController {
 
     @PostMapping
     public ResponseEntity<PalletApi> createPallet(@AuthenticationPrincipal final UserContext userContext) {
-        final Pallet pallet = this.palletPort.createEmptyPallet(userContext.operatorId(), userContext.departmentId());
+        final Pallet pallet = this.palletPort.createEmptyPallet(userContext.tenantId(), userContext.departmentId());
         return ResponseEntity.status(HttpStatus.CREATED).body(PalletApiMapper.map(pallet));
     }
 
@@ -47,7 +47,7 @@ public class PalletStorageController {
     public ResponseEntity<PalletApi> createPalletWithShipments(
             @AuthenticationPrincipal final UserContext userContext,
             @RequestBody final PalletShipmentsRequestApi palletShipmentsRequest) {
-        final Pallet pallet = this.palletPort.createPalletWithShipments(userContext.operatorId(), userContext.departmentId(),
+        final Pallet pallet = this.palletPort.createPalletWithShipments(userContext.tenantId(), userContext.departmentId(),
                 PalletApiMapper.mapShipmentIds(palletShipmentsRequest.shipmentIds()));
         return ResponseEntity.status(HttpStatus.CREATED).body(PalletApiMapper.map(pallet));
     }
@@ -60,7 +60,7 @@ public class PalletStorageController {
             @RequestParam(name = "page", defaultValue = "0") final int page,
             @RequestParam(name = "size", defaultValue = "20") final int size) {
         final PalletPage palletPage = this.palletPort.findPallets(
-                new PalletSearchCriteria(userContext.operatorId(), palletStatus, onlyEmpty, page, size));
+                new PalletSearchCriteria(userContext.tenantId(), palletStatus, onlyEmpty, page, size));
         return ResponseEntity.ok(PalletApiMapper.map(palletPage));
     }
 
@@ -68,7 +68,7 @@ public class PalletStorageController {
     public ResponseEntity<PalletApi> getPallet(
             @AuthenticationPrincipal final UserContext userContext,
             @PathVariable final String palletId) {
-        final Pallet pallet = this.palletPort.getPallet(new PalletId(palletId), userContext.operatorId());
+        final Pallet pallet = this.palletPort.getPallet(new PalletId(palletId), userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 
@@ -77,7 +77,7 @@ public class PalletStorageController {
             @AuthenticationPrincipal final UserContext userContext,
             @PathVariable final String trackingNumber) {
         final Pallet pallet = this.palletPort.getPalletByTrackingNumber(new TrackingNumber(trackingNumber),
-                userContext.operatorId());
+                userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 
@@ -87,10 +87,10 @@ public class PalletStorageController {
             @PathVariable final String palletId,
             @RequestBody final PalletShipmentsRequestApi palletShipmentsRequest) {
         final PalletId id = new PalletId(palletId);
-        this.palletPort.getPallet(id, userContext.operatorId());
+        this.palletPort.getPallet(id, userContext.tenantId());
         this.palletPort.attachShipments(new ShipmentAttachRequest(
                 PalletApiMapper.mapShipmentIds(palletShipmentsRequest.shipmentIds()), id));
-        return ResponseEntity.ok(PalletApiMapper.map(this.palletPort.getPallet(id, userContext.operatorId())));
+        return ResponseEntity.ok(PalletApiMapper.map(this.palletPort.getPallet(id, userContext.tenantId())));
     }
 
     @DeleteMapping("/{palletId}/shipments/{shipmentId}")
@@ -98,7 +98,7 @@ public class PalletStorageController {
                                                     @PathVariable final String palletId,
                                                     @PathVariable final Long shipmentId) {
         final Pallet pallet = this.palletPort.removeShipment(new PalletId(palletId), new ShipmentId(shipmentId),
-                userContext.operatorId());
+                userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 
@@ -107,7 +107,7 @@ public class PalletStorageController {
                                                        @PathVariable final String palletId,
                                                        @RequestBody final PalletWeightRequestApi palletWeightRequest) {
         final Pallet pallet = this.palletPort.changeGrossWeight(new PalletId(palletId),
-                PalletApiMapper.mapGrossWeight(palletWeightRequest), userContext.operatorId());
+                PalletApiMapper.mapGrossWeight(palletWeightRequest), userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 
@@ -117,7 +117,7 @@ public class PalletStorageController {
             @PathVariable final String palletId,
             @RequestBody final PalletMaxWeightRequestApi palletMaxWeightRequest) {
         final Pallet pallet = this.palletPort.defineMaxGrossWeight(new PalletId(palletId),
-                palletMaxWeightRequest.maxGrossWeight(), userContext.operatorId());
+                palletMaxWeightRequest.maxGrossWeight(), userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 
@@ -127,7 +127,7 @@ public class PalletStorageController {
             @PathVariable final String palletId,
             @RequestBody final PalletUpdateRequestApi request) {
         final Pallet pallet = this.palletPort.updatePallet(new PalletId(palletId), PalletApiMapper.map(request),
-                userContext.operatorId());
+                userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 
@@ -140,7 +140,7 @@ public class PalletStorageController {
             throw new IllegalArgumentException("Pallet status is required");
         }
         final Pallet pallet = this.palletPort.changeStatus(new PalletId(palletId),
-                PalletStatus.valueOf(request.palletStatus().trim()), userContext.operatorId());
+                PalletStatus.valueOf(request.palletStatus().trim()), userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 
@@ -152,14 +152,14 @@ public class PalletStorageController {
         final Pallet pallet = this.palletPort.changeDepartments(new PalletId(palletId),
                 PalletApiMapper.mapDepartmentId(palletDepartmentsRequest.originDepartmentId()),
                 PalletApiMapper.mapDepartmentId(palletDepartmentsRequest.destinationDepartmentId()),
-                userContext.operatorId());
+                userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 
     @GetMapping("/{palletId}/history")
     public ResponseEntity<List<PalletHistoryEntryApi>> getHistory(@AuthenticationPrincipal final UserContext userContext,
                                                                    @PathVariable final String palletId) {
-        return ResponseEntity.ok(this.palletPort.getHistory(new PalletId(palletId), userContext.operatorId()).stream()
+        return ResponseEntity.ok(this.palletPort.getHistory(new PalletId(palletId), userContext.tenantId()).stream()
                 .map(PalletApiMapper::map)
                 .toList());
     }
@@ -168,7 +168,7 @@ public class PalletStorageController {
     public ResponseEntity<PalletApi> revertLoading(
             @AuthenticationPrincipal final UserContext userContext,
             @PathVariable final String palletId) {
-        final Pallet pallet = this.palletPort.revertLoading(new PalletId(palletId), userContext.operatorId());
+        final Pallet pallet = this.palletPort.revertLoading(new PalletId(palletId), userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 
@@ -176,7 +176,7 @@ public class PalletStorageController {
     public ResponseEntity<PalletApi> unload(
             @AuthenticationPrincipal final UserContext userContext,
             @PathVariable final String palletId) {
-        final Pallet pallet = this.palletPort.unload(new PalletId(palletId), userContext.operatorId());
+        final Pallet pallet = this.palletPort.unload(new PalletId(palletId), userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 
@@ -184,7 +184,7 @@ public class PalletStorageController {
     public ResponseEntity<PalletApi> cancelPallet(
             @AuthenticationPrincipal final UserContext userContext,
             @PathVariable final String palletId) {
-        final Pallet pallet = this.palletPort.cancelPallet(new PalletId(palletId), userContext.operatorId());
+        final Pallet pallet = this.palletPort.cancelPallet(new PalletId(palletId), userContext.tenantId());
         return ResponseEntity.ok(PalletApiMapper.map(pallet));
     }
 }

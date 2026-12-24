@@ -45,7 +45,7 @@ public class GeocodingCoordinatesPortImpl implements GeocodingCoordinatesPort {
         final GeocodingProviderServicePort provider = geolocationServiceProvider.stream()
                 .filter(p -> p.canHandle(configuration.getProvider()))
                 .findAny()
-                .orElseThrow(() -> new IllegalArgumentException("External system for finding geolocations not configured for this operator!!!"));
+                .orElseThrow(() -> new IllegalArgumentException("External system for finding geolocations not configured for this tenant!!!"));
 
         final Coordinates coordinates;
         try {

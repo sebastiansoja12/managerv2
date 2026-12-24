@@ -2,7 +2,7 @@ package com.warehouse.account.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -15,7 +15,7 @@ import java.util.UUID;
 
 @Entity(name = "account.UserInvitationEntity")
 @Table(name = "user_invitations")
-public class UserInvitationEntity extends BelongsToOperator {
+public class UserInvitationEntity extends BelongsToTenant {
 
     @Id
     @Column(name = "invitation_id", nullable = false)

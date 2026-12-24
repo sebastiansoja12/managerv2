@@ -16,7 +16,7 @@ public record CurrentUserProfileDto(
         boolean hasApiKey,
         Set<RolePermissionApi> rolePermissions,
         Boolean deleted,
-        OperatorIdDto operatorId,
+        TenantIdDto tenantId,
         Instant createdAt,
         Instant updatedAt) {
 }

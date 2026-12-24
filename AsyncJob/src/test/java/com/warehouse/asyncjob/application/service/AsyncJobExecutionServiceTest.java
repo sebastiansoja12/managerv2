@@ -5,7 +5,7 @@ import com.warehouse.asyncjob.application.port.secondary.ReadModelRebuildService
 import com.warehouse.asyncjob.domain.enumeration.AsyncJobStatus;
 import com.warehouse.asyncjob.domain.enumeration.ReadModelType;
 import com.warehouse.asyncjob.domain.model.AsyncJob;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -43,7 +43,7 @@ class AsyncJobExecutionServiceTest {
         this.executionService = new AsyncJobExecutionService(this.asyncJobRepository,
                 new ReadModelRebuildServiceRegistry(List.of(this.rebuildServicePort)),
                 new TransactionTemplate(transactionManager));
-        this.job = AsyncJob.pending(ReadModelType.DELIVERY, OperatorId.of(7L), FROM, TO);
+        this.job = AsyncJob.pending(ReadModelType.DELIVERY, TenantId.of(7L), FROM, TO);
         when(this.asyncJobRepository.findById(this.job.getId())).thenReturn(Optional.of(this.job));
         when(this.asyncJobRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
     }
@@ -52,14 +52,14 @@ class AsyncJobExecutionServiceTest {
     void shouldRebuildReadModelAndCompleteJob() {
         this.executionService.execute(this.job.getId());
 
-        verify(this.rebuildServicePort).rebuild(OperatorId.of(7L), FROM, TO);
+        verify(this.rebuildServicePort).rebuild(TenantId.of(7L), FROM, TO);
         assertThat(this.job.snapshot().status()).isEqualTo(AsyncJobStatus.COMPLETED);
     }
 
     @Test
     void shouldMarkJobAsFailedWhenRebuildFails() {
         doThrow(new IllegalStateException("Rebuild failed")).when(this.rebuildServicePort)
-                .rebuild(OperatorId.of(7L), FROM, TO);
+                .rebuild(TenantId.of(7L), FROM, TO);
 
         this.executionService.execute(this.job.getId());
 

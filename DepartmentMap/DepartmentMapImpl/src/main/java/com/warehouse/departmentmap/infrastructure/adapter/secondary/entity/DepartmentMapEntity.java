@@ -2,7 +2,7 @@ package com.warehouse.departmentmap.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -22,7 +22,7 @@ import java.util.List;
 
 @Entity(name = "departmentmap.DepartmentMapEntity")
 @Table(name = "department_maps")
-public class DepartmentMapEntity extends BelongsToOperator {
+public class DepartmentMapEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "map_id", nullable = false))

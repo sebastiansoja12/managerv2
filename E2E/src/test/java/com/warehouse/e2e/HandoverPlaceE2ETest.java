@@ -41,12 +41,12 @@ class HandoverPlaceE2ETest extends AbstractE2ETest {
     }
 
     @AfterEach
-    void restoreOperatorSettings() {
+    void restoreTenantSettings() {
         allowPlaces(false, false);
     }
 
     @Test
-    void shouldRefuseHandoverToNeighbourWhenOperatorDoesNotAllowIt() {
+    void shouldRefuseHandoverToNeighbourWhenTenantDoesNotAllowIt() {
         final TrackingNumber trackingNumber = new TrackingNumber("E2E-PLACE-0501");
 
         final TerminalSoapClient.SoapResponse response = sendHandover(
@@ -54,12 +54,12 @@ class HandoverPlaceE2ETest extends AbstractE2ETest {
 
         assertThat(details(response)).containsExactly(Map.of("TrackingNumber", trackingNumber.value(),
                 "Success", "false", "ErrorCode", "NEIGHBOUR_DELIVERY_NOT_ALLOWED",
-                "ErrorMessage", "Operator does not allow handing shipments over to a neighbour"));
+                "ErrorMessage", "Tenant does not allow handing shipments over to a neighbour"));
         assertThat(shipmentStatus(trackingNumber)).isEqualTo("OUT_FOR_DELIVERY");
     }
 
     @Test
-    void shouldRefuseLeavingShipmentInSafePlaceWhenOperatorDoesNotAllowIt() {
+    void shouldRefuseLeavingShipmentInSafePlaceWhenTenantDoesNotAllowIt() {
         final TrackingNumber trackingNumber = new TrackingNumber("E2E-PLACE-0502");
 
         final TerminalSoapClient.SoapResponse response = sendHandover(
@@ -68,12 +68,12 @@ class HandoverPlaceE2ETest extends AbstractE2ETest {
 
         assertThat(details(response)).containsExactly(Map.of("TrackingNumber", trackingNumber.value(),
                 "Success", "false", "ErrorCode", "SAFE_PLACE_DELIVERY_NOT_ALLOWED",
-                "ErrorMessage", "Operator does not allow leaving shipments in a safe place"));
+                "ErrorMessage", "Tenant does not allow leaving shipments in a safe place"));
         assertThat(shipmentStatus(trackingNumber)).isEqualTo("OUT_FOR_DELIVERY");
     }
 
     @Test
-    void shouldHandOverToNeighbourAndRecordPlaceWhenOperatorAllowsIt() {
+    void shouldHandOverToNeighbourAndRecordPlaceWhenTenantAllowsIt() {
         allowPlaces(true, false);
         final TrackingNumber trackingNumber = new TrackingNumber("E2E-PLACE-0503");
 
@@ -87,7 +87,7 @@ class HandoverPlaceE2ETest extends AbstractE2ETest {
     }
 
     @Test
-    void shouldLeaveShipmentInSafePlaceWithoutSignatureWhenOperatorAllowsIt() {
+    void shouldLeaveShipmentInSafePlaceWithoutSignatureWhenTenantAllowsIt() {
         allowPlaces(false, true);
         final TrackingNumber trackingNumber = new TrackingNumber("E2E-PLACE-0504");
 
@@ -129,10 +129,10 @@ class HandoverPlaceE2ETest extends AbstractE2ETest {
 
     private void allowPlaces(final boolean neighbour, final boolean safePlace) {
         jdbcClient.sql("""
-                        UPDATE operator_configurations
+                        UPDATE tenant_configurations
                         SET shipment_allow_neighbour_delivery = :neighbour,
                             shipment_allow_safe_place_delivery = :safePlace
-                        WHERE operator_id = 1
+                        WHERE tenant_id = 1
                         """)
                 .param("neighbour", neighbour)
                 .param("safePlace", safePlace)

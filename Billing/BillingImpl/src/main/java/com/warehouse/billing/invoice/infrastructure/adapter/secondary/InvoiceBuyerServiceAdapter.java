@@ -7,7 +7,7 @@ import com.warehouse.billing.invoice.domain.vo.InvoiceBuyer;
 import com.warehouse.billing.invoice.domain.vo.InvoiceParty;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.TaxId;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.CommunicationConfigurationDto;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentBillingPartyDto;
@@ -22,15 +22,15 @@ public class InvoiceBuyerServiceAdapter implements InvoiceBuyerServicePort {
 
     private final ShipmentApiService shipmentApiService;
 
-    private final OperatorConfigurationApiService operatorConfigurationApiService;
+    private final TenantConfigurationApiService tenantConfigurationApiService;
 
     private final BillingCustomerApiService billingCustomerApiService;
 
     public InvoiceBuyerServiceAdapter(final ShipmentApiService shipmentApiService,
-                                      final OperatorConfigurationApiService operatorConfigurationApiService,
+                                      final TenantConfigurationApiService tenantConfigurationApiService,
                                       final BillingCustomerApiService billingCustomerApiService) {
         this.shipmentApiService = shipmentApiService;
-        this.operatorConfigurationApiService = operatorConfigurationApiService;
+        this.tenantConfigurationApiService = tenantConfigurationApiService;
         this.billingCustomerApiService = billingCustomerApiService;
     }
 
@@ -69,7 +69,7 @@ public class InvoiceBuyerServiceAdapter implements InvoiceBuyerServicePort {
     }
 
     private String language() {
-        return Optional.ofNullable(this.operatorConfigurationApiService.getCurrentCommunicationConfiguration())
+        return Optional.ofNullable(this.tenantConfigurationApiService.getCurrentCommunicationConfiguration())
                 .map(CommunicationConfigurationDto::defaultCustomerLanguage)
                 .map(language -> language.name().toLowerCase(Locale.ROOT))
                 .orElse(null);

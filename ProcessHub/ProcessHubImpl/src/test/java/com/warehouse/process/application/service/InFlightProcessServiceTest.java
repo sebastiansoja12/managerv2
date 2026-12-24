@@ -38,13 +38,13 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.warehouse.commonassets.enumeration.ProcessStatus;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.process.application.port.primary.InFlightProcessPort;
 import com.warehouse.process.application.port.primary.InFlightProcessPortImpl;
-import com.warehouse.process.application.port.secondary.OperatorContextPort;
+import com.warehouse.process.application.port.secondary.TenantContextPort;
 import com.warehouse.process.application.port.secondary.ProcessRepository;
 import com.warehouse.process.domain.event.ProcessEvent;
 import com.warehouse.process.domain.event.ProcessFinished;
@@ -56,13 +56,13 @@ import com.warehouse.process.domain.vo.ServiceExchange;
 
 class InFlightProcessServiceTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
-    private static final OperatorId OTHER_OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId TENANT_ID = TenantId.of(10L);
+    private static final TenantId OTHER_TENANT_ID = TenantId.of(20L);
     private static final Duration IDLE_TIMEOUT = Duration.ofMinutes(15);
 
     private final ProcessRepository processRepository = mock(ProcessRepository.class);
     private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);
-    private final OperatorContextPort operatorContextPort = mock(OperatorContextPort.class);
+    private final TenantContextPort tenantContextPort = mock(TenantContextPort.class);
 
     private final ProcessLog opened = processLog();
     private final ProcessId processId = opened.processId();
@@ -70,11 +70,11 @@ class InFlightProcessServiceTest {
 
     @BeforeEach
     void setUp() {
-        when(operatorContextPort.getCurrentOperatorId()).thenReturn(OPERATOR_ID);
+        when(tenantContextPort.getCurrentTenantId()).thenReturn(TENANT_ID);
         doAnswer(invocation -> {
             invocation.<Runnable>getArgument(1).run();
             return null;
-        }).when(operatorContextPort).runAs(any(), any());
+        }).when(tenantContextPort).runAs(any(), any());
         when(processRepository.findByIdForUpdate(processId)).thenReturn(Optional.of(stored));
     }
 
@@ -129,9 +129,9 @@ class InFlightProcessServiceTest {
     }
 
     @Test
-    void shouldNotChangeInFlightProcessOfAnotherOperator() {
+    void shouldNotChangeInFlightProcessOfAnotherTenant() {
         final InFlightProcessService service = openedService(CREATED_AT);
-        when(operatorContextPort.getCurrentOperatorId()).thenReturn(OTHER_OPERATOR_ID);
+        when(tenantContextPort.getCurrentTenantId()).thenReturn(OTHER_TENANT_ID);
         when(processRepository.findByIdForUpdate(processId)).thenReturn(Optional.empty());
 
         register(service, "foreign");
@@ -157,15 +157,15 @@ class InFlightProcessServiceTest {
     }
 
     @Test
-    void shouldStoreAbandonedProcessInContextOfItsOperatorAndForgetIt() {
+    void shouldStoreAbandonedProcessInContextOfItsTenantAndForgetIt() {
         final InFlightProcessService service = openedService(CREATED_AT.plus(IDLE_TIMEOUT));
         register(service, "first");
 
         port(service, CREATED_AT.plus(IDLE_TIMEOUT)).storeAbandoned();
         port(service, CREATED_AT.plus(IDLE_TIMEOUT)).storeAbandoned();
 
-        verify(operatorContextPort, times(1)).runAs(any(), any());
-        verify(operatorContextPort).runAs(eq(OPERATOR_ID), any());
+        verify(tenantContextPort, times(1)).runAs(any(), any());
+        verify(tenantContextPort).runAs(eq(TENANT_ID), any());
         verify(processRepository, times(1)).save(stored);
         assertThat(requests()).containsExactly("first");
         assertThat(publishedEvent()).isInstanceOf(ProcessInterrupted.class);
@@ -266,7 +266,7 @@ class InFlightProcessServiceTest {
 
     private InFlightProcessService openedService(final Instant now) {
         final InFlightProcessService service = new InFlightProcessService(
-                new ProcessLogStoreService(processRepository, domainEventPublisher), operatorContextPort,
+                new ProcessLogStoreService(processRepository, domainEventPublisher), tenantContextPort,
                 Clock.fixed(now, ZoneOffset.UTC));
         service.open(opened);
         reset(domainEventPublisher);

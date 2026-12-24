@@ -106,7 +106,7 @@ public final class SupplierConfigurationWebMapper {
     public static SupplierConfigurationPolicyApi map(final SupplierConfigurationPolicy policy) {
         return new SupplierConfigurationPolicyApi(
                 mapSettingNames(policy.getEnforcedSettings()),
-                policy.operatorRequiredSettings()
+                policy.tenantRequiredSettings()
                         .stream()
                         .map(SupplierSetting::name)
                         .sorted()

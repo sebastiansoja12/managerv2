@@ -44,7 +44,7 @@ public abstract class ResponseMapper {
 		final Instant updatedAt = returnPackage.getUpdatedAt();
 		return new ReturnPackageApi(returnPackageId, shipmentId, returnShipmentId, reason, returnStatus, returnToken,
 				assignedDepartmentId, returnedDepartmentId, assignedTo, processedBy, reasonCode,
-                returnPackage.getOperatorId(), createdAt,
+                returnPackage.getTenantId(), createdAt,
 				updatedAt);
 	}
 

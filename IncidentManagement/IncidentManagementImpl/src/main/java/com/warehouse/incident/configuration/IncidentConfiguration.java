@@ -3,8 +3,8 @@ package com.warehouse.incident.configuration;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.incident.api.IncidentStatisticsApiService;
 import com.warehouse.incident.application.port.primary.IncidentPort;
 import com.warehouse.incident.application.port.primary.IncidentPortImpl;
@@ -31,24 +31,24 @@ import java.time.Clock;
 public class IncidentConfiguration {
 
     @Bean("incidentBaseRepository")
-    public OperatorFilteredRepository<IncidentEntity> incidentBaseRepository(
+    public TenantFilteredRepository<IncidentEntity> incidentBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
     public IncidentRepository incidentRepository(
             @Qualifier("incidentBaseRepository")
-            final OperatorFilteredRepository<IncidentEntity> repository) {
+            final TenantFilteredRepository<IncidentEntity> repository) {
         return new IncidentRepositoryImpl(repository, new IncidentPersistenceMapper());
     }
 
     @Bean
-    public IncidentActorServicePort incidentActorServicePort(final OperatorContextProvider operatorContextProvider,
+    public IncidentActorServicePort incidentActorServicePort(final TenantContextProvider tenantContextProvider,
                                                              final UserApiService userApiService,
                                                              final DepartmentApiService departmentApiService) {
-        return new IncidentActorServiceAdapter(operatorContextProvider, userApiService, departmentApiService);
+        return new IncidentActorServiceAdapter(tenantContextProvider, userApiService, departmentApiService);
     }
 
     @Bean

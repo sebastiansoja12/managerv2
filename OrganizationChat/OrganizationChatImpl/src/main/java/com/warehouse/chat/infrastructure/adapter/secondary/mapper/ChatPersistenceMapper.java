@@ -9,13 +9,13 @@ import com.warehouse.chat.infrastructure.adapter.secondary.ChatMessageEntity;
 public class ChatPersistenceMapper {
 
     public ChatConversation toDomain(final ChatConversationEntity conversation) {
-        return new ChatConversation(conversation.getId(), conversation.getOperatorId(),
+        return new ChatConversation(conversation.getId(), conversation.getTenantId(),
                 new DirectChatParticipants(conversation.getFirstUserId(), conversation.getSecondUserId()),
                 conversation.getCreatedAt(), conversation.getLastMessageAt());
     }
 
     public ChatConversationEntity toEntity(final ChatConversation conversation) {
-        return new ChatConversationEntity(conversation.id(), conversation.operatorId(),
+        return new ChatConversationEntity(conversation.id(), conversation.tenantId(),
                 conversation.participants().firstUserId(), conversation.participants().secondUserId(),
                 conversation.createdAt(), conversation.lastMessageAt());
     }

@@ -42,7 +42,7 @@ public interface ProcessPort {
 
     void registerSupplierConfiguration(final RegisterServiceExchangeCommand command);
 
-    void registerOperatorConfiguration(final RegisterServiceExchangeCommand command);
+    void registerTenantConfiguration(final RegisterServiceExchangeCommand command);
 
     void registerShipmentIdentification(final RegisterServiceExchangeCommand command);
 

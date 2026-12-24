@@ -34,7 +34,7 @@ import com.warehouse.process.domain.event.ProcessShipmentReturned;
 import com.warehouse.process.domain.event.ProcessShipmentSentOutForDelivery;
 import com.warehouse.process.domain.event.ProcessShipmentUpdated;
 import com.warehouse.process.domain.event.ProcessSupplierAssigned;
-import com.warehouse.process.domain.event.ProcessOperatorConfigurationRetrieved;
+import com.warehouse.process.domain.event.ProcessTenantConfigurationRetrieved;
 import com.warehouse.process.domain.event.ProcessShipmentIdentified;
 import com.warehouse.process.domain.event.ProcessDeliveryInstructionRetrieved;
 import com.warehouse.process.domain.event.ProcessSupplierConfigurationRetrieved;
@@ -199,12 +199,12 @@ public class ProcessPortImpl implements ProcessPort {
     }
 
     @Override
-    public void registerOperatorConfiguration(final RegisterServiceExchangeCommand command) {
+    public void registerTenantConfiguration(final RegisterServiceExchangeCommand command) {
         final Instant now = Instant.now(this.clock);
         this.inFlightProcessService.change(command.processId(),
-                processLog -> processLog.registerOperatorConfiguration(command.exchange(),
+                processLog -> processLog.registerTenantConfiguration(command.exchange(),
                         this.currentUserServicePort.getCurrentUserId(), now),
-                processLog -> new ProcessOperatorConfigurationRetrieved(processLog.snapshot(), command.exchange(),
+                processLog -> new ProcessTenantConfigurationRetrieved(processLog.snapshot(), command.exchange(),
                         now));
     }
 

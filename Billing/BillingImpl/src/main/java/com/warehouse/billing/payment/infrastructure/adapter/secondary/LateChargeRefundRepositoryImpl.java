@@ -3,22 +3,22 @@ package com.warehouse.billing.payment.infrastructure.adapter.secondary;
 import com.warehouse.billing.payment.application.port.secondary.LateChargeRefundRepository;
 import com.warehouse.billing.payment.domain.model.LateChargeRefund;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.entity.LateChargeRefundEntity;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.model.Money;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.util.Optional;
 
 public class LateChargeRefundRepositoryImpl implements LateChargeRefundRepository {
 
-    private final OperatorFilteredRepository<LateChargeRefundEntity> repository;
+    private final TenantFilteredRepository<LateChargeRefundEntity> repository;
 
-    private final NoOperatorContextRepository<LateChargeRefundEntity> platformRepository;
+    private final NoTenantContextRepository<LateChargeRefundEntity> platformRepository;
 
     public LateChargeRefundRepositoryImpl(
-            final OperatorFilteredRepository<LateChargeRefundEntity> repository,
-            final NoOperatorContextRepository<LateChargeRefundEntity> platformRepository) {
+            final TenantFilteredRepository<LateChargeRefundEntity> repository,
+            final NoTenantContextRepository<LateChargeRefundEntity> platformRepository) {
         this.repository = repository;
         this.platformRepository = platformRepository;
     }
@@ -40,11 +40,11 @@ public class LateChargeRefundRepositoryImpl implements LateChargeRefundRepositor
     }
 
     @Override
-    public Optional<OperatorId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent) {
+    public Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent) {
         return this.platformRepository.createCriteria(LateChargeRefundEntity.class)
                 .eq("gatewayPaymentIntent", gatewayPaymentIntent)
                 .one()
-                .map(LateChargeRefundEntity::operatorId);
+                .map(LateChargeRefundEntity::tenantId);
     }
 
     @Override

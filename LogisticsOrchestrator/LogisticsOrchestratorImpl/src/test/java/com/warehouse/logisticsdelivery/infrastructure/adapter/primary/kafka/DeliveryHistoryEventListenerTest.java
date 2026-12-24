@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.kafka;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.logisticsdelivery.api.event.DeliveryAttemptRecordedIntegrationEvent;
 import com.warehouse.logisticsdelivery.api.event.DeliveryChangedIntegrationEvent;
@@ -41,7 +41,7 @@ class DeliveryHistoryEventListenerTest {
         final Delivery delivery = shipmentDelivery(new ShipmentId(10L));
         final DeliveryChangedIntegrationEvent event = new DeliveryModifiedIntegrationEvent(
                 new DeliveryEventDataMapper().map(delivery.snapshot()), OCCURRED_AT);
-        event.assignOperatorContext(OperatorId.of(7L), USER_ID, new DepartmentId(3L));
+        event.assignTenantContext(TenantId.of(7L), USER_ID, new DepartmentId(3L));
 
         listener.handle(event);
 

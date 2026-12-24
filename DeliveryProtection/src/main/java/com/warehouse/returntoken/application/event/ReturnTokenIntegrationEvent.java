@@ -1,7 +1,7 @@
 package com.warehouse.returntoken.application.event;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
@@ -12,7 +12,7 @@ public interface ReturnTokenIntegrationEvent extends IntegrationEvent, Integrati
 
     DepartmentId departmentId();
 
-    OperatorId operatorId();
+    TenantId tenantId();
 
     @Override
     default String eventKey() {

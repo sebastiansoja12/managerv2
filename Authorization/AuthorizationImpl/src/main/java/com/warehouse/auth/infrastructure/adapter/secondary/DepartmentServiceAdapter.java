@@ -1,10 +1,10 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
 import com.warehouse.auth.application.port.secondary.DepartmentServicePort;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 
 import java.util.Optional;
@@ -14,12 +14,12 @@ public class DepartmentServiceAdapter implements DepartmentServicePort {
 
     private final DepartmentApiService departmentApiService;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext tenantContext;
 
     public DepartmentServiceAdapter(final DepartmentApiService departmentApiService,
-                                    final OperatorContext operatorContext) {
+                                    final TenantContext tenantContext) {
         this.departmentApiService = departmentApiService;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
     @Override
@@ -28,8 +28,8 @@ public class DepartmentServiceAdapter implements DepartmentServicePort {
     }
 
     @Override
-    public Boolean departmentExists(final DepartmentId departmentId, final OperatorId operatorId) {
-        return operatorContext.runAs(operatorId, () -> departmentApiService.checkIfDepartmentExists(departmentId));
+    public Boolean departmentExists(final DepartmentId departmentId, final TenantId tenantId) {
+        return tenantContext.runAs(tenantId, () -> departmentApiService.checkIfDepartmentExists(departmentId));
     }
 
     @Override

@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.command.StartReadModelRebuildCommand;
 import com.warehouse.platformadministration.domain.vo.ReadModelRebuildJob;
 
@@ -11,9 +11,9 @@ public interface ReadModelRebuildPort {
 
     List<String> readModelTypes();
 
-    ReadModelRebuildJob start(final OperatorId operatorId, final StartReadModelRebuildCommand command);
+    ReadModelRebuildJob start(final TenantId tenantId, final StartReadModelRebuildCommand command);
 
     ReadModelRebuildJob find(final UUID jobId);
 
-    List<ReadModelRebuildJob> findLatest(final OperatorId operatorId);
+    List<ReadModelRebuildJob> findLatest(final TenantId tenantId);
 }

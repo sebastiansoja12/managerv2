@@ -1,11 +1,11 @@
 package com.warehouse.departmentmap.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.departmentmap.application.port.primary.DepartmentMapPort;
 import com.warehouse.departmentmap.application.port.primary.DepartmentMapPortImpl;
 import com.warehouse.departmentmap.application.port.primary.PalletLocationPort;
@@ -32,40 +32,40 @@ import java.util.Optional;
 @EntityScan(basePackageClasses = DepartmentMapEntity.class)
 public class DepartmentMapPersistenceTestConfiguration {
 
-    public static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    public static final TenantId TENANT_ID = TenantId.of(10L);
     public static final DepartmentId DEPARTMENT_ID = new DepartmentId(100L);
 
     @Bean
-    public OperatorContextProvider operatorContextProvider() {
-        return () -> Optional.of(new OperatorDetails(OPERATOR_ID, new UserId(7L), DEPARTMENT_ID));
+    public TenantContextProvider tenantContextProvider() {
+        return () -> Optional.of(new TenantDetails(TENANT_ID, new UserId(7L), DEPARTMENT_ID));
     }
 
     @Bean
     public DepartmentMapRepository departmentMapRepository(final EntityManager entityManager,
-                                                           final OperatorContextProvider operatorContextProvider) {
+                                                           final TenantContextProvider tenantContextProvider) {
         return new DepartmentMapRepositoryImpl(
-                new BaseRepository<DepartmentMapEntity>(entityManager, operatorContextProvider), entityManager);
+                new BaseRepository<DepartmentMapEntity>(entityManager, tenantContextProvider), entityManager);
     }
 
     @Bean
     public StorageLocationRepository storageLocationRepository(final EntityManager entityManager,
-                                                               final OperatorContextProvider operatorContextProvider,
+                                                               final TenantContextProvider tenantContextProvider,
                                                                final PalletPlacementReadRepository palletPlacementReadRepository) {
         return new StorageLocationRepositoryImpl(
-                new BaseRepository<StorageLocationEntity>(entityManager, operatorContextProvider),
-                palletPlacementReadRepository, operatorContextProvider, entityManager);
+                new BaseRepository<StorageLocationEntity>(entityManager, tenantContextProvider),
+                palletPlacementReadRepository, tenantContextProvider, entityManager);
     }
 
     @Bean
     public PalletMovementRepository palletMovementRepository(final EntityManager entityManager,
-                                                             final OperatorContextProvider operatorContextProvider) {
+                                                             final TenantContextProvider tenantContextProvider) {
         return new PalletMovementRepositoryImpl(
-                new BaseRepository<PalletMovementEntity>(entityManager, operatorContextProvider));
+                new BaseRepository<PalletMovementEntity>(entityManager, tenantContextProvider));
     }
 
     @Bean
-    public CurrentUserServicePort currentUserServicePort(final OperatorContextProvider operatorContextProvider) {
-        return new CurrentUserServiceAdapter(operatorContextProvider);
+    public CurrentUserServicePort currentUserServicePort(final TenantContextProvider tenantContextProvider) {
+        return new CurrentUserServiceAdapter(tenantContextProvider);
     }
 
     @Bean

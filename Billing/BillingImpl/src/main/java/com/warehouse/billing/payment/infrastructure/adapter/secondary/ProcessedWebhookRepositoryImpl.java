@@ -3,15 +3,15 @@ package com.warehouse.billing.payment.infrastructure.adapter.secondary;
 import com.warehouse.billing.payment.application.port.secondary.ProcessedWebhookRepository;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.entity.ProcessedWebhookEventEntity;
 import com.warehouse.commonassets.identificator.WebhookEventId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.time.Instant;
 
 public class ProcessedWebhookRepositoryImpl implements ProcessedWebhookRepository {
 
-    private final OperatorFilteredRepository<ProcessedWebhookEventEntity> repository;
+    private final TenantFilteredRepository<ProcessedWebhookEventEntity> repository;
 
-    public ProcessedWebhookRepositoryImpl(final OperatorFilteredRepository<ProcessedWebhookEventEntity> repository) {
+    public ProcessedWebhookRepositoryImpl(final TenantFilteredRepository<ProcessedWebhookEventEntity> repository) {
         this.repository = repository;
     }
 

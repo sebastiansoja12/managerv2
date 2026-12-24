@@ -11,7 +11,7 @@ import com.warehouse.asyncjob.infrastructure.adapter.primary.dto.AsyncJobRespons
 import com.warehouse.asyncjob.infrastructure.adapter.primary.dto.CreateAsyncJobResponse;
 import com.warehouse.asyncjob.infrastructure.adapter.primary.dto.RebuildReadModelRequest;
 import com.warehouse.asyncjob.infrastructure.adapter.primary.mapper.AsyncJobResponseMapper;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,7 +43,7 @@ public class AsyncJobController {
         validateDateRange(request);
         log.info("Async job for {} started", type);
         final AsyncJobSnapshot job = this.asyncJobPort.createReadModelRebuildJob(new CreateReadModelRebuildJobCommand(
-                type, OperatorId.of(request.operatorId()), request.dateFrom(), request.dateTo()));
+                type, TenantId.of(request.tenantId()), request.dateFrom(), request.dateTo()));
         return ResponseEntity.accepted().body(new CreateAsyncJobResponse(job.id().value()));
     }
 

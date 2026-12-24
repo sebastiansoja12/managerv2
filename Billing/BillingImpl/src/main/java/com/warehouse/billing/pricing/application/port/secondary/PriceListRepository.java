@@ -1,7 +1,7 @@
 package com.warehouse.billing.pricing.application.port.secondary;
 
 import com.warehouse.billing.pricing.domain.model.PriceList;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.util.Optional;
 
@@ -13,7 +13,7 @@ public interface PriceListRepository {
 
     Optional<PriceList> findCurrent();
 
-    Optional<PriceList> findByOperator(final OperatorId operatorId);
+    Optional<PriceList> findByTenant(final TenantId tenantId);
 
     Optional<PriceList> findTemplate();
 }

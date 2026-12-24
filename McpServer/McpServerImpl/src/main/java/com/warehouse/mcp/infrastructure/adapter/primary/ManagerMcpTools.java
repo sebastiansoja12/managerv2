@@ -46,7 +46,7 @@ public class ManagerMcpTools {
 
     @Mcp(module = McpModule.PROFILE)
     @Tool(name = "whoami", description = "Returns the Manager account used by this connection: username, role, "
-            + "department code and operator. Call it first to learn which department and permissions apply.")
+            + "department code and tenant. Call it first to learn which department and permissions apply.")
     public CurrentUserToolResponse whoami() {
         return executor.execute("whoami", () -> responseMapper.map(mcpQueryPort.currentUser()));
     }
@@ -54,7 +54,7 @@ public class ManagerMcpTools {
     @Mcp(module = McpModule.SHIPMENTS)
     @Tool(name = "find_shipment", description = "Finds a shipment by its tracking number and returns its status, "
             + "dates, masked sender and recipient (initials, city, postal code) and the latest tracking events, "
-            + "newest first. Only shipments of the caller's operator are visible.")
+            + "newest first. Only shipments of the caller's tenant are visible.")
     public ShipmentToolResponse findShipment(
             @ToolParam(description = "Shipment tracking number exactly as printed on the label")
             final String trackingNumber) {
@@ -74,7 +74,7 @@ public class ManagerMcpTools {
     }
 
     @Mcp(module = McpModule.DEVICES, minimumLevel = AccountLevel.MANAGER)
-    @Tool(name = "list_devices", description = "Lists the operator's terminals, scanners and mobile devices with "
+    @Tool(name = "list_devices", description = "Lists the tenant's terminals, scanners and mobile devices with "
             + "status, department, assignment mode (PERSONAL or SHARED), app version, last heartbeat and the "
             + "operator currently signed in. Returns at most 50 devices. Requires the MANAGER role or higher.")
     public DeviceListToolResponse listDevices(
@@ -100,7 +100,7 @@ public class ManagerMcpTools {
     }
 
     @Mcp(module = McpModule.DEPARTMENTS)
-    @Tool(name = "list_departments", description = "Lists the operator's departments with code, type (for example "
+    @Tool(name = "list_departments", description = "Lists the tenant's departments with code, type (for example "
             + "BRANCH, WAREHOUSE or SORTING_FACILITY) and status. Returns at most 100 departments.")
     public DepartmentListToolResponse listDepartments(
             @ToolParam(required = false, description = "Optional status filter: ACTIVE, INACTIVE, ARCHIVED or SUSPENDED")
@@ -158,7 +158,7 @@ public class ManagerMcpTools {
     }
 
     @Mcp(module = McpModule.CONFIGURATION)
-    @Tool(name = "get_configuration", description = "Returns one section of the operator configuration as JSON: "
+    @Tool(name = "get_configuration", description = "Returns one section of the tenant configuration as JSON: "
             + "SHIPMENT, DEPARTMENTS, FLEET, COMMUNICATION, REGIONAL, SORTING or PICKUP_POINTS. Use it before "
             + "update_configuration to see the field names and current values.")
     public ConfigurationToolResponse getConfiguration(

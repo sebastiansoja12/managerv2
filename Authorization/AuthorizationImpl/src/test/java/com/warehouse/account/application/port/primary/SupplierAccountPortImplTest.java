@@ -13,7 +13,7 @@ import com.warehouse.auth.api.event.UserInvitationIssuedIntegrationEvent;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -110,7 +110,7 @@ class SupplierAccountPortImplTest {
 
         port.acceptInvitation(new AcceptUserInvitationCommand(token, "Secret123"));
 
-        verify(userAccountServicePort).changePassword(OperatorId.of(7L), USER_ID, "Secret123");
+        verify(userAccountServicePort).changePassword(TenantId.of(7L), USER_ID, "Secret123");
         verify(userInvitationRepository).save(invitation);
         assertEquals(NOW, invitation.getAcceptedAt());
     }
@@ -131,6 +131,6 @@ class SupplierAccountPortImplTest {
 
     private UserInvitation invitation(final String tokenHash) {
         return new UserInvitation(UserInvitationId.generate(), USER_ID, SUPPLIER_ID, "KUR-01", tokenHash,
-                NOW.minusSeconds(60), NOW.plus(Duration.ofHours(1)), null, OperatorId.of(7L));
+                NOW.minusSeconds(60), NOW.plus(Duration.ofHours(1)), null, TenantId.of(7L));
     }
 }

@@ -1,7 +1,7 @@
 package com.warehouse.deliverynetwork.infrastructure.adapter.secondary.mapper;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.deliverynetwork.domain.model.DeliveryNetwork;
 import com.warehouse.deliverynetwork.domain.vo.DepartmentConnection;
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.entity.DeliveryNetworkConnectionEntity;
@@ -20,17 +20,17 @@ class DeliveryNetworkPersistenceMapperTest {
 
     @Test
     void shouldMapNetworkToPersistenceEntityAndBack() {
-        final OperatorId operatorId = OperatorId.of(10L);
+        final TenantId tenantId = TenantId.of(10L);
         final DepartmentConnection connection = new DepartmentConnection(
                 new DepartmentId(1L), new DepartmentId(2L));
-        final DeliveryNetwork deliveryNetwork = new DeliveryNetwork(operatorId, Set.of(connection));
+        final DeliveryNetwork deliveryNetwork = new DeliveryNetwork(tenantId, Set.of(connection));
 
         final DeliveryNetworkEntity entity = this.persistenceMapper.toEntity(deliveryNetwork);
-        entity.assignOperator(operatorId);
+        entity.assignTenant(tenantId);
         final DeliveryNetwork mappedNetwork = this.persistenceMapper.toModel(entity);
         final DeliveryNetworkConnectionEntity connectionEntity = entity.getConnections().iterator().next();
 
-        assertEquals(operatorId, mappedNetwork.operatorId());
+        assertEquals(tenantId, mappedNetwork.tenantId());
         assertEquals(Set.of(connection), mappedNetwork.connections());
         assertNotNull(entity.getDeliveryNetworkId());
         assertNotNull(connectionEntity.getConnectionId());
@@ -41,17 +41,17 @@ class DeliveryNetworkPersistenceMapperTest {
 
     @Test
     void shouldKeepPersistenceIdentityOfUnchangedConnectionDuringUpdate() {
-        final OperatorId operatorId = OperatorId.of(10L);
+        final TenantId tenantId = TenantId.of(10L);
         final DepartmentConnection unchangedConnection = connection(1L, 2L);
         final DeliveryNetworkEntity entity = this.persistenceMapper.toEntity(
-                new DeliveryNetwork(operatorId, Set.of(unchangedConnection)));
+                new DeliveryNetwork(tenantId, Set.of(unchangedConnection)));
         final DeliveryNetworkConnectionId unchangedConnectionId = entity.getConnections()
                 .iterator()
                 .next()
                 .getConnectionId();
 
         this.persistenceMapper.updateEntity(entity, new DeliveryNetwork(
-                operatorId,
+                tenantId,
                 Set.of(unchangedConnection, connection(2L, 3L))));
 
         assertEquals(2, entity.getConnections().size());

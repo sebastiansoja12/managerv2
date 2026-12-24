@@ -4,8 +4,8 @@ import java.time.LocalDate;
 
 import org.springframework.stereotype.Service;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.department.api.DepartmentReadModelRebuildApiService;
 import com.warehouse.organisationstructure.department.domain.service.DepartmentSyncService;
 
@@ -13,18 +13,18 @@ import com.warehouse.organisationstructure.department.domain.service.DepartmentS
 public class DepartmentReadModelRebuildApiServiceAdapter implements DepartmentReadModelRebuildApiService {
 
     private final DepartmentSyncService departmentSyncService;
-    private final OperatorContext operatorContext;
+    private final TenantContext tenantContext;
 
     public DepartmentReadModelRebuildApiServiceAdapter(final DepartmentSyncService departmentSyncService,
-                                                       final OperatorContext operatorContext) {
+                                                       final TenantContext tenantContext) {
         this.departmentSyncService = departmentSyncService;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
     @Override
-    public int rebuildReadModels(final Long operatorId,
+    public int rebuildReadModels(final Long tenantId,
                                  final LocalDate dateFrom,
                                  final LocalDate dateTo) {
-        return this.operatorContext.runAs(OperatorId.of(operatorId), this.departmentSyncService::syncReadModels);
+        return this.tenantContext.runAs(TenantId.of(tenantId), this.departmentSyncService::syncReadModels);
     }
 }

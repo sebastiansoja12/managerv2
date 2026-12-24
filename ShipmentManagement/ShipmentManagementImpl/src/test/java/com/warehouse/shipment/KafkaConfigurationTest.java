@@ -21,7 +21,7 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.kafka.support.converter.RecordMessageConverter;
 
 import com.warehouse.eventoutbox.kafka.KafkaEventHeaders;
-import com.warehouse.commonassets.kafka.infrastructure.adapter.primary.KafkaOperatorContextRecordInterceptor;
+import com.warehouse.commonassets.kafka.infrastructure.adapter.primary.KafkaTenantContextRecordInterceptor;
 import com.warehouse.commonassets.kafka.infrastructure.config.KafkaConfiguration;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -49,7 +49,7 @@ class KafkaConfigurationTest {
         final ConsumerRecord<String, String> failedRecord = new ConsumerRecord<>(
                 "any.integration.topic", 2, 15L, "aggregate-1", "{\"payload\":{}}");
         failedRecord.headers().add(
-                KafkaEventHeaders.OPERATOR_ID,
+                KafkaEventHeaders.TENANT_ID,
                 "7".getBytes(StandardCharsets.UTF_8));
         final IllegalStateException failure = new IllegalStateException("database unavailable");
 
@@ -63,7 +63,7 @@ class KafkaConfigurationTest {
         assertThat(dltRecord.partition()).isEqualTo(2);
         assertThat(dltRecord.key()).isEqualTo("aggregate-1");
         assertThat(dltRecord.value()).isEqualTo("{\"payload\":{}}");
-        assertThat(header(dltRecord, KafkaEventHeaders.OPERATOR_ID)).isEqualTo("7");
+        assertThat(header(dltRecord, KafkaEventHeaders.TENANT_ID)).isEqualTo("7");
         assertThat(header(dltRecord, KafkaHeaders.DLT_ORIGINAL_TOPIC))
                 .isEqualTo("any.integration.topic");
         assertThat(header(dltRecord, KafkaHeaders.DLT_EXCEPTION_MESSAGE))
@@ -95,8 +95,8 @@ class KafkaConfigurationTest {
     void shouldConfigureDefaultFactoryWithRetryDltAndRecordAck() {
         final ConsumerFactory<String, String> consumerFactory = mock(ConsumerFactory.class);
         final RecordMessageConverter converter = mock(RecordMessageConverter.class);
-        final KafkaOperatorContextRecordInterceptor interceptor =
-                mock(KafkaOperatorContextRecordInterceptor.class);
+        final KafkaTenantContextRecordInterceptor interceptor =
+                mock(KafkaTenantContextRecordInterceptor.class);
         final DefaultErrorHandler errorHandler = mock(DefaultErrorHandler.class);
 
         final ConcurrentKafkaListenerContainerFactory<String, String> factory =

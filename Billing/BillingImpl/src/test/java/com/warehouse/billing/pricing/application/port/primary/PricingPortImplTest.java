@@ -14,7 +14,7 @@ import com.warehouse.billing.pricing.domain.model.PriceQuote;
 import com.warehouse.billing.pricing.domain.service.PriceCalculator;
 import com.warehouse.billing.pricing.domain.service.PriceListFactory;
 import com.warehouse.billing.pricing.domain.service.PriceListFixture;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.model.Money;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +42,7 @@ import static org.mockito.Mockito.when;
 
 class PricingPortImplTest {
 
-    private static final OperatorId OPERATOR_ID = new OperatorId(7L);
+    private static final TenantId TENANT_ID = new TenantId(7L);
 
     private static final Instant NOW = Instant.parse("2026-11-24T12:00:00Z");
 
@@ -66,7 +66,7 @@ class PricingPortImplTest {
 
     @Test
     void shouldPersistQuoteWhenQuotingForShipment() {
-        when(this.priceListRepository.findCurrent()).thenReturn(Optional.of(PriceListFixture.defaultPln(OPERATOR_ID)));
+        when(this.priceListRepository.findCurrent()).thenReturn(Optional.of(PriceListFixture.defaultPln(TENANT_ID)));
 
         final PriceQuote quote = this.pricingPort.quote(command());
 
@@ -76,7 +76,7 @@ class PricingPortImplTest {
 
     @Test
     void shouldNotPersistQuoteForPreview() {
-        when(this.priceListRepository.findCurrent()).thenReturn(Optional.of(PriceListFixture.defaultPln(OPERATOR_ID)));
+        when(this.priceListRepository.findCurrent()).thenReturn(Optional.of(PriceListFixture.defaultPln(TENANT_ID)));
 
         final PriceQuote quote = this.pricingPort.preview(command());
 
@@ -86,9 +86,9 @@ class PricingPortImplTest {
 
     @Test
     void shouldReplacePriceList() {
-        final PriceList current = PriceListFixture.defaultPln(OPERATOR_ID);
+        final PriceList current = PriceListFixture.defaultPln(TENANT_ID);
         when(this.priceListRepository.findCurrent()).thenReturn(Optional.of(current));
-        final PriceList replacement = PriceListFixture.defaultPln(OPERATOR_ID);
+        final PriceList replacement = PriceListFixture.defaultPln(TENANT_ID);
 
         final PriceList replaced = this.pricingPort.replacePriceList(replaceCommand(replacement,
                 new BigDecimal("2.5"), serviceLevels(replacement)));
@@ -104,7 +104,7 @@ class PricingPortImplTest {
 
     @Test
     void shouldRejectReplacementMissingServiceLevel() {
-        final PriceList current = PriceListFixture.defaultPln(OPERATOR_ID);
+        final PriceList current = PriceListFixture.defaultPln(TENANT_ID);
         when(this.priceListRepository.findCurrent()).thenReturn(Optional.of(current));
         final Map<ServiceLevel, BigDecimal> incomplete = serviceLevels(current);
         incomplete.remove(ServiceLevel.EXPRESS);
@@ -116,23 +116,23 @@ class PricingPortImplTest {
     }
 
     @Test
-    void shouldCopyTemplateForNewOperator() {
+    void shouldCopyTemplateForNewTenant() {
         final PriceList template = PriceListFixture.defaultPln(null);
-        when(this.priceListRepository.findByOperator(OPERATOR_ID)).thenReturn(Optional.empty());
+        when(this.priceListRepository.findByTenant(TENANT_ID)).thenReturn(Optional.empty());
         when(this.priceListRepository.findTemplate()).thenReturn(Optional.of(template));
 
-        this.pricingPort.createDefaultPriceList(OPERATOR_ID);
+        this.pricingPort.createDefaultPriceList(TENANT_ID);
 
         verify(this.priceListRepository).create(org.mockito.ArgumentMatchers.argThat(created ->
-                OPERATOR_ID.equals(created.operatorId()) && created.sizeClasses().equals(template.sizeClasses())));
+                TENANT_ID.equals(created.tenantId()) && created.sizeClasses().equals(template.sizeClasses())));
     }
 
     @Test
     void shouldCreateDefaultPriceListOnlyOnce() {
-        when(this.priceListRepository.findByOperator(OPERATOR_ID))
-                .thenReturn(Optional.of(PriceListFixture.defaultPln(OPERATOR_ID)));
+        when(this.priceListRepository.findByTenant(TENANT_ID))
+                .thenReturn(Optional.of(PriceListFixture.defaultPln(TENANT_ID)));
 
-        this.pricingPort.createDefaultPriceList(OPERATOR_ID);
+        this.pricingPort.createDefaultPriceList(TENANT_ID);
 
         verify(this.priceListRepository, never()).create(any());
     }

@@ -7,7 +7,7 @@ import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class OrganizationUserTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(1L);
+    private static final TenantId TENANT_ID = TenantId.of(1L);
     private static final DepartmentId OWN_DEPARTMENT = new DepartmentId(10L);
     private static final DepartmentId OTHER_DEPARTMENT = new DepartmentId(20L);
 
@@ -68,14 +68,14 @@ class OrganizationUserTest {
     }
 
     @Test
-    void shouldAllowSuperadminToManageEveryUserOfOperator() {
+    void shouldAllowSuperadminToManageEveryUserOfTenant() {
         final OrganizationUser superadmin = user(1L, OrganizationUser.Role.SUPERADMIN, OWN_DEPARTMENT);
-        final OrganizationUser otherOperatorUser = user(3L, OrganizationUser.Role.USER, OWN_DEPARTMENT);
-        otherOperatorUser.assignOperator(OperatorId.of(2L));
+        final OrganizationUser otherTenantUser = user(3L, OrganizationUser.Role.USER, OWN_DEPARTMENT);
+        otherTenantUser.assignTenant(TenantId.of(2L));
 
         assertThat(superadmin.canManage(user(2L, OrganizationUser.Role.ADMIN, OTHER_DEPARTMENT))).isTrue();
         assertThat(superadmin.canAssignRole(OrganizationUser.Role.SUPERADMIN)).isTrue();
-        assertThat(superadmin.canManage(otherOperatorUser)).isFalse();
+        assertThat(superadmin.canManage(otherTenantUser)).isFalse();
     }
 
     @Test
@@ -94,18 +94,18 @@ class OrganizationUserTest {
 
         assertThat(admin).isInstanceOf(Admin.class);
         assertThat(admin.getUserId()).isEqualTo(manager.getUserId());
-        assertThat(admin.operatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(admin.tenantId()).isEqualTo(TENANT_ID);
         assertThat(admin.getDepartmentId()).isEqualTo(OWN_DEPARTMENT);
     }
 
     @Test
-    void shouldGivePlatformOwnerAccessToOperatorPanelOnly() {
+    void shouldGivePlatformOwnerAccessToTenantPanelOnly() {
         final PlatformOwner platformOwner = PlatformOwner.rehydrate(new PlatformOwnerState(null, "owner", "password",
                 "Platform", "Owner", "owner@test.pl", false, null, null));
 
-        assertThat(platformOwner.canAccessOperatorPanel()).isTrue();
+        assertThat(platformOwner.canAccessTenantPanel()).isTrue();
         assertThat(platformOwner.getLevel()).isEqualTo(AccountLevel.PLATFORM_OWNER);
-        assertThat(user(1L, OrganizationUser.Role.SUPERADMIN, OWN_DEPARTMENT).canAccessOperatorPanel()).isFalse();
+        assertThat(user(1L, OrganizationUser.Role.SUPERADMIN, OWN_DEPARTMENT).canAccessTenantPanel()).isFalse();
     }
 
     @Test
@@ -116,13 +116,13 @@ class OrganizationUserTest {
         final Instant updatedAt = Instant.parse("2026-07-18T11:15:30Z");
         final RolePermission permission = new RolePermission(new RolePermissionId(3L), UserPermission.ROLE_MANAGER_READ);
 
-        final OrganizationUser user = OrganizationUser.rehydrate(new OrganizationUserState(new UserId(1L), OPERATOR_ID,
+        final OrganizationUser user = OrganizationUser.rehydrate(new OrganizationUserState(new UserId(1L), TENANT_ID,
                 "manager", "hash", "Jan", "Nowak", "manager@test.pl", OrganizationUser.Role.MANAGER, OWN_DEPARTMENT,
                 "en", "key-hash", issuedAt, mcpKeyId, Set.of(permission), true, true, createdAt, updatedAt));
 
         assertThat(user).isInstanceOf(Manager.class);
         assertThat(user.getUserId()).isEqualTo(new UserId(1L));
-        assertThat(user.operatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(user.tenantId()).isEqualTo(TENANT_ID);
         assertThat(user.getUsername()).isEqualTo("manager");
         assertThat(user.getPassword()).isEqualTo("hash");
         assertThat(user.getFirstName()).isEqualTo("Jan");
@@ -145,7 +145,7 @@ class OrganizationUserTest {
     private OrganizationUser user(final Long userId, final OrganizationUser.Role role, final DepartmentId departmentId) {
         final OrganizationUser user = OrganizationUser.of(new UserId(userId), "user-" + userId, "password", "First",
                 "Last", "user" + userId + "@test.pl", role, departmentId, "api-key");
-        user.assignOperator(OPERATOR_ID);
+        user.assignTenant(TENANT_ID);
         return user;
     }
 }

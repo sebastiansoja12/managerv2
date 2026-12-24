@@ -16,7 +16,7 @@ public class HandoverTokenIntegrationEventTranslator {
     public HandoverTokenIssuedIntegrationEvent translate(final HandoverTokenIssued event) {
         final HandoverTokenSnapshot snapshot = event.snapshot();
         return new HandoverTokenIssuedIntegrationEvent(UUID.randomUUID(), snapshot.shipmentId(),
-                event.trackingNumber(), snapshot.operatorId(), event.code().value(), event.recipient().email(),
+                event.trackingNumber(), snapshot.tenantId(), event.code().value(), event.recipient().email(),
                 event.recipient().firstName(), event.recipient().countryCode(), snapshot.expiresAt(),
                 event.getTimestamp());
     }

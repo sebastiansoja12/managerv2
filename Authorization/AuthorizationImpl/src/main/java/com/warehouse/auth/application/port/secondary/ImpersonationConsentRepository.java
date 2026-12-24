@@ -1,7 +1,7 @@
 package com.warehouse.auth.application.port.secondary;
 
 import com.warehouse.auth.domain.model.ImpersonationConsent;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 
 import java.util.List;
@@ -13,7 +13,7 @@ public interface ImpersonationConsentRepository {
 
     Optional<ImpersonationConsent> findById(final Long consentId);
 
-    Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final OperatorId operatorId);
+    Optional<ImpersonationConsent> findLatest(final PlatformOwnerId platformOwnerId, final TenantId tenantId);
 
-    List<ImpersonationConsent> findRecent(final OperatorId operatorId);
+    List<ImpersonationConsent> findRecent(final TenantId tenantId);
 }

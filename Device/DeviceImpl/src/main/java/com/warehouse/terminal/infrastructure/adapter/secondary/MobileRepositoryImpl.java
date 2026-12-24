@@ -9,8 +9,8 @@ import org.springframework.stereotype.Repository;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.terminal.domain.exception.DeviceNotFoundException;
 import com.warehouse.terminal.domain.model.device.Mobile;
 import com.warehouse.terminal.domain.port.secondary.DeviceRepository;
@@ -22,20 +22,20 @@ import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.ModelToEnt
 public class MobileRepositoryImpl implements DeviceRepository<Mobile> {
     private static final String MOBILE_ID_PREFIX = "MB:";
 
-    private final OperatorFilteredRepository<MobileEntity> repository;
+    private final TenantFilteredRepository<MobileEntity> repository;
 
-    private final NoOperatorContextRepository<MobileEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<MobileEntity> noTenantContextRepository;
 
     private final ModelToEntityMapper toEntityMapper;
 
     private final EntityToModelMapper toModelMapper;
 
-    public MobileRepositoryImpl(final OperatorFilteredRepository<MobileEntity> repository,
-                                final NoOperatorContextRepository<MobileEntity> noOperatorContextRepository,
+    public MobileRepositoryImpl(final TenantFilteredRepository<MobileEntity> repository,
+                                final NoTenantContextRepository<MobileEntity> noTenantContextRepository,
                                 final ModelToEntityMapper toEntityMapper,
                                 final EntityToModelMapper toModelMapper) {
         this.repository = repository;
-        this.noOperatorContextRepository = noOperatorContextRepository;
+        this.noTenantContextRepository = noTenantContextRepository;
         this.toEntityMapper = toEntityMapper;
         this.toModelMapper = toModelMapper;
     }
@@ -49,7 +49,7 @@ public class MobileRepositoryImpl implements DeviceRepository<Mobile> {
 
     @Override
     public Optional<Mobile> findByIdForAuthentication(final DeviceId deviceId) {
-        return noOperatorContextRepository.createCriteria(MobileEntity.class)
+        return noTenantContextRepository.createCriteria(MobileEntity.class)
                 .eq("deviceId.value", deviceId.value())
                 .one()
                 .map(toModelMapper::map);

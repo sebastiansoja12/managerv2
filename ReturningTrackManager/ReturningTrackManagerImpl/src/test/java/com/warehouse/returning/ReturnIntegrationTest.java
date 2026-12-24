@@ -1,7 +1,7 @@
 package com.warehouse.returning;
 
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
 import com.warehouse.returning.domain.exception.StatusChangeException;
 import com.warehouse.returning.domain.model.ReturnPackage;
@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Transactional
 class ReturnIntegrationTest {
 
-    private static final OperatorId OPERATOR = new OperatorId(7L);
+    private static final TenantId TENANT = new TenantId(7L);
 
     @Autowired
     private ReturnPort returnPort;
@@ -95,7 +95,7 @@ class ReturnIntegrationTest {
         final UserId issuerUserId = new UserId(1L);
         final List<ReturnPackageRequest> requests = buildReturnPackageRequest(issuerDepartmentId, issuerUserId,
                 new ShipmentId(1L), "Zwrot", ReasonCode.NO_LONGER_NEEDED);
-        final ReturnRequest request = new ReturnRequest(issuerDepartmentId, issuerUserId, new OperatorId(77L),
+        final ReturnRequest request = new ReturnRequest(issuerDepartmentId, issuerUserId, new TenantId(77L),
                 requests);
 
         final ReturnResponse response = this.returnPort.process(request);
@@ -104,37 +104,37 @@ class ReturnIntegrationTest {
     }
 
     @Test
-    void shouldPersistOperatorIdWhenProcessingRequest() {
+    void shouldPersistTenantIdWhenProcessingRequest() {
         final DepartmentId issuerDepartmentId = new DepartmentId(5L);
         final UserId issuerUserId = new UserId(1L);
-        final OperatorId operatorId = new OperatorId(77L);
+        final TenantId tenantId = new TenantId(77L);
         final List<ReturnPackageRequest> requests = buildReturnPackageRequest(
                 issuerDepartmentId, issuerUserId, new ShipmentId(9001L), "Zwrot", ReasonCode.DAMAGED);
 
         final ReturnResponse response = this.returnPort.process(
-                new ReturnRequest(issuerDepartmentId, issuerUserId, operatorId, requests));
+                new ReturnRequest(issuerDepartmentId, issuerUserId, tenantId, requests));
 
         final ReturnPackage persisted = returnRepository.findById(
-                new ReturnPackageId(response.processReturn().get(0).returnId().getValue()), operatorId);
-        assertEquals(operatorId, persisted.getOperatorId());
+                new ReturnPackageId(response.processReturn().get(0).returnId().getValue()), tenantId);
+        assertEquals(tenantId, persisted.getTenantId());
     }
 
     @Test
-    void shouldListOnlyReturnsForDepartmentAndOperator() {
+    void shouldListOnlyReturnsForDepartmentAndTenant() {
         createReturnPackageEntity(
-                2001L, 6001L, "Zwrot operatora 77", Status.CREATED, "TOKEN77", new DepartmentId(4L), new DepartmentId(4L),
+                2001L, 6001L, "Zwrot tenanta 77", Status.CREATED, "TOKEN77", new DepartmentId(4L), new DepartmentId(4L),
                 11L, 12L, ReasonCode.DAMAGED, 77L,
                 Instant.parse("2026-08-14T08:00:00Z"), Instant.parse("2026-08-14T09:00:00Z"));
         createReturnPackageEntity(
-                2002L, 6002L, "Zwrot operatora 88", Status.CREATED, "TOKEN88", new DepartmentId(4L), new DepartmentId(4L),
+                2002L, 6002L, "Zwrot tenanta 88", Status.CREATED, "TOKEN88", new DepartmentId(4L), new DepartmentId(4L),
                 21L, 22L, ReasonCode.DAMAGED, 88L,
                 Instant.parse("2026-08-14T10:00:00Z"), Instant.parse("2026-08-14T11:00:00Z"));
 
-        final ReturnPage result = this.returnPort.getReturns(new DepartmentId(4L), new OperatorId(77L), 0, 50);
+        final ReturnPage result = this.returnPort.getReturns(new DepartmentId(4L), new TenantId(77L), 0, 50);
 
         assertEquals(1, result.totalElements());
         assertEquals(2001L, result.content().get(0).getReturnPackageId().value());
-        assertEquals(new OperatorId(77L), result.content().get(0).getOperatorId());
+        assertEquals(new TenantId(77L), result.content().get(0).getTenantId());
     }
 
     @Test
@@ -155,9 +155,9 @@ class ReturnIntegrationTest {
         final ReturnPackageId returnPackageId = new ReturnPackageId(1001L);
         final ChangeReasonCodeRequest request = new ChangeReasonCodeRequest(returnPackageId, ReasonCode.NO_LONGER_NEEDED);
 
-        this.returnPort.changeReasonCode(request, OPERATOR);
+        this.returnPort.changeReasonCode(request, TENANT);
 
-        final ReturnPackage returnPackage = returnRepository.findById(returnPackageId, OPERATOR);
+        final ReturnPackage returnPackage = returnRepository.findById(returnPackageId, TENANT);
         assertEquals(ReasonCode.NO_LONGER_NEEDED, returnPackage.getReasonCode());
     }
 
@@ -179,7 +179,7 @@ class ReturnIntegrationTest {
         );
 
 
-        this.returnPort.complete(new ReturnPackageId(123L), OPERATOR);
+        this.returnPort.complete(new ReturnPackageId(123L), TENANT);
 
         assertEquals(Status.COMPLETED, entity.getReturnStatus());
     }
@@ -202,7 +202,7 @@ class ReturnIntegrationTest {
         );
 
 
-        this.returnPort.startProcessing(new ReturnPackageId(125L), OPERATOR);
+        this.returnPort.startProcessing(new ReturnPackageId(125L), TENANT);
 
         assertEquals(Status.PROCESSING, entity.getReturnStatus());
     }
@@ -225,7 +225,7 @@ class ReturnIntegrationTest {
         );
 
 
-        this.returnPort.delete(new ReturnPackageId(124L), OPERATOR);
+        this.returnPort.delete(new ReturnPackageId(124L), TENANT);
 
         assertEquals(Status.CANCELLED, entity.getReturnStatus());
     }
@@ -233,13 +233,13 @@ class ReturnIntegrationTest {
     @ParameterizedTest
     @CsvSource({"1001"})
     void shouldGetReturn(final String returnId) {
-        final ReturnPackage returnPackage = this.returnPort.getReturn(new ReturnPackageId(Long.parseLong(returnId)), OPERATOR);
+        final ReturnPackage returnPackage = this.returnPort.getReturn(new ReturnPackageId(Long.parseLong(returnId)), TENANT);
         assertNotNull(returnPackage);
     }
 
     @Test
     void shouldNotGetReturn() {
-        final Executable executable = () -> this.returnPort.getReturn(new ReturnPackageId(1L), OPERATOR);
+        final Executable executable = () -> this.returnPort.getReturn(new ReturnPackageId(1L), TENANT);
         final ReturnPackageNotFoundException exception = assertThrows(ReturnPackageNotFoundException.class, executable);
         assertEquals("Return package not found", exception.getMessage());
     }
@@ -262,7 +262,7 @@ class ReturnIntegrationTest {
                 Instant.parse("2025-10-12T12:30:00Z")
         );
 
-        this.returnPort.delete(returnPackageId, OPERATOR);
+        this.returnPort.delete(returnPackageId, TENANT);
 
         assertEquals(Status.CANCELLED, entity.getReturnStatus());
     }
@@ -285,7 +285,7 @@ class ReturnIntegrationTest {
                 Instant.parse("2025-10-12T12:30:00Z")
         );
 
-        final Executable executable = () -> this.returnPort.delete(returnPackageId, OPERATOR);
+        final Executable executable = () -> this.returnPort.delete(returnPackageId, TENANT);
         final StatusChangeException exception = assertThrows(StatusChangeException.class, executable);
 
         assertEquals("Return package is already completed, cannot override status", exception.getMessage());
@@ -309,9 +309,9 @@ class ReturnIntegrationTest {
                 Instant.parse("2025-10-12T12:30:00Z")
         );
 
-        assertEquals(ReturnStatus.CANCELLED, this.returnPort.getReturn(returnPackageId, OPERATOR).getReturnStatus());
+        assertEquals(ReturnStatus.CANCELLED, this.returnPort.getReturn(returnPackageId, TENANT).getReturnStatus());
 
-        final Executable executable = () -> this.returnRepository.findById(returnPackageId, OPERATOR);
+        final Executable executable = () -> this.returnRepository.findById(returnPackageId, TENANT);
         final ReturnPackageNotFoundException exception = assertThrows(ReturnPackageNotFoundException.class, executable);
 
         assertEquals("Return package not found", exception.getMessage());
@@ -345,7 +345,7 @@ class ReturnIntegrationTest {
             final Long assignedTo,
             final Long processedBy,
             final ReasonCode reasonCode,
-            final Long operatorId,
+            final Long tenantId,
             final Instant createdAt,
             final Instant updatedAt
     ) {
@@ -363,7 +363,7 @@ class ReturnIntegrationTest {
                 new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.UserId(assignedTo),
                 new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.UserId(processedBy),
                 reasonCode,
-                new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId),
+                new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId(tenantId),
                 createdAt,
                 updatedAt
         );
@@ -373,19 +373,19 @@ class ReturnIntegrationTest {
 
 
     @Test
-    void shouldNotLetAnotherOperatorReadOrChangeReturn() {
-        final OperatorId otherOperator = new OperatorId(8L);
+    void shouldNotLetAnotherTenantReadOrChangeReturn() {
+        final TenantId otherTenant = new TenantId(8L);
         final ReturnPackageId returnPackageId = new ReturnPackageId(1001L);
 
-        assertThrows(ReturnPackageNotFoundException.class, () -> this.returnPort.getReturn(returnPackageId, otherOperator));
-        assertThrows(ReturnPackageNotFoundException.class, () -> this.returnPort.complete(returnPackageId, otherOperator));
+        assertThrows(ReturnPackageNotFoundException.class, () -> this.returnPort.getReturn(returnPackageId, otherTenant));
+        assertThrows(ReturnPackageNotFoundException.class, () -> this.returnPort.complete(returnPackageId, otherTenant));
         assertThrows(ReturnPackageNotFoundException.class,
-                () -> this.returnPort.startProcessing(returnPackageId, otherOperator));
-        assertThrows(ReturnPackageNotFoundException.class, () -> this.returnPort.delete(returnPackageId, otherOperator));
+                () -> this.returnPort.startProcessing(returnPackageId, otherTenant));
+        assertThrows(ReturnPackageNotFoundException.class, () -> this.returnPort.delete(returnPackageId, otherTenant));
         assertThrows(ReturnPackageNotFoundException.class, () -> this.returnPort.changeReasonCode(
-                new ChangeReasonCodeRequest(returnPackageId, ReasonCode.WRONG_ITEM), otherOperator));
+                new ChangeReasonCodeRequest(returnPackageId, ReasonCode.WRONG_ITEM), otherTenant));
 
-        assertEquals(ReturnStatus.COMPLETED, this.returnPort.getReturn(returnPackageId, OPERATOR).getReturnStatus());
-        assertEquals(ReasonCode.NO_LONGER_NEEDED, this.returnPort.getReturn(returnPackageId, OPERATOR).getReasonCode());
+        assertEquals(ReturnStatus.COMPLETED, this.returnPort.getReturn(returnPackageId, TENANT).getReturnStatus());
+        assertEquals(ReasonCode.NO_LONGER_NEEDED, this.returnPort.getReturn(returnPackageId, TENANT).getReasonCode());
     }
 }

@@ -4,8 +4,8 @@ import com.warehouse.billing.invoice.application.port.secondary.InvoiceNumberSeq
 import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
 import com.warehouse.billing.invoice.infrastructure.adapter.secondary.entity.InvoiceNumberSequenceEntity;
 import com.warehouse.commonassets.identificator.InvoiceNumberSequenceId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.time.YearMonth;
 
@@ -13,23 +13,23 @@ public class InvoiceNumberSequenceRepositoryImpl implements InvoiceNumberSequenc
 
     private final InvoiceNumberSequenceJpaRepository invoiceNumberSequenceJpaRepository;
 
-    private final OperatorFilteredRepository<InvoiceNumberSequenceEntity> repository;
+    private final TenantFilteredRepository<InvoiceNumberSequenceEntity> repository;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     public InvoiceNumberSequenceRepositoryImpl(
             final InvoiceNumberSequenceJpaRepository invoiceNumberSequenceJpaRepository,
-            final OperatorFilteredRepository<InvoiceNumberSequenceEntity> repository,
-            final OperatorContextProvider operatorContextProvider) {
+            final TenantFilteredRepository<InvoiceNumberSequenceEntity> repository,
+            final TenantContextProvider tenantContextProvider) {
         this.invoiceNumberSequenceJpaRepository = invoiceNumberSequenceJpaRepository;
         this.repository = repository;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
     public long next(final InvoiceType type, final YearMonth period) {
         final InvoiceNumberSequenceEntity sequence = this.invoiceNumberSequenceJpaRepository.findForUpdate(
-                        this.operatorContextProvider.currentOperatorId().value(), type, period.toString())
+                        this.tenantContextProvider.currentTenantId().value(), type, period.toString())
                 .orElseGet(() -> {
                     final InvoiceNumberSequenceEntity created = new InvoiceNumberSequenceEntity(
                             InvoiceNumberSequenceId.nextId(), type, period.toString());

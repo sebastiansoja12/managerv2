@@ -3,7 +3,7 @@ package com.warehouse.returntoken.infrastructure.adapter.secondary;
 import java.util.Optional;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.returntoken.application.port.secondary.ReturnTokenRepository;
 import com.warehouse.returntoken.domain.enumeration.ReturnTokenStatus;
@@ -23,40 +23,40 @@ public class ReturnTokenRepositoryImpl implements ReturnTokenRepository {
     }
 
     @Override
-    public Optional<ReturnToken> findActiveByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId) {
-        return repository.findByShipmentIdAndStatusAndOperatorId(shipmentId, ReturnTokenStatus.ISSUED, operatorId)
+    public Optional<ReturnToken> findActiveByShipmentId(final ShipmentId shipmentId, final TenantId tenantId) {
+        return repository.findByShipmentIdAndStatusAndTenantId(shipmentId, ReturnTokenStatus.ISSUED, tenantId)
                 .map(mapper::toDomain);
     }
 
     @Override
-    public Optional<ReturnToken> findLatestByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId) {
-        return repository.findFirstByShipmentIdAndOperatorIdOrderByCreatedAtDesc(shipmentId, operatorId)
+    public Optional<ReturnToken> findLatestByShipmentId(final ShipmentId shipmentId, final TenantId tenantId) {
+        return repository.findFirstByShipmentIdAndTenantIdOrderByCreatedAtDesc(shipmentId, tenantId)
                 .map(mapper::toDomain);
     }
 
     @Override
     public boolean existsActiveByDigest(final DepartmentId departmentId, final String tokenDigest,
-                                        final OperatorId operatorId) {
-        return repository.existsByDepartmentIdAndTokenDigestAndStatusAndOperatorId(departmentId, tokenDigest,
-                ReturnTokenStatus.ISSUED, operatorId);
+                                        final TenantId tenantId) {
+        return repository.existsByDepartmentIdAndTokenDigestAndStatusAndTenantId(departmentId, tokenDigest,
+                ReturnTokenStatus.ISSUED, tenantId);
     }
 
     @Override
     public Optional<ReturnToken> findActiveByDigest(final DepartmentId departmentId, final String tokenDigest,
-                                                    final OperatorId operatorId) {
+                                                    final TenantId tenantId) {
         return repository
-                .findFirstByDepartmentIdAndTokenDigestAndStatusAndOperatorIdOrderByConsumedAtDesc(departmentId,
-                        tokenDigest, ReturnTokenStatus.ISSUED, operatorId)
+                .findFirstByDepartmentIdAndTokenDigestAndStatusAndTenantIdOrderByConsumedAtDesc(departmentId,
+                        tokenDigest, ReturnTokenStatus.ISSUED, tenantId)
                 .map(mapper::toDomain);
     }
 
     @Override
     public Optional<ReturnToken> findLatestRedeemedByDigest(final DepartmentId departmentId,
                                                             final String tokenDigest,
-                                                            final OperatorId operatorId) {
+                                                            final TenantId tenantId) {
         return repository
-                .findFirstByDepartmentIdAndTokenDigestAndStatusAndOperatorIdOrderByConsumedAtDesc(departmentId,
-                        tokenDigest, ReturnTokenStatus.CONSUMED, operatorId)
+                .findFirstByDepartmentIdAndTokenDigestAndStatusAndTenantIdOrderByConsumedAtDesc(departmentId,
+                        tokenDigest, ReturnTokenStatus.CONSUMED, tenantId)
                 .map(mapper::toDomain);
     }
 

@@ -39,12 +39,12 @@ public interface RefreshTokenReadRepository extends JpaRepository<RefreshTokenEn
     void deleteAllExpiredSince(LocalDateTime now);
 
     @Query("select count(t) from RefreshTokenEntity t where t.expiryDate > :now and t.username in "
-            + "(select u.username from UserEntity u where u.operatorId.value = :operatorId)")
-    long countActiveForOperator(@Param("operatorId") Long operatorId, @Param("now") LocalDateTime now);
+            + "(select u.username from UserEntity u where u.tenantId.value = :tenantId)")
+    long countActiveForTenant(@Param("tenantId") Long tenantId, @Param("now") LocalDateTime now);
 
     @Modifying
     @Transactional
     @Query("delete from RefreshTokenEntity t where t.username in "
-            + "(select u.username from UserEntity u where u.operatorId.value = :operatorId)")
-    int deleteAllForOperator(@Param("operatorId") Long operatorId);
+            + "(select u.username from UserEntity u where u.tenantId.value = :tenantId)")
+    int deleteAllForTenant(@Param("tenantId") Long tenantId);
 }

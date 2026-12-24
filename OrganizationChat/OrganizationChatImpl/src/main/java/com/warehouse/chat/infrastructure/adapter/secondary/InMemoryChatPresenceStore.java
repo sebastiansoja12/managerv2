@@ -2,7 +2,7 @@ package com.warehouse.chat.infrastructure.adapter.secondary;
 
 import com.warehouse.chat.application.port.secondary.ChatPresenceRepository;
 import com.warehouse.chat.domain.vo.ChatPresence;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 import java.util.List;
@@ -25,9 +25,9 @@ public class InMemoryChatPresenceStore implements ChatPresenceRepository {
     }
 
     @Override
-    public List<UserId> findOnlineUsers(final OperatorId operatorId) {
+    public List<UserId> findOnlineUsers(final TenantId tenantId) {
         return sessions.values().stream()
-                .filter(presence -> operatorId.equals(presence.operatorId()))
+                .filter(presence -> tenantId.equals(presence.tenantId()))
                 .map(ChatPresence::userId)
                 .distinct()
                 .toList();

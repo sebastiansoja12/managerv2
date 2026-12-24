@@ -5,7 +5,7 @@ import java.util.List;
 import com.warehouse.returning.application.port.primary.command.ConfirmReturnRequestCommand;
 import com.warehouse.returning.application.port.primary.command.RequestReturnCodeCommand;
 import com.warehouse.returning.application.port.primary.result.ClientReturnCreated;
-import com.warehouse.returning.domain.vo.ReturnRequestOperator;
+import com.warehouse.returning.domain.vo.ReturnRequestTenant;
 
 public interface ClientReturnRequestPort {
 
@@ -15,5 +15,5 @@ public interface ClientReturnRequestPort {
 
     void removeExpiredCodes();
 
-    List<ReturnRequestOperator> findOperators();
+    List<ReturnRequestTenant> findTenants();
 }

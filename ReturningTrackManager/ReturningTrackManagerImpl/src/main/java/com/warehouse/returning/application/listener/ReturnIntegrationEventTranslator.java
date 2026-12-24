@@ -7,7 +7,7 @@ import com.warehouse.returning.api.event.ReturnCompletedIntegrationEvent;
 import com.warehouse.returning.api.event.ReturnProcessingStartedIntegrationEvent;
 import com.warehouse.returning.api.event.ReturnReadModelChangedIntegrationEvent;
 import com.warehouse.returning.api.identificator.DepartmentId;
-import com.warehouse.returning.api.identificator.OperatorId;
+import com.warehouse.returning.api.identificator.TenantId;
 import com.warehouse.returning.api.identificator.ShipmentId;
 import com.warehouse.returning.api.identificator.UserId;
 import com.warehouse.returning.domain.event.ReturnPackageCanceled;
@@ -28,7 +28,7 @@ public class ReturnIntegrationEventTranslator {
         final ReturnPackageSnapshot snapshot = event.getSnapshot();
         return List.of(new ReturnProcessingStartedIntegrationEvent(
                 UUID.randomUUID(), shipmentId(snapshot), returnShipmentId(snapshot), snapshot.returnPackageId(),
-                departmentId(snapshot), operatorId(snapshot), userId(snapshot), event.getTimestamp()),
+                departmentId(snapshot), tenantId(snapshot), userId(snapshot), event.getTimestamp()),
                 readModelChanged(event));
     }
 
@@ -37,7 +37,7 @@ public class ReturnIntegrationEventTranslator {
         final ReturnPackageSnapshot snapshot = event.getSnapshot();
         return List.of(new ReturnCancelledIntegrationEvent(
                 UUID.randomUUID(), shipmentId(snapshot), returnShipmentId(snapshot), snapshot.returnPackageId(),
-                departmentId(snapshot), operatorId(snapshot), userId(snapshot), event.getTimestamp()),
+                departmentId(snapshot), tenantId(snapshot), userId(snapshot), event.getTimestamp()),
                 readModelChanged(event));
     }
 
@@ -46,7 +46,7 @@ public class ReturnIntegrationEventTranslator {
         final ReturnPackageSnapshot snapshot = event.getSnapshot();
         return List.of(new ReturnCompletedIntegrationEvent(
                 UUID.randomUUID(), shipmentId(snapshot), returnShipmentId(snapshot), snapshot.returnPackageId(),
-                departmentId(snapshot), operatorId(snapshot), userId(snapshot), event.getTimestamp()),
+                departmentId(snapshot), tenantId(snapshot), userId(snapshot), event.getTimestamp()),
                 readModelChanged(event));
     }
 
@@ -59,7 +59,7 @@ public class ReturnIntegrationEventTranslator {
         final ReturnPackageSnapshot snapshot = event.getSnapshot();
         return new ReturnReadModelChangedIntegrationEvent(
                 UUID.randomUUID(), shipmentId(snapshot), returnShipmentId(snapshot), snapshot.returnPackageId(),
-                departmentId(snapshot), operatorId(snapshot), userId(snapshot), event.getTimestamp());
+                departmentId(snapshot), tenantId(snapshot), userId(snapshot), event.getTimestamp());
     }
 
     private static ShipmentId shipmentId(final ReturnPackageSnapshot snapshot) {
@@ -74,8 +74,8 @@ public class ReturnIntegrationEventTranslator {
         return new DepartmentId(snapshot.assignedDepartmentId().value());
     }
 
-    private static OperatorId operatorId(final ReturnPackageSnapshot snapshot) {
-        return new OperatorId(snapshot.operatorId().value());
+    private static TenantId tenantId(final ReturnPackageSnapshot snapshot) {
+        return new TenantId(snapshot.tenantId().value());
     }
 
     private static UserId userId(final ReturnPackageSnapshot snapshot) {

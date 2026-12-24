@@ -120,6 +120,6 @@ public class McpKeyPortImpl implements McpKeyPort {
             this.mcpKeyRepository.save(key);
         });
         return activeKey.map(key -> new McpKeyAuthentication(key.getMcpKeyId(), key.getOwnerId(),
-                key.getOperatorId(), key.getCreatedAt()));
+                key.getTenantId(), key.getCreatedAt()));
     }
 }

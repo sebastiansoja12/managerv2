@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.announcement.application.port.primary.result;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementStatus;
 
@@ -15,7 +15,7 @@ public record AnnouncementResult(AnnouncementId announcementId,
                                  AnnouncementStatus status,
                                  Instant validFrom,
                                  Instant validTo,
-                                 Set<OperatorId> targetOperatorIds,
+                                 Set<TenantId> targetTenantIds,
                                  Set<String> targetRoles,
                                  String createdBy,
                                  Instant createdAt,

@@ -1,8 +1,8 @@
 package com.warehouse.logisticsdelivery.configuration;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
 import com.warehouse.logisticsdelivery.api.DeliveryManagementApiService;
@@ -29,7 +29,7 @@ import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.D
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper.DeliveryEventDataMapper;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper.DeliveryHistoryEntityMapper;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper.DeliveryReadModelMapper;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentLifecycleParticipant;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
@@ -48,8 +48,8 @@ public class DeliveryConfiguration {
     @Bean
     public BaseRepository<DeliveryEntity> deliveryEntityRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -62,8 +62,8 @@ public class DeliveryConfiguration {
     @Bean
     public BaseRepository<DeliveryReadEntity> deliveryReadEntityRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -92,8 +92,8 @@ public class DeliveryConfiguration {
     @Bean
     public DeliveryReadModelRebuildApiService deliveryReadModelRebuildApiService(
             final DeliveryReadModelPort deliveryReadModelPort,
-            final OperatorContext operatorContext) {
-        return new DeliveryReadModelRebuildApiServiceAdapter(deliveryReadModelPort, operatorContext);
+            final TenantContext tenantContext) {
+        return new DeliveryReadModelRebuildApiServiceAdapter(deliveryReadModelPort, tenantContext);
     }
 
     @Bean
@@ -130,11 +130,11 @@ public class DeliveryConfiguration {
     }
 
     @Bean
-    public DeliveryCompletionService deliveryCompletionService(final OperatorContextProvider operatorContextProvider,
+    public DeliveryCompletionService deliveryCompletionService(final TenantContextProvider tenantContextProvider,
                                                                final ShipmentServicePort shipmentServicePort,
                                                                final SignatureRepository signatureRepository,
                                                                final DeliveryChangeService deliveryChangeService) {
-        return new DeliveryCompletionService(operatorContextProvider, shipmentServicePort, signatureRepository,
+        return new DeliveryCompletionService(tenantContextProvider, shipmentServicePort, signatureRepository,
                 deliveryChangeService);
     }
 
@@ -150,23 +150,23 @@ public class DeliveryConfiguration {
     @Bean
     public DeliveryPort deliveryPort(final DeliveryRepository deliveryRepository,
                                      final ShipmentServicePort shipmentServicePort,
-                                     final OperatorContextProvider operatorContextProvider,
+                                     final TenantContextProvider tenantContextProvider,
                                      final SignatureRepository signatureRepository,
                                      final DeliveryFinder deliveryFinder,
                                      final DeliveryChangeService deliveryChangeService,
                                      final DeliveryRelationResolver deliveryRelationResolver,
                                      final DeliveryCompletionService deliveryCompletionService,
                                      final PalletDeliveryService palletDeliveryService) {
-        return new DeliveryPortImpl(deliveryRepository, shipmentServicePort, operatorContextProvider,
+        return new DeliveryPortImpl(deliveryRepository, shipmentServicePort, tenantContextProvider,
                 signatureRepository, deliveryFinder, deliveryChangeService,
                 deliveryRelationResolver, deliveryCompletionService, palletDeliveryService);
     }
 
     @Bean
     public DepartmentCapacityServicePort departmentCapacityServicePort(
-            final OperatorConfigurationApiService operatorConfigurationApiService,
+            final TenantConfigurationApiService tenantConfigurationApiService,
             final DepartmentApiService departmentApiService) {
-        return new DepartmentCapacityServiceAdapter(operatorConfigurationApiService, departmentApiService);
+        return new DepartmentCapacityServiceAdapter(tenantConfigurationApiService, departmentApiService);
     }
 
     @Bean
@@ -247,8 +247,8 @@ public class DeliveryConfiguration {
     @Bean
     public BaseRepository<DeliveryHistoryEntity> deliveryHistoryEntityRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean

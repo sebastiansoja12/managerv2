@@ -3,7 +3,7 @@ package com.warehouse.returntoken.domain.vo;
 import java.time.Instant;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ReturnTokenId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
@@ -14,7 +14,7 @@ public record ReturnTokenSnapshot(
         ReturnTokenId returnTokenId,
         ShipmentId shipmentId,
         DepartmentId departmentId,
-        OperatorId operatorId,
+        TenantId tenantId,
         ReturnTokenStatus status,
         Instant expiresAt,
         Instant createdAt,

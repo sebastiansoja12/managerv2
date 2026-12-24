@@ -2,7 +2,7 @@ package com.warehouse.fleettracking.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.TrackingPositionId;
 import com.warehouse.commonassets.identificator.TrackingSessionId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 
 @Entity(name = "fleettracking.TrackingPositionEntity")
 @Table(name = "tracking_position")
-public class TrackingPositionEntity extends BelongsToOperator {
+public class TrackingPositionEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id"))

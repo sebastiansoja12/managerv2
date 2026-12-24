@@ -36,7 +36,7 @@ class ManagerMcpToolsTest {
 
         assertThat(user.username()).isEqualTo("anna.kowalska");
         assertThat(user.fullName()).isEqualTo("Anna Kowalska");
-        assertThat(user.operatorId()).isEqualTo(20L);
+        assertThat(user.tenantId()).isEqualTo(20L);
     }
 
     @Test

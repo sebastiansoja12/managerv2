@@ -2,7 +2,7 @@ package com.warehouse.returning.infrastructure.adapter.secondary;
 
 import com.warehouse.returning.application.port.secondary.ReturnReadModelRepository;
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ReturnPackageSnapshot;
 import com.warehouse.returning.domain.vo.ReturnPage;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnReadModelEntity;
@@ -27,14 +27,14 @@ public class ReturnReadModelRepositoryImpl implements ReturnReadModelRepository 
     }
 
     @Override
-    public ReturnPage findByDepartmentIdAndOperatorId(final DepartmentId departmentId, final OperatorId operatorId,
+    public ReturnPage findByDepartmentIdAndTenantId(final DepartmentId departmentId, final TenantId tenantId,
                                                       final int page, final int size) {
         final PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "updatedAt"));
-        final Page<ReturnReadModelEntity> result = repository.findByDepartmentIdAndOperatorId(
+        final Page<ReturnReadModelEntity> result = repository.findByDepartmentIdAndTenantId(
                 new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.DepartmentId(
                         departmentId.value()),
-                new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(
-                        operatorId.value()),
+                new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId(
+                        tenantId.value()),
                 pageRequest);
         return new ReturnPage(
                 result.getContent().stream().map(ReturnReadModelMapper::map).toList(),

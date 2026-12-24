@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.deliveryarea.infrastructure.adapter.
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.organisationstructure.deliveryarea.application.port.secondary.DeliveryAreaRepository;
 import com.warehouse.organisationstructure.deliveryarea.domain.model.DeliveryArea;
 import com.warehouse.commonassets.identificator.DeliveryAreaId;
@@ -15,11 +15,11 @@ import java.util.Optional;
 
 public class DeliveryAreaRepositoryAdapter implements DeliveryAreaRepository {
 
-    private final OperatorFilteredRepository<DeliveryAreaEntity> repository;
+    private final TenantFilteredRepository<DeliveryAreaEntity> repository;
 
     private final DeliveryAreaPersistenceMapper persistenceMapper;
 
-    public DeliveryAreaRepositoryAdapter(final OperatorFilteredRepository<DeliveryAreaEntity> repository,
+    public DeliveryAreaRepositoryAdapter(final TenantFilteredRepository<DeliveryAreaEntity> repository,
                                          final DeliveryAreaPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.persistenceMapper = persistenceMapper;

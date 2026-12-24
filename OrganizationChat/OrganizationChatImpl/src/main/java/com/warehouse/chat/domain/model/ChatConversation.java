@@ -5,7 +5,7 @@ import com.warehouse.chat.api.identificator.ChatMessageId;
 import com.warehouse.chat.domain.exception.ChatException;
 import com.warehouse.chat.domain.vo.ChatMessageSnapshot;
 import com.warehouse.chat.domain.vo.DirectChatParticipants;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 import java.time.Instant;
@@ -17,24 +17,24 @@ import static com.warehouse.chat.domain.exception.ChatException.Reason.INVALID_R
 public class ChatConversation {
 
     private final ChatConversationId id;
-    private final OperatorId operatorId;
+    private final TenantId tenantId;
     private final DirectChatParticipants participants;
     private final Instant createdAt;
     private Instant lastMessageAt;
 
-    public ChatConversation(final ChatConversationId id, final OperatorId operatorId,
+    public ChatConversation(final ChatConversationId id, final TenantId tenantId,
                             final DirectChatParticipants participants, final Instant createdAt,
                             final Instant lastMessageAt) {
         this.id = id;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.participants = participants;
         this.createdAt = createdAt;
         this.lastMessageAt = lastMessageAt;
     }
 
-    public static ChatConversation open(final OperatorId operatorId, final DirectChatParticipants participants,
+    public static ChatConversation open(final TenantId tenantId, final DirectChatParticipants participants,
                                         final Instant createdAt) {
-        return new ChatConversation(ChatConversationId.generate(), operatorId, participants, createdAt, null);
+        return new ChatConversation(ChatConversationId.generate(), tenantId, participants, createdAt, null);
     }
 
     public ChatMessageSnapshot sendMessage(final UserId senderUserId, final UUID clientMessageId,
@@ -62,8 +62,8 @@ public class ChatConversation {
         return id;
     }
 
-    public OperatorId operatorId() {
-        return operatorId;
+    public TenantId tenantId() {
+        return tenantId;
     }
 
     public DirectChatParticipants participants() {

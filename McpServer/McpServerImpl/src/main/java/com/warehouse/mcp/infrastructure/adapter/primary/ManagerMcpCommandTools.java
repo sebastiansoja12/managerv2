@@ -271,7 +271,7 @@ public class ManagerMcpCommandTools {
     public DepartmentDetailsToolResponse changeDepartmentStatus(
             @ToolParam(description = "Department code") final String departmentCode,
             @ToolParam(description = "New status") final String status,
-            @ToolParam(description = "Reason of the status change; required when the operator configuration "
+            @ToolParam(description = "Reason of the status change; required when the tenant configuration "
                     + "demands a reason for deactivation and archiving", required = false) final String reason) {
         return executor.execute("change_department_status", () -> responseMapper.map(
                 mcpCommandPort.changeDepartmentStatus(arguments.departmentCode(departmentCode),
@@ -283,7 +283,7 @@ public class ManagerMcpCommandTools {
     public DepartmentDetailsToolResponse setDepartmentActive(
             @ToolParam(description = "Department code") final String departmentCode,
             @ToolParam(description = "true to activate, false to deactivate") final Boolean active,
-            @ToolParam(description = "Reason of the deactivation; required when the operator configuration "
+            @ToolParam(description = "Reason of the deactivation; required when the tenant configuration "
                     + "demands a reason", required = false) final String reason) {
         return executor.execute("set_department_active", () -> responseMapper.map(
                 mcpCommandPort.changeDepartmentActive(arguments.departmentCode(departmentCode),
@@ -397,7 +397,7 @@ public class ManagerMcpCommandTools {
     }
 
     @Mcp(module = McpModule.CONFIGURATION, write = true, minimumLevel = AccountLevel.MANAGER)
-    @Tool(name = "update_configuration", description = "Changes one section of the operator configuration. Pass "
+    @Tool(name = "update_configuration", description = "Changes one section of the tenant configuration. Pass "
             + "only the fields to change as a JSON object, nested like in get_configuration, e.g. "
             + "{\"maxVehicles\": 20}. Unknown fields are rejected. Returns the whole updated section." + CHANGES_DATA)
     public ConfigurationToolResponse updateConfiguration(

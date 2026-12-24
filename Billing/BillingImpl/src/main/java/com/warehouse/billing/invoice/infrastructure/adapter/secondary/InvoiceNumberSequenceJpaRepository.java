@@ -16,9 +16,9 @@ public interface InvoiceNumberSequenceJpaRepository
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select sequence from billing.InvoiceNumberSequenceEntity sequence"
-            + " where sequence.operatorId.value = :operatorId and sequence.type = :type"
+            + " where sequence.tenantId.value = :tenantId and sequence.type = :type"
             + " and sequence.period = :period")
-    Optional<InvoiceNumberSequenceEntity> findForUpdate(@Param("operatorId") final Long operatorId,
+    Optional<InvoiceNumberSequenceEntity> findForUpdate(@Param("tenantId") final Long tenantId,
                                                         @Param("type") final InvoiceType type,
                                                         @Param("period") final String period);
 }

@@ -2,7 +2,7 @@ package com.warehouse.asyncjob.domain.vo;
 
 import com.warehouse.asyncjob.domain.enumeration.AsyncJobStatus;
 import com.warehouse.asyncjob.domain.enumeration.ReadModelType;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -12,7 +12,7 @@ public record AsyncJobSnapshot(AsyncJobId id,
                                ReadModelType readModelType,
                                LocalDate dateFrom,
                                LocalDate dateTo,
-                               OperatorId operatorId,
+                               TenantId tenantId,
                                Instant createdAt,
                                Instant startedAt,
                                Instant finishedAt,

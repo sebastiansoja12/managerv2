@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 import static com.warehouse.departmentmap.DepartmentMapFixture.DEPARTMENT_ID;
-import static com.warehouse.departmentmap.DepartmentMapFixture.OPERATOR_ID;
+import static com.warehouse.departmentmap.DepartmentMapFixture.TENANT_ID;
 import static com.warehouse.departmentmap.DepartmentMapFixture.USER_ID;
 import static com.warehouse.departmentmap.DepartmentMapFixture.pallet;
 import static com.warehouse.departmentmap.DepartmentMapFixture.storageLocation;
@@ -38,7 +38,7 @@ class PalletLocationPortImplTest {
 
     @BeforeEach
     void setUp() {
-        this.store = new InMemoryDepartmentMapStore(Set.of(DEPARTMENT_ID), OPERATOR_ID, USER_ID);
+        this.store = new InMemoryDepartmentMapStore(Set.of(DEPARTMENT_ID), TENANT_ID, USER_ID);
         final DepartmentMapPortImpl departmentMapPort = new DepartmentMapPortImpl(store, store, store, store, store,
                 new StorageLocationSynchronizer());
         this.palletLocationPort = new PalletLocationPortImpl(store, store, store, store);

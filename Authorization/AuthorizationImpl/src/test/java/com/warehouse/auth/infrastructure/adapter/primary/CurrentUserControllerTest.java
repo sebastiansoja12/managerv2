@@ -9,7 +9,7 @@ import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.infrastructure.adapter.primary.mapper.ResponseMapper;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,7 +56,7 @@ class CurrentUserControllerTest {
         final OrganizationUser user = OrganizationUser.of(userId, "profile-user", "password", "Profile", "User",
                 "profile@example.com", OrganizationUser.Role.USER, departmentId, "mgr_existing-key");
         user.changeLanguage("pl");
-        user.assignOperator(new OperatorId(1L));
+        user.assignTenant(new TenantId(1L));
         when(currentUserAuthenticationPort.getCurrentUser()).thenReturn(user);
         when(userPort.getDepartmentCode(departmentId)).thenReturn(new DepartmentCode("KT1"));
         when(currentUserAuthenticationPort.getActingDepartmentCode(user, Optional.empty()))
@@ -107,7 +107,7 @@ class CurrentUserControllerTest {
         final DepartmentId departmentId = new DepartmentId(11L);
         final OrganizationUser user = OrganizationUser.of(new UserId(18L), "superadmin", "password", "Super", "Admin",
                 "super@example.com", OrganizationUser.Role.SUPERADMIN, departmentId, null);
-        user.assignOperator(new OperatorId(1L));
+        user.assignTenant(new TenantId(1L));
         when(currentUserAuthenticationPort.getCurrentUser()).thenReturn(user);
         when(userPort.getDepartmentCode(departmentId)).thenReturn(new DepartmentCode("KT1"));
         when(currentUserAuthenticationPort.getActingDepartmentCode(user, Optional.of(new DepartmentCode("WAW"))))

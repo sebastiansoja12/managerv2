@@ -83,7 +83,7 @@ class QrCodePortImplTest {
     }
 
     @Test
-    void shouldExportZplLabelWhenOperatorConfiguredZpl() throws Exception {
+    void shouldExportZplLabelWhenTenantConfiguredZpl() throws Exception {
         final ShipmentId shipmentId = new ShipmentId(1L);
         doReturn(LabelFormat.ZPL).when(labelConfigurationServicePort).currentLabelFormat();
         doReturn(buildShipment()).when(shipmentServicePort).find(shipmentId);

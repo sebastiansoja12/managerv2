@@ -28,7 +28,7 @@ public class AsyncJobExecutionService {
         final AsyncJob job = markRunning(jobId);
         try {
             this.rebuildServiceRegistry.rebuildService(job.getReadModelType())
-                    .rebuild(job.getOperatorId(), job.getDateFrom(), job.getDateTo());
+                    .rebuild(job.getTenantId(), job.getDateFrom(), job.getDateTo());
             markCompleted(jobId);
             log.info("Async job for {} read model finished", job.getReadModelType());
         } catch (final Exception exception) {

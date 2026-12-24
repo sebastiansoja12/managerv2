@@ -7,11 +7,11 @@ import static org.mockito.Mockito.when;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.service.ApiKeyEncoder;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
 import com.warehouse.mcpkey.application.port.primary.McpKeyPort;
@@ -50,36 +50,36 @@ class McpSecurityConfigurationTest {
 
     private static final McpKeySecret SECRET = new McpKeySecret("mcp_integration-test-key");
     private static final UserId USER_ID = new UserId(5L);
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId TENANT_ID = TenantId.of(20L);
     private static final McpKeyId MCP_KEY_ID = McpKeyId.generate();
     private static final Instant ISSUED_AT = Instant.parse("2026-11-23T10:00:00Z");
 
     private final Filter springSecurityFilterChain;
     private final McpKeyPort mcpKeyPort;
     private final UserPort userPort;
-    private final OperatorAccessPolicy operatorAccessPolicy;
+    private final TenantAccessPolicy tenantAccessPolicy;
 
     McpSecurityConfigurationTest(@Qualifier("springSecurityFilterChain") final Filter springSecurityFilterChain,
                                  final McpKeyPort mcpKeyPort,
                                  final UserPort userPort,
-                                 final OperatorAccessPolicy operatorAccessPolicy) {
+                                 final TenantAccessPolicy tenantAccessPolicy) {
         this.springSecurityFilterChain = springSecurityFilterChain;
         this.mcpKeyPort = mcpKeyPort;
         this.userPort = userPort;
-        this.operatorAccessPolicy = operatorAccessPolicy;
+        this.tenantAccessPolicy = tenantAccessPolicy;
     }
 
     @BeforeEach
     void setUp() {
-        reset(mcpKeyPort, userPort, operatorAccessPolicy);
+        reset(mcpKeyPort, userPort, tenantAccessPolicy);
         final OrganizationUser user = OrganizationUser.of(USER_ID, "manager", "password", "Jan", "Nowak",
                 "manager@test.pl", OrganizationUser.Role.MANAGER, new DepartmentId(10L), null);
-        user.assignOperator(OPERATOR_ID);
+        user.assignTenant(TENANT_ID);
         user.assignMcpKey(MCP_KEY_ID);
         when(mcpKeyPort.authenticate(SECRET)).thenReturn(Optional.of(
-                new McpKeyAuthentication(MCP_KEY_ID, USER_ID, OPERATOR_ID, ISSUED_AT)));
-        when(userPort.findUserInOperator(USER_ID, OPERATOR_ID)).thenReturn(Optional.of(user));
-        when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(true);
+                new McpKeyAuthentication(MCP_KEY_ID, USER_ID, TENANT_ID, ISSUED_AT)));
+        when(userPort.findUserInTenant(USER_ID, TENANT_ID)).thenReturn(Optional.of(user));
+        when(tenantAccessPolicy.allowsAccess(TENANT_ID, ISSUED_AT, false)).thenReturn(true);
     }
 
     @Test
@@ -156,8 +156,8 @@ class McpSecurityConfigurationTest {
         }
 
         @Bean
-        OperatorAccessPolicy operatorAccessPolicy() {
-            return mock(OperatorAccessPolicy.class);
+        TenantAccessPolicy tenantAccessPolicy() {
+            return mock(TenantAccessPolicy.class);
         }
 
         @Bean

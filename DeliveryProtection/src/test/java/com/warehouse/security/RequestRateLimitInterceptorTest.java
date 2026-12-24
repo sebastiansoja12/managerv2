@@ -15,7 +15,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.security.domain.vo.UserContext;
 import com.warehouse.security.infrastructure.adapter.primary.RequestRateLimitInterceptor;
@@ -78,6 +78,6 @@ class RequestRateLimitInterceptorTest {
 
     private void authenticate(final UserId userId) {
         SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-                new UserContext(userId, new OperatorId(7L), new DepartmentId(5L)), null, List.of()));
+                new UserContext(userId, new TenantId(7L), new DepartmentId(5L)), null, List.of()));
     }
 }

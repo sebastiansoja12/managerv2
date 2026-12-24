@@ -36,7 +36,7 @@ public class PlatformActorServiceAdapter implements PlatformActorService {
                         true,
                         authentication.getPrincipal() instanceof final UserId userId ? userId.value() : null,
                         authentication instanceof final UsernameTenantPasswordAuthenticationToken token
-                                && token.getOperatorId() != null ? token.getOperatorId().value() : null));
+                                && token.getTenantId() != null ? token.getTenantId().value() : null));
     }
 
     @Override

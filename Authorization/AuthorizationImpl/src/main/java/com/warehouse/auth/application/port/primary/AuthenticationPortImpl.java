@@ -8,7 +8,7 @@ import com.warehouse.auth.domain.exception.AuthenticationErrorException;
 import com.warehouse.auth.domain.exception.UserAccessDeniedException;
 import com.warehouse.auth.application.port.primary.command.AdminCreateRequest;
 import com.warehouse.auth.application.port.primary.command.CreateBusinessCustomerUserCommand;
-import com.warehouse.auth.application.port.primary.command.CreateOperatorUserCommand;
+import com.warehouse.auth.application.port.primary.command.CreateTenantUserCommand;
 import com.warehouse.auth.application.port.primary.command.CreateSupplierUserCommand;
 import com.warehouse.auth.application.port.primary.command.CreateUserCommand;
 import com.warehouse.auth.domain.model.OrganizationUser;
@@ -20,7 +20,7 @@ import com.warehouse.auth.application.service.ApiKeyEncoder;
 import com.warehouse.auth.application.service.AuthenticationService;
 import com.warehouse.auth.application.service.DepartmentService;
 import com.warehouse.auth.application.service.JwtService;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.application.service.RandomPasswordService;
 import com.warehouse.auth.application.service.RandomUsernameService;
 import com.warehouse.auth.application.service.RolePermissionService;
@@ -54,7 +54,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
 
     private final ApiKeyEncoder apiKeyEncoder;
 
-    private final OperatorAccessPolicy operatorAccessPolicy;
+    private final TenantAccessPolicy tenantAccessPolicy;
 
     private final RolePermissionService rolePermissionService;
 
@@ -70,7 +70,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
                                   final DepartmentService departmentService,
                                   final MailServicePort mailServicePort,
                                   final ApiKeyEncoder apiKeyEncoder,
-                                  final OperatorAccessPolicy operatorAccessPolicy,
+                                  final TenantAccessPolicy tenantAccessPolicy,
                                   final RolePermissionService rolePermissionService,
                                   final UserEventPublisher userEventPublisher,
                                   final SecurityContextServicePort securityContextServicePort) {
@@ -85,7 +85,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
         this.departmentService = departmentService;
         this.mailServicePort = mailServicePort;
         this.apiKeyEncoder = apiKeyEncoder;
-        this.operatorAccessPolicy = operatorAccessPolicy;
+        this.tenantAccessPolicy = tenantAccessPolicy;
     }
 
     @Override
@@ -96,10 +96,10 @@ public class AuthenticationPortImpl implements AuthenticationPort {
             throw new AuthenticationErrorException("Invalid username or password");
         } else if (!passwordHasher.matches(loginRequest.password(), user.getPassword())) {
             throw new AuthenticationErrorException("Invalid username or password");
-        } else if (!departmentService.existsByDepartmentId(user.getDepartmentId(), user.operatorId())) {
+        } else if (!departmentService.existsByDepartmentId(user.getDepartmentId(), user.tenantId())) {
             throw new AuthenticationErrorException("Invalid username or password");
-        } else if (!operatorAccessPolicy.allowsAccess(user.operatorId(), java.time.Instant.now(), false)) {
-            throw new AuthenticationErrorException("Operator access is blocked");
+        } else if (!tenantAccessPolicy.allowsAccess(user.tenantId(), java.time.Instant.now(), false)) {
+            throw new AuthenticationErrorException("Tenant access is blocked");
         }
 
         final String accessToken = jwtService.generateToken(user);
@@ -118,9 +118,9 @@ public class AuthenticationPortImpl implements AuthenticationPort {
             authenticationService.logout(loginResponse.refreshToken().value());
             throw new AuthenticationErrorException("Invalid refresh token");
         }
-        if (!operatorAccessPolicy.allowsAccess(user.operatorId(), java.time.Instant.now(), false)) {
+        if (!tenantAccessPolicy.allowsAccess(user.tenantId(), java.time.Instant.now(), false)) {
             authenticationService.logout(loginResponse.refreshToken().value());
-            throw new AuthenticationErrorException("Operator access is blocked");
+            throw new AuthenticationErrorException("Tenant access is blocked");
         }
         final String accessToken = jwtService.generateToken(user);
         return new AuthenticationResponse(accessToken, loginResponse.refreshToken().value());
@@ -198,7 +198,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
     }
 
     @Override
-    public UserId createOperatorUser(final CreateOperatorUserCommand command) {
+    public UserId createTenantUser(final CreateTenantUserCommand command) {
         final UserId userId = userRegistrationService.nextUserId();
         final String password = passwordHasher.hash(RandomPasswordService.generatePassword(32, true, true, true));
         final OrganizationUser.Role role = mapRole(command.role());
@@ -217,7 +217,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
                 apiKeyEncoder.encode(userId, command.username()).key(),
                 command.language()
         );
-        user.assignOperator(command.operatorId());
+        user.assignTenant(command.tenantId());
         userRegistrationService.register(user);
         requestInvitation(user);
         return userId;
@@ -270,7 +270,7 @@ public class AuthenticationPortImpl implements AuthenticationPort {
                 null,
                 command.language()
         );
-        user.assignOperator(creator.operatorId());
+        user.assignTenant(creator.tenantId());
         userRegistrationService.register(user);
         return userId;
     }

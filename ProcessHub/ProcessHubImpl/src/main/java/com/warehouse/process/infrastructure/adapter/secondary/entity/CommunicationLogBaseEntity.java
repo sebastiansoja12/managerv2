@@ -13,13 +13,13 @@ import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.TraceId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 
 import jakarta.persistence.*;
 
 @MappedSuperclass
 @Access(AccessType.FIELD)
-public abstract class CommunicationLogBaseEntity extends BelongsToOperator {
+public abstract class CommunicationLogBaseEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "communication_log_id", nullable = false))

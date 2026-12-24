@@ -3,7 +3,7 @@
 Status: implementacja rozpoczęta, 2026-09-09. Dokument opisuje docelowe zachowanie i stan przyrostów.
 Projekt GUI: [PickupPoint GUI](../../managerv2gui/docs/pickup-point-gui-design.md).
 
-Przyjęte decyzje produktowe: osobny katalog dla każdego operatora, jeden oddział obsługujący punkt,
+Przyjęte decyzje produktowe: osobny katalog dla każdego tenanta, jeden oddział obsługujący punkt,
 nieodwracalne zamknięcie i ręczne zarządzanie katalogiem w pierwszym etapie. Integracje sieci zewnętrznych
 oraz fizyczna obsługa paczek są osobnymi etapami, a nie warunkiem wdrożenia katalogu.
 
@@ -13,8 +13,8 @@ oraz fizyczna obsługa paczek są osobnymi etapami, a nie warunkiem wdrożenia k
 Jeden punkt może obsługiwać nadania, odbiory albo obie usługi. Może być placówką z obsługą lub automatem paczkowym.
 
 Tworzymy osobny kontekst `PickupPointManagement`, uruchamiany w istniejącym monolicie `Application`.
-Punkt należy do jednego operatora systemu i ma jeden oddział obsługujący (`DepartmentId`).
-Operator systemu (`OperatorId`) i marka zewnętrznej sieci punktów to różne pojęcia.
+Punkt należy do jednego tenanta systemu i ma jeden oddział obsługujący (`DepartmentId`).
+Tenant systemu (`TenantId`) i marka zewnętrznej sieci punktów to różne pojęcia.
 
 Pierwszy etap obejmuje katalog, konfigurację, wyszukiwanie, wybór punktów w przesyłce i walidację ich użycia.
 Obsługa skrytek, zajętość, rezerwacje, PIN/QR, przyjęcie fizycznej paczki, wydanie odbiorcy, terminy odbioru,
@@ -33,8 +33,8 @@ Sprawdzone w bieżącym drzewie roboczym, obejmującym także niezacommitowane z
 - Nie ma katalogu punktów ani odrębnego identyfikatora punktu doręczenia.
 - GUI przyjmuje identyfikator punktu nadania jako tekst. `DeliveryPointMapDialog` wyświetla podkład mapy,
   ale nie pobiera punktów i nie przekazuje wyboru do formularza.
-- Wzorzec modułów i adapterów zapewnia `DeliveryNetwork`; izolację operatorów zapewniają
-  `OperatorContextProvider`, `BelongsToOperator` i `BaseRepository`.
+- Wzorzec modułów i adapterów zapewnia `DeliveryNetwork`; izolację tenantów zapewniają
+  `TenantContextProvider`, `BelongsToTenant` i `BaseRepository`.
 
 ## 3. Granice odpowiedzialności
 
@@ -44,7 +44,7 @@ Sprawdzone w bieżącym drzewie roboczym, obejmującym także niezacommitowane z
 | `ShipmentManagement` | Wybrane punkty nadania i doręczenia, ich historyczne dane, walidacja konfiguracji przesyłki, jej cykl życia. |
 | `DepartmentService` | Tożsamość i stan oddziału; punkt nie tworzy własnej kopii encji Department. |
 | `DeliveryNetwork` | Połączenia między oddziałami. Punkt jest końcówką trasy przypisaną do oddziału, nie nowym typem węzła grafu. |
-| `OrganisationStructure` / `Authorization` | Operator, użytkownicy, istniejące uprawnienia i kontekst uwierzytelnienia. |
+| `OrganisationStructure` / `Authorization` | Tenant, użytkownicy, istniejące uprawnienia i kontekst uwierzytelnienia. |
 | `RouteTrackerFlow` | Historia zdarzeń przesyłki; nie zarządza katalogiem punktów. |
 
 ```mermaid
@@ -64,7 +64,7 @@ Korzeń agregatu: `PickupPoint`. Nie zawiera kolekcji przesyłek ani oddziałowy
 | Pole | Typ / wymaganie | Znaczenie |
 |---|---|---|
 | `pickupPointId` | istniejący `PickupPointId`, UUID | Generowany przez backend, niezmienny. |
-| `code` | `PickupPointCode`, 2–40 znaków | Niezmienny kod biznesowy, np. `WAW-PP-001`; unikalny w obrębie operatora. |
+| `code` | `PickupPointCode`, 2–40 znaków | Niezmienny kod biznesowy, np. `WAW-PP-001`; unikalny w obrębie tenanta. |
 | `name` | 1–160 znaków | Nazwa widoczna dla użytkowników. |
 | `type` | `SERVICE_POINT` / `PARCEL_LOCKER` | Placówka z obsługą / automat paczkowy. |
 | `status` | `ACTIVE` / `SUSPENDED` / `CLOSED` | Cykl życia punktu. |
@@ -92,7 +92,7 @@ Metody egzekwują reguły biznesowe; aplikacja pobiera dane oddziału i koordynu
 
 ### Dostępność i reguły
 
-1. Punkt można wybrać do nowej przesyłki tylko przy `ACTIVE`, aktywnym oddziale tego samego operatora,
+1. Punkt można wybrać do nowej przesyłki tylko przy `ACTIVE`, aktywnym oddziale tego samego tenanta,
    zgodnym typie, kraju, wymaganej usłudze oraz polityce obsługi.
 2. `DROP_OFF` dotyczy nadawcy, `COLLECTION` odbiorcy. Nie oznaczają odbioru paczki z punktu przez kuriera.
 3. `PickupMethod.PICKUP_POINT` oraz `DeliveryMethod.PICKUP_POINT` wymagają `SERVICE_POINT`.
@@ -107,8 +107,8 @@ Metody egzekwują reguły biznesowe; aplikacja pobiera dane oddziału i koordynu
 8. `acceptsDangerousGoods=false` jest domyślne. Włączenie oznacza dopuszczenie do dalszej walidacji
    Shipment, a nie pominięcie istniejących ograniczeń przewozu.
 9. Zawieszenie i zamknięcie wymagają powodu 1–500 znaków. Nie zmieniają automatycznie historycznych przesyłek.
-10. Odczyty, wyszukiwanie, operacje na UUID i sprawdzanie unikalności zawsze dotyczą bieżącego operatora.
-    Punkt obcego operatora zwraca ten sam wynik co nieistniejący punkt.
+10. Odczyty, wyszukiwanie, operacje na UUID i sprawdzanie unikalności zawsze dotyczą bieżącego tenanta.
+    Punkt obcego tenanta zwraca ten sam wynik co nieistniejący punkt.
 
 ### Harmonogram
 
@@ -175,7 +175,7 @@ zależności Maven do API/implementacji innych kontekstów. `Application` dołą
 | `PickupPointServiceAdapter` w Shipment | Wywołuje `PickupPointApiService`, mapuje wynik na snapshot należący do Shipment. |
 
 Punkt nie wykonuje HTTP do własnego monolitu. Wewnętrzne API udostępnia `getById`, `getByIds` i
-`validateSelection`, zawsze w kontekście operatora. Walidacja zwraca snapshot oraz przyczynę odmowy,
+`validateSelection`, zawsze w kontekście tenanta. Walidacja zwraca snapshot oraz przyczynę odmowy,
 nie tylko `boolean`. Zwykły odczyt po ID może zwrócić także zamknięty punkt.
 
 Zapis: wymagany kontekst i uprawnienie → pobranie agregatu/oddziału → zachowanie domenowe → zapis
@@ -195,7 +195,7 @@ Hibernate przez `@Version` encji persystencji. Identyczny zapis nie publikuje zm
 | `PUT /pickup-points/{id}` | `PickupPointUpdateRequest`; zastępuje edytowalną konfigurację i zwraca `200`. |
 | `PUT /pickup-points/{id}/status` | `{status, reason}`; wykonuje dozwolone przejście i zwraca szczegóły. |
 
-Create przenosi pola konfiguracyjne z tabeli modelu; nie przyjmuje `id`, `operatorId`, współrzędnych,
+Create przenosi pola konfiguracyjne z tabeli modelu; nie przyjmuje `id`, `tenantId`, współrzędnych,
 statusu ani znaczników audytu. Backend geokoduje adres przez `GeocodingCoordinatesService` z modułu GeocodingService.
 Update nie przyjmuje kodu, właściciela, współrzędnych ani statusu; zmiana adresu uruchamia ponowne geokodowanie.
 UUID w ścieżce ma postać tekstową. Identyfikatory w JSON mają postać `{ "value": "..." }`.
@@ -238,7 +238,7 @@ tłumaczy i używa `getBackendErrorMessage` jako fallbacku. Format:
 |---|---|
 | 400 | `PICKUP_POINT_INVALID_ADDRESS`, `PICKUP_POINT_INVALID_SCHEDULE`, `PICKUP_POINT_METHOD_MISMATCH`, `PICKUP_POINT_REQUIRED`. |
 | 401 / 403 | Istniejąca obsługa uwierzytelnienia lub brak uprawnienia. |
-| 404 | `PICKUP_POINT_NOT_FOUND`, `PICKUP_POINT_DEPARTMENT_NOT_FOUND`; także obcy operator. |
+| 404 | `PICKUP_POINT_NOT_FOUND`, `PICKUP_POINT_DEPARTMENT_NOT_FOUND`; także obcy tenant. |
 | 409 | `PICKUP_POINT_CODE_EXISTS`, `PICKUP_POINT_VERSION_CONFLICT`, `PICKUP_POINT_INVALID_TRANSITION`, `PICKUP_POINT_UNAVAILABLE`. |
 
 Używamy `@AccessUserControl`: katalog administracyjny admin/manager READ; tworzenie CREATE;
@@ -246,9 +246,9 @@ edycja, zawieszenie, wznowienie i zamknięcie UPDATE. Wybór punktu dla tworzone
 dla uprawnień pozwalających utworzyć tę przesyłkę; należy dopasować go do faktycznej kontroli endpointu Shipment.
 Profil GUI `warehouse` lub `courier` nie jest zabezpieczeniem serwera.
 
-Kontekst operatora obsługuje warstwa uwierzytelnienia. `OperatorFilteredRepository` filtruje odczyty,
-a przy zapisie przypisuje operatora encjom dziedziczącym po `BelongsToOperator`. Port i agregat nie
-przenoszą `OperatorId`.
+Kontekst tenanta obsługuje warstwa uwierzytelnienia. `TenantFilteredRepository` filtruje odczyty,
+a przy zapisie przypisuje tenanta encjom dziedziczącym po `BelongsToTenant`. Port i agregat nie
+przenoszą `TenantId`.
 
 ## 7. Powiązanie z przesyłką
 
@@ -315,30 +315,30 @@ Inne edycje przesyłki nie mogą zerować istniejących powiązań.
 
 ## 8. Persystencja i zdarzenia
 
-Tabela `pickup_point`: UUID PK, techniczne `operator_id`, kod i wszystkie skalarne pola agregatu, dane adresowe,
+Tabela `pickup_point`: UUID PK, techniczne `tenant_id`, kod i wszystkie skalarne pola agregatu, dane adresowe,
 lokalizacja, `department_id`, kontakt, identyfikator zewnętrzny, status, powód ostatniej zmiany statusu,
-`version`, `created_at`, `updated_at`. Encja dziedziczy `BelongsToOperator`; operator nie jest częścią
-agregatu ani jego snapshotu i zostaje przypisany przez `OperatorFilteredRepository` podczas zapisu.
+`version`, `created_at`, `updated_at`. Encja dziedziczy `BelongsToTenant`; tenant nie jest częścią
+agregatu ani jego snapshotu i zostaje przypisany przez `TenantFilteredRepository` podczas zapisu.
 
 Tabele dzieci: `pickup_point_capability`, `pickup_point_allowed_size`, `pickup_point_opening_day`,
 `pickup_point_opening_interval`, `pickup_point_schedule_exception`, `pickup_point_exception_interval`.
 Godziny i usługi zapisujemy atomowo wraz z agregatem; nie mają osobnych publicznych endpointów CRUD.
-Brak dostępu do dzieci bez sprawdzenia operatora rodzica.
+Brak dostępu do dzieci bez sprawdzenia tenanta rodzica.
 
 Tabela `pickup_point_rd` jest denormalizowanym modelem odczytowym katalogu. Jej encja nie udostępnia
 metod zmieniających stan; aktualizacja zastępuje cały rekord. Wyszukiwanie korzysta wyłącznie z tej tabeli
-przez `OperatorFilteredRepository`.
+przez `TenantFilteredRepository`.
 
-Ograniczenia: unikalne `(operator_id, code)`, unikalna kompletna para zewnętrzna
-`(operator_id, network_code, external_point_code)`, FK dzieci do punktu, unikalne dzień tygodnia/data w punkcie,
+Ograniczenia: unikalne `(tenant_id, code)`, unikalna kompletna para zewnętrzna
+`(tenant_id, network_code, external_point_code)`, FK dzieci do punktu, unikalne dzień tygodnia/data w punkcie,
 spójność pary współrzędnych i ich zakresów. Walidacja przedziałów również w domenie.
-Indeksy: `(operator_id, status, type)`, `(operator_id, department_id)`, `(operator_id, country_code, city)`.
+Indeksy: `(tenant_id, status, type)`, `(tenant_id, department_id)`, `(tenant_id, country_code, city)`.
 Powiązanie z oddziałem przez typowany identyfikator; bez JPA relacji do encji innego modułu.
 Nie dodawać PostGIS w pierwszym etapie; filtrowanie prostokątem mapy wystarcza.
 
 Migracje dołączyć do aktywnego drzewa `Application/src/main/resources/changelog/db/postgresql/`,
 autor `s-soja`. Uwzględnić tabele audytowe, jeżeli encje zostaną objęte istniejącym mechanizmem Envers.
-Historia operatora wykonującego zmianę powinna korzystać z istniejącego mechanizmu audytu.
+Historia użytkownika wykonującego zmianę powinna korzystać z istniejącego mechanizmu audytu.
 
 Zdarzenia domenowe: `PickupPointCreated`, `PickupPointUpdated`, `PickupPointSuspended`,
 `PickupPointResumed`, `PickupPointClosed`; niemutowalny snapshot i `Instant`.
@@ -352,8 +352,8 @@ adapter zapisuje `pickup_point_rd`. Klucz wiadomości to `pickupPointId`, a kons
 ## 9. Etapy i kryteria odbioru
 
 1. **Zaimplementowane:** moduły, model domenowy, reguły godzin/usług/statusów i kontrakt wewnętrzny.
-2. **Zaimplementowane:** persystencja, Liquibase, tenant scope przez `BelongsToOperator` i
-   `OperatorFilteredRepository`, wersjonowanie oraz HTTP katalogu.
+2. **Zaimplementowane:** persystencja, Liquibase, tenant scope przez `BelongsToTenant` i
+   `TenantFilteredRepository`, wersjonowanie oraz HTTP katalogu.
 3. **Zaimplementowane:** typy, klient HTTP, katalog GUI, tworzenie i edycja oraz mapa punktów.
 4. Dwa selektory Shipment, snapshoty, poprawne oddziały, migracja kompatybilności oraz realne punkty na mapie.
 5. Oddzielne rozszerzenie: fizyczne przyjęcie, wydanie, rezerwacja skrytek, odbiory kurierskie, integracje przewoźników.
@@ -361,7 +361,7 @@ adapter zapisuje `pickup_point_rd`. Klucz wiadomości to `pickupPointId`, a kons
 Testy planowane do implementacji:
 
 - domena: przejścia statusów, kompletność aktywacji, role punktu, polityka rozmiarów, godziny i zmiany czasu;
-- aplikacja/HTTP: dostęp obcego operatora i brak kontekstu, uprawnienia, konflikty wersji i kodów;
+- aplikacja/HTTP: dostęp obcego tenanta i brak kontekstu, uprawnienia, konflikty wersji i kodów;
 - persystencja: atomowy zapis harmonogramu, rollback, ograniczenia unikalności, dwa równoczesne edytory;
 - Shipment: punkt → kurier, kurier → punkt, punkt → punkt, automat → automat, brak/zły typ punktu,
   kraj, nieaktywny oddział, polityka, prawidłowe oddziały i snapshoty;

@@ -26,7 +26,7 @@ class MaintenanceModeTest {
     @Test
     void shouldKeepPlatformPanelAndPublicStatusAvailable() {
         assertThat(enabled.blocks("/platform/auth/login", "POST", false)).isFalse();
-        assertThat(enabled.blocks("/operators/10/users", "GET", false)).isFalse();
+        assertThat(enabled.blocks("/tenants/10/users", "GET", false)).isFalse();
         assertThat(enabled.blocks("/maintenance", "GET", false)).isFalse();
         assertThat(enabled.blocks("/auth/csrf", "GET", false)).isFalse();
         assertThat(enabled.blocks("/announcements/active", "GET", false)).isFalse();

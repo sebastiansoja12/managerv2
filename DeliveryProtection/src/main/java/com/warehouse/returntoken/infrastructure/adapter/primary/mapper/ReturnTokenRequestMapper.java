@@ -5,7 +5,7 @@ import java.util.List;
 import com.warehouse.returntoken.domain.enumeration.DeliveryStatus;
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
 import com.warehouse.deliveryprotection.identificator.DeviceId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.SupplierId;
 import com.warehouse.deliveryprotection.identificator.UserId;
@@ -30,14 +30,14 @@ import com.warehouse.returntoken.infrastructure.adapter.primary.dto.SupplierIdDt
 
 public class ReturnTokenRequestMapper {
 
-    public ReturnTokenRequest map(final ReturnTokenRequestDto returnTokenRequest, final OperatorId operatorId,
+    public ReturnTokenRequest map(final ReturnTokenRequestDto returnTokenRequest, final TenantId tenantId,
                                   final UserId userId) {
         final SupplierId supplierId = map(returnTokenRequest.supplierId());
         final List<ReturnPackageRequest> returnPackageRequests = returnTokenRequest.returnPackageRequests()
                 .stream()
                 .map(this::map)
                 .toList();
-        return new ReturnTokenRequest(returnPackageRequests, supplierId, operatorId, userId);
+        return new ReturnTokenRequest(returnPackageRequests, supplierId, tenantId, userId);
     }
 
     public ReturnPackageRequest map(final ReturnPackageRequestDto returnPackageRequest) {
@@ -47,30 +47,30 @@ public class ReturnTokenRequestMapper {
                 returnPackageRequest.locked());
     }
 
-    public ReturnTokenCodeCommand map(final ReturnTokenVerifyRequestDto codeRequest, final OperatorId operatorId,
+    public ReturnTokenCodeCommand map(final ReturnTokenVerifyRequestDto codeRequest, final TenantId tenantId,
                                       final UserId userId) {
-        return new ReturnTokenCodeCommand(map(codeRequest.shipmentId()), new ReturnTokenCode(codeRequest.token()), operatorId, userId);
+        return new ReturnTokenCodeCommand(map(codeRequest.shipmentId()), new ReturnTokenCode(codeRequest.token()), tenantId, userId);
     }
 
     public ReturnTokenLookupCommand map(final ReturnTokenLookupRequestDto lookupRequest,
                                         final UserContext userContext) {
         return new ReturnTokenLookupCommand(new ReturnTokenCode(lookupRequest.token()), userContext.departmentId(),
-                userContext.operatorId(), userContext.userId(),
+                userContext.tenantId(), userContext.userId(),
                 lookupRequest.deviceId() == null ? null : new DeviceId(lookupRequest.deviceId()));
     }
 
     public IssueReturnTokensCommand map(final ReturnTokenIssuanceRequestDto issuanceRequest,
-                                        final OperatorId operatorId, final UserId userId) {
+                                        final TenantId tenantId, final UserId userId) {
         return new IssueReturnTokensCommand(issuanceRequest.returns()
                 .stream()
                 .map(issue -> new IssueReturnTokenCommand(map(issue.shipmentId()), map(issue.departmentId())))
-                .toList(), operatorId, userId);
+                .toList(), tenantId, userId);
     }
 
     public RevokeReturnTokensCommand map(final ReturnTokenRevocationRequestDto revocationRequest,
-                                         final OperatorId operatorId, final UserId userId) {
+                                         final TenantId tenantId, final UserId userId) {
         return new RevokeReturnTokensCommand(revocationRequest.shipmentIds().stream().map(this::map).toList(),
-                operatorId, userId);
+                tenantId, userId);
     }
 
     public DepartmentId map(final DepartmentIdDto departmentId) {

@@ -34,7 +34,7 @@ public final class TrackingIntegrationConfigurationMapper {
                 configuration.getValue("clientId"),
                 legacySecret == null ? null : credentialCipher.encrypt(legacySecret),
                 encryptedConfiguration);
-        entity.assignOperator(configuration.operatorId());
+        entity.assignTenant(configuration.tenantId());
         return entity;
     }
 
@@ -48,7 +48,7 @@ public final class TrackingIntegrationConfigurationMapper {
                         entity.getProvider(),
                         entity.isEnabled(),
                         readValues(entity, credentialCipher, objectMapper)));
-        configuration.assignOperator(entity.operatorId());
+        configuration.assignTenant(entity.tenantId());
         return configuration;
     }
 

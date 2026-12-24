@@ -10,7 +10,7 @@ import com.warehouse.billing.customer.domain.vo.BillingCustomerAddress;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerDetails;
 import com.warehouse.billing.customer.infrastructure.adapter.primary.mapper.BillingCustomerWebMapper;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.exceptionhandler.ExceptionHandler;
@@ -137,7 +137,7 @@ class BillingCustomerControllerTest {
     }
 
     @Test
-    void shouldRejectDuplicateTaxIdInOperatorWith409() throws Exception {
+    void shouldRejectDuplicateTaxIdInTenantWith409() throws Exception {
         when(this.billingCustomerPort.create(any())).thenThrow(new BillingCustomerException(
                 BillingCustomerException.Reason.DUPLICATE, "Business customer with this tax id already exists"));
 
@@ -162,6 +162,6 @@ class BillingCustomerControllerTest {
         return new BillingCustomerFactory().create(new TaxId("5260250995"),
                 new BillingCustomerDetails("Sklep ABC", new BillingCustomerAddress("Długa 1", "31-147", "Kraków",
                         "PL"), "faktury@sklep.pl"),
-                new BillingCustomerAccount(new UserId(70L), OperatorId.of(7L)), NOW);
+                new BillingCustomerAccount(new UserId(70L), TenantId.of(7L)), NOW);
     }
 }

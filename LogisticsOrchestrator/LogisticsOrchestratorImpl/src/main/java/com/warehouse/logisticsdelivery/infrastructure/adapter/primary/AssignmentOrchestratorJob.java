@@ -1,11 +1,11 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.logisticsdelivery.application.port.primary.DepartmentAssignmentPort;
 import com.warehouse.logisticsdelivery.application.port.primary.result.AssignmentOrchestration;
-import com.warehouse.organisationstructure.api.OperatorApiService;
-import com.warehouse.organisationstructure.api.dto.OperatorIdDto;
+import com.warehouse.organisationstructure.api.TenantApiService;
+import com.warehouse.organisationstructure.api.dto.TenantIdDto;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
 import org.slf4j.Logger;
@@ -17,33 +17,33 @@ public class AssignmentOrchestratorJob extends QuartzJobBean {
 
     private static final Logger log = LoggerFactory.getLogger(AssignmentOrchestratorJob.class);
 
-    private final OperatorApiService operatorApiService;
+    private final TenantApiService tenantApiService;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext tenantContext;
 
     private final DepartmentAssignmentPort departmentAssignmentPort;
 
-    public AssignmentOrchestratorJob(final OperatorApiService operatorApiService,
-                               final OperatorContext operatorContext,
+    public AssignmentOrchestratorJob(final TenantApiService tenantApiService,
+                               final TenantContext tenantContext,
                                final DepartmentAssignmentPort departmentAssignmentPort) {
-        this.operatorApiService = operatorApiService;
-        this.operatorContext = operatorContext;
+        this.tenantApiService = tenantApiService;
+        this.tenantContext = tenantContext;
         this.departmentAssignmentPort = departmentAssignmentPort;
     }
 
     @Override
     protected void executeInternal(final JobExecutionContext context) {
-        for (final OperatorIdDto operator : this.operatorApiService.findActiveOperators()) {
-            final OperatorId operatorId = new OperatorId(operator.value());
+        for (final TenantIdDto tenant : this.tenantApiService.findActiveTenants()) {
+            final TenantId tenantId = new TenantId(tenant.value());
             try {
-                final AssignmentOrchestration orchestration = this.operatorContext.runAs(operatorId,
+                final AssignmentOrchestration orchestration = this.tenantContext.runAs(tenantId,
                         this.departmentAssignmentPort::orchestrate);
                 if (orchestration.triggeredDepartments() > 0) {
-                    log.info("Triggered courier assignment in {} departments of operator {}",
-                            orchestration.triggeredDepartments(), operator.value());
+                    log.info("Triggered courier assignment in {} departments of tenant {}",
+                            orchestration.triggeredDepartments(), tenant.value());
                 }
             } catch (final RuntimeException exception) {
-                log.warn("Courier assignment orchestration failed for operator {}: {}", operator.value(),
+                log.warn("Courier assignment orchestration failed for tenant {}: {}", tenant.value(),
                         exception.getMessage());
             }
         }

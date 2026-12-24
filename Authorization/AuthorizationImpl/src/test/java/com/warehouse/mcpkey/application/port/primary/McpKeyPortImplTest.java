@@ -119,7 +119,7 @@ class McpKeyPortImplTest {
         final Optional<McpKeyAuthentication> authentication = port.authenticate(McpKeyFixture.SECRET);
 
         assertThat(authentication).contains(new McpKeyAuthentication(mcpKey.getMcpKeyId(), McpKeyFixture.OWNER_ID,
-                McpKeyFixture.OPERATOR_ID, McpKeyFixture.CREATED_AT));
+                McpKeyFixture.TENANT_ID, McpKeyFixture.CREATED_AT));
         assertThat(mcpKeyRepository.findById(mcpKey.getMcpKeyId()).orElseThrow().getLastUsedAt()).isEqualTo(NOW);
     }
 

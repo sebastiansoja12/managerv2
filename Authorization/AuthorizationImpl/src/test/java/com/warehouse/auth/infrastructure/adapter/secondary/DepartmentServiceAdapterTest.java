@@ -1,6 +1,6 @@
 package com.warehouse.auth.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
@@ -25,13 +25,13 @@ class DepartmentServiceAdapterTest {
     private DepartmentApiService departmentApiService;
 
     @Mock
-    private OperatorContext operatorContext;
+    private TenantContext tenantContext;
 
     private DepartmentServiceAdapter departmentServiceAdapter;
 
     @BeforeEach
     void setUp() {
-        this.departmentServiceAdapter = new DepartmentServiceAdapter(this.departmentApiService, this.operatorContext);
+        this.departmentServiceAdapter = new DepartmentServiceAdapter(this.departmentApiService, this.tenantContext);
     }
 
     @Test

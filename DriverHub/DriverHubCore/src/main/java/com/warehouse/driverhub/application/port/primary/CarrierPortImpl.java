@@ -5,7 +5,7 @@ import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.driverhub.application.port.primary.command.CarrierCommand;
 import com.warehouse.driverhub.application.port.primary.command.VehicleCommand;
 import com.warehouse.driverhub.application.port.secondary.CarrierRepository;
-import com.warehouse.driverhub.application.port.secondary.CurrentOperatorServicePort;
+import com.warehouse.driverhub.application.port.secondary.CurrentTenantServicePort;
 import com.warehouse.driverhub.domain.exception.DriverHubException;
 import com.warehouse.driverhub.domain.model.Carrier;
 import com.warehouse.driverhub.domain.vo.CarrierChange;
@@ -21,17 +21,17 @@ public class CarrierPortImpl implements CarrierPort {
     private static final Logger log = LoggerFactory.getLogger(CarrierPortImpl.class);
 
     private final CarrierRepository carrierRepository;
-    private final CurrentOperatorServicePort currentOperatorServicePort;
+    private final CurrentTenantServicePort currentTenantServicePort;
 
     public CarrierPortImpl(final CarrierRepository carrierRepository,
-                           final CurrentOperatorServicePort currentOperatorServicePort) {
+                           final CurrentTenantServicePort currentTenantServicePort) {
         this.carrierRepository = carrierRepository;
-        this.currentOperatorServicePort = currentOperatorServicePort;
+        this.currentTenantServicePort = currentTenantServicePort;
     }
 
     @Override
     public List<Carrier> findCarriers(final boolean activeOnly) {
-        return this.carrierRepository.findAll(this.currentOperatorServicePort.currentOperatorId(), activeOnly);
+        return this.carrierRepository.findAll(this.currentTenantServicePort.currentTenantId(), activeOnly);
     }
 
     @Override
@@ -39,7 +39,7 @@ public class CarrierPortImpl implements CarrierPort {
         if (carrierId == null || carrierId.getValue() == null) {
             throw DriverHubException.invalid("Carrier id is required");
         }
-        return this.carrierRepository.findById(carrierId, this.currentOperatorServicePort.currentOperatorId())
+        return this.carrierRepository.findById(carrierId, this.currentTenantServicePort.currentTenantId())
                 .orElseThrow(() -> DriverHubException.notFound("Carrier " + carrierId.getValue() + " not found"));
     }
 
@@ -48,7 +48,7 @@ public class CarrierPortImpl implements CarrierPort {
         if (carrierId == null || carrierId.getValue() == null) {
             return Optional.empty();
         }
-        return this.carrierRepository.findActiveById(carrierId, this.currentOperatorServicePort.currentOperatorId());
+        return this.carrierRepository.findActiveById(carrierId, this.currentTenantServicePort.currentTenantId());
     }
 
     @Override
@@ -57,7 +57,7 @@ public class CarrierPortImpl implements CarrierPort {
             throw DriverHubException.invalid("Request body is required");
         }
         final Carrier carrier = this.carrierRepository.save(Carrier.register(
-                this.currentOperatorServicePort.currentOperatorId(), command.name(), command.taxId(), command.phone(),
+                this.currentTenantServicePort.currentTenantId(), command.name(), command.taxId(), command.phone(),
                 command.email(), command.defaultTransportType()));
         log.info("Carrier {} registered", carrier.getCarrierId().getValue());
         return carrier;

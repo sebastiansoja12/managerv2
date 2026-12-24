@@ -1,9 +1,9 @@
 package com.warehouse.deliverynetwork.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.deliverynetwork.domain.model.DeliveryNetwork;
 import com.warehouse.deliverynetwork.domain.vo.DepartmentConnection;
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.entity.DeliveryNetworkEntity;
@@ -27,7 +27,7 @@ import static org.mockito.Mockito.when;
 class DeliveryNetworkRepositoryImplTest {
 
     @Mock
-    private OperatorFilteredRepository<DeliveryNetworkEntity> repository;
+    private TenantFilteredRepository<DeliveryNetworkEntity> repository;
 
     @Mock
     private Criteria<DeliveryNetworkEntity> criteria;
@@ -43,7 +43,7 @@ class DeliveryNetworkRepositoryImplTest {
     }
 
     @Test
-    void shouldCreateNetworkWhenCurrentOperatorHasNoConfiguration() {
+    void shouldCreateNetworkWhenCurrentTenantHasNoConfiguration() {
         when(this.criteria.one()).thenReturn(Optional.empty());
 
         this.deliveryNetworkRepository.save(network());
@@ -56,7 +56,7 @@ class DeliveryNetworkRepositoryImplTest {
     void shouldUpdateNetworkFoundByTenantFilteredCriteria() {
         final DeliveryNetworkEntity existingEntity = new DeliveryNetworkEntity(
                 DeliveryNetworkId.generate(), Set.of());
-        existingEntity.assignOperator(OperatorId.of(10L));
+        existingEntity.assignTenant(TenantId.of(10L));
         when(this.criteria.one()).thenReturn(Optional.of(existingEntity));
 
         this.deliveryNetworkRepository.save(network());
@@ -67,7 +67,7 @@ class DeliveryNetworkRepositoryImplTest {
 
     private static DeliveryNetwork network() {
         return new DeliveryNetwork(
-                OperatorId.of(10L),
+                TenantId.of(10L),
                 Set.of(new DepartmentConnection(new DepartmentId(1L), new DepartmentId(2L))));
     }
 }

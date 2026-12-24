@@ -4,9 +4,9 @@ import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.infrastructure.dto.UserDto;
 import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.palletmanagement.application.port.secondary.PalletTransportRepository;
 import com.warehouse.palletmanagement.domain.vo.PalletCarrier;
 import com.warehouse.palletmanagement.infrastructure.adapter.secondary.entity.PalletTransportEntity;
@@ -25,15 +25,15 @@ public class PalletTransportRepositoryImpl implements PalletTransportRepository 
 
     private static final Logger log = LoggerFactory.getLogger(PalletTransportRepositoryImpl.class);
 
-    private final OperatorFilteredRepository<PalletTransportEntity> repository;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantFilteredRepository<PalletTransportEntity> repository;
+    private final TenantContextProvider tenantContextProvider;
     private final CurrentUserApiService currentUserApiService;
 
-    public PalletTransportRepositoryImpl(final OperatorFilteredRepository<PalletTransportEntity> repository,
-                                         final OperatorContextProvider operatorContextProvider,
+    public PalletTransportRepositoryImpl(final TenantFilteredRepository<PalletTransportEntity> repository,
+                                         final TenantContextProvider tenantContextProvider,
                                          final CurrentUserApiService currentUserApiService) {
         this.repository = repository;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.currentUserApiService = currentUserApiService;
     }
 
@@ -41,8 +41,8 @@ public class PalletTransportRepositoryImpl implements PalletTransportRepository 
     @Transactional
     public PalletCarrier append(final PalletId palletId, final PalletTrackingNumber trackingNumber,
                                 final PalletCarrier carrier) {
-        final OperatorDetails context = this.operatorContextProvider.currentContext()
-                .orElseThrow(() -> new IllegalStateException("Operator context is required"));
+        final TenantDetails context = this.tenantContextProvider.currentContext()
+                .orElseThrow(() -> new IllegalStateException("Tenant context is required"));
         final PalletTransportEntity entity = PalletTransportEntityMapper.toEntity(palletId, trackingNumber, carrier,
                 context.userId(), currentUsername(), context.departmentId());
         this.repository.create(entity);

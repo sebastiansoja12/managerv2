@@ -1,6 +1,6 @@
 package com.warehouse.shipment.domain.vo;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
-public record ShipmentOwnerContext(OperatorId operatorId) {
+public record ShipmentOwnerContext(TenantId tenantId) {
 }

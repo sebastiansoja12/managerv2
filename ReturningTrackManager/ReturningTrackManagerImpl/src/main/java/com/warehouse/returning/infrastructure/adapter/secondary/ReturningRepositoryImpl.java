@@ -1,7 +1,7 @@
 package com.warehouse.returning.infrastructure.adapter.secondary;
 
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.port.secondary.ReturnRepository;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
@@ -27,9 +27,9 @@ public class ReturningRepositoryImpl implements ReturnRepository {
     }
 
     @Override
-    public ReturnPackage findForProcessing(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
+    public ReturnPackage findForProcessing(final ReturnPackageId returnPackageId, final TenantId tenantId) {
         return this.repository.findForProcessing(ReturnId.of(returnPackageId),
-                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId.value()))
+                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId(tenantId.value()))
                 .map(ReturnPackageToModelMapper::map)
                 .orElseThrow(ReturnPackageNotFoundException::new);
     }
@@ -42,18 +42,18 @@ public class ReturningRepositoryImpl implements ReturnRepository {
     }
 
     @Override
-    public ReturnPackage findDetailsById(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
-        return this.repository.findDetailsByIdAndOperatorId(ReturnId.of(returnPackageId),
-                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId.value()))
+    public ReturnPackage findDetailsById(final ReturnPackageId returnPackageId, final TenantId tenantId) {
+        return this.repository.findDetailsByIdAndTenantId(ReturnId.of(returnPackageId),
+                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId(tenantId.value()))
                 .map(ReturnPackageToModelMapper::map)
                 .orElseThrow(ReturnPackageNotFoundException::new);
     }
 
     @Override
-    public ReturnPackage findById(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
+    public ReturnPackage findById(final ReturnPackageId returnPackageId, final TenantId tenantId) {
 		return this.repository
-				.findActiveByIdAndOperatorId(ReturnId.of(returnPackageId),
-                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId.value()))
+				.findActiveByIdAndTenantId(ReturnId.of(returnPackageId),
+                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId(tenantId.value()))
 				.map(ReturnPackageToModelMapper::map)
                 .orElseThrow(ReturnPackageNotFoundException::new);
     }
@@ -66,32 +66,32 @@ public class ReturningRepositoryImpl implements ReturnRepository {
     }
 
     @Override
-    public Optional<ReturnPackage> findLatestByShipmentIdAndOperatorId(
-            final ShipmentId shipmentId, final OperatorId operatorId) {
-        return this.repository.findLatestByShipmentIdAndOperatorId(
+    public Optional<ReturnPackage> findLatestByShipmentIdAndTenantId(
+            final ShipmentId shipmentId, final TenantId tenantId) {
+        return this.repository.findLatestByShipmentIdAndTenantId(
                         new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.ShipmentId(shipmentId.value()),
-                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId.value()),
+                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId(tenantId.value()),
                         PageRequest.of(0, 1))
                 .stream().findFirst().map(ReturnPackageToModelMapper::map);
     }
 
     @Override
-    public Optional<ReturnPackage> findLatestByReturnShipmentIdAndOperatorId(
-            final ShipmentId returnShipmentId, final OperatorId operatorId) {
-        return this.repository.findLatestByReturnShipmentIdAndOperatorId(
+    public Optional<ReturnPackage> findLatestByReturnShipmentIdAndTenantId(
+            final ShipmentId returnShipmentId, final TenantId tenantId) {
+        return this.repository.findLatestByReturnShipmentIdAndTenantId(
                         new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.ShipmentId(returnShipmentId.value()),
-                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId.value()),
+                        new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId(tenantId.value()),
                         PageRequest.of(0, 1))
                 .stream().findFirst().map(ReturnPackageToModelMapper::map);
     }
 
     @Override
-    public ReturnPage findByDepartmentIdAndOperatorId(
-            final DepartmentId departmentId, final OperatorId operatorId, final int page, final int size) {
+    public ReturnPage findByDepartmentIdAndTenantId(
+            final DepartmentId departmentId, final TenantId tenantId, final int page, final int size) {
         final PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "updatedAt"));
-        final Page<ReturnPackageEntity> result = this.repository.findByDepartmentIdAndOperatorId(
+        final Page<ReturnPackageEntity> result = this.repository.findByDepartmentIdAndTenantId(
                 new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.DepartmentId(departmentId.value()),
-                new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId(operatorId.value()),
+                new com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId(tenantId.value()),
                 pageRequest);
         return new ReturnPage(
                 result.getContent().stream().map(ReturnPackageToModelMapper::map).toList(),

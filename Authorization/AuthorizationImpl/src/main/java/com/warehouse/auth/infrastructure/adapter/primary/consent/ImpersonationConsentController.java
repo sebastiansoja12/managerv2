@@ -7,7 +7,7 @@ import com.warehouse.auth.application.port.primary.result.ImpersonationConsentVi
 import com.warehouse.auth.application.service.AuthenticationService;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticationFilter;
 import com.warehouse.commonassets.enumeration.AccountLevel;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
@@ -45,12 +45,12 @@ public class ImpersonationConsentController {
 
     @GetMapping("/pending")
     public ResponseEntity<List<ImpersonationConsentResponse>> pending() {
-        return list(impersonationConsentPort.findPending(authenticationService.currentOperatorId()));
+        return list(impersonationConsentPort.findPending(authenticationService.currentTenantId()));
     }
 
     @GetMapping("/active")
     public ResponseEntity<List<ImpersonationConsentResponse>> active() {
-        return list(impersonationConsentPort.findActive(authenticationService.currentOperatorId()));
+        return list(impersonationConsentPort.findActive(authenticationService.currentTenantId()));
     }
 
     @PostMapping("/{consentId}/approve")
@@ -59,7 +59,7 @@ public class ImpersonationConsentController {
                                                                 final HttpServletRequest servletRequest) {
         requireOwnSession(servletRequest);
         final OrganizationUser user = currentUser();
-        return respond(impersonationConsentPort.approve(consentId, operatorId(), user.getUserId(), user.getUsername(),
+        return respond(impersonationConsentPort.approve(consentId, tenantId(), user.getUserId(), user.getUsername(),
                 request.durationMinutes()));
     }
 
@@ -68,7 +68,7 @@ public class ImpersonationConsentController {
                                                                final HttpServletRequest servletRequest) {
         requireOwnSession(servletRequest);
         final OrganizationUser user = currentUser();
-        return respond(impersonationConsentPort.reject(consentId, operatorId(), user.getUserId(), user.getUsername()));
+        return respond(impersonationConsentPort.reject(consentId, tenantId(), user.getUserId(), user.getUsername()));
     }
 
     @PostMapping("/{consentId}/revoke")
@@ -76,7 +76,7 @@ public class ImpersonationConsentController {
                                                                final HttpServletRequest servletRequest) {
         requireOwnSession(servletRequest);
         final OrganizationUser user = currentUser();
-        return respond(impersonationConsentPort.revoke(consentId, operatorId(), user.getUserId(), user.getUsername()));
+        return respond(impersonationConsentPort.revoke(consentId, tenantId(), user.getUserId(), user.getUsername()));
     }
 
     @ExceptionHandler(IllegalStateException.class)
@@ -94,8 +94,8 @@ public class ImpersonationConsentController {
         return userPort.findUser(authenticationService.currentUserId());
     }
 
-    private OperatorId operatorId() {
-        return authenticationService.currentOperatorId();
+    private TenantId tenantId() {
+        return authenticationService.currentTenantId();
     }
 
     private ResponseEntity<List<ImpersonationConsentResponse>> list(final List<ImpersonationConsentView> consents) {

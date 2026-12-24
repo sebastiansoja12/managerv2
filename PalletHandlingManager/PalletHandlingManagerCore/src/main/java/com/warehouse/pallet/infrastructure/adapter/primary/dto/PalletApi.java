@@ -5,7 +5,7 @@ import java.util.List;
 
 public record PalletApi(String palletId,
                         String trackingNumber,
-                        Long operatorId,
+                        Long tenantId,
                         String palletStatus,
                         String storageStatus,
                         List<Long> shipmentIds,

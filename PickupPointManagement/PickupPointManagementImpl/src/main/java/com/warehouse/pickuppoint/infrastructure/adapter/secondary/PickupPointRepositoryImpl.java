@@ -1,7 +1,7 @@
 package com.warehouse.pickuppoint.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.PickupPointId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.pickuppoint.application.port.secondary.PickupPointRepository;
 import com.warehouse.pickuppoint.domain.model.PickupPoint;
 import com.warehouse.pickuppoint.domain.vo.PickupPointCode;
@@ -17,12 +17,12 @@ import java.util.UUID;
 
 public class PickupPointRepositoryImpl implements PickupPointRepository {
 
-    private final OperatorFilteredRepository<PickupPointEntity> repository;
+    private final TenantFilteredRepository<PickupPointEntity> repository;
     private final PickupPointPersistenceMapper persistenceMapper;
     private final EntityManager entityManager;
 
     public PickupPointRepositoryImpl(
-            final OperatorFilteredRepository<PickupPointEntity> repository,
+            final TenantFilteredRepository<PickupPointEntity> repository,
             final PickupPointPersistenceMapper persistenceMapper,
             final EntityManager entityManager) {
         this.repository = repository;

@@ -3,7 +3,7 @@ package com.warehouse.billing.payment.application.port.secondary;
 import com.warehouse.billing.payment.application.port.primary.command.FindPaymentsCommand;
 import com.warehouse.billing.payment.application.port.primary.result.PaymentPage;
 import com.warehouse.billing.payment.domain.model.Payment;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 
@@ -23,11 +23,11 @@ public interface PaymentRepository {
 
     Optional<Payment> findByGatewayPaymentIntent(final String gatewayPaymentIntent);
 
-    Optional<OperatorId> findOperatorByGatewayReference(final String gatewayReference);
+    Optional<TenantId> findTenantByGatewayReference(final String gatewayReference);
 
-    Optional<OperatorId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent);
+    Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent);
 
-    Optional<OperatorId> findOperatorByPaymentId(final PaymentId paymentId);
+    Optional<TenantId> findTenantByPaymentId(final PaymentId paymentId);
 
     List<Payment> findOverduePending(final Instant now, final int limit);
 

@@ -9,7 +9,7 @@ import java.time.Instant;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
@@ -24,7 +24,7 @@ final class DeviceAccessFixture {
     static final UserId OWNER_ID = new UserId(101L);
     static final UserId OTHER_USER_ID = new UserId(202L);
     static final DepartmentCode DEPARTMENT_CODE = new DepartmentCode("KT1");
-    static final OperatorId OPERATOR_ID = OperatorId.of(7L);
+    static final TenantId TENANT_ID = TenantId.of(7L);
     static final String PAIR_KEY = "pair-key";
 
     private DeviceAccessFixture() {
@@ -33,14 +33,14 @@ final class DeviceAccessFixture {
     static Device device(final DeviceStatus status, final DeviceAssignmentMode assignmentMode) {
         final Device device = mock(Device.class);
         final OwnershipProfile ownership = new OwnershipProfile(Instant.now(), "COURIER", DEPARTMENT_CODE, null,
-                null, null, OWNER_ID, null, OPERATOR_ID, assignmentMode);
+                null, null, OWNER_ID, null, TENANT_ID, assignmentMode);
         lenient().when(device.getDeviceId()).thenReturn(DEVICE_ID);
         lenient().when(device.getDeviceType()).thenReturn(DeviceType.TERMINAL);
         lenient().when(device.getStatus()).thenReturn(status);
         lenient().when(device.getOwnership()).thenReturn(ownership);
         lenient().when(device.getUserId()).thenReturn(OWNER_ID);
         lenient().when(device.getDepartmentCode()).thenReturn(DEPARTMENT_CODE);
-        lenient().when(device.getOperatorId()).thenReturn(OPERATOR_ID);
+        lenient().when(device.getTenantId()).thenReturn(TENANT_ID);
         lenient().when(device.isShared()).thenReturn(DeviceAssignmentMode.SHARED.equals(assignmentMode));
         lenient().when(device.getVersion()).thenReturn("1.0.0");
         return device;

@@ -4,7 +4,7 @@ import java.util.Optional;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DeviceId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.terminal.domain.model.DeviceVersion;
 import com.warehouse.terminal.domain.port.secondary.DeviceVersionRepository;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceVersionEntity;
@@ -16,17 +16,17 @@ public class DeviceVersionRepositoryImpl implements DeviceVersionRepository {
 
     private static final String DEVICE_ID_FIELD = "deviceId.value";
 
-    private final OperatorFilteredRepository<TerminalEntity> terminalRepository;
+    private final TenantFilteredRepository<TerminalEntity> terminalRepository;
 
-    private final OperatorFilteredRepository<MobileEntity> mobileRepository;
+    private final TenantFilteredRepository<MobileEntity> mobileRepository;
 
-    private final OperatorFilteredRepository<ScannerEntity> scannerRepository;
+    private final TenantFilteredRepository<ScannerEntity> scannerRepository;
 
     private final DeviceVersionReadRepository deviceVersionReadRepository;
 
-    public DeviceVersionRepositoryImpl(final OperatorFilteredRepository<TerminalEntity> terminalRepository,
-                                       final OperatorFilteredRepository<MobileEntity> mobileRepository,
-                                       final OperatorFilteredRepository<ScannerEntity> scannerRepository,
+    public DeviceVersionRepositoryImpl(final TenantFilteredRepository<TerminalEntity> terminalRepository,
+                                       final TenantFilteredRepository<MobileEntity> mobileRepository,
+                                       final TenantFilteredRepository<ScannerEntity> scannerRepository,
                                        final DeviceVersionReadRepository deviceVersionReadRepository) {
         this.terminalRepository = terminalRepository;
         this.mobileRepository = mobileRepository;

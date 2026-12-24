@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.resilience.CircuitBreakerExecutor;
 import com.warehouse.commonassets.security.CredentialCipher;
 import com.warehouse.geocoding.api.GeocodingCoordinatesService;
@@ -60,7 +60,7 @@ public class GeocodingConfig {
 
     @Bean
     public GeocodingRepository geocodingRepository(
-            final OperatorFilteredRepository<GeocodingConfigurationEntity> repository,
+            final TenantFilteredRepository<GeocodingConfigurationEntity> repository,
             final CredentialCipher credentialCipher) {
         return new GeocodingConfigurationRepositoryImpl(repository, credentialCipher);
     }

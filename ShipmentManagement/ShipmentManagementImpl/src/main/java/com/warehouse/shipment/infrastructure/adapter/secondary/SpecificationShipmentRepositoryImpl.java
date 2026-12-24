@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.searchobject.SpecificationRepository;
 import com.warehouse.shipment.domain.vo.ShipmentListEntry;
 import com.warehouse.shipment.domain.vo.ShipmentSearchCriteria;
@@ -19,10 +19,10 @@ import jakarta.persistence.criteria.Root;
 public class SpecificationShipmentRepositoryImpl
         implements SpecificationRepository<ShipmentSearchCriteria, ShipmentListEntry> {
 
-    private final OperatorFilteredRepository<ShipmentReadEntity> repository;
+    private final TenantFilteredRepository<ShipmentReadEntity> repository;
     private final ShipmentPersistenceMapper persistenceMapper;
 
-    public SpecificationShipmentRepositoryImpl(final OperatorFilteredRepository<ShipmentReadEntity> repository,
+    public SpecificationShipmentRepositoryImpl(final TenantFilteredRepository<ShipmentReadEntity> repository,
                                                 final ShipmentPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.persistenceMapper = persistenceMapper;

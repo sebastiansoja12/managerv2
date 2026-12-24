@@ -2,7 +2,7 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.logisticsdelivery.domain.enumeration.CourierAssignmentDateField;
 import com.warehouse.logisticsdelivery.domain.enumeration.DepartmentAssignmentRunStatus;
 import jakarta.persistence.AttributeOverride;
@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 
 @Entity(name = "delivery.DepartmentAssignmentRunEntity")
 @Table(name = "department_assignment_run")
-public class DepartmentAssignmentRunEntity extends BelongsToOperator {
+public class DepartmentAssignmentRunEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false))

@@ -2,12 +2,12 @@ package com.warehouse.shipment.infrastructure.adapter.primary;
 
 import com.warehouse.shipment.domain.vo.HandoverReceipt;
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnRequestDetailsDto;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -30,14 +30,14 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
 
     private final ShipmentPort shipmentPort;
     private final ShipmentApiServiceMapper mapper;
-    private final OperatorContext operatorContext;
+    private final TenantContext tenantContext;
 
     public ShipmentApiServiceAdapter(final ShipmentPort shipmentPort,
                                      final ShipmentApiServiceMapper mapper,
-                                     final OperatorContext operatorContext) {
+                                     final TenantContext tenantContext) {
         this.shipmentPort = shipmentPort;
         this.mapper = mapper;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
     @Override
@@ -106,23 +106,23 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
 
     @Override
     public Optional<ShipmentRerouteDetailsDto> getShipmentForReroute(final TrackingNumber trackingNumber) {
-        return shipmentPort.findOperator(trackingNumber)
-                .map(operatorId -> operatorContext.runAs(operatorId,
+        return shipmentPort.findTenant(trackingNumber)
+                .map(tenantId -> tenantContext.runAs(tenantId,
                         () -> mapper.map(shipmentPort.loadShipmentForReroute(trackingNumber))));
     }
 
     @Override
-    public Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final OperatorId operatorId,
+    public Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final TenantId tenantId,
                                                                                   final TrackingNumber trackingNumber) {
-        return operatorContext.runAs(operatorId,
+        return tenantContext.runAs(tenantId,
                 () -> shipmentPort.findForReturnRequest(trackingNumber).map(mapper::mapReturnRequest));
     }
 
     @Override
     public Optional<ShipmentPaymentReferenceDto> findPaymentReference(final TrackingNumber trackingNumber) {
-        return shipmentPort.findOperator(trackingNumber)
-                .map(operatorId -> operatorContext.runAs(operatorId,
-                        () -> mapper.mapPaymentReference(operatorId, shipmentPort.loadShipment(trackingNumber))));
+        return shipmentPort.findTenant(trackingNumber)
+                .map(tenantId -> tenantContext.runAs(tenantId,
+                        () -> mapper.mapPaymentReference(tenantId, shipmentPort.loadShipment(trackingNumber))));
     }
 
     @Override

@@ -7,7 +7,7 @@ public enum AnnouncementFailureReason implements EnumValue {
     MESSAGE_REQUIRED("Announcement message must not be blank"),
     MESSAGE_TOO_LONG("Announcement message cannot be longer than 2000"),
     INVALID_VALIDITY_WINDOW("Announcement validTo must be after validFrom"),
-    INVALID_TARGET_OPERATOR("Announcement target operators must be positive identifiers"),
+    INVALID_TARGET_TENANT("Announcement target tenants must be positive identifiers"),
     UNSUPPORTED_TARGET_ROLE("Announcement target roles must be one of USER, SUPPLIER, WAREHOUSE, MANAGER, ADMIN, SUPERADMIN"),
     CREATED_AT_REQUIRED("Created at must not be null"),
     UPDATED_AT_REQUIRED("Updated at must not be null");

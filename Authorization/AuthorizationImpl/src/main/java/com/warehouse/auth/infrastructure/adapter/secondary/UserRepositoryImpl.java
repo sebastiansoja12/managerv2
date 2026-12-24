@@ -7,10 +7,10 @@ import com.warehouse.auth.infrastructure.adapter.secondary.exception.UserNotFoun
 import com.warehouse.auth.infrastructure.adapter.secondary.mapper.UserToEntityMapper;
 import com.warehouse.auth.infrastructure.adapter.secondary.mapper.UserToModelMapper;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
 import java.util.Objects;
 import org.springframework.transaction.annotation.Propagation;
@@ -21,17 +21,17 @@ import java.util.Optional;
 
 public class UserRepositoryImpl implements UserRepository {
 
-    private final OperatorFilteredRepository<UserEntity> repository;
+    private final TenantFilteredRepository<UserEntity> repository;
     private final CredentialCipher credentialCipher;
 
-    private final NoOperatorContextRepository<UserEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<UserEntity> noTenantContextRepository;
 
-    public UserRepositoryImpl(final OperatorFilteredRepository<UserEntity> repository,
-                              final NoOperatorContextRepository<UserEntity> noOperatorContextRepository,
+    public UserRepositoryImpl(final TenantFilteredRepository<UserEntity> repository,
+                              final NoTenantContextRepository<UserEntity> noTenantContextRepository,
                               final CredentialCipher credentialCipher) {
         this.repository = repository;
         this.credentialCipher = credentialCipher;
-        this.noOperatorContextRepository = noOperatorContextRepository;
+        this.noTenantContextRepository = noTenantContextRepository;
     }
 
     @Override
@@ -71,7 +71,7 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public OrganizationUser findByUsername(final String username) {
-        return noOperatorContextRepository.createCriteria(UserEntity.class)
+        return noTenantContextRepository.createCriteria(UserEntity.class)
                 .eq("username", username)
                 .one()
                 .map(UserToModelMapper::map)
@@ -80,17 +80,17 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<OrganizationUser> findByApiKeyHash(final String apiKeyHash) {
-        return noOperatorContextRepository.createCriteria(UserEntity.class)
+        return noTenantContextRepository.createCriteria(UserEntity.class)
                 .eq("apiKey", apiKeyHash)
                 .one()
                 .map(UserToModelMapper::map);
     }
 
     @Override
-    public Optional<OrganizationUser> findByIdInOperator(final UserId userId, final OperatorId operatorId) {
-        return noOperatorContextRepository.createCriteria(UserEntity.class)
+    public Optional<OrganizationUser> findByIdInTenant(final UserId userId, final TenantId tenantId) {
+        return noTenantContextRepository.createCriteria(UserEntity.class)
                 .eq("userId.value", userId.value())
-                .eq("operatorId.value", operatorId.value())
+                .eq("tenantId.value", tenantId.value())
                 .one()
                 .map(UserToModelMapper::map);
     }
@@ -138,7 +138,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public UserId findInitialUser() {
-        return noOperatorContextRepository.createCriteria(UserEntity.class)
+        return noTenantContextRepository.createCriteria(UserEntity.class)
                 .isTrue("initial")
                 .one()
                 .map(UserEntity::getUserId)
@@ -146,9 +146,9 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public Optional<OrganizationUser> findActiveSuperadmin(final OperatorId operatorId) {
-        return noOperatorContextRepository.createCriteria(UserEntity.class)
-                .eq("operatorId.value", operatorId.value())
+    public Optional<OrganizationUser> findActiveSuperadmin(final TenantId tenantId) {
+        return noTenantContextRepository.createCriteria(UserEntity.class)
+                .eq("tenantId.value", tenantId.value())
                 .eq("role", UserEntity.Role.SUPERADMIN)
                 .isFalse("deleted")
                 .desc("initial")
@@ -160,9 +160,9 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public List<UserId> findActiveSuperadminIds(final OperatorId operatorId) {
-        return noOperatorContextRepository.createCriteria(UserEntity.class)
-                .eq("operatorId.value", operatorId.value())
+    public List<UserId> findActiveSuperadminIds(final TenantId tenantId) {
+        return noTenantContextRepository.createCriteria(UserEntity.class)
+                .eq("tenantId.value", tenantId.value())
                 .eq("role", UserEntity.Role.SUPERADMIN)
                 .isFalse("deleted")
                 .list()

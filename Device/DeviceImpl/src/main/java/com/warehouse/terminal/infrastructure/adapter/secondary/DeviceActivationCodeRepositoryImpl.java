@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.model.DeviceActivationCode;
 import com.warehouse.terminal.domain.port.secondary.DeviceActivationCodeRepository;
@@ -50,7 +50,7 @@ public class DeviceActivationCodeRepositoryImpl implements DeviceActivationCodeR
                 activationCode.getActivationCodeId().value(),
                 activationCode.getDeviceId(),
                 activationCode.getUserId() != null ? activationCode.getUserId().value() : null,
-                activationCode.getOperatorId() != null ? activationCode.getOperatorId().value() : null,
+                activationCode.getTenantId() != null ? activationCode.getTenantId().value() : null,
                 activationCode.getDepartmentCode() != null ? activationCode.getDepartmentCode().value() : null,
                 activationCode.getCodeHash(),
                 activationCode.getCreatedAt(),
@@ -63,7 +63,7 @@ public class DeviceActivationCodeRepositoryImpl implements DeviceActivationCodeR
                 new DeviceActivationCodeId(entity.getActivationCodeId()),
                 entity.getDeviceId(),
                 entity.getUserId() != null ? new UserId(entity.getUserId()) : null,
-                entity.getOperatorId() != null ? OperatorId.of(entity.getOperatorId()) : null,
+                entity.getTenantId() != null ? TenantId.of(entity.getTenantId()) : null,
                 entity.getDepartmentCode() != null ? new DepartmentCode(entity.getDepartmentCode()) : null,
                 entity.getCodeHash(),
                 entity.getCreatedAt(),

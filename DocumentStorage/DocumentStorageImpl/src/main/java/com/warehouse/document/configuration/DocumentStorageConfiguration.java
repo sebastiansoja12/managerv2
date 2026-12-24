@@ -1,6 +1,6 @@
 package com.warehouse.document.configuration;
 
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.document.api.DocumentStorageApiService;
 import com.warehouse.document.application.port.primary.DocumentStoragePort;
 import com.warehouse.document.application.port.primary.DocumentStoragePortImpl;
@@ -28,7 +28,7 @@ public class DocumentStorageConfiguration {
 
     @Bean
     public DocumentStorageRepository documentStorageRepository(
-            final OperatorFilteredRepository<StoredDocumentEntity> repository) {
+            final TenantFilteredRepository<StoredDocumentEntity> repository) {
         return new DocumentStorageRepositoryImpl(repository, new DocumentStoragePersistenceMapper());
     }
 }

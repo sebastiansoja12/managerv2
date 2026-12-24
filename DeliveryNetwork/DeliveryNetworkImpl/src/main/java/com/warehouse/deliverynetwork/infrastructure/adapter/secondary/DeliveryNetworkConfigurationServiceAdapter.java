@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.deliverynetwork.application.port.secondary.DeliveryNetworkConfigurationServicePort;
 import com.warehouse.deliverynetwork.domain.vo.DepartmentConnectionPolicies;
 import com.warehouse.deliverynetwork.domain.vo.DepartmentConnectionRules;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationsDto;
 import com.warehouse.organisationstructure.api.dto.DepartmentConnectionPolicyDto;
@@ -13,17 +13,17 @@ import java.util.stream.Collectors;
 
 public class DeliveryNetworkConfigurationServiceAdapter implements DeliveryNetworkConfigurationServicePort {
 
-    private final OperatorConfigurationApiService operatorConfigurationApiService;
+    private final TenantConfigurationApiService tenantConfigurationApiService;
 
     public DeliveryNetworkConfigurationServiceAdapter(
-            final OperatorConfigurationApiService operatorConfigurationApiService) {
-        this.operatorConfigurationApiService = operatorConfigurationApiService;
+            final TenantConfigurationApiService tenantConfigurationApiService) {
+        this.tenantConfigurationApiService = tenantConfigurationApiService;
     }
 
     @Override
     public DepartmentConnectionPolicies currentPolicies() {
         final DepartmentConfigurationsDto configurations =
-                this.operatorConfigurationApiService.getDepartmentConfigurations();
+                this.tenantConfigurationApiService.getDepartmentConfigurations();
         if (configurations == null) {
             return DepartmentConnectionPolicies.uniform(DepartmentConnectionRules.defaultRules());
         }

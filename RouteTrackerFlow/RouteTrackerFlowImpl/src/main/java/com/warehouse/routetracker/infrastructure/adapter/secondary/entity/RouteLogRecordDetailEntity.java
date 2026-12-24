@@ -45,8 +45,8 @@ public class RouteLogRecordDetailEntity {
     private ShipmentStatus shipmentStatus;
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "operator_id"))
-    private OperatorId operatorId;
+    @AttributeOverride(name = "value", column = @Column(name = "tenant_id"))
+    private TenantId tenantId;
 
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "user_id"))
@@ -73,7 +73,7 @@ public class RouteLogRecordDetailEntity {
                                       final ProcessType processType,
                                       final String request,
                                       final ShipmentStatus shipmentStatus,
-                                      final OperatorId operatorId,
+                                      final TenantId tenantId,
                                       final UserId userId,
                                       final DepartmentId departmentId,
                                       final SupplierId supplierId) {
@@ -87,7 +87,7 @@ public class RouteLogRecordDetailEntity {
         this.processType = processType;
         this.request = request;
         this.shipmentStatus = shipmentStatus;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.userId = userId;
         this.departmentId = departmentId;
         this.supplierId = supplierId;
@@ -137,8 +137,8 @@ public class RouteLogRecordDetailEntity {
         return shipmentStatus;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public UserId getUserId() {
@@ -165,7 +165,7 @@ public class RouteLogRecordDetailEntity {
         private ProcessType processType;
         private String request;
         private ShipmentStatus shipmentStatus;
-        private OperatorId operatorId;
+        private TenantId tenantId;
         private UserId userId;
         private DepartmentId departmentId;
         private SupplierId supplierId;
@@ -223,8 +223,8 @@ public class RouteLogRecordDetailEntity {
             return this;
         }
 
-        public RouteLogRecordDetailEntityBuilder operatorId(final OperatorId operatorId) {
-            this.operatorId = operatorId;
+        public RouteLogRecordDetailEntityBuilder tenantId(final TenantId tenantId) {
+            this.tenantId = tenantId;
             return this;
         }
 
@@ -244,7 +244,7 @@ public class RouteLogRecordDetailEntity {
         }
 
         public RouteLogRecordDetailEntity build() {
-            return new RouteLogRecordDetailEntity(id, eventId, routeLogRecord, deviceId, version, created, description, processType, request, shipmentStatus, operatorId, userId, departmentId, supplierId);
+            return new RouteLogRecordDetailEntity(id, eventId, routeLogRecord, deviceId, version, created, description, processType, request, shipmentStatus, tenantId, userId, departmentId, supplierId);
         }
     }
 }

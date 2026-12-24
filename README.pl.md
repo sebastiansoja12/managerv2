@@ -16,14 +16,14 @@ Produkcja: **https://app.managerv2.net**
 **Przesyłki**
 
 - Rejestracja z nadawcą, odbiorcą, wymiarami, towarami niebezpiecznymi oraz sposobem nadania i doręczenia.
-- Wycena według cenników operatora, płatność przy okienku lub przez Stripe, faktury z korektami.
+- Wycena według cenników tenanta, płatność przy okienku lub przez Stripe, faktury z korektami.
 - Etykiety przesyłek z kodami kreskowymi i eksport CSV.
 - Śledzenie u przewoźników zewnętrznych (InPost).
 - Notatki, dokumenty i incydenty z przypisaniem, komentarzami i rozwiązywaniem.
 
 **Doręczenia**
 
-- Automatyczny wybór oddziału doręczającego i trasy przez sieć doręczeń operatora.
+- Automatyczny wybór oddziału doręczającego i trasy przez sieć doręczeń tenanta.
 - Automatyczny przydział kurierów partiami w każdym oddziale.
 - Kody odbioru potwierdzające doręczenie i odbiór.
 - Nieudane doręczenia, odmowy i zwroty.
@@ -36,9 +36,9 @@ Produkcja: **https://app.managerv2.net**
 
 **Organizacja**
 
-- Wielu operatorów w jednym systemie: każde żądanie działa w kontekście jednego operatora, a dane firm są oddzielone.
+- Wielu tenantów w jednym systemie: każde żądanie działa w kontekście jednego tenanta, a dane firm są oddzielone.
 - Oddziały z obszarami doręczeń, punkty odbioru i automaty odbiorcze, użytkownicy i role.
-- Konfiguracja operatora i funkcje włączane per operator.
+- Konfiguracja tenanta i funkcje włączane per tenant.
 - Przewoźnicy, kierowcy, pojazdy i śledzenie floty przez GPS.
 
 **Komunikacja i nadzór**
@@ -49,8 +49,8 @@ Produkcja: **https://app.managerv2.net**
 
 **Platforma i integracje**
 
-- Narzędzia właściciela platformy: operatorzy, tryb serwisowy, ogłoszenia, eksport i usuwanie danych oraz
-  [impersonacja](docs/impersonation.md) za zgodą operatora.
+- Narzędzia właściciela platformy: tenanci, tryb serwisowy, ogłoszenia, eksport i usuwanie danych oraz
+  [impersonacja](docs/impersonation.md) za zgodą tenanta.
 - [Serwer MCP](docs/mcp-server.md), przez który asystenci AI wyszukują i zmieniają dane, z dedykowanymi kluczami
   i uprawnieniami per obszar.
 - REST API opisane w OpenAPI; klienci biznesowi uwierzytelniają się kluczem API.
@@ -166,7 +166,7 @@ Szczegółowa dokumentacja jest po angielsku:
 - [Wdrożenie](docs/deployment.md): środowisko produkcyjne na AWS i lokalny stos Docker
 - [Moduły](docs/modules.md): przeznaczenie każdego modułu Maven
 - [Serwer MCP](docs/mcp-server.md): klucze MCP, polityki dostępu i lista narzędzi
-- [Impersonacja](docs/impersonation.md): sesje właściciela platformy za zgodą operatora
+- [Impersonacja](docs/impersonation.md): sesje właściciela platformy za zgodą tenanta
 - [Śledzenie InPost](docs/inpost-global-tracking.md)
 - [`AGENTS.md`](AGENTS.md): zasady kodu i architektury
 - [`CHANGELOG.md`](CHANGELOG.md): informacje o wydaniach

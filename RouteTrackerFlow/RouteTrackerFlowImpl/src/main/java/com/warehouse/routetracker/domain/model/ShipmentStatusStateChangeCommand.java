@@ -2,7 +2,7 @@ package com.warehouse.routetracker.domain.model;
 
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
-import com.warehouse.routetracker.domain.vo.identifier.OperatorId;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 import com.warehouse.routetracker.infrastructure.adapter.primary.api.ShipmentId;
 
@@ -13,7 +13,7 @@ public record ShipmentStatusStateChangeCommand(
         String eventType,
         ShipmentStatus shipmentStatus,
         LocalDateTime changedAt,
-        OperatorId operatorId,
+        TenantId tenantId,
         DepartmentId departmentId,
         UserId userId
 ) {

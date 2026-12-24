@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.application.port.primary;
 
 import com.warehouse.commonassets.identificator.*;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.logisticsdelivery.application.port.primary.command.*;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryRelation;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
@@ -31,7 +31,7 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     private final ShipmentServicePort shipmentServicePort;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final SignatureRepository signatureRepository;
 
@@ -47,7 +47,7 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     public DeliveryPortImpl(final DeliveryRepository deliveryRepository,
                             final ShipmentServicePort shipmentServicePort,
-                            final OperatorContextProvider operatorContextProvider,
+                            final TenantContextProvider tenantContextProvider,
                             final SignatureRepository signatureRepository,
                             final DeliveryFinder deliveryFinder,
                             final DeliveryChangeService deliveryChangeService,
@@ -56,7 +56,7 @@ public class DeliveryPortImpl implements DeliveryPort {
                             final PalletDeliveryService palletDeliveryService) {
         this.deliveryRepository = deliveryRepository;
         this.shipmentServicePort = shipmentServicePort;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.signatureRepository = signatureRepository;
         this.deliveryFinder = deliveryFinder;
         this.deliveryChangeService = deliveryChangeService;
@@ -277,8 +277,8 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Transactional
     public DeliverySnapshot registerAttempt(final RegisterDeliveryAttemptCommand command) {
         final Delivery delivery = this.deliveryFinder.get(command.deliveryId());
-        delivery.recordAttempt(command.deliveryStatus(), this.operatorContextProvider.currentUserId(),
-                delivery.getSupplierId(), this.operatorContextProvider.currentDepartmentId(), delivery.getVehicleId(),
+        delivery.recordAttempt(command.deliveryStatus(), this.tenantContextProvider.currentUserId(),
+                delivery.getSupplierId(), this.tenantContextProvider.currentDepartmentId(), delivery.getVehicleId(),
                 command.comment(), null);
         return this.deliveryChangeService.save(delivery, DeliveryAttemptRecorded::new);
     }

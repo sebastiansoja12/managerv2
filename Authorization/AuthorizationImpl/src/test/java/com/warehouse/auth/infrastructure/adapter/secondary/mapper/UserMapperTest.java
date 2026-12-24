@@ -13,31 +13,31 @@ import com.warehouse.auth.domain.vo.RolePermissionId;
 import com.warehouse.auth.infrastructure.adapter.secondary.entity.UserEntity;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 
 class UserMapperTest {
 
     @Test
-    void shouldMapUserToEntityWithOperatorAndFlags() {
+    void shouldMapUserToEntityWithTenantAndFlags() {
         final OrganizationUser user = OrganizationUser.of(new UserId(7L), "supplier", "password", "Supplier", "User",
                 "supplier@test.pl", OrganizationUser.Role.SUPPLIER, new DepartmentId(10L), "api-key");
         user.changeLanguage("PL");
         user.addPermission(new RolePermission(new RolePermissionId(5L), UserPermission.ROLE_SUPPLIER_READ));
-        user.assignOperator(OperatorId.of(200L));
+        user.assignTenant(TenantId.of(200L));
         user.markAsInitial();
 
         final UserEntity entity = UserToEntityMapper.map(user);
 
         assertThat(entity.getUserId()).isEqualTo(new UserId(7L));
-        assertThat(entity.operatorId()).isEqualTo(OperatorId.of(200L));
+        assertThat(entity.tenantId()).isEqualTo(TenantId.of(200L));
         assertThat(entity.getRole()).isEqualTo(UserEntity.Role.SUPPLIER);
         assertThat(entity.getInitial()).isTrue();
         assertThat(entity.getPermissions()).extracting("name").containsExactly("ROLE_SUPPLIER_READ");
     }
 
     @Test
-    void shouldMapEntityToUserWithOperatorAndFlags() {
+    void shouldMapEntityToUserWithTenantAndFlags() {
         final Instant createdAt = Instant.parse("2026-07-18T10:15:30Z");
         final Instant updatedAt = Instant.parse("2026-07-18T11:15:30Z");
         final UserEntity entity = UserEntity.builder()
@@ -58,12 +58,12 @@ class UserMapperTest {
                 .createdAt(createdAt)
                 .updatedAt(updatedAt)
                 .build();
-        entity.assignOperator(OperatorId.of(300L));
+        entity.assignTenant(TenantId.of(300L));
 
         final OrganizationUser user = UserToModelMapper.map(entity);
 
         assertThat(user.getUserId()).isEqualTo(new UserId(8L));
-        assertThat(user.operatorId()).isEqualTo(OperatorId.of(300L));
+        assertThat(user.tenantId()).isEqualTo(TenantId.of(300L));
         assertThat(user.getRole()).isEqualTo(OrganizationUser.Role.MANAGER);
         assertThat(user.isInitial()).isTrue();
         assertThat(user.createdAt()).isEqualTo(createdAt);

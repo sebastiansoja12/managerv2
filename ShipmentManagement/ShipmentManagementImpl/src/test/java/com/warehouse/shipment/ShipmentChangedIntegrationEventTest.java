@@ -54,7 +54,7 @@ class ShipmentChangedIntegrationEventTest {
         assertThat(payload.path("shipmentStatus").asText()).isEqualTo("CREATED");
         assertThat(LocalDateTime.parse(payload.path("updatedAt").asText())).isEqualTo(snapshot.updatedAt());
         assertThat(payload.has("eventType")).isFalse();
-        assertThat(payload.has("operatorId")).isFalse();
+        assertThat(payload.has("tenantId")).isFalse();
         assertThat(payload.has("departmentId")).isFalse();
         assertThat(payload.has("userId")).isFalse();
         assertThat(json.has("eventId")).isFalse();
@@ -63,6 +63,6 @@ class ShipmentChangedIntegrationEventTest {
         assertThat(json.has("occurredAt")).isFalse();
         assertThat(json.has("userId")).isTrue();
         assertThat(json.has("departmentId")).isTrue();
-        assertThat(json.has("operatorId")).isTrue();
+        assertThat(json.has("tenantId")).isTrue();
     }
 }

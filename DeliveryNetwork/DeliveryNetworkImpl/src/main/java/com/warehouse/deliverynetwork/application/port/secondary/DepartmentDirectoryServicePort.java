@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface DepartmentDirectoryServicePort {
 
-    List<DepartmentNode> getCurrentOperatorDepartments();
+    List<DepartmentNode> getCurrentTenantDepartments();
 
     Optional<DepartmentAddress> findDepartmentAddress(final DepartmentId departmentId);
 }

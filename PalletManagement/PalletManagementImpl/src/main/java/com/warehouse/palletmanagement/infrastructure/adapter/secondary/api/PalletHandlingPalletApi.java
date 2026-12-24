@@ -8,7 +8,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record PalletHandlingPalletApi(String palletId,
                                       String trackingNumber,
-                                      Long operatorId,
+                                      Long tenantId,
                                       String palletStatus,
                                       String storageStatus,
                                       List<Long> shipmentIds,

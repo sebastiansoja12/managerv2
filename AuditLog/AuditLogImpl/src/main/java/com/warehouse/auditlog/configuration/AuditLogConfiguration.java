@@ -12,8 +12,8 @@ import com.warehouse.auditlog.infrastructure.adapter.secondary.entity.AuditLogEn
 import com.warehouse.auditlog.infrastructure.adapter.secondary.mapper.AuditLogEntryPersistenceMapper;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -23,23 +23,23 @@ import org.springframework.context.annotation.Configuration;
 public class AuditLogConfiguration {
 
     @Bean("auditLogEntryBaseRepository")
-    public OperatorFilteredRepository<AuditLogEntryEntity> auditLogEntryBaseRepository(
+    public TenantFilteredRepository<AuditLogEntryEntity> auditLogEntryBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
     public AuditLogEntryRepository auditLogEntryRepository(
             @Qualifier("auditLogEntryBaseRepository")
-            final OperatorFilteredRepository<AuditLogEntryEntity> repository) {
+            final TenantFilteredRepository<AuditLogEntryEntity> repository) {
         return new AuditLogEntryRepositoryImpl(repository, new AuditLogEntryPersistenceMapper());
     }
 
     @Bean
-    public AuditLogActorServicePort auditLogActorServicePort(final OperatorContextProvider operatorContextProvider,
+    public AuditLogActorServicePort auditLogActorServicePort(final TenantContextProvider tenantContextProvider,
                                                              final UserApiService userApiService) {
-        return new AuditLogActorServiceAdapter(operatorContextProvider, userApiService);
+        return new AuditLogActorServiceAdapter(tenantContextProvider, userApiService);
     }
 
     @Bean

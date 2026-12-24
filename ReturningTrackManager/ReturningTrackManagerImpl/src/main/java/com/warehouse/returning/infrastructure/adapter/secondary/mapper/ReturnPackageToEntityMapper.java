@@ -6,7 +6,7 @@ import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnPac
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnToken;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.enumeration.Status;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.DepartmentId;
-import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId;
+import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.ReturnId;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.ShipmentId;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.UserId;
@@ -31,13 +31,13 @@ public class ReturnPackageToEntityMapper {
         final UserId assignedTo = new UserId(returnPackage.getAssignedTo().value());
         final UserId processedBy = returnPackage.getProcessedBy() == null ? null
                 : new UserId(returnPackage.getProcessedBy().value());
-        final OperatorId operatorId = returnPackage.getOperatorId() == null ? null
-                : new OperatorId(returnPackage.getOperatorId().value());
+        final TenantId tenantId = returnPackage.getTenantId() == null ? null
+                : new TenantId(returnPackage.getTenantId().value());
         final ReasonCode reasonCode = returnPackage.getReasonCode();
         final Instant createdAt = returnPackage.getCreatedAt();
         final Instant updatedAt = returnPackage.getUpdatedAt();
 		return new ReturnPackageEntity(returnId, shipmentId, returnShipmentId, reason, status, returnToken, assignedDepartmentId,
-				returnedDepartmentId, assignedTo, processedBy, reasonCode, operatorId,
+				returnedDepartmentId, assignedTo, processedBy, reasonCode, tenantId,
                 createdAt, updatedAt);
     }
 }

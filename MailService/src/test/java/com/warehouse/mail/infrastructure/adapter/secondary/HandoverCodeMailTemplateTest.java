@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.mail.MailFixture;
@@ -37,7 +37,7 @@ class HandoverCodeMailTemplateTest {
     void shouldRenderCodeMailInEveryLanguage() throws Exception {
         final MailRequest request = new HandoverTokenMailRequestMapper(MailFixture.localeResolver())
                 .map(new HandoverTokenIssuedIntegrationEvent(UUID.randomUUID(), new ShipmentId(5L),
-                        new TrackingNumber("MGR-1"), new OperatorId(7L), "482913", "jan@x.pl", "Jan", "PL",
+                        new TrackingNumber("MGR-1"), new TenantId(7L), "482913", "jan@x.pl", "Jan", "PL",
                         Instant.parse("2026-12-14T10:00:00Z"), Instant.parse("2026-12-13T10:00:00Z")))
                 .getFirst();
         final Map<String, String> variables = new HashMap<>(request.variables());

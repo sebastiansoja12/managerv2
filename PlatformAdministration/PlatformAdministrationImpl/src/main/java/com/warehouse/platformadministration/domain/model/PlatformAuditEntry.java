@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.domain.model;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.domain.vo.PlatformActor;
@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 public record PlatformAuditEntry(Long id,
                                  PlatformOwnerId platformOwnerId,
                                  String platformOwnerUsername,
-                                 OperatorId operatorId,
+                                 TenantId tenantId,
                                  UserId impersonatedUserId,
                                  boolean impersonation,
                                  String httpMethod,
@@ -21,21 +21,21 @@ public record PlatformAuditEntry(Long id,
                                  boolean success,
                                  Instant createdAt) {
 
-    private static final Pattern OPERATOR_PATH = Pattern.compile("^/operators/(\\d+)(/.*)?$");
+    private static final Pattern TENANT_PATH = Pattern.compile("^/tenants/(\\d+)(/.*)?$");
 
     public static PlatformAuditEntry record(final PlatformActor actor,
                                             final String httpMethod,
                                             final String path,
                                             final int statusCode,
                                             final boolean failed) {
-        final OperatorId operatorId = actor.impersonation() ? actor.operatorId() : operatorFromPath(path);
-        return new PlatformAuditEntry(null, actor.platformOwnerId(), actor.username(), operatorId,
+        final TenantId tenantId = actor.impersonation() ? actor.tenantId() : tenantFromPath(path);
+        return new PlatformAuditEntry(null, actor.platformOwnerId(), actor.username(), tenantId,
                 actor.impersonatedUserId(), actor.impersonation(), httpMethod, path, statusCode,
                 !failed && statusCode < 400, Instant.now());
     }
 
-    private static OperatorId operatorFromPath(final String path) {
-        final Matcher matcher = OPERATOR_PATH.matcher(path);
-        return matcher.matches() ? OperatorId.of(Long.valueOf(matcher.group(1))) : null;
+    private static TenantId tenantFromPath(final String path) {
+        final Matcher matcher = TENANT_PATH.matcher(path);
+        return matcher.matches() ? TenantId.of(Long.valueOf(matcher.group(1))) : null;
     }
 }

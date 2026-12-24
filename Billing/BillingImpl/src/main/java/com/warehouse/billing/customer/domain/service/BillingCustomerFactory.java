@@ -5,7 +5,7 @@ import com.warehouse.billing.customer.domain.model.BillingCustomer;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerAccount;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerDetails;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 
 import java.time.Instant;
@@ -18,15 +18,15 @@ public class BillingCustomerFactory {
 
     public BillingCustomer create(final TaxId taxId, final BillingCustomerDetails details,
                                   final BillingCustomerAccount account, final Instant now) {
-        return new BillingCustomer(BillingCustomerId.nextId(), account.operatorId(), taxId, account.userId(),
+        return new BillingCustomer(BillingCustomerId.nextId(), account.tenantId(), taxId, account.userId(),
                 details, BillingCustomerStatus.ACTIVE, now, now);
     }
 
-    public String username(final OperatorId operatorId, final TaxId taxId) {
-        return USERNAME_PREFIX + operatorId.value() + "-" + taxId.value();
+    public String username(final TenantId tenantId, final TaxId taxId) {
+        return USERNAME_PREFIX + tenantId.value() + "-" + taxId.value();
     }
 
-    public String userEmail(final OperatorId operatorId, final TaxId taxId) {
-        return username(operatorId, taxId) + EMAIL_DOMAIN;
+    public String userEmail(final TenantId tenantId, final TaxId taxId) {
+        return username(tenantId, taxId) + EMAIL_DOMAIN;
     }
 }

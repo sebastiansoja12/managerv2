@@ -8,14 +8,14 @@ import static org.mockito.Mockito.when;
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.service.ApiEncoderImpl;
 import com.warehouse.auth.application.service.ApiKeyEncoder;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantDetails;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
@@ -36,15 +36,15 @@ class ExternalApiKeyAuthenticationFilterTest {
     private static final String API_KEY = "shop-api-key";
     private static final Instant ISSUED_AT = Instant.parse("2026-11-24T10:00:00Z");
     private static final UserId USER_ID = new UserId(7L);
-    private static final OperatorId OPERATOR_ID = OperatorId.of(20L);
+    private static final TenantId TENANT_ID = TenantId.of(20L);
     private static final DepartmentId DEPARTMENT_ID = new DepartmentId(10L);
 
     private final UserPort userPort = mock(UserPort.class);
-    private final OperatorAccessPolicy operatorAccessPolicy = mock(OperatorAccessPolicy.class);
+    private final TenantAccessPolicy tenantAccessPolicy = mock(TenantAccessPolicy.class);
     private final ApiKeyEncoder apiKeyEncoder = apiKeyEncoder();
     private final ApiExposureProperties apiExposureProperties = new ApiExposureProperties();
     private final ExternalApiKeyAuthenticationFilter filter = new ExternalApiKeyAuthenticationFilter(userPort,
-            operatorAccessPolicy, apiKeyEncoder, apiExposureProperties);
+            tenantAccessPolicy, apiKeyEncoder, apiExposureProperties);
 
     @AfterEach
     void tearDown() {
@@ -64,22 +64,22 @@ class ExternalApiKeyAuthenticationFilterTest {
         givenUserWithKey(OrganizationUser.Role.BUSINESS_CUSTOMER);
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicReference<UsernameTenantPasswordAuthenticationToken> authentication = new AtomicReference<>();
-        final AtomicReference<Optional<OperatorDetails>> operatorContext = new AtomicReference<>();
+        final AtomicReference<Optional<TenantDetails>> tenantContext = new AtomicReference<>();
 
         filter.doFilter(bearer(API_KEY), response, (servletRequest, servletResponse) -> {
             authentication.set((UsernameTenantPasswordAuthenticationToken) SecurityContextHolder.getContext()
                     .getAuthentication());
-            operatorContext.set(new SecurityOperatorContextProvider().currentContext());
+            tenantContext.set(new SecurityTenantContextProvider().currentContext());
         });
 
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(authentication.get().getPrincipal()).isEqualTo(USER_ID);
-        assertThat(authentication.get().getOperatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(authentication.get().getTenantId()).isEqualTo(TENANT_ID);
         assertThat(authentication.get().getDepartmentId()).isEqualTo(DEPARTMENT_ID);
         assertThat(authentication.get().getCredentials()).isNull();
         assertThat(authentication.get().getAuthorities()).extracting(GrantedAuthority::getAuthority)
                 .containsExactly(ExternalApiKeyAuthenticationFilter.EXTERNAL_AUTHORITY);
-        assertThat(operatorContext.get()).contains(new OperatorDetails(OPERATOR_ID, USER_ID, DEPARTMENT_ID));
+        assertThat(tenantContext.get()).contains(new TenantDetails(TENANT_ID, USER_ID, DEPARTMENT_ID));
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 
@@ -127,7 +127,7 @@ class ExternalApiKeyAuthenticationFilterTest {
                 (servletRequest, servletResponse) -> reached.set(true));
 
         assertUnauthorized(response, reached);
-        verifyNoInteractions(userPort, operatorAccessPolicy);
+        verifyNoInteractions(userPort, tenantAccessPolicy);
     }
 
     @Test
@@ -144,9 +144,9 @@ class ExternalApiKeyAuthenticationFilterTest {
     }
 
     @Test
-    void shouldRejectBusinessCustomerKeyWhenOperatorAccessIsBlocked() throws Exception {
+    void shouldRejectBusinessCustomerKeyWhenTenantAccessIsBlocked() throws Exception {
         givenUserWithKey(OrganizationUser.Role.BUSINESS_CUSTOMER);
-        when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(false);
+        when(tenantAccessPolicy.allowsAccess(TENANT_ID, ISSUED_AT, false)).thenReturn(false);
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean reached = new AtomicBoolean(false);
 
@@ -179,14 +179,14 @@ class ExternalApiKeyAuthenticationFilterTest {
         final OrganizationUser user = user(role);
         user.issueApiKey(hash(API_KEY), ISSUED_AT);
         when(userPort.findByApiKeyHash(hash(API_KEY))).thenReturn(Optional.of(user));
-        when(operatorAccessPolicy.allowsAccess(OPERATOR_ID, ISSUED_AT, false)).thenReturn(true);
+        when(tenantAccessPolicy.allowsAccess(TENANT_ID, ISSUED_AT, false)).thenReturn(true);
         return user;
     }
 
     private OrganizationUser user(final OrganizationUser.Role role) {
         final OrganizationUser user = OrganizationUser.of(USER_ID, "shop-1234567890", "password", "Sklep", "",
                 "faktury@sklep.pl", role, DEPARTMENT_ID, null);
-        user.assignOperator(OPERATOR_ID);
+        user.assignTenant(TENANT_ID);
         return user;
     }
 

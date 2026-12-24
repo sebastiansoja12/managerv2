@@ -6,7 +6,7 @@ import java.util.Map;
 
 public record SupplierConfigurationPolicyApi(
         Map<String, Boolean> enforcedSettings,
-        List<String> operatorRequiredSettings,
+        List<String> tenantRequiredSettings,
         Long version,
         Instant updatedAt,
         Long updatedBy) {

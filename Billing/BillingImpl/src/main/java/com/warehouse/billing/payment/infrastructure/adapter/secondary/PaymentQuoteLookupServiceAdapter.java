@@ -19,7 +19,7 @@ public class PaymentQuoteLookupServiceAdapter implements PaymentQuoteLookupServi
     @Override
     public Optional<PaymentQuoteReference> find(final TrackingNumber trackingNumber) {
         return this.shipmentApiService.findPaymentReference(trackingNumber)
-                .map(shipment -> new PaymentQuoteReference(shipment.operatorId(),
+                .map(shipment -> new PaymentQuoteReference(shipment.tenantId(),
                         shipment.paymentState() != null
                                 && !PaymentStateDto.NOT_REQUIRED.equals(shipment.paymentState()),
                         shipment.priceQuoteId(), shipment.billingCustomerId()));

@@ -3,7 +3,7 @@ package com.warehouse.pickuppoint.infrastructure.adapter.secondary.entity;
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.pickuppoint.domain.enumeration.OpeningScheduleMode;
 import com.warehouse.pickuppoint.domain.enumeration.PickupPointCapability;
 import com.warehouse.pickuppoint.domain.enumeration.PickupPointShipmentSize;
@@ -31,7 +31,7 @@ import java.util.Set;
 
 @Entity(name = "pickupPoint.PickupPointEntity")
 @Table(name = "pickup_point")
-public class PickupPointEntity extends BelongsToOperator {
+public class PickupPointEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "pickup_point_id", nullable = false))

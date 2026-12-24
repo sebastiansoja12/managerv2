@@ -2,12 +2,12 @@ package com.warehouse.returning.domain.vo;
 
 import java.time.Instant;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 
 public record ReturnRequestCodeState(ReturnRequestCodeId returnRequestCodeId,
                                      ShipmentId shipmentId,
-                                     OperatorId operatorId,
+                                     TenantId tenantId,
                                      ReturnRequestCodeValue value,
                                      String email,
                                      Instant createdAt,

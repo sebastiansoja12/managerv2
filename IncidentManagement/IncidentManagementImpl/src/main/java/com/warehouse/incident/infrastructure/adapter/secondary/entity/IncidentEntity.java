@@ -6,7 +6,7 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.Username;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.incident.domain.enumeration.IncidentCategory;
 import com.warehouse.incident.domain.enumeration.IncidentResolution;
 import com.warehouse.incident.domain.enumeration.IncidentSeverity;
@@ -31,7 +31,7 @@ import java.util.List;
 
 @Entity(name = "incident.IncidentEntity")
 @Table(name = "incident")
-public class IncidentEntity extends BelongsToOperator {
+public class IncidentEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id"))

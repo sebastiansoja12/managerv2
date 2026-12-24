@@ -1,7 +1,7 @@
 package com.warehouse.deliveryreturn.configuration;
 
 
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.deliveryreturn.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliveryreturn.infrastructure.adapter.secondary.SupplierConfigurationServiceAdapter;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
@@ -47,10 +47,10 @@ public class DeliveryReturnConfiguration {
     @Bean("deliveryReturn.supplierConfigurationServicePort")
     public SupplierConfigurationServicePort supplierConfigurationServicePort(
             final SupplierConfigurationApiService supplierConfigurationApiService,
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContextProvider tenantContextProvider,
             final ProcessHubEventPublisher processHubEventPublisher,
             final XmlToStringService xmlToStringService) {
-        return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, operatorContextProvider,
+        return new SupplierConfigurationServiceAdapter(supplierConfigurationApiService, tenantContextProvider,
                 processHubEventPublisher, xmlToStringService);
     }
 

@@ -32,7 +32,7 @@ public class DepartmentReadFactory {
                 snapshot.statusChangeReason(),
                 snapshot.statusChangedAt()
         );
-        readEntity.assignOperator(snapshot.operatorId());
+        readEntity.assignTenant(snapshot.tenantId());
         return readEntity;
     }
 

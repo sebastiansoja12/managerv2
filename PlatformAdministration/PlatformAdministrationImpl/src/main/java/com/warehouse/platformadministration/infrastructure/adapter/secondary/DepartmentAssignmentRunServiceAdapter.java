@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.logisticsdelivery.api.DepartmentAssignmentApiService;
 import com.warehouse.logisticsdelivery.api.dto.DepartmentAssignmentRunDto;
 import com.warehouse.platformadministration.application.port.secondary.DepartmentAssignmentRunServicePort;
@@ -17,8 +17,8 @@ public class DepartmentAssignmentRunServiceAdapter implements DepartmentAssignme
     }
 
     @Override
-    public List<DepartmentAssignmentRunView> findLatest(final OperatorId operatorId, final int limit) {
-        return departmentAssignmentApiService.findLatestRuns(operatorId, limit).stream()
+    public List<DepartmentAssignmentRunView> findLatest(final TenantId tenantId, final int limit) {
+        return departmentAssignmentApiService.findLatestRuns(tenantId, limit).stream()
                 .map(this::toView)
                 .toList();
     }

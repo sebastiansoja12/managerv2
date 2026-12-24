@@ -5,26 +5,26 @@ import com.warehouse.account.domain.model.UserInvitation;
 import com.warehouse.account.domain.vo.UserInvitationId;
 import com.warehouse.account.infrastructure.adapter.secondary.entity.UserInvitationEntity;
 import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.util.Optional;
 
 public class UserInvitationRepositoryImpl implements UserInvitationRepository {
 
-    private final OperatorFilteredRepository<UserInvitationEntity> repository;
-    private final NoOperatorContextRepository<UserInvitationEntity> noOperatorContextRepository;
+    private final TenantFilteredRepository<UserInvitationEntity> repository;
+    private final NoTenantContextRepository<UserInvitationEntity> noTenantContextRepository;
 
     public UserInvitationRepositoryImpl(
-            final OperatorFilteredRepository<UserInvitationEntity> repository,
-            final NoOperatorContextRepository<UserInvitationEntity> noOperatorContextRepository) {
+            final TenantFilteredRepository<UserInvitationEntity> repository,
+            final NoTenantContextRepository<UserInvitationEntity> noTenantContextRepository) {
         this.repository = repository;
-        this.noOperatorContextRepository = noOperatorContextRepository;
+        this.noTenantContextRepository = noTenantContextRepository;
     }
 
     @Override
     public Optional<UserInvitation> findBySupplierId(final SupplierId supplierId) {
-        return this.noOperatorContextRepository.createCriteria(UserInvitationEntity.class)
+        return this.noTenantContextRepository.createCriteria(UserInvitationEntity.class)
                 .eq("supplierId.value", supplierId.value())
                 .one()
                 .map(this::toModel);
@@ -32,7 +32,7 @@ public class UserInvitationRepositoryImpl implements UserInvitationRepository {
 
     @Override
     public Optional<UserInvitation> findByTokenHash(final String tokenHash) {
-        return this.noOperatorContextRepository.createCriteria(UserInvitationEntity.class)
+        return this.noTenantContextRepository.createCriteria(UserInvitationEntity.class)
                 .eq("tokenHash", tokenHash)
                 .one()
                 .map(this::toModel);
@@ -41,10 +41,10 @@ public class UserInvitationRepositoryImpl implements UserInvitationRepository {
     @Override
     public void save(final UserInvitation invitation) {
         final UserInvitationEntity entity = toEntity(invitation);
-        if (invitation.getOperatorId() == null) {
+        if (invitation.getTenantId() == null) {
             this.repository.create(entity);
         } else {
-            entity.assignOperator(invitation.getOperatorId());
+            entity.assignTenant(invitation.getTenantId());
             this.repository.update(entity);
         }
     }
@@ -71,6 +71,6 @@ public class UserInvitationRepositoryImpl implements UserInvitationRepository {
                 entity.getCreatedAt(),
                 entity.getExpiresAt(),
                 entity.getAcceptedAt(),
-                entity.operatorId());
+                entity.tenantId());
     }
 }

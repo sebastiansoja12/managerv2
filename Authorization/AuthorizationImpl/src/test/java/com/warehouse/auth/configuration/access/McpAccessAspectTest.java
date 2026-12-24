@@ -12,7 +12,7 @@ import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.mcpkey.application.port.primary.McpAccessPort;
@@ -119,7 +119,7 @@ class McpAccessAspectTest {
         when(userPort.findUser(USER_ID)).thenReturn(user);
         when(accessPort.findForUser(USER_ID)).thenReturn(McpAccessPolicy.unrestricted());
         SecurityContextHolder.getContext().setAuthentication(new UsernameTenantPasswordAuthenticationToken(
-                USER_ID, OperatorId.of(20L), new DepartmentId(10L), null,
+                USER_ID, TenantId.of(20L), new DepartmentId(10L), null,
                 mcpKey ? List.of(new SimpleGrantedAuthority(McpKeyAuthenticationFilter.MCP_AUTHORITY)) : List.of()));
         return user;
     }

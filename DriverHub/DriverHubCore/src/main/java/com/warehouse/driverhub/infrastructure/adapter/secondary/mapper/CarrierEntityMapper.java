@@ -33,12 +33,12 @@ public final class CarrierEntityMapper {
                                 vehicle.getVehicleType(),
                                 vehicle.getTrailerRegistrationNumber(), vehicle.getMaxLoadKg(), vehicle.isActive()))
                         .toList());
-        entity.assignOperator(carrier.getOperatorId());
+        entity.assignTenant(carrier.getTenantId());
         return entity;
     }
 
     public static Carrier toModel(final CarrierEntity entity) {
-        return new Carrier(entity.getCarrierId(), entity.operatorId(), entity.getName(), entity.getTaxId(),
+        return new Carrier(entity.getCarrierId(), entity.tenantId(), entity.getName(), entity.getTaxId(),
                 entity.getPhone(), entity.getEmail(), entity.getDefaultTransportType(), entity.isActive(),
                 entity.getCreatedAt(),
                 entity.getDrivers().stream()
@@ -54,7 +54,7 @@ public final class CarrierEntityMapper {
     }
 
     public static Carrier toActiveModel(final CarrierEntity entity) {
-        return new Carrier(entity.getCarrierId(), entity.operatorId(), entity.getName(), entity.getTaxId(),
+        return new Carrier(entity.getCarrierId(), entity.tenantId(), entity.getName(), entity.getTaxId(),
                 entity.getPhone(), entity.getEmail(), entity.getDefaultTransportType(), entity.isActive(),
                 entity.getCreatedAt(),
                 entity.getDrivers().stream()

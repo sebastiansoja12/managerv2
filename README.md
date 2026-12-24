@@ -17,14 +17,14 @@ Production: **https://app.managerv2.net**
 **Shipments**
 
 - Registration with sender, recipient, dimensions, dangerous goods and pickup and delivery methods.
-- Pricing from operator price lists, payment at the counter or through Stripe, invoices with corrections.
+- Pricing from tenant price lists, payment at the counter or through Stripe, invoices with corrections.
 - Shipment labels with barcodes and CSV export.
 - Tracking at external carriers (InPost).
 - Notes, documents and incidents with assignment, comments and resolution.
 
 **Delivery**
 
-- Automatic choice of the delivering department and of the route through the operator's delivery network.
+- Automatic choice of the delivering department and of the route through the tenant's delivery network.
 - Automatic courier assignment in batches per department.
 - Handover codes that confirm delivery and collection.
 - Missed deliveries, rejections and returns.
@@ -37,9 +37,9 @@ Production: **https://app.managerv2.net**
 
 **Organization**
 
-- Many operators in one system: every request runs in the context of one operator and their data stays apart.
+- Many tenants in one system: every request runs in the context of one tenant and their data stays apart.
 - Departments with delivery areas, pickup points and lockers, users and roles.
-- Operator configuration and features enabled per operator.
+- Tenant configuration and features enabled per tenant.
 - Carriers, drivers, vehicles and GPS fleet tracking.
 
 **Communication and oversight**
@@ -50,8 +50,8 @@ Production: **https://app.managerv2.net**
 
 **Platform and integrations**
 
-- Platform owner tools: operators, maintenance mode, announcements, data export and erasure, and
-  [impersonation](docs/impersonation.md) with the operator's consent.
+- Platform owner tools: tenants, maintenance mode, announcements, data export and erasure, and
+  [impersonation](docs/impersonation.md) with the tenant's consent.
 - [MCP server](docs/mcp-server.md) that lets AI assistants look up and change data with dedicated keys and
   per-area permissions.
 - REST API documented with OpenAPI; business customers authenticate with an API key.
@@ -165,7 +165,7 @@ The API is available at `http://localhost:8080/v1/api` and Swagger UI at
 - [Deployment](docs/deployment.md): production environment on AWS and the local Docker stack
 - [Modules](docs/modules.md): purpose of every Maven module
 - [MCP server](docs/mcp-server.md): MCP keys, access policies and the list of tools
-- [Impersonation](docs/impersonation.md): platform owner sessions with the operator's consent
+- [Impersonation](docs/impersonation.md): platform owner sessions with the tenant's consent
 - [InPost tracking](docs/inpost-global-tracking.md)
 - [`AGENTS.md`](AGENTS.md): coding and architecture rules
 - [`CHANGELOG.md`](CHANGELOG.md): release notes

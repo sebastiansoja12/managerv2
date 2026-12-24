@@ -3,7 +3,7 @@ package com.warehouse;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
@@ -59,10 +59,10 @@ class OrganizationChatArchitectureTest {
     }
 
     @Test
-    void shouldUseOperatorFilteredPersistenceForChatEntities() {
+    void shouldUseTenantFilteredPersistenceForChatEntities() {
         classes().that().resideInAPackage("com.warehouse.chat.infrastructure.adapter.secondary")
                 .and().haveSimpleNameEndingWith("Entity")
-                .should().beAssignableTo(BelongsToOperator.class)
+                .should().beAssignableTo(BelongsToTenant.class)
                 .check(CHAT_CLASSES);
         noClasses().that().resideInAPackage("com.warehouse.chat.infrastructure.adapter.secondary..")
                 .should().dependOnClassesThat().resideInAnyPackage("org.springframework.data..")

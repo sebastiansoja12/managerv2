@@ -1,7 +1,7 @@
 package com.warehouse.terminal.response;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.terminal.dto.DepartmentCodeDto;
 import com.warehouse.terminal.dto.DeviceIdDto;
 import com.warehouse.terminal.dto.UserIdDto;
@@ -12,7 +12,7 @@ public record DeviceAuthenticationResponseDto(Boolean value,
                                               DepartmentCodeDto departmentCode,
                                               UserIdDto userId,
                                               UsernameDto username,
-                                              OperatorId operatorId,
+                                              TenantId tenantId,
                                               DepartmentId departmentId) {
 
     public static DeviceAuthenticationResponseDto invalid() {

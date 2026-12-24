@@ -1,7 +1,7 @@
 package com.warehouse.departmentmap.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.MapElementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PalletPlacementId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
@@ -17,7 +17,7 @@ import java.time.Instant;
 
 @Entity(name = "departmentmap.PalletPlacementEntity")
 @Table(name = "department_map_location_pallets", uniqueConstraints = @UniqueConstraint(
-        name = "uk_department_map_location_pallets_pallet", columnNames = {"operator_id", "pallet_tracking_number"}))
+        name = "uk_department_map_location_pallets_pallet", columnNames = {"tenant_id", "pallet_tracking_number"}))
 public class PalletPlacementEntity {
 
     @EmbeddedId
@@ -30,8 +30,8 @@ public class PalletPlacementEntity {
     private MapElementId locationId;
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "operator_id", nullable = false))
-    private OperatorId operatorId;
+    @AttributeOverride(name = "value", column = @Column(name = "tenant_id", nullable = false))
+    private TenantId tenantId;
 
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "pallet_tracking_number", nullable = false,
@@ -50,13 +50,13 @@ public class PalletPlacementEntity {
 
     public PalletPlacementEntity(final PalletPlacementId placementId,
                                  final MapElementId locationId,
-                                 final OperatorId operatorId,
+                                 final TenantId tenantId,
                                  final PalletTrackingNumber palletTrackingNumber,
                                  final UserId placedBy,
                                  final Instant placedAt) {
         this.placementId = placementId;
         this.locationId = locationId;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.palletTrackingNumber = palletTrackingNumber;
         this.placedBy = placedBy;
         this.placedAt = placedAt;
@@ -70,8 +70,8 @@ public class PalletPlacementEntity {
         return locationId;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public PalletTrackingNumber getPalletTrackingNumber() {

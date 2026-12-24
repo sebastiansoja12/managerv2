@@ -45,8 +45,8 @@ class ReturnCancellationTransactionTest {
 
     @Test
     void shouldCommitCancellationAndOneKafkaOutboxMessageTogether() {
-        service.cancel(new ReturnPackageId(123L), new com.warehouse.returning.domain.vo.OperatorId(7L));
-        service.cancel(new ReturnPackageId(123L), new com.warehouse.returning.domain.vo.OperatorId(7L));
+        service.cancel(new ReturnPackageId(123L), new com.warehouse.returning.domain.vo.TenantId(7L));
+        service.cancel(new ReturnPackageId(123L), new com.warehouse.returning.domain.vo.TenantId(7L));
 
         assertEquals(ReturnStatus.CANCELLED, returns.findDetailsById(new ReturnPackageId(123L)).getReturnStatus());
         assertEquals(1L, jdbc.queryForObject(
@@ -57,13 +57,13 @@ class ReturnCancellationTransactionTest {
         assertTrue(payload.contains("\"shipmentId\":{\"value\":456}"));
         assertTrue(payload.contains("\"returnPackageId\":{\"value\":123}"));
         assertTrue(payload.contains("\"departmentId\":{\"value\":3}"));
-        assertTrue(payload.contains("\"operatorId\":{\"value\":7}"));
+        assertTrue(payload.contains("\"tenantId\":{\"value\":7}"));
         assertTrue(payload.contains("\"userId\":{\"value\":12}"));
         final String headers = jdbc.queryForObject(
                 "SELECT headers FROM integration_event_outbox WHERE event_type = 'return.cancelled'", String.class);
         assertTrue(headers.contains("com.warehouse.returning.api.event.ReturnCancelledIntegrationEvent"));
         assertTrue(headers.contains("\"ce_type\":\"return.cancelled\""));
-        assertTrue(headers.contains("\"operatorId\":\"7\""));
+        assertTrue(headers.contains("\"tenantId\":\"7\""));
         assertTrue(headers.contains("\"departmentId\":\"3\""));
         assertEquals(1L, jdbc.queryForObject(
                 "SELECT COUNT(*) FROM integration_event_outbox WHERE event_type = 'return.read-model.changed'"
@@ -74,7 +74,7 @@ class ReturnCancellationTransactionTest {
     void shouldRollBackCancellationWhenOutboxCannotBeWritten() {
         jdbc.execute("ALTER TABLE integration_event_outbox ADD CONSTRAINT reject_cancellation CHECK (attempt_count < 0)");
         try {
-            assertThrows(RuntimeException.class, () -> service.cancel(new ReturnPackageId(123L), new com.warehouse.returning.domain.vo.OperatorId(7L)));
+            assertThrows(RuntimeException.class, () -> service.cancel(new ReturnPackageId(123L), new com.warehouse.returning.domain.vo.TenantId(7L)));
             assertEquals(ReturnStatus.PROCESSING, returns.findDetailsById(new ReturnPackageId(123L)).getReturnStatus());
             assertEquals(0L, outbox.count());
         } finally {

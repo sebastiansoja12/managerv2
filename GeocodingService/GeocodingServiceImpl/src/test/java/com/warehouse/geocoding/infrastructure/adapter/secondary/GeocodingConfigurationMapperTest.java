@@ -1,7 +1,7 @@
 package com.warehouse.geocoding.infrastructure.adapter.secondary;
 
 import static com.warehouse.geocoding.GeocodingTestFixtures.CONFIGURATION_ID;
-import static com.warehouse.geocoding.GeocodingTestFixtures.OPERATOR_ID;
+import static com.warehouse.geocoding.GeocodingTestFixtures.TENANT_ID;
 import static com.warehouse.geocoding.GeocodingTestFixtures.configuration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -128,9 +128,9 @@ class GeocodingConfigurationMapperTest {
                 Arguments.of("provider",
                         (Function<GeocodingConfigurationEntity, Object>) GeocodingConfigurationEntity::getProvider,
                         GeocodingProvider.GEOAPIFY),
-                Arguments.of("operatorId",
-                        (Function<GeocodingConfigurationEntity, Object>) GeocodingConfigurationEntity::operatorId,
-                        OPERATOR_ID)
+                Arguments.of("tenantId",
+                        (Function<GeocodingConfigurationEntity, Object>) GeocodingConfigurationEntity::tenantId,
+                        TENANT_ID)
         );
     }
 
@@ -186,9 +186,9 @@ class GeocodingConfigurationMapperTest {
                 Arguments.of("provider",
                         (Function<GeocodingConfiguration, Object>) GeocodingConfiguration::getProvider,
                         GeocodingProvider.GEOAPIFY),
-                Arguments.of("operatorId",
-                        (Function<GeocodingConfiguration, Object>) GeocodingConfiguration::operatorId,
-                        OPERATOR_ID)
+                Arguments.of("tenantId",
+                        (Function<GeocodingConfiguration, Object>) GeocodingConfiguration::tenantId,
+                        TENANT_ID)
         );
     }
 

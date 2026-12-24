@@ -6,33 +6,33 @@ import com.warehouse.billing.api.dto.BillingCustomerStatusDto;
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
 import com.warehouse.billing.payment.domain.vo.PaymentActor;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 
 import java.util.Optional;
 
 public class PaymentActorServiceAdapter implements PaymentActorServicePort {
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final BillingCustomerApiService billingCustomerApiService;
 
-    public PaymentActorServiceAdapter(final OperatorContextProvider operatorContextProvider,
+    public PaymentActorServiceAdapter(final TenantContextProvider tenantContextProvider,
                                       final BillingCustomerApiService billingCustomerApiService) {
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.billingCustomerApiService = billingCustomerApiService;
     }
 
     @Override
     public PaymentActor currentActor() {
-        final OperatorDetails details = this.operatorContextProvider.currentContext()
+        final TenantDetails details = this.tenantContextProvider.currentContext()
                 .orElseThrow(() -> new IllegalStateException("User context is required"));
         return new PaymentActor(details.userId(), details.departmentId());
     }
 
     @Override
     public Optional<BillingCustomerId> findCurrentActiveBillingCustomer() {
-        return this.billingCustomerApiService.findByUser(this.operatorContextProvider.currentUserId())
+        return this.billingCustomerApiService.findByUser(this.tenantContextProvider.currentUserId())
                 .filter(billingCustomer -> BillingCustomerStatusDto.ACTIVE.equals(billingCustomer.status()))
                 .map(BillingCustomerDto::billingCustomerId);
     }

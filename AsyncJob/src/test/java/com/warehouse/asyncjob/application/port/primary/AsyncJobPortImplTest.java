@@ -9,7 +9,7 @@ import com.warehouse.asyncjob.domain.enumeration.ReadModelType;
 import com.warehouse.asyncjob.domain.exception.AsyncJobNotFoundException;
 import com.warehouse.asyncjob.domain.vo.AsyncJobId;
 import com.warehouse.asyncjob.domain.vo.AsyncJobSnapshot;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -45,7 +45,7 @@ class AsyncJobPortImplTest {
     @Test
     void shouldCreatePendingJobAndScheduleExecutionAfterCommit() {
         final AsyncJobSnapshot job = this.asyncJobPort.createReadModelRebuildJob(new CreateReadModelRebuildJobCommand(
-                ReadModelType.DELIVERY, OperatorId.of(7L), LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 20)));
+                ReadModelType.DELIVERY, TenantId.of(7L), LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 20)));
 
         assertThat(job.status()).isEqualTo(AsyncJobStatus.PENDING);
         final ArgumentCaptor<Runnable> execution = ArgumentCaptor.forClass(Runnable.class);
@@ -64,10 +64,10 @@ class AsyncJobPortImplTest {
 
     @Test
     void shouldLimitLatestJobsTo100() {
-        when(this.asyncJobRepository.findLatestByOperatorId(OperatorId.of(7L), 100)).thenReturn(List.of());
+        when(this.asyncJobRepository.findLatestByTenantId(TenantId.of(7L), 100)).thenReturn(List.of());
 
-        this.asyncJobPort.findLatest(OperatorId.of(7L), 500);
+        this.asyncJobPort.findLatest(TenantId.of(7L), 500);
 
-        verify(this.asyncJobRepository).findLatestByOperatorId(OperatorId.of(7L), 100);
+        verify(this.asyncJobRepository).findLatestByTenantId(TenantId.of(7L), 100);
     }
 }

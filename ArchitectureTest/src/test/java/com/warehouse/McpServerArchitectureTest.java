@@ -54,7 +54,7 @@ class McpServerArchitectureTest {
                         "com.warehouse.organisationstructure.department.infrastructure..",
                         "com.warehouse.deliverynetwork.domain..", "com.warehouse.deliverynetwork.application..",
                         "com.warehouse.deliverynetwork.infrastructure..",
-                        "com.warehouse.organisationstructure.operatorconfiguration..",
+                        "com.warehouse.organisationstructure.tenantconfiguration..",
                         "com.warehouse.logisticsdelivery.domain..", "com.warehouse.logisticsdelivery.application..",
                         "com.warehouse.logisticsdelivery.infrastructure..",
                         "com.warehouse.supplier.domain..", "com.warehouse.supplier.application..",

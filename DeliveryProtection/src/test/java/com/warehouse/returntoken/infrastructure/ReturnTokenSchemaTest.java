@@ -15,7 +15,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ReturnTokenId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
@@ -37,7 +37,7 @@ import com.warehouse.returntoken.infrastructure.adapter.secondary.mapper.ReturnT
 class ReturnTokenSchemaTest {
 
     private static final ShipmentId SHIPMENT_ID = new ShipmentId(7L);
-    private static final OperatorId OPERATOR_ID = new OperatorId(3L);
+    private static final TenantId TENANT_ID = new TenantId(3L);
     private static final Instant NOW = Instant.parse("2026-12-05T10:00:00Z");
 
     @EntityScan(basePackageClasses = ReturnTokenEntity.class)
@@ -57,11 +57,11 @@ class ReturnTokenSchemaTest {
 
         final List<ReturnTokenEntity> tokens = repository.findAll();
         final ReturnToken latest = repository
-                .findFirstByShipmentIdAndOperatorIdOrderByCreatedAtDesc(SHIPMENT_ID, OPERATOR_ID)
+                .findFirstByShipmentIdAndTenantIdOrderByCreatedAtDesc(SHIPMENT_ID, TENANT_ID)
                 .map(mapper::toDomain)
                 .orElseThrow();
         final ReturnToken active = repository
-                .findByShipmentIdAndStatusAndOperatorId(SHIPMENT_ID, ReturnTokenStatus.ISSUED, OPERATOR_ID)
+                .findByShipmentIdAndStatusAndTenantId(SHIPMENT_ID, ReturnTokenStatus.ISSUED, TENANT_ID)
                 .map(mapper::toDomain)
                 .orElseThrow();
 
@@ -73,7 +73,7 @@ class ReturnTokenSchemaTest {
     private ReturnToken returnToken(final Long id, final ReturnTokenStatus status, final Instant createdAt) {
         final boolean revoked = ReturnTokenStatus.REVOKED.equals(status);
         return ReturnToken.rehydrate(new ReturnTokenState(new ReturnTokenId(id), "digest-" + id, SHIPMENT_ID,
-                new DepartmentId(1L), OPERATOR_ID, status, 0, createdAt.plus(200, ChronoUnit.HOURS), createdAt, createdAt, null,
+                new DepartmentId(1L), TENANT_ID, status, 0, createdAt.plus(200, ChronoUnit.HOURS), createdAt, createdAt, null,
                 revoked ? createdAt : null, null, revoked ? RevocationReason.REISSUED : null, new UserId(5L), null,
                 revoked ? new UserId(5L) : null, null));
     }

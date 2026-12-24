@@ -23,7 +23,7 @@ public final class GeocodingConfigurationMapper {
                 configuration.isEnabled(),
                 configuration.isDefaultProvider(),
                 configuration.getProvider());
-        entity.assignOperator(configuration.operatorId());
+        entity.assignTenant(configuration.tenantId());
         return entity;
     }
 
@@ -41,7 +41,7 @@ public final class GeocodingConfigurationMapper {
                 entity.isEnabled(),
                 entity.isDefaultProvider(),
                 entity.getProvider());
-        configuration.assignOperator(entity.operatorId());
+        configuration.assignTenant(entity.tenantId());
         return configuration;
     }
 

@@ -11,11 +11,11 @@ import com.warehouse.account.infrastructure.adapter.secondary.UserInvitationRepo
 import com.warehouse.account.infrastructure.adapter.secondary.entity.UserInvitationEntity;
 import com.warehouse.auth.application.port.primary.AuthenticationPort;
 import com.warehouse.auth.application.port.primary.UserPort;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.NoOperatorContextBaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.NoTenantContextBaseRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,18 +31,18 @@ public class SupplierAccountConfiguration {
 
     @Bean
     public UserInvitationRepository userInvitationRepository(final EntityManager entityManager,
-                                                             final OperatorContextProvider operatorContextProvider) {
+                                                             final TenantContextProvider tenantContextProvider) {
         return new UserInvitationRepositoryImpl(
-                new BaseRepository<UserInvitationEntity>(entityManager, operatorContextProvider),
-                new NoOperatorContextBaseRepository<UserInvitationEntity>(entityManager));
+                new BaseRepository<UserInvitationEntity>(entityManager, tenantContextProvider),
+                new NoTenantContextBaseRepository<UserInvitationEntity>(entityManager));
     }
 
     @Bean("account.userAccountServicePort")
     public UserAccountServicePort userAccountServicePort(final AuthenticationPort authenticationPort,
                                                          final UserPort userPort,
                                                          final PasswordEncoder passwordEncoder,
-                                                         final OperatorContext operatorContext) {
-        return new UserAccountServiceAdapter(authenticationPort, userPort, passwordEncoder, operatorContext);
+                                                         final TenantContext tenantContext) {
+        return new UserAccountServiceAdapter(authenticationPort, userPort, passwordEncoder, tenantContext);
     }
 
     @Bean

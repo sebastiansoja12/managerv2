@@ -23,10 +23,10 @@ import com.warehouse.returning.application.port.primary.ReturnPort;
 import com.warehouse.returning.application.service.ReturnProcessingFixture;
 import com.warehouse.returning.domain.enumeration.ReturnLookupOutcome;
 import com.warehouse.returning.domain.model.ReturnStatus;
-import com.warehouse.returning.domain.vo.DecodedApiOperator;
+import com.warehouse.returning.domain.vo.DecodedApiTenant;
 import com.warehouse.returning.domain.vo.DepartmentId;
 import com.warehouse.returning.domain.vo.DeviceId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ReturnLookupQuery;
 import com.warehouse.returning.domain.vo.ReturnLookupResult;
 import com.warehouse.returning.domain.vo.ReturnToken;
@@ -57,7 +57,7 @@ class ReturnLookupContractTest {
         final ArgumentCaptor<ReturnLookupQuery> query = ArgumentCaptor.forClass(ReturnLookupQuery.class);
         verify(returnPort).lookup(query.capture());
         assertThat(query.getValue()).isEqualTo(new ReturnLookupQuery(
-                new ShipmentId(456L), new ReturnToken("123456"), new DeviceId("TL:1"), new DepartmentId(3L), new OperatorId(7L)));
+                new ShipmentId(456L), new ReturnToken("123456"), new DeviceId("TL:1"), new DepartmentId(3L), new TenantId(7L)));
     }
 
     @Test
@@ -103,7 +103,7 @@ class ReturnLookupContractTest {
     }
 
     private void givenCaller() {
-        when(currentUserService.currentOperator()).thenReturn(new DecodedApiOperator(new UserId(1L),
-                new DepartmentId(3L), new OperatorId(7L), "operator"));
+        when(currentUserService.currentTenant()).thenReturn(new DecodedApiTenant(new UserId(1L),
+                new DepartmentId(3L), new TenantId(7L), "tenant"));
     }
 }

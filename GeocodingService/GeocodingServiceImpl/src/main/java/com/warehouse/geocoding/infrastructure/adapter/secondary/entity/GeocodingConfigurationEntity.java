@@ -2,7 +2,7 @@ package com.warehouse.geocoding.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.enumeration.GeocodingProvider;
 import com.warehouse.commonassets.identificator.GeocodingConfigurationId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -14,7 +14,7 @@ import jakarta.persistence.Table;
 
 @Entity(name = "geocoding.GeocodingConfigurationEntity")
 @Table(name = "geocoding_configurations")
-public class GeocodingConfigurationEntity extends BelongsToOperator {
+public class GeocodingConfigurationEntity extends BelongsToTenant {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "geocoding_configuration_id", nullable = false))

@@ -1,7 +1,7 @@
 package com.warehouse.mcpkey.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.mcpkey.application.port.secondary.McpAccessRepository;
 import com.warehouse.mcpkey.domain.model.McpAccessPolicy;
 import com.warehouse.mcpkey.infrastructure.adapter.secondary.entity.McpAccessEntity;
@@ -10,9 +10,9 @@ import java.util.Optional;
 
 public class McpAccessRepositoryImpl implements McpAccessRepository {
 
-    private final OperatorFilteredRepository<McpAccessEntity> repository;
+    private final TenantFilteredRepository<McpAccessEntity> repository;
 
-    public McpAccessRepositoryImpl(final OperatorFilteredRepository<McpAccessEntity> repository) {
+    public McpAccessRepositoryImpl(final TenantFilteredRepository<McpAccessEntity> repository) {
         this.repository = repository;
     }
 

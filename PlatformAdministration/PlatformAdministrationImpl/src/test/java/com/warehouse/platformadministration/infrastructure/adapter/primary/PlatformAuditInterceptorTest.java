@@ -21,14 +21,14 @@ class PlatformAuditInterceptorTest {
 
     @Test
     void shouldRecordMutatingRequestWithPathWithoutContext() {
-        interceptor.afterCompletion(request("POST", "/operators/10/departments"), response(201), new Object(), null);
+        interceptor.afterCompletion(request("POST", "/tenants/10/departments"), response(201), new Object(), null);
 
-        verify(platformAuditPort).record(new RecordAuditedRequestCommand("POST", "/operators/10/departments", 201, false));
+        verify(platformAuditPort).record(new RecordAuditedRequestCommand("POST", "/tenants/10/departments", 201, false));
     }
 
     @Test
     void shouldIgnoreReadRequests() {
-        interceptor.afterCompletion(request("GET", "/operators/10/users"), response(200), new Object(), null);
+        interceptor.afterCompletion(request("GET", "/tenants/10/users"), response(200), new Object(), null);
 
         verify(platformAuditPort, never()).record(any());
     }

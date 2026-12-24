@@ -8,7 +8,7 @@ The module contains four distinct domains:
 
 | Domain | Meaning | Issuer | Redemption context |
 | --- | --- | --- | --- |
-| `handovertoken` | Confirmation of delivery to the addressee or an authorized recipient | DeliveryProtection after the `handover-token.requested` event from ShipmentManagement | One shipment and operator |
+| `handovertoken` | Confirmation of delivery to the addressee or an authorized recipient | DeliveryProtection after the `handover-token.requested` event from ShipmentManagement | One shipment and tenant |
 | `deliverytoken` | Code for the addressee to **collect** a shipment at a parcel locker or staffed pickup point | Carrier or pickup provider; DeliveryProtection stores and controls its use | One shipment, provider, collection location, and channel (`LOCKER` or `POINT`) |
 | `returntoken` | Authorization to hand a shipment back into the return flow | DeliveryProtection after a valid return request | One return operation and shipment |
 | `pickuptoken` | Code for **sending** a parcel at a parcel locker or staffed drop-off point | Carrier or pickup provider; DeliveryProtection stores and controls its use | One shipment, provider, drop-off location, and channel (`LOCKER` or `POINT`) |
@@ -47,8 +47,8 @@ flowchart LR
 
 ### HandoverToken
 
-- Issue for a concrete `ShipmentId` when ShipmentManagement publishes `handover-token.requested` as the shipment goes out for delivery and the operator requires a handover token. The token is bound to the shipment, not to a `ProcessId`: the handover process does not exist yet when the code is sent. The request carries a `requestId`; the same request delivered twice yields one token and one e-mail, while sending the shipment out for delivery again produces a new request and a new token.
-- Redeem the token only for that shipment and operator through `POST /handover-tokens/redeem`. Atomic `redeem` consumes it once and records the consumption time. It does not replace a recipient signature or name when supplier policy requires them. A correct code for an already consumed token still answers `CONFIRMED`, so a courier can repeat a handover whose save failed after the code was consumed, even in a new process. Simultaneous redemptions are guarded by the version column; the loser gets HTTP 409 with an empty body.
+- Issue for a concrete `ShipmentId` when ShipmentManagement publishes `handover-token.requested` as the shipment goes out for delivery and the tenant requires a handover token. The token is bound to the shipment, not to a `ProcessId`: the handover process does not exist yet when the code is sent. The request carries a `requestId`; the same request delivered twice yields one token and one e-mail, while sending the shipment out for delivery again produces a new request and a new token.
+- Redeem the token only for that shipment and tenant through `POST /handover-tokens/redeem`. Atomic `redeem` consumes it once and records the consumption time. It does not replace a recipient signature or name when supplier policy requires them. A correct code for an already consumed token still answers `CONFIRMED`, so a courier can repeat a handover whose save failed after the code was consumed, even in a new process. Simultaneous redemptions are guarded by the version column; the loser gets HTTP 409 with an empty body.
 - The code has six digits. It is valid for `handovertoken.lifetime` (`PT24H`) counted from `requestedAt`. After `handovertoken.max-failed-attempts` (`5`) wrong codes the token is `LOCKED`.
 - Reissue is the only revocation: a newer request revokes the previous token. A request older than the latest token of the shipment is ignored.
 - The code hash needs the secret `HANDOVER_TOKEN_CODE_SECRET`; it has no default and the service does not start without it.

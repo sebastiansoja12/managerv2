@@ -15,7 +15,7 @@ import com.warehouse.billing.pricing.infrastructure.adapter.secondary.entity.Wei
 public class PricingPersistenceMapper {
 
     public PriceListEntity toEntity(final PriceList priceList) {
-        final PriceListEntity entity = new PriceListEntity(priceList.id(), priceList.operatorId() == null,
+        final PriceListEntity entity = new PriceListEntity(priceList.id(), priceList.tenantId() == null,
                 priceList.currency(), priceList.insurancePercent(), priceList.vatPercent(), priceList.updatedAt(),
                 priceList.sizeClasses().stream()
                         .map(sizeClass -> new SizeClassEmbeddable(sizeClass.code(), sizeClass.maxLengthCm(),
@@ -26,12 +26,12 @@ public class PricingPersistenceMapper {
                                 weightBand.toKgExclusive(), weightBand.netSurcharge()))
                         .toList(),
                 priceList.serviceLevelMultipliers(), priceList.deliveryOptionSurcharges());
-        entity.assignOperator(priceList.operatorId());
+        entity.assignTenant(priceList.tenantId());
         return entity;
     }
 
     public PriceList toDomain(final PriceListEntity entity) {
-        return new PriceList(entity.getPriceListId(), entity.operatorId(), entity.getCurrency(),
+        return new PriceList(entity.getPriceListId(), entity.tenantId(), entity.getCurrency(),
                 entity.getSizeClasses().stream()
                         .map(sizeClass -> new SizeClass(sizeClass.getCode(), sizeClass.getMaxLengthCm(),
                                 sizeClass.getMaxWidthCm(), sizeClass.getMaxHeightCm(), sizeClass.getNetPrice()))

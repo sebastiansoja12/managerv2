@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ReturnTokenId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
@@ -15,7 +15,7 @@ public record ReturnTokenIssuedIntegrationEvent(
         ReturnTokenId returnTokenId,
         ShipmentId shipmentId,
         DepartmentId departmentId,
-        OperatorId operatorId,
+        TenantId tenantId,
         Instant expiresAt,
         Instant occurredAt) implements ReturnTokenIntegrationEvent {
 }

@@ -16,7 +16,7 @@ public class DeliveryNetworkPersistenceMapper {
                 .stream()
                 .map(this::toModel)
                 .collect(Collectors.toSet());
-        return new DeliveryNetwork(entity.operatorId(), connections);
+        return new DeliveryNetwork(entity.tenantId(), connections);
     }
 
     public DeliveryNetworkEntity toEntity(final DeliveryNetwork deliveryNetwork) {

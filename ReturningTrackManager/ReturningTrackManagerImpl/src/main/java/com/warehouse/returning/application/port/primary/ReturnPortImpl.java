@@ -5,7 +5,7 @@ import com.warehouse.returning.application.service.ReturnProcessingService;
 import com.warehouse.returning.application.service.ReturnRegistrationService;
 
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.model.ReturnPackage;
 import com.warehouse.returning.domain.model.ReturnPackageRequest;
 import com.warehouse.returning.domain.model.ReturnRequest;
@@ -73,7 +73,7 @@ public class ReturnPortImpl implements ReturnPort {
                     returnPackageRequest.getShipmentId(), returnPackageRequest.getReturnShipmentId(),
                     returnPackageRequest.getReason(), null, returnPackageRequest.getDepartmentId(),
                     request.getIssuerDepartmentId(), returnPackageRequest.getUserId(), request.getIssuerUserId(),
-                    returnPackageRequest.getReasonCode(), request.getOperatorId()));
+                    returnPackageRequest.getReasonCode(), request.getTenantId()));
         }
 
         final Map<ShipmentId, ReturnToken> returnTokens = this.returnRegistrationService.register(newReturnPackages)
@@ -86,39 +86,39 @@ public class ReturnPortImpl implements ReturnPort {
     }
 
     @Override
-    public void changeReasonCode(final ChangeReasonCodeRequest request, final OperatorId operatorId) {
-        this.returnProcessingService.changeReasonCode(request.returnPackageId(), request.reasonCode(), operatorId);
+    public void changeReasonCode(final ChangeReasonCodeRequest request, final TenantId tenantId) {
+        this.returnProcessingService.changeReasonCode(request.returnPackageId(), request.reasonCode(), tenantId);
     }
 
     @Override
-    public void assign(final ReturnPackageId returnPackageId, final UserId assignee, final OperatorId operatorId) {
-        this.returnProcessingService.assign(returnPackageId, assignee, operatorId);
+    public void assign(final ReturnPackageId returnPackageId, final UserId assignee, final TenantId tenantId) {
+        this.returnProcessingService.assign(returnPackageId, assignee, tenantId);
     }
 
     @Override
-    public void startProcessing(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
-        this.returnProcessingService.startProcessing(returnPackageId, operatorId);
+    public void startProcessing(final ReturnPackageId returnPackageId, final TenantId tenantId) {
+        this.returnProcessingService.startProcessing(returnPackageId, tenantId);
     }
 
     @Override
-    public void complete(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
-        this.returnProcessingService.complete(returnPackageId, operatorId);
+    public void complete(final ReturnPackageId returnPackageId, final TenantId tenantId) {
+        this.returnProcessingService.complete(returnPackageId, tenantId);
     }
 
     @Override
-    public Optional<ReturnPackage> findLatestReturn(final ShipmentId shipmentId, final OperatorId operatorId) {
-        return this.returnRepository.findLatestByShipmentIdAndOperatorId(shipmentId, operatorId);
+    public Optional<ReturnPackage> findLatestReturn(final ShipmentId shipmentId, final TenantId tenantId) {
+        return this.returnRepository.findLatestByShipmentIdAndTenantId(shipmentId, tenantId);
     }
 
     @Override
-    public ReturnPackage getReturn(final ReturnPackageId returnId, final OperatorId operatorId) {
-        return this.returnRepository.findDetailsById(returnId, operatorId);
+    public ReturnPackage getReturn(final ReturnPackageId returnId, final TenantId tenantId) {
+        return this.returnRepository.findDetailsById(returnId, tenantId);
     }
 
     @Override
     public ReturnPage getReturns(
-            final DepartmentId departmentId, final OperatorId operatorId, final int page, final int size) {
-        return this.returnRepository.findByDepartmentIdAndOperatorId(departmentId, operatorId, page, size);
+            final DepartmentId departmentId, final TenantId tenantId, final int page, final int size) {
+        return this.returnRepository.findByDepartmentIdAndTenantId(departmentId, tenantId, page, size);
     }
 
     @Override
@@ -135,12 +135,12 @@ public class ReturnPortImpl implements ReturnPort {
     }
 
     @Override
-    public void authorize(final ShipmentId shipmentId, final OperatorId operatorId) {
-        this.returnProcessingService.authorize(shipmentId, operatorId);
+    public void authorize(final ShipmentId shipmentId, final TenantId tenantId) {
+        this.returnProcessingService.authorize(shipmentId, tenantId);
     }
 
     @Override
-    public void delete(final ReturnPackageId returnPackageId, final OperatorId operatorId) {
-        returnProcessingService.cancel(returnPackageId, operatorId);
+    public void delete(final ReturnPackageId returnPackageId, final TenantId tenantId) {
+        returnProcessingService.cancel(returnPackageId, tenantId);
     }
 }

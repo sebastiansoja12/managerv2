@@ -1,10 +1,10 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.IncidentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.shipment.domain.enumeration.IncidentNoteType;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -20,7 +20,7 @@ import java.util.UUID;
 
 @Entity(name = "shipment.ShipmentNoteEntity")
 @Table(name = "shipment_note")
-public class ShipmentNoteEntity extends BelongsToOperator {
+public class ShipmentNoteEntity extends BelongsToTenant {
 
     @Id
     @Column(name = "note_id", nullable = false)
@@ -57,13 +57,13 @@ public class ShipmentNoteEntity extends BelongsToOperator {
     protected ShipmentNoteEntity() {
     }
 
-    public ShipmentNoteEntity(final UUID noteId, final ShipmentId shipmentId, final OperatorId operatorId,
+    public ShipmentNoteEntity(final UUID noteId, final ShipmentId shipmentId, final TenantId tenantId,
                               final String body, final boolean internal, final UserId authorUserId,
                               final Instant createdAt, final IncidentId incidentId,
                               final IncidentNoteType incidentNoteType, final String incidentReason) {
         this.noteId = noteId;
         this.shipmentId = shipmentId;
-        assignOperator(operatorId);
+        assignTenant(tenantId);
         this.body = body;
         this.internal = internal;
         this.authorUserId = authorUserId;

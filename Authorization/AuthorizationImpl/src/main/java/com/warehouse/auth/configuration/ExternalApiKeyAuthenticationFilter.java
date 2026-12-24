@@ -2,7 +2,7 @@ package com.warehouse.auth.configuration;
 
 import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.service.ApiKeyEncoder;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.domain.vo.ApiKey;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import jakarta.servlet.FilterChain;
@@ -37,18 +37,18 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
     private final UserPort userPort;
 
-    private final OperatorAccessPolicy operatorAccessPolicy;
+    private final TenantAccessPolicy tenantAccessPolicy;
 
     private final ApiKeyEncoder apiKeyEncoder;
 
     private final ApiExposureProperties apiExposureProperties;
 
     public ExternalApiKeyAuthenticationFilter(final UserPort userPort,
-                                              final OperatorAccessPolicy operatorAccessPolicy,
+                                              final TenantAccessPolicy tenantAccessPolicy,
                                               final ApiKeyEncoder apiKeyEncoder,
                                               final ApiExposureProperties apiExposureProperties) {
         this.userPort = userPort;
-        this.operatorAccessPolicy = operatorAccessPolicy;
+        this.tenantAccessPolicy = tenantAccessPolicy;
         this.apiKeyEncoder = apiKeyEncoder;
         this.apiExposureProperties = apiExposureProperties;
     }
@@ -68,7 +68,7 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
         final SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(new UsernameTenantPasswordAuthenticationToken(
                 user.getUserId(),
-                user.operatorId(),
+                user.tenantId(),
                 user.getDepartmentId(),
                 null,
                 List.of(new SimpleGrantedAuthority(EXTERNAL_AUTHORITY))));
@@ -93,7 +93,7 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
         return this.userPort.findByApiKeyHash(this.apiKeyEncoder.decode(new ApiKey(null, credential)).key())
                 .filter(OrganizationUser::isBusinessCustomer)
                 .filter(OrganizationUser::canAuthenticateWithApiKey)
-                .filter(candidate -> this.operatorAccessPolicy.allowsAccess(candidate.operatorId(),
+                .filter(candidate -> this.tenantAccessPolicy.allowsAccess(candidate.tenantId(),
                         candidate.getApiKeyIssuedAt(), false));
     }
 
@@ -105,7 +105,7 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private void initMdc(final OrganizationUser user, final HttpServletRequest request) {
-        MDC.put("operator", user.operatorId() != null ? user.operatorId().toString() : "N/A");
+        MDC.put("tenant", user.tenantId() != null ? user.tenantId().toString() : "N/A");
         MDC.put("user", user.getUserId().value().toString());
         MDC.put("uri", request.getRequestURL().toString());
         MDC.put("time", LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));

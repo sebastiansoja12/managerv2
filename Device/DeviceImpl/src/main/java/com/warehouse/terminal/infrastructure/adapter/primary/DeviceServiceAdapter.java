@@ -88,7 +88,7 @@ public class DeviceServiceAdapter implements DeviceApiService {
         final UserId userId = devicePair.activeOperator(this.clock.instant())
                 .orElseGet(() -> device.isShared() ? null : device.getUserId());
         return this.responseMapper.toAuthenticationResponse(device, userId,
-                this.deviceOwnerLookup.findUsername(device.getOperatorId(), userId).orElse(null),
-                this.deviceOwnerLookup.findDepartmentId(device.getOperatorId(), device.getDepartmentCode()).orElse(null));
+                this.deviceOwnerLookup.findUsername(device.getTenantId(), userId).orElse(null),
+                this.deviceOwnerLookup.findDepartmentId(device.getTenantId(), device.getDepartmentCode()).orElse(null));
     }
 }

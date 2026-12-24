@@ -3,7 +3,7 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.logisticsdelivery.application.port.secondary.DepartmentCapacityServicePort;
 import com.warehouse.logisticsdelivery.domain.vo.DepartmentCapacity;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.DepartmentCapacityPolicyDto;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationDto;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationsDto;
@@ -20,20 +20,20 @@ public class DepartmentCapacityServiceAdapter implements DepartmentCapacityServi
     private static final DepartmentCapacityPolicyDto DEFAULT_CAPACITY_POLICY =
             new DepartmentCapacityPolicyDto(1000, 85, false, 0);
 
-    private final OperatorConfigurationApiService operatorConfigurationApiService;
+    private final TenantConfigurationApiService tenantConfigurationApiService;
 
     private final DepartmentApiService departmentApiService;
 
-    public DepartmentCapacityServiceAdapter(final OperatorConfigurationApiService operatorConfigurationApiService,
+    public DepartmentCapacityServiceAdapter(final TenantConfigurationApiService tenantConfigurationApiService,
                                             final DepartmentApiService departmentApiService) {
-        this.operatorConfigurationApiService = operatorConfigurationApiService;
+        this.tenantConfigurationApiService = tenantConfigurationApiService;
         this.departmentApiService = departmentApiService;
     }
 
     @Override
     public List<DepartmentCapacity> findDepartments() {
         final DepartmentConfigurationsDto configurations =
-                this.operatorConfigurationApiService.getDepartmentConfigurations();
+                this.tenantConfigurationApiService.getDepartmentConfigurations();
         return this.departmentApiService.getAllDepartments().stream()
                 .filter(department -> department.departmentId() != null)
                 .map(department -> toCapacity(department, configurations))

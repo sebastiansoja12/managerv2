@@ -2,7 +2,7 @@ package com.warehouse.billing.invoice.application.port.primary;
 
 import com.warehouse.billing.invoice.application.port.secondary.InvoiceNumberSequenceRepository;
 import com.warehouse.billing.invoice.domain.enumeration.InvoiceType;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.time.YearMonth;
 import java.util.HashMap;
@@ -13,14 +13,14 @@ class InMemoryInvoiceNumberSequenceRepository implements InvoiceNumberSequenceRe
 
     private final Map<String, Long> sequences = new HashMap<>();
 
-    private final Supplier<OperatorId> currentOperator;
+    private final Supplier<TenantId> currentTenant;
 
-    InMemoryInvoiceNumberSequenceRepository(final Supplier<OperatorId> currentOperator) {
-        this.currentOperator = currentOperator;
+    InMemoryInvoiceNumberSequenceRepository(final Supplier<TenantId> currentTenant) {
+        this.currentTenant = currentTenant;
     }
 
     @Override
     public long next(final InvoiceType type, final YearMonth period) {
-        return this.sequences.merge(this.currentOperator.get().value() + "/" + type + "/" + period, 1L, Long::sum);
+        return this.sequences.merge(this.currentTenant.get().value() + "/" + type + "/" + period, 1L, Long::sum);
     }
 }

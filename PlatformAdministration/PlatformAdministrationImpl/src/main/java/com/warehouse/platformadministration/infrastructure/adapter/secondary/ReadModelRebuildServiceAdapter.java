@@ -2,7 +2,7 @@ package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
 import com.warehouse.asyncjob.api.ReadModelRebuildApiService;
 import com.warehouse.asyncjob.api.dto.ReadModelRebuildJobDto;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.platformadministration.application.port.primary.command.StartReadModelRebuildCommand;
 import com.warehouse.platformadministration.application.port.secondary.ReadModelRebuildServicePort;
 import com.warehouse.platformadministration.domain.vo.ReadModelRebuildJob;
@@ -25,8 +25,8 @@ public class ReadModelRebuildServiceAdapter implements ReadModelRebuildServicePo
     }
 
     @Override
-    public ReadModelRebuildJob start(final OperatorId operatorId, final StartReadModelRebuildCommand command) {
-        return toModel(readModelRebuildApiService.start(command.readModelType(), operatorId.value(),
+    public ReadModelRebuildJob start(final TenantId tenantId, final StartReadModelRebuildCommand command) {
+        return toModel(readModelRebuildApiService.start(command.readModelType(), tenantId.value(),
                 command.dateFrom(), command.dateTo()));
     }
 
@@ -36,8 +36,8 @@ public class ReadModelRebuildServiceAdapter implements ReadModelRebuildServicePo
     }
 
     @Override
-    public List<ReadModelRebuildJob> findLatest(final OperatorId operatorId, final int limit) {
-        return readModelRebuildApiService.findLatest(operatorId.value(), limit)
+    public List<ReadModelRebuildJob> findLatest(final TenantId tenantId, final int limit) {
+        return readModelRebuildApiService.findLatest(tenantId.value(), limit)
                 .stream()
                 .map(this::toModel)
                 .toList();
@@ -45,7 +45,7 @@ public class ReadModelRebuildServiceAdapter implements ReadModelRebuildServicePo
 
     private ReadModelRebuildJob toModel(final ReadModelRebuildJobDto job) {
         return new ReadModelRebuildJob(job.jobId(), job.readModelType(), job.status(), job.dateFrom(), job.dateTo(),
-                job.operatorId() != null ? OperatorId.of(job.operatorId()) : null, job.createdAt(), job.startedAt(),
+                job.tenantId() != null ? TenantId.of(job.tenantId()) : null, job.createdAt(), job.startedAt(),
                 job.finishedAt(), job.error());
     }
 }

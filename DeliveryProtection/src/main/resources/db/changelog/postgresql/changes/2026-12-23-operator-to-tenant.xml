@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-23-dp-return-tokens-tenant" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="return_tokens" columnName="operator_id"/>
+        </preConditions>
+        <dropIndex tableName="return_tokens" indexName="idx_return_tokens_shipment_operator_created"/>
+        <renameColumn tableName="return_tokens" oldColumnName="operator_id" newColumnName="tenant_id" columnDataType="BIGINT"/>
+        <createIndex tableName="return_tokens" indexName="idx_return_tokens_shipment_tenant_created">
+            <column name="shipment_id"/>
+            <column name="tenant_id"/>
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="2026-12-23-dp-return-token-lookup-failures-tenant" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="return_token_lookup_failures" columnName="operator_id"/>
+        </preConditions>
+        <renameColumn tableName="return_token_lookup_failures" oldColumnName="operator_id" newColumnName="tenant_id" columnDataType="BIGINT"/>
+    </changeSet>
+    <changeSet id="2026-12-23-dp-handover-tokens-tenant" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="handover_tokens" columnName="operator_id"/>
+        </preConditions>
+        <dropIndex tableName="handover_tokens" indexName="idx_handover_tokens_shipment_operator_requested"/>
+        <renameColumn tableName="handover_tokens" oldColumnName="operator_id" newColumnName="tenant_id" columnDataType="BIGINT"/>
+        <createIndex tableName="handover_tokens" indexName="idx_handover_tokens_shipment_tenant_requested">
+            <column name="shipment_id"/>
+            <column name="tenant_id"/>
+            <column name="requested_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="2026-12-23-dp-unpublished-events-tenant" author="s-soja">
+        <sql>
+            UPDATE integration_event_outbox
+            SET payload = REPLACE(payload, '"operatorId"', '"tenantId"'),
+                headers = REPLACE(headers, '"operatorId"', '"tenantId"')
+            WHERE status &lt;&gt; 'PUBLISHED'
+        </sql>
+    </changeSet>
+</databaseChangeLog>

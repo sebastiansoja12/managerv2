@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.organisationstructure.announcement.application.port.primary.AnnouncementPort;
 import com.warehouse.organisationstructure.announcement.application.port.primary.command.PublishAnnouncementCommand;
@@ -63,7 +63,7 @@ class PlatformAnnouncementControllerTest {
         mockMvc.perform(get("/platform/announcements"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].status").value("SCHEDULED"))
-                .andExpect(jsonPath("$[0].targetOperatorIds[0]").value(20))
+                .andExpect(jsonPath("$[0].targetTenantIds[0]").value(20))
                 .andExpect(jsonPath("$[0].targetRoles[0]").value("ADMIN"));
     }
 
@@ -76,7 +76,7 @@ class PlatformAnnouncementControllerTest {
                         .content("""
                                 {"title":"Przestój","message":"Planowany przestój","severity":"warning",
                                  "validFrom":"2026-10-17T20:00:00Z","validTo":"2026-10-17T22:00:00Z",
-                                 "targetOperatorIds":[20],"targetRoles":["ADMIN"]}
+                                 "targetTenantIds":[20],"targetRoles":["ADMIN"]}
                                 """))
                 .andExpect(status().isCreated());
 
@@ -84,7 +84,7 @@ class PlatformAnnouncementControllerTest {
                 ArgumentCaptor.forClass(PublishAnnouncementCommand.class);
         verify(announcementPort).publish(command.capture());
         assertThat(command.getValue().draft().severity()).isEqualTo(AnnouncementSeverity.WARNING);
-        assertThat(command.getValue().draft().targetOperatorIds()).containsExactly(OperatorId.of(20L));
+        assertThat(command.getValue().draft().targetTenantIds()).containsExactly(TenantId.of(20L));
         assertThat(command.getValue().draft().validFrom()).isEqualTo(Instant.parse("2026-10-17T20:00:00Z"));
     }
 
@@ -134,6 +134,6 @@ class PlatformAnnouncementControllerTest {
 
     private AnnouncementResult result(final AnnouncementStatus status) {
         return new AnnouncementResult(AnnouncementId.of(1L), null, "Przyszłe ogłoszenie", AnnouncementSeverity.INFO,
-                status, NOW.plusSeconds(60), null, Set.of(OperatorId.of(20L)), Set.of("ADMIN"), "owner", NOW, NOW);
+                status, NOW.plusSeconds(60), null, Set.of(TenantId.of(20L)), Set.of("ADMIN"), "owner", NOW, NOW);
     }
 }

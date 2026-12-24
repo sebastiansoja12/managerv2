@@ -18,7 +18,7 @@ import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.model.ShipmentFactory;
 import com.warehouse.shipment.domain.vo.PricedShipment;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
-import com.warehouse.shipment.domain.vo.conf.OperatorShipmentConfiguration;
+import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.domain.vo.conf.ShipmentWorkflowSettings;
 import com.warehouse.shipment.domain.vo.conf.TrackingNumberPrefixMode;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +51,7 @@ public class ShipmentCreationService {
     @Transactional
     public Result<ShipmentCreateResponse, ErrorCode> create(final ShipmentCreation creation) {
         final ShipmentCreateCommand command = creation.command();
-        final OperatorShipmentConfiguration shipmentConfiguration = creation.configuration();
+        final TenantShipmentConfiguration shipmentConfiguration = creation.configuration();
         final ShipmentWorkflowSettings workflowSettings = shipmentConfiguration.workflowSettings();
         final PickupMethod pickupMethod = command.getPickupMethod();
 
@@ -115,7 +115,7 @@ public class ShipmentCreationService {
     }
 
 	private boolean requiresTemporaryTrackingNumber(final ShipmentCreateCommand command,
-			final OperatorShipmentConfiguration shipmentConfiguration) {
+			final TenantShipmentConfiguration shipmentConfiguration) {
         return command.getSource() == ShipmentSource.EXTERNAL
                 && shipmentConfiguration.trackingNumberRule().prefixMode() == TrackingNumberPrefixMode.DEPARTMENT_CODE;
     }

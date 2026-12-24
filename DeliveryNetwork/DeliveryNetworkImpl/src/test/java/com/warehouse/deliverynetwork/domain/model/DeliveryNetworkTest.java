@@ -2,7 +2,7 @@ package com.warehouse.deliverynetwork.domain.model;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.deliverynetwork.domain.enumeration.DepartmentStatus;
 import com.warehouse.deliverynetwork.domain.enumeration.DepartmentType;
 import com.warehouse.deliverynetwork.domain.exception.DuplicateDepartmentConnectionException;
@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DeliveryNetworkTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    private static final TenantId TENANT_ID = TenantId.of(10L);
 
     @Test
     void shouldCanonicalizeBidirectionalConnection() {
@@ -45,7 +45,7 @@ class DeliveryNetworkTest {
 
     @Test
     void shouldReplaceCompleteValidNetwork() {
-        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(OPERATOR_ID);
+        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(TENANT_ID);
         final DepartmentConnection kt1ToNcs = connection(1L, 2L);
         final DepartmentConnection ncsToPoz = connection(2L, 3L);
 
@@ -60,7 +60,7 @@ class DeliveryNetworkTest {
 
     @Test
     void shouldRejectDuplicateConnectionInOppositeDirection() {
-        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(OPERATOR_ID);
+        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(TENANT_ID);
 
         assertThrows(
                 DuplicateDepartmentConnectionException.class,
@@ -71,7 +71,7 @@ class DeliveryNetworkTest {
 
     @Test
     void shouldKeepDirectionOfOneWayConnection() {
-        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(OPERATOR_ID);
+        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(TENANT_ID);
 
         deliveryNetwork.replaceConnections(
                 List.of(DepartmentConnection.oneWay(new DepartmentId(2L), new DepartmentId(1L)),
@@ -85,7 +85,7 @@ class DeliveryNetworkTest {
 
     @Test
     void shouldRejectOneWayConnectionOverlappingBidirectionalConnection() {
-        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(OPERATOR_ID);
+        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(TENANT_ID);
 
         assertThrows(
                 DuplicateDepartmentConnectionException.class,
@@ -97,7 +97,7 @@ class DeliveryNetworkTest {
 
     @Test
     void shouldReportAllDepartmentsWithoutSortingFacilityConnection() {
-        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(OPERATOR_ID);
+        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(TENANT_ID);
 
         final MissingSortingFacilityConnectionException exception = assertThrows(
                 MissingSortingFacilityConnectionException.class,
@@ -116,7 +116,7 @@ class DeliveryNetworkTest {
 
     @Test
     void shouldNotRequireSortingFacilityToConnectToAnotherSortingFacility() {
-        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(OPERATOR_ID);
+        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(TENANT_ID);
 
         deliveryNetwork.replaceConnections(List.of(), List.of(sortingFacility(2L, "NCS")));
 
@@ -125,7 +125,7 @@ class DeliveryNetworkTest {
 
     @Test
     void shouldRejectUnknownDepartmentInConnection() {
-        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(OPERATOR_ID);
+        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(TENANT_ID);
 
         assertThrows(
                 UnknownDepartmentException.class,
@@ -137,7 +137,7 @@ class DeliveryNetworkTest {
     @ParameterizedTest
     @EnumSource(value = DepartmentStatus.class, names = {"ARCHIVED", "DELETED"})
     void shouldRejectUnavailableDepartmentInConnection(final DepartmentStatus status) {
-        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(OPERATOR_ID);
+        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(TENANT_ID);
         final DepartmentNode unavailableDepartment = department(1L, "KT1", DepartmentType.BRANCH, status);
 
         assertThrows(
@@ -149,7 +149,7 @@ class DeliveryNetworkTest {
 
     @Test
     void shouldKeepExistingNetworkWhenReplacementIsInvalid() {
-        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(OPERATOR_ID);
+        final DeliveryNetwork deliveryNetwork = DeliveryNetwork.empty(TENANT_ID);
         final DepartmentConnection existingConnection = connection(1L, 2L);
         final List<DepartmentNode> departments = List.of(branch(1L, "KT1"), sortingFacility(2L, "NCS"));
         deliveryNetwork.replaceConnections(List.of(existingConnection), departments);
@@ -167,7 +167,7 @@ class DeliveryNetworkTest {
         final DepartmentConnection secondConnection = connection(2L, 3L);
         final DepartmentConnection remainingConnection = connection(3L, 4L);
         final DeliveryNetwork deliveryNetwork = new DeliveryNetwork(
-                OPERATOR_ID,
+                TENANT_ID,
                 Set.of(firstConnection, secondConnection, remainingConnection));
 
         deliveryNetwork.removeConnectionsFor(new DepartmentId(2L));

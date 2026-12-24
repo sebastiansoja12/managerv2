@@ -33,7 +33,7 @@ import com.warehouse.process.domain.event.ProcessShipmentReturned;
 import com.warehouse.process.domain.event.ProcessShipmentSentOutForDelivery;
 import com.warehouse.process.domain.event.ProcessShipmentUpdated;
 import com.warehouse.process.domain.event.ProcessSupplierAssigned;
-import com.warehouse.process.domain.event.ProcessOperatorConfigurationRetrieved;
+import com.warehouse.process.domain.event.ProcessTenantConfigurationRetrieved;
 import com.warehouse.process.domain.event.ProcessShipmentIdentified;
 import com.warehouse.process.domain.event.ProcessDeliveryInstructionRetrieved;
 import com.warehouse.process.domain.event.ProcessSupplierConfigurationRetrieved;
@@ -95,7 +95,7 @@ class ProcessReadModelSyncIntegrationEventTranslatorTest {
                 new ProcessDeliveryCompleted(snapshot, null, CREATED_AT),
                 new ProcessSupplierAssigned(snapshot, null, CREATED_AT),
                 new ProcessSupplierConfigurationRetrieved(snapshot, null, CREATED_AT),
-                new ProcessOperatorConfigurationRetrieved(snapshot, null, CREATED_AT),
+                new ProcessTenantConfigurationRetrieved(snapshot, null, CREATED_AT),
                 new ProcessShipmentIdentified(snapshot, null, CREATED_AT),
                 new ProcessDeliveryInstructionRetrieved(snapshot, null, CREATED_AT),
                 new ProcessShipmentAccepted(snapshot, null, CREATED_AT),

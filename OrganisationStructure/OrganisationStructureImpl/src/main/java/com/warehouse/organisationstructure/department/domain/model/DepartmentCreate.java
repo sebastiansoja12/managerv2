@@ -2,7 +2,7 @@ package com.warehouse.organisationstructure.department.domain.model;
 
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.organisationstructure.department.domain.enumeration.DepartmentType;
 
@@ -27,7 +27,7 @@ public class DepartmentCreate {
     
     private DepartmentType departmentType;
 
-    private OperatorId operatorId;
+    private TenantId tenantId;
 
     private UserId adminUserId;
 
@@ -63,11 +63,11 @@ public class DepartmentCreate {
                             final String email,
                             final CountryCode countryCode,
                             final DepartmentType departmentType,
-                            final OperatorId operatorId,
+                            final TenantId tenantId,
                             final UserId adminUserId) {
         this(departmentCode, city, street, postalCode, taxId, telephoneNumber, openingHours, email, countryCode,
                 departmentType);
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.adminUserId = adminUserId;
     }
 
@@ -147,8 +147,8 @@ public class DepartmentCreate {
         return email;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public UserId getAdminUserId() {
@@ -159,8 +159,8 @@ public class DepartmentCreate {
         this.email = email;
     }
 
-    public void setOperatorId(final OperatorId operatorId) {
-        this.operatorId = operatorId;
+    public void setTenantId(final TenantId tenantId) {
+        this.tenantId = tenantId;
     }
 
     public void setAdminUserId(final UserId adminUserId) {

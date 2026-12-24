@@ -1,7 +1,7 @@
 package com.warehouse.supplierconfiguration.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.supplierconfiguration.application.port.secondary.SupplierConfigurationRepository;
 import com.warehouse.supplierconfiguration.domain.model.SupplierConfiguration;
 import com.warehouse.supplierconfiguration.infrastructure.adapter.secondary.entity.SupplierConfigurationEntity;
@@ -13,12 +13,12 @@ import java.util.Optional;
 
 public class SupplierConfigurationRepositoryImpl implements SupplierConfigurationRepository {
 
-    private final OperatorFilteredRepository<SupplierConfigurationEntity> repository;
+    private final TenantFilteredRepository<SupplierConfigurationEntity> repository;
     private final SupplierConfigurationPersistenceMapper persistenceMapper;
     private final EntityManager entityManager;
 
     public SupplierConfigurationRepositoryImpl(
-            final OperatorFilteredRepository<SupplierConfigurationEntity> repository,
+            final TenantFilteredRepository<SupplierConfigurationEntity> repository,
             final SupplierConfigurationPersistenceMapper persistenceMapper,
             final EntityManager entityManager) {
         this.repository = repository;

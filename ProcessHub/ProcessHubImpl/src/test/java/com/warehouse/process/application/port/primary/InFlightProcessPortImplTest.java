@@ -23,9 +23,9 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import com.warehouse.process.application.port.secondary.OperatorContextPort;
+import com.warehouse.process.application.port.secondary.TenantContextPort;
 import com.warehouse.process.application.port.secondary.ProcessRepository;
 import com.warehouse.process.application.service.InFlightProcessService;
 import com.warehouse.process.application.service.ProcessLogStoreService;
@@ -42,18 +42,18 @@ class InFlightProcessPortImplTest {
 
     private final ProcessRepository processRepository = mock(ProcessRepository.class);
     private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);
-    private final OperatorContextPort operatorContextPort = mock(OperatorContextPort.class);
+    private final TenantContextPort tenantContextPort = mock(TenantContextPort.class);
 
     private final ProcessLog opened = processLog();
     private final ProcessLog stored = ProcessLog.rehydrate(opened.state());
 
     @BeforeEach
     void setUp() {
-        when(operatorContextPort.getCurrentOperatorId()).thenReturn(OperatorId.of(10L));
+        when(tenantContextPort.getCurrentTenantId()).thenReturn(TenantId.of(10L));
         doAnswer(invocation -> {
             invocation.<Runnable>getArgument(1).run();
             return null;
-        }).when(operatorContextPort).runAs(any(), any());
+        }).when(tenantContextPort).runAs(any(), any());
         when(processRepository.findByIdForUpdate(opened.processId())).thenReturn(Optional.of(stored));
     }
 
@@ -89,7 +89,7 @@ class InFlightProcessPortImplTest {
     private InFlightProcessPort portWithInFlightProcess(final Instant now) {
         final Clock clock = Clock.fixed(now, ZoneOffset.UTC);
         final InFlightProcessService service = new InFlightProcessService(
-                new ProcessLogStoreService(processRepository, domainEventPublisher), operatorContextPort, clock);
+                new ProcessLogStoreService(processRepository, domainEventPublisher), tenantContextPort, clock);
         service.open(opened);
         service.change(opened.processId(),
                 processLog -> processLog.registerShipmentRejection(REJECTION, USER_ID, CREATED_AT),

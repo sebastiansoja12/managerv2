@@ -21,8 +21,8 @@ import com.warehouse.analytics.infrastructure.adapter.secondary.ShipmentStatisti
 import com.warehouse.analytics.infrastructure.adapter.secondary.entity.DepartmentCostEntity;
 import com.warehouse.analytics.infrastructure.adapter.secondary.mapper.DepartmentCostPersistenceMapper;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.incident.api.IncidentStatisticsApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.shipment.infrastructure.ShipmentStatisticsApiService;
@@ -37,16 +37,16 @@ import java.time.Clock;
 public class OrganizationAnalyticsConfiguration {
 
     @Bean("departmentCostBaseRepository")
-    public OperatorFilteredRepository<DepartmentCostEntity> departmentCostBaseRepository(
+    public TenantFilteredRepository<DepartmentCostEntity> departmentCostBaseRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
     public DepartmentCostRepository departmentCostRepository(
             @Qualifier("departmentCostBaseRepository")
-            final OperatorFilteredRepository<DepartmentCostEntity> repository) {
+            final TenantFilteredRepository<DepartmentCostEntity> repository) {
         return new DepartmentCostRepositoryImpl(repository, new DepartmentCostPersistenceMapper());
     }
 
@@ -69,8 +69,8 @@ public class OrganizationAnalyticsConfiguration {
     }
 
     @Bean
-    public AnalyticsUserServicePort analyticsUserServicePort(final OperatorContextProvider operatorContextProvider) {
-        return new AnalyticsUserServiceAdapter(operatorContextProvider);
+    public AnalyticsUserServicePort analyticsUserServicePort(final TenantContextProvider tenantContextProvider) {
+        return new AnalyticsUserServiceAdapter(tenantContextProvider);
     }
 
     @Bean

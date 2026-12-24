@@ -1,7 +1,7 @@
 package com.warehouse.deliverymissed.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryMissedDetailsRepository;
 import com.warehouse.deliverymissed.domain.model.DeliveryMissed;
 import com.warehouse.deliverymissed.domain.vo.DeliveryAttemptNumber;
@@ -14,10 +14,10 @@ import java.util.List;
 
 public class DeliveryMissedDetailsRepositoryImpl implements DeliveryMissedDetailsRepository {
 
-    private final OperatorFilteredRepository<DeliveryMissedDetailsEntity> deliveryMissedDetailsRepository;
+    private final TenantFilteredRepository<DeliveryMissedDetailsEntity> deliveryMissedDetailsRepository;
 
     public DeliveryMissedDetailsRepositoryImpl(
-            final OperatorFilteredRepository<DeliveryMissedDetailsEntity> deliveryMissedDetailsRepository) {
+            final TenantFilteredRepository<DeliveryMissedDetailsEntity> deliveryMissedDetailsRepository) {
         this.deliveryMissedDetailsRepository = deliveryMissedDetailsRepository;
     }
 

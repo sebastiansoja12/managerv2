@@ -49,7 +49,7 @@ import com.warehouse.mcp.infrastructure.adapter.secondary.CourierServiceAdapter;
 import com.warehouse.mcp.infrastructure.adapter.secondary.DeliveryServiceAdapter;
 import com.warehouse.mcp.infrastructure.adapter.secondary.VehicleServiceAdapter;
 import com.warehouse.driverhub.api.CarrierApiService;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.shipment.infrastructure.ShipmentManagementApiService;
 import com.warehouse.supplier.api.SupplierApiService;
 import com.warehouse.mcp.infrastructure.adapter.primary.McpToolArguments;
@@ -116,8 +116,8 @@ public class McpServerConfiguration {
 
     @Bean
     public ConfigurationServicePort mcpConfigurationServicePort(
-            final OperatorConfigurationApiService operatorConfigurationApiService) {
-        return new ConfigurationServiceAdapter(operatorConfigurationApiService);
+            final TenantConfigurationApiService tenantConfigurationApiService) {
+        return new ConfigurationServiceAdapter(tenantConfigurationApiService);
     }
 
     @Bean

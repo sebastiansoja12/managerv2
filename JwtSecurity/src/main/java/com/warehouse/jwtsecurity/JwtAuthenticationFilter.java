@@ -49,7 +49,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             final SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
             securityContext.setAuthentication(authentication);
             SecurityContextHolder.setContext(securityContext);
-            MDC.put("operator", String.valueOf(claims.operatorId().value()));
+            MDC.put("tenant", String.valueOf(claims.tenantId().value()));
             MDC.put("user", String.valueOf(claims.userId().value()));
         } catch (final JwtException | IllegalArgumentException exception) {
             SecurityContextHolder.clearContext();
@@ -59,7 +59,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             filterChain.doFilter(request, response);
         } finally {
-            MDC.remove("operator");
+            MDC.remove("tenant");
             MDC.remove("user");
         }
     }

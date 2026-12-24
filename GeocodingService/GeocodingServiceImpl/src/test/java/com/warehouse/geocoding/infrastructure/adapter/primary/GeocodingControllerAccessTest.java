@@ -17,7 +17,7 @@ class GeocodingControllerAccessTest {
     }
 
     @Test
-    void shouldKeepOperatorConfigurationsForOrganizationUsers() throws NoSuchMethodException {
+    void shouldKeepTenantConfigurationsForOrganizationUsers() throws NoSuchMethodException {
         final AccessUserControl access = GeocodingController.class.getMethod("getAll")
                 .getAnnotation(AccessUserControl.class);
 

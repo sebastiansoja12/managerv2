@@ -1,8 +1,8 @@
 package com.warehouse.logisticsdelivery.configuration;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.logisticsdelivery.api.DepartmentAssignmentApiService;
 import com.warehouse.logisticsdelivery.application.listener.DepartmentAssignmentRunListener;
@@ -33,7 +33,7 @@ import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.Departme
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.MicrometerAssignmentRunMetrics;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DepartmentAssignmentRunEntity;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper.DepartmentAssignmentRunEntityMapper;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.supplier.api.SupplierApiService;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
@@ -73,9 +73,9 @@ public class DepartmentAssignmentConfiguration {
 
     @Bean
     public DepartmentAssignmentConfigServicePort departmentAssignmentConfigServicePort(
-            final OperatorConfigurationApiService operatorConfigurationApiService,
+            final TenantConfigurationApiService tenantConfigurationApiService,
             final DepartmentApiService departmentApiService) {
-        return new DepartmentAssignmentConfigServiceAdapter(operatorConfigurationApiService, departmentApiService,
+        return new DepartmentAssignmentConfigServiceAdapter(tenantConfigurationApiService, departmentApiService,
                 Clock.systemDefaultZone().getZone());
     }
 
@@ -87,8 +87,8 @@ public class DepartmentAssignmentConfiguration {
     @Bean
     public BaseRepository<DepartmentAssignmentRunEntity> departmentAssignmentRunEntityRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -124,10 +124,10 @@ public class DepartmentAssignmentConfiguration {
     @Bean
     public AssignmentRunExecutionServicePort assignmentRunExecutionServicePort(
             @Qualifier("courierAssignmentTaskExecutor") final TaskExecutor taskExecutor,
-            final OperatorContext operatorContext,
-            final OperatorContextProvider operatorContextProvider,
+            final TenantContext tenantContext,
+            final TenantContextProvider tenantContextProvider,
             final ObjectProvider<DepartmentAssignmentPort> departmentAssignmentPort) {
-        return new AssignmentRunExecutionServiceAdapter(taskExecutor, operatorContext, operatorContextProvider,
+        return new AssignmentRunExecutionServiceAdapter(taskExecutor, tenantContext, tenantContextProvider,
                 departmentAssignmentPort);
     }
 
@@ -173,8 +173,8 @@ public class DepartmentAssignmentConfiguration {
     @Bean
     public DepartmentAssignmentApiService departmentAssignmentApiService(
             final DepartmentAssignmentPort departmentAssignmentPort,
-            final OperatorContext operatorContext) {
-        return new DepartmentAssignmentApiServiceAdapter(departmentAssignmentPort, operatorContext,
+            final TenantContext tenantContext) {
+        return new DepartmentAssignmentApiServiceAdapter(departmentAssignmentPort, tenantContext,
                 new DepartmentAssignmentRunApiMapper());
     }
 

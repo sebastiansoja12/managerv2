@@ -8,14 +8,14 @@ import com.warehouse.auth.application.service.DepartmentService;
 import com.warehouse.auth.application.service.JwtService;
 import com.warehouse.auth.application.service.RolePermissionService;
 import com.warehouse.auth.domain.vo.RolePermissionId;
-import com.warehouse.auth.event.OperatorCreatedEvent;
+import com.warehouse.auth.event.TenantCreatedEvent;
 import com.warehouse.auth.infrastructure.dto.DepartmentCodeDto;
-import com.warehouse.auth.infrastructure.dto.OperatorIdDto;
+import com.warehouse.auth.infrastructure.dto.TenantIdDto;
 import com.warehouse.auth.infrastructure.dto.RegisteringUserDto;
 import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -74,7 +74,7 @@ class AuthEventListenerTest {
     }
 
     @Test
-    void shouldCreateInitialAdminUserAfterOperatorCreatedEvent() {
+    void shouldCreateInitialAdminUserAfterTenantCreatedEvent() {
         final AtomicBoolean resourcesProvisioned = new AtomicBoolean();
         final AtomicReference<UserId> reservedUserId = new AtomicReference<>();
         final AtomicReference<UserId> publishedUserId = new AtomicReference<>();
@@ -86,9 +86,9 @@ class AuthEventListenerTest {
                 "PL",
                 "sebastian@test.pl",
                 new DepartmentCodeDto("TST"),
-                new OperatorIdDto(500L)
+                new TenantIdDto(500L)
         );
-        final OperatorCreatedEvent event = new OperatorCreatedEvent(
+        final TenantCreatedEvent event = new TenantCreatedEvent(
                 registeringUser,
                 userId -> {
                     reservedUserId.set(userId);
@@ -109,7 +109,7 @@ class AuthEventListenerTest {
         verify(userRepository).createOrUpdate(userCaptor.capture());
         final OrganizationUser createdUser = userCaptor.getValue();
         assertThat(createdUser.getUserId()).isNotNull();
-        assertThat(createdUser.operatorId()).isEqualTo(OperatorId.of(500L));
+        assertThat(createdUser.tenantId()).isEqualTo(TenantId.of(500L));
         assertThat(createdUser.getRole()).isEqualTo(OrganizationUser.Role.SUPERADMIN);
         assertThat(createdUser.isInitial()).isTrue();
         assertThat(createdUser.getPassword()).isEqualTo("encoded-password");

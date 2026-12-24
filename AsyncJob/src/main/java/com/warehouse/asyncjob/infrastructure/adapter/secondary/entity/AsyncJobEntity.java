@@ -40,8 +40,8 @@ public class AsyncJobEntity {
     @Column(name = "date_to", nullable = false)
     private LocalDate dateTo;
 
-    @Column(name = "operator_id", nullable = false)
-    private Long operatorId;
+    @Column(name = "tenant_id", nullable = false)
+    private Long tenantId;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -63,7 +63,7 @@ public class AsyncJobEntity {
                            final ReadModelType readModelType,
                            final LocalDate dateFrom,
                            final LocalDate dateTo,
-                           final Long operatorId,
+                           final Long tenantId,
                            final Instant createdAt,
                            final Instant startedAt,
                            final Instant finishedAt,
@@ -73,7 +73,7 @@ public class AsyncJobEntity {
         this.readModelType = readModelType;
         this.dateFrom = dateFrom;
         this.dateTo = dateTo;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.createdAt = createdAt;
         this.startedAt = startedAt;
         this.finishedAt = finishedAt;
@@ -100,8 +100,8 @@ public class AsyncJobEntity {
         return dateTo;
     }
 
-    public Long getOperatorId() {
-        return operatorId;
+    public Long getTenantId() {
+        return tenantId;
     }
 
     public Instant getCreatedAt() {

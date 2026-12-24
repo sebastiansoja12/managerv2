@@ -12,5 +12,5 @@ public interface PlatformAuditReadRepository extends JpaRepository<PlatformAudit
 
     List<PlatformAuditEntryEntity> findAllByOrderByCreatedAtDesc(final Pageable pageable);
 
-    List<PlatformAuditEntryEntity> findAllByOperatorIdOrderByCreatedAtDesc(final Long operatorId, final Pageable pageable);
+    List<PlatformAuditEntryEntity> findAllByTenantIdOrderByCreatedAtDesc(final Long tenantId, final Pageable pageable);
 }

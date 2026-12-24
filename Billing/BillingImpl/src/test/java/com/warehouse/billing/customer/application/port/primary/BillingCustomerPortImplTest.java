@@ -16,7 +16,7 @@ import com.warehouse.billing.customer.domain.vo.BillingCustomerAccount;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerAddress;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerDetails;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
@@ -50,7 +50,7 @@ class BillingCustomerPortImplTest {
 
     private static final UserId USER_ID = new UserId(70L);
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(7L);
+    private static final TenantId TENANT_ID = TenantId.of(7L);
 
     private static final BillingCustomerDetails DETAILS = new BillingCustomerDetails("Sklep ABC sp. z o.o.",
             new BillingCustomerAddress("Długa 1", "31-147", "Kraków", "PL"), "faktury@sklep.pl");
@@ -75,14 +75,14 @@ class BillingCustomerPortImplTest {
     @Test
     void shouldCreateCustomerWithLinkedBusinessUser() {
         when(this.repository.findByTaxId(TAX_ID)).thenReturn(Optional.empty());
-        when(this.userServicePort.currentOperatorId()).thenReturn(OPERATOR_ID);
+        when(this.userServicePort.currentTenantId()).thenReturn(TENANT_ID);
         when(this.userServicePort.createUser("shop-7-5260250995", "Sklep ABC sp. z o.o.",
-                "shop-7-5260250995@billing.invalid")).thenReturn(new BillingCustomerAccount(USER_ID, OPERATOR_ID));
+                "shop-7-5260250995@billing.invalid")).thenReturn(new BillingCustomerAccount(USER_ID, TENANT_ID));
 
         final BillingCustomer customer = this.port.create(new CreateBillingCustomerCommand(TAX_ID, DETAILS));
 
         assertThat(customer.id()).isNotNull();
-        assertThat(customer.operatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(customer.tenantId()).isEqualTo(TENANT_ID);
         assertThat(customer.userId()).isEqualTo(USER_ID);
         assertThat(customer.taxId()).isEqualTo(TAX_ID);
         assertThat(customer.details()).isEqualTo(DETAILS);
@@ -97,21 +97,21 @@ class BillingCustomerPortImplTest {
     }
 
     @Test
-    void shouldCreateCustomersWithSameTaxIdInDifferentOperators() {
-        final OperatorId otherOperatorId = OperatorId.of(8L);
+    void shouldCreateCustomersWithSameTaxIdInDifferentTenants() {
+        final TenantId otherTenantId = TenantId.of(8L);
         when(this.repository.findByTaxId(TAX_ID)).thenReturn(Optional.empty());
-        when(this.userServicePort.currentOperatorId()).thenReturn(OPERATOR_ID, otherOperatorId);
+        when(this.userServicePort.currentTenantId()).thenReturn(TENANT_ID, otherTenantId);
         when(this.userServicePort.createUser("shop-7-5260250995", "Sklep ABC sp. z o.o.",
-                "shop-7-5260250995@billing.invalid")).thenReturn(new BillingCustomerAccount(USER_ID, OPERATOR_ID));
+                "shop-7-5260250995@billing.invalid")).thenReturn(new BillingCustomerAccount(USER_ID, TENANT_ID));
         when(this.userServicePort.createUser("shop-8-5260250995", "Sklep ABC sp. z o.o.",
                 "shop-8-5260250995@billing.invalid"))
-                .thenReturn(new BillingCustomerAccount(new UserId(71L), otherOperatorId));
+                .thenReturn(new BillingCustomerAccount(new UserId(71L), otherTenantId));
 
         final BillingCustomer first = this.port.create(new CreateBillingCustomerCommand(TAX_ID, DETAILS));
         final BillingCustomer second = this.port.create(new CreateBillingCustomerCommand(TAX_ID, DETAILS));
 
-        assertThat(first.operatorId()).isEqualTo(OPERATOR_ID);
-        assertThat(second.operatorId()).isEqualTo(otherOperatorId);
+        assertThat(first.tenantId()).isEqualTo(TENANT_ID);
+        assertThat(second.tenantId()).isEqualTo(otherTenantId);
         assertThat(first.userId()).isNotEqualTo(second.userId());
         assertThat(first.details().invoiceEmail()).isEqualTo("faktury@sklep.pl");
         assertThat(second.details().invoiceEmail()).isEqualTo("faktury@sklep.pl");
@@ -212,7 +212,7 @@ class BillingCustomerPortImplTest {
     }
 
     private BillingCustomer customer() {
-        return new BillingCustomerFactory().create(TAX_ID, DETAILS, new BillingCustomerAccount(USER_ID, OPERATOR_ID),
+        return new BillingCustomerFactory().create(TAX_ID, DETAILS, new BillingCustomerAccount(USER_ID, TENANT_ID),
                 NOW);
     }
 }

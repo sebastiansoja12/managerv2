@@ -6,7 +6,7 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.supplierconfiguration.SupplierConfigurationFixture;
 import com.warehouse.supplierconfiguration.domain.enumeration.SupplierConfigurationViolationCode;
 import com.warehouse.supplierconfiguration.domain.exception.InvalidSupplierConfigurationException;
-import com.warehouse.supplierconfiguration.domain.vo.OperatorBaseline;
+import com.warehouse.supplierconfiguration.domain.vo.TenantBaseline;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationValues;
 import com.warehouse.supplierconfiguration.domain.vo.SupplierConfigurationViolation;
 import org.junit.jupiter.api.Test;
@@ -23,15 +23,15 @@ class SupplierConfigurationPolicyTest {
     private static final SupplierId SUPPLIER_ID = new SupplierId(11L);
     private static final UserId CHANGED_BY = new UserId(101L);
     private static final Instant CHANGED_AT = Instant.parse("2026-12-17T09:00:00Z");
-    private static final OperatorBaseline SIGNATURE_REQUIRED = new OperatorBaseline(
+    private static final TenantBaseline SIGNATURE_REQUIRED = new TenantBaseline(
             Set.of(SupplierSetting.REQUIRE_PROOF_OF_DELIVERY, SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE),
             Map.of(SupplierSetting.AUTO_GENERATE_LABELS, true),
             2);
 
     @Test
-    void shouldTightenOperatorRequirementsAndLimitDeliveryAttemptsInEffectiveValues() {
+    void shouldTightenTenantRequirementsAndLimitDeliveryAttemptsInEffectiveValues() {
         final SupplierConfigurationPolicy policy = SupplierConfigurationPolicy.empty()
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
 
         final SupplierConfigurationValues effectiveValues = policy.applyTo(SupplierConfigurationValues.defaults());
 
@@ -40,9 +40,9 @@ class SupplierConfigurationPolicyTest {
     }
 
     @Test
-    void shouldKeepCourierDeliveryAttemptsBelowOperatorLimit() {
+    void shouldKeepCourierDeliveryAttemptsBelowTenantLimit() {
         final SupplierConfigurationPolicy policy = SupplierConfigurationPolicy.empty()
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
 
         final SupplierConfigurationValues effectiveValues = policy.applyTo(
                 SupplierConfigurationValues.defaults().withMaxDeliveryAttempts(1));
@@ -51,9 +51,9 @@ class SupplierConfigurationPolicyTest {
     }
 
     @Test
-    void shouldRejectCourierValueRelaxingOperatorRequirement() {
+    void shouldRejectCourierValueRelaxingTenantRequirement() {
         final SupplierConfigurationPolicy policy = SupplierConfigurationPolicy.empty()
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
         final SupplierConfiguration configuration = SupplierConfiguration.createDefault(SUPPLIER_ID, CHANGED_AT);
         final SupplierConfigurationValues requestedValues = configuration.effectiveValues(policy)
                 .withSettings(Map.of(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, false));
@@ -63,13 +63,13 @@ class SupplierConfigurationPolicyTest {
                 () -> configuration.change(requestedValues, policy, CHANGED_BY, CHANGED_AT));
 
         assertThat(exception.getViolations()).containsExactly(new SupplierConfigurationViolation(
-                "REQUIRE_RECIPIENT_SIGNATURE", SupplierConfigurationViolationCode.RELAXES_OPERATOR_REQUIREMENT));
+                "REQUIRE_RECIPIENT_SIGNATURE", SupplierConfigurationViolationCode.RELAXES_TENANT_REQUIREMENT));
     }
 
     @Test
-    void shouldRejectCourierDeliveryAttemptsAboveOperatorLimit() {
+    void shouldRejectCourierDeliveryAttemptsAboveTenantLimit() {
         final SupplierConfigurationPolicy policy = SupplierConfigurationPolicy.empty()
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
         final SupplierConfiguration configuration = SupplierConfiguration.createDefault(SUPPLIER_ID, CHANGED_AT);
         final SupplierConfigurationValues requestedValues = configuration.effectiveValues(policy)
                 .withMaxDeliveryAttempts(3);
@@ -79,13 +79,13 @@ class SupplierConfigurationPolicyTest {
                 () -> configuration.change(requestedValues, policy, CHANGED_BY, CHANGED_AT));
 
         assertThat(exception.getViolations()).containsExactly(new SupplierConfigurationViolation(
-                "MAX_DELIVERY_ATTEMPTS", SupplierConfigurationViolationCode.EXCEEDS_OPERATOR_LIMIT));
+                "MAX_DELIVERY_ATTEMPTS", SupplierConfigurationViolationCode.EXCEEDS_TENANT_LIMIT));
     }
 
     @Test
-    void shouldAcceptCourierTighteningOperatorBaseline() {
+    void shouldAcceptCourierTighteningTenantBaseline() {
         final SupplierConfigurationPolicy policy = SupplierConfigurationPolicy.empty()
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
         final SupplierConfiguration configuration = SupplierConfiguration.createDefault(SUPPLIER_ID, CHANGED_AT);
         final SupplierConfigurationValues requestedValues = configuration.effectiveValues(policy)
                 .withSettings(Map.of(SupplierSetting.REQUIRE_DELIVERY_PHOTO, true))
@@ -98,9 +98,9 @@ class SupplierConfigurationPolicyTest {
     }
 
     @Test
-    void shouldUseOperatorPreferenceAsDefaultAndLetCourierOverrideIt() {
+    void shouldUseTenantPreferenceAsDefaultAndLetCourierOverrideIt() {
         final SupplierConfigurationPolicy policy = SupplierConfigurationPolicy.empty()
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
         final SupplierConfiguration configuration = SupplierConfiguration.createDefault(SUPPLIER_ID, CHANGED_AT);
 
         assertThat(configuration.effectiveValues(policy).isEnabled(SupplierSetting.AUTO_GENERATE_LABELS)).isTrue();
@@ -112,21 +112,21 @@ class SupplierConfigurationPolicyTest {
     }
 
     @Test
-    void shouldFollowOperatorPreferenceChangedAfterConfigurationWasCreated() {
+    void shouldFollowTenantPreferenceChangedAfterConfigurationWasCreated() {
         final SupplierConfiguration configuration = SupplierConfiguration.createDefault(SUPPLIER_ID, CHANGED_AT);
         final SupplierConfigurationPolicy policy = SupplierConfigurationPolicy.empty();
 
         configuration.change(configuration.effectiveValues(policy)
                 .withSettings(Map.of(SupplierSetting.ALLOW_SHIPMENT_TRANSFER, true)), policy, CHANGED_BY, CHANGED_AT);
 
-        assertThat(configuration.effectiveValues(policy.withOperatorBaseline(SIGNATURE_REQUIRED))
+        assertThat(configuration.effectiveValues(policy.withTenantBaseline(SIGNATURE_REQUIRED))
                 .isEnabled(SupplierSetting.AUTO_GENERATE_LABELS)).isTrue();
     }
 
     @Test
-    void shouldRestoreCourierValuesWhenOperatorRelaxesBaseline() {
+    void shouldRestoreCourierValuesWhenTenantRelaxesBaseline() {
         final SupplierConfigurationPolicy strictPolicy = SupplierConfigurationPolicy.empty()
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
         final SupplierConfiguration configuration = SupplierConfiguration.createDefault(SUPPLIER_ID, CHANGED_AT);
         configuration.change(configuration.effectiveValues(strictPolicy)
                         .withSettings(Map.of(SupplierSetting.ALLOW_SHIPMENT_TRANSFER, true)), strictPolicy, CHANGED_BY,
@@ -141,9 +141,9 @@ class SupplierConfigurationPolicyTest {
     }
 
     @Test
-    void shouldInheritOperatorPreferenceAgainAfterReset() {
+    void shouldInheritTenantPreferenceAgainAfterReset() {
         final SupplierConfigurationPolicy policy = SupplierConfigurationPolicy.empty()
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
         final SupplierConfiguration configuration = SupplierConfiguration.createDefault(SUPPLIER_ID, CHANGED_AT);
         configuration.change(configuration.effectiveValues(policy)
                 .withSettings(Map.of(SupplierSetting.AUTO_GENERATE_LABELS, false)), policy, CHANGED_BY, CHANGED_AT);
@@ -155,10 +155,10 @@ class SupplierConfigurationPolicyTest {
     }
 
     @Test
-    void shouldAcceptPolicyChangeKeepingEntryStoredBeforeOperatorRequirement() {
+    void shouldAcceptPolicyChangeKeepingEntryStoredBeforeTenantRequirement() {
         final SupplierConfigurationPolicy policy = SupplierConfigurationFixture
                 .policy(Map.of(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, false))
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
 
         policy.changeEnforcedSettings(Map.of(
                 SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, false,
@@ -170,10 +170,10 @@ class SupplierConfigurationPolicyTest {
     }
 
     @Test
-    void shouldLetOperatorRequirementWinOverPolicyRelaxingIt() {
+    void shouldLetTenantRequirementWinOverPolicyRelaxingIt() {
         final SupplierConfigurationPolicy policy = SupplierConfigurationFixture
                 .policy(Map.of(SupplierSetting.REQUIRE_RECIPIENT_SIGNATURE, false))
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
         final SupplierConfiguration configuration = SupplierConfiguration.createDefault(SUPPLIER_ID, CHANGED_AT);
 
         configuration.change(configuration.effectiveValues(policy), policy, CHANGED_BY, CHANGED_AT);
@@ -185,9 +185,9 @@ class SupplierConfigurationPolicyTest {
     }
 
     @Test
-    void shouldRejectPolicyRelaxingOperatorRequirement() {
+    void shouldRejectPolicyRelaxingTenantRequirement() {
         final SupplierConfigurationPolicy policy = SupplierConfigurationPolicy.empty()
-                .withOperatorBaseline(SIGNATURE_REQUIRED);
+                .withTenantBaseline(SIGNATURE_REQUIRED);
 
         final InvalidSupplierConfigurationException exception = assertThrows(
                 InvalidSupplierConfigurationException.class,
@@ -195,6 +195,6 @@ class SupplierConfigurationPolicyTest {
                         CHANGED_BY, CHANGED_AT));
 
         assertThat(exception.getViolations()).containsExactly(new SupplierConfigurationViolation(
-                "REQUIRE_RECIPIENT_SIGNATURE", SupplierConfigurationViolationCode.RELAXES_OPERATOR_REQUIREMENT));
+                "REQUIRE_RECIPIENT_SIGNATURE", SupplierConfigurationViolationCode.RELAXES_TENANT_REQUIREMENT));
     }
 }

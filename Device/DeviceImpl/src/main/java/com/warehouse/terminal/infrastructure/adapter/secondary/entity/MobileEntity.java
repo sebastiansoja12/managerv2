@@ -5,7 +5,7 @@ import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.ExternalId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import jakarta.persistence.*;
 
@@ -14,7 +14,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "mobiles")
-public class MobileEntity extends BelongsToOperator {
+public class MobileEntity extends BelongsToTenant {
 
     public DeviceId getId() {
         return deviceId;

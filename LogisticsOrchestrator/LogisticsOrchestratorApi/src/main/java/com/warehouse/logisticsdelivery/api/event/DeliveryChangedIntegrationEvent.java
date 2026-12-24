@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
-import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
+import com.warehouse.commonassets.event.integration.context.TenantAwareContext;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
 import com.warehouse.logisticsdelivery.api.event.snapshot.DeliveryEventData;
@@ -13,7 +13,7 @@ import java.time.Instant;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @IntegrationEventType(value = "delivery.changed", version = 1, topic = DeliveryTopics.EVENTS)
-public class DeliveryChangedIntegrationEvent extends OperatorAwareContext
+public class DeliveryChangedIntegrationEvent extends TenantAwareContext
         implements IntegrationEvent, IntegrationEventKey {
 
     private final DeliveryEventData payload;

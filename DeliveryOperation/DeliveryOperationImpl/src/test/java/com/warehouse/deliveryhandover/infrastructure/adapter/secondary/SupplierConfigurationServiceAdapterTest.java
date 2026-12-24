@@ -21,8 +21,8 @@ import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.deliveryhandover.domain.vo.SupplierConfigRequirements;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.api.SupplierConfigurationRequestDto;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.exception.SupplierConfigurationNotFoundException;
@@ -39,16 +39,16 @@ class SupplierConfigurationServiceAdapterTest {
 
     private final SupplierConfigurationApiService supplierConfigurationApiService =
             mock(SupplierConfigurationApiService.class);
-    private final OperatorContextProvider operatorContextProvider = mock(OperatorContextProvider.class);
+    private final TenantContextProvider tenantContextProvider = mock(TenantContextProvider.class);
     private final ProcessHubEventPublisher processHubEventPublisher = mock(ProcessHubEventPublisher.class);
     private final SupplierConfigurationServiceAdapter adapter = new SupplierConfigurationServiceAdapter(
-            supplierConfigurationApiService, operatorContextProvider, processHubEventPublisher,
+            supplierConfigurationApiService, tenantContextProvider, processHubEventPublisher,
             new ObjectConvertToStringService());
 
     @BeforeEach
     void setUp() {
-        when(operatorContextProvider.currentContext())
-                .thenReturn(Optional.of(new OperatorDetails(null, USER_ID, null)));
+        when(tenantContextProvider.currentContext())
+                .thenReturn(Optional.of(new TenantDetails(null, USER_ID, null)));
     }
 
     @Test
@@ -111,7 +111,7 @@ class SupplierConfigurationServiceAdapterTest {
 
     @Test
     void shouldNotAskForConfigurationWithoutLoggedUser() {
-        when(operatorContextProvider.currentContext()).thenReturn(Optional.empty());
+        when(tenantContextProvider.currentContext()).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> adapter.getSupplierConfigRequirements(PROCESS_ID))
                 .isInstanceOf(SupplierConfigurationNotFoundException.class);

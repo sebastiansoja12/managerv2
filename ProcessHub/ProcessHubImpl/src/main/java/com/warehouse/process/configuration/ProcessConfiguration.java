@@ -8,12 +8,12 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.warehouse.auth.CurrentOperatorService;
+import com.warehouse.auth.CurrentTenantService;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.UserApiService;
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
@@ -25,7 +25,7 @@ import com.warehouse.process.application.port.primary.ProcessQueryPort;
 import com.warehouse.process.application.port.primary.ProcessQueryPortImpl;
 import com.warehouse.process.application.port.primary.ProcessReadModelSyncPort;
 import com.warehouse.process.application.port.secondary.CurrentUserServicePort;
-import com.warehouse.process.application.port.secondary.OperatorContextPort;
+import com.warehouse.process.application.port.secondary.TenantContextPort;
 import com.warehouse.process.application.port.secondary.ProcessReadModelRepository;
 import com.warehouse.process.application.port.secondary.ProcessRepository;
 import com.warehouse.process.application.port.secondary.UserServicePort;
@@ -36,7 +36,7 @@ import com.warehouse.process.domain.model.ProcessLogFactory;
 import com.warehouse.process.infrastructure.adapter.primary.InFlightProcessScheduler;
 import com.warehouse.process.infrastructure.adapter.primary.ProcessResourceAdapter;
 import com.warehouse.process.infrastructure.adapter.secondary.CurrentUserServiceAdapter;
-import com.warehouse.process.infrastructure.adapter.secondary.OperatorContextAdapter;
+import com.warehouse.process.infrastructure.adapter.secondary.TenantContextAdapter;
 import com.warehouse.process.infrastructure.adapter.secondary.ProcessHubEventPublisherImpl;
 import com.warehouse.process.infrastructure.adapter.secondary.ProcessReadModelRepositoryImpl;
 import com.warehouse.process.infrastructure.adapter.secondary.ProcessRepositoryImpl;
@@ -55,23 +55,23 @@ public class ProcessConfiguration {
     }
 
     @Bean
-    public ProcessRepository processRepository(final OperatorFilteredRepository<ProcessLogWriteEntity> repository,
+    public ProcessRepository processRepository(final TenantFilteredRepository<ProcessLogWriteEntity> repository,
                                                final ProcessLogEntityMapper processLogEntityMapper) {
         return new ProcessRepositoryImpl(repository, processLogEntityMapper);
     }
 
     @Bean
     public ProcessReadModelRepository processReadModelRepository(
-            final OperatorFilteredRepository<ProcessLogReadEntity> processLogs,
-            final OperatorFilteredRepository<CommunicationLogReadEntity> communicationLogs,
+            final TenantFilteredRepository<ProcessLogReadEntity> processLogs,
+            final TenantFilteredRepository<CommunicationLogReadEntity> communicationLogs,
             final ProcessLogEntityMapper processLogEntityMapper) {
         return new ProcessReadModelRepositoryImpl(processLogs, communicationLogs, processLogEntityMapper);
     }
 
     @Bean
-    public OperatorContextPort processOperatorContextPort(final OperatorContextProvider operatorContextProvider,
-                                                          final OperatorContext operatorContext) {
-        return new OperatorContextAdapter(operatorContextProvider, operatorContext);
+    public TenantContextPort processTenantContextPort(final TenantContextProvider tenantContextProvider,
+                                                          final TenantContext tenantContext) {
+        return new TenantContextAdapter(tenantContextProvider, tenantContext);
     }
 
     @Bean
@@ -82,8 +82,8 @@ public class ProcessConfiguration {
 
     @Bean
     public InFlightProcessService inFlightProcessService(final ProcessLogStoreService processLogStoreService,
-                                                         final OperatorContextPort processOperatorContextPort) {
-        return new InFlightProcessService(processLogStoreService, processOperatorContextPort, Clock.systemUTC());
+                                                         final TenantContextPort processTenantContextPort) {
+        return new InFlightProcessService(processLogStoreService, processTenantContextPort, Clock.systemUTC());
     }
 
     @Bean
@@ -124,8 +124,8 @@ public class ProcessConfiguration {
     @Bean
     public ProcessHubApiService processHubApiService(final ProcessPort processPort,
                                                      final ProcessQueryPort processQueryPort,
-                                                     final CurrentOperatorService currentOperatorService) {
-        return new ProcessResourceAdapter(processPort, processQueryPort, currentOperatorService);
+                                                     final CurrentTenantService currentTenantService) {
+        return new ProcessResourceAdapter(processPort, processQueryPort, currentTenantService);
     }
 
     @Bean

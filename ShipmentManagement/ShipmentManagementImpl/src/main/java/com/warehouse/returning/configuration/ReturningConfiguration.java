@@ -2,9 +2,9 @@ package com.warehouse.returning.configuration;
 
 import com.warehouse.returning.infrastructure.adapter.secondary.mapper.ReturnDetailsMapper;
 import org.springframework.transaction.support.TransactionTemplate;
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.returning.application.port.secondary.ReturnConsumedEventServicePort;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.returning.infrastructure.adapter.secondary.ReturnConsumedEventServiceAdapter;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnConsumedEventEntity;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnProcessingStateEntity;
@@ -53,10 +53,10 @@ public class ReturningConfiguration implements WebMvcConfigurer {
     public ReturnProcessingPort returnProcessingPort(
             final ShipmentServicePort shipmentServicePort,
             final ReturnConsumedEventServicePort consumedEventServicePort,
-            final OperatorContext operatorContext,
+            final TenantContext tenantContext,
             final TransactionTemplate transactionTemplate) {
         return new ReturnProcessingPortImpl(
-                shipmentServicePort, consumedEventServicePort, operatorContext, transactionTemplate);
+                shipmentServicePort, consumedEventServicePort, tenantContext, transactionTemplate);
     }
 
     @Override
@@ -154,8 +154,8 @@ public class ReturningConfiguration implements WebMvcConfigurer {
 
     @Bean
     public ReturnConsumedEventServicePort returnConsumedEventServicePort(
-            final OperatorFilteredRepository<ReturnProcessingStateEntity> processingStateRepository,
-            final OperatorFilteredRepository<ReturnConsumedEventEntity> consumedEventRepository) {
+            final TenantFilteredRepository<ReturnProcessingStateEntity> processingStateRepository,
+            final TenantFilteredRepository<ReturnConsumedEventEntity> consumedEventRepository) {
         return new ReturnConsumedEventServiceAdapter(processingStateRepository, consumedEventRepository, Clock.systemUTC());
     }
 }

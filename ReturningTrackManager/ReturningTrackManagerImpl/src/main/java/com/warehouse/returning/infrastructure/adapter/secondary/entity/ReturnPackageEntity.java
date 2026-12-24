@@ -1,7 +1,7 @@
 package com.warehouse.returning.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.DepartmentId;
-import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.OperatorId;
+import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.TenantId;
 import com.warehouse.returning.domain.enumeration.ReasonCode;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.enumeration.Status;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.identificator.ReturnId;
@@ -54,8 +54,8 @@ public class ReturnPackageEntity {
     private ReasonCode reasonCode;
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "operator_id"))
-    private OperatorId operatorId;
+    @AttributeOverride(name = "value", column = @Column(name = "tenant_id"))
+    private TenantId tenantId;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -79,7 +79,7 @@ public class ReturnPackageEntity {
             final UserId assignedTo,
             final UserId processedBy,
             final ReasonCode reasonCode,
-            final OperatorId operatorId,
+            final TenantId tenantId,
             final Instant createdAt,
             final Instant updatedAt
     ) {
@@ -94,7 +94,7 @@ public class ReturnPackageEntity {
         this.assignedTo = assignedTo;
         this.processedBy = processedBy;
         this.reasonCode = reasonCode;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -123,8 +123,8 @@ public class ReturnPackageEntity {
         return reasonCode;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public DepartmentId getReturnedDepartmentId() {

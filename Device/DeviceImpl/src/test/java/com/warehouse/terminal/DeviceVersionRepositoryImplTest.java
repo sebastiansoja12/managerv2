@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.terminal.domain.model.DeviceVersion;
 import com.warehouse.terminal.infrastructure.adapter.secondary.DeviceVersionReadRepository;
 import com.warehouse.terminal.infrastructure.adapter.secondary.DeviceVersionRepositoryImpl;
@@ -24,8 +24,8 @@ class DeviceVersionRepositoryImplTest {
 
     @SuppressWarnings("unchecked")
     private final DeviceVersionRepositoryImpl repository = new DeviceVersionRepositoryImpl(
-            mock(OperatorFilteredRepository.class), mock(OperatorFilteredRepository.class),
-            mock(OperatorFilteredRepository.class), readRepository);
+            mock(TenantFilteredRepository.class), mock(TenantFilteredRepository.class),
+            mock(TenantFilteredRepository.class), readRepository);
 
     @Test
     void shouldUpdateExistingVersionRowInsteadOfInsertingNewOne() {

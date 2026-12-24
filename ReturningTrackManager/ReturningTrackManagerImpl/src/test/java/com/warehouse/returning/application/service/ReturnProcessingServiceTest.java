@@ -10,7 +10,7 @@ import com.warehouse.returning.domain.port.secondary.ReturnTokenServicePort;
 import com.warehouse.returning.domain.event.ReturnPackageChanged;
 import com.warehouse.returning.domain.vo.ShipmentId;
 import java.util.Optional;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.domain.vo.UserId;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ import com.warehouse.returning.domain.exception.StatusChangeException;
 import static org.mockito.Mockito.*;
 
 class ReturnProcessingServiceTest {
-    private static final OperatorId OPERATOR = new OperatorId(7L);
+    private static final TenantId TENANT = new TenantId(7L);
     private final ReturnRepository repository = mock(ReturnRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final ReturnTokenServicePort returnTokenServicePort = mock(ReturnTokenServicePort.class);
@@ -36,9 +36,9 @@ class ReturnProcessingServiceTest {
     @EnumSource(value = ReturnStatus.class, names = {"CREATED", "PROCESSING"})
     void shouldAssignReturnToAnotherUserAndPublishChange(final ReturnStatus status) {
         final ReturnPackage returning = ReturnProcessingFixture.returning(status);
-        when(repository.findById(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findById(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
 
-        service.assign(returning.getReturnPackageId(), new UserId(42L), OPERATOR);
+        service.assign(returning.getReturnPackageId(), new UserId(42L), TENANT);
 
         final InOrder order = inOrder(repository, events);
         order.verify(repository).createOrUpdate(returning);
@@ -53,11 +53,11 @@ class ReturnProcessingServiceTest {
     @EnumSource(value = ReturnStatus.class, names = {"COMPLETED", "CANCELLED"})
     void shouldRejectAssigningFinishedReturn(final ReturnStatus status) {
         final ReturnPackage returning = ReturnProcessingFixture.returning(status);
-        when(repository.findById(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findById(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
         final ReturnPackageId returnPackageId = returning.getReturnPackageId();
         final UserId assignee = new UserId(42L);
 
-        assertThrows(StatusChangeException.class, () -> service.assign(returnPackageId, assignee, OPERATOR));
+        assertThrows(StatusChangeException.class, () -> service.assign(returnPackageId, assignee, TENANT));
 
         assertEquals(new UserId(11L), returning.getAssignedTo());
         verify(repository, never()).createOrUpdate(any());
@@ -67,11 +67,11 @@ class ReturnProcessingServiceTest {
     @Test
     void shouldRejectAssigningWithoutAssignee() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
-        when(repository.findById(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findById(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
 
         final ReturnPackageId returnPackageId = returning.getReturnPackageId();
 
-        assertThrows(StatusChangeException.class, () -> service.assign(returnPackageId, null, OPERATOR));
+        assertThrows(StatusChangeException.class, () -> service.assign(returnPackageId, null, TENANT));
 
         verify(repository, never()).createOrUpdate(any());
         verifyNoInteractions(events);
@@ -81,9 +81,9 @@ class ReturnProcessingServiceTest {
     void shouldPersistProcessingBeforePublishingEvent() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
 
-        when(repository.findForProcessing(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findForProcessing(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
 
-        service.startProcessing(returning.getReturnPackageId(), OPERATOR);
+        service.startProcessing(returning.getReturnPackageId(), TENANT);
 
         final InOrder order = inOrder(repository, events);
         order.verify(repository).createOrUpdate(returning);
@@ -100,9 +100,9 @@ class ReturnProcessingServiceTest {
     @EnumSource(value = ReturnStatus.class, names = {"PROCESSING", "COMPLETED", "CANCELLED"})
     void shouldRejectProcessingWhenReturnIsNotCreated(final ReturnStatus status) {
         final ReturnPackage returning = ReturnProcessingFixture.returning(status);
-        when(repository.findForProcessing(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findForProcessing(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
 
-        assertThrows(StatusChangeException.class, () -> service.startProcessing(returning.getReturnPackageId(), OPERATOR));
+        assertThrows(StatusChangeException.class, () -> service.startProcessing(returning.getReturnPackageId(), TENANT));
 
         verify(repository, never()).createOrUpdate(any());
         verifyNoInteractions(events);
@@ -111,10 +111,10 @@ class ReturnProcessingServiceTest {
     @Test
     void shouldNotPublishWhenPersistenceFails() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
-        when(repository.findForProcessing(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findForProcessing(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
         doThrow(new IllegalStateException("Database unavailable")).when(repository).createOrUpdate(returning);
 
-        assertThrows(IllegalStateException.class, () -> service.startProcessing(returning.getReturnPackageId(), OPERATOR));
+        assertThrows(IllegalStateException.class, () -> service.startProcessing(returning.getReturnPackageId(), TENANT));
         verifyNoInteractions(events);
     }
 
@@ -122,10 +122,10 @@ class ReturnProcessingServiceTest {
     @EnumSource(value = ReturnStatus.class, names = {"CREATED", "PROCESSING"})
     void shouldPersistCancellationAndPublishOnce(final ReturnStatus initialStatus) {
         final ReturnPackage returning = ReturnProcessingFixture.returning(initialStatus);
-        when(repository.findForProcessing(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findForProcessing(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
 
-        service.cancel(returning.getReturnPackageId(), OPERATOR);
-        service.cancel(returning.getReturnPackageId(), OPERATOR);
+        service.cancel(returning.getReturnPackageId(), TENANT);
+        service.cancel(returning.getReturnPackageId(), TENANT);
 
         assertEquals(ReturnStatus.CANCELLED, returning.getReturnStatus());
         final InOrder order = inOrder(repository, events);
@@ -138,9 +138,9 @@ class ReturnProcessingServiceTest {
     @Test
     void shouldRejectCancellationOfCompletedReturn() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.COMPLETED);
-        when(repository.findForProcessing(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findForProcessing(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
 
-        assertThrows(StatusChangeException.class, () -> service.cancel(returning.getReturnPackageId(), OPERATOR));
+        assertThrows(StatusChangeException.class, () -> service.cancel(returning.getReturnPackageId(), TENANT));
 
         verifyNoInteractions(events);
         verify(repository, never()).createOrUpdate(any());
@@ -149,10 +149,10 @@ class ReturnProcessingServiceTest {
     @Test
     void shouldNotPublishCancellationWhenPersistenceFails() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.PROCESSING);
-        when(repository.findForProcessing(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findForProcessing(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
         doThrow(new IllegalStateException("Database unavailable")).when(repository).createOrUpdate(returning);
 
-        assertThrows(IllegalStateException.class, () -> service.cancel(returning.getReturnPackageId(), OPERATOR));
+        assertThrows(IllegalStateException.class, () -> service.cancel(returning.getReturnPackageId(), TENANT));
 
         verifyNoInteractions(events);
     }
@@ -160,9 +160,9 @@ class ReturnProcessingServiceTest {
     @Test
     void shouldPersistCompletionBeforePublishingEvent() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.PROCESSING);
-        when(repository.findForProcessing(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findForProcessing(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
 
-        service.complete(returning.getReturnPackageId(), OPERATOR);
+        service.complete(returning.getReturnPackageId(), TENANT);
 
         final InOrder order = inOrder(repository, events);
         order.verify(repository).createOrUpdate(returning);
@@ -176,9 +176,9 @@ class ReturnProcessingServiceTest {
     @EnumSource(value = ReturnStatus.class, names = {"CREATED", "COMPLETED", "CANCELLED"})
     void shouldRejectCompletionWhenReturnIsNotProcessing(final ReturnStatus status) {
         final ReturnPackage returning = ReturnProcessingFixture.returning(status);
-        when(repository.findForProcessing(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findForProcessing(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
 
-        assertThrows(StatusChangeException.class, () -> service.complete(returning.getReturnPackageId(), OPERATOR));
+        assertThrows(StatusChangeException.class, () -> service.complete(returning.getReturnPackageId(), TENANT));
 
         verify(repository, never()).createOrUpdate(any());
         verifyNoInteractions(events);
@@ -198,9 +198,9 @@ class ReturnProcessingServiceTest {
     @Test
     void shouldPublishChangeWhenReasonCodeChanges() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
-        when(repository.findById(returning.getReturnPackageId(), OPERATOR)).thenReturn(returning);
+        when(repository.findById(returning.getReturnPackageId(), TENANT)).thenReturn(returning);
 
-        service.changeReasonCode(returning.getReturnPackageId(), ReasonCode.WRONG_ITEM, OPERATOR);
+        service.changeReasonCode(returning.getReturnPackageId(), ReasonCode.WRONG_ITEM, TENANT);
 
         assertEquals(ReasonCode.WRONG_ITEM, returning.getReasonCode());
         final InOrder order = inOrder(repository, events);
@@ -209,14 +209,14 @@ class ReturnProcessingServiceTest {
     }
 
     @Test
-    void shouldLookUpReturnOnlyWithinCallersOperator() {
+    void shouldLookUpReturnOnlyWithinCallersTenant() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
-        final OperatorId otherOperator = new OperatorId(8L);
-        when(repository.findForProcessing(returning.getReturnPackageId(), otherOperator))
+        final TenantId otherTenant = new TenantId(8L);
+        when(repository.findForProcessing(returning.getReturnPackageId(), otherTenant))
                 .thenThrow(new com.warehouse.returning.infrastructure.adapter.secondary.exception.ReturnPackageNotFoundException());
 
         assertThrows(com.warehouse.returning.infrastructure.adapter.secondary.exception.ReturnPackageNotFoundException.class,
-                () -> service.complete(returning.getReturnPackageId(), otherOperator));
+                () -> service.complete(returning.getReturnPackageId(), otherTenant));
 
         verify(repository, never()).createOrUpdate(any());
         verifyNoInteractions(events);
@@ -225,10 +225,10 @@ class ReturnProcessingServiceTest {
     @Test
     void shouldStartProcessingWhenReturnIsAuthorized() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
-        when(repository.findLatestByReturnShipmentIdAndOperatorId(returning.getReturnShipmentId(), OPERATOR))
+        when(repository.findLatestByReturnShipmentIdAndTenantId(returning.getReturnShipmentId(), TENANT))
                 .thenReturn(Optional.of(returning));
 
-        service.authorize(returning.getReturnShipmentId(), OPERATOR);
+        service.authorize(returning.getReturnShipmentId(), TENANT);
 
         assertEquals(ReturnStatus.PROCESSING, returning.getReturnStatus());
         final InOrder order = inOrder(repository, events);
@@ -240,23 +240,23 @@ class ReturnProcessingServiceTest {
     void shouldAuthorizeReturnFoundByReturnShipment() {
         final ReturnPackage returning = ReturnProcessingFixture.returning(ReturnStatus.CREATED);
         final ShipmentId returnShipmentId = returning.getReturnShipmentId();
-        when(repository.findLatestByReturnShipmentIdAndOperatorId(returnShipmentId, OPERATOR))
+        when(repository.findLatestByReturnShipmentIdAndTenantId(returnShipmentId, TENANT))
                 .thenReturn(Optional.of(returning));
 
-        service.authorize(returnShipmentId, OPERATOR);
+        service.authorize(returnShipmentId, TENANT);
 
         assertEquals(ReturnStatus.PROCESSING, returning.getReturnStatus());
-        verify(repository, never()).findLatestByShipmentIdAndOperatorId(any(), any());
+        verify(repository, never()).findLatestByShipmentIdAndTenantId(any(), any());
     }
 
     @ParameterizedTest
     @EnumSource(value = ReturnStatus.class, names = {"PROCESSING", "COMPLETED", "CANCELLED"})
     void shouldIgnoreAuthorizationWhenReturnAlreadyLeftCreatedState(final ReturnStatus status) {
         final ReturnPackage returning = ReturnProcessingFixture.returning(status);
-        when(repository.findLatestByReturnShipmentIdAndOperatorId(returning.getReturnShipmentId(), OPERATOR))
+        when(repository.findLatestByReturnShipmentIdAndTenantId(returning.getReturnShipmentId(), TENANT))
                 .thenReturn(Optional.of(returning));
 
-        service.authorize(returning.getReturnShipmentId(), OPERATOR);
+        service.authorize(returning.getReturnShipmentId(), TENANT);
 
         assertEquals(status, returning.getReturnStatus());
         verify(repository, never()).createOrUpdate(any());
@@ -265,10 +265,10 @@ class ReturnProcessingServiceTest {
 
     @Test
     void shouldIgnoreAuthorizationForShipmentWithoutReturn() {
-        when(repository.findLatestByReturnShipmentIdAndOperatorId(new ShipmentId(1L), OPERATOR))
+        when(repository.findLatestByReturnShipmentIdAndTenantId(new ShipmentId(1L), TENANT))
                 .thenReturn(Optional.empty());
 
-        service.authorize(new ShipmentId(1L), OPERATOR);
+        service.authorize(new ShipmentId(1L), TENANT);
 
         verify(repository, never()).createOrUpdate(any());
         verifyNoInteractions(events);

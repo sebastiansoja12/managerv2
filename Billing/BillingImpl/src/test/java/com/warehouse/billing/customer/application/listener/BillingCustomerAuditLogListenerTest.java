@@ -15,7 +15,7 @@ import com.warehouse.billing.customer.domain.vo.BillingCustomerAccount;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerAddress;
 import com.warehouse.billing.customer.domain.vo.BillingCustomerDetails;
 import com.warehouse.billing.customer.infrastructure.adapter.secondary.BillingCustomerAuditLogServiceAdapter;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
@@ -93,6 +93,6 @@ class BillingCustomerAuditLogListenerTest {
     private BillingCustomer customer() {
         return new BillingCustomerFactory().create(new TaxId(TAX_ID), new BillingCustomerDetails(COMPANY_NAME,
                         new BillingCustomerAddress("Długa 1", "31-147", "Kraków", "PL"), INVOICE_EMAIL),
-                new BillingCustomerAccount(new UserId(70L), OperatorId.of(7L)), NOW);
+                new BillingCustomerAccount(new UserId(70L), TenantId.of(7L)), NOW);
     }
 }

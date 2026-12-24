@@ -40,7 +40,7 @@ import com.warehouse.process.application.port.primary.command.FinishProcessComma
 import com.warehouse.process.application.port.primary.command.InitializeProcessCommand;
 import com.warehouse.process.application.port.primary.command.RegisterServiceExchangeCommand;
 import com.warehouse.process.application.port.secondary.CurrentUserServicePort;
-import com.warehouse.process.application.port.secondary.OperatorContextPort;
+import com.warehouse.process.application.port.secondary.TenantContextPort;
 import com.warehouse.process.application.port.secondary.ProcessRepository;
 import com.warehouse.process.application.service.InFlightProcessService;
 import com.warehouse.process.application.service.ProcessLogStoreService;
@@ -65,7 +65,7 @@ import com.warehouse.process.domain.event.ProcessShipmentRejected;
 import com.warehouse.process.domain.event.ProcessShipmentReturned;
 import com.warehouse.process.domain.event.ProcessShipmentSentOutForDelivery;
 import com.warehouse.process.domain.event.ProcessSupplierAssigned;
-import com.warehouse.process.domain.event.ProcessOperatorConfigurationRetrieved;
+import com.warehouse.process.domain.event.ProcessTenantConfigurationRetrieved;
 import com.warehouse.process.domain.event.ProcessShipmentIdentified;
 import com.warehouse.process.domain.event.ProcessDeliveryInstructionRetrieved;
 import com.warehouse.process.domain.event.ProcessSupplierConfigurationRetrieved;
@@ -86,11 +86,11 @@ class ProcessPortImplTest {
     private final ProcessRepository processRepository = mock(ProcessRepository.class);
     private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);
     private final CurrentUserServicePort currentUserServicePort = mock(CurrentUserServicePort.class);
-    private final OperatorContextPort operatorContextPort = mock(OperatorContextPort.class);
+    private final TenantContextPort tenantContextPort = mock(TenantContextPort.class);
 
     private final ProcessPortImpl port = new ProcessPortImpl(new ProcessLogFactory(clock()),
             new InFlightProcessService(new ProcessLogStoreService(processRepository, domainEventPublisher),
-                    operatorContextPort, clock()), currentUserServicePort, clock());
+                    tenantContextPort, clock()), currentUserServicePort, clock());
 
     @Test
     void shouldStoreInitializedProcessAndPublishProcessCreated() {
@@ -202,9 +202,9 @@ class ProcessPortImplTest {
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerSupplierConfiguration(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessSupplierConfigurationRetrieved.class, USER_ID),
-                arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerOperatorConfiguration(
+                arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerTenantConfiguration(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
-                        ProcessOperatorConfigurationRetrieved.class, USER_ID),
+                        ProcessTenantConfigurationRetrieved.class, USER_ID),
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerShipmentIdentification(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessShipmentIdentified.class, USER_ID),

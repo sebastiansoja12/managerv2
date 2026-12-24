@@ -23,6 +23,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 public class PalletMongoIndexInitializer implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(PalletMongoIndexInitializer.class);
+    private static final String LEGACY_OPERATOR_INDEX = "pallet_operator_status_modified_idx";
 
     private final MongoTemplate mongoTemplate;
     private final PalletTrackingNumberGenerator trackingNumberGenerator;
@@ -36,6 +37,7 @@ public class PalletMongoIndexInitializer implements ApplicationRunner {
     @Override
     public void run(final ApplicationArguments args) {
         removeLegacyDepartmentCodes();
+        renameOperatorToTenant();
         assignMissingTrackingNumbers();
         final IndexOperations indexOperations = this.mongoTemplate.indexOps(PalletDocument.class);
         ensureIndex(indexOperations, new Index()
@@ -54,10 +56,10 @@ public class PalletMongoIndexInitializer implements ApplicationRunner {
                 .on("shipmentIds.value", Sort.Direction.ASC)
                 .named("pallet_shipment_ids_idx"));
         ensureIndex(indexOperations, new Index()
-                .on("operatorId.value", Sort.Direction.ASC)
+                .on("tenantId.value", Sort.Direction.ASC)
                 .on("palletStatus", Sort.Direction.ASC)
                 .on("modified", Sort.Direction.DESC)
-                .named("pallet_operator_status_modified_idx"));
+                .named("pallet_tenant_status_modified_idx"));
     }
 
     private void removeLegacyDepartmentCodes() {
@@ -67,6 +69,17 @@ public class PalletMongoIndexInitializer implements ApplicationRunner {
         collection.updateMany(Filters.exists("destinationDepartment"), Updates.unset("destinationDepartment"));
         collection.updateMany(Filters.type("driver.assignedDepartments.value", BsonType.STRING),
                 Updates.unset("driver.assignedDepartments"));
+    }
+
+    private void renameOperatorToTenant() {
+        final MongoCollection<Document> collection = this.mongoTemplate.getCollection(
+                this.mongoTemplate.getCollectionName(PalletDocument.class));
+        collection.updateMany(Filters.exists("operatorId"), Updates.rename("operatorId", "tenantId"));
+        for (final Document index : collection.listIndexes()) {
+            if (LEGACY_OPERATOR_INDEX.equals(index.getString("name"))) {
+                collection.dropIndex(LEGACY_OPERATOR_INDEX);
+            }
+        }
     }
 
     private void assignMissingTrackingNumbers() {

@@ -3,7 +3,7 @@ package com.warehouse.returning.application.service;
 import java.time.Clock;
 import java.time.Instant;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.returning.application.port.secondary.ReturnRequestCodeRepository;
 import com.warehouse.returning.domain.event.ReturnRequestCodeIssued;
@@ -33,7 +33,7 @@ public class ReturnRequestCodeIssuer {
         this.clock = clock;
     }
 
-    public void issue(final ReturnRequestShipment shipment, final OperatorId operatorId) {
+    public void issue(final ReturnRequestShipment shipment, final TenantId tenantId) {
         final Instant now = clock.instant();
         final long issuedInWindow = returnRequestCodeRepository.countIssuedSince(shipment.shipmentId(),
                 now.minus(returnRequestCodePolicy.issueWindow()));
@@ -44,7 +44,7 @@ public class ReturnRequestCodeIssuer {
             activeCode.revoke(now);
             returnRequestCodeRepository.save(activeCode);
         });
-        final ReturnRequestCode code = returnRequestCodeFactory.issue(shipment, operatorId);
+        final ReturnRequestCode code = returnRequestCodeFactory.issue(shipment, tenantId);
         returnRequestCodeRepository.save(code);
         domainEventPublisher.publish(new ReturnRequestCodeIssued(shipment, code.state(), now));
     }

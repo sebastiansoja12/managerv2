@@ -6,7 +6,7 @@ import com.warehouse.auth.domain.model.ImpersonationConsent;
 import java.time.Instant;
 
 public record ImpersonationConsentResponse(Long id,
-                                           Long operatorId,
+                                           Long tenantId,
                                            Long platformOwnerId,
                                            String platformOwnerUsername,
                                            String reason,
@@ -19,7 +19,7 @@ public record ImpersonationConsentResponse(Long id,
 
     public static ImpersonationConsentResponse from(final ImpersonationConsentView view) {
         final ImpersonationConsent consent = view.consent();
-        return new ImpersonationConsentResponse(consent.getId(), consent.getOperatorId().value(),
+        return new ImpersonationConsentResponse(consent.getId(), consent.getTenantId().value(),
                 consent.getPlatformOwnerId().value(), consent.getPlatformOwnerUsername(), consent.getReason(),
                 view.status().name(), consent.getRequestedAt(), consent.getRequestExpiresAt(),
                 consent.getDecidedByUsername(), consent.getDecidedAt(), consent.getAccessExpiresAt());

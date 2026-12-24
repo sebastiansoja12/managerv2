@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.warehouse.commonassets.context.OperatorContext;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.department.domain.service.DepartmentSyncService;
 
 @RestController
@@ -16,22 +16,22 @@ public class DepartmentReadSyncController {
 
     private final DepartmentSyncService departmentSyncService;
 
-    private final OperatorContext operatorContext;
+    private final TenantContext tenantContext;
 
     public DepartmentReadSyncController(final DepartmentSyncService departmentSyncService,
-                                        final OperatorContext operatorContext) {
+                                        final TenantContext tenantContext) {
         this.departmentSyncService = departmentSyncService;
-        this.operatorContext = operatorContext;
+        this.tenantContext = tenantContext;
     }
 
-    @PostMapping("/{operatorId}")
-    public ResponseEntity<DepartmentReadSyncResponse> sync(@PathVariable final Long operatorId) {
-        return operatorContext.runAs(OperatorId.of(operatorId), () -> {
+    @PostMapping("/{tenantId}")
+    public ResponseEntity<DepartmentReadSyncResponse> sync(@PathVariable final Long tenantId) {
+        return tenantContext.runAs(TenantId.of(tenantId), () -> {
             final int syncedDepartments = departmentSyncService.syncReadModels();
-            return ResponseEntity.ok(new DepartmentReadSyncResponse(operatorId, syncedDepartments));
+            return ResponseEntity.ok(new DepartmentReadSyncResponse(tenantId, syncedDepartments));
         });
     }
 
-    public record DepartmentReadSyncResponse(Long operatorId, int syncedDepartments) {
+    public record DepartmentReadSyncResponse(Long tenantId, int syncedDepartments) {
     }
 }

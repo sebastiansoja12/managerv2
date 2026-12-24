@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.deliveryarea.configuration;
 
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.organisationstructure.deliveryarea.application.port.primary.DeliveryAreaPort;
 import com.warehouse.organisationstructure.deliveryarea.application.port.primary.DeliveryAreaPortImpl;
 import com.warehouse.organisationstructure.deliveryarea.application.port.secondary.CountryBoundaryServicePort;
@@ -22,7 +22,7 @@ import com.warehouse.organisationstructure.deliveryarea.infrastructure.adapter.s
 import com.warehouse.organisationstructure.deliveryarea.infrastructure.adapter.secondary.entity.DeliveryAreaEntity;
 import com.warehouse.organisationstructure.deliveryarea.infrastructure.adapter.secondary.mapper.DeliveryAreaPersistenceMapper;
 import com.warehouse.organisationstructure.department.application.port.primary.DepartmentPort;
-import com.warehouse.organisationstructure.operatorconfiguration.application.port.primary.OperatorConfigurationPort;
+import com.warehouse.organisationstructure.tenantconfiguration.application.port.primary.TenantConfigurationPort;
 import jakarta.persistence.EntityManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -45,8 +45,8 @@ public class DeliveryAreaConfiguration {
     @Bean
     public BaseRepository<DeliveryAreaEntity> deliveryAreaEntityRepository(
             final EntityManager entityManager,
-            final OperatorContextProvider operatorContextProvider) {
-        return new BaseRepository<>(entityManager, operatorContextProvider);
+            final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean
@@ -61,8 +61,8 @@ public class DeliveryAreaConfiguration {
 
     @Bean
     public DeliveryAreaConfigurationServicePort deliveryAreaConfigurationServicePort(
-            final OperatorConfigurationPort operatorConfigurationPort) {
-        return new DeliveryAreaConfigurationServiceAdapter(operatorConfigurationPort);
+            final TenantConfigurationPort tenantConfigurationPort) {
+        return new DeliveryAreaConfigurationServiceAdapter(tenantConfigurationPort);
     }
 
     @Bean

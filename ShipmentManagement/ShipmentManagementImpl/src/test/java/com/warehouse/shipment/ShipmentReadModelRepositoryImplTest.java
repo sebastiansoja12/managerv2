@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.shipment.infrastructure.adapter.secondary.ShipmentReadModelRepositoryImpl;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 class ShipmentReadModelRepositoryImplTest {
 
     @SuppressWarnings("unchecked")
-    private final OperatorFilteredRepository<ShipmentReadEntity> repository = mock(OperatorFilteredRepository.class);
+    private final TenantFilteredRepository<ShipmentReadEntity> repository = mock(TenantFilteredRepository.class);
     @SuppressWarnings("unchecked")
     private final Criteria<ShipmentReadEntity> criteria = mock(Criteria.class);
     private final ShipmentPersistenceMapper mapper = new ShipmentPersistenceMapper();

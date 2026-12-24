@@ -6,7 +6,7 @@ import com.warehouse.routetracker.configuration.RouteTrackerTestConfiguration;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
 import com.warehouse.routetracker.domain.model.ShipmentStatusStateChangeCommand;
-import com.warehouse.routetracker.domain.vo.identifier.OperatorId;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 import com.warehouse.routetracker.infrastructure.adapter.primary.api.ShipmentId;
@@ -61,7 +61,7 @@ public class RouteLogRecordReadRepositoryTest {
                 "shipment.changed",
                 ShipmentStatus.CREATED,
                 LocalDateTime.now(),
-                new OperatorId(3L),
+                new TenantId(3L),
                 new DepartmentId(30L),
                 new UserId(4L)));
 
@@ -70,8 +70,8 @@ public class RouteLogRecordReadRepositoryTest {
 
         assertNotNull(saved.getId());
         assertEquals(saved.getId(), detail.getRouteLogRecord().getId());
-        assertEquals(new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.OperatorId(3L),
-                detail.getOperatorId());
+        assertEquals(new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.TenantId(3L),
+                detail.getTenantId());
     }
 
     @Test
@@ -118,7 +118,7 @@ public class RouteLogRecordReadRepositoryTest {
     }
 
     @Test
-    void shouldReturnRouteLogsOnlyToOperatorThatOwnsThem() {
+    void shouldReturnRouteLogsOnlyToTenantThatOwnsThem() {
         final ShipmentId shipmentId = new ShipmentId(456789L);
         final RouteLogRecord routeLogRecord = RouteLogRecord.builder()
                 .id(java.util.UUID.randomUUID())
@@ -129,16 +129,16 @@ public class RouteLogRecordReadRepositoryTest {
                 "shipment.changed",
                 ShipmentStatus.CREATED,
                 LocalDateTime.now(),
-                new OperatorId(3L),
+                new TenantId(3L),
                 new DepartmentId(30L),
                 new UserId(4L)));
         repository.saveAndFlush(entityMapper.map(routeLogRecord));
 
-        assertTrue(repository.findByShipmentIdAndOperatorId(shipmentId, 3L).isPresent());
-        assertTrue(repository.findByShipmentIdAndOperatorId(shipmentId, 999L).isEmpty());
-        assertTrue(repository.findAllByOperatorId(3L).stream()
+        assertTrue(repository.findByShipmentIdAndTenantId(shipmentId, 3L).isPresent());
+        assertTrue(repository.findByShipmentIdAndTenantId(shipmentId, 999L).isEmpty());
+        assertTrue(repository.findAllByTenantId(3L).stream()
                 .anyMatch(record -> shipmentId.equals(record.getShipmentId())));
-        assertTrue(repository.findAllByOperatorId(999L).isEmpty());
+        assertTrue(repository.findAllByTenantId(999L).isEmpty());
     }
 
     @Test

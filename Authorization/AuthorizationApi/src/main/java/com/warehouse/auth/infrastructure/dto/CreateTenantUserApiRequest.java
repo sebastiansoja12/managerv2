@@ -1,0 +1,15 @@
+package com.warehouse.auth.infrastructure.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+
+public record CreateTenantUserApiRequest(
+        @NotBlank String firstName,
+        @NotBlank String lastName,
+        @NotBlank String username,
+        @NotBlank @Email String email,
+        @NotBlank @Pattern(regexp = "USER|MANAGER|ADMIN|SUPERADMIN|SUPPLIER|WAREHOUSE") String role,
+        @NotBlank String departmentCode,
+        @NotBlank String language) {
+}

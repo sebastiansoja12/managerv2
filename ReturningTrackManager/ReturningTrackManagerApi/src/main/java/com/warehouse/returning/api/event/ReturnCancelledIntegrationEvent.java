@@ -2,7 +2,7 @@ package com.warehouse.returning.api.event;
 
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 import com.warehouse.returning.api.identificator.DepartmentId;
-import com.warehouse.returning.api.identificator.OperatorId;
+import com.warehouse.returning.api.identificator.TenantId;
 import com.warehouse.returning.api.identificator.ShipmentId;
 import com.warehouse.returning.api.identificator.UserId;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
@@ -17,7 +17,7 @@ public record ReturnCancelledIntegrationEvent(
         ShipmentId returnShipmentId,
         ReturnPackageId returnPackageId,
         DepartmentId departmentId,
-        OperatorId operatorId,
+        TenantId tenantId,
         UserId userId,
         Instant occurredAt) implements ReturnLifecycleIntegrationEvent {
 

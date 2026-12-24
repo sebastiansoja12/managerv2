@@ -7,12 +7,12 @@ import com.warehouse.billing.payment.domain.enumeration.PaymentStatus;
 import com.warehouse.billing.payment.domain.model.Payment;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.entity.PaymentEntity;
 import com.warehouse.billing.payment.infrastructure.adapter.secondary.mapper.PaymentPersistenceMapper;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.time.Instant;
 import java.util.List;
@@ -20,14 +20,14 @@ import java.util.Optional;
 
 public class PaymentRepositoryImpl implements PaymentRepository {
 
-    private final OperatorFilteredRepository<PaymentEntity> repository;
+    private final TenantFilteredRepository<PaymentEntity> repository;
 
-    private final NoOperatorContextRepository<PaymentEntity> platformRepository;
+    private final NoTenantContextRepository<PaymentEntity> platformRepository;
 
     private final PaymentPersistenceMapper persistenceMapper;
 
-    public PaymentRepositoryImpl(final OperatorFilteredRepository<PaymentEntity> repository,
-                                 final NoOperatorContextRepository<PaymentEntity> platformRepository,
+    public PaymentRepositoryImpl(final TenantFilteredRepository<PaymentEntity> repository,
+                                 final NoTenantContextRepository<PaymentEntity> platformRepository,
                                  final PaymentPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.platformRepository = platformRepository;
@@ -74,27 +74,27 @@ public class PaymentRepositoryImpl implements PaymentRepository {
     }
 
     @Override
-    public Optional<OperatorId> findOperatorByGatewayPaymentIntent(final String gatewayPaymentIntent) {
+    public Optional<TenantId> findTenantByGatewayPaymentIntent(final String gatewayPaymentIntent) {
         return this.platformRepository.createCriteria(PaymentEntity.class)
                 .eq("gatewayPaymentIntent", gatewayPaymentIntent)
                 .one()
-                .map(PaymentEntity::operatorId);
+                .map(PaymentEntity::tenantId);
     }
 
     @Override
-    public Optional<OperatorId> findOperatorByGatewayReference(final String gatewayReference) {
+    public Optional<TenantId> findTenantByGatewayReference(final String gatewayReference) {
         return this.platformRepository.createCriteria(PaymentEntity.class)
                 .eq("gatewayReference", gatewayReference)
                 .one()
-                .map(PaymentEntity::operatorId);
+                .map(PaymentEntity::tenantId);
     }
 
     @Override
-    public Optional<OperatorId> findOperatorByPaymentId(final PaymentId paymentId) {
+    public Optional<TenantId> findTenantByPaymentId(final PaymentId paymentId) {
         return this.platformRepository.createCriteria(PaymentEntity.class)
                 .eq("paymentId.value", paymentId.value())
                 .one()
-                .map(PaymentEntity::operatorId);
+                .map(PaymentEntity::tenantId);
     }
 
     @Override

@@ -22,10 +22,10 @@ public final class StorageLocationEntityMapper {
                 location.getVersion(),
                 location.getPallets().stream()
                         .map(placement -> new PalletPlacementEntity(placement.placementId(),
-                                location.getLocationId(), location.getOperatorId(),
+                                location.getLocationId(), location.getTenantId(),
                                 placement.palletTrackingNumber(), placement.placedBy(), placement.placedAt()))
                         .toList());
-        entity.assignOperator(location.getOperatorId());
+        entity.assignTenant(location.getTenantId());
         return entity;
     }
 
@@ -33,7 +33,7 @@ public final class StorageLocationEntityMapper {
         final LocationReservation reservation = entity.getReservedAt() == null ? null
                 : new LocationReservation(entity.getReservedPalletTrackingNumber(), entity.getReservationNote(),
                 entity.getReservedBy(), entity.getReservedAt());
-        return new StorageLocation(entity.getLocationId(), entity.getDepartmentMapId(), entity.operatorId(),
+        return new StorageLocation(entity.getLocationId(), entity.getDepartmentMapId(), entity.tenantId(),
                 entity.getCode(), entity.getCapacity(), reservation,
                 entity.getPallets().stream()
                         .map(placement -> new PalletPlacement(placement.getPlacementId(),

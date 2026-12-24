@@ -4,7 +4,7 @@ import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import tools.jackson.databind.json.JsonMapper;
 import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
@@ -47,7 +47,7 @@ class ShipmentDeliveryEventListenerTest {
                     "shipmentId": {"value": 42},
                     "createdAt": "2026-10-07T12:00:00"
                   },
-                  "operatorId": {"value": 7},
+                  "tenantId": {"value": 7},
                   "userId": {"value": 42},
                   "departmentId": {"value": 12},
                   "eventType": "shipment.created"
@@ -58,7 +58,7 @@ class ShipmentDeliveryEventListenerTest {
                 .readValue(json, ShipmentCreatedIntegrationEvent.class);
 
         assertEquals(new ShipmentId(42L), event.payload().shipmentId());
-        assertEquals(OperatorId.of(7L), event.operatorId());
+        assertEquals(TenantId.of(7L), event.tenantId());
         assertEquals(new UserId(42L), event.userId());
         assertEquals(new DepartmentId(12L), event.departmentId());
         assertEquals(42L, event.userId().value());
@@ -80,7 +80,7 @@ class ShipmentDeliveryEventListenerTest {
                     "pickupPointId": {"value": "7d4bd2b0-5b55-4c0f-9a43-8a8f8a7e1d10"},
                     "deliveryPickupPointId": {"value": "0c7a5d0e-4b0f-4c64-9f53-1b2f62c6a8b1"}
                   },
-                  "operatorId": {"value": 7},
+                  "tenantId": {"value": 7},
                   "userId": {"value": 42},
                   "departmentId": {"value": 12}
                 }
@@ -109,7 +109,7 @@ class ShipmentDeliveryEventListenerTest {
         final ShipmentCreatedIntegrationEvent event = JsonMapper.builder().configureForJackson2().build().readValue("""
                 {
                   "payload": {"shipmentId": {"value": 43}, "signatureRequired": true},
-                  "operatorId": {"value": 7},
+                  "tenantId": {"value": 7},
                   "userId": {"value": 42},
                   "departmentId": {"value": 12},
                   "derivedDestinationDepartmentId": {"value": 4}
@@ -135,7 +135,7 @@ class ShipmentDeliveryEventListenerTest {
                 {
                   "payload": {"shipmentId": {"value": 42}, "recipient": {"city": "Poznań", "street": "Długa 1",
                               "postalCode": "60-001", "countryCode": "PL"}},
-                  "operatorId": {"value": 7},
+                  "tenantId": {"value": 7},
                   "userId": {"value": 42},
                   "departmentId": {"value": 12},
                   "destinationDepartmentId": {"value": 8}
@@ -155,7 +155,7 @@ class ShipmentDeliveryEventListenerTest {
         final ShipmentCanceledIntegrationEvent event = JsonMapper.builder().configureForJackson2().build().readValue("""
                 {
                   "payload": {"shipmentId": {"value": 42}},
-                  "operatorId": {"value": 7},
+                  "tenantId": {"value": 7},
                   "userId": {"value": 42},
                   "departmentId": {"value": 12}
                 }
@@ -173,7 +173,7 @@ class ShipmentDeliveryEventListenerTest {
         final ShipmentStatusChangedIntegrationEvent event = JsonMapper.builder().configureForJackson2().build().readValue("""
                 {
                   "payload": {"shipmentId": {"value": 42}, "shipmentStatus": "LOST"},
-                  "operatorId": {"value": 7},
+                  "tenantId": {"value": 7},
                   "userId": {"value": 42},
                   "departmentId": {"value": 12}
                 }
@@ -193,7 +193,7 @@ class ShipmentDeliveryEventListenerTest {
                 {
                   "payload": {"shipmentId": {"value": 42}, "shipmentStatus": "RETURN",
                               "shipmentRelatedId": {"value": 43}, "signatureRequired": true},
-                  "operatorId": {"value": 7},
+                  "tenantId": {"value": 7},
                   "userId": {"value": 42},
                   "departmentId": {"value": 12}
                 }
@@ -216,7 +216,7 @@ class ShipmentDeliveryEventListenerTest {
         final ShipmentStatusChangedIntegrationEvent event = JsonMapper.builder().configureForJackson2().build().readValue("""
                 {
                   "payload": {"shipmentId": {"value": 42}, "shipmentStatus": "SENT"},
-                  "operatorId": {"value": 7},
+                  "tenantId": {"value": 7},
                   "userId": {"value": 42},
                   "departmentId": {"value": 12}
                 }
@@ -257,7 +257,7 @@ class ShipmentDeliveryEventListenerTest {
                   "signatureId": %s,
                   "handoverReceipt": %s,
                   "handedOverAt": "2026-12-14T10:00:00Z",
-                  "operatorId": {"value": 7},
+                  "tenantId": {"value": 7},
                   "userId": {"value": 42},
                   "departmentId": {"value": 12}
                 }

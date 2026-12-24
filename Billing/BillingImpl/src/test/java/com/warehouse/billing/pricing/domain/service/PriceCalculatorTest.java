@@ -8,7 +8,7 @@ import com.warehouse.billing.pricing.domain.model.PriceList;
 import com.warehouse.billing.pricing.domain.model.PriceQuote;
 import com.warehouse.billing.pricing.domain.vo.PriceQuoteLine;
 import com.warehouse.commonassets.enumeration.Currency;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.model.Money;
 import org.junit.jupiter.api.Test;
 
@@ -69,13 +69,13 @@ class PriceCalculatorTest {
     }
 
     @Test
-    void shouldCopyPriceListForOperatorWithNewId() {
+    void shouldCopyPriceListForTenantWithNewId() {
         final PriceList template = PriceListFixture.defaultPln();
 
-        final PriceList copy = new PriceListFactory().copyForOperator(template, new OperatorId(7L));
+        final PriceList copy = new PriceListFactory().copyForTenant(template, new TenantId(7L));
 
         assertThat(copy.id()).isNotEqualTo(template.id());
-        assertThat(copy.operatorId()).isEqualTo(new OperatorId(7L));
+        assertThat(copy.tenantId()).isEqualTo(new TenantId(7L));
         assertThat(copy.sizeClasses()).isEqualTo(template.sizeClasses());
         assertThat(copy.vatPercent()).isEqualByComparingTo("23");
     }

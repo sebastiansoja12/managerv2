@@ -1,9 +1,9 @@
 package com.warehouse.returning.infrastructure.adapter.primary.security;
 
 import com.warehouse.jwtsecurity.JwtPublicKeys;
-import com.warehouse.returning.domain.vo.DecodedApiOperator;
+import com.warehouse.returning.domain.vo.DecodedApiTenant;
 import com.warehouse.returning.domain.vo.DepartmentId;
-import com.warehouse.returning.domain.vo.OperatorId;
+import com.warehouse.returning.domain.vo.TenantId;
 import com.warehouse.returning.domain.vo.UserId;
 import com.warehouse.returning.infrastructure.adapter.secondary.exception.RestException;
 import io.jsonwebtoken.Claims;
@@ -30,7 +30,7 @@ public class JwtService {
         this.verificationKey = JwtPublicKeys.parse(jwtProvider.getPublicKey());
     }
 
-    public DecodedApiOperator decodeJwt(final String token) {
+    public DecodedApiTenant decodeJwt(final String token) {
         try {
             final Claims claims = Jwts
                     .parserBuilder()
@@ -49,12 +49,12 @@ public class JwtService {
             final DepartmentId departmentId = Optional.ofNullable(extractLongClaim(claims, "departmentId"))
                     .map(DepartmentId::new)
                     .orElseThrow(() -> new IllegalArgumentException("Department ID is required"));
-            final OperatorId operatorId = Optional.ofNullable(extractLongClaim(claims, "operatorId", "operator_id"))
-                    .map(OperatorId::of)
+            final TenantId tenantId = Optional.ofNullable(extractLongClaim(claims, "tenantId", "tenant_id"))
+                    .map(TenantId::of)
                     .orElse(null);
             final String issuer = claims.get("username", String.class);
 
-            return new DecodedApiOperator(userId, departmentId, operatorId, issuer);
+            return new DecodedApiTenant(userId, departmentId, tenantId, issuer);
         } catch (JwtException | IllegalArgumentException e) {
             throw new RestException(401, "Invalid or expired JWT token");
         }

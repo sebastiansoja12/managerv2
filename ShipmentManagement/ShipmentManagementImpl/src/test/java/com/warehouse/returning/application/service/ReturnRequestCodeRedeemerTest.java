@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.returning.application.port.secondary.ReturnRequestCodeRepository;
@@ -50,7 +50,7 @@ class ReturnRequestCodeRedeemerTest {
     private final ReturnRequestCodeRedeemer redeemer = new ReturnRequestCodeRedeemer(codes, POLICY);
     private final ReturnRequestCode code = factory.issue(new ReturnRequestShipment(SHIPMENT_ID,
             new TrackingNumber("MGR-RET-1"), ShipmentStatus.DELIVERY, "jan@x.pl", "Jan", "PL",
-            new DepartmentId(3L)), new OperatorId(7L));
+            new DepartmentId(3L)), new TenantId(7L));
 
     @Test
     void shouldSaveRedeemedCode() {

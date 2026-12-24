@@ -2,7 +2,7 @@ package com.warehouse.deliverynetwork.domain.model;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.deliverynetwork.domain.exception.DuplicateDepartmentConnectionException;
 import com.warehouse.deliverynetwork.domain.exception.MissingSortingFacilityConnectionException;
 import com.warehouse.deliverynetwork.domain.exception.UnavailableDepartmentException;
@@ -23,18 +23,18 @@ import java.util.stream.Collectors;
 
 public class DeliveryNetwork {
 
-    private final OperatorId operatorId;
+    private final TenantId tenantId;
 
     private Set<DepartmentConnection> connections;
 
-    public DeliveryNetwork(final OperatorId operatorId, final Set<DepartmentConnection> connections) {
-        this.operatorId = Objects.requireNonNull(operatorId, "Operator ID cannot be null");
-        Objects.requireNonNull(operatorId.getValue(), "Operator ID value cannot be null");
+    public DeliveryNetwork(final TenantId tenantId, final Set<DepartmentConnection> connections) {
+        this.tenantId = Objects.requireNonNull(tenantId, "Tenant ID cannot be null");
+        Objects.requireNonNull(tenantId.getValue(), "Tenant ID value cannot be null");
         this.connections = Set.copyOf(Objects.requireNonNull(connections, "Connections cannot be null"));
     }
 
-    public static DeliveryNetwork empty(final OperatorId operatorId) {
-        return new DeliveryNetwork(operatorId, Set.of());
+    public static DeliveryNetwork empty(final TenantId tenantId) {
+        return new DeliveryNetwork(tenantId, Set.of());
     }
 
     public void replaceConnections(final Collection<DepartmentConnection> proposedConnections,
@@ -109,8 +109,8 @@ public class DeliveryNetwork {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
-    public OperatorId operatorId() {
-        return this.operatorId;
+    public TenantId tenantId() {
+        return this.tenantId;
     }
 
     public Set<DepartmentConnection> connections() {
@@ -118,7 +118,7 @@ public class DeliveryNetwork {
     }
 
     public DeliveryNetworkSnapshot snapshot() {
-        return new DeliveryNetworkSnapshot(this.operatorId, this.connections);
+        return new DeliveryNetworkSnapshot(this.tenantId, this.connections);
     }
 
     private Map<DepartmentId, DepartmentNode> indexDepartments(final Collection<DepartmentNode> departments) {

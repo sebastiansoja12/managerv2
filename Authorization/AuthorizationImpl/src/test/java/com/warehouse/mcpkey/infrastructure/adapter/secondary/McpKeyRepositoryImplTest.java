@@ -1,8 +1,8 @@
 package com.warehouse.mcpkey.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.security.CredentialCipher;
 import com.warehouse.mcpkey.McpKeyFixture;
 import com.warehouse.mcpkey.domain.model.McpKey;
@@ -21,8 +21,8 @@ import static org.mockito.Mockito.when;
 @SuppressWarnings("unchecked")
 class McpKeyRepositoryImplTest {
 
-    private final OperatorFilteredRepository<McpKeyEntity> scoped = mock(OperatorFilteredRepository.class);
-    private final NoOperatorContextRepository<McpKeyEntity> authentication = mock(NoOperatorContextRepository.class);
+    private final TenantFilteredRepository<McpKeyEntity> scoped = mock(TenantFilteredRepository.class);
+    private final NoTenantContextRepository<McpKeyEntity> authentication = mock(NoTenantContextRepository.class);
     private final Criteria<McpKeyEntity> scopedCriteria = mock(Criteria.class, RETURNS_SELF);
     private final Criteria<McpKeyEntity> authenticationCriteria = mock(Criteria.class, RETURNS_SELF);
     private final CredentialCipher cipher = new CredentialCipher("mcp-unit-test-encryption-key");
@@ -48,7 +48,7 @@ class McpKeyRepositoryImplTest {
     }
 
     @Test
-    void shouldPreserveSecretWhenRecordingAuthenticationWithoutOperatorContext() {
+    void shouldPreserveSecretWhenRecordingAuthenticationWithoutTenantContext() {
         repository.saveSecret(entity.getMcpKeyId(), McpKeyFixture.SECRET);
         final String encrypted = entity.getEncryptedSecret();
         final McpKey key = McpKeyFixture.activeKey();
@@ -58,7 +58,7 @@ class McpKeyRepositoryImplTest {
 
         assertThat(entity.getEncryptedSecret()).isEqualTo(encrypted);
         assertThat(entity.getLastUsedAt()).isEqualTo(key.getLastUsedAt());
-        verify(authenticationCriteria).eq("operatorId.value", McpKeyFixture.OPERATOR_ID.value());
+        verify(authenticationCriteria).eq("tenantId.value", McpKeyFixture.TENANT_ID.value());
     }
 
     @Test
@@ -72,7 +72,7 @@ class McpKeyRepositoryImplTest {
     }
 
     @Test
-    void shouldNotRevealKeyMissingFromCurrentOperator() {
+    void shouldNotRevealKeyMissingFromCurrentTenant() {
         when(scopedCriteria.one()).thenReturn(Optional.empty());
 
         assertThat(repository.findSecretById(entity.getMcpKeyId())).isEmpty();

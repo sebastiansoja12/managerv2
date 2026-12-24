@@ -3,8 +3,8 @@ package com.warehouse.shipment;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.eventoutbox.infrastructure.adapter.secondary.SpringDomainEventPublisher;
-import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
-import com.warehouse.commonassets.event.integration.context.OperatorAwareEvent;
+import com.warehouse.commonassets.event.integration.context.TenantAwareContext;
+import com.warehouse.commonassets.event.integration.context.TenantAwareEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentTopics;
@@ -348,7 +348,7 @@ class ShipmentArchitectureTest {
     }
 
     @Test
-    void integrationEventsShouldCarryOperatorContext() {
+    void integrationEventsShouldCarryTenantContext() {
         final List<Class<?>> integrationEvents = List.of(
                 ShipmentChangedIntegrationEvent.class,
                 ShipmentCreatedIntegrationEvent.class,
@@ -360,7 +360,7 @@ class ShipmentArchitectureTest {
         );
 
         integrationEvents.forEach(eventType ->
-                assertThat(OperatorAwareContext.class).isAssignableFrom(eventType));
+                assertThat(TenantAwareContext.class).isAssignableFrom(eventType));
     }
 
     @Test
@@ -387,15 +387,15 @@ class ShipmentArchitectureTest {
         assertThat(integrationRoot.resolve("annotation/IntegrationEventType.java")).exists();
         assertThat(integrationRoot.resolve("model/IntegrationEvent.java")).exists();
         assertThat(integrationRoot.resolve("model/IntegrationEventKey.java")).exists();
-        assertThat(commonEventRoot.resolve("integration/context/OperatorAwareEvent.java")).exists();
-        assertThat(commonEventRoot.resolve("integration/context/OperatorAwareContext.java")).exists();
+        assertThat(commonEventRoot.resolve("integration/context/TenantAwareEvent.java")).exists();
+        assertThat(commonEventRoot.resolve("integration/context/TenantAwareContext.java")).exists();
         assertThat(commonEventRoot.resolve("domain/annotation/IntegrationEventType.java")).doesNotExist();
         assertThat(commonEventRoot.resolve("domain/model/IntegrationEvent.java")).doesNotExist();
         assertThat(Path.of(
-                "../../Common/src/main/java/com/warehouse/commonassets/kafka/domain/model/OperatorAwareEvent.java"))
+                "../../Common/src/main/java/com/warehouse/commonassets/kafka/domain/model/TenantAwareEvent.java"))
                 .doesNotExist();
         assertThat(Path.of(
-                "../../Common/src/main/java/com/warehouse/commonassets/kafka/domain/model/OperatorAwareContext.java"))
+                "../../Common/src/main/java/com/warehouse/commonassets/kafka/domain/model/TenantAwareContext.java"))
                 .doesNotExist();
 
         try (java.util.stream.Stream<Path> sourceFiles = Files.walk(EVENT_OUTBOX_ROOT)) {
@@ -485,9 +485,9 @@ class ShipmentArchitectureTest {
     }
 
     @Test
-    void domainEventsShouldNotCarryOperatorContextOrDependOnKafka() throws IOException {
-        assertThat(OperatorAwareEvent.class.isAssignableFrom(DomainEvent.class)).isFalse();
-        assertThat(OperatorAwareContext.class.isAssignableFrom(ShipmentChanged.class)).isFalse();
+    void domainEventsShouldNotCarryTenantContextOrDependOnKafka() throws IOException {
+        assertThat(TenantAwareEvent.class.isAssignableFrom(DomainEvent.class)).isFalse();
+        assertThat(TenantAwareContext.class.isAssignableFrom(ShipmentChanged.class)).isFalse();
 
         final Path domainEventsRoot = Path.of("src/main/java/com/warehouse/shipment/domain/event");
         try (java.util.stream.Stream<Path> sourceFiles = Files.walk(domainEventsRoot)) {

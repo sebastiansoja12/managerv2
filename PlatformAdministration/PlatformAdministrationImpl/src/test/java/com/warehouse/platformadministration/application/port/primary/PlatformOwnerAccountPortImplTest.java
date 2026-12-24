@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.secondary.PlatformActorServicePort;
@@ -40,7 +40,7 @@ class PlatformOwnerAccountPortImplTest {
     @Test
     void shouldNotAllowBlockingDuringImpersonation() {
         when(platformActorServicePort.currentActor()).thenReturn(Optional.of(
-                new PlatformActor(new PlatformOwnerId(1L), "owner", true, new UserId(5L), OperatorId.of(20L))));
+                new PlatformActor(new PlatformOwnerId(1L), "owner", true, new UserId(5L), TenantId.of(20L))));
 
         assertThrows(PlatformActorRequiredException.class, () -> port.block(new PlatformOwnerId(2L)));
 

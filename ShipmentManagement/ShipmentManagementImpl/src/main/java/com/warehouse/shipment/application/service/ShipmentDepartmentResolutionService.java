@@ -3,7 +3,7 @@ package com.warehouse.shipment.application.service;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
 import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
 import com.warehouse.shipment.application.port.secondary.PickupPointServicePort;
@@ -22,18 +22,18 @@ import java.util.Optional;
 public class ShipmentDepartmentResolutionService {
 
     private final PickupPointServicePort pickupPointServicePort;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
     private final DestinationDepartmentResolver destinationDepartmentResolver;
     private final ShipmentReadModelRepository shipmentReadModelRepository;
     private final DepartmentServicePort departmentServicePort;
 
     public ShipmentDepartmentResolutionService(final PickupPointServicePort pickupPointServicePort,
-                                               final OperatorContextProvider operatorContextProvider,
+                                               final TenantContextProvider tenantContextProvider,
                                                final DestinationDepartmentResolver destinationDepartmentResolver,
                                                final ShipmentReadModelRepository shipmentReadModelRepository,
                                                final DepartmentServicePort departmentServicePort) {
         this.pickupPointServicePort = pickupPointServicePort;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.destinationDepartmentResolver = destinationDepartmentResolver;
         this.shipmentReadModelRepository = shipmentReadModelRepository;
         this.departmentServicePort = departmentServicePort;
@@ -96,7 +96,7 @@ public class ShipmentDepartmentResolutionService {
         if (command.getSource() == ShipmentSource.EXTERNAL) {
             return Result.success(null);
         }
-        return validateDepartmentId(operatorContextProvider.currentDepartmentId(),
+        return validateDepartmentId(tenantContextProvider.currentDepartmentId(),
                 ErrorCode.ORIGIN_DEPARTMENT_NOT_AVAILABLE);
     }
 

@@ -4,7 +4,7 @@ import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
 import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
 import com.warehouse.shipment.application.port.secondary.PickupPointServicePort;
@@ -44,7 +44,7 @@ class ShipmentDepartmentResolutionServiceTest {
     private final DepartmentServicePort departmentServicePort = mock(DepartmentServicePort.class);
 
     private final ShipmentDepartmentResolutionService service = new ShipmentDepartmentResolutionService(
-            pickupPointServicePort, mock(OperatorContextProvider.class), destinationDepartmentResolver,
+            pickupPointServicePort, mock(TenantContextProvider.class), destinationDepartmentResolver,
             shipmentReadModelRepository, departmentServicePort);
 
     private static final Address RECIPIENT_ADDRESS = new Address("Warszawa", "Długa 1", "00-001", CountryCode.PL);

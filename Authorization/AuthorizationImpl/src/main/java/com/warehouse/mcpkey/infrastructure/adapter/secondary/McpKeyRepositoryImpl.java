@@ -2,8 +2,8 @@ package com.warehouse.mcpkey.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.McpKeyId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.NoOperatorContextRepository;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.NoTenantContextRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.mcpkey.application.port.secondary.McpKeyRepository;
 import com.warehouse.mcpkey.domain.model.McpKey;
 import com.warehouse.mcpkey.domain.vo.McpKeySecret;
@@ -15,26 +15,26 @@ import java.util.Optional;
 
 public class McpKeyRepositoryImpl implements McpKeyRepository {
 
-    private final OperatorFilteredRepository<McpKeyEntity> repository;
+    private final TenantFilteredRepository<McpKeyEntity> repository;
     private final CredentialCipher credentialCipher;
-    private final NoOperatorContextRepository<McpKeyEntity> noOperatorContextRepository;
+    private final NoTenantContextRepository<McpKeyEntity> noTenantContextRepository;
 
-    public McpKeyRepositoryImpl(final OperatorFilteredRepository<McpKeyEntity> repository,
-                                final NoOperatorContextRepository<McpKeyEntity> noOperatorContextRepository,
+    public McpKeyRepositoryImpl(final TenantFilteredRepository<McpKeyEntity> repository,
+                                final NoTenantContextRepository<McpKeyEntity> noTenantContextRepository,
                                 final CredentialCipher credentialCipher) {
         this.repository = repository;
         this.credentialCipher = credentialCipher;
-        this.noOperatorContextRepository = noOperatorContextRepository;
+        this.noTenantContextRepository = noTenantContextRepository;
     }
 
     @Override
     public void save(final McpKey mcpKey) {
-        if (mcpKey.getOperatorId() == null) {
+        if (mcpKey.getTenantId() == null) {
             this.repository.create(toEntity(mcpKey));
         } else {
-            final McpKeyEntity entity = this.noOperatorContextRepository.createCriteria(McpKeyEntity.class)
+            final McpKeyEntity entity = this.noTenantContextRepository.createCriteria(McpKeyEntity.class)
                     .eq("mcpKeyId.value", mcpKey.getMcpKeyId().value())
-                    .eq("operatorId.value", mcpKey.getOperatorId().value())
+                    .eq("tenantId.value", mcpKey.getTenantId().value())
                     .one().orElseThrow(() -> new IllegalStateException("Stored MCP key was not found"));
             entity.updateState(mcpKey.getStatus(), mcpKey.getLastUsedAt(), mcpKey.getRevokedAt());
             this.repository.update(entity);
@@ -78,7 +78,7 @@ public class McpKeyRepositoryImpl implements McpKeyRepository {
 
     @Override
     public Optional<McpKey> findByKeyHash(final String keyHash) {
-        return this.noOperatorContextRepository.createCriteria(McpKeyEntity.class)
+        return this.noTenantContextRepository.createCriteria(McpKeyEntity.class)
                 .eq("keyHash", keyHash)
                 .one()
                 .map(this::toModel);
@@ -110,6 +110,6 @@ public class McpKeyRepositoryImpl implements McpKeyRepository {
                 entity.getLastUsedAt(),
                 entity.getRevokedAt(),
                 entity.getStatus(),
-                entity.operatorId());
+                entity.tenantId());
     }
 }

@@ -5,7 +5,7 @@ import java.time.Instant;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.warehouse.commonassets.event.integration.context.OperatorAwareContext;
+import com.warehouse.commonassets.event.integration.context.TenantAwareContext;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.shipment.api.event.snapshot.HandoverReceiptData;
@@ -15,7 +15,7 @@ import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @IntegrationEventType(value = "shipment.handed-over", version = 1, topic = ShipmentTopics.HANDED_OVER)
-public class ShipmentHandedOverIntegrationEvent extends OperatorAwareContext
+public class ShipmentHandedOverIntegrationEvent extends TenantAwareContext
         implements IntegrationEvent, IntegrationEventKey {
 
     private final ShipmentId shipmentId;

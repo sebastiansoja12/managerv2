@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.platformadministration.application.port.primary.command.ChangeMaintenanceModeCommand;
@@ -54,7 +54,7 @@ class MaintenanceModePortImplTest {
     @Test
     void shouldNotAllowChangingMaintenanceDuringImpersonation() {
         when(platformActorServicePort.currentActor()).thenReturn(Optional.of(
-                new PlatformActor(new PlatformOwnerId(1L), "owner", true, new UserId(5L), OperatorId.of(20L))));
+                new PlatformActor(new PlatformOwnerId(1L), "owner", true, new UserId(5L), TenantId.of(20L))));
 
         assertThrows(PlatformActorRequiredException.class,
                 () -> port.change(new ChangeMaintenanceModeCommand(true, null)));
@@ -83,7 +83,7 @@ class MaintenanceModePortImplTest {
     void shouldLetImpersonatingOwnerWorkDuringMaintenance() {
         when(maintenanceModeRepository.current()).thenReturn(new MaintenanceMode(true, null, "owner", NOW));
         when(platformActorServicePort.currentActor()).thenReturn(Optional.of(
-                new PlatformActor(new PlatformOwnerId(1L), "owner", true, new UserId(5L), OperatorId.of(20L))));
+                new PlatformActor(new PlatformOwnerId(1L), "owner", true, new UserId(5L), TenantId.of(20L))));
 
         assertThat(port.isBlocked("/shipments", "GET")).isFalse();
     }

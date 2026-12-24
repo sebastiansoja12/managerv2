@@ -12,7 +12,7 @@ import org.springframework.ws.transport.context.TransportContextHolder;
 import org.springframework.ws.transport.http.HttpServletConnection;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.terminal.DeviceApiService;
@@ -51,9 +51,9 @@ public class DeviceContextAuthenticator {
             throw new IllegalArgumentException("Missing department for authenticated device");
         }
 
-        final OperatorId operatorId = authentication.operatorId();
-        if (operatorId == null) {
-            throw new IllegalArgumentException("Missing operator for authenticated device");
+        final TenantId tenantId = authentication.tenantId();
+        if (tenantId == null) {
+            throw new IllegalArgumentException("Missing tenant for authenticated device");
         }
 
         final Long userId = authentication.userId() != null ? authentication.userId().value() : null;
@@ -63,8 +63,8 @@ public class DeviceContextAuthenticator {
         final String username = authentication.username() != null ? authentication.username().value() : null;
         final String deviceId = authentication.deviceId() != null ? authentication.deviceId().value() : null;
 
-        setSecurityContext(pairKey, operatorId, authentication.departmentId(), userId, deviceId);
-        setMdc(operatorId, userId, username, deviceId);
+        setSecurityContext(pairKey, tenantId, authentication.departmentId(), userId, deviceId);
+        setMdc(tenantId, userId, username, deviceId);
         log.info("Device context initialized for device {}, user {}, department {}",
                 deviceId, username != null ? username : userId, departmentCode);
         return new AuthenticatedDeviceContext(pairKey, deviceId, departmentCode, userId, username);
@@ -76,7 +76,7 @@ public class DeviceContextAuthenticator {
     }
 
     private void setSecurityContext(final String pairKey,
-                                    final OperatorId operatorId,
+                                    final TenantId tenantId,
                                     final DepartmentId departmentId,
                                     final Long userId,
                                     final String deviceId) {
@@ -84,25 +84,25 @@ public class DeviceContextAuthenticator {
         final SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(new UsernameTenantPasswordAuthenticationToken(
                 principal,
-                operatorId,
+                tenantId,
                 departmentId,
                 pairKey,
                 Collections.emptyList()));
         SecurityContextHolder.setContext(context);
     }
 
-    private void setMdc(final OperatorId operatorId,
+    private void setMdc(final TenantId tenantId,
                         final Long userId,
                         final String username,
                         final String deviceId) {
-        MDC.put("operator", operatorId.toString());
+        MDC.put("tenant", tenantId.toString());
         MDC.put("user", userId != null ? userId.toString() : fallback(deviceId));
         MDC.put("username", username != null ? username : "device:" + fallback(deviceId));
     }
 
     private void initRequestMdc() {
         final HttpServletRequest request = currentHttpRequest();
-        MDC.put("operator", "N/A");
+        MDC.put("tenant", "N/A");
         MDC.put("user", "N/A");
         MDC.put("username", "N/A");
         MDC.put("uri", request != null ? request.getRequestURL().toString() : "SOAP");

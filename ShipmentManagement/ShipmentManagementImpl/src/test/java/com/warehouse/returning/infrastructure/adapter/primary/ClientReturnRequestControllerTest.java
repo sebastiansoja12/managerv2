@@ -21,7 +21,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.returning.application.port.primary.ClientReturnRequestPort;
@@ -31,7 +31,7 @@ import com.warehouse.returning.application.port.primary.result.ClientReturnCreat
 import com.warehouse.returning.domain.enumeration.ReasonCode;
 import com.warehouse.returning.domain.exception.ReturnRequestCodeExpiredException;
 import com.warehouse.returning.domain.vo.ReturnRequestCodeValue;
-import com.warehouse.returning.domain.vo.ReturnRequestOperator;
+import com.warehouse.returning.domain.vo.ReturnRequestTenant;
 import com.warehouse.returning.domain.vo.ReturnToken;
 
 class ClientReturnRequestControllerTest {
@@ -47,31 +47,31 @@ class ClientReturnRequestControllerTest {
     }
 
     @Test
-    void shouldListOperatorsAcceptingReturns() throws Exception {
-        when(port.findOperators()).thenReturn(List.of(new ReturnRequestOperator(new OperatorId(7L), "Fast Parcel")));
+    void shouldListTenantsAcceptingReturns() throws Exception {
+        when(port.findTenants()).thenReturn(List.of(new ReturnRequestTenant(new TenantId(7L), "Fast Parcel")));
 
-        http.perform(get("/public/return-requests/operators"))
+        http.perform(get("/public/return-requests/tenants"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].operatorId.value").value(7))
+                .andExpect(jsonPath("$[0].tenantId.value").value(7))
                 .andExpect(jsonPath("$[0].name").value("Fast Parcel"));
     }
 
     @Test
     void shouldAcceptCodeRequestWith202() throws Exception {
         http.perform(post("/public/return-requests/codes").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"operatorId":{"value":7},"trackingNumber":{"value":"MGR-RET-1"},"email":"jan@x.pl"}
+                        {"tenantId":{"value":7},"trackingNumber":{"value":"MGR-RET-1"},"email":"jan@x.pl"}
                         """))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.status").value("ACCEPTED"));
 
-        verify(port).requestCode(new RequestReturnCodeCommand(new OperatorId(7L), new TrackingNumber("MGR-RET-1"),
+        verify(port).requestCode(new RequestReturnCodeCommand(new TenantId(7L), new TrackingNumber("MGR-RET-1"),
                 "jan@x.pl"));
     }
 
     @Test
     void shouldRejectBlankTrackingNumberWith400() throws Exception {
         http.perform(post("/public/return-requests/codes").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"operatorId":{"value":7},"trackingNumber":{"value":" "},"email":"jan@x.pl"}
+                        {"tenantId":{"value":7},"trackingNumber":{"value":" "},"email":"jan@x.pl"}
                         """))
                 .andExpect(status().isBadRequest());
 
@@ -85,14 +85,14 @@ class ClientReturnRequestControllerTest {
 
         http.perform(post("/public/return-requests/codes/verifications").contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"operatorId":{"value":7},"trackingNumber":{"value":"MGR-RET-1"},"code":"123456","reasonCode":"DAMAGED"}
+                                {"tenantId":{"value":7},"trackingNumber":{"value":"MGR-RET-1"},"code":"123456","reasonCode":"DAMAGED"}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.originalTrackingNumber.value").value("MGR-RET-1"))
                 .andExpect(jsonPath("$.returnTrackingNumber.value").value("MGR-RET-2"))
                 .andExpect(jsonPath("$.returnToken").value("ABC123"));
 
-        verify(port).confirm(new ConfirmReturnRequestCommand(new OperatorId(7L), new TrackingNumber("MGR-RET-1"),
+        verify(port).confirm(new ConfirmReturnRequestCommand(new TenantId(7L), new TrackingNumber("MGR-RET-1"),
                 new ReturnRequestCodeValue("123456"), ReasonCode.DAMAGED));
     }
 
@@ -103,7 +103,7 @@ class ClientReturnRequestControllerTest {
 
         http.perform(post("/public/return-requests/codes/verifications").contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"operatorId":{"value":7},"trackingNumber":{"value":"MGR-RET-1"},"code":"123456"}
+                                {"tenantId":{"value":7},"trackingNumber":{"value":"MGR-RET-1"},"code":"123456"}
                                 """))
                 .andExpect(status().isOk());
 
@@ -117,7 +117,7 @@ class ClientReturnRequestControllerTest {
     void shouldRejectMalformedCodeWith400() throws Exception {
         http.perform(post("/public/return-requests/codes/verifications").contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"operatorId":{"value":7},"trackingNumber":{"value":"MGR-RET-1"},"code":"12ab"}
+                                {"tenantId":{"value":7},"trackingNumber":{"value":"MGR-RET-1"},"code":"12ab"}
                                 """))
                 .andExpect(status().isBadRequest());
 
@@ -130,7 +130,7 @@ class ClientReturnRequestControllerTest {
 
         http.perform(post("/public/return-requests/codes/verifications").contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"operatorId":{"value":7},"trackingNumber":{"value":"MGR-RET-1"},"code":"123456"}
+                                {"tenantId":{"value":7},"trackingNumber":{"value":"MGR-RET-1"},"code":"123456"}
                                 """))
                 .andExpect(status().isGone());
     }

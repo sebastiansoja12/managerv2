@@ -1,7 +1,7 @@
 package com.warehouse.returntoken;
 
 import static com.warehouse.returntoken.ReturnTokenFixture.CODE;
-import static com.warehouse.returntoken.ReturnTokenFixture.OPERATOR_ID;
+import static com.warehouse.returntoken.ReturnTokenFixture.TENANT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.SHIPMENT_ID;
 import static com.warehouse.returntoken.ReturnTokenFixture.USER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,7 +21,7 @@ class ReturnTokenCodeMaskingTest {
 
     @Test
     void shouldNotExposeCodeInVerificationCommand() {
-        final ReturnTokenCodeCommand command = new ReturnTokenCodeCommand(SHIPMENT_ID, CODE, OPERATOR_ID, USER_ID);
+        final ReturnTokenCodeCommand command = new ReturnTokenCodeCommand(SHIPMENT_ID, CODE, TENANT_ID, USER_ID);
 
         assertThat(command.toString()).doesNotContain(CODE.value());
     }

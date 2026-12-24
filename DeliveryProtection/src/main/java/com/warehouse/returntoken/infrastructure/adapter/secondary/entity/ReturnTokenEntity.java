@@ -3,7 +3,7 @@ package com.warehouse.returntoken.infrastructure.adapter.secondary.entity;
 import java.time.Instant;
 
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ReturnTokenId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
@@ -30,8 +30,8 @@ public class ReturnTokenEntity {
     @AttributeOverride(name = "value", column = @Column(name = "department_id"))
     private DepartmentId departmentId;
 
-    @AttributeOverride(name = "value", column = @Column(name = "operator_id"))
-    private OperatorId operatorId;
+    @AttributeOverride(name = "value", column = @Column(name = "tenant_id"))
+    private TenantId tenantId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
@@ -83,7 +83,7 @@ public class ReturnTokenEntity {
         this.tokenDigest = state.tokenDigest();
         this.shipmentId = state.shipmentId();
         this.departmentId = state.departmentId();
-        this.operatorId = state.operatorId();
+        this.tenantId = state.tenantId();
         this.status = state.status();
         this.failedAttempts = state.failedAttempts();
         this.expiresAt = state.expiresAt();
@@ -100,7 +100,7 @@ public class ReturnTokenEntity {
     }
 
     public ReturnTokenState toState() {
-        return new ReturnTokenState(returnTokenId, tokenDigest, shipmentId, departmentId, operatorId, status,
+        return new ReturnTokenState(returnTokenId, tokenDigest, shipmentId, departmentId, tenantId, status,
                 failedAttempts, expiresAt, createdAt, updatedAt, consumedAt, revokedAt, lockedAt, revocationReason,
                 issuedBy, redeemedBy, revokedBy, version);
     }

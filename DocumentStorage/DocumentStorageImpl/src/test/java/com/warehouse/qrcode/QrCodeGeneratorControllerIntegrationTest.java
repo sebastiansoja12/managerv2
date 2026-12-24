@@ -20,7 +20,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.organisationstructure.api.OperatorConfigurationApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDocumentDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentPartyDto;
@@ -47,7 +47,7 @@ public class QrCodeGeneratorControllerIntegrationTest {
     private ShipmentApiService shipmentApiService;
 
     @MockitoBean
-    private OperatorConfigurationApiService operatorConfigurationApiService;
+    private TenantConfigurationApiService tenantConfigurationApiService;
 
     @Test
     void shouldGenerateLabelForShipment() throws Exception {

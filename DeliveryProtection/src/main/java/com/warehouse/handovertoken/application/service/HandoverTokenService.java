@@ -47,7 +47,7 @@ public class HandoverTokenService {
         }
         revokePreviousToken(command);
         final IssuedHandoverToken issuedToken = handoverTokenFactory.create(command.requestId(), command.shipmentId(),
-                command.operatorId(), command.requestedAt());
+                command.tenantId(), command.requestedAt());
         final HandoverToken handoverToken = issuedToken.handoverToken();
         handoverTokenRepository.createOrUpdate(handoverToken);
         domainEventPublisher.publish(new HandoverTokenIssued(handoverToken.snapshot(), command.trackingNumber(),
@@ -56,7 +56,7 @@ public class HandoverTokenService {
 
     @Transactional
     public HandoverTokenVerification redeem(final RedeemHandoverTokenCommand command) {
-        return handoverTokenRepository.findLatestByShipmentId(command.shipmentId(), command.operatorId())
+        return handoverTokenRepository.findLatestByShipmentId(command.shipmentId(), command.tenantId())
                 .filter(handoverToken -> !handoverToken.isRevoked())
                 .map(handoverToken -> redeem(handoverToken, command))
                 .orElse(HandoverTokenVerification.NOT_ISSUED);
@@ -64,13 +64,13 @@ public class HandoverTokenService {
 
     private boolean isObsolete(final IssueHandoverTokenCommand command) {
         return handoverTokenRepository.existsByRequestId(command.requestId())
-                || handoverTokenRepository.existsRequestedAfter(command.shipmentId(), command.operatorId(),
+                || handoverTokenRepository.existsRequestedAfter(command.shipmentId(), command.tenantId(),
                         command.requestedAt())
                 || handoverTokenFactory.isExpired(command.requestedAt());
     }
 
     private void revokePreviousToken(final IssueHandoverTokenCommand command) {
-        handoverTokenRepository.findLatestByShipmentId(command.shipmentId(), command.operatorId())
+        handoverTokenRepository.findLatestByShipmentId(command.shipmentId(), command.tenantId())
                 .ifPresent(previousToken -> {
                     previousToken.revoke(clock.instant(), RevocationReason.REISSUED);
                     handoverTokenRepository.createOrUpdate(previousToken);

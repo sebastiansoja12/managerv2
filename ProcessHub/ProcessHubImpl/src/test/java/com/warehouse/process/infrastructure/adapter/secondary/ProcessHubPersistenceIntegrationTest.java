@@ -42,14 +42,14 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.warehouse.commonassets.context.OperatorContext;
+import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.ProcessStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.BaseRepository;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.process.application.port.primary.query.FindProcessLogsQuery;
 import com.warehouse.process.application.port.primary.query.ProcessLogSortField;
@@ -82,7 +82,7 @@ import jakarta.persistence.EntityManager;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class ProcessHubPersistenceIntegrationTest {
 
-    private static final OperatorId OPERATOR_ID = OperatorId.of(10L);
+    private static final TenantId TENANT_ID = TenantId.of(10L);
 
     @Autowired
     private ProcessRepository processRepository;
@@ -132,7 +132,7 @@ class ProcessHubPersistenceIntegrationTest {
         assertThat(stored.state().version()).isEqualTo(2L);
         final ProcessLogWriteEntity entity = inTransaction(() ->
                 entityManager.find(ProcessLogWriteEntity.class, processLog.processId()));
-        assertThat(entity.operatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(entity.tenantId()).isEqualTo(TENANT_ID);
     }
 
     @Test
@@ -227,9 +227,9 @@ class ProcessHubPersistenceIntegrationTest {
             return found;
         });
         assertThat(entity.getStatus()).isEqualTo(ProcessStatus.FAILURE);
-        assertThat(entity.operatorId()).isEqualTo(OPERATOR_ID);
+        assertThat(entity.tenantId()).isEqualTo(TENANT_ID);
         assertThat(entity.getCommunicationLogs()).hasSize(1)
-                .allSatisfy(log -> assertThat(log.operatorId()).isEqualTo(OPERATOR_ID));
+                .allSatisfy(log -> assertThat(log.tenantId()).isEqualTo(TENANT_ID));
         assertThat(inTransaction(() -> readModelRepository.findModifiedAt(processLog.processId())))
                 .contains(CREATED_AT.plusSeconds(1));
         assertThat(inTransaction(() -> readModelRepository.findModifiedAt(randomProcessId()))).isEmpty();
@@ -292,15 +292,15 @@ class ProcessHubPersistenceIntegrationTest {
     static class Config {
 
         @Bean
-        OperatorContextProvider operatorContextProvider() {
-            return () -> Optional.of(new OperatorDetails(OPERATOR_ID, new UserId(7L), new DepartmentId(1L)));
+        TenantContextProvider tenantContextProvider() {
+            return () -> Optional.of(new TenantDetails(TENANT_ID, new UserId(7L), new DepartmentId(1L)));
         }
 
         @Bean
         ProcessRepository processRepository(final EntityManager entityManager,
-                                            final OperatorContextProvider operatorContextProvider) {
+                                            final TenantContextProvider tenantContextProvider) {
             return new ProcessRepositoryImpl(new BaseRepository<ProcessLogWriteEntity>(entityManager,
-                    operatorContextProvider), new ProcessLogEntityMapper());
+                    tenantContextProvider), new ProcessLogEntityMapper());
         }
 
         @Bean
@@ -310,17 +310,17 @@ class ProcessHubPersistenceIntegrationTest {
 
         @Bean
         InFlightProcessService inFlightProcessService(final ProcessLogStoreService processLogStoreService,
-                                                      final OperatorContextProvider operatorContextProvider) {
+                                                      final TenantContextProvider tenantContextProvider) {
             return new InFlightProcessService(processLogStoreService,
-                    new OperatorContextAdapter(operatorContextProvider, new OperatorContext()), Clock.systemUTC());
+                    new TenantContextAdapter(tenantContextProvider, new TenantContext()), Clock.systemUTC());
         }
 
         @Bean
         ProcessReadModelRepository processReadModelRepository(final EntityManager entityManager,
-                                                              final OperatorContextProvider operatorContextProvider) {
+                                                              final TenantContextProvider tenantContextProvider) {
             return new ProcessReadModelRepositoryImpl(
-                    new BaseRepository<ProcessLogReadEntity>(entityManager, operatorContextProvider),
-                    new BaseRepository<CommunicationLogReadEntity>(entityManager, operatorContextProvider),
+                    new BaseRepository<ProcessLogReadEntity>(entityManager, tenantContextProvider),
+                    new BaseRepository<CommunicationLogReadEntity>(entityManager, tenantContextProvider),
                     new ProcessLogEntityMapper());
         }
     }

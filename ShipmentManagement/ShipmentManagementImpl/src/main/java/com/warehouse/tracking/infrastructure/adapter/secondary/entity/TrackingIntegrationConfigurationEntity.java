@@ -2,7 +2,7 @@ package com.warehouse.tracking.infrastructure.adapter.secondary.entity;
 
 import java.util.UUID;
 
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.tracking.domain.enumeration.TrackingEnvironment;
 import com.warehouse.tracking.domain.enumeration.TrackingProviderId;
 
@@ -15,7 +15,7 @@ import jakarta.persistence.Table;
 
 @Entity(name = "tracking.TrackingIntegrationConfigurationEntity")
 @Table(name = "tracking_integration_configurations")
-public class TrackingIntegrationConfigurationEntity extends BelongsToOperator {
+public class TrackingIntegrationConfigurationEntity extends BelongsToTenant {
 
     @Id
     @Column(name = "tracking_integration_configuration_id", nullable = false)

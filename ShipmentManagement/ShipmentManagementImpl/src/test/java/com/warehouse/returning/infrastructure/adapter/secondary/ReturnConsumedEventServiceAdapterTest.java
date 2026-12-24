@@ -21,7 +21,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.returning.domain.vo.ReturnPackageId;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnConsumedEventEntity;
 import com.warehouse.returning.infrastructure.adapter.secondary.entity.ReturnProcessingStateEntity;
@@ -33,9 +33,9 @@ class ReturnConsumedEventServiceAdapterTest {
     private static final Instant NOW = Instant.parse("2026-12-09T10:00:00Z");
 
     @Mock
-    private OperatorFilteredRepository<ReturnProcessingStateEntity> states;
+    private TenantFilteredRepository<ReturnProcessingStateEntity> states;
     @Mock
-    private OperatorFilteredRepository<ReturnConsumedEventEntity> consumedEvents;
+    private TenantFilteredRepository<ReturnConsumedEventEntity> consumedEvents;
     @Mock(answer = Answers.RETURNS_SELF)
     private Criteria<ReturnProcessingStateEntity> stateCriteria;
     @Mock(answer = Answers.RETURNS_SELF)

@@ -6,7 +6,7 @@ import java.util.List;
 
 public final class PlatformOwnerPaths {
 
-    private static final List<String> PATHS = List.of("/platform", "/operators", "/admin/async-jobs");
+    private static final List<String> PATHS = List.of("/platform", "/tenants", "/admin/async-jobs");
 
     private PlatformOwnerPaths() {
     }

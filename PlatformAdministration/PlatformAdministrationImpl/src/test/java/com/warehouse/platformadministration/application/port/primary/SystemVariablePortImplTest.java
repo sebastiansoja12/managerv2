@@ -1,6 +1,6 @@
 package com.warehouse.platformadministration.application.port.primary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PlatformOwnerId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.eventoutbox.system.SystemVariableKey;
@@ -136,7 +136,7 @@ class SystemVariablePortImplTest {
 
     private void actingAs(final boolean impersonation) {
         when(platformActorServicePort.currentActor()).thenReturn(Optional.of(impersonation
-                ? new PlatformActor(new PlatformOwnerId(1L), "owner", true, new UserId(5L), OperatorId.of(20L))
+                ? new PlatformActor(new PlatformOwnerId(1L), "owner", true, new UserId(5L), TenantId.of(20L))
                 : new PlatformActor(new PlatformOwnerId(1L), "owner", false, null, null)));
     }
 }

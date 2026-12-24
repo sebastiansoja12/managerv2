@@ -1,10 +1,10 @@
 package com.warehouse.supplier.api;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 public interface SupplierValidityApiService {
 
-    int invalidateDriverLicenses(final OperatorId operatorId);
+    int invalidateDriverLicenses(final TenantId tenantId);
 
-    int invalidateDangerousGoodCertifications(final OperatorId operatorId);
+    int invalidateDangerousGoodCertifications(final TenantId tenantId);
 }

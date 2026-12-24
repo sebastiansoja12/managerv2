@@ -7,18 +7,18 @@ import com.warehouse.billing.customer.infrastructure.adapter.secondary.mapper.Bi
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.TaxId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.util.List;
 import java.util.Optional;
 
 public class BillingCustomerRepositoryImpl implements BillingCustomerRepository {
 
-    private final OperatorFilteredRepository<BillingCustomerEntity> repository;
+    private final TenantFilteredRepository<BillingCustomerEntity> repository;
 
     private final BillingCustomerPersistenceMapper persistenceMapper;
 
-    public BillingCustomerRepositoryImpl(final OperatorFilteredRepository<BillingCustomerEntity> repository,
+    public BillingCustomerRepositoryImpl(final TenantFilteredRepository<BillingCustomerEntity> repository,
                                          final BillingCustomerPersistenceMapper persistenceMapper) {
         this.repository = repository;
         this.persistenceMapper = persistenceMapper;

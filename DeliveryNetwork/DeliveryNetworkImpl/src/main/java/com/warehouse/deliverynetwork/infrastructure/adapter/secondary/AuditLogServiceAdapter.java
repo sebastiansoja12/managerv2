@@ -23,7 +23,7 @@ public class AuditLogServiceAdapter implements AuditLogServicePort {
     public void record(final DeliveryNetworkAuditLog deliveryNetworkAuditLog) {
         this.integrationEventPublisher.publish(new AuditLogEntryIntegrationEvent(new AuditLogEntryData(
                 AuditLogResourceTypeDto.DELIVERY_NETWORK,
-                AuditLogResourceIdDto.of(deliveryNetworkAuditLog.operatorId().getValue()),
+                AuditLogResourceIdDto.of(deliveryNetworkAuditLog.tenantId().getValue()),
                 deliveryNetworkAuditLog.type().name(),
                 deliveryNetworkAuditLog.changes().stream()
                         .map(change -> new AuditLogChangeDto(change.field(), change.previousValue(),

@@ -9,7 +9,7 @@ public record MaintenanceMode(boolean enabled, String message, String updatedBy,
 
     private static final List<String> ALWAYS_AVAILABLE_PATHS = List.of(
             "/platform",
-            "/operators",
+            "/tenants",
             "/maintenance",
             "/auth/csrf",
             "/auth/logout"

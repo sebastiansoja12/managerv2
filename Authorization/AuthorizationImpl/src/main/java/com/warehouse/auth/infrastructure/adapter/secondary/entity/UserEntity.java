@@ -3,7 +3,7 @@ package com.warehouse.auth.infrastructure.adapter.secondary.entity;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "users")
-public class UserEntity extends BelongsToOperator implements UserDetails {
+public class UserEntity extends BelongsToTenant implements UserDetails {
 
     @Id
     @Column(name = "user_id", unique = true, nullable = false)
@@ -190,7 +190,7 @@ public class UserEntity extends BelongsToOperator implements UserDetails {
         ROLE_SUPPLIER_CREATE("supplier:create"),
         ROLE_SUPPLIER_DELETE("supplier:delete"),
 
-        ROLE_OPERATOR_CREATE("operator:create");
+        ROLE_TENANT_CREATE("tenant:create");
 
         private final String permission;
 

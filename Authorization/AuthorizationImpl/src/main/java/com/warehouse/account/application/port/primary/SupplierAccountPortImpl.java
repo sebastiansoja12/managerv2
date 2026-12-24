@@ -96,7 +96,7 @@ public class SupplierAccountPortImpl implements SupplierAccountPort {
     public void acceptInvitation(final AcceptUserInvitationCommand command) {
         final UserInvitation invitation = findInvitation(command.token());
         invitation.accept(command.password(), this.clock.instant());
-        this.userAccountServicePort.changePassword(invitation.getOperatorId(), invitation.getUserId(),
+        this.userAccountServicePort.changePassword(invitation.getTenantId(), invitation.getUserId(),
                 command.password());
         this.userInvitationRepository.save(invitation);
     }

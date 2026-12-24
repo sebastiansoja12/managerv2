@@ -1,7 +1,7 @@
 package com.warehouse.auditlog.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.auditlog.domain.enumeration.AuditLogResourceType;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -23,7 +23,7 @@ import java.util.UUID;
 
 @Entity(name = "auditLog.AuditLogEntryEntity")
 @Table(name = "audit_log_entry")
-public class AuditLogEntryEntity extends BelongsToOperator {
+public class AuditLogEntryEntity extends BelongsToTenant {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

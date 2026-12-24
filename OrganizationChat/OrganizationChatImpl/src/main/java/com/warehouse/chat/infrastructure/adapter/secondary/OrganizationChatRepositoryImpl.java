@@ -9,7 +9,7 @@ import com.warehouse.chat.domain.vo.DirectChatParticipants;
 import com.warehouse.chat.infrastructure.adapter.secondary.mapper.ChatPersistenceMapper;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.Criteria;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,15 +17,15 @@ import java.util.UUID;
 
 public class OrganizationChatRepositoryImpl implements OrganizationChatRepository {
 
-    private final OperatorFilteredRepository<ChatConversationEntity> conversationRepository;
-    private final OperatorFilteredRepository<ChatParticipantEntity> participantRepository;
-    private final OperatorFilteredRepository<ChatMessageEntity> messageRepository;
+    private final TenantFilteredRepository<ChatConversationEntity> conversationRepository;
+    private final TenantFilteredRepository<ChatParticipantEntity> participantRepository;
+    private final TenantFilteredRepository<ChatMessageEntity> messageRepository;
     private final ChatPersistenceMapper mapper;
 
     public OrganizationChatRepositoryImpl(
-            final OperatorFilteredRepository<ChatConversationEntity> conversationRepository,
-            final OperatorFilteredRepository<ChatParticipantEntity> participantRepository,
-            final OperatorFilteredRepository<ChatMessageEntity> messageRepository,
+            final TenantFilteredRepository<ChatConversationEntity> conversationRepository,
+            final TenantFilteredRepository<ChatParticipantEntity> participantRepository,
+            final TenantFilteredRepository<ChatMessageEntity> messageRepository,
             final ChatPersistenceMapper mapper) {
         this.conversationRepository = conversationRepository;
         this.participantRepository = participantRepository;

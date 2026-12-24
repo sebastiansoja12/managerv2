@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.announcement.infrastructure.adapter.primary.mapper;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.announcement.application.port.primary.result.AnnouncementResult;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementStatus;
@@ -34,7 +34,7 @@ class AnnouncementMapperTest {
         final PlatformAnnouncementResponse response = AnnouncementResponseMapper.toPlatformResponse(announcement());
 
         assertThat(response.status()).isEqualTo("ACTIVE");
-        assertThat(response.targetOperatorIds()).containsExactly(20L);
+        assertThat(response.targetTenantIds()).containsExactly(20L);
         assertThat(response.targetRoles()).containsExactly("ADMIN");
         assertThat(response.createdBy()).isEqualTo("owner");
     }
@@ -47,9 +47,9 @@ class AnnouncementMapperTest {
                 "Treść", " critical ", null, null, List.of(20L), List.of("ADMIN")));
 
         assertThat(defaultDraft.severity()).isEqualTo(AnnouncementSeverity.INFO);
-        assertThat(defaultDraft.targetOperatorIds()).isNull();
+        assertThat(defaultDraft.targetTenantIds()).isNull();
         assertThat(criticalDraft.severity()).isEqualTo(AnnouncementSeverity.CRITICAL);
-        assertThat(criticalDraft.targetOperatorIds()).containsExactly(OperatorId.of(20L));
+        assertThat(criticalDraft.targetTenantIds()).containsExactly(TenantId.of(20L));
     }
 
     @Test
@@ -61,7 +61,7 @@ class AnnouncementMapperTest {
 
     private AnnouncementResult announcement() {
         return new AnnouncementResult(AnnouncementId.of(1L), "Przestój", "Planowany przestój",
-                AnnouncementSeverity.WARNING, AnnouncementStatus.ACTIVE, null, null, Set.of(OperatorId.of(20L)),
+                AnnouncementSeverity.WARNING, AnnouncementStatus.ACTIVE, null, null, Set.of(TenantId.of(20L)),
                 Set.of("ADMIN"), "owner", NOW, NOW);
     }
 }

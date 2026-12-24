@@ -3,7 +3,7 @@ package com.warehouse.returning.infrastructure.adapter.secondary.entity;
 import java.time.Instant;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.returning.domain.vo.ReturnRequestCodeId;
 import com.warehouse.returning.domain.vo.ReturnRequestCodeState;
 import com.warehouse.returning.domain.vo.ReturnRequestCodeValue;
@@ -17,7 +17,7 @@ import jakarta.persistence.Table;
 
 @Entity(name = "returning.ReturnRequestCodeEntity")
 @Table(name = "return_request_code")
-public class ReturnRequestCodeEntity extends BelongsToOperator {
+public class ReturnRequestCodeEntity extends BelongsToTenant {
 
     @EmbeddedId
     private ReturnRequestCodeId returnRequestCodeId;
@@ -56,11 +56,11 @@ public class ReturnRequestCodeEntity extends BelongsToOperator {
         this.expiresAt = state.expiresAt();
         this.failedAttempts = state.failedAttempts();
         this.usedAt = state.usedAt();
-        assignOperator(state.operatorId());
+        assignTenant(state.tenantId());
     }
 
     public ReturnRequestCodeState toState() {
-        return new ReturnRequestCodeState(returnRequestCodeId, shipmentId, operatorId(),
+        return new ReturnRequestCodeState(returnRequestCodeId, shipmentId, tenantId(),
                 new ReturnRequestCodeValue(code), email, createdAt, expiresAt, failedAttempts, usedAt);
     }
 }

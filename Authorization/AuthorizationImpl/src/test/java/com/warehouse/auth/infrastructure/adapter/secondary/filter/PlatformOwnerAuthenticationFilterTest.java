@@ -51,8 +51,8 @@ class PlatformOwnerAuthenticationFilterTest {
     }
 
     @Test
-    void shouldAuthenticatePlatformOwnerOnOperatorPanelPath() throws Exception {
-        final Authentication authentication = filter(request("GET", "/operators/1/users", true, true));
+    void shouldAuthenticatePlatformOwnerOnTenantPanelPath() throws Exception {
+        final Authentication authentication = filter(request("GET", "/tenants/1/users", true, true));
 
         assertThat(authentication).isNotNull();
         assertThat(authentication.getPrincipal()).isEqualTo(new PlatformOwnerId(3L));
@@ -62,7 +62,7 @@ class PlatformOwnerAuthenticationFilterTest {
 
     @Test
     void shouldExposePlatformOwnerUsernameInRequest() throws Exception {
-        final MockHttpServletRequest request = request("GET", "/operators/1/users", true, true);
+        final MockHttpServletRequest request = request("GET", "/tenants/1/users", true, true);
 
         filter(request);
 
@@ -96,7 +96,7 @@ class PlatformOwnerAuthenticationFilterTest {
     void shouldNotAuthenticateWhenTokenIsInvalid() throws Exception {
         when(platformOwnerAuthenticationPort.authenticate(anyString())).thenThrow(new IllegalArgumentException("invalid"));
 
-        final Authentication authentication = filter(request("GET", "/operators", true, false));
+        final Authentication authentication = filter(request("GET", "/tenants", true, false));
 
         assertThat(authentication).isNull();
     }

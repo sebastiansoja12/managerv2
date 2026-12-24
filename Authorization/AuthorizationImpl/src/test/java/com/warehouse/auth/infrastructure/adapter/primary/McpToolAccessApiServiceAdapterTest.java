@@ -28,13 +28,13 @@ class McpToolAccessApiServiceAdapterTest {
     @Test
     void shouldExposeOnlyToolsAllowedByRoleAndModulePolicy() throws Exception {
         when(currentUser.getCurrentUser()).thenReturn(McpAccessFixture.user(McpKeyFixture.OWNER_ID,
-                OrganizationUser.Role.USER, McpKeyFixture.OPERATOR_ID, new DepartmentId(1L)));
+                OrganizationUser.Role.USER, McpKeyFixture.TENANT_ID, new DepartmentId(1L)));
         when(access.findForUser(McpKeyFixture.OWNER_ID)).thenReturn(McpAccessPolicy.unrestricted());
 
         assertThat(adapter.allowedTools(rules())).containsExactly("read");
 
         when(currentUser.getCurrentUser()).thenReturn(McpAccessFixture.user(McpKeyFixture.OWNER_ID,
-                OrganizationUser.Role.ADMIN, McpKeyFixture.OPERATOR_ID, new DepartmentId(1L)));
+                OrganizationUser.Role.ADMIN, McpKeyFixture.TENANT_ID, new DepartmentId(1L)));
         when(access.findForUser(McpKeyFixture.OWNER_ID)).thenReturn(new McpAccessPolicy(true,
                 Map.of(McpModule.SHIPMENTS, McpModuleAccess.READ)));
 
@@ -44,7 +44,7 @@ class McpToolAccessApiServiceAdapterTest {
     @Test
     void shouldExposeNoToolsWhenMcpIsDisabled() throws Exception {
         when(currentUser.getCurrentUser()).thenReturn(McpAccessFixture.user(McpKeyFixture.OWNER_ID,
-                OrganizationUser.Role.SUPERADMIN, McpKeyFixture.OPERATOR_ID, new DepartmentId(1L)));
+                OrganizationUser.Role.SUPERADMIN, McpKeyFixture.TENANT_ID, new DepartmentId(1L)));
         when(access.findForUser(McpKeyFixture.OWNER_ID)).thenReturn(new McpAccessPolicy(false,
                 McpAccessPolicy.unrestricted().modules()));
 

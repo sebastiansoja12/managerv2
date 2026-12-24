@@ -1,33 +1,33 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
-import com.warehouse.platformadministration.application.port.secondary.OperatorJobServicePort;
-import com.warehouse.platformadministration.domain.enumeration.OperatorJobType;
-import com.warehouse.platformadministration.domain.vo.OperatorJobRun;
-import com.warehouse.platformadministration.domain.vo.OperatorScope;
+import com.warehouse.platformadministration.application.port.secondary.TenantJobServicePort;
+import com.warehouse.platformadministration.domain.enumeration.TenantJobType;
+import com.warehouse.platformadministration.domain.vo.TenantJobRun;
+import com.warehouse.platformadministration.domain.vo.TenantScope;
 
-public class InactiveDepartmentArchiveJobServiceAdapter implements OperatorJobServicePort {
+public class InactiveDepartmentArchiveJobServiceAdapter implements TenantJobServicePort {
 
     private final DepartmentApiService departmentApiService;
 
-    private final OperatorScopeExecutor operatorScopeExecutor;
+    private final TenantScopeExecutor tenantScopeExecutor;
 
     public InactiveDepartmentArchiveJobServiceAdapter(final DepartmentApiService departmentApiService,
-                                                      final OperatorScopeExecutor operatorScopeExecutor) {
+                                                      final TenantScopeExecutor tenantScopeExecutor) {
         this.departmentApiService = departmentApiService;
-        this.operatorScopeExecutor = operatorScopeExecutor;
+        this.tenantScopeExecutor = tenantScopeExecutor;
     }
 
     @Override
-    public OperatorJobType jobType() {
-        return OperatorJobType.INACTIVE_DEPARTMENT_ARCHIVE;
+    public TenantJobType jobType() {
+        return TenantJobType.INACTIVE_DEPARTMENT_ARCHIVE;
     }
 
     @Override
-    public OperatorJobRun run(final OperatorId operatorId) {
-        final int archived = operatorScopeExecutor.execute(new OperatorScope(operatorId, null),
+    public TenantJobRun run(final TenantId tenantId) {
+        final int archived = tenantScopeExecutor.execute(new TenantScope(tenantId, null),
                 departmentApiService::archiveInactiveDepartments);
-        return new OperatorJobRun(jobType(), false, archived, null);
+        return new TenantJobRun(jobType(), false, archived, null);
     }
 }

@@ -5,8 +5,8 @@ import com.warehouse.commonassets.enumeration.ServiceType;
 import com.warehouse.commonassets.exception.ProcessFailureDetails;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
-import com.warehouse.commonassets.repository.OperatorDetails;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.deliverymissed.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.api.SupplierConfigurationRequestDto;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.exception.SupplierConfigurationNotFoundException;
@@ -24,26 +24,26 @@ public class SupplierConfigurationServiceAdapter implements SupplierConfiguratio
 
     private final SupplierConfigurationApiService supplierConfigurationApiService;
 
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     private final ProcessHubEventPublisher processHubEventPublisher;
 
     private final ObjectConvertToStringService objectConvertToStringService;
 
     public SupplierConfigurationServiceAdapter(final SupplierConfigurationApiService supplierConfigurationApiService,
-                                               final OperatorContextProvider operatorContextProvider,
+                                               final TenantContextProvider tenantContextProvider,
                                                final ProcessHubEventPublisher processHubEventPublisher,
                                                final ObjectConvertToStringService objectConvertToStringService) {
         this.supplierConfigurationApiService = supplierConfigurationApiService;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
         this.processHubEventPublisher = processHubEventPublisher;
         this.objectConvertToStringService = objectConvertToStringService;
     }
 
     @Override
     public int getMaxDeliveryAttempts(final ProcessId processId, final ProcessType processType) {
-        return operatorContextProvider.currentContext()
-                .map(OperatorDetails::userId)
+        return tenantContextProvider.currentContext()
+                .map(TenantDetails::userId)
                 .flatMap(userId -> findConfiguration(processId, processType, userId))
                 .map(SupplierConfigurationDto::maxDeliveryAttempts)
                 .orElseThrow(() -> new SupplierConfigurationNotFoundException(ProcessFailureDetails.now(processId,

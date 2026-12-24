@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -48,7 +48,7 @@ public interface ShipmentApiService {
 
     Optional<ShipmentRerouteDetailsDto> getShipmentForReroute(final TrackingNumber trackingNumber);
 
-    Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final OperatorId operatorId,
+    Optional<ShipmentReturnRequestDetailsDto> findShipmentForReturnRequest(final TenantId tenantId,
                                                                            final TrackingNumber trackingNumber);
 
     Optional<ShipmentPaymentReferenceDto> findPaymentReference(final TrackingNumber trackingNumber);

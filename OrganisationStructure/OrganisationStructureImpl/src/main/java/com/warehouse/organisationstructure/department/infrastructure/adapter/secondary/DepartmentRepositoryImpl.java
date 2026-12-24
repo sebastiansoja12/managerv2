@@ -3,7 +3,7 @@ package com.warehouse.organisationstructure.department.infrastructure.adapter.se
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.organisationstructure.department.domain.model.Department;
 import com.warehouse.organisationstructure.department.application.port.secondary.DepartmentReadRepository;
 import com.warehouse.organisationstructure.department.application.port.secondary.DepartmentRepository;
@@ -22,11 +22,11 @@ public class DepartmentRepositoryImpl implements DepartmentRepository {
             DepartmentEntity.Status.DELETED
     );
 
-    private final OperatorFilteredRepository<DepartmentEntity> repository;
+    private final TenantFilteredRepository<DepartmentEntity> repository;
 
     private final DepartmentReadRepository<DepartmentReadEntity> readRepository;
 
-    public DepartmentRepositoryImpl(final OperatorFilteredRepository<DepartmentEntity> repository,
+    public DepartmentRepositoryImpl(final TenantFilteredRepository<DepartmentEntity> repository,
                                     final DepartmentReadRepository<DepartmentReadEntity> readRepository) {
         this.repository = repository;
         this.readRepository = readRepository;

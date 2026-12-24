@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.Optional;
 
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.handovertoken.application.port.secondary.HandoverTokenRepository;
 import com.warehouse.handovertoken.domain.model.HandoverToken;
@@ -28,14 +28,14 @@ public class HandoverTokenRepositoryImpl implements HandoverTokenRepository {
     }
 
     @Override
-    public boolean existsRequestedAfter(final ShipmentId shipmentId, final OperatorId operatorId,
+    public boolean existsRequestedAfter(final ShipmentId shipmentId, final TenantId tenantId,
                                         final Instant requestedAt) {
-        return repository.existsByShipmentIdAndOperatorIdAndRequestedAtAfter(shipmentId, operatorId, requestedAt);
+        return repository.existsByShipmentIdAndTenantIdAndRequestedAtAfter(shipmentId, tenantId, requestedAt);
     }
 
     @Override
-    public Optional<HandoverToken> findLatestByShipmentId(final ShipmentId shipmentId, final OperatorId operatorId) {
-        return repository.findFirstByShipmentIdAndOperatorIdOrderByRequestedAtDesc(shipmentId, operatorId)
+    public Optional<HandoverToken> findLatestByShipmentId(final ShipmentId shipmentId, final TenantId tenantId) {
+        return repository.findFirstByShipmentIdAndTenantIdOrderByRequestedAtDesc(shipmentId, tenantId)
                 .map(mapper::toDomain);
     }
 

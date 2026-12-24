@@ -57,7 +57,7 @@ class OwnershipReassignmentTest {
 
     private OwnershipProfile ownership() {
         return new OwnershipProfile(Instant.parse("2026-01-01T00:00:00Z"), "COURIER", DeviceAccessFixture.DEPARTMENT_CODE,
-                null, null, null, DeviceAccessFixture.OWNER_ID, null, DeviceAccessFixture.OPERATOR_ID,
+                null, null, null, DeviceAccessFixture.OWNER_ID, null, DeviceAccessFixture.TENANT_ID,
                 DeviceAssignmentMode.PERSONAL);
     }
 }

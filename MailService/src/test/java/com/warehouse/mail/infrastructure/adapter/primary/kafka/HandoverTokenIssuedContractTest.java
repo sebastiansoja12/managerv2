@@ -13,7 +13,7 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.kafka.support.converter.ConversionException;
 import org.springframework.kafka.support.converter.RecordMessageConverter;
 
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.kafka.infrastructure.config.KafkaConfiguration;
@@ -27,7 +27,7 @@ class HandoverTokenIssuedContractTest {
 
     private static final String PAYLOAD_WRITTEN_BY_DELIVERY_PROTECTION = """
             {"eventId":"0a7f8116-4453-4900-83b7-912a2d333e6b","shipmentId":{"value":1},
-            "trackingNumber":{"value":"TRK-1"},"operatorId":{"value":7},"code":"571964",
+            "trackingNumber":{"value":"TRK-1"},"tenantId":{"value":7},"code":"571964",
             "recipientEmail":"recipient@example.com","recipientFirstName":"Anna","recipientCountryCode":"PL",
             "expiresAt":"2026-12-14T10:00:00Z","occurredAt":"2026-12-13T20:38:06.476691Z",
             "eventType":"handover-token.issued","version":1}
@@ -41,7 +41,7 @@ class HandoverTokenIssuedContractTest {
                 "com.warehouse.handovertoken.application.event.HandoverTokenIssuedIntegrationEvent");
         header(record, "eventVersion", "1");
         header(record, "ce_type", "handover-token.issued");
-        header(record, "operatorId", "7");
+        header(record, "tenantId", "7");
 
         final Object payload = converter().toMessage(record, null, null, HandoverTokenIssuedIntegrationEvent.class)
                 .getPayload();
@@ -50,7 +50,7 @@ class HandoverTokenIssuedContractTest {
         final HandoverTokenIssuedIntegrationEvent event = (HandoverTokenIssuedIntegrationEvent) payload;
         assertThat(event.shipmentId()).isEqualTo(new ShipmentId(1L));
         assertThat(event.trackingNumber()).isEqualTo(new TrackingNumber("TRK-1"));
-        assertThat(event.operatorId()).isEqualTo(new OperatorId(7L));
+        assertThat(event.tenantId()).isEqualTo(new TenantId(7L));
         assertThat(event.code()).isEqualTo("571964");
         assertThat(event.recipientEmail()).isEqualTo("recipient@example.com");
         assertThat(event.recipientFirstName()).isEqualTo("Anna");

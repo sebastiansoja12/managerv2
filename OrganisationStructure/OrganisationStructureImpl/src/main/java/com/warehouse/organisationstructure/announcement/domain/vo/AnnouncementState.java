@@ -1,7 +1,7 @@
 package com.warehouse.organisationstructure.announcement.domain.vo;
 
 import com.warehouse.commonassets.identificator.AnnouncementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.organisationstructure.announcement.domain.enumeration.AnnouncementSeverity;
 
 import java.time.Instant;
@@ -13,7 +13,7 @@ public record AnnouncementState(AnnouncementId announcementId,
                                 AnnouncementSeverity severity,
                                 Instant validFrom,
                                 Instant validTo,
-                                Set<OperatorId> targetOperatorIds,
+                                Set<TenantId> targetTenantIds,
                                 Set<String> targetRoles,
                                 String createdBy,
                                 Instant createdAt,

@@ -4,7 +4,7 @@ import com.warehouse.chat.api.identificator.ChatConversationId;
 import com.warehouse.chat.api.identificator.ChatMessageId;
 import com.warehouse.chat.api.identificator.ChatParticipantId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -20,10 +20,10 @@ import java.time.Instant;
         name = "chat_participants",
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_chat_participant",
-                columnNames = {"operator_id", "conversation_id", "user_id"}
+                columnNames = {"tenant_id", "conversation_id", "user_id"}
         )
 )
-public class ChatParticipantEntity extends BelongsToOperator {
+public class ChatParticipantEntity extends BelongsToTenant {
 
     @Id
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false))

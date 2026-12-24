@@ -12,7 +12,7 @@ import com.warehouse.auditlog.domain.vo.AuditLogEventId;
 import com.warehouse.auditlog.domain.vo.AuditLogResource;
 import com.warehouse.auditlog.domain.vo.AuditLogResourceId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.Username;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,7 +43,7 @@ class AuditLogPortImplTest {
     private static final AuditLogResource SHIPMENT = new AuditLogResource(AuditLogResourceType.SHIPMENT,
             new AuditLogResourceId("42"));
 
-    private static final AuditLogActor ACTOR = new AuditLogActor(OperatorId.of(1L), new DepartmentId(2L),
+    private static final AuditLogActor ACTOR = new AuditLogActor(TenantId.of(1L), new DepartmentId(2L),
             new UserId(3L), new Username("jan.kowalski"));
 
     @Mock
@@ -88,7 +88,7 @@ class AuditLogPortImplTest {
     }
 
     @Test
-    void shouldNotRecordWhenOperatorContextIsMissing() {
+    void shouldNotRecordWhenTenantContextIsMissing() {
         when(auditLogEntryRepository.exists(EVENT_ID)).thenReturn(false);
         when(auditLogActorServicePort.currentActor()).thenReturn(Optional.empty());
 

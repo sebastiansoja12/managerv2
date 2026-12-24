@@ -18,11 +18,11 @@ public class DeliveryProtectionIntegrationEventContext implements IntegrationEve
     public Map<String, String> attributes(final IntegrationEvent event) {
         final Map<String, String> attributes = new LinkedHashMap<>();
         if (event instanceof final ReturnTokenIntegrationEvent returnTokenEvent) {
-            attributes.put(KafkaEventHeaders.OPERATOR_ID, String.valueOf(returnTokenEvent.operatorId().value()));
+            attributes.put(KafkaEventHeaders.TENANT_ID, String.valueOf(returnTokenEvent.tenantId().value()));
             attributes.put(KafkaEventHeaders.DEPARTMENT_ID, String.valueOf(returnTokenEvent.departmentId().value()));
         }
         if (event instanceof final HandoverTokenIssuedIntegrationEvent handoverTokenEvent) {
-            attributes.put(KafkaEventHeaders.OPERATOR_ID, String.valueOf(handoverTokenEvent.operatorId().value()));
+            attributes.put(KafkaEventHeaders.TENANT_ID, String.valueOf(handoverTokenEvent.tenantId().value()));
         }
         return attributes;
     }

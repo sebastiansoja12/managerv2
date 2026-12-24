@@ -40,7 +40,7 @@ import org.springframework.web.method.support.ModelAndViewContainer;
 import com.warehouse.deliveryprotection.identificator.DepartmentId;
 import com.warehouse.deliveryprotection.identificator.HandoverTokenId;
 import com.warehouse.deliveryprotection.identificator.HandoverTokenRequestId;
-import com.warehouse.deliveryprotection.identificator.OperatorId;
+import com.warehouse.deliveryprotection.identificator.TenantId;
 import com.warehouse.deliveryprotection.identificator.ShipmentId;
 import com.warehouse.deliveryprotection.identificator.UserId;
 import com.warehouse.handovertoken.application.port.primary.HandoverTokenPort;
@@ -61,8 +61,8 @@ import com.warehouse.security.domain.vo.UserContext;
 class HandoverTokenRedeemIntegrationTest {
 
     private static final ShipmentId SHIPMENT_ID = new ShipmentId(7L);
-    private static final OperatorId OPERATOR_ID = new OperatorId(3L);
-    private static final UserContext USER_CONTEXT = new UserContext(new UserId(11L), OPERATOR_ID,
+    private static final TenantId TENANT_ID = new TenantId(3L);
+    private static final UserContext USER_CONTEXT = new UserContext(new UserId(11L), TENANT_ID,
             new DepartmentId(5L));
     private static final HandoverTokenCode CODE = new HandoverTokenCode("482913");
     private static final String REDEEM_URL = "/handover-tokens/redeem";
@@ -84,15 +84,15 @@ class HandoverTokenRedeemIntegrationTest {
         }
 
         @Override
-        public boolean existsRequestedAfter(final ShipmentId shipmentId, final OperatorId operatorId,
+        public boolean existsRequestedAfter(final ShipmentId shipmentId, final TenantId tenantId,
                                             final Instant requestedAt) {
             return false;
         }
 
         @Override
         public Optional<HandoverToken> findLatestByShipmentId(final ShipmentId shipmentId,
-                                                                        final OperatorId operatorId) {
-            final Optional<HandoverToken> found = delegate.findLatestByShipmentId(shipmentId, operatorId);
+                                                                        final TenantId tenantId) {
+            final Optional<HandoverToken> found = delegate.findLatestByShipmentId(shipmentId, tenantId);
             afterFind.run();
             return found;
         }
@@ -167,7 +167,7 @@ class HandoverTokenRedeemIntegrationTest {
         };
         final Instant now = Instant.now();
         handoverTokens.saveAndFlush(new HandoverTokenEntity(new HandoverTokenState(new HandoverTokenId(1L),
-                new HandoverTokenRequestId(UUID.randomUUID()), SHIPMENT_ID, OPERATOR_ID,
+                new HandoverTokenRequestId(UUID.randomUUID()), SHIPMENT_ID, TENANT_ID,
                 codeHasher.hash(SHIPMENT_ID, CODE), HandoverTokenStatus.ISSUED, 0, now, now.plus(Duration.ofHours(1)),
                 now, now, null, null, null, null, null, null)));
     }

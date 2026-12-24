@@ -1,9 +1,9 @@
 package com.warehouse.chat.infrastructure.adapter.secondary;
 
 import com.warehouse.chat.api.identificator.ChatConversationId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -19,10 +19,10 @@ import java.time.Instant;
         name = "chat_conversations",
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_chat_direct_conversation",
-                columnNames = {"operator_id", "first_user_id", "second_user_id"}
+                columnNames = {"tenant_id", "first_user_id", "second_user_id"}
         )
 )
-public class ChatConversationEntity extends BelongsToOperator {
+public class ChatConversationEntity extends BelongsToTenant {
 
     @Id
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false))
@@ -46,12 +46,12 @@ public class ChatConversationEntity extends BelongsToOperator {
     }
 
     public ChatConversationEntity(final ChatConversationId id,
-                                  final OperatorId operatorId,
+                                  final TenantId tenantId,
                                   final UserId firstUserId,
                                   final UserId secondUserId,
                                   final Instant createdAt, final Instant lastMessageAt) {
         this.id = id;
-        assignOperator(operatorId);
+        assignTenant(tenantId);
         this.firstUserId = firstUserId;
         this.secondUserId = secondUserId;
         this.createdAt = createdAt;
@@ -62,8 +62,8 @@ public class ChatConversationEntity extends BelongsToOperator {
         return id;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId();
+    public TenantId getTenantId() {
+        return tenantId();
     }
 
     public UserId getFirstUserId() {

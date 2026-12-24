@@ -10,7 +10,7 @@ import com.warehouse.commonassets.enumeration.AccountLevel;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.McpKeyId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.model.BelongsToOperator;
+import com.warehouse.commonassets.model.BelongsToTenant;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.Instant;
@@ -22,7 +22,7 @@ import com.warehouse.auth.domain.vo.FullNameChangeCommand;
 import com.warehouse.auth.domain.vo.UpdateUserCommand;
 
 
-public abstract class OrganizationUser extends BelongsToOperator implements Account {
+public abstract class OrganizationUser extends BelongsToTenant implements Account {
 
     private UserId userId;
 
@@ -91,7 +91,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         user.initial = state.initial();
         user.createdAt = state.createdAt();
         user.updatedAt = state.updatedAt();
-        user.assignOperator(state.operatorId());
+        user.assignTenant(state.tenantId());
         return user;
     }
 
@@ -174,7 +174,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
     }
 
     @Override
-    public boolean canAccessOperatorPanel() {
+    public boolean canAccessTenantPanel() {
         return false;
     }
 
@@ -184,7 +184,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
     }
 
     public boolean canManage(final OrganizationUser user) {
-        return Objects.equals(operatorId(), user.operatorId())
+        return Objects.equals(tenantId(), user.tenantId())
                 && canAccessDepartment(user.getDepartmentId())
                 && canGrant(user.getLevel());
     }
@@ -267,8 +267,8 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         return updatedAt;
     }
 
-    public Long getOperatorIdValue() {
-        return this.operatorId().getValue();
+    public Long getTenantIdValue() {
+        return this.tenantId().getValue();
     }
 
     public Set<RolePermission> getPermissions() {
@@ -373,7 +373,7 @@ public abstract class OrganizationUser extends BelongsToOperator implements Acco
         this.initial = source.initial;
         this.createdAt = source.createdAt;
         this.updatedAt = source.updatedAt;
-        assignOperator(source.operatorId());
+        assignTenant(source.tenantId());
     }
 
     private void replacePermissions(final Set<RolePermission> rolePermissions) {

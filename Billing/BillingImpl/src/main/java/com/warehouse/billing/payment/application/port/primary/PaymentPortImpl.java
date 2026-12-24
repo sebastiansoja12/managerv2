@@ -10,7 +10,7 @@ import com.warehouse.billing.payment.application.port.primary.command.RecordManu
 import com.warehouse.billing.payment.application.port.primary.result.CheckoutView;
 import com.warehouse.billing.payment.application.port.primary.result.PaymentPage;
 import com.warehouse.billing.payment.application.port.secondary.PaymentActorServicePort;
-import com.warehouse.billing.payment.application.port.secondary.PaymentOperatorContextServicePort;
+import com.warehouse.billing.payment.application.port.secondary.PaymentTenantContextServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentQuoteLookupServicePort;
 import com.warehouse.billing.payment.application.port.secondary.PaymentRepository;
 import com.warehouse.billing.payment.application.service.CheckoutCloser;
@@ -30,7 +30,7 @@ import com.warehouse.billing.payment.domain.vo.PaymentActor;
 import com.warehouse.billing.payment.domain.vo.PaymentQuoteReference;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.BillingCustomerId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -59,7 +59,7 @@ public class PaymentPortImpl implements PaymentPort {
 
     private final PaymentQuoteLookupServicePort paymentQuoteLookupServicePort;
 
-    private final PaymentOperatorContextServicePort paymentOperatorContextServicePort;
+    private final PaymentTenantContextServicePort paymentTenantContextServicePort;
 
     private final OnlinePaymentFinder onlinePaymentFinder;
 
@@ -79,7 +79,7 @@ public class PaymentPortImpl implements PaymentPort {
                            final OnlineCheckoutService onlineCheckoutService,
                            final OnlinePaymentConfirmationService onlinePaymentConfirmationService,
                            final PaymentQuoteLookupServicePort paymentQuoteLookupServicePort,
-                           final PaymentOperatorContextServicePort paymentOperatorContextServicePort,
+                           final PaymentTenantContextServicePort paymentTenantContextServicePort,
                            final OnlinePaymentFinder onlinePaymentFinder,
                            final PaymentExpiryService paymentExpiryService,
                            final PaymentRefundService paymentRefundService,
@@ -93,7 +93,7 @@ public class PaymentPortImpl implements PaymentPort {
         this.onlineCheckoutService = onlineCheckoutService;
         this.onlinePaymentConfirmationService = onlinePaymentConfirmationService;
         this.paymentQuoteLookupServicePort = paymentQuoteLookupServicePort;
-        this.paymentOperatorContextServicePort = paymentOperatorContextServicePort;
+        this.paymentTenantContextServicePort = paymentTenantContextServicePort;
         this.onlinePaymentFinder = onlinePaymentFinder;
         this.paymentExpiryService = paymentExpiryService;
         this.paymentRefundService = paymentRefundService;
@@ -139,17 +139,17 @@ public class PaymentPortImpl implements PaymentPort {
                 .filter(candidate -> candidate.createdBy(billingCustomerId))
                 .orElseThrow(() -> new PaymentException(PaymentException.Reason.NOT_FOUND,
                         "Shipment was not found"));
-        return this.paymentOperatorContextServicePort.runAs(reference.operatorId(),
+        return this.paymentTenantContextServicePort.runAs(reference.tenantId(),
                 () -> this.onlineCheckoutService.open(reference.payableQuoteId()));
     }
 
     @Override
     @Transactional(noRollbackFor = PaymentException.class)
     public Payment confirmOnlinePayment(final ConfirmOnlinePaymentCommand command) {
-        final OperatorId operatorId = this.onlinePaymentFinder.findOperator(command)
+        final TenantId tenantId = this.onlinePaymentFinder.findTenant(command)
                 .orElseThrow(() -> new PaymentException(PaymentException.Reason.NOT_FOUND,
                         "Payment of the checkout session was not found"));
-        return this.paymentOperatorContextServicePort.runAs(operatorId,
+        return this.paymentTenantContextServicePort.runAs(tenantId,
                 () -> this.onlinePaymentConfirmationService.confirm(command));
     }
 
@@ -198,9 +198,9 @@ public class PaymentPortImpl implements PaymentPort {
     @Override
     @Transactional(noRollbackFor = PaymentException.class)
     public void confirmGatewayRefund(final ConfirmGatewayRefundCommand command) {
-        final OperatorId operatorId = this.onlinePaymentFinder.findOperator(command)
+        final TenantId tenantId = this.onlinePaymentFinder.findTenant(command)
                 .orElseThrow(() -> new PaymentNotReadyException("Payment of the refunded charge is not known yet"));
-        this.paymentOperatorContextServicePort.runAs(operatorId,
+        this.paymentTenantContextServicePort.runAs(tenantId,
                 () -> this.onlinePaymentConfirmationService.confirmRefund(command));
     }
 

@@ -18,7 +18,7 @@ public enum UserPermission {
 
 
 
-    ROLE_OPERATOR_CREATE("operator:create");
+    ROLE_TENANT_CREATE("tenant:create");
 
     private final String permission;
 

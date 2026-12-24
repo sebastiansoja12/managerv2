@@ -16,7 +16,7 @@ import com.warehouse.auth.configuration.JwtProvider;
 import com.warehouse.auth.application.service.DepartmentService;
 import com.warehouse.auth.application.service.JwtService;
 import com.warehouse.auth.domain.service.LoginThrottle;
-import com.warehouse.auth.application.service.OperatorAccessPolicy;
+import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.application.port.primary.UserPort;
 import com.warehouse.auth.infrastructure.adapter.secondary.UserReadRepository;
 import com.warehouse.auth.infrastructure.adapter.secondary.filter.JwtAuthenticationFilter;
@@ -37,7 +37,7 @@ import com.warehouse.billing.pricing.application.port.primary.PricingPort;
 import com.warehouse.billing.pricing.infrastructure.adapter.primary.PricingController;
 import com.warehouse.billing.pricing.infrastructure.adapter.primary.mapper.PricingWebMapper;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PaymentId;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -120,7 +120,7 @@ class BillingControllerSecurityTest {
 
     private final JwtService jwtService;
 
-    private final OperatorAccessPolicy operatorAccessPolicy;
+    private final TenantAccessPolicy tenantAccessPolicy;
 
     private final DepartmentApiService departmentApiService;
 
@@ -136,7 +136,7 @@ class BillingControllerSecurityTest {
                                   @Qualifier("springSecurityFilterChain") final Filter springSecurityFilterChain,
                                   final UserPort userPort,
                                   final JwtService jwtService,
-                                  final OperatorAccessPolicy operatorAccessPolicy,
+                                  final TenantAccessPolicy tenantAccessPolicy,
                                   final DepartmentApiService departmentApiService,
                                   final PricingPort pricingPort,
                                   final PaymentPort paymentPort,
@@ -145,7 +145,7 @@ class BillingControllerSecurityTest {
         this.springSecurityFilterChain = springSecurityFilterChain;
         this.userPort = userPort;
         this.jwtService = jwtService;
-        this.operatorAccessPolicy = operatorAccessPolicy;
+        this.tenantAccessPolicy = tenantAccessPolicy;
         this.departmentApiService = departmentApiService;
         this.pricingPort = pricingPort;
         this.paymentPort = paymentPort;
@@ -154,12 +154,12 @@ class BillingControllerSecurityTest {
 
     @BeforeEach
     void setUp() {
-        reset(this.userPort, this.jwtService, this.operatorAccessPolicy, this.departmentApiService,
+        reset(this.userPort, this.jwtService, this.tenantAccessPolicy, this.departmentApiService,
                 this.pricingPort, this.paymentPort, this.billingCustomerPort);
         this.mockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
                 .addFilters(this.springSecurityFilterChain)
                 .build();
-        when(this.operatorAccessPolicy.allowsAccess(any(), any(), anyBoolean())).thenReturn(true);
+        when(this.tenantAccessPolicy.allowsAccess(any(), any(), anyBoolean())).thenReturn(true);
         when(this.departmentApiService.getDepartmentById(DEPARTMENT_ID))
                 .thenReturn(new DepartmentDto(10L, "KT1", "Katowice", "Testowa 1", "40-001", "PL", null));
         givenJwt(USER_JWT, user(new UserId(1L), "clerk", OrganizationUser.Role.USER));
@@ -298,7 +298,7 @@ class BillingControllerSecurityTest {
     private OrganizationUser user(final UserId userId, final String username, final OrganizationUser.Role role) {
         final OrganizationUser user = OrganizationUser.of(userId, username, "password", "Jan", "Nowak",
                 username + "@test.pl", role, DEPARTMENT_ID, null);
-        user.assignOperator(OperatorId.of(20L));
+        user.assignTenant(TenantId.of(20L));
         return user;
     }
 
@@ -323,8 +323,8 @@ class BillingControllerSecurityTest {
         }
 
         @Bean
-        OperatorAccessPolicy operatorAccessPolicy() {
-            return mock(OperatorAccessPolicy.class);
+        TenantAccessPolicy tenantAccessPolicy() {
+            return mock(TenantAccessPolicy.class);
         }
 
         @Bean
@@ -416,10 +416,10 @@ class BillingControllerSecurityTest {
         JwtAuthenticationFilter jwtAuthenticationFilter(final JwtService jwtService,
                                                         final UserPort userPort,
                                                         final AuthCookieService authCookieService,
-                                                        final OperatorAccessPolicy operatorAccessPolicy,
+                                                        final TenantAccessPolicy tenantAccessPolicy,
                                                         final ApiExposureProperties apiExposureProperties) {
             return new JwtAuthenticationFilter(jwtService, userPort, authCookieService,
-                    mock(PlatformOwnerAuthenticationPort.class), operatorAccessPolicy, apiExposureProperties,
+                    mock(PlatformOwnerAuthenticationPort.class), tenantAccessPolicy, apiExposureProperties,
                     new DepartmentService(mock(DepartmentServicePort.class)));
         }
 

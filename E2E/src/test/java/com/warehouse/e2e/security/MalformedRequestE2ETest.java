@@ -20,7 +20,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import com.warehouse.e2e.AbstractE2ETest;
-import com.warehouse.e2e.base.E2EOperators;
+import com.warehouse.e2e.base.E2ETenants;
 import com.warehouse.e2e.base.E2EUser;
 import com.warehouse.e2e.client.ManagerSessionClient;
 import com.warehouse.e2e.security.EndpointInventory.Endpoint;
@@ -48,8 +48,8 @@ class MalformedRequestE2ETest extends AbstractE2ETest {
 
     @BeforeAll
     void seedAndLogin() {
-        executeSqlScript(E2EOperators.TWO_OPERATORS_SEED);
-        admin = ManagerSessionClient.loggedIn(restUrl, E2EUser.OPERATOR_A_ADMIN);
+        executeSqlScript(E2ETenants.TWO_TENANTS_SEED);
+        admin = ManagerSessionClient.loggedIn(restUrl, E2EUser.TENANT_A_ADMIN);
     }
 
     @Test

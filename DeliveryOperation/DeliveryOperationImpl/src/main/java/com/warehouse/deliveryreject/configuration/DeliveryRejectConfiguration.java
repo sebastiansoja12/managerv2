@@ -3,7 +3,7 @@ package com.warehouse.deliveryreject.configuration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.deliveryreject.DeliveryRejectService;
 import com.warehouse.deliveryreject.application.port.primary.DeliveryRejectPort;
 import com.warehouse.deliveryreject.application.port.primary.DeliveryRejectPortImpl;
@@ -60,7 +60,7 @@ public class DeliveryRejectConfiguration {
 
     @Bean
     public RejectRepository deliveryRejectRepository(
-            final OperatorFilteredRepository<RejectReasonEntity> rejectReasonRepository) {
+            final TenantFilteredRepository<RejectReasonEntity> rejectReasonRepository) {
         return new RejectRepositoryImpl(rejectReasonRepository);
     }
 

@@ -24,7 +24,7 @@ public class PalletRepositoryImpl implements PalletRepository {
 
     private static final String PALLET_ID = "palletId.value";
     private static final String TRACKING_NUMBER = "trackingNumber.value";
-    private static final String OPERATOR_ID = "operatorId.value";
+    private static final String TENANT_ID = "tenantId.value";
     private static final String SHIPMENT_IDS = "shipmentIds";
     private static final String PALLET_STATUS = "palletStatus";
     private static final String MODIFIED = "modified";
@@ -86,8 +86,8 @@ public class PalletRepositoryImpl implements PalletRepository {
     @Override
     public PalletPage search(final PalletSearchCriteria criteria) {
         final List<Criteria> conditions = new ArrayList<>();
-        if (criteria.operatorId() != null) {
-            conditions.add(Criteria.where(OPERATOR_ID).is(criteria.operatorId().value()));
+        if (criteria.tenantId() != null) {
+            conditions.add(Criteria.where(TENANT_ID).is(criteria.tenantId().value()));
         }
         if (criteria.palletStatus() != null) {
             conditions.add(Criteria.where(PALLET_STATUS).is(criteria.palletStatus().name()));

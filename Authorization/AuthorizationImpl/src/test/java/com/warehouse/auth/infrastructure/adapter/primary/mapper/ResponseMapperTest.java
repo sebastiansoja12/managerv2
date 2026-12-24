@@ -4,7 +4,7 @@ import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.infrastructure.dto.UserDto;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +32,7 @@ class ResponseMapperTest {
     private static OrganizationUser user() {
         final OrganizationUser user = OrganizationUser.of(new UserId(1L), "s-soja", "password", "Sebastian", "Soja",
                 "a@a.pl", OrganizationUser.Role.USER, new DepartmentId(10L), "");
-        user.assignOperator(OperatorId.of(1L));
+        user.assignTenant(TenantId.of(1L));
         return user;
     }
 }

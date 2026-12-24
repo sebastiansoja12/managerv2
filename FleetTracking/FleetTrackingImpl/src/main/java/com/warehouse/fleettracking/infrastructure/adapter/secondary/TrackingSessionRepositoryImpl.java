@@ -2,7 +2,7 @@ package com.warehouse.fleettracking.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.TrackingSessionId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorFilteredRepository;
+import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.fleettracking.application.port.secondary.TrackingSessionRepository;
 import com.warehouse.fleettracking.domain.enumeration.TrackingSessionStatus;
 import com.warehouse.fleettracking.domain.model.TrackingSession;
@@ -16,14 +16,14 @@ import java.util.Optional;
 
 public class TrackingSessionRepositoryImpl implements TrackingSessionRepository {
 
-    private final OperatorFilteredRepository<TrackingSessionEntity> sessionRepository;
+    private final TenantFilteredRepository<TrackingSessionEntity> sessionRepository;
 
-    private final OperatorFilteredRepository<TrackingPositionEntity> positionRepository;
+    private final TenantFilteredRepository<TrackingPositionEntity> positionRepository;
 
     private final TrackingSessionPersistenceMapper persistenceMapper;
 
-    public TrackingSessionRepositoryImpl(final OperatorFilteredRepository<TrackingSessionEntity> sessionRepository,
-                                         final OperatorFilteredRepository<TrackingPositionEntity> positionRepository,
+    public TrackingSessionRepositoryImpl(final TenantFilteredRepository<TrackingSessionEntity> sessionRepository,
+                                         final TenantFilteredRepository<TrackingPositionEntity> positionRepository,
                                          final TrackingSessionPersistenceMapper persistenceMapper) {
         this.sessionRepository = sessionRepository;
         this.positionRepository = positionRepository;

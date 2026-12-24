@@ -6,7 +6,7 @@ import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.DepartmentServicePort;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.commonassets.repository.OperatorContextProvider;
+import com.warehouse.commonassets.repository.TenantContextProvider;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -15,14 +15,14 @@ public class LogisticsServiceImpl implements LogisticsService {
 
     private final DeliveryServicePort deliveryServicePort;
     private final DepartmentServicePort departmentServicePort;
-    private final OperatorContextProvider operatorContextProvider;
+    private final TenantContextProvider tenantContextProvider;
 
     public LogisticsServiceImpl(final DeliveryServicePort deliveryServicePort,
                                 final DepartmentServicePort departmentServicePort,
-                                final OperatorContextProvider operatorContextProvider) {
+                                final TenantContextProvider tenantContextProvider) {
         this.deliveryServicePort = deliveryServicePort;
         this.departmentServicePort = departmentServicePort;
-        this.operatorContextProvider = operatorContextProvider;
+        this.tenantContextProvider = tenantContextProvider;
     }
 
     @Override
@@ -33,7 +33,7 @@ public class LogisticsServiceImpl implements LogisticsService {
     }
 
     private LogisticsResponse process(final LogisticsRequest request) {
-        final UserId userId = operatorContextProvider.currentUserId();
+        final UserId userId = tenantContextProvider.currentUserId();
         final DepartmentId departmentId = departmentServicePort.findIdByCode(request.getDepartmentCode());
         return deliveryServicePort.recordAttempt(request, userId, departmentId);
     }

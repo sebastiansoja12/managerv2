@@ -10,7 +10,7 @@ import com.warehouse.pallet.domain.exception.PalletModificationException;
 import com.warehouse.pallet.domain.exception.PalletStatusTransitionException;
 import com.warehouse.pallet.domain.vo.Dimension;
 import com.warehouse.pallet.domain.vo.MaxPalletWeight;
-import com.warehouse.pallet.configuration.identificator.OperatorId;
+import com.warehouse.pallet.configuration.identificator.TenantId;
 import com.warehouse.pallet.domain.vo.SealNumber;
 import com.warehouse.pallet.domain.vo.TrackingNumber;
 import com.warehouse.pallet.infrastructure.adapter.secondary.document.PalletDocument;
@@ -26,7 +26,7 @@ import java.util.Set;
 public class Pallet {
     private PalletId palletId;
     private TrackingNumber trackingNumber;
-    private OperatorId operatorId;
+    private TenantId tenantId;
     private Set<ShipmentId> shipmentIds;
     private DepartmentId originDepartmentId;
     private DepartmentId destinationDepartmentId;
@@ -46,7 +46,7 @@ public class Pallet {
 
 	public Pallet(final PalletId palletId,
                   final TrackingNumber trackingNumber,
-                  final OperatorId operatorId,
+                  final TenantId tenantId,
                   final Set<ShipmentId> shipmentIds,
                   final DepartmentId originDepartmentId,
                   final DepartmentId destinationDepartmentId,
@@ -61,10 +61,10 @@ public class Pallet {
                   final Boolean refrigerated,
                   final MaxPalletWeight maxPalletWeight) {
         Assert.notNull(trackingNumber, "Tracking Number cannot be null");
-        Assert.notNull(operatorId, "Operator Id cannot be null");
+        Assert.notNull(tenantId, "Tenant Id cannot be null");
         this.palletId = palletId;
         this.trackingNumber = trackingNumber;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.shipmentIds = shipmentIds;
         this.originDepartmentId = originDepartmentId;
         this.destinationDepartmentId = destinationDepartmentId;
@@ -85,7 +85,7 @@ public class Pallet {
 
     public Pallet(final PalletId palletId,
                   final TrackingNumber trackingNumber,
-                  final OperatorId operatorId,
+                  final TenantId tenantId,
                   final Set<ShipmentId> shipmentIds,
                   final DepartmentId originDepartmentId,
                   final DepartmentId destinationDepartmentId,
@@ -114,7 +114,7 @@ public class Pallet {
         Assert.notNull(refrigerated, "Refrigerated cannot be null");
         this.palletId = palletId;
         this.trackingNumber = trackingNumber;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.shipmentIds = shipmentIds;
         this.originDepartmentId = originDepartmentId;
         this.destinationDepartmentId = destinationDepartmentId;
@@ -133,13 +133,13 @@ public class Pallet {
         this.mixedDestinationsAllowed = mixedDestinationsAllowed;
     }
 
-    private Pallet(final PalletId palletId, final TrackingNumber trackingNumber, final OperatorId operatorId) {
+    private Pallet(final PalletId palletId, final TrackingNumber trackingNumber, final TenantId tenantId) {
         Assert.notNull(palletId, "pallet id must not be null");
         Assert.notNull(trackingNumber, "tracking number must not be null");
-        Assert.notNull(operatorId, "operator id must not be null");
+        Assert.notNull(tenantId, "tenant id must not be null");
         this.palletId = palletId;
         this.trackingNumber = trackingNumber;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.shipmentIds = new HashSet<>();
         this.originDepartmentId = null;
         this.destinationDepartmentId = null;
@@ -162,7 +162,7 @@ public class Pallet {
         final Set<ShipmentId> shipmentIds = pallet.getShipmentIds() == null
                 ? new HashSet<>()
                 : new HashSet<>(pallet.getShipmentIds());
-		final Pallet result = new Pallet(pallet.getPalletId(), pallet.getTrackingNumber(), pallet.getOperatorId(),
+		final Pallet result = new Pallet(pallet.getPalletId(), pallet.getTrackingNumber(), pallet.getTenantId(),
                 shipmentIds, pallet.getOriginDepartmentId(), pallet.getDestinationDepartmentId(), pallet.getCreated(),
                 pallet.getModified(), pallet.getPalletStatus(), pallet.getStorageStatus(),
                 pallet.getDriver() == null ? Driver.empty() : Driver.from(pallet.getDriver()),
@@ -175,18 +175,18 @@ public class Pallet {
     }
 
     public static Pallet empty(final PalletId palletId, final TrackingNumber trackingNumber,
-                               final OperatorId operatorId) {
-        return new Pallet(palletId, trackingNumber, operatorId);
+                               final TenantId tenantId) {
+        return new Pallet(palletId, trackingNumber, tenantId);
     }
 
     public static Pallet withShipments(final PalletId palletId,
                                        final TrackingNumber trackingNumber,
-                                       final OperatorId operatorId,
+                                       final TenantId tenantId,
                                        final Collection<ShipmentId> shipmentIds) {
         if (shipmentIds == null || shipmentIds.isEmpty()) {
             throw new PalletModificationException("Pallet must contain at least one shipment");
         }
-        final Pallet pallet = new Pallet(palletId, trackingNumber, operatorId);
+        final Pallet pallet = new Pallet(palletId, trackingNumber, tenantId);
         pallet.shipmentIds.addAll(shipmentIds);
         pallet.evaluateReadiness();
         return pallet;
@@ -204,8 +204,8 @@ public class Pallet {
         return trackingNumber;
     }
 
-    public OperatorId getOperatorId() {
-        return operatorId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public Set<ShipmentId> getShipmentIds() {
@@ -279,8 +279,8 @@ public class Pallet {
         return StorageStatus.LOCKED.equals(this.storageStatus);
     }
 
-    public boolean belongsTo(final OperatorId operatorId) {
-        return this.operatorId == null || this.operatorId.equals(operatorId);
+    public boolean belongsTo(final TenantId tenantId) {
+        return this.tenantId == null || this.tenantId.equals(tenantId);
     }
 
     public boolean isOverweight() {

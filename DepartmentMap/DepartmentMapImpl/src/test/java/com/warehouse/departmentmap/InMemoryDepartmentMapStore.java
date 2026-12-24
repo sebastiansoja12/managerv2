@@ -3,7 +3,7 @@ package com.warehouse.departmentmap;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.DepartmentMapId;
 import com.warehouse.commonassets.identificator.MapElementId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.departmentmap.application.port.secondary.CurrentUserServicePort;
@@ -33,19 +33,19 @@ public class InMemoryDepartmentMapStore implements DepartmentMapRepository, Stor
     private final Map<MapElementId, StorageLocation> locations = new LinkedHashMap<>();
     private final List<PalletMovement> movements = new ArrayList<>();
     private final Set<DepartmentId> departments;
-    private final OperatorId operatorId;
+    private final TenantId tenantId;
     private final UserId userId;
 
-    public InMemoryDepartmentMapStore(final Set<DepartmentId> departments, final OperatorId operatorId, final UserId userId) {
+    public InMemoryDepartmentMapStore(final Set<DepartmentId> departments, final TenantId tenantId, final UserId userId) {
         this.departments = departments;
-        this.operatorId = operatorId;
+        this.tenantId = tenantId;
         this.userId = userId;
     }
 
     @Override
     public DepartmentMap save(final DepartmentMap departmentMap) {
         final long nextVersion = departmentMap.getVersion() == null ? 0 : departmentMap.getVersion() + 1;
-        final DepartmentMap saved = new DepartmentMap(departmentMap.getDepartmentMapId(), departmentMap.getOperatorId(),
+        final DepartmentMap saved = new DepartmentMap(departmentMap.getDepartmentMapId(), departmentMap.getTenantId(),
                 departmentMap.getDepartmentId(), departmentMap.getName(), departmentMap.getWidth(),
                 departmentMap.getHeight(), departmentMap.getGridSize(), departmentMap.getElements(), nextVersion,
                 departmentMap.getCreatedAt(), departmentMap.getUpdatedAt());
@@ -134,8 +134,8 @@ public class InMemoryDepartmentMapStore implements DepartmentMapRepository, Stor
     }
 
     @Override
-    public OperatorId currentOperatorId() {
-        return operatorId;
+    public TenantId currentTenantId() {
+        return tenantId;
     }
 
     @Override
@@ -152,7 +152,7 @@ public class InMemoryDepartmentMapStore implements DepartmentMapRepository, Stor
     }
 
     private static StorageLocation copy(final StorageLocation location) {
-        return new StorageLocation(location.getLocationId(), location.getDepartmentMapId(), location.getOperatorId(),
+        return new StorageLocation(location.getLocationId(), location.getDepartmentMapId(), location.getTenantId(),
                 location.getCode(), location.getCapacity(), location.getReservation().orElse(null),
                 location.getPallets(), location.getVersion());
     }

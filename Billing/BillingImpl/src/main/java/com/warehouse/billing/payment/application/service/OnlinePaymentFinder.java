@@ -5,7 +5,7 @@ import com.warehouse.billing.payment.application.port.primary.command.ConfirmOnl
 import com.warehouse.billing.payment.application.port.secondary.LateChargeRefundRepository;
 import com.warehouse.billing.payment.application.port.secondary.PaymentRepository;
 import com.warehouse.billing.payment.domain.model.Payment;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 
 import java.util.Optional;
 
@@ -21,11 +21,11 @@ public class OnlinePaymentFinder {
         this.lateChargeRefundRepository = lateChargeRefundRepository;
     }
 
-    public Optional<OperatorId> findOperator(final ConfirmOnlinePaymentCommand command) {
+    public Optional<TenantId> findTenant(final ConfirmOnlinePaymentCommand command) {
         return Optional.ofNullable(command.paymentId())
-                .flatMap(this.paymentRepository::findOperatorByPaymentId)
+                .flatMap(this.paymentRepository::findTenantByPaymentId)
                 .or(() -> Optional.ofNullable(command.gatewayReference())
-                        .flatMap(this.paymentRepository::findOperatorByGatewayReference));
+                        .flatMap(this.paymentRepository::findTenantByGatewayReference));
     }
 
     public Optional<Payment> find(final ConfirmOnlinePaymentCommand command) {
@@ -35,9 +35,9 @@ public class OnlinePaymentFinder {
                         .flatMap(this.paymentRepository::findByGatewayReference));
     }
 
-    public Optional<OperatorId> findOperator(final ConfirmGatewayRefundCommand command) {
-        return this.paymentRepository.findOperatorByGatewayPaymentIntent(command.gatewayPaymentIntent())
-                .or(() -> this.lateChargeRefundRepository.findOperatorByGatewayPaymentIntent(
+    public Optional<TenantId> findTenant(final ConfirmGatewayRefundCommand command) {
+        return this.paymentRepository.findTenantByGatewayPaymentIntent(command.gatewayPaymentIntent())
+                .or(() -> this.lateChargeRefundRepository.findTenantByGatewayPaymentIntent(
                         command.gatewayPaymentIntent()));
     }
 

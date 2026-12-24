@@ -2,10 +2,10 @@ package com.warehouse.driverhub.application.port.primary;
 
 import com.warehouse.commonassets.identificator.CarrierId;
 import com.warehouse.commonassets.identificator.DriverId;
-import com.warehouse.commonassets.identificator.OperatorId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.driverhub.application.port.primary.command.DriverCommand;
 import com.warehouse.driverhub.application.port.secondary.CarrierRepository;
-import com.warehouse.driverhub.application.port.secondary.CurrentOperatorServicePort;
+import com.warehouse.driverhub.application.port.secondary.CurrentTenantServicePort;
 import com.warehouse.driverhub.domain.exception.DriverHubException;
 import com.warehouse.driverhub.domain.model.Carrier;
 import com.warehouse.driverhub.domain.model.CarrierDriver;
@@ -19,17 +19,17 @@ import java.util.Objects;
 public class DriverPortImpl implements DriverPort {
 
     private final CarrierRepository carrierRepository;
-    private final CurrentOperatorServicePort currentOperatorServicePort;
+    private final CurrentTenantServicePort currentTenantServicePort;
 
     public DriverPortImpl(final CarrierRepository carrierRepository,
-                          final CurrentOperatorServicePort currentOperatorServicePort) {
+                          final CurrentTenantServicePort currentTenantServicePort) {
         this.carrierRepository = carrierRepository;
-        this.currentOperatorServicePort = currentOperatorServicePort;
+        this.currentTenantServicePort = currentTenantServicePort;
     }
 
     @Override
     public List<DriverDetails> findDrivers(final boolean activeOnly) {
-        return this.carrierRepository.findAll(operatorId(), false).stream()
+        return this.carrierRepository.findAll(tenantId(), false).stream()
                 .flatMap(carrier -> carrier.getDrivers().stream()
                         .filter(driver -> !activeOnly || driver.isActive())
                         .map(driver -> details(carrier, driver)))
@@ -52,7 +52,7 @@ public class DriverPortImpl implements DriverPort {
         if (command == null) {
             throw DriverHubException.invalid("Request body is required");
         }
-        final Carrier carrier = this.carrierRepository.findById(carrierId, operatorId())
+        final Carrier carrier = this.carrierRepository.findById(carrierId, tenantId())
                 .orElseThrow(() -> DriverHubException.notFound("Carrier " + carrierId.getValue() + " not found"));
         final CarrierDriver added = carrier.addDriver(command.firstName(), command.lastName(), command.phone(),
                 command.licenseNumber());
@@ -72,12 +72,12 @@ public class DriverPortImpl implements DriverPort {
         if (driverId == null || driverId.getValue() == null) {
             throw DriverHubException.invalid("Driver id is required");
         }
-        return this.carrierRepository.findByDriverId(driverId, operatorId())
+        return this.carrierRepository.findByDriverId(driverId, tenantId())
                 .orElseThrow(() -> DriverHubException.notFound("Driver " + driverId.getValue() + " not found"));
     }
 
-    private OperatorId operatorId() {
-        return this.currentOperatorServicePort.currentOperatorId();
+    private TenantId tenantId() {
+        return this.currentTenantServicePort.currentTenantId();
     }
 
     private static DriverDetails details(final Carrier carrier, final CarrierDriver driver) {
