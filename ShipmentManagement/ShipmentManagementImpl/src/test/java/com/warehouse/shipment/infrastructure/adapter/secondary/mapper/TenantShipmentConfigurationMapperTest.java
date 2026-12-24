@@ -1,38 +1,15 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary.mapper;
 
-import java.math.BigDecimal;
-
-import java.util.Set;
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentCode;
-import com.warehouse.organisationstructure.api.dto.DefaultShipmentStatusDto;
-import com.warehouse.organisationstructure.api.dto.CashOnDeliveryPaymentMethodDto;
-import com.warehouse.organisationstructure.api.dto.ProofOfDeliveryModeDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentDeliveryConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentPaymentConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentLabelConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentLabelFormatDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentLimitsDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentNotificationChannelDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentNotificationConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentServiceLevelDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentValidationConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentWorkflowConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberDateFormatDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberPrefixModeDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
-import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
-import com.warehouse.shipment.domain.vo.conf.ShipmentLabelFormat;
-import com.warehouse.shipment.domain.vo.conf.ShipmentNotificationChannel;
-import com.warehouse.shipment.domain.vo.conf.ShipmentServiceLevel;
-import com.warehouse.shipment.domain.vo.conf.TrackingNumberDateFormat;
-import com.warehouse.shipment.domain.vo.conf.TrackingNumberPrefixMode;
-import com.warehouse.shipment.domain.vo.conf.TrackingNumberSource;
+import com.warehouse.organisationstructure.api.dto.*;
+import com.warehouse.shipment.domain.vo.conf.*;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class TenantShipmentConfigurationMapperTest {
 
@@ -51,7 +28,8 @@ class TenantShipmentConfigurationMapperTest {
                         false,
                         true,
                         90,
-                        "18:30"
+                        "18:30",
+                        false
                 ),
                 new TrackingNumberRuleDto(
                         TrackingNumberPrefixModeDto.DEPARTMENT_CODE,
