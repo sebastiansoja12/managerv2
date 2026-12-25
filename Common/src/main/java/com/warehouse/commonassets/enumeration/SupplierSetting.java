@@ -9,6 +9,7 @@ public enum SupplierSetting {
     ALLOW_MANUAL_SHIPMENT_ADDITION(SupplierSettingGroup.SHIPMENTS, SupplierSettingCategory.OPERATIONAL_PERMISSION, false),
     ALLOW_SHIPMENT_TRANSFER(SupplierSettingGroup.SHIPMENTS, SupplierSettingCategory.OPERATIONAL_PERMISSION, false),
     ALLOW_SHIPMENT_UNASSIGNMENT(SupplierSettingGroup.SHIPMENTS, SupplierSettingCategory.OPERATIONAL_PERMISSION, false),
+    ALLOW_COLLECT_SHIPMENT_OF_ANOTHER_COURIER(SupplierSettingGroup.SHIPMENTS, SupplierSettingCategory.OPERATIONAL_PERMISSION, false),
 
     REQUIRE_PROOF_OF_DELIVERY(SupplierSettingGroup.DELIVERIES, SupplierSettingCategory.MANDATORY_REQUIREMENT, true),
     REQUIRE_RECIPIENT_SIGNATURE(SupplierSettingGroup.DELIVERIES, SupplierSettingCategory.MANDATORY_REQUIREMENT, false),

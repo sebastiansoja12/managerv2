@@ -1,27 +1,21 @@
 package com.warehouse.shipment.infrastructure.adapter.secondary;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
-
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
-import com.warehouse.organisationstructure.api.dto.DefaultShipmentStatusDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentWorkflowConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberDateFormatDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberPrefixModeDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
+import com.warehouse.organisationstructure.api.dto.*;
 import com.warehouse.shipment.application.port.secondary.CurrentDepartmentCodePort;
 import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.TenantShipmentConfigurationMapper;
-import java.util.Optional;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ShipmentConfigurationServiceAdapterTest {
@@ -46,7 +40,8 @@ class ShipmentConfigurationServiceAdapterTest {
                                 true,
                                 false,
                                 30,
-                                "16:00"
+                                "16:00",
+                                false
                         ),
                         null,
                         null
