@@ -13,6 +13,8 @@ import com.warehouse.routetracker.infrastructure.adapter.primary.kafka.mapper.Sh
 @Component
 public class ShipmentKafkaListener {
 
+    public static final String REPLAY_TOPIC_SUFFIX = ".retry-0";
+
     private static final Logger log = LoggerFactory.getLogger(ShipmentKafkaListener.class);
 
     private final RouteLogPort routeLogPort;
@@ -27,7 +29,11 @@ public class ShipmentKafkaListener {
 
     @KafkaListener(
             topics = {"${manager.kafka.topics.shipment-events:shipment.events}",
-                    "${manager.kafka.topics.shipment-created:shipment.created}"},
+                    "${manager.kafka.topics.shipment-created:shipment.created}",
+                    "${manager.kafka.topics.shipment-events:shipment.events}"
+                            + ".${spring.kafka.consumer.group-id:route-tracker-flow}" + REPLAY_TOPIC_SUFFIX,
+                    "${manager.kafka.topics.shipment-created:shipment.created}"
+                            + ".${spring.kafka.consumer.group-id:route-tracker-flow}" + REPLAY_TOPIC_SUFFIX},
             groupId = "${spring.kafka.consumer.group-id:route-tracker-flow}"
     )
     public void handle(final ShipmentChangedIntegrationEvent message) {
