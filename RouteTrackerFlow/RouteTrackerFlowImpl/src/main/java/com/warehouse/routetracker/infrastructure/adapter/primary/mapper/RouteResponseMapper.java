@@ -1,69 +1,45 @@
 package com.warehouse.routetracker.infrastructure.adapter.primary.mapper;
 
-import java.util.List;
+import com.warehouse.routetracker.domain.vo.RouteLogEntry;
+import com.warehouse.routetracker.domain.vo.RouteLogSnapshot;
+import com.warehouse.routetracker.domain.vo.ShipmentChange;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.DepartmentIdDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.FaultDescriptionDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.ProcessIdDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.ProcessTypeDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.ReturnCodeDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.RouteLogRecordDetailDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.RouteLogRecordDetailsDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.RouteLogRecordDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.ShipmentIdDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.ShipmentStatusDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.TerminalIdDto;
+import com.warehouse.routetracker.infrastructure.adapter.primary.dto.UserIdDto;
 
-import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
-import org.mapstruct.Mapper;
+public class RouteResponseMapper {
 
-import com.warehouse.routetracker.domain.enumeration.ProcessType;
-import com.warehouse.routetracker.domain.model.RouteLogRecord;
-import com.warehouse.routetracker.domain.model.RouteLogRecordDetail;
-import com.warehouse.routetracker.domain.model.RouteLogRecordDetails;
-import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
-import com.warehouse.routetracker.domain.vo.identifier.SupplierId;
-import com.warehouse.routetracker.domain.vo.identifier.UserId;
-import com.warehouse.routetracker.domain.vo.RouteProcess;
-import com.warehouse.routetracker.infrastructure.adapter.primary.dto.*;
-
-@Mapper
-public interface RouteResponseMapper {
-
-    default RouteProcessDto map(final RouteProcess routeProcess) {
-        final ShipmentIdDto shipmentId = new ShipmentIdDto(routeProcess.getShipmentId().value());
-        return new RouteProcessDto(shipmentId, routeProcess.getProcessId());
+    public RouteLogRecordDto map(final RouteLogSnapshot routeLog) {
+        return new RouteLogRecordDto(
+                new ProcessIdDto(routeLog.id().value()),
+                new ShipmentIdDto(routeLog.shipmentId().value()),
+                new RouteLogRecordDetailsDto(routeLog.entries().stream().map(this::map).toList()),
+                new ReturnCodeDto(null),
+                new FaultDescriptionDto(null));
     }
 
-    default RouteLogRecordDto map(final RouteLogRecord routeLogRecord) {
-        final ProcessIdDto processId = new ProcessIdDto(routeLogRecord.getId());
-        final ShipmentIdDto shipmentId = new ShipmentIdDto(routeLogRecord.getShipmentId().value());
-        final RouteLogRecordDetailsDto routeLogRecordDetailsDto = map(routeLogRecord.getRouteLogRecordDetails());
-        final ReturnCodeDto returnCode = new ReturnCodeDto(routeLogRecord.getReturnCode());
-        final FaultDescriptionDto faultDescription = new FaultDescriptionDto(routeLogRecord.getFaultDescription());
-        return new RouteLogRecordDto(processId, shipmentId, routeLogRecordDetailsDto, returnCode, faultDescription);
+    private RouteLogRecordDetailDto map(final RouteLogEntry entry) {
+        final ShipmentChange change = entry.change();
+        return new RouteLogRecordDetailDto(
+                entry.id().value(),
+                new TerminalIdDto(null),
+                null,
+                change.userId() == null ? null : new UserIdDto(change.userId().value()),
+                null,
+                change.departmentId() == null ? null : new DepartmentIdDto(change.departmentId().value()),
+                ShipmentStatusDto.valueOf(change.shipmentStatus().name()),
+                change.eventType(),
+                change.changedAt(),
+                ProcessTypeDto.valueOf(entry.processType().name()),
+                null);
     }
-
-    RouteLogRecordDetailsDto map(final RouteLogRecordDetails routeLogRecordDetails);
-
-    default RouteLogRecordDetailDto map(final RouteLogRecordDetail routeLogRecordDetail) {
-        return new RouteLogRecordDetailDto(routeLogRecordDetail.getId(),
-                        TerminalIdDto.from(routeLogRecordDetail.getTerminalId()),
-                        routeLogRecordDetail.getVersion(),
-                        map(routeLogRecordDetail.getUserId()),
-                        map(routeLogRecordDetail.getSupplierId()),
-                        map(routeLogRecordDetail.getDepartmentId()),
-                        map(routeLogRecordDetail.getShipmentStatus()),
-                        routeLogRecordDetail.getDescription(),
-                        routeLogRecordDetail.getTimestamp(),
-                        map(routeLogRecordDetail.getProcessType()),
-                        routeLogRecordDetail.getRequest()
-                );
-    }
-
-    ShipmentStatusDto map(final ShipmentStatus shipmentStatus);
-
-    default UserIdDto map(final UserId userId) {
-        return userId != null ? new UserIdDto(userId.value()) : null;
-    }
-
-    default SupplierIdDto map(final SupplierId supplierId) {
-        return supplierId != null ? new SupplierIdDto(supplierId.value()) : null;
-    }
-
-    default DepartmentIdDto map(final DepartmentId departmentId) {
-        return departmentId != null ? new DepartmentIdDto(departmentId.value()) : null;
-    }
-
-    ProcessTypeDto map(final ProcessType processType);
-
-    List<RouteLogRecordDto> mapToLogRecord(final List<RouteLogRecord> routeLogRecords);
 }
