@@ -1,6 +1,7 @@
 ## [2027.1] - 2027-01-01
 
 ### Added
+- PalletHandlingManager publishes every pallet history entry to `pallet.events`, resending it until Kafka accepts it, and the route tracker records it and returns the pallet history on `GET /routes/pallets/{palletId}`.
 - Route tracker records undeliverable shipments and the event id of every change, retries failed shipment events and moves them to `<topic>.<group>.dlt`.
 - Status change event, history entry and customer mail for a shipment redirected by a type change.
 - Bulk change of the courier for up to 100 deliveries; deliveries finished or taken over in the meantime are skipped.
