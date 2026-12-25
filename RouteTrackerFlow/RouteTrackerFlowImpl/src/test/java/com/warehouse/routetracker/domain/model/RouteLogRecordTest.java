@@ -2,6 +2,7 @@ package com.warehouse.routetracker.domain.model;
 
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TARGET;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TENANT_ID;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.palletChange;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.palletRouteLogRecord;
@@ -27,6 +28,7 @@ import com.warehouse.routetracker.domain.vo.ShipmentChange;
 import com.warehouse.routetracker.domain.vo.identifier.EventId;
 import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordDetailId;
 import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordId;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 
 class RouteLogRecordTest {
 
@@ -37,6 +39,7 @@ class RouteLogRecordTest {
 
         routeLogRecord.createEvent(created);
 
+        assertThat(routeLogRecord.snapshot().tenantId()).isEqualTo(TENANT_ID);
         assertThat(routeLogRecord.snapshot().target()).isEqualTo(TARGET);
         assertThat(routeLogRecord.snapshot().routeLogRecordDetails()).hasSize(1);
         final RouteLogRecordDetail detail = routeLogRecord.snapshot().routeLogRecordDetails().getFirst();
@@ -99,7 +102,7 @@ class RouteLogRecordTest {
 
     @Test
     void shouldIgnoreDuplicateOfEntryStoredWithoutEventId() {
-        final RouteLogRecord routeLogRecord = RouteLogRecord.rehydrate(RouteLogRecordId.nextId(), TARGET, List.of(
+        final RouteLogRecord routeLogRecord = RouteLogRecord.rehydrate(RouteLogRecordId.nextId(), TENANT_ID, TARGET, List.of(
                 new RouteLogRecordDetail(RouteLogRecordDetailId.nextId(), change(null, ShipmentStatus.SENT, CHANGED_AT))));
 
         routeLogRecord.createEvent(change(ShipmentStatus.SENT, CHANGED_AT));
@@ -136,6 +139,24 @@ class RouteLogRecordTest {
         assertThat(palletRecord.snapshot().routeLogRecordDetails()).isEmpty();
         assertThatThrownBy(() -> routeLogRecord().createEvent(palletChange(PalletStatus.READY, CHANGED_AT)))
                 .isInstanceOf(RouteLogChangeNotAllowedException.class);
+    }
+
+    @Test
+    void shouldRejectChangeOfAnotherTenant() {
+        final RouteLogRecord anotherTenantRecord = new RouteLogRecordFactory().open(new TenantId(99L), TARGET);
+        final ShipmentChange created = change(ShipmentStatus.CREATED, CHANGED_AT);
+
+        assertThatThrownBy(() -> anotherTenantRecord.createEvent(created))
+                .isInstanceOf(RouteLogChangeNotAllowedException.class)
+                .hasMessage("Change belongs to another tenant than the route log");
+        assertThat(anotherTenantRecord.snapshot().routeLogRecordDetails()).isEmpty();
+    }
+
+    @Test
+    void shouldRequireTenant() {
+        final RouteLogRecordFactory routeLogRecordFactory = new RouteLogRecordFactory();
+
+        assertThatThrownBy(() -> routeLogRecordFactory.open(null, TARGET)).isInstanceOf(NullPointerException.class);
     }
 
     @Test

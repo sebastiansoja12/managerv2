@@ -29,6 +29,7 @@ public class RouteLogPersistenceMapper {
                 RouteLogTargetType.valueOf(entity.getTargetType().name()), entity.getTargetId());
         return RouteLogRecord.rehydrate(
                 new RouteLogRecordId(UUID.fromString(entity.getId().value())),
+                new TenantId(entity.getTenantId().value()),
                 target,
                 entity.getRouteLogRecordDetails().stream()
                         .map(detail -> new RouteLogRecordDetail(new RouteLogRecordDetailId(detail.getId().value()),
@@ -40,6 +41,7 @@ public class RouteLogPersistenceMapper {
         final RouteLogRecordSnapshot snapshot = routeLogRecord.snapshot();
         final RouteLogRecordEntity entity = new RouteLogRecordEntity(
                 new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordId(snapshot.id().value().toString()),
+                new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.TenantId(snapshot.tenantId().value()),
                 com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumeration.RouteLogTargetType.valueOf(
                         snapshot.target().type().name()),
                 snapshot.target().id());

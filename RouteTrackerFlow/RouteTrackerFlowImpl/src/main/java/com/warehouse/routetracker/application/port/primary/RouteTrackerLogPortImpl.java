@@ -10,6 +10,7 @@ import com.warehouse.routetracker.domain.model.RouteLogRecord;
 import com.warehouse.routetracker.domain.model.RouteLogRecordFactory;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
 import com.warehouse.routetracker.domain.vo.RouteLogTarget;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 
 public class RouteTrackerLogPortImpl implements RouteTrackerLogPort {
 
@@ -30,8 +31,9 @@ public class RouteTrackerLogPortImpl implements RouteTrackerLogPort {
     @Override
     @Transactional
     public void createOrChangeState(final RouteLogStateChangeCommand command) {
-        final RouteLogRecord routeLogRecord = this.routeLogRepository.findByTarget(command.target())
-                .orElseGet(() -> this.routeLogRecordFactory.open(command.target()));
+        final TenantId tenantId = command.change().tenantId();
+        final RouteLogRecord routeLogRecord = this.routeLogRepository.findByTarget(command.target(), tenantId)
+                .orElseGet(() -> this.routeLogRecordFactory.open(tenantId, command.target()));
         routeLogRecord.createEvent(command.change());
         this.routeLogRepository.createOrUpdate(routeLogRecord);
     }

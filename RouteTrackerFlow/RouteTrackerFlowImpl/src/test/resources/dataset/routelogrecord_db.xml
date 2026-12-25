@@ -3,6 +3,7 @@
 
     <route_log
             id='7ecaa82b-eda9-4b5d-ae9f-933f9adaee27'
+            tenant_id="3"
             target_type="SHIPMENT"
             target_id="123456"
             return_code="ReturnCode1"
@@ -11,6 +12,7 @@
 
     <route_log
             id='7ecaa82b-eda9-4b5d-ae9f-933f9adaee28'
+            tenant_id="3"
             target_type="SHIPMENT"
             target_id="789012"
             return_code="ReturnCode2"
@@ -28,6 +30,7 @@
             process_type="CREATED"
             request="Request Detail 1"
             shipment_status="PLANNED"
+            tenant_id="3"
             user_id="1"
             department_id="10"
             supplier_id="100"
@@ -43,6 +46,7 @@
             process_type="CREATED"
             request="Request Detail 2"
             shipment_status="PLANNED"
+            tenant_id="3"
             user_id="2"
             department_id="20"
             supplier_id="200"

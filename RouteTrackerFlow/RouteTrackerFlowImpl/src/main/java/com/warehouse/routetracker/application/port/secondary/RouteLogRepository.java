@@ -10,7 +10,5 @@ public interface RouteLogRepository {
 
     void createOrUpdate(final RouteLogRecord routeLogRecord);
 
-    Optional<RouteLogRecord> findByTarget(final RouteLogTarget target);
-
     Optional<RouteLogRecord> findByTarget(final RouteLogTarget target, final TenantId tenantId);
 }

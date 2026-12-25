@@ -76,7 +76,7 @@ class RouteLogRepositoryImplTest {
         final RouteLogRecord routeLogRecord = routeLogRecord();
         routeLogRecord.createEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
         save(routeLogRecord);
-        final RouteLogRecord stored = routeLogRepository.findByTarget(TARGET).orElseThrow();
+        final RouteLogRecord stored = routeLogRepository.findByTarget(TARGET, TENANT_ID).orElseThrow();
 
         stored.createEvent(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
         save(stored);
@@ -96,8 +96,22 @@ class RouteLogRepositoryImplTest {
     }
 
     @Test
+    void shouldKeepSeparateHistoriesOfTenantsSharingTheSameTarget() {
+        final TenantId anotherTenantId = new TenantId(99L);
+        final RouteLogRecord anotherTenantRecord = new RouteLogRecordFactory().open(anotherTenantId, TARGET);
+        final RouteLogRecord routeLogRecord = routeLogRecord();
+
+        save(routeLogRecord);
+        save(anotherTenantRecord);
+
+        assertThat(snapshotOf(TARGET)).isEqualTo(routeLogRecord.snapshot());
+        assertThat(routeLogRepository.findByTarget(TARGET, anotherTenantId).orElseThrow().snapshot())
+                .isEqualTo(anotherTenantRecord.snapshot());
+    }
+
+    @Test
     void shouldKeepLegacyColumnsWhenRouteLogIsUpdated() {
-        final RouteLogRecord legacy = routeLogRepository.findByTarget(LEGACY_TARGET).orElseThrow();
+        final RouteLogRecord legacy = routeLogRepository.findByTarget(LEGACY_TARGET, TENANT_ID).orElseThrow();
 
         legacy.createEvent(change(ShipmentStatus.SENT, CHANGED_AT));
         save(legacy);
@@ -132,7 +146,7 @@ class RouteLogRepositoryImplTest {
     void shouldKeepSeparateHistoriesOfTargetsSharingTheSameId() {
         final RouteLogTarget pallet = new RouteLogTarget(RouteLogTargetType.PALLET, TARGET.id());
         final RouteLogRecord shipmentRecord = routeLogRecord();
-        final RouteLogRecord palletRecord = new RouteLogRecordFactory().open(pallet);
+        final RouteLogRecord palletRecord = new RouteLogRecordFactory().open(TENANT_ID, pallet);
 
         save(shipmentRecord);
         save(palletRecord);
@@ -148,7 +162,7 @@ class RouteLogRepositoryImplTest {
     }
 
     private RouteLogRecordSnapshot snapshotOf(final RouteLogTarget target) {
-        return routeLogRepository.findByTarget(target).orElseThrow().snapshot();
+        return routeLogRepository.findByTarget(target, TENANT_ID).orElseThrow().snapshot();
     }
 
     private Object column(final String query) {

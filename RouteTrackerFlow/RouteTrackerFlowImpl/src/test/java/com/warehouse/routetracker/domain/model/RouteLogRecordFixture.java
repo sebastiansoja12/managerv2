@@ -27,11 +27,11 @@ public final class RouteLogRecordFixture {
     }
 
     public static RouteLogRecord routeLogRecord() {
-        return new RouteLogRecordFactory().open(TARGET);
+        return new RouteLogRecordFactory().open(TENANT_ID, TARGET);
     }
 
     public static RouteLogRecord palletRouteLogRecord() {
-        return new RouteLogRecordFactory().open(PALLET_TARGET);
+        return new RouteLogRecordFactory().open(TENANT_ID, PALLET_TARGET);
     }
 
     public static PalletChange palletChange(final PalletStatus palletStatus, final LocalDateTime changedAt) {

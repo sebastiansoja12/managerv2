@@ -51,11 +51,12 @@ class RouteTrackerLogPortImplTest {
     @Test
     void shouldOpenRouteLogForFirstShipmentChange() {
         final ShipmentChange created = change(ShipmentStatus.CREATED, CHANGED_AT);
-        when(routeLogRepository.findByTarget(TARGET)).thenReturn(Optional.empty());
+        when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.empty());
 
         routeTrackerLogPort.createOrChangeState(new RouteLogStateChangeCommand(TARGET, created));
 
         verify(routeLogRepository).createOrUpdate(savedRouteLog.capture());
+        assertThat(savedRouteLog.getValue().snapshot().tenantId()).isEqualTo(TENANT_ID);
         assertThat(savedRouteLog.getValue().snapshot().target()).isEqualTo(TARGET);
         assertThat(savedRouteLog.getValue().snapshot().routeLogRecordDetails())
                 .extracting(detail -> detail.change()).containsExactly(created);
@@ -67,7 +68,7 @@ class RouteTrackerLogPortImplTest {
         final ShipmentChange created = change(ShipmentStatus.CREATED, CHANGED_AT);
         final ShipmentChange sent = change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1));
         existing.createEvent(created);
-        when(routeLogRepository.findByTarget(TARGET)).thenReturn(Optional.of(existing));
+        when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.of(existing));
 
         routeTrackerLogPort.createOrChangeState(new RouteLogStateChangeCommand(TARGET, sent));
 

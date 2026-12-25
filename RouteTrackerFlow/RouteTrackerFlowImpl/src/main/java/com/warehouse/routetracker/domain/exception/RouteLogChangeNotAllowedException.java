@@ -4,7 +4,7 @@ import com.warehouse.routetracker.domain.enumeration.RouteLogFailureReason;
 
 public class RouteLogChangeNotAllowedException extends RuntimeException {
 
-    public RouteLogChangeNotAllowedException() {
-        super(RouteLogFailureReason.CHANGE_NOT_ALLOWED.message());
+    public RouteLogChangeNotAllowedException(final RouteLogFailureReason reason) {
+        super(reason.message());
     }
 }

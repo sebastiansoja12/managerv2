@@ -8,6 +8,7 @@ import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumer
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -24,6 +25,10 @@ public class RouteLogRecordEntity {
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false))
     private RouteLogRecordId id;
 
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "tenant_id"))
+    private TenantId tenantId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "target_type", nullable = false)
     private RouteLogTargetType targetType;
@@ -38,8 +43,12 @@ public class RouteLogRecordEntity {
     protected RouteLogRecordEntity() {
     }
 
-    public RouteLogRecordEntity(final RouteLogRecordId id, final RouteLogTargetType targetType, final String targetId) {
+    public RouteLogRecordEntity(final RouteLogRecordId id,
+                                final TenantId tenantId,
+                                final RouteLogTargetType targetType,
+                                final String targetId) {
         this.id = id;
+        this.tenantId = tenantId;
         this.targetType = targetType;
         this.targetId = targetId;
     }
@@ -50,6 +59,10 @@ public class RouteLogRecordEntity {
 
     public RouteLogRecordId getId() {
         return id;
+    }
+
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public RouteLogTargetType getTargetType() {

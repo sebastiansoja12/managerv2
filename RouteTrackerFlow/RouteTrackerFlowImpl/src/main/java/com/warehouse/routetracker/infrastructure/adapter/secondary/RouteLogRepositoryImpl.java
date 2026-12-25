@@ -27,19 +27,12 @@ public class RouteLogRepositoryImpl implements RouteLogRepository {
     }
 
     @Override
-    public Optional<RouteLogRecord> findByTarget(final RouteLogTarget target) {
-        return this.routeLogRecordReadRepository
-                .findByTargetTypeAndTargetId(RouteLogTargetType.valueOf(target.type().name()), target.id())
-                .map(this.persistenceMapper::toDomain);
-    }
-
-    @Override
     public Optional<RouteLogRecord> findByTarget(final RouteLogTarget target, final TenantId tenantId) {
         return this.routeLogRecordReadRepository
-                .findByTargetAndTenantId(
+                .findByTenantIdAndTargetTypeAndTargetId(
+                        new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.TenantId(tenantId.value()),
                         RouteLogTargetType.valueOf(target.type().name()),
-                        target.id(),
-                        new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.TenantId(tenantId.value()))
+                        target.id())
                 .map(this.persistenceMapper::toDomain);
     }
 }
