@@ -1,7 +1,7 @@
 package com.warehouse.routetracker.infrastructure.adapter.secondary;
 
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
-import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.SHIPMENT_ID;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TARGET;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TENANT_ID;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.routeLogRecord;
@@ -21,9 +21,12 @@ import org.springframework.test.context.support.DependencyInjectionTestExecution
 import com.github.springtestdbunit.TransactionDbUnitTestExecutionListener;
 import com.github.springtestdbunit.annotation.DatabaseSetup;
 import com.warehouse.routetracker.configuration.RouteTrackerTestConfiguration;
+import com.warehouse.routetracker.domain.enumeration.RouteLogTargetType;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
+import com.warehouse.routetracker.domain.model.RouteLogRecordFactory;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
+import com.warehouse.routetracker.domain.vo.RouteLogTarget;
 import com.warehouse.routetracker.domain.vo.identifier.ShipmentId;
 import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.mapper.RouteLogPersistenceMapper;
@@ -38,7 +41,7 @@ import jakarta.persistence.EntityManager;
 @DatabaseSetup("/dataset/routelogrecord_db.xml")
 class RouteLogRepositoryImplTest {
 
-    private static final ShipmentId LEGACY_SHIPMENT_ID = new ShipmentId(123456L);
+    private static final RouteLogTarget LEGACY_TARGET = RouteLogTarget.shipment(new ShipmentId(123456L));
 
     @Autowired
     private RouteLogRecordReadRepository routeLogRecordReadRepository;
@@ -61,7 +64,7 @@ class RouteLogRepositoryImplTest {
 
         save(routeLogRecord);
 
-        assertThat(snapshotOf(SHIPMENT_ID)).isEqualTo(routeLogRecord.snapshot());
+        assertThat(snapshotOf(TARGET)).isEqualTo(routeLogRecord.snapshot());
     }
 
     @Test
@@ -69,12 +72,12 @@ class RouteLogRepositoryImplTest {
         final RouteLogRecord routeLogRecord = routeLogRecord();
         routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
         save(routeLogRecord);
-        final RouteLogRecord stored = routeLogRepository.findByShipmentId(SHIPMENT_ID).orElseThrow();
+        final RouteLogRecord stored = routeLogRepository.findByTarget(TARGET).orElseThrow();
 
         stored.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
         save(stored);
 
-        assertThat(snapshotOf(SHIPMENT_ID).routeLogRecordDetails()).hasSize(2)
+        assertThat(snapshotOf(TARGET).routeLogRecordDetails()).hasSize(2)
                 .startsWith(routeLogRecord.snapshot().routeLogRecordDetails().getFirst());
     }
 
@@ -84,20 +87,20 @@ class RouteLogRepositoryImplTest {
         routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
         save(routeLogRecord);
 
-        assertThat(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).isPresent();
-        assertThat(routeLogRepository.findByShipmentId(SHIPMENT_ID, new TenantId(99L))).isEmpty();
+        assertThat(routeLogRepository.findByTarget(TARGET, TENANT_ID)).isPresent();
+        assertThat(routeLogRepository.findByTarget(TARGET, new TenantId(99L))).isEmpty();
     }
 
     @Test
     void shouldKeepLegacyColumnsWhenRouteLogIsUpdated() {
-        final RouteLogRecord legacy = routeLogRepository.findByShipmentId(LEGACY_SHIPMENT_ID).orElseThrow();
+        final RouteLogRecord legacy = routeLogRepository.findByTarget(LEGACY_TARGET).orElseThrow();
 
         legacy.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT));
         save(legacy);
 
-        assertThat(snapshotOf(LEGACY_SHIPMENT_ID).routeLogRecordDetails()).hasSize(2);
+        assertThat(snapshotOf(LEGACY_TARGET).routeLogRecordDetails()).hasSize(2);
         assertThat(column("SELECT supplier_id FROM route_log_details WHERE id = 1")).isEqualTo(100L);
-        assertThat(column("SELECT return_code FROM route_log WHERE shipment_id = 123456")).isEqualTo("ReturnCode1");
+        assertThat(column("SELECT return_code FROM route_log WHERE target_id = '123456'")).isEqualTo("ReturnCode1");
     }
 
     @Test
@@ -111,14 +114,27 @@ class RouteLogRepositoryImplTest {
         assertThat(detailColumn("process_type")).isEqualTo("MISS");
     }
 
+    @Test
+    void shouldKeepSeparateHistoriesOfTargetsSharingTheSameId() {
+        final RouteLogTarget pallet = new RouteLogTarget(RouteLogTargetType.PALLET, TARGET.id());
+        final RouteLogRecord shipmentRecord = routeLogRecord();
+        final RouteLogRecord palletRecord = new RouteLogRecordFactory().open(pallet);
+
+        save(shipmentRecord);
+        save(palletRecord);
+
+        assertThat(snapshotOf(TARGET).id()).isEqualTo(shipmentRecord.snapshot().id());
+        assertThat(snapshotOf(pallet).id()).isEqualTo(palletRecord.snapshot().id());
+    }
+
     private void save(final RouteLogRecord routeLogRecord) {
         routeLogRepository.createOrUpdate(routeLogRecord);
         entityManager.flush();
         entityManager.clear();
     }
 
-    private RouteLogRecordSnapshot snapshotOf(final ShipmentId shipmentId) {
-        return routeLogRepository.findByShipmentId(shipmentId).orElseThrow().snapshot();
+    private RouteLogRecordSnapshot snapshotOf(final RouteLogTarget target) {
+        return routeLogRepository.findByTarget(target).orElseThrow().snapshot();
     }
 
     private Object column(final String query) {
@@ -129,7 +145,7 @@ class RouteLogRepositoryImplTest {
         return column("""
                 SELECT d.%s FROM route_log_details d
                 JOIN route_log r ON r.id = d.route_log_record_id
-                WHERE r.shipment_id = 345678
+                WHERE r.target_id = '345678'
                 """.formatted(name));
     }
 }

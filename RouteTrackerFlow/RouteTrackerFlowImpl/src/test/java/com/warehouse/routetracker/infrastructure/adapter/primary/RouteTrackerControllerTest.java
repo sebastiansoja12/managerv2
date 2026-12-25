@@ -1,7 +1,7 @@
 package com.warehouse.routetracker.infrastructure.adapter.primary;
 
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
-import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.SHIPMENT_ID;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TARGET;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TENANT_ID;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.routeLogRecord;
@@ -58,7 +58,7 @@ class RouteTrackerControllerTest {
         routeLogRecord.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
         routeLogRecord.createShipmentEvent(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT.plusHours(2)));
         routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
-        when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.of(routeLogRecord));
+        when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.of(routeLogRecord));
 
         mockMvc.perform(get("/routes/345678"))
                 .andExpect(status().isOk())
@@ -68,7 +68,7 @@ class RouteTrackerControllerTest {
 
     @Test
     void shouldReturnNotFoundWhenRouteLogDoesNotExist() throws Exception {
-        when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.empty());
+        when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/routes/345678"))
                 .andExpect(status().isNotFound())
@@ -80,7 +80,7 @@ class RouteTrackerControllerTest {
     void shouldKeepResponseContract() throws Exception {
         final RouteLogRecord routeLogRecord = routeLogRecord();
         routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
-        when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.of(routeLogRecord));
+        when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.of(routeLogRecord));
 
         mockMvc.perform(get("/routes/345678"))
                 .andExpect(status().isOk())

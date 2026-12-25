@@ -7,31 +7,31 @@ import java.util.Objects;
 
 import com.warehouse.routetracker.domain.vo.RouteLogRecordDetail;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
+import com.warehouse.routetracker.domain.vo.RouteLogTarget;
 import com.warehouse.routetracker.domain.vo.ShipmentChange;
 import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordDetailId;
 import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordId;
-import com.warehouse.routetracker.domain.vo.identifier.ShipmentId;
 
 public class RouteLogRecord {
 
     private final RouteLogRecordId id;
 
-    private final ShipmentId shipmentId;
+    private final RouteLogTarget target;
 
     private final List<RouteLogRecordDetail> routeLogRecordDetails;
 
     RouteLogRecord(final RouteLogRecordId id,
-                   final ShipmentId shipmentId,
+                   final RouteLogTarget target,
                    final List<RouteLogRecordDetail> routeLogRecordDetails) {
         this.id = Objects.requireNonNull(id, "id is required");
-        this.shipmentId = Objects.requireNonNull(shipmentId, "shipmentId is required");
+        this.target = Objects.requireNonNull(target, "target is required");
         this.routeLogRecordDetails = new ArrayList<>(routeLogRecordDetails);
     }
 
     public static RouteLogRecord rehydrate(final RouteLogRecordId id,
-                                           final ShipmentId shipmentId,
+                                           final RouteLogTarget target,
                                            final List<RouteLogRecordDetail> routeLogRecordDetails) {
-        return new RouteLogRecord(id, shipmentId, routeLogRecordDetails);
+        return new RouteLogRecord(id, target, routeLogRecordDetails);
     }
 
     public void createShipmentEvent(final ShipmentChange change) {
@@ -42,7 +42,7 @@ public class RouteLogRecord {
     }
 
     public RouteLogRecordSnapshot snapshot() {
-        return new RouteLogRecordSnapshot(id, shipmentId, routeLogRecordDetails.stream()
+        return new RouteLogRecordSnapshot(id, target, routeLogRecordDetails.stream()
                 .sorted(Comparator.comparing(detail -> detail.change().changedAt()))
                 .toList());
     }

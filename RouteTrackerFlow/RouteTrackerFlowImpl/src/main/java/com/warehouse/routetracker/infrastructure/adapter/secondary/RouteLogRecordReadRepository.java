@@ -8,20 +8,23 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordEntity;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordId;
-import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.ShipmentId;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.TenantId;
+import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumeration.RouteLogTargetType;
 
 public interface RouteLogRecordReadRepository extends JpaRepository<RouteLogRecordEntity, RouteLogRecordId> {
 
     @EntityGraph(attributePaths = "routeLogRecordDetails")
-    Optional<RouteLogRecordEntity> findByShipmentId(final ShipmentId shipmentId);
+    Optional<RouteLogRecordEntity> findByTargetTypeAndTargetId(final RouteLogTargetType targetType, final String targetId);
 
     @EntityGraph(attributePaths = "routeLogRecordDetails")
     @Query("""
             SELECT r FROM RouteLogRecordEntity r
-            WHERE r.shipmentId = :shipmentId
+            WHERE r.targetType = :targetType
+              AND r.targetId = :targetId
               AND EXISTS (SELECT d.id FROM RouteLogRecordDetailEntity d
                           WHERE d.routeLogRecordId = r.id AND d.tenantId = :tenantId)
             """)
-    Optional<RouteLogRecordEntity> findByShipmentIdAndTenantId(final ShipmentId shipmentId, final TenantId tenantId);
+    Optional<RouteLogRecordEntity> findByTargetAndTenantId(final RouteLogTargetType targetType,
+                                                           final String targetId,
+                                                           final TenantId tenantId);
 }

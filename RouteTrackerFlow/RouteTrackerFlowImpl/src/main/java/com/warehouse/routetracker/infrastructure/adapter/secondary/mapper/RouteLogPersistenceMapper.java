@@ -2,16 +2,17 @@ package com.warehouse.routetracker.infrastructure.adapter.secondary.mapper;
 
 import java.util.UUID;
 
+import com.warehouse.routetracker.domain.enumeration.RouteLogTargetType;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordDetail;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
+import com.warehouse.routetracker.domain.vo.RouteLogTarget;
 import com.warehouse.routetracker.domain.vo.ShipmentChange;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.EventId;
 import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordDetailId;
 import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordId;
-import com.warehouse.routetracker.domain.vo.identifier.ShipmentId;
 import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordEntity;
@@ -23,7 +24,7 @@ public class RouteLogPersistenceMapper {
     public RouteLogRecord toDomain(final RouteLogRecordEntity entity) {
         return RouteLogRecord.rehydrate(
                 new RouteLogRecordId(UUID.fromString(entity.getId().value())),
-                new ShipmentId(entity.getShipmentId().value()),
+                new RouteLogTarget(RouteLogTargetType.valueOf(entity.getTargetType().name()), entity.getTargetId()),
                 entity.getRouteLogRecordDetails().stream().map(this::toDetail).toList());
     }
 
@@ -31,7 +32,9 @@ public class RouteLogPersistenceMapper {
         final RouteLogRecordSnapshot snapshot = routeLogRecord.snapshot();
         final RouteLogRecordEntity entity = new RouteLogRecordEntity(
                 new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordId(snapshot.id().value().toString()),
-                new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.ShipmentId(snapshot.shipmentId().value()));
+                com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumeration.RouteLogTargetType.valueOf(
+                        snapshot.target().type().name()),
+                snapshot.target().id());
         snapshot.routeLogRecordDetails().forEach(detail -> entity.addRouteLogRecordDetail(toDetailEntity(detail, entity.getId())));
         return entity;
     }

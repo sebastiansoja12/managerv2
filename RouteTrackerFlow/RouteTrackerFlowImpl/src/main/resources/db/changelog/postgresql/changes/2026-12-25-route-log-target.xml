@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-25-route-log-target" author="s-soja">
+        <addColumn tableName="route_log">
+            <column name="target_type" type="VARCHAR(32)"/>
+            <column name="target_id" type="VARCHAR(255)"/>
+        </addColumn>
+        <sql>UPDATE route_log SET target_type = 'SHIPMENT', target_id = CAST(shipment_id AS VARCHAR(255))</sql>
+        <addNotNullConstraint tableName="route_log" columnName="target_type" columnDataType="VARCHAR(32)"/>
+        <addNotNullConstraint tableName="route_log" columnName="target_id" columnDataType="VARCHAR(255)"/>
+        <addUniqueConstraint tableName="route_log"
+                             columnNames="target_type, target_id"
+                             constraintName="uk_route_log_target"/>
+        <dropUniqueConstraint tableName="route_log" constraintName="uk_route_log_shipment_id"/>
+        <dropColumn tableName="route_log" columnName="shipment_id"/>
+    </changeSet>
+</databaseChangeLog>

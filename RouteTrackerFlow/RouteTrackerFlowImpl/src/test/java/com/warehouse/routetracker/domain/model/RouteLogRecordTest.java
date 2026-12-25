@@ -1,7 +1,7 @@
 package com.warehouse.routetracker.domain.model;
 
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
-import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.SHIPMENT_ID;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TARGET;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.routeLogRecord;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,7 +32,7 @@ class RouteLogRecordTest {
 
         routeLogRecord.createShipmentEvent(created);
 
-        assertThat(routeLogRecord.snapshot().shipmentId()).isEqualTo(SHIPMENT_ID);
+        assertThat(routeLogRecord.snapshot().target()).isEqualTo(TARGET);
         assertThat(routeLogRecord.snapshot().routeLogRecordDetails()).hasSize(1);
         final RouteLogRecordDetail detail = routeLogRecord.snapshot().routeLogRecordDetails().getFirst();
         assertThat(detail.id().value()).isPositive();
@@ -94,7 +94,7 @@ class RouteLogRecordTest {
 
     @Test
     void shouldIgnoreDuplicateOfEntryStoredWithoutEventId() {
-        final RouteLogRecord routeLogRecord = RouteLogRecord.rehydrate(RouteLogRecordId.nextId(), SHIPMENT_ID, List.of(
+        final RouteLogRecord routeLogRecord = RouteLogRecord.rehydrate(RouteLogRecordId.nextId(), TARGET, List.of(
                 new RouteLogRecordDetail(RouteLogRecordDetailId.nextId(), change(null, ShipmentStatus.SENT, CHANGED_AT))));
 
         routeLogRecord.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT));

@@ -4,8 +4,9 @@ import java.util.Optional;
 
 import com.warehouse.routetracker.application.port.secondary.RouteLogRepository;
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
-import com.warehouse.routetracker.domain.vo.identifier.ShipmentId;
+import com.warehouse.routetracker.domain.vo.RouteLogTarget;
 import com.warehouse.routetracker.domain.vo.identifier.TenantId;
+import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumeration.RouteLogTargetType;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.mapper.RouteLogPersistenceMapper;
 
 public class RouteLogRepositoryImpl implements RouteLogRepository {
@@ -26,17 +27,18 @@ public class RouteLogRepositoryImpl implements RouteLogRepository {
     }
 
     @Override
-    public Optional<RouteLogRecord> findByShipmentId(final ShipmentId shipmentId) {
+    public Optional<RouteLogRecord> findByTarget(final RouteLogTarget target) {
         return this.routeLogRecordReadRepository
-                .findByShipmentId(new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.ShipmentId(shipmentId.value()))
+                .findByTargetTypeAndTargetId(RouteLogTargetType.valueOf(target.type().name()), target.id())
                 .map(this.persistenceMapper::toDomain);
     }
 
     @Override
-    public Optional<RouteLogRecord> findByShipmentId(final ShipmentId shipmentId, final TenantId tenantId) {
+    public Optional<RouteLogRecord> findByTarget(final RouteLogTarget target, final TenantId tenantId) {
         return this.routeLogRecordReadRepository
-                .findByShipmentIdAndTenantId(
-                        new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.ShipmentId(shipmentId.value()),
+                .findByTargetAndTenantId(
+                        RouteLogTargetType.valueOf(target.type().name()),
+                        target.id(),
                         new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.TenantId(tenantId.value()))
                 .map(this.persistenceMapper::toDomain);
     }

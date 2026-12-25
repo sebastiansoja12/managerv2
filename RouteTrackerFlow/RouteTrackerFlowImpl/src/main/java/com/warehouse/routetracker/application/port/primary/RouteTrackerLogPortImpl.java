@@ -9,6 +9,7 @@ import com.warehouse.routetracker.domain.exception.RouteLogRecordNotFoundExcepti
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
 import com.warehouse.routetracker.domain.model.RouteLogRecordFactory;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
+import com.warehouse.routetracker.domain.vo.RouteLogTarget;
 import com.warehouse.routetracker.domain.vo.identifier.ShipmentId;
 
 public class RouteTrackerLogPortImpl implements RouteTrackerLogPort {
@@ -30,8 +31,9 @@ public class RouteTrackerLogPortImpl implements RouteTrackerLogPort {
     @Override
     @Transactional
     public void createOrChangeShipmentState(final ShipmentStatusStateChangeCommand command) {
-        final RouteLogRecord routeLogRecord = this.routeLogRepository.findByShipmentId(command.shipmentId())
-                .orElseGet(() -> this.routeLogRecordFactory.open(command.shipmentId()));
+        final RouteLogTarget target = RouteLogTarget.shipment(command.shipmentId());
+        final RouteLogRecord routeLogRecord = this.routeLogRepository.findByTarget(target)
+                .orElseGet(() -> this.routeLogRecordFactory.open(target));
         routeLogRecord.createShipmentEvent(command.change());
         this.routeLogRepository.createOrUpdate(routeLogRecord);
     }
@@ -39,7 +41,8 @@ public class RouteTrackerLogPortImpl implements RouteTrackerLogPort {
     @Override
     @Transactional(readOnly = true)
     public RouteLogRecordSnapshot find(final ShipmentId shipmentId) {
-        return this.routeLogRepository.findByShipmentId(shipmentId, this.currentUserServicePort.getCurrentTenantId())
+        return this.routeLogRepository
+                .findByTarget(RouteLogTarget.shipment(shipmentId), this.currentUserServicePort.getCurrentTenantId())
                 .map(RouteLogRecord::snapshot)
                 .orElseThrow(RouteLogRecordNotFoundException::new);
     }

@@ -3,14 +3,16 @@
 
     <route_log
             id='7ecaa82b-eda9-4b5d-ae9f-933f9adaee27'
-            shipment_id="123456"
+            target_type="SHIPMENT"
+            target_id="123456"
             return_code="ReturnCode1"
             fault_description="FaultDescription1"
     />
 
     <route_log
             id='7ecaa82b-eda9-4b5d-ae9f-933f9adaee28'
-            shipment_id="789012"
+            target_type="SHIPMENT"
+            target_id="789012"
             return_code="ReturnCode2"
             fault_description="FaultDescription2"
     />

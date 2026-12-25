@@ -2,6 +2,7 @@ package com.warehouse.routetracker.application.port.primary;
 
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.SHIPMENT_ID;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TARGET;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TENANT_ID;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.routeLogRecord;
@@ -51,12 +52,12 @@ class RouteTrackerLogPortImplTest {
     @Test
     void shouldOpenRouteLogForFirstShipmentChange() {
         final ShipmentChange created = change(ShipmentStatus.CREATED, CHANGED_AT);
-        when(routeLogRepository.findByShipmentId(SHIPMENT_ID)).thenReturn(Optional.empty());
+        when(routeLogRepository.findByTarget(TARGET)).thenReturn(Optional.empty());
 
         routeTrackerLogPort.createOrChangeShipmentState(new ShipmentStatusStateChangeCommand(SHIPMENT_ID, created));
 
         verify(routeLogRepository).createOrUpdate(savedRouteLog.capture());
-        assertThat(savedRouteLog.getValue().snapshot().shipmentId()).isEqualTo(SHIPMENT_ID);
+        assertThat(savedRouteLog.getValue().snapshot().target()).isEqualTo(TARGET);
         assertThat(savedRouteLog.getValue().snapshot().routeLogRecordDetails())
                 .extracting(detail -> detail.change()).containsExactly(created);
     }
@@ -67,7 +68,7 @@ class RouteTrackerLogPortImplTest {
         final ShipmentChange created = change(ShipmentStatus.CREATED, CHANGED_AT);
         final ShipmentChange sent = change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1));
         existing.createShipmentEvent(created);
-        when(routeLogRepository.findByShipmentId(SHIPMENT_ID)).thenReturn(Optional.of(existing));
+        when(routeLogRepository.findByTarget(TARGET)).thenReturn(Optional.of(existing));
 
         routeTrackerLogPort.createOrChangeShipmentState(new ShipmentStatusStateChangeCommand(SHIPMENT_ID, sent));
 
@@ -81,7 +82,7 @@ class RouteTrackerLogPortImplTest {
     void shouldFindRouteLogOfCurrentTenant() {
         final RouteLogRecord existing = routeLogRecord();
         when(currentUserServicePort.getCurrentTenantId()).thenReturn(TENANT_ID);
-        when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.of(existing));
+        when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.of(existing));
 
         assertThat(routeTrackerLogPort.find(SHIPMENT_ID)).isEqualTo(existing.snapshot());
     }
@@ -89,7 +90,7 @@ class RouteTrackerLogPortImplTest {
     @Test
     void shouldRejectReadWhenRouteLogDoesNotExist() {
         when(currentUserServicePort.getCurrentTenantId()).thenReturn(TENANT_ID);
-        when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.empty());
+        when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> routeTrackerLogPort.find(SHIPMENT_ID))
                 .isInstanceOf(RouteLogRecordNotFoundException.class)

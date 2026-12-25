@@ -21,7 +21,7 @@ public class RouteResponseMapper {
     public RouteLogRecordDto map(final RouteLogRecordSnapshot routeLogRecord) {
         return new RouteLogRecordDto(
                 new ProcessIdDto(routeLogRecord.id().value()),
-                new ShipmentIdDto(routeLogRecord.shipmentId().value()),
+                new ShipmentIdDto(Long.valueOf(routeLogRecord.target().id())),
                 new RouteLogRecordDetailsDto(routeLogRecord.routeLogRecordDetails().stream().map(this::map).toList()),
                 new ReturnCodeDto(null),
                 new FaultDescriptionDto(null));
