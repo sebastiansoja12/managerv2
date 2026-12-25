@@ -2,7 +2,7 @@ package com.warehouse.routetracker.infrastructure.adapter.primary.kafka.mapper;
 
 import org.springframework.stereotype.Component;
 
-import com.warehouse.routetracker.application.port.primary.command.RecordShipmentChangeCommand;
+import com.warehouse.routetracker.application.port.primary.command.ShipmentStatusStateChangeCommand;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.vo.ShipmentChange;
 import com.warehouse.routetracker.domain.vo.identifier.EventId;
@@ -13,9 +13,9 @@ import com.warehouse.routetracker.infrastructure.adapter.primary.kafka.event.sna
 @Component
 public class ShipmentKafkaEventMapper {
 
-    public RecordShipmentChangeCommand map(final ShipmentChangedIntegrationEvent event) {
+    public ShipmentStatusStateChangeCommand map(final ShipmentChangedIntegrationEvent event) {
         final ShipmentEventData payload = event.payload();
-        return new RecordShipmentChangeCommand(
+        return new ShipmentStatusStateChangeCommand(
                 new ShipmentId(payload.shipmentId().value()),
                 new ShipmentChange(
                         event.eventId() == null ? null : new EventId(event.eventId()),

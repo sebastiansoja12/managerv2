@@ -11,17 +11,17 @@ import com.warehouse.routetracker.domain.vo.identifier.ShipmentId;
 import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 
-public final class RouteLogFixture {
+public final class RouteLogRecordFixture {
 
     public static final ShipmentId SHIPMENT_ID = new ShipmentId(345678L);
     public static final TenantId TENANT_ID = new TenantId(3L);
     public static final LocalDateTime CHANGED_AT = LocalDateTime.of(2026, 12, 25, 12, 0);
 
-    private RouteLogFixture() {
+    private RouteLogRecordFixture() {
     }
 
-    public static RouteLog routeLog() {
-        return new RouteLogFactory().open(SHIPMENT_ID);
+    public static RouteLogRecord routeLogRecord() {
+        return new RouteLogRecordFactory().open(SHIPMENT_ID);
     }
 
     public static ShipmentChange change(final ShipmentStatus shipmentStatus, final LocalDateTime changedAt) {

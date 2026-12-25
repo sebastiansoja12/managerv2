@@ -1,10 +1,10 @@
 package com.warehouse.routetracker.application.port.primary;
 
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.CHANGED_AT;
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.SHIPMENT_ID;
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.TENANT_ID;
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.change;
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.routeLog;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.SHIPMENT_ID;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TENANT_ID;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.routeLogRecord;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
@@ -20,17 +20,17 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.warehouse.routetracker.application.port.primary.command.RecordShipmentChangeCommand;
+import com.warehouse.routetracker.application.port.primary.command.ShipmentStatusStateChangeCommand;
 import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.application.port.secondary.RouteLogRepository;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
-import com.warehouse.routetracker.domain.exception.RouteLogNotFoundException;
-import com.warehouse.routetracker.domain.model.RouteLog;
-import com.warehouse.routetracker.domain.model.RouteLogFactory;
+import com.warehouse.routetracker.domain.exception.RouteLogRecordNotFoundException;
+import com.warehouse.routetracker.domain.model.RouteLogRecord;
+import com.warehouse.routetracker.domain.model.RouteLogRecordFactory;
 import com.warehouse.routetracker.domain.vo.ShipmentChange;
 
 @ExtendWith(MockitoExtension.class)
-class RouteLogPortImplTest {
+class RouteTrackerLogPortImplTest {
 
     @Mock
     private RouteLogRepository routeLogRepository;
@@ -39,13 +39,13 @@ class RouteLogPortImplTest {
     private CurrentUserServicePort currentUserServicePort;
 
     @Captor
-    private ArgumentCaptor<RouteLog> savedRouteLog;
+    private ArgumentCaptor<RouteLogRecord> savedRouteLog;
 
-    private RouteLogPort routeLogPort;
+    private RouteTrackerLogPort routeTrackerLogPort;
 
     @BeforeEach
     void setUp() {
-        routeLogPort = new RouteLogPortImpl(routeLogRepository, currentUserServicePort, new RouteLogFactory());
+        routeTrackerLogPort = new RouteTrackerLogPortImpl(routeLogRepository, currentUserServicePort, new RouteLogRecordFactory());
     }
 
     @Test
@@ -53,37 +53,37 @@ class RouteLogPortImplTest {
         final ShipmentChange created = change(ShipmentStatus.CREATED, CHANGED_AT);
         when(routeLogRepository.findByShipmentId(SHIPMENT_ID)).thenReturn(Optional.empty());
 
-        routeLogPort.record(new RecordShipmentChangeCommand(SHIPMENT_ID, created));
+        routeTrackerLogPort.createOrChangeShipmentState(new ShipmentStatusStateChangeCommand(SHIPMENT_ID, created));
 
         verify(routeLogRepository).createOrUpdate(savedRouteLog.capture());
         assertThat(savedRouteLog.getValue().snapshot().shipmentId()).isEqualTo(SHIPMENT_ID);
-        assertThat(savedRouteLog.getValue().snapshot().entries())
-                .extracting(entry -> entry.change()).containsExactly(created);
+        assertThat(savedRouteLog.getValue().snapshot().routeLogRecordDetails())
+                .extracting(detail -> detail.change()).containsExactly(created);
     }
 
     @Test
     void shouldAppendChangeToExistingRouteLog() {
-        final RouteLog existing = routeLog();
+        final RouteLogRecord existing = routeLogRecord();
         final ShipmentChange created = change(ShipmentStatus.CREATED, CHANGED_AT);
         final ShipmentChange sent = change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1));
-        existing.record(created);
+        existing.createShipmentEvent(created);
         when(routeLogRepository.findByShipmentId(SHIPMENT_ID)).thenReturn(Optional.of(existing));
 
-        routeLogPort.record(new RecordShipmentChangeCommand(SHIPMENT_ID, sent));
+        routeTrackerLogPort.createOrChangeShipmentState(new ShipmentStatusStateChangeCommand(SHIPMENT_ID, sent));
 
         verify(routeLogRepository).createOrUpdate(savedRouteLog.capture());
         assertThat(savedRouteLog.getValue().snapshot().id()).isEqualTo(existing.snapshot().id());
-        assertThat(savedRouteLog.getValue().snapshot().entries())
-                .extracting(entry -> entry.change()).containsExactly(created, sent);
+        assertThat(savedRouteLog.getValue().snapshot().routeLogRecordDetails())
+                .extracting(detail -> detail.change()).containsExactly(created, sent);
     }
 
     @Test
     void shouldFindRouteLogOfCurrentTenant() {
-        final RouteLog existing = routeLog();
+        final RouteLogRecord existing = routeLogRecord();
         when(currentUserServicePort.getCurrentTenantId()).thenReturn(TENANT_ID);
         when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.of(existing));
 
-        assertThat(routeLogPort.find(SHIPMENT_ID)).isEqualTo(existing.snapshot());
+        assertThat(routeTrackerLogPort.find(SHIPMENT_ID)).isEqualTo(existing.snapshot());
     }
 
     @Test
@@ -91,8 +91,8 @@ class RouteLogPortImplTest {
         when(currentUserServicePort.getCurrentTenantId()).thenReturn(TENANT_ID);
         when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> routeLogPort.find(SHIPMENT_ID))
-                .isInstanceOf(RouteLogNotFoundException.class)
+        assertThatThrownBy(() -> routeTrackerLogPort.find(SHIPMENT_ID))
+                .isInstanceOf(RouteLogRecordNotFoundException.class)
                 .hasMessage("Route log was not found");
     }
 }

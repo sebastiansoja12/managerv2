@@ -1,15 +1,15 @@
 package com.warehouse.routetracker.infrastructure.adapter;
 
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.CHANGED_AT;
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.change;
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.routeLog;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.routeLogRecord;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
-import com.warehouse.routetracker.domain.model.RouteLog;
+import com.warehouse.routetracker.domain.model.RouteLogRecord;
 import com.warehouse.routetracker.infrastructure.adapter.primary.mapper.RouteResponseMapper;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.mapper.RouteLogPersistenceMapper;
 
@@ -19,22 +19,22 @@ class ShipmentStatusMappingTest {
     @EnumSource(ShipmentStatus.class)
     void shouldPersistEveryStatus(final ShipmentStatus shipmentStatus) {
         final RouteLogPersistenceMapper mapper = new RouteLogPersistenceMapper();
-        final RouteLog routeLog = routeLogWith(shipmentStatus);
+        final RouteLogRecord routeLogRecord = routeLogRecordWith(shipmentStatus);
 
-        assertThat(mapper.toDomain(mapper.toEntity(routeLog)).snapshot()).isEqualTo(routeLog.snapshot());
+        assertThat(mapper.toDomain(mapper.toEntity(routeLogRecord)).snapshot()).isEqualTo(routeLogRecord.snapshot());
     }
 
     @ParameterizedTest
     @EnumSource(ShipmentStatus.class)
     void shouldReturnEveryStatus(final ShipmentStatus shipmentStatus) {
-        assertThat(new RouteResponseMapper().map(routeLogWith(shipmentStatus).snapshot())
+        assertThat(new RouteResponseMapper().map(routeLogRecordWith(shipmentStatus).snapshot())
                 .getRouteLogRecordDetails().routeLogRecordDetailSet().getFirst().getShipmentStatus().name())
                 .isEqualTo(shipmentStatus.name());
     }
 
-    private RouteLog routeLogWith(final ShipmentStatus shipmentStatus) {
-        final RouteLog routeLog = routeLog();
-        routeLog.record(change(shipmentStatus, CHANGED_AT));
-        return routeLog;
+    private RouteLogRecord routeLogRecordWith(final ShipmentStatus shipmentStatus) {
+        final RouteLogRecord routeLogRecord = routeLogRecord();
+        routeLogRecord.createShipmentEvent(change(shipmentStatus, CHANGED_AT));
+        return routeLogRecord;
     }
 }

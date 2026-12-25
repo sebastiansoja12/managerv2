@@ -1,9 +1,9 @@
 package com.warehouse.routetracker.domain.vo;
 
 import com.warehouse.routetracker.domain.enumeration.ProcessType;
-import com.warehouse.routetracker.domain.vo.identifier.RouteLogEntryId;
+import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordDetailId;
 
-public record RouteLogEntry(RouteLogEntryId id, ShipmentChange change) {
+public record RouteLogRecordDetail(RouteLogRecordDetailId id, ShipmentChange change) {
 
     public ProcessType processType() {
         return switch (change.shipmentStatus()) {

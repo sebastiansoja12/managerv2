@@ -1,7 +1,7 @@
 package com.warehouse.routetracker.infrastructure.adapter.primary.mapper;
 
-import com.warehouse.routetracker.domain.vo.RouteLogEntry;
-import com.warehouse.routetracker.domain.vo.RouteLogSnapshot;
+import com.warehouse.routetracker.domain.vo.RouteLogRecordDetail;
+import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
 import com.warehouse.routetracker.domain.vo.ShipmentChange;
 import com.warehouse.routetracker.infrastructure.adapter.primary.dto.DepartmentIdDto;
 import com.warehouse.routetracker.infrastructure.adapter.primary.dto.FaultDescriptionDto;
@@ -18,19 +18,19 @@ import com.warehouse.routetracker.infrastructure.adapter.primary.dto.UserIdDto;
 
 public class RouteResponseMapper {
 
-    public RouteLogRecordDto map(final RouteLogSnapshot routeLog) {
+    public RouteLogRecordDto map(final RouteLogRecordSnapshot routeLogRecord) {
         return new RouteLogRecordDto(
-                new ProcessIdDto(routeLog.id().value()),
-                new ShipmentIdDto(routeLog.shipmentId().value()),
-                new RouteLogRecordDetailsDto(routeLog.entries().stream().map(this::map).toList()),
+                new ProcessIdDto(routeLogRecord.id().value()),
+                new ShipmentIdDto(routeLogRecord.shipmentId().value()),
+                new RouteLogRecordDetailsDto(routeLogRecord.routeLogRecordDetails().stream().map(this::map).toList()),
                 new ReturnCodeDto(null),
                 new FaultDescriptionDto(null));
     }
 
-    private RouteLogRecordDetailDto map(final RouteLogEntry entry) {
-        final ShipmentChange change = entry.change();
+    private RouteLogRecordDetailDto map(final RouteLogRecordDetail detail) {
+        final ShipmentChange change = detail.change();
         return new RouteLogRecordDetailDto(
-                entry.id().value(),
+                detail.id().value(),
                 new TerminalIdDto(null),
                 null,
                 change.userId() == null ? null : new UserIdDto(change.userId().value()),
@@ -39,7 +39,7 @@ public class RouteResponseMapper {
                 ShipmentStatusDto.valueOf(change.shipmentStatus().name()),
                 change.eventType(),
                 change.changedAt(),
-                ProcessTypeDto.valueOf(entry.processType().name()),
+                ProcessTypeDto.valueOf(detail.processType().name()),
                 null);
     }
 }

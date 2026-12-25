@@ -3,61 +3,62 @@ package com.warehouse.routetracker.infrastructure.adapter.secondary.mapper;
 import java.util.UUID;
 
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
-import com.warehouse.routetracker.domain.model.RouteLog;
-import com.warehouse.routetracker.domain.vo.RouteLogEntry;
-import com.warehouse.routetracker.domain.vo.RouteLogSnapshot;
+import com.warehouse.routetracker.domain.model.RouteLogRecord;
+import com.warehouse.routetracker.domain.vo.RouteLogRecordDetail;
+import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
 import com.warehouse.routetracker.domain.vo.ShipmentChange;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.EventId;
-import com.warehouse.routetracker.domain.vo.identifier.RouteLogEntryId;
-import com.warehouse.routetracker.domain.vo.identifier.RouteLogId;
+import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordDetailId;
+import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordId;
 import com.warehouse.routetracker.domain.vo.identifier.ShipmentId;
 import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
-import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogEntity;
-import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogEntryEntity;
+import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordEntity;
+import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordDetailEntity;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumeration.ProcessType;
 
 public class RouteLogPersistenceMapper {
 
-    public RouteLog toDomain(final RouteLogEntity entity) {
-        return RouteLog.rehydrate(
-                new RouteLogId(UUID.fromString(entity.getId().value())),
+    public RouteLogRecord toDomain(final RouteLogRecordEntity entity) {
+        return RouteLogRecord.rehydrate(
+                new RouteLogRecordId(UUID.fromString(entity.getId().value())),
                 new ShipmentId(entity.getShipmentId().value()),
-                entity.getEntries().stream().map(this::toEntry).toList());
+                entity.getRouteLogRecordDetails().stream().map(this::toDetail).toList());
     }
 
-    public RouteLogEntity toEntity(final RouteLog routeLog) {
-        final RouteLogSnapshot snapshot = routeLog.snapshot();
-        final RouteLogEntity entity = new RouteLogEntity(
-                new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogId(snapshot.id().value().toString()),
+    public RouteLogRecordEntity toEntity(final RouteLogRecord routeLogRecord) {
+        final RouteLogRecordSnapshot snapshot = routeLogRecord.snapshot();
+        final RouteLogRecordEntity entity = new RouteLogRecordEntity(
+                new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordId(snapshot.id().value().toString()),
                 new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.ShipmentId(snapshot.shipmentId().value()));
-        snapshot.entries().forEach(entry -> entity.addEntry(toEntryEntity(entry, entity.getId())));
+        snapshot.routeLogRecordDetails().forEach(detail -> entity.addRouteLogRecordDetail(toDetailEntity(detail, entity.getId())));
         return entity;
     }
 
-    private RouteLogEntry toEntry(final RouteLogEntryEntity entity) {
-        return new RouteLogEntry(new RouteLogEntryId(entity.getId().value()), new ShipmentChange(
+    private RouteLogRecordDetail toDetail(final RouteLogRecordDetailEntity entity) {
+        return new RouteLogRecordDetail(new RouteLogRecordDetailId(entity.getId().value()), new ShipmentChange(
                 entity.getEventId() == null ? null : new EventId(UUID.fromString(entity.getEventId())),
-                entity.getEventType(),
+                entity.getDescription(),
                 ShipmentStatus.valueOf(entity.getShipmentStatus().name()),
-                entity.getChangedAt(),
+                entity.getCreated(),
                 entity.getTenantId() == null ? null : new TenantId(entity.getTenantId().value()),
                 entity.getDepartmentId() == null ? null : new DepartmentId(entity.getDepartmentId().value()),
                 entity.getUserId() == null ? null : new UserId(entity.getUserId().value())));
     }
 
-    private RouteLogEntryEntity toEntryEntity(final RouteLogEntry entry,
-                                              final com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogId routeLogId) {
-        final ShipmentChange change = entry.change();
-        return new RouteLogEntryEntity(
-                new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogEntryId(entry.id().value()),
-                routeLogId,
+    private RouteLogRecordDetailEntity toDetailEntity(
+            final RouteLogRecordDetail detail,
+            final com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordId routeLogRecordId) {
+        final ShipmentChange change = detail.change();
+        return new RouteLogRecordDetailEntity(
+                new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordDetailId(detail.id().value()),
+                routeLogRecordId,
                 change.eventId() == null ? null : change.eventId().value().toString(),
                 change.eventType(),
                 com.warehouse.routetracker.infrastructure.adapter.secondary.enumeration.ShipmentStatus.valueOf(
                         change.shipmentStatus().name()),
-                ProcessType.valueOf(entry.processType().name()),
+                ProcessType.valueOf(detail.processType().name()),
                 change.changedAt(),
                 change.tenantId() == null ? null
                         : new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.TenantId(change.tenantId().value()),

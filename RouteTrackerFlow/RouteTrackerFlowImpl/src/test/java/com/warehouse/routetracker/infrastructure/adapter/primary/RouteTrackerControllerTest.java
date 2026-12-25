@@ -1,10 +1,10 @@
 package com.warehouse.routetracker.infrastructure.adapter.primary;
 
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.CHANGED_AT;
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.SHIPMENT_ID;
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.TENANT_ID;
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.change;
-import static com.warehouse.routetracker.domain.model.RouteLogFixture.routeLog;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.SHIPMENT_ID;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TENANT_ID;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.routeLogRecord;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.Mockito.when;
@@ -22,12 +22,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.warehouse.routetracker.application.port.primary.RouteLogPortImpl;
+import com.warehouse.routetracker.application.port.primary.RouteTrackerLogPortImpl;
 import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.application.port.secondary.RouteLogRepository;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
-import com.warehouse.routetracker.domain.model.RouteLog;
-import com.warehouse.routetracker.domain.model.RouteLogFactory;
+import com.warehouse.routetracker.domain.model.RouteLogRecord;
+import com.warehouse.routetracker.domain.model.RouteLogRecordFactory;
 import com.warehouse.routetracker.infrastructure.adapter.primary.exception.RouteTrackerExceptionHandler;
 
 @ExtendWith(MockitoExtension.class)
@@ -47,18 +47,18 @@ class RouteTrackerControllerTest {
     void setUp() {
         when(currentUserServicePort.getCurrentTenantId()).thenReturn(TENANT_ID);
         mockMvc = MockMvcBuilders.standaloneSetup(new RouteTrackerController(
-                        new RouteLogPortImpl(routeLogRepository, currentUserServicePort, new RouteLogFactory())))
+                        new RouteTrackerLogPortImpl(routeLogRepository, currentUserServicePort, new RouteLogRecordFactory())))
                 .setControllerAdvice(new RouteTrackerExceptionHandler())
                 .build();
     }
 
     @Test
     void shouldReturnWholeHistoryOrderedByChangeTime() throws Exception {
-        final RouteLog routeLog = routeLog();
-        routeLog.record(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
-        routeLog.record(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT.plusHours(2)));
-        routeLog.record(change(ShipmentStatus.CREATED, CHANGED_AT));
-        when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.of(routeLog));
+        final RouteLogRecord routeLogRecord = routeLogRecord();
+        routeLogRecord.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
+        routeLogRecord.createShipmentEvent(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT.plusHours(2)));
+        routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
+        when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.of(routeLogRecord));
 
         mockMvc.perform(get("/routes/345678"))
                 .andExpect(status().isOk())
@@ -78,18 +78,18 @@ class RouteTrackerControllerTest {
 
     @Test
     void shouldKeepResponseContract() throws Exception {
-        final RouteLog routeLog = routeLog();
-        routeLog.record(change(ShipmentStatus.CREATED, CHANGED_AT));
-        when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.of(routeLog));
+        final RouteLogRecord routeLogRecord = routeLogRecord();
+        routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
+        when(routeLogRepository.findByShipmentId(SHIPMENT_ID, TENANT_ID)).thenReturn(Optional.of(routeLogRecord));
 
         mockMvc.perform(get("/routes/345678"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.processId.value").value(routeLog.snapshot().id().value().toString()))
+                .andExpect(jsonPath("$.processId.value").value(routeLogRecord.snapshot().id().value().toString()))
                 .andExpect(jsonPath("$.shipmentId.value").value(345678))
                 .andExpect(jsonPath("$.returnCode.value").value(nullValue()))
                 .andExpect(jsonPath("$.faultDescription.value").value(nullValue()))
                 .andExpect(jsonPath(DETAILS + "[0].id")
-                        .value(routeLog.snapshot().entries().getFirst().id().value()))
+                        .value(routeLogRecord.snapshot().routeLogRecordDetails().getFirst().id().value()))
                 .andExpect(jsonPath(DETAILS + "[0].terminalId.value").value(nullValue()))
                 .andExpect(jsonPath(DETAILS + "[0].version").value(nullValue()))
                 .andExpect(jsonPath(DETAILS + "[0].request").value(nullValue()))

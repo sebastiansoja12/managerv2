@@ -13,9 +13,9 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
-import com.warehouse.routetracker.application.port.primary.RouteLogPort;
-import com.warehouse.routetracker.application.port.primary.RouteLogPortImpl;
-import com.warehouse.routetracker.domain.model.RouteLog;
+import com.warehouse.routetracker.application.port.primary.RouteTrackerLogPort;
+import com.warehouse.routetracker.application.port.primary.RouteTrackerLogPortImpl;
+import com.warehouse.routetracker.domain.model.RouteLogRecord;
 
 class RouteTrackerArchitectureTest {
 
@@ -82,7 +82,7 @@ class RouteTrackerArchitectureTest {
                 .doesNotContain("ConsumerRecord")
                 .doesNotContain("ObjectMapper")
                 .doesNotContain("fromIntegrationEvent")
-                .doesNotContain("new RecordShipmentChangeCommand")
+                .doesNotContain("new ShipmentStatusStateChangeCommand")
                 .doesNotContain("com.warehouse.commonassets");
 
         try (Stream<Path> eventSources = Files.walk(Path.of(
@@ -108,13 +108,13 @@ class RouteTrackerArchitectureTest {
     }
 
     @Test
-    void routeLogEntryEntityShouldUsePersistenceSpecificIdentifiers() throws IOException {
+    void routeLogRecordDetailEntityShouldUsePersistenceSpecificIdentifiers() throws IOException {
         final String entity = Files.readString(Path.of(
-                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/entity/RouteLogEntryEntity.java"));
+                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/entity/RouteLogRecordDetailEntity.java"));
 
         assertThat(entity)
-                .contains("private RouteLogId routeLogId")
-                .doesNotContain("RouteLogEntity")
+                .contains("private RouteLogRecordId routeLogRecordId")
+                .doesNotContain("RouteLogRecordEntity")
                 .doesNotContain("@ManyToOne")
                 .contains("private TenantId tenantId")
                 .contains("private UserId userId")
@@ -125,12 +125,12 @@ class RouteTrackerArchitectureTest {
     }
 
     @Test
-    void routeLogEntityShouldUsePersistenceSpecificIdentifier() throws IOException {
+    void routeLogRecordEntityShouldUsePersistenceSpecificIdentifier() throws IOException {
         final String entity = Files.readString(Path.of(
-                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/entity/RouteLogEntity.java"));
+                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/entity/RouteLogRecordEntity.java"));
 
         assertThat(entity)
-                .contains("private RouteLogId id")
+                .contains("private RouteLogRecordId id")
                 .doesNotContain("private String id");
     }
 
@@ -156,21 +156,21 @@ class RouteTrackerArchitectureTest {
     }
 
     @Test
-    void routeLogShouldNotExposePublicConstructorsOrSetters() {
-        assertThat(RouteLog.class.getConstructors()).isEmpty();
-        assertThat(Arrays.stream(RouteLog.class.getDeclaredMethods()).map(Method::getName))
+    void routeLogRecordShouldNotExposePublicConstructorsOrSetters() {
+        assertThat(RouteLogRecord.class.getConstructors()).isEmpty();
+        assertThat(Arrays.stream(RouteLogRecord.class.getDeclaredMethods()).map(Method::getName))
                 .filteredOn(name -> name.startsWith("set"))
                 .isEmpty();
-        assertThat(Arrays.stream(RouteLog.class.getDeclaredFields()).filter(field -> !field.isSynthetic()))
+        assertThat(Arrays.stream(RouteLogRecord.class.getDeclaredFields()).filter(field -> !field.isSynthetic()))
                 .allMatch(field -> Modifier.isPrivate(field.getModifiers()));
     }
 
     @Test
     void primaryPortShouldNotExposeAggregate() {
-        assertThat(Arrays.stream(RouteLogPort.class.getMethods()).map(Method::getGenericReturnType))
-                .filteredOn(type -> type.getTypeName().matches(".*\\.domain\\.model\\.RouteLog\\b.*"))
+        assertThat(Arrays.stream(RouteTrackerLogPort.class.getMethods()).map(Method::getGenericReturnType))
+                .filteredOn(type -> type.getTypeName().matches(".*\\.domain\\.model\\.RouteLogRecord\\b.*"))
                 .isEmpty();
-        assertThat(RouteLogPort.class).isAssignableFrom(RouteLogPortImpl.class);
+        assertThat(RouteTrackerLogPort.class).isAssignableFrom(RouteTrackerLogPortImpl.class);
     }
 
     private List<String> importsOf(final String layer) throws IOException {

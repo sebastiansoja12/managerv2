@@ -5,5 +5,5 @@ import java.io.Serializable;
 import jakarta.persistence.Embeddable;
 
 @Embeddable
-public record RouteLogId(String value) implements Serializable {
+public record RouteLogRecordId(String value) implements Serializable {
 }

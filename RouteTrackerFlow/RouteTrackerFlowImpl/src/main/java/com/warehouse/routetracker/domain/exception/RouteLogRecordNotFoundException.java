@@ -2,9 +2,9 @@ package com.warehouse.routetracker.domain.exception;
 
 import com.warehouse.routetracker.domain.enumeration.RouteLogFailureReason;
 
-public class RouteLogNotFoundException extends RuntimeException {
+public class RouteLogRecordNotFoundException extends RuntimeException {
 
-    public RouteLogNotFoundException() {
+    public RouteLogRecordNotFoundException() {
         super(RouteLogFailureReason.ROUTE_LOG_NOT_FOUND.message());
     }
 }

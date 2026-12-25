@@ -16,21 +16,21 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "route_log_details")
-public class RouteLogEntryEntity {
+public class RouteLogRecordDetailEntity {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false))
-    private RouteLogEntryId id;
+    private RouteLogRecordDetailId id;
 
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "route_log_record_id", nullable = false))
-    private RouteLogId routeLogId;
+    private RouteLogRecordId routeLogRecordId;
 
     @Column(name = "event_id", unique = true)
     private String eventId;
 
     @Column(name = "description")
-    private String eventType;
+    private String description;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "shipment_status")
@@ -41,7 +41,7 @@ public class RouteLogEntryEntity {
     private ProcessType processType;
 
     @Column(name = "created")
-    private LocalDateTime changedAt;
+    private LocalDateTime created;
 
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "tenant_id"))
@@ -55,32 +55,32 @@ public class RouteLogEntryEntity {
     @AttributeOverride(name = "value", column = @Column(name = "user_id"))
     private UserId userId;
 
-    protected RouteLogEntryEntity() {
+    protected RouteLogRecordDetailEntity() {
     }
 
-    public RouteLogEntryEntity(final RouteLogEntryId id,
-                               final RouteLogId routeLogId,
-                               final String eventId,
-                               final String eventType,
-                               final ShipmentStatus shipmentStatus,
-                               final ProcessType processType,
-                               final LocalDateTime changedAt,
-                               final TenantId tenantId,
-                               final DepartmentId departmentId,
-                               final UserId userId) {
+    public RouteLogRecordDetailEntity(final RouteLogRecordDetailId id,
+                                      final RouteLogRecordId routeLogRecordId,
+                                      final String eventId,
+                                      final String description,
+                                      final ShipmentStatus shipmentStatus,
+                                      final ProcessType processType,
+                                      final LocalDateTime created,
+                                      final TenantId tenantId,
+                                      final DepartmentId departmentId,
+                                      final UserId userId) {
         this.id = id;
-        this.routeLogId = routeLogId;
+        this.routeLogRecordId = routeLogRecordId;
         this.eventId = eventId;
-        this.eventType = eventType;
+        this.description = description;
         this.shipmentStatus = shipmentStatus;
         this.processType = processType;
-        this.changedAt = changedAt;
+        this.created = created;
         this.tenantId = tenantId;
         this.departmentId = departmentId;
         this.userId = userId;
     }
 
-    public RouteLogEntryId getId() {
+    public RouteLogRecordDetailId getId() {
         return id;
     }
 
@@ -88,16 +88,16 @@ public class RouteLogEntryEntity {
         return eventId;
     }
 
-    public String getEventType() {
-        return eventType;
+    public String getDescription() {
+        return description;
     }
 
     public ShipmentStatus getShipmentStatus() {
         return shipmentStatus;
     }
 
-    public LocalDateTime getChangedAt() {
-        return changedAt;
+    public LocalDateTime getCreated() {
+        return created;
     }
 
     public TenantId getTenantId() {

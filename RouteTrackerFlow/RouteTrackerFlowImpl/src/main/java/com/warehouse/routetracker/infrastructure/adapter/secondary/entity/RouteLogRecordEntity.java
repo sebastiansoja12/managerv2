@@ -15,11 +15,11 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "route_log")
-public class RouteLogEntity {
+public class RouteLogRecordEntity {
 
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false))
-    private RouteLogId id;
+    private RouteLogRecordId id;
 
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "shipment_id", nullable = false, unique = true))
@@ -27,21 +27,21 @@ public class RouteLogEntity {
 
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "route_log_record_id", nullable = false, insertable = false, updatable = false)
-    private List<RouteLogEntryEntity> entries = new ArrayList<>();
+    private List<RouteLogRecordDetailEntity> routeLogRecordDetails = new ArrayList<>();
 
-    protected RouteLogEntity() {
+    protected RouteLogRecordEntity() {
     }
 
-    public RouteLogEntity(final RouteLogId id, final ShipmentId shipmentId) {
+    public RouteLogRecordEntity(final RouteLogRecordId id, final ShipmentId shipmentId) {
         this.id = id;
         this.shipmentId = shipmentId;
     }
 
-    public void addEntry(final RouteLogEntryEntity entry) {
-        entries.add(entry);
+    public void addRouteLogRecordDetail(final RouteLogRecordDetailEntity detail) {
+        routeLogRecordDetails.add(detail);
     }
 
-    public RouteLogId getId() {
+    public RouteLogRecordId getId() {
         return id;
     }
 
@@ -49,7 +49,7 @@ public class RouteLogEntity {
         return shipmentId;
     }
 
-    public List<RouteLogEntryEntity> getEntries() {
-        return entries;
+    public List<RouteLogRecordDetailEntity> getRouteLogRecordDetails() {
+        return routeLogRecordDetails;
     }
 }
