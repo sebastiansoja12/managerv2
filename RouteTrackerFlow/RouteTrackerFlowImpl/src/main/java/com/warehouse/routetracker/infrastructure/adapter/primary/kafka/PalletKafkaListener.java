@@ -13,6 +13,8 @@ import com.warehouse.routetracker.infrastructure.adapter.primary.kafka.mapper.Pa
 @Component
 public class PalletKafkaListener {
 
+    public static final String REPLAY_TOPIC_SUFFIX = ".retry-0";
+
     private static final Logger log = LoggerFactory.getLogger(PalletKafkaListener.class);
 
     private final RouteTrackerLogPort routeTrackerLogPort;
@@ -29,7 +31,7 @@ public class PalletKafkaListener {
             topics = {"${manager.kafka.topics.pallet-events:pallet.events}",
                     "${manager.kafka.topics.pallet-events:pallet.events}"
                             + ".${spring.kafka.consumer.group-id:route-tracker-flow}"
-                            + ShipmentKafkaListener.REPLAY_TOPIC_SUFFIX},
+                            + REPLAY_TOPIC_SUFFIX},
             groupId = "${spring.kafka.consumer.group-id:route-tracker-flow}"
     )
     public void handle(final PalletChangedIntegrationEvent message) {
