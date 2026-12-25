@@ -30,6 +30,7 @@ pipeline {
         stage('Unit tests') {
             steps {
                 mvn "test -fae -pl '!ArchitectureTest,!E2E'"
+                dir('RouteTrackerFlow') { mvn '-pl RouteTrackerFlowImpl -am test' }
             }
             post {
                 always {
