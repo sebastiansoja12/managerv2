@@ -37,9 +37,9 @@ class RouteTrackerArchitectureTest {
                 "src/main/java/com/warehouse/routetracker/infrastructure/adapter/primary/kafka/event/snapshot");
         assertThat(snapshotPackage.resolve("ShipmentEventData.java")).exists();
         assertThat(snapshotPackage.resolve("ShipmentSnapshot.java")).doesNotExist();
-        assertThat(snapshotPackage.resolve("PartySnapshot.java")).exists();
-        assertThat(snapshotPackage.resolve("MoneySnapshot.java")).exists();
-        assertThat(snapshotPackage.resolve("SignatureSnapshot.java")).exists();
+        assertThat(snapshotPackage.resolve("PartySnapshot.java")).doesNotExist();
+        assertThat(snapshotPackage.resolve("MoneySnapshot.java")).doesNotExist();
+        assertThat(snapshotPackage.resolve("SignatureSnapshot.java")).doesNotExist();
 
         final String changedMessage = Files.readString(Path.of(
                 "src/main/java/com/warehouse/routetracker/infrastructure/adapter/primary/kafka/event/ShipmentChangedIntegrationEvent.java"));
@@ -48,7 +48,7 @@ class RouteTrackerArchitectureTest {
                 .contains("extends TenantAwareContext")
                 .contains("ShipmentEventData payload")
                 .contains("private final String eventType")
-                .doesNotContain("UUID eventId")
+                .contains("private final UUID eventId")
                 .doesNotContain("Instant occurredAt")
                 .doesNotContain("int version");
         assertThat(Path.of(
@@ -74,7 +74,7 @@ class RouteTrackerArchitectureTest {
                 .doesNotContain("ConsumerRecord")
                 .doesNotContain("ObjectMapper")
                 .doesNotContain("fromIntegrationEvent")
-                .doesNotContain("new ShipmentStatusStateChangeCommand")
+                .doesNotContain("new RecordShipmentChangeCommand")
                 .doesNotContain("com.warehouse.commonassets");
 
         try (Stream<Path> eventSources = Files.walk(Path.of(
