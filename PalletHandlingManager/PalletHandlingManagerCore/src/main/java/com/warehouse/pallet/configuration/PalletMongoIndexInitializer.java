@@ -52,6 +52,13 @@ public class PalletMongoIndexInitializer implements ApplicationRunner {
                 .on("palletId.value", Sort.Direction.ASC)
                 .on("occurredAt", Sort.Direction.DESC)
                 .named("pallet_history_pallet_idx"));
+        ensureIndex(this.mongoTemplate.indexOps(PalletHistoryDocument.class), new Index()
+                .on("occurredAt", Sort.Direction.ASC)
+                .named("pallet_history_unpublished_idx")
+                .partial(PartialIndexFilter.of(Criteria.where("published").is(false))));
+        ensureIndex(this.mongoTemplate.indexOps(PalletHistoryDocument.class), new Index()
+                .on("eventId", Sort.Direction.ASC)
+                .named("pallet_history_event_idx"));
         ensureIndex(indexOperations, new Index()
                 .on("shipmentIds.value", Sort.Direction.ASC)
                 .named("pallet_shipment_ids_idx"));
