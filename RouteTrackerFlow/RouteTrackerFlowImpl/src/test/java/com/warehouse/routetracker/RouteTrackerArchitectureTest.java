@@ -3,11 +3,19 @@ package com.warehouse.routetracker;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+
+import com.warehouse.routetracker.application.port.primary.RouteLogPort;
+import com.warehouse.routetracker.application.port.primary.RouteLogPortImpl;
+import com.warehouse.routetracker.domain.model.RouteLog;
 
 class RouteTrackerArchitectureTest {
 
@@ -100,41 +108,76 @@ class RouteTrackerArchitectureTest {
     }
 
     @Test
-    void routeLogDetailEntityShouldUsePersistenceSpecificIdentifiers() throws IOException {
+    void routeLogEntryEntityShouldUsePersistenceSpecificIdentifiers() throws IOException {
         final String entity = Files.readString(Path.of(
-                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/entity/RouteLogRecordDetailEntity.java"));
+                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/entity/RouteLogEntryEntity.java"));
 
         assertThat(entity)
                 .contains("private TenantId tenantId")
                 .contains("private UserId userId")
                 .contains("private DepartmentId departmentId")
-                .contains("private SupplierId supplierId")
                 .doesNotContain("private Long tenantId")
                 .doesNotContain("private Long userId")
-                .doesNotContain("private Long departmentId")
-                .doesNotContain("private Long supplierId");
+                .doesNotContain("private Long departmentId");
     }
 
     @Test
-    void routeLogRecordEntityShouldUsePersistenceSpecificIdentifier() throws IOException {
+    void routeLogEntityShouldUsePersistenceSpecificIdentifier() throws IOException {
         final String entity = Files.readString(Path.of(
-                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/entity/RouteLogRecordEntity.java"));
+                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/entity/RouteLogEntity.java"));
 
         assertThat(entity)
-                .contains("private RouteLogRecordId id")
+                .contains("private RouteLogId id")
                 .doesNotContain("private String id");
     }
 
     @Test
-    void routeLogToEntityMapperShouldNotUseSetters() throws IOException {
-        final String mapper = Files.readString(Path.of(
-                "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/mapper/RouteLogToEntityMapper.java"));
+    void domainShouldNotDependOnOuterLayersOrFrameworks() throws IOException {
+        assertThat(importsOf("domain"))
+                .filteredOn(line -> line.contains("com.warehouse.routetracker.application")
+                        || line.contains("com.warehouse.routetracker.infrastructure")
+                        || line.contains("com.warehouse.routetracker.configuration")
+                        || line.contains("org.springframework")
+                        || line.contains("jakarta.persistence")
+                        || line.contains("com.fasterxml")
+                        || line.contains("tools.jackson"))
+                .isEmpty();
+    }
 
-        assertThat(mapper)
-                .contains("RouteLogRecordEntity.builder()")
-                .contains("RouteLogRecordDetailEntity.builder()")
-                .doesNotContain(".set")
-                .doesNotContain("mapWithoutDetails");
+    @Test
+    void applicationShouldNotDependOnInfrastructure() throws IOException {
+        assertThat(importsOf("application"))
+                .filteredOn(line -> line.contains("com.warehouse.routetracker.infrastructure")
+                        || line.contains("com.warehouse.routetracker.configuration"))
+                .isEmpty();
+    }
+
+    @Test
+    void routeLogShouldNotExposePublicConstructorsOrSetters() {
+        assertThat(RouteLog.class.getConstructors()).isEmpty();
+        assertThat(Arrays.stream(RouteLog.class.getDeclaredMethods()).map(Method::getName))
+                .filteredOn(name -> name.startsWith("set"))
+                .isEmpty();
+        assertThat(Arrays.stream(RouteLog.class.getDeclaredFields()).filter(field -> !field.isSynthetic()))
+                .allMatch(field -> Modifier.isPrivate(field.getModifiers()));
+    }
+
+    @Test
+    void primaryPortShouldNotExposeAggregate() {
+        assertThat(Arrays.stream(RouteLogPort.class.getMethods()).map(Method::getGenericReturnType))
+                .filteredOn(type -> type.getTypeName().matches(".*\\.domain\\.model\\.RouteLog\\b.*"))
+                .isEmpty();
+        assertThat(RouteLogPort.class).isAssignableFrom(RouteLogPortImpl.class);
+    }
+
+    private List<String> importsOf(final String layer) throws IOException {
+        try (Stream<Path> sourceFiles = Files.walk(Path.of("src/main/java/com/warehouse/routetracker", layer))) {
+            return sourceFiles
+                    .filter(path -> path.toString().endsWith(".java"))
+                    .flatMap(path -> readSource(path).lines())
+                    .filter(line -> line.startsWith("import "))
+                    .toList();
+        }
     }
 
     private String readSource(final Path path) {
