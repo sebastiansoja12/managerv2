@@ -21,7 +21,7 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.warehouse.routetracker.application.port.primary.command.ShipmentStatusStateChangeCommand;
+import com.warehouse.routetracker.application.port.primary.command.RouteLogStateChangeCommand;
 import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.application.port.secondary.RouteLogRepository;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
@@ -54,7 +54,7 @@ class RouteTrackerLogPortImplTest {
         final ShipmentChange created = change(ShipmentStatus.CREATED, CHANGED_AT);
         when(routeLogRepository.findByTarget(TARGET)).thenReturn(Optional.empty());
 
-        routeTrackerLogPort.createOrChangeShipmentState(new ShipmentStatusStateChangeCommand(SHIPMENT_ID, created));
+        routeTrackerLogPort.createOrChangeState(new RouteLogStateChangeCommand(TARGET, created));
 
         verify(routeLogRepository).createOrUpdate(savedRouteLog.capture());
         assertThat(savedRouteLog.getValue().snapshot().target()).isEqualTo(TARGET);
@@ -67,10 +67,10 @@ class RouteTrackerLogPortImplTest {
         final RouteLogRecord existing = routeLogRecord();
         final ShipmentChange created = change(ShipmentStatus.CREATED, CHANGED_AT);
         final ShipmentChange sent = change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1));
-        existing.createShipmentEvent(created);
+        existing.createEvent(created);
         when(routeLogRepository.findByTarget(TARGET)).thenReturn(Optional.of(existing));
 
-        routeTrackerLogPort.createOrChangeShipmentState(new ShipmentStatusStateChangeCommand(SHIPMENT_ID, sent));
+        routeTrackerLogPort.createOrChangeState(new RouteLogStateChangeCommand(TARGET, sent));
 
         verify(routeLogRepository).createOrUpdate(savedRouteLog.capture());
         assertThat(savedRouteLog.getValue().snapshot().id()).isEqualTo(existing.snapshot().id());

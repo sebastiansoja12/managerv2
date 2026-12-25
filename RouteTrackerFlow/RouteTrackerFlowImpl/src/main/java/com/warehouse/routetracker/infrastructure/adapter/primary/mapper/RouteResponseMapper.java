@@ -1,5 +1,7 @@
 package com.warehouse.routetracker.infrastructure.adapter.primary.mapper;
 
+import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
+import com.warehouse.routetracker.domain.vo.RouteLogChange;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordDetail;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
 import com.warehouse.routetracker.domain.vo.ShipmentChange;
@@ -28,7 +30,10 @@ public class RouteResponseMapper {
     }
 
     private RouteLogRecordDetailDto map(final RouteLogRecordDetail detail) {
-        final ShipmentChange change = detail.change();
+        final RouteLogChange change = detail.change();
+        final ShipmentStatus shipmentStatus = switch (change) {
+            case ShipmentChange shipmentChange -> shipmentChange.shipmentStatus();
+        };
         return new RouteLogRecordDetailDto(
                 detail.id().value(),
                 new TerminalIdDto(null),
@@ -36,7 +41,7 @@ public class RouteResponseMapper {
                 change.userId() == null ? null : new UserIdDto(change.userId().value()),
                 null,
                 change.departmentId() == null ? null : new DepartmentIdDto(change.departmentId().value()),
-                ShipmentStatusDto.valueOf(change.shipmentStatus().name()),
+                ShipmentStatusDto.valueOf(shipmentStatus.name()),
                 change.eventType(),
                 change.changedAt(),
                 ProcessTypeDto.valueOf(detail.processType().name()),

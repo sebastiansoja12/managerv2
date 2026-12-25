@@ -5,10 +5,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
+import com.warehouse.routetracker.domain.exception.RouteLogChangeNotAllowedException;
+import com.warehouse.routetracker.domain.vo.RouteLogChange;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordDetail;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
 import com.warehouse.routetracker.domain.vo.RouteLogTarget;
-import com.warehouse.routetracker.domain.vo.ShipmentChange;
 import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordDetailId;
 import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordId;
 
@@ -34,7 +35,10 @@ public class RouteLogRecord {
         return new RouteLogRecord(id, target, routeLogRecordDetails);
     }
 
-    public void createShipmentEvent(final ShipmentChange change) {
+    public void createEvent(final RouteLogChange change) {
+        if (change.targetType() != target.type()) {
+            throw new RouteLogChangeNotAllowedException();
+        }
         if (routeLogRecordDetails.stream().anyMatch(detail -> detail.change().isSameAs(change))) {
             return;
         }

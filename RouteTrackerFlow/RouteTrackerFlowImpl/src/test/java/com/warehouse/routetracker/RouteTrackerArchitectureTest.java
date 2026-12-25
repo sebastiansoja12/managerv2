@@ -82,7 +82,7 @@ class RouteTrackerArchitectureTest {
                 .doesNotContain("ConsumerRecord")
                 .doesNotContain("ObjectMapper")
                 .doesNotContain("fromIntegrationEvent")
-                .doesNotContain("new ShipmentStatusStateChangeCommand")
+                .doesNotContain("new RouteLogStateChangeCommand")
                 .doesNotContain("com.warehouse.commonassets");
 
         try (Stream<Path> eventSources = Files.walk(Path.of(

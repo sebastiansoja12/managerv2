@@ -15,8 +15,9 @@ import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.support.converter.StringJacksonJsonMessageConverter;
 
-import com.warehouse.routetracker.application.port.primary.command.ShipmentStatusStateChangeCommand;
+import com.warehouse.routetracker.application.port.primary.command.RouteLogStateChangeCommand;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
+import com.warehouse.routetracker.domain.vo.RouteLogTarget;
 import com.warehouse.routetracker.domain.vo.ShipmentChange;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.EventId;
@@ -48,14 +49,14 @@ class ShipmentEventContractTest {
         assertThat(publishedStatuses).contains("CREATED", "UNDELIVERABLE", "OUT_FOR_DELIVERY");
         assertThat(publishedStatuses.stream()
                 .map(status -> command(event.replace("\"SENT\"", '"' + status + '"')))
-                .map(command -> command.change().shipmentStatus().name()))
+                .map(command -> ((ShipmentChange) command.change()).shipmentStatus().name()))
                 .containsExactlyElementsOf(publishedStatuses);
     }
 
     @Test
     void shouldMapEventIdTypeAndContext() throws IOException {
-        assertThat(command(Files.readString(EVENT))).isEqualTo(new ShipmentStatusStateChangeCommand(
-                new ShipmentId(345678L),
+        assertThat(command(Files.readString(EVENT))).isEqualTo(new RouteLogStateChangeCommand(
+                RouteLogTarget.shipment(new ShipmentId(345678L)),
                 new ShipmentChange(
                         new EventId(UUID.fromString("7ecaa82b-eda9-4b5d-ae9f-933f9adaee29")),
                         "shipment.status.changed",
@@ -74,7 +75,7 @@ class ShipmentEventContractTest {
         assertThat(command(event).change().eventId()).isNull();
     }
 
-    private ShipmentStatusStateChangeCommand command(final String event) {
+    private RouteLogStateChangeCommand command(final String event) {
         return mapper.map((ShipmentChangedIntegrationEvent) converter.toMessage(
                 new ConsumerRecord<>("shipment.events", 0, 0L, "345678", event), null, null,
                 ShipmentChangedIntegrationEvent.class).getPayload());

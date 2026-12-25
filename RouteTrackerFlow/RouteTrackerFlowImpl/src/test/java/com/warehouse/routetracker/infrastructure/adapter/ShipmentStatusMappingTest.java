@@ -34,7 +34,7 @@ class ShipmentStatusMappingTest {
 
     private RouteLogRecord routeLogRecordWith(final ShipmentStatus shipmentStatus) {
         final RouteLogRecord routeLogRecord = routeLogRecord();
-        routeLogRecord.createShipmentEvent(change(shipmentStatus, CHANGED_AT));
+        routeLogRecord.createEvent(change(shipmentStatus, CHANGED_AT));
         return routeLogRecord;
     }
 }

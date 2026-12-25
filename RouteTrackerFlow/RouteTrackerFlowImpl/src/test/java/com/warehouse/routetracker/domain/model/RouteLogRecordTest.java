@@ -16,8 +16,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import com.warehouse.routetracker.domain.enumeration.ProcessType;
+import com.warehouse.routetracker.domain.enumeration.RouteLogTargetType;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
+import com.warehouse.routetracker.domain.exception.RouteLogChangeNotAllowedException;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordDetail;
+import com.warehouse.routetracker.domain.vo.RouteLogTarget;
 import com.warehouse.routetracker.domain.vo.ShipmentChange;
 import com.warehouse.routetracker.domain.vo.identifier.EventId;
 import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordDetailId;
@@ -30,7 +33,7 @@ class RouteLogRecordTest {
         final RouteLogRecord routeLogRecord = routeLogRecord();
         final ShipmentChange created = change(ShipmentStatus.CREATED, CHANGED_AT);
 
-        routeLogRecord.createShipmentEvent(created);
+        routeLogRecord.createEvent(created);
 
         assertThat(routeLogRecord.snapshot().target()).isEqualTo(TARGET);
         assertThat(routeLogRecord.snapshot().routeLogRecordDetails()).hasSize(1);
@@ -44,8 +47,8 @@ class RouteLogRecordTest {
         final RouteLogRecord routeLogRecord = routeLogRecord();
         final EventId eventId = new EventId(UUID.randomUUID());
 
-        routeLogRecord.createShipmentEvent(change(eventId, ShipmentStatus.SENT, CHANGED_AT));
-        routeLogRecord.createShipmentEvent(change(eventId, ShipmentStatus.SENT, CHANGED_AT.plusMinutes(1)));
+        routeLogRecord.createEvent(change(eventId, ShipmentStatus.SENT, CHANGED_AT));
+        routeLogRecord.createEvent(change(eventId, ShipmentStatus.SENT, CHANGED_AT.plusMinutes(1)));
 
         assertThat(routeLogRecord.snapshot().routeLogRecordDetails()).hasSize(1);
     }
@@ -54,8 +57,8 @@ class RouteLogRecordTest {
     void shouldIgnoreSameChangePublishedTwice() {
         final RouteLogRecord routeLogRecord = routeLogRecord();
 
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.REROUTE, CHANGED_AT));
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.REROUTE, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.REROUTE, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.REROUTE, CHANGED_AT));
 
         assertThat(routeLogRecord.snapshot().routeLogRecordDetails()).hasSize(1);
     }
@@ -64,8 +67,8 @@ class RouteLogRecordTest {
     void shouldIgnoreSameChangeDifferingOnlyBelowStoredTimePrecision() {
         final RouteLogRecord routeLogRecord = routeLogRecord();
 
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.REROUTE, CHANGED_AT.withNano(123_456_000)));
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.REROUTE, CHANGED_AT.withNano(123_456_789)));
+        routeLogRecord.createEvent(change(ShipmentStatus.REROUTE, CHANGED_AT.withNano(123_456_000)));
+        routeLogRecord.createEvent(change(ShipmentStatus.REROUTE, CHANGED_AT.withNano(123_456_789)));
 
         assertThat(routeLogRecord.snapshot().routeLogRecordDetails()).hasSize(1);
     }
@@ -74,8 +77,8 @@ class RouteLogRecordTest {
     void shouldKeepSameStatusRecordedAtDifferentTimes() {
         final RouteLogRecord routeLogRecord = routeLogRecord();
 
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT));
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
+        routeLogRecord.createEvent(change(ShipmentStatus.SENT, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
 
         assertThat(routeLogRecord.snapshot().routeLogRecordDetails()).hasSize(2);
     }
@@ -84,8 +87,8 @@ class RouteLogRecordTest {
     void shouldOrderEntriesByChangeTimeWhenEventsArriveOutOfOrder() {
         final RouteLogRecord routeLogRecord = routeLogRecord();
 
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.ACCEPTED, CHANGED_AT));
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT.minusHours(2)));
+        routeLogRecord.createEvent(change(ShipmentStatus.ACCEPTED, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.CREATED, CHANGED_AT.minusHours(2)));
 
         assertThat(routeLogRecord.snapshot().routeLogRecordDetails())
                 .extracting(detail -> detail.change().changedAt())
@@ -97,7 +100,7 @@ class RouteLogRecordTest {
         final RouteLogRecord routeLogRecord = RouteLogRecord.rehydrate(RouteLogRecordId.nextId(), TARGET, List.of(
                 new RouteLogRecordDetail(RouteLogRecordDetailId.nextId(), change(null, ShipmentStatus.SENT, CHANGED_AT))));
 
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.SENT, CHANGED_AT));
 
         assertThat(routeLogRecord.snapshot().routeLogRecordDetails()).hasSize(1);
     }
@@ -106,8 +109,8 @@ class RouteLogRecordTest {
     void shouldKeepDifferentChangesWithoutEventId() {
         final RouteLogRecord routeLogRecord = routeLogRecord();
 
-        routeLogRecord.createShipmentEvent(change(null, ShipmentStatus.CREATED, CHANGED_AT));
-        routeLogRecord.createShipmentEvent(change(null, ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
+        routeLogRecord.createEvent(change(null, ShipmentStatus.CREATED, CHANGED_AT));
+        routeLogRecord.createEvent(change(null, ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
 
         assertThat(routeLogRecord.snapshot().routeLogRecordDetails()).hasSize(2);
     }
@@ -119,6 +122,17 @@ class RouteLogRecordTest {
                 change(ShipmentStatus.CREATED, CHANGED_AT));
 
         assertThatThrownBy(() -> routeLogRecordDetails.add(detail)).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void shouldRejectChangeOfAnotherTargetType() {
+        final RouteLogRecord palletRecord = new RouteLogRecordFactory().open(
+                new RouteLogTarget(RouteLogTargetType.PALLET, TARGET.id()));
+
+        assertThatThrownBy(() -> palletRecord.createEvent(change(ShipmentStatus.CREATED, CHANGED_AT)))
+                .isInstanceOf(RouteLogChangeNotAllowedException.class)
+                .hasMessage("Change does not match the route log target");
+        assertThat(palletRecord.snapshot().routeLogRecordDetails()).isEmpty();
     }
 
     @Test

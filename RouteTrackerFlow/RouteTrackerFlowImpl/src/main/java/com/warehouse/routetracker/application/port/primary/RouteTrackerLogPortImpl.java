@@ -2,7 +2,7 @@ package com.warehouse.routetracker.application.port.primary;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.warehouse.routetracker.application.port.primary.command.ShipmentStatusStateChangeCommand;
+import com.warehouse.routetracker.application.port.primary.command.RouteLogStateChangeCommand;
 import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.application.port.secondary.RouteLogRepository;
 import com.warehouse.routetracker.domain.exception.RouteLogRecordNotFoundException;
@@ -30,11 +30,10 @@ public class RouteTrackerLogPortImpl implements RouteTrackerLogPort {
 
     @Override
     @Transactional
-    public void createOrChangeShipmentState(final ShipmentStatusStateChangeCommand command) {
-        final RouteLogTarget target = RouteLogTarget.shipment(command.shipmentId());
-        final RouteLogRecord routeLogRecord = this.routeLogRepository.findByTarget(target)
-                .orElseGet(() -> this.routeLogRecordFactory.open(target));
-        routeLogRecord.createShipmentEvent(command.change());
+    public void createOrChangeState(final RouteLogStateChangeCommand command) {
+        final RouteLogRecord routeLogRecord = this.routeLogRepository.findByTarget(command.target())
+                .orElseGet(() -> this.routeLogRecordFactory.open(command.target()));
+        routeLogRecord.createEvent(command.change());
         this.routeLogRepository.createOrUpdate(routeLogRecord);
     }
 

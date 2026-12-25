@@ -5,6 +5,7 @@ import java.util.UUID;
 import com.warehouse.routetracker.domain.enumeration.RouteLogTargetType;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
+import com.warehouse.routetracker.domain.vo.RouteLogChange;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordDetail;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
 import com.warehouse.routetracker.domain.vo.RouteLogTarget;
@@ -53,14 +54,17 @@ public class RouteLogPersistenceMapper {
     private RouteLogRecordDetailEntity toDetailEntity(
             final RouteLogRecordDetail detail,
             final com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordId routeLogRecordId) {
-        final ShipmentChange change = detail.change();
+        final RouteLogChange change = detail.change();
+        final ShipmentStatus shipmentStatus = switch (change) {
+            case ShipmentChange shipmentChange -> shipmentChange.shipmentStatus();
+        };
         return new RouteLogRecordDetailEntity(
                 new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordDetailId(detail.id().value()),
                 routeLogRecordId,
                 change.eventId() == null ? null : change.eventId().value().toString(),
                 change.eventType(),
                 com.warehouse.routetracker.infrastructure.adapter.secondary.enumeration.ShipmentStatus.valueOf(
-                        change.shipmentStatus().name()),
+                        shipmentStatus.name()),
                 ProcessType.valueOf(detail.processType().name()),
                 change.changedAt(),
                 change.tenantId() == null ? null

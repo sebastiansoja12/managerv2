@@ -59,8 +59,8 @@ class RouteLogRepositoryImplTest {
     @Test
     void shouldRestoreSavedRouteLog() {
         final RouteLogRecord routeLogRecord = routeLogRecord();
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT.plusHours(1).withNano(123_456_789)));
+        routeLogRecord.createEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT.plusHours(1).withNano(123_456_789)));
 
         save(routeLogRecord);
 
@@ -70,11 +70,11 @@ class RouteLogRepositoryImplTest {
     @Test
     void shouldAppendEntryWithoutReplacingStoredOnes() {
         final RouteLogRecord routeLogRecord = routeLogRecord();
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
         save(routeLogRecord);
         final RouteLogRecord stored = routeLogRepository.findByTarget(TARGET).orElseThrow();
 
-        stored.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
+        stored.createEvent(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
         save(stored);
 
         assertThat(snapshotOf(TARGET).routeLogRecordDetails()).hasSize(2)
@@ -84,7 +84,7 @@ class RouteLogRepositoryImplTest {
     @Test
     void shouldReturnRouteLogOnlyToTenantThatOwnsIt() {
         final RouteLogRecord routeLogRecord = routeLogRecord();
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
         save(routeLogRecord);
 
         assertThat(routeLogRepository.findByTarget(TARGET, TENANT_ID)).isPresent();
@@ -95,7 +95,7 @@ class RouteLogRepositoryImplTest {
     void shouldKeepLegacyColumnsWhenRouteLogIsUpdated() {
         final RouteLogRecord legacy = routeLogRepository.findByTarget(LEGACY_TARGET).orElseThrow();
 
-        legacy.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT));
+        legacy.createEvent(change(ShipmentStatus.SENT, CHANGED_AT));
         save(legacy);
 
         assertThat(snapshotOf(LEGACY_TARGET).routeLogRecordDetails()).hasSize(2);
@@ -106,7 +106,7 @@ class RouteLogRepositoryImplTest {
     @Test
     void shouldPersistShipmentStatusAndProcessTypeAsText() {
         final RouteLogRecord routeLogRecord = routeLogRecord();
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT));
 
         save(routeLogRecord);
 

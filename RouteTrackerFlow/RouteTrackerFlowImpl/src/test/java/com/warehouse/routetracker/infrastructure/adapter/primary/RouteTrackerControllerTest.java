@@ -55,9 +55,9 @@ class RouteTrackerControllerTest {
     @Test
     void shouldReturnWholeHistoryOrderedByChangeTime() throws Exception {
         final RouteLogRecord routeLogRecord = routeLogRecord();
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT.plusHours(2)));
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.SENT, CHANGED_AT.plusHours(1)));
+        routeLogRecord.createEvent(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT.plusHours(2)));
+        routeLogRecord.createEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
         when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.of(routeLogRecord));
 
         mockMvc.perform(get("/routes/345678"))
@@ -79,7 +79,7 @@ class RouteTrackerControllerTest {
     @Test
     void shouldKeepResponseContract() throws Exception {
         final RouteLogRecord routeLogRecord = routeLogRecord();
-        routeLogRecord.createShipmentEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
+        routeLogRecord.createEvent(change(ShipmentStatus.CREATED, CHANGED_AT));
         when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.of(routeLogRecord));
 
         mockMvc.perform(get("/routes/345678"))

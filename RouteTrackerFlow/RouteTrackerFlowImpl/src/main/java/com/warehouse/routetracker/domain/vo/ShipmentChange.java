@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
+import com.warehouse.routetracker.domain.enumeration.ProcessType;
+import com.warehouse.routetracker.domain.enumeration.RouteLogTargetType;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.EventId;
@@ -16,17 +18,37 @@ public record ShipmentChange(EventId eventId,
                              LocalDateTime changedAt,
                              TenantId tenantId,
                              DepartmentId departmentId,
-                             UserId userId) {
+                             UserId userId) implements RouteLogChange {
 
     public ShipmentChange {
         Objects.requireNonNull(shipmentStatus, "shipmentStatus is required");
         changedAt = Objects.requireNonNull(changedAt, "changedAt is required").truncatedTo(ChronoUnit.MICROS);
     }
 
-    public boolean isSameAs(final ShipmentChange other) {
-        return eventId != null && eventId.equals(other.eventId)
-                || Objects.equals(eventType, other.eventType)
-                && shipmentStatus == other.shipmentStatus
-                && changedAt.equals(other.changedAt);
+    @Override
+    public RouteLogTargetType targetType() {
+        return RouteLogTargetType.SHIPMENT;
+    }
+
+    @Override
+    public ProcessType processType() {
+        return switch (shipmentStatus) {
+            case PLANNED, CREATED, PREPARED, ACCEPTED -> ProcessType.CREATED;
+            case REROUTE -> ProcessType.REROUTE;
+            case COLLECTED, SENT, OUT_FOR_DELIVERY, HANDOVER, DELIVERY, LOST -> ProcessType.ROUTE;
+            case UNDELIVERABLE -> ProcessType.MISS;
+            case RETURN -> ProcessType.RETURN;
+            case REDIRECT -> ProcessType.REDIRECT;
+            case CANCELED -> ProcessType.CANCELED;
+        };
+    }
+
+    @Override
+    public boolean isSameAs(final RouteLogChange other) {
+        return eventId != null && eventId.equals(other.eventId())
+                || other instanceof ShipmentChange shipmentChange
+                && Objects.equals(eventType, shipmentChange.eventType)
+                && shipmentStatus == shipmentChange.shipmentStatus
+                && changedAt.equals(shipmentChange.changedAt);
     }
 }
