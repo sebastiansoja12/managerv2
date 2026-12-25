@@ -147,6 +147,7 @@ public class RouteLogRecord {
             case REROUTE -> ProcessType.REROUTE;
             case COLLECTED, SENT, OUT_FOR_DELIVERY, HANDOVER, DELIVERY, LOST -> ProcessType.ROUTE;
             case RETURN -> ProcessType.RETURN;
+            case UNDELIVERABLE -> ProcessType.MISS;
             case REDIRECT -> ProcessType.REDIRECT;
             case CANCELED -> ProcessType.CANCELED;
         };
