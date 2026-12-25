@@ -148,7 +148,7 @@ class RouteLogRecordTest {
 
         assertThatThrownBy(() -> anotherTenantRecord.createEvent(created))
                 .isInstanceOf(RouteLogChangeNotAllowedException.class)
-                .hasMessage("Change belongs to another tenant than the route log");
+                .hasMessage("Change does not match the route log target");
         assertThat(anotherTenantRecord.snapshot().routeLogRecordDetails()).isEmpty();
     }
 

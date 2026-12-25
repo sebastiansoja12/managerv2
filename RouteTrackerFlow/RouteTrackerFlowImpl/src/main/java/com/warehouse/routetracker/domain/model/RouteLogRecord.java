@@ -5,7 +5,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-import com.warehouse.routetracker.domain.enumeration.RouteLogFailureReason;
 import com.warehouse.routetracker.domain.exception.RouteLogChangeNotAllowedException;
 import com.warehouse.routetracker.domain.vo.RouteLogChange;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordDetail;
@@ -43,11 +42,8 @@ public class RouteLogRecord {
     }
 
     public void createEvent(final RouteLogChange change) {
-        if (change.targetType() != target.type()) {
-            throw new RouteLogChangeNotAllowedException(RouteLogFailureReason.CHANGE_NOT_ALLOWED);
-        }
-        if (!tenantId.equals(change.tenantId())) {
-            throw new RouteLogChangeNotAllowedException(RouteLogFailureReason.CHANGE_OF_ANOTHER_TENANT);
+        if (change.targetType() != target.type() || !tenantId.equals(change.tenantId())) {
+            throw new RouteLogChangeNotAllowedException();
         }
         if (routeLogRecordDetails.stream().anyMatch(detail -> detail.change().isSameAs(change))) {
             return;
