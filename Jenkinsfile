@@ -31,6 +31,7 @@ pipeline {
             steps {
                 mvn "test -fae -pl '!ArchitectureTest,!E2E'"
                 dir('RouteTrackerFlow') { mvn '-pl RouteTrackerFlowImpl -am test' }
+                dir('PalletHandlingManager') { mvn '-pl PalletHandlingManagerCore -am test' }
             }
             post {
                 always {
