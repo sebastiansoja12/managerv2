@@ -1,6 +1,8 @@
 ## [2027.1] - 2027-01-01
 
 ### Added
+- Route tracker records undeliverable shipments and the event id of every change, retries failed shipment events and moves them to `<topic>.<group>.dlt`.
+- Status change event, history entry and customer mail for a shipment redirected by a type change.
 - Bulk change of the courier for up to 100 deliveries; deliveries finished or taken over in the meantime are skipped.
 - Courier work of a department in the delivery read model: to do, failed and completed today counts per courier, deliveries waiting without a courier and the last attempt status.
 - Courier pickup scan requirement enforced on terminal collect: manually entered shipments are rejected with an error code, alone or with the whole request depending on the skip invalid shipments setting.
@@ -25,6 +27,7 @@
 - E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, tenant isolation, device activation, delivery return, missed delivery and warehouse access.
 
 ### Changed
+- Rebuilt RouteTrackerFlow on hexagonal layers with an immutable route log aggregate: the history is returned in time order, repeated events are recorded once, a missing history returns 404 and the unused `GET /routes` list is removed.
 - Renamed operator to tenant for the company using the system: code, REST paths and JSON fields, the JWT claim, Kafka headers, topics and events, database tables and columns, permission, logs and MCP texts. Operator now means only the person using a device. The backend, the separate services and the GUI must be deployed together, and users must sign in again.
 - Tenant delivery settings take precedence over courier settings: couriers may tighten the tenant requirements and delivery attempt limit but not relax them, and follow the tenant label preference until they choose their own.
 - Renamed the tenant delivery switch to `requireHandoverToken`.
