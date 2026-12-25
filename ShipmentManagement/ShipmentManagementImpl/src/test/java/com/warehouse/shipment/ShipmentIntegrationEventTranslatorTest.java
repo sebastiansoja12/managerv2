@@ -26,6 +26,7 @@ import com.warehouse.eventoutbox.publication.IntegrationEventTranslationRegistry
 import com.warehouse.commonassets.enumeration.CancellationReason;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.CountryCode;
+import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.TenantId;
@@ -57,6 +58,7 @@ import com.warehouse.shipment.domain.event.ShipmentNoteAdded;
 import com.warehouse.shipment.domain.event.ShipmentReturned;
 import com.warehouse.shipment.domain.event.ShipmentSent;
 import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
+import com.warehouse.shipment.domain.event.ShipmentTypeChanged;
 import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
@@ -122,6 +124,27 @@ class ShipmentIntegrationEventTranslatorTest {
         this.bridge.onDomainEvent(new ShipmentReturned(this.shipment.snapshot(), Instant.now()));
 
         assertPublished(ShipmentStatusChangedIntegrationEvent.class);
+    }
+
+    @Test
+    void shouldPublishStatusChangedWhenTypeChangeRedirectsShipment() {
+        final ShipmentSnapshot previousSnapshot = this.shipment.snapshot();
+        this.shipment.changeToChildShipment(new ShipmentId(987654L));
+
+        this.bridge.onDomainEvent(
+                new ShipmentTypeChanged(previousSnapshot, this.shipment.snapshot(), Instant.now()));
+
+        assertPublished(ShipmentStatusChangedIntegrationEvent.class);
+        assertEquals(ShipmentStatus.REDIRECT,
+                ((ShipmentStatusChangedIntegrationEvent) this.published.getFirst()).payload().shipmentStatus());
+    }
+
+    @Test
+    void shouldNotPublishWhenTypeChangeKeepsStatus() {
+        this.bridge.onDomainEvent(
+                new ShipmentTypeChanged(this.shipment.snapshot(), this.shipment.snapshot(), Instant.now()));
+
+        assertThat(this.published).isEmpty();
     }
 
     @Test
