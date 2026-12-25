@@ -6,7 +6,7 @@ import org.springframework.kafka.annotation.EnableKafka;
 
 import com.warehouse.routetracker.domain.port.primary.RouteTrackerLogPort;
 import com.warehouse.routetracker.domain.port.primary.RouteTrackerLogPortImpl;
-import com.warehouse.routetracker.domain.port.secondary.CurrentUserServicePort;
+import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.domain.port.secondary.RouteLogRepository;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.RouteLogRecordReadRepository;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.RouteLogRepositoryImpl;

@@ -24,7 +24,7 @@ import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
 import com.warehouse.routetracker.domain.port.primary.RouteTrackerLogPortImpl;
-import com.warehouse.routetracker.domain.port.secondary.CurrentUserServicePort;
+import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.domain.port.secondary.RouteLogRepository;
 import com.warehouse.routetracker.infrastructure.adapter.primary.api.ShipmentId;
 

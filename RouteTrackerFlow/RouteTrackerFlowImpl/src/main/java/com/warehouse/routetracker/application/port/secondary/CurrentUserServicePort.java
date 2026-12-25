@@ -1,4 +1,4 @@
-package com.warehouse.routetracker.domain.port.secondary;
+package com.warehouse.routetracker.application.port.secondary;
 
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.TenantId;

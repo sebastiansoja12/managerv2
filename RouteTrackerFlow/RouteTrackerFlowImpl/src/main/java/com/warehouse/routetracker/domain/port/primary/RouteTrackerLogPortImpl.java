@@ -5,7 +5,7 @@ import com.warehouse.routetracker.domain.enumeration.ProcessType;
 import com.warehouse.routetracker.domain.model.DeviceInformationRequest;
 import com.warehouse.routetracker.domain.model.ShipmentStatusStateChangeCommand;
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
-import com.warehouse.routetracker.domain.port.secondary.CurrentUserServicePort;
+import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.domain.port.secondary.RouteLogRepository;
 import com.warehouse.routetracker.domain.vo.*;
 import com.warehouse.routetracker.infrastructure.adapter.primary.api.ShipmentId;
