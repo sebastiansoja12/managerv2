@@ -1,91 +1,43 @@
 package com.warehouse.routetracker.infrastructure.adapter.secondary;
 
-import static org.mapstruct.factory.Mappers.getMapper;
-
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
-import org.springframework.transaction.annotation.Transactional;
-
-import com.warehouse.routetracker.domain.model.RouteLogRecord;
-import com.warehouse.routetracker.domain.port.secondary.RouteLogRepository;
-import com.warehouse.routetracker.domain.vo.RouteProcess;
+import com.warehouse.routetracker.application.port.secondary.RouteLogRepository;
+import com.warehouse.routetracker.domain.model.RouteLog;
+import com.warehouse.routetracker.domain.vo.identifier.ShipmentId;
 import com.warehouse.routetracker.domain.vo.identifier.TenantId;
-import com.warehouse.routetracker.infrastructure.adapter.primary.api.ShipmentId;
-import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogRecordEntity;
-import com.warehouse.routetracker.infrastructure.adapter.secondary.exception.RouteLogException;
-import com.warehouse.routetracker.infrastructure.adapter.secondary.mapper.RouteLogToEntityMapper;
-import com.warehouse.routetracker.infrastructure.adapter.secondary.mapper.RouteLogToModelMapper;
-import com.warehouse.routetracker.infrastructure.adapter.secondary.mapper.RouteModelMapper;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.warehouse.routetracker.infrastructure.adapter.secondary.mapper.RouteLogPersistenceMapper;
 
 public class RouteLogRepositoryImpl implements RouteLogRepository {
 
-    private static final Logger log = LoggerFactory.getLogger(RouteLogRepositoryImpl.class);
+    private final RouteLogReadRepository routeLogReadRepository;
 
-    private final RouteLogRecordReadRepository routeLogRecordReadRepository;
+    private final RouteLogPersistenceMapper persistenceMapper;
 
-    private final RouteModelMapper mapper = getMapper(RouteModelMapper.class);
-
-    private final RouteLogToModelMapper logToModelMapper = getMapper(RouteLogToModelMapper.class);
-
-    private final RouteLogToEntityMapper logToEntityMapper = getMapper(RouteLogToEntityMapper.class);
-
-    public RouteLogRepositoryImpl(final RouteLogRecordReadRepository routeLogRecordReadRepository) {
-        this.routeLogRecordReadRepository = routeLogRecordReadRepository;
-    }
-
-
-    @Override
-    public RouteProcess save(final RouteLogRecord routeLogRecord) {
-        validateNotExists(routeLogRecord.getShipmentId());
-        final RouteLogRecordEntity entity = logToEntityMapper.map(routeLogRecord);
-		this.routeLogRecordReadRepository.save(entity);
-		log.info("Created route process {} for shipment {}", entity.getId(),
-				routeLogRecord.getShipmentId().value());
-        return mapper.map(entity);
-    }
-
-    private void validateNotExists(final ShipmentId shipmentId) {
-        final Optional<RouteLogRecordEntity> routeLogRecord = this.routeLogRecordReadRepository
-                .findByShipmentId(shipmentId);
-
-        if (routeLogRecord.isPresent()) {
-            throw new RouteLogException("Route log record already exists");
-        }
+    public RouteLogRepositoryImpl(final RouteLogReadRepository routeLogReadRepository,
+                                  final RouteLogPersistenceMapper persistenceMapper) {
+        this.routeLogReadRepository = routeLogReadRepository;
+        this.persistenceMapper = persistenceMapper;
     }
 
     @Override
-    public RouteLogRecord find(final ShipmentId shipmentId, final TenantId tenantId) {
-        return this.routeLogRecordReadRepository
-                .findByShipmentIdAndTenantId(shipmentId, tenantId.value())
-                .map(this.logToModelMapper::map)
-                .orElseThrow(() -> new RouteLogException("Route log does not exist"));
+    public void createOrUpdate(final RouteLog routeLog) {
+        this.routeLogReadRepository.save(this.persistenceMapper.toEntity(routeLog));
     }
 
     @Override
-    public Optional<RouteLogRecord> findById(final ShipmentId shipmentId) {
-        return this.routeLogRecordReadRepository
-                .findByShipmentId(shipmentId)
-                .map(this.logToModelMapper::map);
+    public Optional<RouteLog> findByShipmentId(final ShipmentId shipmentId) {
+        return this.routeLogReadRepository
+                .findByShipmentId(new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.ShipmentId(shipmentId.value()))
+                .map(this.persistenceMapper::toDomain);
     }
 
     @Override
-    @Transactional
-    public void update(RouteLogRecord routeLogRecord) {
-        final RouteLogRecordEntity routeLogRecordEntity = logToEntityMapper.map(routeLogRecord);
-        this.routeLogRecordReadRepository.save(routeLogRecordEntity);
-    }
-
-    @Override
-    public List<RouteLogRecord> findAll(final TenantId tenantId) {
-        return routeLogRecordReadRepository
-                .findAllByTenantId(tenantId.value())
-                .stream()
-                .map(mapper::mapToRecord)
-                .collect(Collectors.toList());
+    public Optional<RouteLog> findByShipmentId(final ShipmentId shipmentId, final TenantId tenantId) {
+        return this.routeLogReadRepository
+                .findByShipmentIdAndTenantId(
+                        new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.ShipmentId(shipmentId.value()),
+                        new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.TenantId(tenantId.value()))
+                .map(this.persistenceMapper::toDomain);
     }
 }

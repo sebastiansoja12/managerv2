@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-25-route-log-details-route-log-index" author="s-soja">
+        <createIndex tableName="route_log_details" indexName="ix_route_log_details_route_log_record_id">
+            <column name="route_log_record_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

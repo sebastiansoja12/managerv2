@@ -9,7 +9,7 @@ import com.warehouse.routetracker.domain.port.primary.RouteTrackerLogPortImpl;
 import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.domain.port.secondary.RouteLogRepository;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.RouteLogRecordReadRepository;
-import com.warehouse.routetracker.infrastructure.adapter.secondary.RouteLogRepositoryImpl;
+import com.warehouse.routetracker.infrastructure.adapter.secondary.LegacyRouteLogRepositoryImpl;
 
 @Configuration
 @EnableKafka
@@ -17,7 +17,7 @@ public class RouteTrackerConfiguration {
 
 	@Bean
 	public RouteLogRepository routeRepository(RouteLogRecordReadRepository routeLogRecordReadRepository) {
-		return new RouteLogRepositoryImpl(routeLogRecordReadRepository);
+		return new LegacyRouteLogRepositoryImpl(routeLogRecordReadRepository);
 	}
 
 	@Bean
