@@ -9,4 +9,5 @@
     <include file="schema-objects.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-23-operator-to-tenant.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-25-route-log-details-index.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-25-route-log-details-enums-text.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

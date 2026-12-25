@@ -9,6 +9,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
@@ -24,7 +25,8 @@ public class RouteLogEntity {
     @AttributeOverride(name = "value", column = @Column(name = "shipment_id", nullable = false, unique = true))
     private ShipmentId shipmentId;
 
-    @OneToMany(mappedBy = "routeLog", cascade = CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "route_log_record_id", nullable = false, insertable = false, updatable = false)
     private List<RouteLogEntryEntity> entries = new ArrayList<>();
 
     protected RouteLogEntity() {

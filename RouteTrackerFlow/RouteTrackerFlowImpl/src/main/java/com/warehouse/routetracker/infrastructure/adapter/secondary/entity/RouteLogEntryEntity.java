@@ -10,9 +10,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 
 @Entity
@@ -23,9 +22,9 @@ public class RouteLogEntryEntity {
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false))
     private RouteLogEntryId id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "route_log_record_id", nullable = false)
-    private RouteLogEntity routeLog;
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "route_log_record_id", nullable = false))
+    private RouteLogId routeLogId;
 
     @Column(name = "event_id", unique = true)
     private String eventId;
@@ -33,9 +32,11 @@ public class RouteLogEntryEntity {
     @Column(name = "description")
     private String eventType;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "shipment_status")
     private ShipmentStatus shipmentStatus;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "process_type")
     private ProcessType processType;
 
@@ -58,7 +59,7 @@ public class RouteLogEntryEntity {
     }
 
     public RouteLogEntryEntity(final RouteLogEntryId id,
-                               final RouteLogEntity routeLog,
+                               final RouteLogId routeLogId,
                                final String eventId,
                                final String eventType,
                                final ShipmentStatus shipmentStatus,
@@ -68,7 +69,7 @@ public class RouteLogEntryEntity {
                                final DepartmentId departmentId,
                                final UserId userId) {
         this.id = id;
-        this.routeLog = routeLog;
+        this.routeLogId = routeLogId;
         this.eventId = eventId;
         this.eventType = eventType;
         this.shipmentStatus = shipmentStatus;

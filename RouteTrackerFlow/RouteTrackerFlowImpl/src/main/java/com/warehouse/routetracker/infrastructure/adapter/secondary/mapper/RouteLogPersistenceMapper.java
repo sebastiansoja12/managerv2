@@ -32,7 +32,7 @@ public class RouteLogPersistenceMapper {
         final RouteLogEntity entity = new RouteLogEntity(
                 new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogId(snapshot.id().value().toString()),
                 new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.ShipmentId(snapshot.shipmentId().value()));
-        snapshot.entries().forEach(entry -> entity.addEntry(toEntryEntity(entry, entity)));
+        snapshot.entries().forEach(entry -> entity.addEntry(toEntryEntity(entry, entity.getId())));
         return entity;
     }
 
@@ -47,11 +47,12 @@ public class RouteLogPersistenceMapper {
                 entity.getUserId() == null ? null : new UserId(entity.getUserId().value())));
     }
 
-    private RouteLogEntryEntity toEntryEntity(final RouteLogEntry entry, final RouteLogEntity routeLog) {
+    private RouteLogEntryEntity toEntryEntity(final RouteLogEntry entry,
+                                              final com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogId routeLogId) {
         final ShipmentChange change = entry.change();
         return new RouteLogEntryEntity(
                 new com.warehouse.routetracker.infrastructure.adapter.secondary.entity.RouteLogEntryId(entry.id().value()),
-                routeLog,
+                routeLogId,
                 change.eventId() == null ? null : change.eventId().value().toString(),
                 change.eventType(),
                 com.warehouse.routetracker.infrastructure.adapter.secondary.enumeration.ShipmentStatus.valueOf(

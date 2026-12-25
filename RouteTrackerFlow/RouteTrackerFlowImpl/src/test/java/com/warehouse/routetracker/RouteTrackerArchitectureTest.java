@@ -113,6 +113,9 @@ class RouteTrackerArchitectureTest {
                 "src/main/java/com/warehouse/routetracker/infrastructure/adapter/secondary/entity/RouteLogEntryEntity.java"));
 
         assertThat(entity)
+                .contains("private RouteLogId routeLogId")
+                .doesNotContain("RouteLogEntity")
+                .doesNotContain("@ManyToOne")
                 .contains("private TenantId tenantId")
                 .contains("private UserId userId")
                 .contains("private DepartmentId departmentId")

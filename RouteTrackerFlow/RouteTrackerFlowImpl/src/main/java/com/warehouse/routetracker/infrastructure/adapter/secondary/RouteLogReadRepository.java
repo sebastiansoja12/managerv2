@@ -21,7 +21,7 @@ public interface RouteLogReadRepository extends JpaRepository<RouteLogEntity, Ro
             SELECT r FROM RouteLogEntity r
             WHERE r.shipmentId = :shipmentId
               AND EXISTS (SELECT e.id FROM RouteLogEntryEntity e
-                          WHERE e.routeLog = r AND e.tenantId = :tenantId)
+                          WHERE e.routeLogId = r.id AND e.tenantId = :tenantId)
             """)
     Optional<RouteLogEntity> findByShipmentIdAndTenantId(final ShipmentId shipmentId, final TenantId tenantId);
 }

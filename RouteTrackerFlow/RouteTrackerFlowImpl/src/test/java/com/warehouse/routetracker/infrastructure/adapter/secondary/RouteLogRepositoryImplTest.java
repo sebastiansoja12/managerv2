@@ -7,8 +7,6 @@ import static com.warehouse.routetracker.domain.model.RouteLogFixture.change;
 import static com.warehouse.routetracker.domain.model.RouteLogFixture.routeLog;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -103,18 +101,14 @@ class RouteLogRepositoryImplTest {
     }
 
     @Test
-    void shouldKeepPersistedStatusOrdinals() {
+    void shouldPersistShipmentStatusAndProcessTypeAsText() {
         final RouteLog routeLog = routeLog();
-        routeLog.record(change(ShipmentStatus.OUT_FOR_DELIVERY, CHANGED_AT));
-        routeLog.record(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT.plusHours(1)));
+        routeLog.record(change(ShipmentStatus.UNDELIVERABLE, CHANGED_AT));
 
         save(routeLog);
 
-        assertThat(entityManager.createNativeQuery("""
-                SELECT d.shipment_status FROM route_log_details d
-                JOIN route_log r ON r.id = d.route_log_record_id
-                WHERE r.shipment_id = 345678 ORDER BY d.created
-                """).getResultList()).isEqualTo(List.of(13, 14));
+        assertThat(entryColumn("shipment_status")).isEqualTo("UNDELIVERABLE");
+        assertThat(entryColumn("process_type")).isEqualTo("MISS");
     }
 
     private void save(final RouteLog routeLog) {
@@ -129,5 +123,13 @@ class RouteLogRepositoryImplTest {
 
     private Object column(final String query) {
         return entityManager.createNativeQuery(query).getSingleResult();
+    }
+
+    private Object entryColumn(final String name) {
+        return column("""
+                SELECT d.%s FROM route_log_details d
+                JOIN route_log r ON r.id = d.route_log_record_id
+                WHERE r.shipment_id = 345678
+                """.formatted(name));
     }
 }
