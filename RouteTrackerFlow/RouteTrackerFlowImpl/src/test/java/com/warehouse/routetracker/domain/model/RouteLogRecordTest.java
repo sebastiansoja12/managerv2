@@ -3,6 +3,8 @@ package com.warehouse.routetracker.domain.model;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TARGET;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.palletChange;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.palletRouteLogRecord;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.routeLogRecord;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -15,12 +17,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import com.warehouse.routetracker.domain.enumeration.PalletStatus;
 import com.warehouse.routetracker.domain.enumeration.ProcessType;
-import com.warehouse.routetracker.domain.enumeration.RouteLogTargetType;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.exception.RouteLogChangeNotAllowedException;
+import com.warehouse.routetracker.domain.vo.PalletChange;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordDetail;
-import com.warehouse.routetracker.domain.vo.RouteLogTarget;
 import com.warehouse.routetracker.domain.vo.ShipmentChange;
 import com.warehouse.routetracker.domain.vo.identifier.EventId;
 import com.warehouse.routetracker.domain.vo.identifier.RouteLogRecordDetailId;
@@ -126,13 +128,26 @@ class RouteLogRecordTest {
 
     @Test
     void shouldRejectChangeOfAnotherTargetType() {
-        final RouteLogRecord palletRecord = new RouteLogRecordFactory().open(
-                new RouteLogTarget(RouteLogTargetType.PALLET, TARGET.id()));
+        final RouteLogRecord palletRecord = palletRouteLogRecord();
 
         assertThatThrownBy(() -> palletRecord.createEvent(change(ShipmentStatus.CREATED, CHANGED_AT)))
                 .isInstanceOf(RouteLogChangeNotAllowedException.class)
                 .hasMessage("Change does not match the route log target");
         assertThat(palletRecord.snapshot().routeLogRecordDetails()).isEmpty();
+        assertThatThrownBy(() -> routeLogRecord().createEvent(palletChange(PalletStatus.READY, CHANGED_AT)))
+                .isInstanceOf(RouteLogChangeNotAllowedException.class);
+    }
+
+    @Test
+    void shouldRecordPalletChangeOnce() {
+        final RouteLogRecord palletRecord = palletRouteLogRecord();
+        final PalletChange loaded = palletChange(PalletStatus.LOADED, CHANGED_AT);
+
+        palletRecord.createEvent(loaded);
+        palletRecord.createEvent(loaded);
+        palletRecord.createEvent(palletChange(PalletStatus.LOADED, CHANGED_AT));
+
+        assertThat(palletRecord.snapshot().routeLogRecordDetails()).hasSize(2);
     }
 
     @Test
@@ -148,14 +163,14 @@ class RouteLogRecordTest {
             "HANDOVER, ROUTE", "DELIVERY, ROUTE", "LOST, ROUTE", "RETURN, RETURN",
             "REDIRECT, REDIRECT", "CANCELED, CANCELED", "UNDELIVERABLE, MISS"})
     void shouldResolveProcessType(final ShipmentStatus shipmentStatus, final ProcessType processType) {
-        assertThat(new RouteLogRecordDetail(RouteLogRecordDetailId.nextId(), change(shipmentStatus, CHANGED_AT)).processType())
+        assertThat(change(shipmentStatus, CHANGED_AT).processType())
                 .isEqualTo(processType);
     }
 
     @Test
     void shouldResolveProcessTypeForEveryStatus() {
         assertThat(Arrays.stream(ShipmentStatus.values())
-                .map(status -> new RouteLogRecordDetail(RouteLogRecordDetailId.nextId(), change(status, CHANGED_AT)).processType()))
+                .map(status -> change(status, CHANGED_AT).processType()))
                 .doesNotContainNull();
     }
 }

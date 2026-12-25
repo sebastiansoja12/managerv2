@@ -1,9 +1,12 @@
 package com.warehouse.routetracker.infrastructure.adapter.secondary;
 
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.PALLET_TARGET;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TARGET;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TENANT_ID;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.palletChange;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.palletRouteLogRecord;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.routeLogRecord;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -21,6 +24,7 @@ import org.springframework.test.context.support.DependencyInjectionTestExecution
 import com.github.springtestdbunit.TransactionDbUnitTestExecutionListener;
 import com.github.springtestdbunit.annotation.DatabaseSetup;
 import com.warehouse.routetracker.configuration.RouteTrackerTestConfiguration;
+import com.warehouse.routetracker.domain.enumeration.PalletStatus;
 import com.warehouse.routetracker.domain.enumeration.RouteLogTargetType;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
@@ -112,6 +116,16 @@ class RouteLogRepositoryImplTest {
 
         assertThat(detailColumn("shipment_status")).isEqualTo("UNDELIVERABLE");
         assertThat(detailColumn("process_type")).isEqualTo("MISS");
+    }
+
+    @Test
+    void shouldRestoreSavedPalletChange() {
+        final RouteLogRecord palletRecord = palletRouteLogRecord();
+        palletRecord.createEvent(palletChange(PalletStatus.IN_TRANSIT, CHANGED_AT));
+
+        save(palletRecord);
+
+        assertThat(snapshotOf(PALLET_TARGET)).isEqualTo(palletRecord.snapshot());
     }
 
     @Test

@@ -1,7 +1,6 @@
 package com.warehouse.routetracker.application.port.primary;
 
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
-import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.SHIPMENT_ID;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TARGET;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TENANT_ID;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
@@ -84,7 +83,7 @@ class RouteTrackerLogPortImplTest {
         when(currentUserServicePort.getCurrentTenantId()).thenReturn(TENANT_ID);
         when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.of(existing));
 
-        assertThat(routeTrackerLogPort.find(SHIPMENT_ID)).isEqualTo(existing.snapshot());
+        assertThat(routeTrackerLogPort.find(TARGET)).isEqualTo(existing.snapshot());
     }
 
     @Test
@@ -92,7 +91,7 @@ class RouteTrackerLogPortImplTest {
         when(currentUserServicePort.getCurrentTenantId()).thenReturn(TENANT_ID);
         when(routeLogRepository.findByTarget(TARGET, TENANT_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> routeTrackerLogPort.find(SHIPMENT_ID))
+        assertThatThrownBy(() -> routeTrackerLogPort.find(TARGET))
                 .isInstanceOf(RouteLogRecordNotFoundException.class)
                 .hasMessage("Route log was not found");
     }

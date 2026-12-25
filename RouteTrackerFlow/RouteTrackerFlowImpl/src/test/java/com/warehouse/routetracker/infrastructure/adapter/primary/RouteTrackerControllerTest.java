@@ -1,9 +1,12 @@
 package com.warehouse.routetracker.infrastructure.adapter.primary;
 
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.CHANGED_AT;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.PALLET_TARGET;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TARGET;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.TENANT_ID;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.change;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.palletChange;
+import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.palletRouteLogRecord;
 import static com.warehouse.routetracker.domain.model.RouteLogRecordFixture.routeLogRecord;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.nullValue;
@@ -25,6 +28,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.warehouse.routetracker.application.port.primary.RouteTrackerLogPortImpl;
 import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.application.port.secondary.RouteLogRepository;
+import com.warehouse.routetracker.domain.enumeration.PalletStatus;
 import com.warehouse.routetracker.domain.enumeration.ShipmentStatus;
 import com.warehouse.routetracker.domain.model.RouteLogRecord;
 import com.warehouse.routetracker.domain.model.RouteLogRecordFactory;
@@ -64,6 +68,23 @@ class RouteTrackerControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(DETAILS + "[*].shipmentStatus",
                         contains("CREATED", "SENT", "UNDELIVERABLE")));
+    }
+
+    @Test
+    void shouldReturnPalletHistoryOrderedByChangeTime() throws Exception {
+        final RouteLogRecord palletRecord = palletRouteLogRecord();
+        palletRecord.createEvent(palletChange(PalletStatus.IN_TRANSIT, CHANGED_AT.plusHours(1)));
+        palletRecord.createEvent(palletChange(PalletStatus.LOADED, CHANGED_AT));
+        when(routeLogRepository.findByTarget(PALLET_TARGET, TENANT_ID)).thenReturn(Optional.of(palletRecord));
+
+        mockMvc.perform(get("/routes/pallets/" + PALLET_TARGET.id()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.palletId.value").value(PALLET_TARGET.id()))
+                .andExpect(jsonPath("$.palletRouteLogRecordDetails[*].palletStatus", contains("LOADED", "IN_TRANSIT")))
+                .andExpect(jsonPath("$.palletRouteLogRecordDetails[0].description").value("pallet.status-changed"))
+                .andExpect(jsonPath("$.palletRouteLogRecordDetails[0].details").value("details"))
+                .andExpect(jsonPath("$.palletRouteLogRecordDetails[0].userId.value").value(4))
+                .andExpect(jsonPath("$.palletRouteLogRecordDetails[0].timestamp").value("2026-12-25T12:00:00"));
     }
 
     @Test

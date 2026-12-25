@@ -10,7 +10,6 @@ import com.warehouse.routetracker.domain.model.RouteLogRecord;
 import com.warehouse.routetracker.domain.model.RouteLogRecordFactory;
 import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
 import com.warehouse.routetracker.domain.vo.RouteLogTarget;
-import com.warehouse.routetracker.domain.vo.identifier.ShipmentId;
 
 public class RouteTrackerLogPortImpl implements RouteTrackerLogPort {
 
@@ -39,9 +38,9 @@ public class RouteTrackerLogPortImpl implements RouteTrackerLogPort {
 
     @Override
     @Transactional(readOnly = true)
-    public RouteLogRecordSnapshot find(final ShipmentId shipmentId) {
+    public RouteLogRecordSnapshot find(final RouteLogTarget target) {
         return this.routeLogRepository
-                .findByTarget(RouteLogTarget.shipment(shipmentId), this.currentUserServicePort.getCurrentTenantId())
+                .findByTarget(target, this.currentUserServicePort.getCurrentTenantId())
                 .map(RouteLogRecord::snapshot)
                 .orElseThrow(RouteLogRecordNotFoundException::new);
     }

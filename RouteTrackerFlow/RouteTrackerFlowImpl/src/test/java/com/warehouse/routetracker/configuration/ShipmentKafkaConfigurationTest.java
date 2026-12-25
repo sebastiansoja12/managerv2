@@ -22,7 +22,9 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.mock.env.MockEnvironment;
 
+import com.warehouse.routetracker.infrastructure.adapter.primary.kafka.PalletKafkaListener;
 import com.warehouse.routetracker.infrastructure.adapter.primary.kafka.ShipmentKafkaListener;
+import com.warehouse.routetracker.infrastructure.adapter.primary.kafka.event.PalletChangedIntegrationEvent;
 import com.warehouse.routetracker.infrastructure.adapter.primary.kafka.event.ShipmentChangedIntegrationEvent;
 
 @ExtendWith(MockitoExtension.class)
@@ -77,5 +79,16 @@ class ShipmentKafkaConfigurationTest {
         assertThat(Arrays.stream(listener.topics()).map(environment::resolveRequiredPlaceholders))
                 .containsExactlyInAnyOrder("shipment.events", "shipment.created",
                         "shipment.events.route-tracker-flow.retry-0", "shipment.created.route-tracker-flow.retry-0");
+    }
+
+    @Test
+    void shouldListenToPalletEventsAndTheirReplayTopic() throws NoSuchMethodException {
+        final KafkaListener listener = PalletKafkaListener.class
+                .getMethod("handle", PalletChangedIntegrationEvent.class).getAnnotation(KafkaListener.class);
+        final MockEnvironment environment = new MockEnvironment()
+                .withProperty("spring.kafka.consumer.group-id", "route-tracker-flow");
+
+        assertThat(Arrays.stream(listener.topics()).map(environment::resolveRequiredPlaceholders))
+                .containsExactlyInAnyOrder("pallet.events", "pallet.events.route-tracker-flow.retry-0");
     }
 }

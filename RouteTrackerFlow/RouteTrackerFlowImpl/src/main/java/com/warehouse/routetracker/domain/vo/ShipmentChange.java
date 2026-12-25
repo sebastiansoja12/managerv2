@@ -30,7 +30,6 @@ public record ShipmentChange(EventId eventId,
         return RouteLogTargetType.SHIPMENT;
     }
 
-    @Override
     public ProcessType processType() {
         return switch (shipmentStatus) {
             case PLANNED, CREATED, PREPARED, ACCEPTED -> ProcessType.CREATED;

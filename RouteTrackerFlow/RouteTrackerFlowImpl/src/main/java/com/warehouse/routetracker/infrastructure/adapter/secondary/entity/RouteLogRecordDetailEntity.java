@@ -2,6 +2,7 @@ package com.warehouse.routetracker.infrastructure.adapter.secondary.entity;
 
 import java.time.LocalDateTime;
 
+import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumeration.PalletStatus;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumeration.ProcessType;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.enumeration.ShipmentStatus;
 
@@ -40,6 +41,13 @@ public class RouteLogRecordDetailEntity {
     @Column(name = "process_type")
     private ProcessType processType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "pallet_status")
+    private PalletStatus palletStatus;
+
+    @Column(name = "change_details", columnDefinition = "TEXT")
+    private String changeDetails;
+
     @Column(name = "created")
     private LocalDateTime created;
 
@@ -64,6 +72,8 @@ public class RouteLogRecordDetailEntity {
                                       final String description,
                                       final ShipmentStatus shipmentStatus,
                                       final ProcessType processType,
+                                      final PalletStatus palletStatus,
+                                      final String changeDetails,
                                       final LocalDateTime created,
                                       final TenantId tenantId,
                                       final DepartmentId departmentId,
@@ -74,6 +84,8 @@ public class RouteLogRecordDetailEntity {
         this.description = description;
         this.shipmentStatus = shipmentStatus;
         this.processType = processType;
+        this.palletStatus = palletStatus;
+        this.changeDetails = changeDetails;
         this.created = created;
         this.tenantId = tenantId;
         this.departmentId = departmentId;
@@ -94,6 +106,14 @@ public class RouteLogRecordDetailEntity {
 
     public ShipmentStatus getShipmentStatus() {
         return shipmentStatus;
+    }
+
+    public PalletStatus getPalletStatus() {
+        return palletStatus;
+    }
+
+    public String getChangeDetails() {
+        return changeDetails;
     }
 
     public LocalDateTime getCreated() {
