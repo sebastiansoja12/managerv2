@@ -29,7 +29,7 @@
 
 ### Changed
 - Rebuilt RouteTrackerFlow on hexagonal layers with an immutable route log aggregate: the history is returned in time order, repeated events are recorded once, a missing history returns 404 and the unused `GET /routes` list is removed.
-- Route log records point to a target type and id instead of a shipment id, and their statuses and process types are stored as text.
+- Route log records belong to a tenant and point to a target type and id instead of a shipment id; an event without a tenant is moved to the dead letter topic. Their statuses and process types are stored as text.
 - Renamed operator to tenant for the company using the system: code, REST paths and JSON fields, the JWT claim, Kafka headers, topics and events, database tables and columns, permission, logs and MCP texts. Operator now means only the person using a device. The backend, the separate services and the GUI must be deployed together, and users must sign in again.
 - Tenant delivery settings take precedence over courier settings: couriers may tighten the tenant requirements and delivery attempt limit but not relax them, and follow the tenant label preference until they choose their own.
 - Renamed the tenant delivery switch to `requireHandoverToken`.
