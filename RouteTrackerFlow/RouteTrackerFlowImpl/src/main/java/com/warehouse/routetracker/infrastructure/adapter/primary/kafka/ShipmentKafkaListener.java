@@ -39,6 +39,8 @@ public class ShipmentKafkaListener {
     public void handle(final ShipmentChangedIntegrationEvent message) {
         final RouteLogStateChangeCommand command = this.shipmentKafkaEventMapper.map(message);
         this.routeTrackerLogPort.createOrChangeState(command);
-        log.info("Processed shipment event {} for {}", command.change().eventType(), command.target().id());
+        if (log.isInfoEnabled()) {
+            log.info("Processed shipment event {} for {}", command.change().eventType(), command.target().id());
+        }
     }
 }

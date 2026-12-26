@@ -37,6 +37,8 @@ public class PalletKafkaListener {
     public void handle(final PalletChangedIntegrationEvent message) {
         final RouteLogStateChangeCommand command = this.palletKafkaEventMapper.map(message);
         this.routeTrackerLogPort.createOrChangeState(command);
-        log.info("Processed pallet event {} for {}", command.change().eventType(), command.target().id());
+        if (log.isInfoEnabled()) {
+            log.info("Processed pallet event {} for {}", command.change().eventType(), command.target().id());
+        }
     }
 }
