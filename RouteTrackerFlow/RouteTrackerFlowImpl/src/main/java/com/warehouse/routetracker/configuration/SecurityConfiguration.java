@@ -9,7 +9,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import com.warehouse.jwtsecurity.AccessTokenPrincipalMapper;
 import com.warehouse.jwtsecurity.JwtSecurityConfiguration;
 import com.warehouse.jwtsecurity.StatelessJwtSecurity;
-import com.warehouse.routetracker.domain.port.secondary.CurrentUserServicePort;
+import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.infrastructure.adapter.primary.mapper.AccessTokenClaimsMapper;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.CurrentUserServiceAdapter;
 

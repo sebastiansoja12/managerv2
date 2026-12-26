@@ -30,6 +30,7 @@ import com.warehouse.shipment.domain.event.ShipmentDelivered;
 import com.warehouse.shipment.domain.event.ShipmentDestinationChanged;
 import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
 import com.warehouse.shipment.domain.event.ShipmentStatusChanged;
+import com.warehouse.shipment.domain.event.ShipmentTypeChanged;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 
 @Component
@@ -60,6 +61,15 @@ public class ShipmentIntegrationEventTranslator {
     @IntegrationEventTranslation
     public ShipmentStatusChangedIntegrationEvent translate(final ShipmentStatusChanged event) {
         return new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()));
+    }
+
+    @IntegrationEventTranslation
+    public List<IntegrationEvent> translate(final ShipmentTypeChanged event) {
+        return event.getPreviousSnapshot()
+                .filter(previousSnapshot -> previousSnapshot.shipmentStatus() != event.getSnapshot().shipmentStatus())
+                .<List<IntegrationEvent>>map(previousSnapshot -> List.of(
+                        new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()))))
+                .orElseGet(List::of);
     }
 
     @IntegrationEventTranslation

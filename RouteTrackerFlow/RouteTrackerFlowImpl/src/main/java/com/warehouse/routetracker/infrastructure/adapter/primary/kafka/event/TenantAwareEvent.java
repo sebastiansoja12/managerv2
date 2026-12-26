@@ -15,6 +15,6 @@ public interface TenantAwareEvent {
     void assignTenantId(final TenantId tenantId);
 
     void assignTenantContext(final TenantId tenantId,
-                               final UserId userId,
-                               final DepartmentId departmentId);
+                             final UserId userId,
+                             final DepartmentId departmentId);
 }

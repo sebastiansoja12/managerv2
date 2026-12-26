@@ -1,0 +1,49 @@
+package com.warehouse.routetracker.application.port.primary;
+
+import org.springframework.transaction.annotation.Transactional;
+
+import com.warehouse.routetracker.application.port.primary.command.RouteLogStateChangeCommand;
+import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
+import com.warehouse.routetracker.application.port.secondary.RouteLogRepository;
+import com.warehouse.routetracker.domain.exception.RouteLogRecordNotFoundException;
+import com.warehouse.routetracker.domain.model.RouteLogRecord;
+import com.warehouse.routetracker.domain.model.RouteLogRecordFactory;
+import com.warehouse.routetracker.domain.vo.RouteLogRecordSnapshot;
+import com.warehouse.routetracker.domain.vo.RouteLogTarget;
+import com.warehouse.routetracker.domain.vo.identifier.TenantId;
+
+public class RouteTrackerLogPortImpl implements RouteTrackerLogPort {
+
+    private final RouteLogRepository routeLogRepository;
+
+    private final CurrentUserServicePort currentUserServicePort;
+
+    private final RouteLogRecordFactory routeLogRecordFactory;
+
+    public RouteTrackerLogPortImpl(final RouteLogRepository routeLogRepository,
+                                   final CurrentUserServicePort currentUserServicePort,
+                                   final RouteLogRecordFactory routeLogRecordFactory) {
+        this.routeLogRepository = routeLogRepository;
+        this.currentUserServicePort = currentUserServicePort;
+        this.routeLogRecordFactory = routeLogRecordFactory;
+    }
+
+    @Override
+    @Transactional
+    public void createOrChangeState(final RouteLogStateChangeCommand command) {
+        final TenantId tenantId = command.change().tenantId();
+        final RouteLogRecord routeLogRecord = this.routeLogRepository.findByTarget(command.target(), tenantId)
+                .orElseGet(() -> this.routeLogRecordFactory.open(tenantId, command.target()));
+        routeLogRecord.createEvent(command.change());
+        this.routeLogRepository.createOrUpdate(routeLogRecord);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public RouteLogRecordSnapshot find(final RouteLogTarget target) {
+        return this.routeLogRepository
+                .findByTarget(target, this.currentUserServicePort.getCurrentTenantId())
+                .map(RouteLogRecord::snapshot)
+                .orElseThrow(RouteLogRecordNotFoundException::new);
+    }
+}

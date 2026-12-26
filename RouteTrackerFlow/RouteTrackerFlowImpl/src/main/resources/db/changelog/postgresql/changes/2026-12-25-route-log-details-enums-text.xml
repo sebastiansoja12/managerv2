@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-25-route-log-details-process-type-text" author="s-soja">
+        <renameColumn tableName="route_log_details" oldColumnName="process_type" newColumnName="process_type_ordinal" columnDataType="INTEGER"/>
+        <addColumn tableName="route_log_details">
+            <column name="process_type" type="VARCHAR(32)"/>
+        </addColumn>
+        <sql>
+            UPDATE route_log_details SET process_type = CASE process_type_ordinal
+                WHEN 0 THEN 'CREATED'
+                WHEN 1 THEN 'RETURN'
+                WHEN 2 THEN 'ROUTE'
+                WHEN 3 THEN 'REJECT'
+                WHEN 4 THEN 'REROUTE'
+                WHEN 5 THEN 'REDIRECT'
+                WHEN 6 THEN 'MISS'
+                WHEN 7 THEN 'CANCELED'
+            END
+        </sql>
+        <dropColumn tableName="route_log_details" columnName="process_type_ordinal"/>
+    </changeSet>
+    <changeSet id="2026-12-25-route-log-details-shipment-status-text" author="s-soja">
+        <renameColumn tableName="route_log_details" oldColumnName="shipment_status" newColumnName="shipment_status_ordinal" columnDataType="INTEGER"/>
+        <addColumn tableName="route_log_details">
+            <column name="shipment_status" type="VARCHAR(32)"/>
+        </addColumn>
+        <sql>
+            UPDATE route_log_details SET shipment_status = CASE shipment_status_ordinal
+                WHEN 0 THEN 'PLANNED'
+                WHEN 1 THEN 'CREATED'
+                WHEN 2 THEN 'PREPARED'
+                WHEN 3 THEN 'ACCEPTED'
+                WHEN 4 THEN 'COLLECTED'
+                WHEN 5 THEN 'REROUTE'
+                WHEN 6 THEN 'SENT'
+                WHEN 7 THEN 'HANDOVER'
+                WHEN 8 THEN 'DELIVERY'
+                WHEN 9 THEN 'RETURN'
+                WHEN 10 THEN 'REDIRECT'
+                WHEN 11 THEN 'CANCELED'
+                WHEN 12 THEN 'LOST'
+                WHEN 13 THEN 'OUT_FOR_DELIVERY'
+                WHEN 14 THEN 'UNDELIVERABLE'
+            END
+        </sql>
+        <dropColumn tableName="route_log_details" columnName="shipment_status_ordinal"/>
+    </changeSet>
+</databaseChangeLog>

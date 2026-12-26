@@ -1,8 +1,5 @@
 package com.warehouse.routetracker.infrastructure.adapter.primary.dto;
 
-
-import com.warehouse.routetracker.domain.vo.TerminalId;
-
 public class TerminalIdDto {
     private String value;
 
@@ -15,9 +12,5 @@ public class TerminalIdDto {
 
     public String getValue() {
         return value;
-    }
-
-    public static TerminalIdDto from(final TerminalId terminalId) {
-        return new TerminalIdDto(terminalId != null ? terminalId.value() : null);
     }
 }

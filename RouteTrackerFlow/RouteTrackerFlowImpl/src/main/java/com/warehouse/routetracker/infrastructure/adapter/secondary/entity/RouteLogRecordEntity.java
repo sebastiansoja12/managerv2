@@ -2,10 +2,20 @@ package com.warehouse.routetracker.infrastructure.adapter.secondary.entity;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
-import com.warehouse.routetracker.infrastructure.adapter.primary.api.ShipmentId;
-import jakarta.persistence.*;
+import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumeration.RouteLogTargetType;
+
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "route_log")
@@ -16,126 +26,54 @@ public class RouteLogRecordEntity {
     private RouteLogRecordId id;
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "shipment_id", nullable = false, unique = true))
-    private ShipmentId shipmentId;
+    @AttributeOverride(name = "value", column = @Column(name = "tenant_id"))
+    private TenantId tenantId;
 
-    @Column(name = "return_code")
-    private String returnCode;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "target_type", nullable = false)
+    private RouteLogTargetType targetType;
 
-    @Column(name = "fault_description")
-    private String faultDescription;
+    @Column(name = "target_id", nullable = false)
+    private String targetId;
 
-    @OneToMany(mappedBy = "routeLogRecord", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("id.value DESC")
-    private List<RouteLogRecordDetailEntity> routeLogRecordDetails;
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "route_log_record_id", nullable = false, insertable = false, updatable = false)
+    private List<RouteLogRecordDetailEntity> routeLogRecordDetails = new ArrayList<>();
 
-    public RouteLogRecordEntity() {
+    protected RouteLogRecordEntity() {
     }
 
     public RouteLogRecordEntity(final RouteLogRecordId id,
-                                final ShipmentId shipmentId,
-                                final String returnCode,
-                                final String faultDescription,
-                                final List<RouteLogRecordDetailEntity> routeLogRecordDetails) {
+                                final TenantId tenantId,
+                                final RouteLogTargetType targetType,
+                                final String targetId) {
         this.id = id;
-        this.shipmentId = shipmentId;
-        this.returnCode = returnCode;
-        this.faultDescription = faultDescription;
-        this.routeLogRecordDetails = routeLogRecordDetails;
+        this.tenantId = tenantId;
+        this.targetType = targetType;
+        this.targetId = targetId;
     }
 
-    public List<RouteLogRecordDetailEntity> getRouteLogRecordDetails() {
-        if (routeLogRecordDetails == null) {
-            routeLogRecordDetails = new ArrayList<>();
-        }
-        return routeLogRecordDetails;
-    }
-
-    @PrePersist
-    private void assignId() {
-        if (id == null) {
-            id = RouteLogRecordId.generate();
-        }
-    }
-
-    public static RouteLogRecordEntityBuilder builder() {
-        return new RouteLogRecordEntityBuilder();
+    public void addRouteLogRecordDetail(final RouteLogRecordDetailEntity detail) {
+        routeLogRecordDetails.add(detail);
     }
 
     public RouteLogRecordId getId() {
         return id;
     }
 
-    public ShipmentId getShipmentId() {
-        return shipmentId;
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
-    public String getReturnCode() {
-        return returnCode;
+    public RouteLogTargetType getTargetType() {
+        return targetType;
     }
 
-    public String getFaultDescription() {
-        return faultDescription;
+    public String getTargetId() {
+        return targetId;
     }
 
-    @Override
-    public boolean equals(final Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof RouteLogRecordEntity other)) {
-            return false;
-        }
-        return Objects.equals(id, other.id)
-                && Objects.equals(shipmentId, other.shipmentId)
-                && Objects.equals(returnCode, other.returnCode)
-                && Objects.equals(faultDescription, other.faultDescription)
-                && Objects.equals(routeLogRecordDetails, other.routeLogRecordDetails);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, shipmentId, returnCode, faultDescription, routeLogRecordDetails);
-    }
-
-    public static class RouteLogRecordEntityBuilder {
-
-        private RouteLogRecordId id;
-        private ShipmentId shipmentId;
-        private String returnCode;
-        private String faultDescription;
-        private List<RouteLogRecordDetailEntity> routeLogRecordDetails;
-
-        RouteLogRecordEntityBuilder() {
-        }
-
-        public RouteLogRecordEntityBuilder id(final RouteLogRecordId id) {
-            this.id = id;
-            return this;
-        }
-
-        public RouteLogRecordEntityBuilder shipmentId(final ShipmentId shipmentId) {
-            this.shipmentId = shipmentId;
-            return this;
-        }
-
-        public RouteLogRecordEntityBuilder returnCode(final String returnCode) {
-            this.returnCode = returnCode;
-            return this;
-        }
-
-        public RouteLogRecordEntityBuilder faultDescription(final String faultDescription) {
-            this.faultDescription = faultDescription;
-            return this;
-        }
-
-        public RouteLogRecordEntityBuilder routeLogRecordDetails(final List<RouteLogRecordDetailEntity> routeLogRecordDetails) {
-            this.routeLogRecordDetails = routeLogRecordDetails;
-            return this;
-        }
-
-        public RouteLogRecordEntity build() {
-            return new RouteLogRecordEntity(id, shipmentId, returnCode, faultDescription, routeLogRecordDetails);
-        }
+    public List<RouteLogRecordDetailEntity> getRouteLogRecordDetails() {
+        return routeLogRecordDetails;
     }
 }

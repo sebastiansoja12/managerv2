@@ -3,14 +3,18 @@
 
     <route_log
             id='7ecaa82b-eda9-4b5d-ae9f-933f9adaee27'
-            shipment_id="123456"
+            tenant_id="3"
+            target_type="SHIPMENT"
+            target_id="123456"
             return_code="ReturnCode1"
             fault_description="FaultDescription1"
     />
 
     <route_log
             id='7ecaa82b-eda9-4b5d-ae9f-933f9adaee28'
-            shipment_id="789012"
+            tenant_id="3"
+            target_type="SHIPMENT"
+            target_id="789012"
             return_code="ReturnCode2"
             fault_description="FaultDescription2"
     />
@@ -23,9 +27,10 @@
             version="v1.0"
             created="2023-01-01 12:00:00"
             description="Detail Description 1"
-            process_type="0"
+            process_type="CREATED"
             request="Request Detail 1"
-            shipment_status="0"
+            shipment_status="PLANNED"
+            tenant_id="3"
             user_id="1"
             department_id="10"
             supplier_id="100"
@@ -38,9 +43,10 @@
             version="v2.0"
             created="2023-02-01 14:30:00"
             description="Detail Description 2"
-            process_type="0"
+            process_type="CREATED"
             request="Request Detail 2"
-            shipment_status="0"
+            shipment_status="PLANNED"
+            tenant_id="3"
             user_id="2"
             department_id="20"
             supplier_id="200"

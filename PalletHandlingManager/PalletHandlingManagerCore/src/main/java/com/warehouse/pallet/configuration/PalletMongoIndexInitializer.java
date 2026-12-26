@@ -40,22 +40,29 @@ public class PalletMongoIndexInitializer implements ApplicationRunner {
         renameOperatorToTenant();
         assignMissingTrackingNumbers();
         final IndexOperations indexOperations = this.mongoTemplate.indexOps(PalletDocument.class);
-        ensureIndex(indexOperations, new Index()
+        createIndex(indexOperations, new Index()
                 .on("trackingNumber.value", Sort.Direction.ASC)
                 .named("pallet_tracking_number_unique")
                 .unique()
                 .partial(PartialIndexFilter.of(Criteria.where("trackingNumber.value").exists(true))));
-        ensureIndex(indexOperations, new Index()
+        createIndex(indexOperations, new Index()
                 .on("palletId.value", Sort.Direction.ASC)
                 .named("pallet_id_idx"));
-        ensureIndex(this.mongoTemplate.indexOps(PalletHistoryDocument.class), new Index()
+        createIndex(this.mongoTemplate.indexOps(PalletHistoryDocument.class), new Index()
                 .on("palletId.value", Sort.Direction.ASC)
                 .on("occurredAt", Sort.Direction.DESC)
                 .named("pallet_history_pallet_idx"));
-        ensureIndex(indexOperations, new Index()
+        createIndex(this.mongoTemplate.indexOps(PalletHistoryDocument.class), new Index()
+                .on("occurredAt", Sort.Direction.ASC)
+                .named("pallet_history_unpublished_idx")
+                .partial(PartialIndexFilter.of(Criteria.where("published").is(false))));
+        createIndex(this.mongoTemplate.indexOps(PalletHistoryDocument.class), new Index()
+                .on("eventId", Sort.Direction.ASC)
+                .named("pallet_history_event_idx"));
+        createIndex(indexOperations, new Index()
                 .on("shipmentIds.value", Sort.Direction.ASC)
                 .named("pallet_shipment_ids_idx"));
-        ensureIndex(indexOperations, new Index()
+        createIndex(indexOperations, new Index()
                 .on("tenantId.value", Sort.Direction.ASC)
                 .on("palletStatus", Sort.Direction.ASC)
                 .on("modified", Sort.Direction.DESC)
@@ -93,9 +100,9 @@ public class PalletMongoIndexInitializer implements ApplicationRunner {
         }
     }
 
-    private void ensureIndex(final IndexOperations indexOperations, final Index index) {
+    private void createIndex(final IndexOperations indexOperations, final Index index) {
         try {
-            indexOperations.ensureIndex(index);
+            indexOperations.createIndex(index);
         } catch (final RuntimeException exception) {
             log.warn("Cannot create pallet index {}", index.getIndexKeys(), exception);
         }
