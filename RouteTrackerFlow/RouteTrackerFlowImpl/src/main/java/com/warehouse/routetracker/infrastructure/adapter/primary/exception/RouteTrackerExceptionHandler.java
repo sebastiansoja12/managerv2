@@ -1,6 +1,7 @@
 package com.warehouse.routetracker.infrastructure.adapter.primary.exception;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +17,7 @@ public class RouteTrackerExceptionHandler {
     @ExceptionHandler(RouteLogRecordNotFoundException.class)
     public ResponseEntity<ErrorResponseDto> handle(final RouteLogRecordNotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(new ErrorResponseDto(LocalDateTime.now(), HttpStatus.NOT_FOUND.value(),
+                .body(new ErrorResponseDto(LocalDateTime.now(ZoneId.systemDefault()), HttpStatus.NOT_FOUND.value(),
                         exception.getMessage()));
     }
 }
