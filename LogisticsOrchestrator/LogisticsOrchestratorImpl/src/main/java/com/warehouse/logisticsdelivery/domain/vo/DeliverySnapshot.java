@@ -37,7 +37,8 @@ public record DeliverySnapshot(DeliveryId deliveryId,
                                LocalDateTime plannedAt,
                                LocalDateTime deliveredAt,
                                String token,
-                               List<DeliveryStepSnapshot> deliverySteps) {
+                               List<DeliveryStepSnapshot> deliverySteps,
+                               DeliveryCollection collectedBy) {
 
     public DeliverySnapshot {
         deliverySteps = List.copyOf(deliverySteps);

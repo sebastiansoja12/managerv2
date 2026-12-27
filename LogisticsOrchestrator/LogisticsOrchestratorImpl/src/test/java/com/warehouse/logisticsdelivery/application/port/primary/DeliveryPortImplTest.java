@@ -750,32 +750,60 @@ class DeliveryPortImplTest {
     }
 
     @Test
-    void shouldAssignScanningSupplierWithVehicleToShipmentDelivery() {
+    void shouldKeepAssignedCourierWhenAnotherCourierCollects() {
         final ShipmentId shipmentId = new ShipmentId(10L);
         final Delivery delivery = shipmentDelivery(shipmentId);
         delivery.assignSupplier(new SupplierId(3L), new VehicleId(8L));
         when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId),
                 DeliveryType.OUTBOUND)).thenReturn(Optional.of(delivery));
 
-        this.deliveryPort.assignShipmentSupplier(shipmentId, new SupplierId(4L), new VehicleId(9L));
+        this.deliveryPort.collectShipmentDelivery(shipmentId, new SupplierId(4L), new VehicleId(9L));
 
         verify(this.deliveryRepository).createOrUpdate(delivery);
         final DeliverySnapshot snapshot = publishedEvent(DeliveryModified.class).getSnapshot();
-        assertThat(snapshot.supplierId()).isEqualTo(new SupplierId(4L));
-        assertThat(snapshot.vehicleId()).isEqualTo(new VehicleId(9L));
+        assertThat(snapshot.supplierId()).isEqualTo(new SupplierId(3L));
+        assertThat(snapshot.vehicleId()).isEqualTo(new VehicleId(8L));
+        assertThat(snapshot.collectedBy().supplierId()).isEqualTo(new SupplierId(4L));
     }
 
     @Test
-    void shouldNotSaveWhenScanningSupplierAndVehicleAreAlreadyAssigned() {
+    void shouldRecordCollectionOfAssignedCourier() {
         final ShipmentId shipmentId = new ShipmentId(10L);
         final Delivery delivery = shipmentDelivery(shipmentId);
         delivery.assignSupplier(new SupplierId(4L), new VehicleId(9L));
         when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId),
                 DeliveryType.OUTBOUND)).thenReturn(Optional.of(delivery));
 
-        this.deliveryPort.assignShipmentSupplier(shipmentId, new SupplierId(4L), new VehicleId(9L));
+        this.deliveryPort.collectShipmentDelivery(shipmentId, new SupplierId(4L), new VehicleId(9L));
 
+        verify(this.deliveryRepository).createOrUpdate(delivery);
+        final DeliverySnapshot snapshot = publishedEvent(DeliveryModified.class).getSnapshot();
+        assertThat(snapshot.supplierId()).isEqualTo(new SupplierId(4L));
+        assertThat(snapshot.vehicleId()).isEqualTo(new VehicleId(9L));
+        assertThat(snapshot.collectedBy().supplierId()).isEqualTo(new SupplierId(4L));
+    }
+
+    @Test
+    void shouldFailCollectionWhenShipmentHasNoActiveDelivery() {
+        final ShipmentId shipmentId = new ShipmentId(10L);
+        when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId),
+                DeliveryType.OUTBOUND)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> this.deliveryPort.collectShipmentDelivery(shipmentId, new SupplierId(4L),
+                new VehicleId(9L)))
+                .isInstanceOf(DeliveryNotFoundException.class)
+                .hasMessage("Active delivery for shipment 10 was not found");
         verify(this.deliveryRepository, never()).createOrUpdate(any());
+    }
+
+    @Test
+    void shouldNotFindCanceledDeliveryAsActive() {
+        final ShipmentId shipmentId = new ShipmentId(10L);
+        when(this.deliveryRepository.findActiveByTargetAndType(DeliveryTarget.shipment(shipmentId),
+                DeliveryType.OUTBOUND)).thenReturn(Optional.empty());
+
+        assertThat(this.deliveryPort.findActiveShipmentDelivery(shipmentId)).isEmpty();
+        verify(this.deliveryRepository, never()).findCurrentByTargetAndType(any(), any());
     }
 
     @Test

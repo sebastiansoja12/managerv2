@@ -7,6 +7,9 @@ import com.warehouse.logistics.application.port.secondary.SupplierServicePort;
 import com.warehouse.logistics.application.service.ShipmentCollectDispatcher;
 import com.warehouse.logistics.application.service.ShipmentCollectValidation;
 import com.warehouse.logistics.application.service.ShipmentCollectValidationService;
+import com.warehouse.logistics.domain.enumeration.CollectFailureReason;
+import com.warehouse.logistics.domain.exception.InvalidSupplierException;
+import com.warehouse.logistics.domain.vo.SupplierAssignment;
 
 import java.util.stream.Stream;
 
@@ -28,17 +31,22 @@ public class ShipmentCollectPortImpl implements ShipmentCollectPort {
 
     @Override
     public DeliveryCollectResponse collect(final DeliveryCollectRequest deliveryCollectRequest) {
-        final ShipmentCollectValidation validation =
-                shipmentCollectValidationService.validate(deliveryCollectRequest.trackingNumbers());
+        final SupplierAssignment collectingCourier = supplierServicePort.findCurrentSupplier()
+                .orElseThrow(() -> new InvalidSupplierException(CollectFailureReason.COURIER_NOT_REGISTERED.message()));
+        final ShipmentCollectValidation validation = shipmentCollectValidationService.validate(
+                deliveryCollectRequest.trackingNumbers(), collectingCourier);
+        validation.assignedToAnotherCourier().forEach(rejected ->
+                shipmentCollectDispatcher.registerRejection(deliveryCollectRequest.processId(), rejected));
         if (validation.allRejected()) {
             return new DeliveryCollectResponse(validation.rejected());
         }
         final DeliveryCollectResponse response = shipmentCollectDispatcher.collect(
                 new DeliveryCollectRequest(deliveryCollectRequest.processId(), validation.accepted()));
-        supplierServicePort.findCurrentSupplier().ifPresent(supplier -> response.details()
+        response.details()
                 .stream()
                 .filter(ShipmentCollectDetail::collected)
-                .forEach(detail -> shipmentCollectDispatcher.assignSupplier(deliveryCollectRequest.processId(), detail, supplier)));
+                .forEach(detail -> shipmentCollectDispatcher.recordCollection(deliveryCollectRequest.processId(),
+                        detail, collectingCourier));
         return new DeliveryCollectResponse(Stream.concat(response.details().stream(), validation.rejected().stream())
                 .toList());
     }

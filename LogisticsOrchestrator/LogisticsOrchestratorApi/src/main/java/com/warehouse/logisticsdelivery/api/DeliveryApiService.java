@@ -1,11 +1,13 @@
 package com.warehouse.logisticsdelivery.api;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.logisticsdelivery.api.dto.CollectShipmentDeliveryRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptResultDto;
 import com.warehouse.logisticsdelivery.api.dto.RecipientSignatureRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryDto;
-import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliverySupplierAssignmentRequestDto;
+
+import java.util.Optional;
 
 public interface DeliveryApiService {
 
@@ -13,7 +15,9 @@ public interface DeliveryApiService {
 
     ShipmentDeliveryDto getShipmentDelivery(final ShipmentId shipmentId);
 
+    Optional<ShipmentDeliveryDto> findActiveShipmentDelivery(final ShipmentId shipmentId);
+
     void registerRecipientSignature(final RecipientSignatureRequestDto recipientSignatureRequest);
 
-    void assignShipmentSupplier(final ShipmentDeliverySupplierAssignmentRequestDto supplierAssignmentRequest);
+    void collectShipmentDelivery(final CollectShipmentDeliveryRequestDto collectRequest);
 }

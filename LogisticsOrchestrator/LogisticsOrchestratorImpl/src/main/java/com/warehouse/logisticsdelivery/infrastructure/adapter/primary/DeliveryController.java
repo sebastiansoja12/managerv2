@@ -57,9 +57,14 @@ public class DeliveryController {
     public List<DeliveryResponseDto> findRecent(@RequestParam(defaultValue = "0") final int offset,
                                                 @RequestParam(defaultValue = "25") final int limit,
                                                 @RequestParam(required = false) final Long departmentId,
-                                                @RequestParam(required = false) final Long supplierId) {
+                                                @RequestParam(required = false) final Long supplierId,
+                                                @RequestParam(required = false) final Long collectedBySupplierId) {
         if (offset < 0 || limit < 1 || limit > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid delivery page");
+        }
+        if (collectedBySupplierId != null) {
+            return response(deliveryPort.findDeliveriesCollectedBy(new SupplierId(collectedBySupplierId),
+                    offset, limit));
         }
         if (supplierId != null) {
             return response(deliveryPort.findDeliveriesBySupplier(new SupplierId(supplierId), offset, limit));

@@ -28,6 +28,8 @@ public interface DeliveryRepository {
 
     List<Delivery> findBySupplier(final SupplierId supplierId, final int offset, final int limit);
 
+    List<Delivery> findCollectedBy(final SupplierId supplierId, final int offset, final int limit);
+
     List<Delivery> findAllCreatedBetween(final LocalDateTime createdFromInclusive,
                                          final LocalDateTime createdToExclusive);
 

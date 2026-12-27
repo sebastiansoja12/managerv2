@@ -224,14 +224,11 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
-    public void assignShipmentSupplier(final ShipmentId shipmentId, final SupplierId supplierId,
-                                       final VehicleId vehicleId) {
-        this.deliveryFinder.findActiveShipmentDelivery(shipmentId)
-                .ifPresent(delivery -> {
-                    final DeliverySnapshot previousSnapshot = delivery.snapshot();
-                    delivery.assignSupplier(supplierId, vehicleId);
-                    this.deliveryChangeService.saveChanged(delivery, previousSnapshot, DeliveryModified::new);
-                });
+    public void collectShipmentDelivery(final ShipmentId shipmentId, final SupplierId supplierId,
+                                        final VehicleId vehicleId) {
+        final Delivery delivery = this.deliveryFinder.getActiveShipmentDelivery(shipmentId);
+        delivery.collectBy(supplierId, vehicleId);
+        this.deliveryChangeService.save(delivery, DeliveryModified::new);
     }
 
     @Override
@@ -394,6 +391,14 @@ public class DeliveryPortImpl implements DeliveryPort {
     }
 
     @Override
+    public List<DeliverySnapshot> findDeliveriesCollectedBy(final SupplierId supplierId, final int offset,
+                                                            final int limit) {
+        return this.deliveryRepository.findCollectedBy(supplierId, offset, limit).stream()
+                .map(Delivery::snapshot)
+                .toList();
+    }
+
+    @Override
     public DeliverySnapshot findDelivery(final DeliveryId deliveryId) {
         return this.deliveryFinder.get(deliveryId).snapshot();
     }
@@ -401,6 +406,11 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Override
     public DeliverySnapshot findDeliveryByShipmentId(final ShipmentId shipmentId) {
         return this.deliveryFinder.getShipmentDelivery(shipmentId).snapshot();
+    }
+
+    @Override
+    public Optional<DeliverySnapshot> findActiveShipmentDelivery(final ShipmentId shipmentId) {
+        return this.deliveryFinder.findActiveShipmentDelivery(shipmentId).map(Delivery::snapshot);
     }
 
     @Override

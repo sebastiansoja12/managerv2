@@ -8,7 +8,7 @@ import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.logistics.application.port.primary.command.DeliveryCollectRequest;
 import com.warehouse.logistics.application.port.primary.result.DeliveryCollectResponse;
 import com.warehouse.logistics.application.port.primary.result.ShipmentCollectDetail;
-import com.warehouse.logistics.application.port.secondary.AssignShipmentSupplierRequest;
+import com.warehouse.logistics.application.port.secondary.CollectShipmentDeliveryRequest;
 import com.warehouse.logistics.application.port.secondary.DeliveryCollectServicePort;
 import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
@@ -59,22 +59,28 @@ public class ShipmentCollectDispatcher {
         }
     }
 
-    public void assignSupplier(final ProcessId processId,
-                               final ShipmentCollectDetail detail,
-                               final SupplierAssignment supplier) {
+    public void registerRejection(final ProcessId processId, final ShipmentCollectDetail rejected) {
+        processHubServicePort.registerDeliveryCollect(ProcessCommunication.rejected(processId, ProcessType.COLLECT,
+                ServiceType.LOGISTICS_ORCHESTRATOR, objectConvertToStringService.convertToString(rejected),
+                rejected.errorMessage()));
+    }
+
+    public void recordCollection(final ProcessId processId,
+                                 final ShipmentCollectDetail detail,
+                                 final SupplierAssignment supplier) {
         final Instant startedAt = Instant.now();
-        final AssignShipmentSupplierRequest assignShipmentSupplierRequest = new AssignShipmentSupplierRequest(
+        final CollectShipmentDeliveryRequest collectShipmentDeliveryRequest = new CollectShipmentDeliveryRequest(
                 detail.shipmentId(), supplier.supplierId(), supplier.vehicleId());
-        final String request = objectConvertToStringService.convertToString(assignShipmentSupplierRequest);
+        final String request = objectConvertToStringService.convertToString(collectShipmentDeliveryRequest);
         try {
-            deliveryServicePort.assignShipmentSupplier(assignShipmentSupplierRequest);
+            deliveryServicePort.collectShipmentDelivery(collectShipmentDeliveryRequest);
             processHubServicePort.registerSupplierAssignment(ProcessCommunication.succeeded(processId,
                     ProcessType.COLLECT,
                     ServiceType.DELIVERY_OPERATION, startedAt, request,
-                    "AssignShipmentSupplierResponse{shipmentId=%s, assigned=true}"
+                    "CollectShipmentDeliveryResponse{shipmentId=%s, recorded=true}"
                             .formatted(detail.shipmentId().getValue())));
         } catch (final RuntimeException exception) {
-            log.warn("Supplier {} could not be assigned to delivery of shipment {}: {}",
+            log.warn("Collection by supplier {} could not be recorded in delivery of shipment {}: {}",
                     supplier.supplierId().value(), detail.shipmentId().getValue(), exception.getMessage());
             processHubServicePort.registerSupplierAssignment(ProcessCommunication.failed(processId, ProcessType.COLLECT,
                     ServiceType.DELIVERY_OPERATION, startedAt, request, exception));

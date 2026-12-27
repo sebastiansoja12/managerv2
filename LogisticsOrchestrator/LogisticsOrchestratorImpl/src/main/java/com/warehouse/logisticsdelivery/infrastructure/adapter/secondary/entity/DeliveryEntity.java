@@ -101,6 +101,20 @@ public class DeliveryEntity extends BelongsToTenant {
     @Column(name = "current_department_accepted_at")
     private LocalDateTime currentDepartmentAcceptedAt;
 
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "collected_by_supplier_id"))
+    private SupplierId collectedBySupplierId;
+
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "collected_by_vehicle_id"))
+    private VehicleId collectedByVehicleId;
+
+    @Column(name = "collected_at")
+    private LocalDateTime collectedAt;
+
+    @Column(name = "collection_released_at")
+    private LocalDateTime collectionReleasedAt;
+
     @Version
     @Column(name = "version", nullable = false)
     private Long version;
@@ -143,6 +157,10 @@ public class DeliveryEntity extends BelongsToTenant {
                            final LocalDateTime deliveredAt,
                            final LocalDateTime currentDepartmentSince,
                            final LocalDateTime currentDepartmentAcceptedAt,
+                           final SupplierId collectedBySupplierId,
+                           final VehicleId collectedByVehicleId,
+                           final LocalDateTime collectedAt,
+                           final LocalDateTime collectionReleasedAt,
                            final String token,
                            final String replacedByDeliveryId,
                            final List<DeliveryStepEntity> deliverySteps,
@@ -170,6 +188,10 @@ public class DeliveryEntity extends BelongsToTenant {
         this.deliveredAt = deliveredAt;
         this.currentDepartmentSince = currentDepartmentSince;
         this.currentDepartmentAcceptedAt = currentDepartmentAcceptedAt;
+        this.collectedBySupplierId = collectedBySupplierId;
+        this.collectedByVehicleId = collectedByVehicleId;
+        this.collectedAt = collectedAt;
+        this.collectionReleasedAt = collectionReleasedAt;
         this.token = token;
         this.replacedByDeliveryId = replacedByDeliveryId;
         this.deliverySteps = deliverySteps == null ? new ArrayList<>() : new ArrayList<>(deliverySteps);
@@ -191,6 +213,10 @@ public class DeliveryEntity extends BelongsToTenant {
     public DepartmentId getCurrentDepartmentId() { return currentDepartmentId; }
     public LocalDateTime getCurrentDepartmentSince() { return currentDepartmentSince; }
     public LocalDateTime getCurrentDepartmentAcceptedAt() { return currentDepartmentAcceptedAt; }
+    public SupplierId getCollectedBySupplierId() { return collectedBySupplierId; }
+    public VehicleId getCollectedByVehicleId() { return collectedByVehicleId; }
+    public LocalDateTime getCollectedAt() { return collectedAt; }
+    public LocalDateTime getCollectionReleasedAt() { return collectionReleasedAt; }
     public Long getVersion() { return version; }
     public PickupMethod getPickupMethod() { return pickupMethod; }
     public DeliveryMethod getMethod() { return method; }
@@ -235,6 +261,10 @@ public class DeliveryEntity extends BelongsToTenant {
                 .deliveredAt(this.deliveredAt)
                 .currentDepartmentSince(this.currentDepartmentSince)
                 .currentDepartmentAcceptedAt(this.currentDepartmentAcceptedAt)
+                .collectedBySupplierId(this.collectedBySupplierId)
+                .collectedByVehicleId(this.collectedByVehicleId)
+                .collectedAt(this.collectedAt)
+                .collectionReleasedAt(this.collectionReleasedAt)
                 .token(this.token)
                 .replacedByDeliveryId(this.replacedByDeliveryId)
                 .deliverySteps(this.deliverySteps)
@@ -266,6 +296,10 @@ public class DeliveryEntity extends BelongsToTenant {
         private LocalDateTime deliveredAt;
         private LocalDateTime currentDepartmentSince;
         private LocalDateTime currentDepartmentAcceptedAt;
+        private SupplierId collectedBySupplierId;
+        private VehicleId collectedByVehicleId;
+        private LocalDateTime collectedAt;
+        private LocalDateTime collectionReleasedAt;
         private String token;
         private String replacedByDeliveryId;
         private List<DeliveryStepEntity> deliverySteps;
@@ -389,6 +423,26 @@ public class DeliveryEntity extends BelongsToTenant {
             return this;
         }
 
+        public DeliveryEntityBuilder collectedBySupplierId(final SupplierId collectedBySupplierId) {
+            this.collectedBySupplierId = collectedBySupplierId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder collectedByVehicleId(final VehicleId collectedByVehicleId) {
+            this.collectedByVehicleId = collectedByVehicleId;
+            return this;
+        }
+
+        public DeliveryEntityBuilder collectedAt(final LocalDateTime collectedAt) {
+            this.collectedAt = collectedAt;
+            return this;
+        }
+
+        public DeliveryEntityBuilder collectionReleasedAt(final LocalDateTime collectionReleasedAt) {
+            this.collectionReleasedAt = collectionReleasedAt;
+            return this;
+        }
+
         public DeliveryEntityBuilder token(final String token) {
             this.token = token;
             return this;
@@ -410,7 +464,7 @@ public class DeliveryEntity extends BelongsToTenant {
         }
 
         public DeliveryEntity build() {
-            return new DeliveryEntity(id, shipmentId, targetType, targetId, type, supplierId, vehicleId, created, deliveryStatus, status, originDepartmentId, destinationDepartmentId, currentDepartmentId, pickupMethod, method, pickupPointId, deliveryPickupPointId, signatureRequired, instructions, plannedAt, deliveredAt, currentDepartmentSince, currentDepartmentAcceptedAt, token, replacedByDeliveryId, deliverySteps, version);
+            return new DeliveryEntity(id, shipmentId, targetType, targetId, type, supplierId, vehicleId, created, deliveryStatus, status, originDepartmentId, destinationDepartmentId, currentDepartmentId, pickupMethod, method, pickupPointId, deliveryPickupPointId, signatureRequired, instructions, plannedAt, deliveredAt, currentDepartmentSince, currentDepartmentAcceptedAt, collectedBySupplierId, collectedByVehicleId, collectedAt, collectionReleasedAt, token, replacedByDeliveryId, deliverySteps, version);
         }
     }
 }

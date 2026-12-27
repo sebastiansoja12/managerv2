@@ -19,5 +19,6 @@ public record DeliveryHistoryEntryResponseDto(String eventType,
                                               Boolean signatureRequired,
                                               String instructions,
                                               LocalDateTime plannedAt,
-                                              int stepCount) {
+                                              int stepCount,
+                                              DeliveryCollectionResponseDto collectedBy) {
 }

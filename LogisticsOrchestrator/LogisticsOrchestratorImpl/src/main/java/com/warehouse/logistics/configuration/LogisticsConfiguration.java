@@ -35,6 +35,7 @@ import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.logistics.application.port.secondary.ShipmentIdentificationServicePort;
 import com.warehouse.logistics.application.port.secondary.SupplierRepository;
 import com.warehouse.logistics.application.port.secondary.SupplierServicePort;
+import com.warehouse.logistics.application.port.secondary.TenantConfigurationServicePort;
 import com.warehouse.logistics.application.service.LogisticsService;
 import com.warehouse.logistics.application.service.LogisticsServiceImpl;
 import com.warehouse.logistics.infrastructure.adapter.primary.DeviceAccessValidatorAspect;
@@ -47,6 +48,7 @@ import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPo
 import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPortImpl;
 import com.warehouse.logistics.application.port.secondary.ShipmentOutForDeliveryServicePort;
 import com.warehouse.logistics.application.service.ShipmentCollectDispatcher;
+import com.warehouse.logistics.application.service.CollectAssignmentValidator;
 import com.warehouse.logistics.application.service.ShipmentCollectValidationService;
 import com.warehouse.logistics.application.service.ShipmentReturnDispatcher;
 import com.warehouse.logistics.application.service.ShipmentOutForDeliveryDispatcher;
@@ -67,6 +69,7 @@ import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentIdentifi
 import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierReadRepository;
 import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierRepositoryImpl;
 import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierServiceAdapter;
+import com.warehouse.logistics.infrastructure.adapter.secondary.TenantConfigurationServiceAdapter;
 import com.warehouse.deliverymissed.DeliveryMissedService;
 import com.warehouse.deliveryreject.DeliveryRejectService;
 import com.warehouse.deliveryreturn.infrastructure.api.DeliveryReturnService;
@@ -111,9 +114,11 @@ import com.warehouse.deliverycollect.api.DeliveryCollectApiService;
 import com.warehouse.deliveryhandover.api.DeliveryHandoverApiService;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
 import com.warehouse.palletmanagement.api.PalletApiService;
+import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.supplier.api.SupplierApiService;
+import com.warehouse.supplier.api.SupplierConfigurationApiService;
 import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
@@ -201,8 +206,9 @@ public class LogisticsConfiguration {
 	}
 
     @Bean("logistics.deliveryServicePort")
-    public DeliveryServicePort deliveryServicePort(final DeliveryApiService deliveryApiService) {
-        return new DeliveryServiceAdapter(deliveryApiService);
+    public DeliveryServicePort deliveryServicePort(final DeliveryApiService deliveryApiService,
+                                                   final ShipmentLogisticsApiService shipmentLogisticsApiService) {
+        return new DeliveryServiceAdapter(deliveryApiService, shipmentLogisticsApiService);
     }
 
     @Bean
@@ -258,15 +264,26 @@ public class LogisticsConfiguration {
 
     @Bean
     public ShipmentCollectPort shipmentCollectPort(final ShipmentCollectDispatcher shipmentCollectDispatcher,
-                                                   final SupplierServicePort supplierServicePort) {
+                                                   final SupplierServicePort supplierServicePort,
+                                                   final DeliveryServicePort deliveryServicePort,
+                                                   final TenantConfigurationServicePort tenantConfigurationServicePort) {
         return new ShipmentCollectPortImpl(shipmentCollectDispatcher, supplierServicePort,
-                new ShipmentCollectValidationService(new TrackingNumberValidator()));
+                new ShipmentCollectValidationService(new TrackingNumberValidator(),
+                        new CollectAssignmentValidator(deliveryServicePort, supplierServicePort,
+                                tenantConfigurationServicePort)));
+    }
+
+    @Bean("logistics.tenantConfigurationServicePort")
+    public TenantConfigurationServicePort tenantConfigurationServicePort(
+            final TenantConfigurationApiService tenantConfigurationApiService) {
+        return new TenantConfigurationServiceAdapter(tenantConfigurationApiService);
     }
 
     @Bean
     public SupplierServicePort supplierServicePort(final SupplierApiService supplierApiService,
+                                                   final SupplierConfigurationApiService supplierConfigurationApiService,
                                                    final TenantContextProvider tenantContextProvider) {
-        return new SupplierServiceAdapter(supplierApiService, tenantContextProvider);
+        return new SupplierServiceAdapter(supplierApiService, supplierConfigurationApiService, tenantContextProvider);
     }
 
     @Bean

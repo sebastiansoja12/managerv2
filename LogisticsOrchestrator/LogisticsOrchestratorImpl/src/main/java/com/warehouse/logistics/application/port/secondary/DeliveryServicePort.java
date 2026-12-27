@@ -5,7 +5,11 @@ import com.warehouse.logistics.application.port.primary.result.LogisticsResponse
 import com.warehouse.logistics.domain.vo.ShipmentCourierAssignment;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
+
+import java.util.Optional;
 
 public interface DeliveryServicePort {
 
@@ -13,5 +17,7 @@ public interface DeliveryServicePort {
 
     ShipmentCourierAssignment getCourierAssignment(final ShipmentId shipmentId);
 
-    void assignShipmentSupplier(final AssignShipmentSupplierRequest assignShipmentSupplierRequest);
+    Optional<SupplierId> findAssignedCourier(final TrackingNumber trackingNumber);
+
+    void collectShipmentDelivery(final CollectShipmentDeliveryRequest collectShipmentDeliveryRequest);
 }
