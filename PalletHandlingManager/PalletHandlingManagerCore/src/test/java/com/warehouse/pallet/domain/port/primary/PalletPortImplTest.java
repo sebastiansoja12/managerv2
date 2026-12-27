@@ -126,6 +126,8 @@ class PalletPortImplTest {
         verify(this.palletHistoryRepository).append(entry.capture());
         assertThat(entry.getValue().eventType()).isEqualTo(PalletHistoryEventType.DEPARTMENTS_CHANGED);
         assertThat(entry.getValue().details()).isEqualTo("20 -> 30");
+        assertThat(entry.getValue().eventId()).isNotNull();
+        assertThat(entry.getValue().tenantId()).isEqualTo(new TenantId(1L));
     }
 
     @Test

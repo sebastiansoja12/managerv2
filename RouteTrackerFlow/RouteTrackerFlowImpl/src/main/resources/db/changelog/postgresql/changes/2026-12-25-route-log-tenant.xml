@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-25-route-log-tenant" author="s-soja">
+        <!-- Nullable: histories recorded before the tenant was stored have no known tenant. -->
+        <addColumn tableName="route_log">
+            <column name="tenant_id" type="BIGINT"/>
+        </addColumn>
+        <sql>
+            UPDATE route_log SET tenant_id = (
+                SELECT MIN(d.tenant_id) FROM route_log_details d WHERE d.route_log_record_id = route_log.id)
+        </sql>
+        <dropUniqueConstraint tableName="route_log" constraintName="uk_route_log_target"/>
+        <addUniqueConstraint tableName="route_log"
+                             columnNames="tenant_id, target_type, target_id"
+                             constraintName="uk_route_log_tenant_target"/>
+    </changeSet>
+</databaseChangeLog>

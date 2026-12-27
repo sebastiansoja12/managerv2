@@ -1,0 +1,14 @@
+{
+  "eventId": "7ecaa82b-eda9-4b5d-ae9f-933f9adaee30",
+  "eventType": "pallet.status-changed",
+  "version": 1,
+  "occurredAt": "2026-12-25T11:00:00.123Z",
+  "tenantId": {"value": 3},
+  "departmentId": {"value": 30},
+  "userId": {"value": 4},
+  "payload": {
+    "palletId": {"value": "5e1c0c0a-7f0f-4c0e-9d42-1f6f0f1f2a11"},
+    "palletStatus": "IN_TRANSIT",
+    "details": "LOADED -> IN_TRANSIT"
+  }
+}

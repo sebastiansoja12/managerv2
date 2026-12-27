@@ -14,8 +14,8 @@ public abstract class TenantAwareContext implements TenantAwareEvent {
     }
 
     protected TenantAwareContext(final UserId userId,
-                                   final DepartmentId departmentId,
-                                   final TenantId tenantId) {
+                                 final DepartmentId departmentId,
+                                 final TenantId tenantId) {
         this.userId = userId;
         this.departmentId = departmentId;
         this.tenantId = tenantId;
@@ -23,8 +23,8 @@ public abstract class TenantAwareContext implements TenantAwareEvent {
 
     @Override
     public void assignTenantContext(final TenantId tenantId,
-                                      final UserId userId,
-                                      final DepartmentId departmentId) {
+                                    final UserId userId,
+                                    final DepartmentId departmentId) {
         this.userId = userId;
         this.departmentId = departmentId;
         this.tenantId = tenantId;

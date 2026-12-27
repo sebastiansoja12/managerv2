@@ -1,11 +1,19 @@
 package com.warehouse.routetracker.infrastructure.adapter.secondary.entity;
 
+import java.time.LocalDateTime;
+
+import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumeration.PalletStatus;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.entity.enumeration.ProcessType;
 import com.warehouse.routetracker.infrastructure.adapter.secondary.enumeration.ShipmentStatus;
-import jakarta.persistence.*;
-import jakarta.validation.constraints.Size;
 
-import java.time.LocalDateTime;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "route_log_details")
@@ -15,86 +23,73 @@ public class RouteLogRecordDetailEntity {
     @AttributeOverride(name = "value", column = @Column(name = "id", nullable = false))
     private RouteLogRecordDetailId id;
 
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "route_log_record_id", nullable = false))
+    private RouteLogRecordId routeLogRecordId;
+
     @Column(name = "event_id", unique = true)
     private String eventId;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "route_log_record_id", nullable = false)
-    private RouteLogRecordEntity routeLogRecord;
-
-    @Column(name = "device_id")
-    private String deviceId;
-
-    @Column(name = "version")
-    private String version;
-
-    @Column(name = "created")
-    private LocalDateTime created;
 
     @Column(name = "description")
     private String description;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "shipment_status")
+    private ShipmentStatus shipmentStatus;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "process_type")
     private ProcessType processType;
 
-    @Column(name = "request", columnDefinition = "TEXT")
-    @Size(min = 5, max = 65555)
-    private String request;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "pallet_status")
+    private PalletStatus palletStatus;
 
-    @Column(name = "shipment_status")
-    private ShipmentStatus shipmentStatus;
+    @Column(name = "change_details", columnDefinition = "TEXT")
+    private String changeDetails;
+
+    @Column(name = "created")
+    private LocalDateTime created;
 
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "tenant_id"))
     private TenantId tenantId;
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "user_id"))
-    private UserId userId;
-
-    @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "department_id"))
     private DepartmentId departmentId;
 
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "supplier_id"))
-    private SupplierId supplierId;
+    @AttributeOverride(name = "value", column = @Column(name = "user_id"))
+    private UserId userId;
 
-    public RouteLogRecordDetailEntity() {
+    protected RouteLogRecordDetailEntity() {
     }
 
     public RouteLogRecordDetailEntity(final RouteLogRecordDetailId id,
+                                      final RouteLogRecordId routeLogRecordId,
                                       final String eventId,
-                                      final RouteLogRecordEntity routeLogRecord,
-                                      final String deviceId,
-                                      final String version,
-                                      final LocalDateTime created,
                                       final String description,
-                                      final ProcessType processType,
-                                      final String request,
                                       final ShipmentStatus shipmentStatus,
+                                      final ProcessType processType,
+                                      final PalletStatus palletStatus,
+                                      final String changeDetails,
+                                      final LocalDateTime created,
                                       final TenantId tenantId,
-                                      final UserId userId,
                                       final DepartmentId departmentId,
-                                      final SupplierId supplierId) {
+                                      final UserId userId) {
         this.id = id;
+        this.routeLogRecordId = routeLogRecordId;
         this.eventId = eventId;
-        this.routeLogRecord = routeLogRecord;
-        this.deviceId = deviceId;
-        this.version = version;
-        this.created = created;
         this.description = description;
-        this.processType = processType;
-        this.request = request;
         this.shipmentStatus = shipmentStatus;
+        this.processType = processType;
+        this.palletStatus = palletStatus;
+        this.changeDetails = changeDetails;
+        this.created = created;
         this.tenantId = tenantId;
-        this.userId = userId;
         this.departmentId = departmentId;
-        this.supplierId = supplierId;
-    }
-
-    public static RouteLogRecordDetailEntityBuilder builder() {
-        return new RouteLogRecordDetailEntityBuilder();
+        this.userId = userId;
     }
 
     public RouteLogRecordDetailId getId() {
@@ -105,146 +100,35 @@ public class RouteLogRecordDetailEntity {
         return eventId;
     }
 
-    public RouteLogRecordEntity getRouteLogRecord() {
-        return routeLogRecord;
-    }
-
-    public String getDeviceId() {
-        return deviceId;
-    }
-
-    public String getVersion() {
-        return version;
-    }
-
-    public LocalDateTime getCreated() {
-        return created;
-    }
-
     public String getDescription() {
         return description;
-    }
-
-    public ProcessType getProcessType() {
-        return processType;
-    }
-
-    public String getRequest() {
-        return request;
     }
 
     public ShipmentStatus getShipmentStatus() {
         return shipmentStatus;
     }
 
-    public TenantId getTenantId() {
-        return tenantId;
+    public PalletStatus getPalletStatus() {
+        return palletStatus;
     }
 
-    public UserId getUserId() {
-        return userId;
+    public String getChangeDetails() {
+        return changeDetails;
+    }
+
+    public LocalDateTime getCreated() {
+        return created;
+    }
+
+    public TenantId getTenantId() {
+        return tenantId;
     }
 
     public DepartmentId getDepartmentId() {
         return departmentId;
     }
 
-    public SupplierId getSupplierId() {
-        return supplierId;
-    }
-
-    public static class RouteLogRecordDetailEntityBuilder {
-
-        private RouteLogRecordDetailId id;
-        private String eventId;
-        private RouteLogRecordEntity routeLogRecord;
-        private String deviceId;
-        private String version;
-        private LocalDateTime created;
-        private String description;
-        private ProcessType processType;
-        private String request;
-        private ShipmentStatus shipmentStatus;
-        private TenantId tenantId;
-        private UserId userId;
-        private DepartmentId departmentId;
-        private SupplierId supplierId;
-
-        RouteLogRecordDetailEntityBuilder() {
-        }
-
-        public RouteLogRecordDetailEntityBuilder id(final RouteLogRecordDetailId id) {
-            this.id = id;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder eventId(final String eventId) {
-            this.eventId = eventId;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder routeLogRecord(final RouteLogRecordEntity routeLogRecord) {
-            this.routeLogRecord = routeLogRecord;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder deviceId(final String deviceId) {
-            this.deviceId = deviceId;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder version(final String version) {
-            this.version = version;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder created(final LocalDateTime created) {
-            this.created = created;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder description(final String description) {
-            this.description = description;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder processType(final ProcessType processType) {
-            this.processType = processType;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder request(final String request) {
-            this.request = request;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder shipmentStatus(final ShipmentStatus shipmentStatus) {
-            this.shipmentStatus = shipmentStatus;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder tenantId(final TenantId tenantId) {
-            this.tenantId = tenantId;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder userId(final UserId userId) {
-            this.userId = userId;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder departmentId(final DepartmentId departmentId) {
-            this.departmentId = departmentId;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntityBuilder supplierId(final SupplierId supplierId) {
-            this.supplierId = supplierId;
-            return this;
-        }
-
-        public RouteLogRecordDetailEntity build() {
-            return new RouteLogRecordDetailEntity(id, eventId, routeLogRecord, deviceId, version, created, description, processType, request, shipmentStatus, tenantId, userId, departmentId, supplierId);
-        }
+    public UserId getUserId() {
+        return userId;
     }
 }

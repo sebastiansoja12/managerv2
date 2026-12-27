@@ -1,0 +1,31 @@
+{
+  "payload": {
+    "shipmentId": {"value": 345678},
+    "sender": {"firstName": "Jan", "lastName": "Nowak", "email": "sender@example.com", "countryCode": "PL"},
+    "recipient": {"firstName": "Anna", "lastName": "Nowak", "email": "recipient@example.com", "countryCode": "PL"},
+    "shipmentStatus": "SENT",
+    "shipmentType": "PARENT",
+    "shipmentRelatedId": null,
+    "price": {"amount": 20.00, "currency": "PLN"},
+    "createdAt": "2026-12-25T10:00:00",
+    "updatedAt": "2026-12-25T12:00:00.123456",
+    "locked": false,
+    "signatureRequired": true,
+    "shipmentPriority": "MEDIUM",
+    "trackingNumber": {"value": "TN345678"},
+    "externalShipmentId": {"value": "5e1c0c0a-7f0f-4c0e-9d42-1f6f0f1f2a11"},
+    "serviceLevel": "STANDARD",
+    "packagingType": "BOX",
+    "source": "WEB",
+    "paymentState": "NOT_REQUIRED",
+    "priceQuoteId": null,
+    "billingCustomerId": null
+  },
+  "tenantId": {"value": 3},
+  "departmentId": {"value": 30},
+  "userId": {"value": 4},
+  "eventId": "7ecaa82b-eda9-4b5d-ae9f-933f9adaee29",
+  "eventType": "shipment.status.changed",
+  "version": 1,
+  "occurredAt": "2026-12-25T11:00:00.200Z"
+}

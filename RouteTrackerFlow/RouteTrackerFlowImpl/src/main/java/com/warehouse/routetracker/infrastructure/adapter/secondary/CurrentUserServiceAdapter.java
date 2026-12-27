@@ -7,7 +7,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import com.warehouse.routetracker.domain.vo.identifier.DepartmentId;
 import com.warehouse.routetracker.domain.vo.identifier.TenantId;
 import com.warehouse.routetracker.domain.vo.identifier.UserId;
-import com.warehouse.routetracker.domain.port.secondary.CurrentUserServicePort;
+import com.warehouse.routetracker.application.port.secondary.CurrentUserServicePort;
 import com.warehouse.routetracker.domain.vo.UserContext;
 
 public class CurrentUserServiceAdapter implements CurrentUserServicePort {

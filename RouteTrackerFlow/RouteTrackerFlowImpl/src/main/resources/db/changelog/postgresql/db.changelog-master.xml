@@ -8,4 +8,9 @@
     <include file="tables/route_log_details.xml" relativeToChangelogFile="true"/>
     <include file="schema-objects.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-23-operator-to-tenant.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-25-route-log-details-index.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-25-route-log-details-enums-text.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-25-route-log-target.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-25-route-log-details-pallet-change.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-25-route-log-tenant.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

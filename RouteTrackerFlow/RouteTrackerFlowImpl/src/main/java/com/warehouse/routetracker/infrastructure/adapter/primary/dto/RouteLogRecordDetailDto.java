@@ -3,8 +3,6 @@ package com.warehouse.routetracker.infrastructure.adapter.primary.dto;
 
 import java.time.LocalDateTime;
 
-import com.warehouse.routetracker.domain.vo.TerminalId;
-
 
 public class RouteLogRecordDetailDto {
     private Long id;
@@ -82,9 +80,5 @@ public class RouteLogRecordDetailDto {
 
     public String getRequest() {
         return request;
-    }
-
-    public static TerminalIdDto from(final TerminalId terminalId) {
-        return terminalId != null ? new TerminalIdDto(terminalId.value()) : null;
     }
 }

@@ -11,10 +11,10 @@ public class RouteLogRecordDto {
     }
 
 	public RouteLogRecordDto(final ProcessIdDto processId,
-                             final ShipmentIdDto shipmentId,
-                             final RouteLogRecordDetailsDto routeLogRecordDetails,
-                             final ReturnCodeDto returnCode,
-                             final FaultDescriptionDto faultDescription) {
+                          final ShipmentIdDto shipmentId,
+                          final RouteLogRecordDetailsDto routeLogRecordDetails,
+                          final ReturnCodeDto returnCode,
+                          final FaultDescriptionDto faultDescription) {
         this.processId = processId;
         this.shipmentId = shipmentId;
         this.routeLogRecordDetails = routeLogRecordDetails;
