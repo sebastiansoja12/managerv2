@@ -44,6 +44,12 @@ public class DeliveryFinder {
                 DeliveryType.OUTBOUND);
     }
 
+    public Delivery getActiveShipmentDelivery(final ShipmentId shipmentId) {
+        return findActiveShipmentDelivery(shipmentId)
+                .orElseThrow(() -> new DeliveryNotFoundException("Active delivery for shipment " + shipmentId.getValue()
+                        + " was not found"));
+    }
+
     public Delivery getShipmentDelivery(final ShipmentId shipmentId) {
         return findOutbound(DeliveryTarget.shipment(shipmentId))
                 .orElseThrow(() -> new DeliveryNotFoundException("Delivery for shipment " + shipmentId.getValue()

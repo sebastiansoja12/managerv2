@@ -761,7 +761,8 @@ public final class TenantConfigurationDtoMapper {
                 workflowConfiguration.autoCloseDelivered(),
                 workflowConfiguration.generateTrackingNumber(),
                 workflowConfiguration.cancellationWindowMinutes(),
-                workflowConfiguration.pickupCutoffTime()
+                workflowConfiguration.pickupCutoffTime(),
+                workflowConfiguration.allowCollectAnotherCourierShipment()
         );
     }
 
@@ -904,7 +905,8 @@ public final class TenantConfigurationDtoMapper {
                 configuration.isAutoCloseDelivered(),
                 configuration.isGenerateTrackingNumber(),
                 configuration.getCancellationWindowMinutes(),
-                configuration.getPickupCutoffTime()
+                configuration.getPickupCutoffTime(),
+                configuration.isAllowCollectAnotherCourierShipment()
         );
     }
 

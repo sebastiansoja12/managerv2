@@ -12,6 +12,7 @@ import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
 import com.warehouse.logisticsdelivery.domain.enumeration.PickupMethod;
 import com.warehouse.logisticsdelivery.domain.exception.DeliveryModificationException;
 import com.warehouse.logisticsdelivery.domain.exception.DeliveryStepNotFoundException;
+import com.warehouse.logisticsdelivery.domain.vo.DeliveryCollection;
 import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryTarget;
 
@@ -45,6 +46,7 @@ public class Delivery {
     private LocalDateTime deliveredAt;
     private String token;
     private DeliveryId replacedByDeliveryId;
+    private DeliveryCollection collectedBy;
     private Long version;
 
     public Delivery(final DeliveryTarget target,
@@ -103,6 +105,7 @@ public class Delivery {
                     final LocalDateTime deliveredAt,
                     final String token,
                     final DeliveryId replacedByDeliveryId,
+                    final DeliveryCollection collectedBy,
                     final Long version) {
         this.deliveryId = deliveryId;
         this.target = target;
@@ -128,6 +131,7 @@ public class Delivery {
         this.deliveredAt = deliveredAt;
         this.token = token;
         this.replacedByDeliveryId = replacedByDeliveryId;
+        this.collectedBy = collectedBy;
         this.version = version;
     }
 
@@ -175,6 +179,15 @@ public class Delivery {
                     + " is not awaiting a courier in its destination department");
         }
         assignSupplier(supplierId, vehicleId);
+    }
+
+    public void collectBy(final SupplierId supplierId, final VehicleId vehicleId) {
+        ensureCanBeModified();
+        this.collectedBy = DeliveryCollection.startedBy(supplierId, vehicleId);
+        if (this.supplierId == null || this.supplierId.equals(supplierId)) {
+            assignSupplier(supplierId, vehicleId);
+        }
+        markAsModified();
     }
 
     public boolean isInDestinationDepartment() {
@@ -344,6 +357,7 @@ public class Delivery {
         }
         addStep(DeliveryStep.attempt(deliveryId, DeliveryStatus.DELIVERY, userId, supplierId, currentDepartmentId,
                 vehicleId, null, null, deliverySteps.size()));
+        releaseCollection();
         markAsModified();
     }
 
@@ -434,7 +448,7 @@ public class Delivery {
                 deliveryStatus, status, originDepartmentId, destinationDepartmentId, currentDepartmentId, pickupMethod,
                 method,
                 pickupPointId, deliveryPickupPointId, signatureRequired, instructions, plannedAt, deliveredAt, token,
-                deliverySteps.stream().map(DeliveryStep::snapshot).toList());
+                deliverySteps.stream().map(DeliveryStep::snapshot).toList(), collectedBy);
     }
 
     public Long getVersion() {
@@ -443,6 +457,10 @@ public class Delivery {
 
     public void applyPersistedVersion(final Long persistedVersion) {
         this.version = persistedVersion;
+    }
+
+    public DeliveryCollection getCollectedBy() {
+        return collectedBy;
     }
 
     public DeliveryId getReplacedByDeliveryId() {
@@ -587,6 +605,7 @@ public class Delivery {
     public void acceptAtDepartment(final DepartmentId departmentId, final UserId userId) {
         ensureCanBeModified();
         relocateTo(departmentId);
+        releaseCollection();
         if (lastStepStatus() == DeliveryStatus.DELIVERY) {
             addStep(DeliveryStep.attempt(deliveryId, DeliveryStatus.DEPOT, userId, supplierId, departmentId, vehicleId,
                     null, null, deliverySteps.size()));
@@ -596,6 +615,12 @@ public class Delivery {
             this.currentDepartmentAcceptedAt = LocalDateTime.now();
         }
         markAsModified();
+    }
+
+    private void releaseCollection() {
+        if (this.collectedBy != null) {
+            this.collectedBy = this.collectedBy.release();
+        }
     }
 
     private void relocateTo(final DepartmentId departmentId) {

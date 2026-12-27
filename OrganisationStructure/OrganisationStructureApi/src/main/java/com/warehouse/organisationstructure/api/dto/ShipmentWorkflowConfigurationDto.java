@@ -7,6 +7,7 @@ public record ShipmentWorkflowConfigurationDto(
         boolean autoCloseDelivered,
         boolean generateTrackingNumber,
         int cancellationWindowMinutes,
-        String pickupCutoffTime
+        String pickupCutoffTime,
+        boolean allowCollectAnotherCourierShipment
 ) {
 }

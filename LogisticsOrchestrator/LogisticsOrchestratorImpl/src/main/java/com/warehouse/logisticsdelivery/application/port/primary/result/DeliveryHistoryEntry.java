@@ -32,5 +32,8 @@ public record DeliveryHistoryEntry(DeliveryId deliveryId,
                                    Boolean signatureRequired,
                                    String instructions,
                                    LocalDateTime plannedAt,
-                                   int stepCount) {
+                                   int stepCount,
+                                   SupplierId collectedBySupplierId,
+                                   VehicleId collectedByVehicleId,
+                                   LocalDateTime collectedAt) {
 }

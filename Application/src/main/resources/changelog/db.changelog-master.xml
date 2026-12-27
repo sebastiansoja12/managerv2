@@ -7,5 +7,7 @@
     <include file="/changelog/db/initial-login.xml"/>
     <include file="/changelog/db/billing-price-list-seed.xml"/>
     <include file="/changelog/db/2026-12-23-operator-to-tenant.xml"/>
+    <include file="/changelog/db/2026-12-24-collect-shipment-another-courier.xml"/>
+    <include file="/changelog/db/2026-12-27-delivery-collected-by.xml"/>
 
 </databaseChangeLog>

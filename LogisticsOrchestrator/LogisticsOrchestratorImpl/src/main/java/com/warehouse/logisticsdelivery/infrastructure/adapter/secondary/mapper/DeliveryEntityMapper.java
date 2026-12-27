@@ -7,6 +7,7 @@ import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.model.Delivery;
 import com.warehouse.logisticsdelivery.domain.model.DeliveryStep;
+import com.warehouse.logisticsdelivery.domain.vo.DeliveryCollection;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryTarget;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DeliveryStatusColumn;
@@ -30,7 +31,15 @@ public interface DeliveryEntityMapper {
                 Boolean.TRUE.equals(entity.getSignatureRequired()), entity.getInstructions(), entity.getPlannedAt(),
                 entity.getDeliveredAt(), entity.getToken(),
                 entity.getReplacedByDeliveryId() == null ? null : new DeliveryId(entity.getReplacedByDeliveryId()),
-                entity.getVersion());
+                toCollection(entity), entity.getVersion());
+    }
+
+    default DeliveryCollection toCollection(final DeliveryEntity entity) {
+        if (entity.getCollectedBySupplierId() == null) {
+            return null;
+        }
+        return new DeliveryCollection(entity.getCollectedBySupplierId(), entity.getCollectedByVehicleId(),
+                entity.getCollectedAt(), entity.getCollectionReleasedAt());
     }
 
     default DeliveryStep toDomain(final DeliveryStepEntity entity) {
@@ -71,6 +80,13 @@ public interface DeliveryEntityMapper {
                 .deliveredAt(delivery.getDeliveredAt())
                 .currentDepartmentSince(delivery.getCurrentDepartmentSince())
                 .currentDepartmentAcceptedAt(delivery.getCurrentDepartmentAcceptedAt())
+                .collectedBySupplierId(delivery.getCollectedBy() == null ? null
+                        : delivery.getCollectedBy().supplierId())
+                .collectedByVehicleId(delivery.getCollectedBy() == null ? null
+                        : delivery.getCollectedBy().vehicleId())
+                .collectedAt(delivery.getCollectedBy() == null ? null : delivery.getCollectedBy().collectedAt())
+                .collectionReleasedAt(delivery.getCollectedBy() == null ? null
+                        : delivery.getCollectedBy().releasedAt())
                 .token(delivery.getToken())
                 .replacedByDeliveryId(delivery.getReplacedByDeliveryId() == null ? null
                         : delivery.getReplacedByDeliveryId().getId())

@@ -165,6 +165,21 @@ public class DeliveryRepositoryImpl implements DeliveryRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Delivery> findCollectedBy(final SupplierId supplierId, final int offset, final int limit) {
+        return repository.createCriteria(DeliveryEntity.class)
+                .eq("collectedBySupplierId.value", supplierId.value())
+                .isNull("collectionReleasedAt")
+                .in("status", List.of(DeliveryLifecycleStatus.CREATED, DeliveryLifecycleStatus.MODIFIED))
+                .desc("collectedAt")
+                .firstResult(offset)
+                .maxResults(limit)
+                .list().stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Delivery> findAllCreatedBetween(final LocalDateTime createdFromInclusive,
                                                 final LocalDateTime createdToExclusive) {
         return repository.createCriteria(DeliveryEntity.class)

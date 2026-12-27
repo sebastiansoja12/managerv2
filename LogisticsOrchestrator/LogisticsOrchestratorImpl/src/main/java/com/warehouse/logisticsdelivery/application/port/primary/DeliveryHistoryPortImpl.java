@@ -27,7 +27,8 @@ public class DeliveryHistoryPortImpl implements DeliveryHistoryPort {
                 command.originDepartmentId(), command.destinationDepartmentId(), command.pickupMethod(),
                 command.method(), command.pickupPointId(), command.deliveryPickupPointId(), command.supplierId(),
                 command.vehicleId(), command.signatureRequired(), command.instructions(), command.plannedAt(),
-                command.stepCount()));
+                command.stepCount(), command.collectedBySupplierId(), command.collectedByVehicleId(),
+                command.collectedAt()));
     }
 
     @Override

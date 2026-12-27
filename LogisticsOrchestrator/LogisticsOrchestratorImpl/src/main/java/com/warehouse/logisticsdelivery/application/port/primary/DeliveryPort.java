@@ -57,7 +57,7 @@ public interface DeliveryPort {
 
     Optional<Signature> findSignature(final DeliveryId deliveryId);
 
-    void assignShipmentSupplier(final ShipmentId shipmentId, final SupplierId supplierId, final VehicleId vehicleId);
+    void collectShipmentDelivery(final ShipmentId shipmentId, final SupplierId supplierId, final VehicleId vehicleId);
 
     DeliverySnapshot commentStep(final CommentDeliveryStepCommand command);
 
@@ -77,9 +77,13 @@ public interface DeliveryPort {
 
     List<DeliverySnapshot> findDeliveriesBySupplier(final SupplierId supplierId, final int offset, final int limit);
 
+    List<DeliverySnapshot> findDeliveriesCollectedBy(final SupplierId supplierId, final int offset, final int limit);
+
     DeliverySnapshot findDelivery(final DeliveryId deliveryId);
 
     DeliverySnapshot findDeliveryByShipmentId(final ShipmentId shipmentId);
+
+    Optional<DeliverySnapshot> findActiveShipmentDelivery(final ShipmentId shipmentId);
 
     DeliverySnapshot findDeliveryByTrackingNumber(final TrackingNumber trackingNumber);
 

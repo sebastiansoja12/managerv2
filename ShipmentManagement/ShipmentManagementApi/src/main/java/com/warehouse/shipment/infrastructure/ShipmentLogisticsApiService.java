@@ -18,6 +18,8 @@ public interface ShipmentLogisticsApiService {
 
     ShipmentDetailsDto getShipment(final TrackingNumber trackingNumber);
 
+    Optional<ShipmentId> findShipmentId(final TrackingNumber trackingNumber);
+
     Map<ShipmentId, String> findRecipientPostalCodes(final Collection<ShipmentId> shipmentIds);
 
     Set<ShipmentId> findCanceledShipmentIds(final Collection<ShipmentId> shipmentIds);

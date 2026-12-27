@@ -4,8 +4,12 @@ import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DeliveryStepId;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryCommentCode;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryStepOutcome;
+import com.warehouse.logisticsdelivery.domain.model.Delivery;
 import com.warehouse.logisticsdelivery.domain.model.DeliveryStep;
 import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DeliveryStepEntity;
@@ -14,6 +18,9 @@ import org.mapstruct.factory.Mappers;
 
 import java.time.LocalDateTime;
 
+import static com.warehouse.logisticsdelivery.DeliveryFixture.DESTINATION_DEPARTMENT_ID;
+import static com.warehouse.logisticsdelivery.DeliveryFixture.USER_ID;
+import static com.warehouse.logisticsdelivery.DeliveryFixture.localCourierShipmentDelivery;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class DeliveryEntityMapperTest {
@@ -69,5 +76,24 @@ class DeliveryEntityMapperTest {
 
         assertThat(step.comment()).isEqualTo("Left at reception");
         assertThat(step.commentCode()).isNull();
+    }
+
+    @Test
+    void shouldKeepCollectionThroughEntity() {
+        final Delivery delivery = localCourierShipmentDelivery(new ShipmentId(10L));
+        delivery.collectBy(new SupplierId(4L), new VehicleId(9L));
+        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID, USER_ID);
+
+        final Delivery restored = mapper.toDomain(mapper.toEntity(delivery));
+
+        assertThat(restored.getCollectedBy().releasedAt()).isNotNull();
+        assertThat(restored.getCollectedBy()).isEqualTo(delivery.getCollectedBy());
+    }
+
+    @Test
+    void shouldRestoreDeliveryWithoutCollection() {
+        final Delivery delivery = localCourierShipmentDelivery(new ShipmentId(10L));
+
+        assertThat(mapper.toDomain(mapper.toEntity(delivery)).getCollectedBy()).isNull();
     }
 }

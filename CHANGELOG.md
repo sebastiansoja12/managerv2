@@ -7,6 +7,7 @@
 - Bulk change of the courier for up to 100 deliveries; deliveries finished or taken over in the meantime are skipped.
 - Courier work of a department in the delivery read model: to do, failed and completed today counts per courier, deliveries waiting without a courier and the last attempt status.
 - Courier pickup scan requirement enforced on terminal collect: manually entered shipments are rejected with an error code, alone or with the whole request depending on the skip invalid shipments setting.
+- Collecting shipments assigned to another courier, when the tenant allows it and the assigned courier consents in their settings: the delivery keeps its assigned courier, the collecting courier is stored separately, and otherwise the collect is rejected.
 - Handover token: when the tenant requires it, ShipmentManagement requests a one-time code as a shipment goes out for delivery, DeliveryProtection issues it and e-mails it to the recipient, and the courier enters it at handover, with a signature fallback when it cannot be checked.
 - Public client return request flow in ShipmentManagement: the client enters the tracking number, receives a six-digit confirmation code by e-mail and confirms it to register the return, with code expiry, failed-attempt lockout, issuance limits per shipment and a scheduled cleanup of expired codes.
 - Service tokens issued by Authorization for internal calls from the manager to ReturningTrackManager.

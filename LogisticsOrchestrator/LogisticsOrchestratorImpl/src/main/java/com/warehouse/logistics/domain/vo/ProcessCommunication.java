@@ -27,6 +27,15 @@ public record ProcessCommunication(ProcessId processId,
                 null);
     }
 
+    public static ProcessCommunication rejected(final ProcessId processId,
+                                                final ProcessType processType,
+                                                final ServiceType targetService,
+                                                final String request,
+                                                final String faultDescription) {
+        return new ProcessCommunication(processId, processType, targetService, Instant.now(), request, null,
+                faultDescription, null);
+    }
+
     public static ProcessCommunication failed(final ProcessId processId,
                                               final ProcessType processType,
                                               final ServiceType targetService,

@@ -3,12 +3,16 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.mapper;
 import java.util.Optional;
 import java.util.Map;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryHistoryEntry;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryRelation;
 import com.warehouse.logisticsdelivery.domain.model.Signature;
+import com.warehouse.logisticsdelivery.domain.vo.DeliveryCollection;
 import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryStepSnapshot;
+import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.DeliveryCollectionResponseDto;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.DeliveryHistoryEntryResponseDto;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.DeliveryRelationResponseDto;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.DeliveryResponseDto;
@@ -16,6 +20,7 @@ import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.Delive
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.SignatureResponseDto;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class DeliveryResponseMapper {
@@ -64,7 +69,8 @@ public class DeliveryResponseMapper {
                 delivery.vehicleId() == null ? null : String.valueOf(delivery.vehicleId().value()),
                 delivery.signatureRequired(), delivery.instructions(),
                 delivery.createdAt(), delivery.plannedAt(), delivery.deliveredAt(),
-                attemptLimit, delivery.deliverySteps().stream().map(this::map).toList());
+                attemptLimit, delivery.deliverySteps().stream().map(this::map).toList(),
+                delivery.collectedBy() == null ? null : map(delivery.collectedBy()));
     }
 
     public List<DeliveryRelationResponseDto> mapRelations(final List<DeliveryRelation> relations,
@@ -93,7 +99,19 @@ public class DeliveryResponseMapper {
                 entry.deliveryPickupPointId() == null ? null : String.valueOf(entry.deliveryPickupPointId().value()),
                 entry.supplierId() == null ? null : String.valueOf(entry.supplierId().value()),
                 entry.vehicleId() == null ? null : String.valueOf(entry.vehicleId().value()),
-                entry.signatureRequired(), entry.instructions(), entry.plannedAt(), entry.stepCount());
+                entry.signatureRequired(), entry.instructions(), entry.plannedAt(), entry.stepCount(),
+                entry.collectedBySupplierId() == null ? null : mapCollection(entry.collectedBySupplierId(),
+                        entry.collectedByVehicleId(), entry.collectedAt()));
+    }
+
+    private DeliveryCollectionResponseDto map(final DeliveryCollection collection) {
+        return mapCollection(collection.supplierId(), collection.vehicleId(), collection.collectedAt());
+    }
+
+    private DeliveryCollectionResponseDto mapCollection(final SupplierId supplierId, final VehicleId vehicleId,
+                                                        final LocalDateTime collectedAt) {
+        return new DeliveryCollectionResponseDto(String.valueOf(supplierId.value()),
+                vehicleId == null ? null : String.valueOf(vehicleId.value()), collectedAt);
     }
 
     public SignatureResponseDto map(final Signature signature) {

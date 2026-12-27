@@ -1,8 +1,10 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper;
 
+import com.warehouse.logisticsdelivery.api.event.snapshot.DeliveryCollectionEventData;
 import com.warehouse.logisticsdelivery.api.event.snapshot.DeliveryEventData;
 import com.warehouse.logisticsdelivery.api.event.snapshot.DeliveryStepEventData;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryEventDataMapperPort;
+import com.warehouse.logisticsdelivery.domain.vo.DeliveryCollection;
 import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryStepSnapshot;
 
@@ -38,8 +40,14 @@ public class DeliveryEventDataMapper implements DeliveryEventDataMapperPort {
                         .orElse(null),
                 delivery.supplierId(),
                 delivery.vehicleId(),
-                delivery.instructions()
+                delivery.instructions(),
+                delivery.collectedBy() == null ? null : map(delivery.collectedBy())
         );
+    }
+
+    private DeliveryCollectionEventData map(final DeliveryCollection collection) {
+        return new DeliveryCollectionEventData(collection.supplierId(), collection.vehicleId(),
+                collection.collectedAt(), collection.releasedAt());
     }
 
     private DeliveryStepEventData map(final DeliveryStepSnapshot step) {

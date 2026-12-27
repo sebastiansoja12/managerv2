@@ -33,6 +33,11 @@ public class DeliveryHistoryEntityMapper {
                 .instructions(entry.instructions())
                 .plannedAt(entry.plannedAt())
                 .stepCount(entry.stepCount())
+                .collectedBySupplierId(entry.collectedBySupplierId() == null ? null
+                        : entry.collectedBySupplierId().value())
+                .collectedByVehicleId(entry.collectedByVehicleId() == null ? null
+                        : entry.collectedByVehicleId().value())
+                .collectedAt(entry.collectedAt())
                 .build();
     }
 
@@ -49,6 +54,9 @@ public class DeliveryHistoryEntityMapper {
                 entity.getSupplierId() == null ? null : new SupplierId(entity.getSupplierId()),
                 entity.getVehicleId() == null ? null : new VehicleId(entity.getVehicleId()),
                 entity.getSignatureRequired(), entity.getInstructions(), entity.getPlannedAt(),
-                entity.getStepCount() == null ? 0 : entity.getStepCount());
+                entity.getStepCount() == null ? 0 : entity.getStepCount(),
+                entity.getCollectedBySupplierId() == null ? null : new SupplierId(entity.getCollectedBySupplierId()),
+                entity.getCollectedByVehicleId() == null ? null : new VehicleId(entity.getCollectedByVehicleId()),
+                entity.getCollectedAt());
     }
 }

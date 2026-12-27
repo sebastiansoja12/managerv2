@@ -26,5 +26,6 @@ public record DeliveryResponseDto(String id,
                                   LocalDateTime plannedAt,
                                   LocalDateTime deliveredAt,
                                   int attemptLimit,
-                                  List<DeliveryStepResponseDto> steps) {
+                                  List<DeliveryStepResponseDto> steps,
+                                  DeliveryCollectionResponseDto collectedBy) {
 }

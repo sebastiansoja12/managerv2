@@ -1,66 +1,26 @@
 package com.warehouse.organisationstructure;
 
 import com.warehouse.commonassets.enumeration.Feature;
-import java.util.EnumSet;
-import java.math.BigDecimal;
+import com.warehouse.commonassets.enumeration.GeocodingProvider;
+import com.warehouse.commonassets.identificator.TaxId;
+import com.warehouse.commonassets.identificator.TenantId;
+import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.organisationstructure.api.dto.*;
+import com.warehouse.organisationstructure.tenant.application.port.primary.command.CreateTenantCommand;
+import com.warehouse.organisationstructure.tenant.application.port.primary.command.UpdateTenantCommand;
+import com.warehouse.organisationstructure.tenant.domain.enumeration.TenantStatus;
+import com.warehouse.organisationstructure.tenant.domain.model.Tenant;
+import com.warehouse.organisationstructure.tenant.domain.vo.TenantDetails;
+import com.warehouse.organisationstructure.tenant.domain.vo.TenantGeocodingConfiguration;
+import com.warehouse.organisationstructure.tenant.domain.vo.TenantProvisioningDetails;
+import com.warehouse.organisationstructure.tenant.domain.vo.TenantState;
+import com.warehouse.organisationstructure.tenantconfiguration.domain.enumeration.*;
+import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.*;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-
-import com.warehouse.commonassets.enumeration.GeocodingProvider;
-import com.warehouse.commonassets.identificator.TenantId;
-import com.warehouse.commonassets.identificator.TaxId;
-import com.warehouse.commonassets.identificator.UserId;
-import com.warehouse.organisationstructure.api.dto.CreateTenantApiRequest;
-import com.warehouse.organisationstructure.api.dto.DefaultShipmentStatusDto;
-import com.warehouse.organisationstructure.api.dto.DeliveryTimeConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.FirstDepartmentDto;
-import com.warehouse.organisationstructure.api.dto.TenantConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.TenantGeocodingConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.TenantStatusDto;
-import com.warehouse.organisationstructure.api.dto.CashOnDeliveryPaymentMethodDto;
-import com.warehouse.organisationstructure.api.dto.ProofOfDeliveryModeDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentDataRetentionConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentDeliveryConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentPaymentConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentReturnConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentSlaConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentLabelConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentLabelFormatDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentLimitsDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentNotificationChannelDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentNotificationConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentServiceLevelDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentValidationConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.ShipmentWorkflowConfigurationDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberDateFormatDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberRuleDto;
-import com.warehouse.organisationstructure.api.dto.TrackingNumberSourceDto;
-import com.warehouse.organisationstructure.api.dto.UpdateTenantApiRequest;
-import com.warehouse.organisationstructure.tenant.application.port.primary.command.CreateTenantCommand;
-import com.warehouse.organisationstructure.tenant.domain.model.Tenant;
-import com.warehouse.organisationstructure.tenant.domain.enumeration.TenantStatus;
-import com.warehouse.organisationstructure.tenant.domain.vo.TenantDetails;
-import com.warehouse.organisationstructure.tenant.domain.vo.TenantState;
-import com.warehouse.organisationstructure.tenant.application.port.primary.command.UpdateTenantCommand;
-import com.warehouse.organisationstructure.tenant.domain.vo.TenantProvisioningDetails;
-import com.warehouse.organisationstructure.tenant.domain.vo.TenantGeocodingConfiguration;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.enumeration.DefaultShipmentStatus;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.DeliveryTimeConfiguration;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.enumeration.LabelFormat;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.enumeration.NotificationChannel;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.TenantConfiguration;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.enumeration.ServiceLevel;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.ShipmentConfiguration;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.ShipmentLabelConfiguration;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.ShipmentLimits;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.ShipmentNotificationConfiguration;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.ShipmentValidationConfiguration;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.ShipmentWorkflowConfiguration;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.enumeration.TrackingNumberDateFormat;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.vo.TrackingNumberRule;
-import com.warehouse.organisationstructure.tenantconfiguration.domain.enumeration.TrackingNumberSource;
+import java.util.EnumSet;
 
 public final class TenantTestFixtures {
 
@@ -181,7 +141,8 @@ public final class TenantTestFixtures {
                         true,
                         false,
                         30,
-                        "16:00"
+                        "16:00",
+                        false
                 ),
                 new TrackingNumberRule(
                         "MGR",
@@ -231,7 +192,8 @@ public final class TenantTestFixtures {
                         false,
                         true,
                         45,
-                        "15:00"
+                        "15:00",
+                        false
                 ),
                 new TrackingNumberRule(
                         "CLIENT",
@@ -401,7 +363,8 @@ public final class TenantTestFixtures {
                         true,
                         false,
                         30,
-                        "16:00"
+                        "16:00",
+                        false
                 ),
                 new TrackingNumberRuleDto(
                         "MGR",

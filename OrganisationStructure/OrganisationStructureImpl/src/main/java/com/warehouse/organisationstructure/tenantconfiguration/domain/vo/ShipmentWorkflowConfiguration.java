@@ -11,6 +11,7 @@ public class ShipmentWorkflowConfiguration {
     private boolean generateTrackingNumber;
     private int cancellationWindowMinutes;
     private String pickupCutoffTime;
+    private boolean allowCollectAnotherCourierShipment;
 
     public ShipmentWorkflowConfiguration() {
     }
@@ -21,7 +22,8 @@ public class ShipmentWorkflowConfiguration {
                                          final boolean autoCloseDelivered,
                                          final boolean generateTrackingNumber,
                                          final int cancellationWindowMinutes,
-                                         final String pickupCutoffTime) {
+                                         final String pickupCutoffTime,
+                                         final boolean allowCollectAnotherCourierShipment) {
         this.defaultStatus = defaultStatus;
         this.defaultServiceLevel = defaultServiceLevel;
         this.autoAssignCourier = autoAssignCourier;
@@ -29,6 +31,7 @@ public class ShipmentWorkflowConfiguration {
         this.generateTrackingNumber = generateTrackingNumber;
         this.cancellationWindowMinutes = cancellationWindowMinutes;
         this.pickupCutoffTime = pickupCutoffTime;
+        this.allowCollectAnotherCourierShipment = allowCollectAnotherCourierShipment;
     }
 
     public static ShipmentWorkflowConfiguration defaultConfiguration() {
@@ -39,7 +42,8 @@ public class ShipmentWorkflowConfiguration {
                 true,
                 false,
                 30,
-                "16:00"
+                "16:00",
+                false
         );
     }
 
@@ -50,4 +54,8 @@ public class ShipmentWorkflowConfiguration {
     public boolean isGenerateTrackingNumber() { return generateTrackingNumber; }
     public int getCancellationWindowMinutes() { return cancellationWindowMinutes; }
     public String getPickupCutoffTime() { return pickupCutoffTime; }
+
+    public boolean isAllowCollectAnotherCourierShipment() {
+        return allowCollectAnotherCourierShipment;
+    }
 }

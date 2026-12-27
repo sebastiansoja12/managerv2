@@ -84,6 +84,15 @@ public class DeliveryHistoryEntity extends BelongsToTenant {
     @Column(name = "step_count", nullable = false)
     private Integer stepCount;
 
+    @Column(name = "collected_by_supplier_id")
+    private Long collectedBySupplierId;
+
+    @Column(name = "collected_by_vehicle_id")
+    private Long collectedByVehicleId;
+
+    @Column(name = "collected_at")
+    private LocalDateTime collectedAt;
+
     protected DeliveryHistoryEntity() {
     }
 
@@ -104,7 +113,10 @@ public class DeliveryHistoryEntity extends BelongsToTenant {
                                   final Boolean signatureRequired,
                                   final String instructions,
                                   final LocalDateTime plannedAt,
-                                  final Integer stepCount) {
+                                  final Integer stepCount,
+                                  final Long collectedBySupplierId,
+                                  final Long collectedByVehicleId,
+                                  final LocalDateTime collectedAt) {
         this.id = UUID.randomUUID();
         this.deliveryId = deliveryId;
         this.eventType = eventType;
@@ -124,6 +136,9 @@ public class DeliveryHistoryEntity extends BelongsToTenant {
         this.instructions = instructions;
         this.plannedAt = plannedAt;
         this.stepCount = stepCount;
+        this.collectedBySupplierId = collectedBySupplierId;
+        this.collectedByVehicleId = collectedByVehicleId;
+        this.collectedAt = collectedAt;
     }
 
     public UUID getId() { return id; }
@@ -145,6 +160,9 @@ public class DeliveryHistoryEntity extends BelongsToTenant {
     public String getInstructions() { return instructions; }
     public LocalDateTime getPlannedAt() { return plannedAt; }
     public Integer getStepCount() { return stepCount; }
+    public Long getCollectedBySupplierId() { return collectedBySupplierId; }
+    public Long getCollectedByVehicleId() { return collectedByVehicleId; }
+    public LocalDateTime getCollectedAt() { return collectedAt; }
 
     public static DeliveryHistoryEntityBuilder builder() {
         return new DeliveryHistoryEntityBuilder();
@@ -170,6 +188,9 @@ public class DeliveryHistoryEntity extends BelongsToTenant {
         private String instructions;
         private LocalDateTime plannedAt;
         private Integer stepCount;
+        private Long collectedBySupplierId;
+        private Long collectedByVehicleId;
+        private LocalDateTime collectedAt;
 
         DeliveryHistoryEntityBuilder() {
         }
@@ -264,8 +285,23 @@ public class DeliveryHistoryEntity extends BelongsToTenant {
             return this;
         }
 
+        public DeliveryHistoryEntityBuilder collectedBySupplierId(final Long collectedBySupplierId) {
+            this.collectedBySupplierId = collectedBySupplierId;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder collectedByVehicleId(final Long collectedByVehicleId) {
+            this.collectedByVehicleId = collectedByVehicleId;
+            return this;
+        }
+
+        public DeliveryHistoryEntityBuilder collectedAt(final LocalDateTime collectedAt) {
+            this.collectedAt = collectedAt;
+            return this;
+        }
+
         public DeliveryHistoryEntity build() {
-            return new DeliveryHistoryEntity(deliveryId, eventType, occurredAt, userId, deliveryStatus, status, originDepartmentId, destinationDepartmentId, pickupMethod, method, pickupPointId, deliveryPickupPointId, supplierId, vehicleId, signatureRequired, instructions, plannedAt, stepCount);
+            return new DeliveryHistoryEntity(deliveryId, eventType, occurredAt, userId, deliveryStatus, status, originDepartmentId, destinationDepartmentId, pickupMethod, method, pickupPointId, deliveryPickupPointId, supplierId, vehicleId, signatureRequired, instructions, plannedAt, stepCount, collectedBySupplierId, collectedByVehicleId, collectedAt);
         }
     }
 }

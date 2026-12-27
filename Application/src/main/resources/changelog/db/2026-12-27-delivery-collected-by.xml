@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-27-delivery-collected-by" author="s-soja">
+        <addColumn tableName="delivery">
+            <column name="collected_by_supplier_id" type="BIGINT"/>
+            <column name="collected_by_vehicle_id" type="BIGINT"/>
+            <column name="collected_at" type="TIMESTAMP"/>
+            <column name="collection_released_at" type="TIMESTAMP"/>
+        </addColumn>
+        <addColumn tableName="delivery_history">
+            <column name="collected_by_supplier_id" type="BIGINT"/>
+            <column name="collected_by_vehicle_id" type="BIGINT"/>
+            <column name="collected_at" type="TIMESTAMP"/>
+        </addColumn>
+        <createIndex tableName="delivery" indexName="idx_delivery_collected_by">
+            <column name="tenant_id"/>
+            <column name="collected_by_supplier_id"/>
+            <column name="collection_released_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

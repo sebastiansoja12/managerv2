@@ -10,26 +10,71 @@ import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptResultDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryTargetDto;
+import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryDto;
+import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class DeliveryServiceAdapterTest {
 
+    private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("TRK-001");
+
+    @Test
+    void shouldFindCourierAssignedToActiveDelivery() {
+        final DeliveryApiService deliveryApiService = mock(DeliveryApiService.class);
+        final ShipmentLogisticsApiService shipmentApiService = mock(ShipmentLogisticsApiService.class);
+        when(shipmentApiService.findShipmentId(TRACKING_NUMBER)).thenReturn(Optional.of(new ShipmentId(10L)));
+        when(deliveryApiService.findActiveShipmentDelivery(new ShipmentId(10L))).thenReturn(Optional.of(
+                new ShipmentDeliveryDto(new DeliveryId("delivery-1"), new ShipmentId(10L), null, null, null,
+                        new SupplierId(3L))));
+
+        assertThat(new DeliveryServiceAdapter(deliveryApiService, shipmentApiService)
+                .findAssignedCourier(TRACKING_NUMBER)).contains(new SupplierId(3L));
+    }
+
+    @Test
+    void shouldFindNoCourierWhenShipmentIsUnknown() {
+        final DeliveryApiService deliveryApiService = mock(DeliveryApiService.class);
+        final ShipmentLogisticsApiService shipmentApiService = mock(ShipmentLogisticsApiService.class);
+        when(shipmentApiService.findShipmentId(TRACKING_NUMBER)).thenReturn(Optional.empty());
+
+        assertThat(new DeliveryServiceAdapter(deliveryApiService, shipmentApiService)
+                .findAssignedCourier(TRACKING_NUMBER)).isEmpty();
+        verifyNoInteractions(deliveryApiService);
+    }
+
+    @Test
+    void shouldFindNoCourierWhenShipmentHasNoActiveDelivery() {
+        final DeliveryApiService deliveryApiService = mock(DeliveryApiService.class);
+        final ShipmentLogisticsApiService shipmentApiService = mock(ShipmentLogisticsApiService.class);
+        when(shipmentApiService.findShipmentId(TRACKING_NUMBER)).thenReturn(Optional.of(new ShipmentId(10L)));
+        when(deliveryApiService.findActiveShipmentDelivery(new ShipmentId(10L))).thenReturn(Optional.empty());
+
+        assertThat(new DeliveryServiceAdapter(deliveryApiService, shipmentApiService)
+                .findAssignedCourier(TRACKING_NUMBER)).isEmpty();
+    }
+
     @Test
     void shouldRecordReturnAttemptThroughDeliveryApi() {
         final DeliveryApiService deliveryApiService = mock(DeliveryApiService.class);
-        final DeliveryServiceAdapter adapter = new DeliveryServiceAdapter(deliveryApiService);
+        final DeliveryServiceAdapter adapter = new DeliveryServiceAdapter(deliveryApiService,
+                mock(ShipmentLogisticsApiService.class));
         final DeliveryTargetDto target = new DeliveryTargetDto(DeliveryTargetDto.TargetType.SHIPMENT, "10");
         when(deliveryApiService.recordAttempt(any())).thenReturn(
                 new DeliveryAttemptResultDto(new DeliveryId("delivery-1"), new ShipmentId(10L), target));

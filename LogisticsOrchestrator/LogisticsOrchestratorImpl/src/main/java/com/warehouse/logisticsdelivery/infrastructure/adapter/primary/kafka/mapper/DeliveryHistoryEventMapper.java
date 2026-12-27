@@ -35,7 +35,10 @@ public class DeliveryHistoryEventMapper {
                 payload.signatureRequired(),
                 payload.instructions(),
                 payload.plannedAt(),
-                payload.stepCount());
+                payload.stepCount(),
+                payload.collectedBy() == null ? null : payload.collectedBy().supplierId(),
+                payload.collectedBy() == null ? null : payload.collectedBy().vehicleId(),
+                payload.collectedBy() == null ? null : payload.collectedBy().collectedAt());
     }
 
     private DeliveryHistoryEventType eventType(final DeliveryChangedIntegrationEvent event) {

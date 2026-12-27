@@ -33,6 +33,7 @@ public record DeliveryEventData(
         DeliveryStepEventData lastStep,
         SupplierId supplierId,
         VehicleId vehicleId,
-        String instructions
+        String instructions,
+        DeliveryCollectionEventData collectedBy
 ) {
 }

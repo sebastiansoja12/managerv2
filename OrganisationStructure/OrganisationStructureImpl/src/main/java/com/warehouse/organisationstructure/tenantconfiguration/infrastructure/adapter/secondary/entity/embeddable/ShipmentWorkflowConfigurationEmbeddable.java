@@ -34,6 +34,9 @@ public class ShipmentWorkflowConfigurationEmbeddable {
     @Column(name = "shipment_pickup_cutoff_time")
     private String pickupCutoffTime;
 
+    @Column(name = "allow_collect_another_courier_shipment")
+    private boolean allowCollectAnotherCourierShipment;
+
     public ShipmentWorkflowConfigurationEmbeddable() {
     }
 
@@ -50,6 +53,7 @@ public class ShipmentWorkflowConfigurationEmbeddable {
         embeddable.generateTrackingNumber = source.isGenerateTrackingNumber();
         embeddable.cancellationWindowMinutes = source.getCancellationWindowMinutes();
         embeddable.pickupCutoffTime = source.getPickupCutoffTime();
+        embeddable.allowCollectAnotherCourierShipment = source.isAllowCollectAnotherCourierShipment();
         return embeddable;
     }
 
@@ -61,7 +65,8 @@ public class ShipmentWorkflowConfigurationEmbeddable {
                 autoCloseDelivered,
                 generateTrackingNumber,
                 cancellationWindowMinutes,
-                pickupCutoffTime
+                pickupCutoffTime,
+                allowCollectAnotherCourierShipment
         );
     }
 }

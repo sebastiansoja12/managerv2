@@ -23,7 +23,7 @@ import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.logistics.application.port.primary.command.DeliveryCollectRequest;
 import com.warehouse.logistics.application.port.primary.result.DeliveryCollectResponse;
 import com.warehouse.logistics.application.port.primary.result.ShipmentCollectDetail;
-import com.warehouse.logistics.application.port.secondary.AssignShipmentSupplierRequest;
+import com.warehouse.logistics.application.port.secondary.CollectShipmentDeliveryRequest;
 import com.warehouse.logistics.application.port.secondary.DeliveryCollectServicePort;
 import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
@@ -40,7 +40,7 @@ class ShipmentCollectDispatcherTest {
     private static final TrackingNumber FAILED = new TrackingNumber("TRK-002");
     private static final ShipmentId SHIPMENT_ID = new ShipmentId(100L);
     private static final SupplierAssignment SUPPLIER = new SupplierAssignment(new SupplierId(4L), new VehicleId(9L));
-    private static final AssignShipmentSupplierRequest ASSIGN_REQUEST = new AssignShipmentSupplierRequest(
+    private static final CollectShipmentDeliveryRequest COLLECT_DELIVERY_REQUEST = new CollectShipmentDeliveryRequest(
             SHIPMENT_ID, SUPPLIER.supplierId(), SUPPLIER.vehicleId());
 
     private final DeliveryCollectServicePort deliveryCollectServicePort = mock(DeliveryCollectServicePort.class);
@@ -81,24 +81,24 @@ class ShipmentCollectDispatcherTest {
     }
 
     @Test
-    void shouldAssignSupplierAndRegisterCommunication() {
-        dispatcher.assignSupplier(PROCESS_ID, collectedDetail, SUPPLIER);
+    void shouldRecordCollectionAndRegisterCommunication() {
+        dispatcher.recordCollection(PROCESS_ID, collectedDetail, SUPPLIER);
 
-        verify(deliveryServicePort).assignShipmentSupplier(ASSIGN_REQUEST);
+        verify(deliveryServicePort).collectShipmentDelivery(COLLECT_DELIVERY_REQUEST);
         verify(processHubServicePort).registerSupplierAssignment(communication(PROCESS_ID, ProcessType.COLLECT,
-                ServiceType.DELIVERY_OPERATION, "AssignShipmentSupplierRequest[shipmentId=100, supplierId=SupplierId[value=4], vehicleId=VehicleId[value=9]]",
-                "AssignShipmentSupplierResponse{shipmentId=100, assigned=true}", null));
+                ServiceType.DELIVERY_OPERATION, "CollectShipmentDeliveryRequest[shipmentId=100, supplierId=SupplierId[value=4], vehicleId=VehicleId[value=9]]",
+                "CollectShipmentDeliveryResponse{shipmentId=100, recorded=true}", null));
     }
 
     @Test
-    void shouldRegisterAssignmentFaultWithoutFailingCollect() {
+    void shouldRegisterRecordingFaultWithoutFailingCollect() {
         doThrow(new IllegalStateException("Delivery cannot be modified"))
-                .when(deliveryServicePort).assignShipmentSupplier(ASSIGN_REQUEST);
+                .when(deliveryServicePort).collectShipmentDelivery(COLLECT_DELIVERY_REQUEST);
 
-        dispatcher.assignSupplier(PROCESS_ID, collectedDetail, SUPPLIER);
+        dispatcher.recordCollection(PROCESS_ID, collectedDetail, SUPPLIER);
 
         verify(processHubServicePort).registerSupplierAssignment(communication(PROCESS_ID, ProcessType.COLLECT,
-                ServiceType.DELIVERY_OPERATION, "AssignShipmentSupplierRequest[shipmentId=100, supplierId=SupplierId[value=4], vehicleId=VehicleId[value=9]]",
+                ServiceType.DELIVERY_OPERATION, "CollectShipmentDeliveryRequest[shipmentId=100, supplierId=SupplierId[value=4], vehicleId=VehicleId[value=9]]",
                 null, "Delivery cannot be modified"));
     }
 
