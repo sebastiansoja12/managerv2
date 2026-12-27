@@ -51,7 +51,7 @@ class LogisticsArchitectureTest {
                 .should().implement(DescribedPredicate.describe("an application secondary port",
                         javaClass -> javaClass.getPackageName().equals(LOGISTICS + ".application.port.secondary")))
                 .check(LOGISTICS_CLASSES);
-        classes().that().haveSimpleName("SupplierRepositoryImpl")
+        classes().that().haveSimpleName("SupplierServicePortImpl")
                 .should().implement(LOGISTICS + ".application.port.secondary.SupplierRepository")
                 .check(LOGISTICS_CLASSES);
     }

@@ -51,7 +51,7 @@ public class ShipmentIntegrationEventTranslator {
 
     @IntegrationEventTranslation
     public ShipmentStatusChangedIntegrationEvent translate(final ShipmentStatusChanged event) {
-        return new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()));
+        return new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()), null);
     }
 
     @IntegrationEventTranslation
@@ -59,14 +59,14 @@ public class ShipmentIntegrationEventTranslator {
         return event.getPreviousSnapshot()
                 .filter(previousSnapshot -> previousSnapshot.shipmentStatus() != event.getSnapshot().shipmentStatus())
                 .<List<IntegrationEvent>>map(previousSnapshot -> List.of(
-                        new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()))))
+                        new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()), null)))
                 .orElseGet(List::of);
     }
 
     @IntegrationEventTranslation
     public List<IntegrationEvent> translate(final ShipmentDestinationChanged event) {
         return List.of(
-                new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot())),
+                new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()), null),
                 new ShipmentDestinationChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
                         event.getDestinationDepartmentId().orElse(null)));
     }
@@ -74,7 +74,7 @@ public class ShipmentIntegrationEventTranslator {
     @IntegrationEventTranslation
     public List<IntegrationEvent> translate(final ShipmentCanceled event) {
         return List.of(
-                new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot())),
+                new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()), null),
                 new ShipmentCanceledIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
                         event.getPreviousSnapshot().map(ShipmentSnapshot::shipmentStatus).orElse(null)));
     }
@@ -82,7 +82,7 @@ public class ShipmentIntegrationEventTranslator {
     @IntegrationEventTranslation
     public List<IntegrationEvent> translate(final ShipmentDelivered event) {
         return List.of(
-                new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot())),
+                new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()), null),
                 new ShipmentDeliveredIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
                         shipmentEventDataMapper.map(event.getHandoverReceipt())));
     }
@@ -90,7 +90,7 @@ public class ShipmentIntegrationEventTranslator {
     @IntegrationEventTranslation
     public List<IntegrationEvent> translate(final ShipmentHandedOver event) {
         return List.of(
-                new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot())),
+                new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()), null),
                 new ShipmentHandedOverIntegrationEvent(event.shipmentId(), event.getSignatureId(),
                         shipmentEventDataMapper.map(event.getHandoverReceipt()), event.getTimestamp()));
     }
@@ -99,7 +99,7 @@ public class ShipmentIntegrationEventTranslator {
     public List<IntegrationEvent> translate(final ShipmentSentOutForDelivery event) {
         final ShipmentEventData shipmentEventData = shipmentEventDataMapper.map(event.getSnapshot());
         final List<IntegrationEvent> integrationEvents = new ArrayList<>(List.of(
-                new ShipmentStatusChangedIntegrationEvent(shipmentEventData),
+                new ShipmentStatusChangedIntegrationEvent(shipmentEventData, null),
                 new ShipmentOutForDeliveryIntegrationEvent(shipmentEventData)));
         try {
             final PartySnapshot recipient = shipmentEventData.recipient();

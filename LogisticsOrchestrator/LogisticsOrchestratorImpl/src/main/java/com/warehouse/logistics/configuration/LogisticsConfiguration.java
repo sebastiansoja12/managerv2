@@ -1,132 +1,38 @@
 package com.warehouse.logistics.configuration;
 
-import com.warehouse.logistics.application.port.primary.DepartmentValidatorPort;
-import com.warehouse.logistics.application.port.primary.DepartmentValidatorPortImpl;
-import com.warehouse.logistics.application.port.primary.DeviceAgentPort;
-import com.warehouse.logistics.application.port.primary.DeviceAgentPortImpl;
-import com.warehouse.logistics.application.port.primary.DeviceValidatorPort;
-import com.warehouse.logistics.application.port.primary.DeviceValidatorPortImpl;
-import com.warehouse.logistics.application.port.primary.PalletScanPort;
-import com.warehouse.logistics.application.port.primary.PalletScanPortImpl;
-import com.warehouse.logistics.application.port.primary.ProcessInitializerPort;
-import com.warehouse.logistics.application.port.primary.ProcessInitializerPortImpl;
-import com.warehouse.logistics.application.port.primary.ShipmentAcceptPort;
-import com.warehouse.logistics.application.port.primary.ShipmentAcceptPortImpl;
-import com.warehouse.logistics.application.port.primary.ShipmentCollectPort;
-import com.warehouse.logistics.application.port.primary.ShipmentCollectPortImpl;
-import com.warehouse.logistics.application.port.primary.ShipmentHandoverPort;
-import com.warehouse.logistics.application.port.primary.ShipmentHandoverPortImpl;
-import com.warehouse.logistics.application.port.primary.ShipmentIdentificationPort;
-import com.warehouse.logistics.application.port.primary.ShipmentIdentificationPortImpl;
-import com.warehouse.logistics.application.port.primary.SupplierValidatorPort;
-import com.warehouse.logistics.application.port.primary.SupplierValidatorPortImpl;
-import com.warehouse.logistics.application.port.secondary.DeliveryCollectServicePort;
-import com.warehouse.logistics.application.port.secondary.ShipmentAcceptServicePort;
-import com.warehouse.logistics.application.port.secondary.DeliveryHandoverServicePort;
-import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
-import com.warehouse.logistics.application.port.secondary.DepartmentServicePort;
-import com.warehouse.logistics.application.port.secondary.CurrentUserServicePort;
-import com.warehouse.logistics.application.port.secondary.DeviceAgentServicePort;
-import com.warehouse.logistics.domain.validator.TrackingNumberValidator;
-import com.warehouse.logistics.infrastructure.adapter.secondary.CurrentUserServiceAdapter;
 import com.warehouse.auth.CurrentUserApiService;
-import com.warehouse.logistics.application.port.secondary.PalletScanServicePort;
-import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
-import com.warehouse.logistics.application.port.secondary.ShipmentIdentificationServicePort;
-import com.warehouse.logistics.application.port.secondary.SupplierRepository;
-import com.warehouse.logistics.application.port.secondary.SupplierServicePort;
-import com.warehouse.logistics.application.port.secondary.TenantConfigurationServicePort;
-import com.warehouse.logistics.application.service.LogisticsService;
-import com.warehouse.logistics.application.service.LogisticsServiceImpl;
-import com.warehouse.logistics.infrastructure.adapter.primary.DeviceAccessValidatorAspect;
-import com.warehouse.logistics.infrastructure.adapter.primary.DeviceContextAuthenticator;
-import com.warehouse.logistics.infrastructure.adapter.primary.DeviceTypeResolver;
-import com.warehouse.logistics.infrastructure.adapter.primary.LoggingSoapEndpointExceptionResolver;
-import com.warehouse.logistics.infrastructure.adapter.primary.LogisticsProcessFinishAspect;
-import com.warehouse.logistics.infrastructure.adapter.primary.mapper.AcceptMapper;
-import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPort;
-import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPortImpl;
-import com.warehouse.logistics.application.port.secondary.ShipmentOutForDeliveryServicePort;
-import com.warehouse.logistics.application.service.ShipmentCollectDispatcher;
-import com.warehouse.logistics.application.service.CollectAssignmentValidator;
-import com.warehouse.logistics.application.service.ShipmentCollectValidationService;
-import com.warehouse.logistics.application.service.ShipmentReturnDispatcher;
-import com.warehouse.logistics.application.service.ShipmentOutForDeliveryDispatcher;
-import com.warehouse.logistics.infrastructure.adapter.primary.mapper.OutForDeliveryMapper;
-import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentOutForDeliveryServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.primary.mapper.CollectMapper;
-import com.warehouse.logistics.infrastructure.adapter.primary.mapper.HandoverMapper;
-import com.warehouse.logistics.infrastructure.adapter.primary.mapper.PalletScanMapper;
-import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryCollectServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentAcceptServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryHandoverServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.DepartmentServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.DeviceAgentServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.PalletScanServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.ProcessHubServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentIdentificationServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierReadRepository;
-import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierRepositoryImpl;
-import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.TenantConfigurationServiceAdapter;
+import com.warehouse.auth.UserApiService;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.deliverycollect.api.DeliveryCollectApiService;
+import com.warehouse.deliveryhandover.api.DeliveryHandoverApiService;
 import com.warehouse.deliverymissed.DeliveryMissedService;
 import com.warehouse.deliveryreject.DeliveryRejectService;
 import com.warehouse.deliveryreturn.infrastructure.api.DeliveryReturnService;
-import com.warehouse.logistics.application.port.primary.ShipmentMissedPort;
-import com.warehouse.logistics.application.port.primary.ShipmentMissedPortImpl;
-import com.warehouse.logistics.application.port.primary.ShipmentRejectPort;
-import com.warehouse.logistics.application.port.primary.ShipmentRejectPortImpl;
-import com.warehouse.logistics.application.port.primary.ShipmentReturnPort;
-import com.warehouse.logistics.application.port.primary.ShipmentReturnPortImpl;
-import com.warehouse.logistics.application.port.secondary.DeliveryMissedServicePort;
-import com.warehouse.logistics.application.port.secondary.DeliveryRejectServicePort;
-import com.warehouse.logistics.application.port.secondary.DeliveryReturnServicePort;
-import com.warehouse.logistics.infrastructure.adapter.primary.TerminalProcessExecutor;
-import com.warehouse.logistics.infrastructure.adapter.primary.TerminalRequestLogFormatter;
-import com.warehouse.logistics.infrastructure.adapter.primary.handler.AcceptHandler;
-import com.warehouse.logistics.infrastructure.adapter.primary.handler.CollectHandler;
-import com.warehouse.logistics.infrastructure.adapter.primary.handler.HandoverHandler;
-import com.warehouse.logistics.infrastructure.adapter.primary.handler.MissedHandler;
-import com.warehouse.logistics.infrastructure.adapter.primary.handler.OutForDeliveryHandler;
-import com.warehouse.logistics.infrastructure.adapter.primary.handler.PalletScanHandler;
-import com.warehouse.logistics.infrastructure.adapter.primary.handler.PalletUnloadHandler;
-import com.warehouse.logistics.infrastructure.adapter.primary.handler.RejectHandler;
-import com.warehouse.logistics.infrastructure.adapter.primary.handler.ReturnHandler;
-import com.warehouse.logistics.infrastructure.adapter.primary.handler.ShipmentTrackingNumberResolver;
-import com.warehouse.logistics.infrastructure.adapter.primary.mapper.MissedMapper;
-import com.warehouse.logistics.infrastructure.adapter.primary.mapper.RejectMapper;
-import com.warehouse.logistics.infrastructure.adapter.primary.mapper.ReturnMapper;
-import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryMissedServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryRejectServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryReturnServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryCollectDtoMapper;
-import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryHandoverDtoMapper;
-import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryMissedDtoMapper;
-import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryRejectDtoMapper;
-import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryReturnDtoMapper;
-import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeviceInformationDtoMapper;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-
-import com.warehouse.auth.UserApiService;
-import com.warehouse.deliverycollect.api.DeliveryCollectApiService;
-import com.warehouse.deliveryhandover.api.DeliveryHandoverApiService;
+import com.warehouse.logistics.application.port.primary.*;
+import com.warehouse.logistics.application.port.secondary.*;
+import com.warehouse.logistics.application.service.*;
+import com.warehouse.logistics.domain.validator.TrackingNumberValidator;
+import com.warehouse.logistics.infrastructure.adapter.primary.*;
+import com.warehouse.logistics.infrastructure.adapter.primary.handler.*;
+import com.warehouse.logistics.infrastructure.adapter.primary.mapper.*;
+import com.warehouse.logistics.infrastructure.adapter.secondary.*;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.*;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
-import com.warehouse.palletmanagement.api.PalletApiService;
 import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
-import com.warehouse.commonassets.repository.TenantContextProvider;
-import com.warehouse.supplier.api.SupplierApiService;
-import com.warehouse.supplier.api.SupplierConfigurationApiService;
+import com.warehouse.palletmanagement.api.PalletApiService;
 import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
+import com.warehouse.supplier.api.SupplierApiService;
+import com.warehouse.supplier.api.SupplierConfigurationApiService;
 import com.warehouse.terminal.DeviceApiService;
 import com.warehouse.terminal.DeviceEventPublisher;
 import com.warehouse.xmlconverter.ObjectConvertToStringService;
 import com.warehouse.xmlconverter.XmlToStringService;
 import com.warehouse.xmlconverter.XmlToStringServiceImpl;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class LogisticsConfiguration {
@@ -212,16 +118,6 @@ public class LogisticsConfiguration {
     }
 
     @Bean
-    public SupplierValidatorPort supplierValidatorPort(final SupplierRepository supplierRepository) {
-        return new SupplierValidatorPortImpl(supplierRepository);
-    }
-
-    @Bean("logistics.supplierRepository")
-    public SupplierRepository supplierRepository(final SupplierReadRepository repository) {
-        return new SupplierRepositoryImpl(repository);
-    }
-
-    @Bean
     public DepartmentValidatorPort departmentValidatorPort(final DepartmentServicePort departmentServicePort) {
         return new DepartmentValidatorPortImpl(departmentServicePort);
     }
@@ -299,8 +195,8 @@ public class LogisticsConfiguration {
     @Bean
     public ShipmentAcceptPort shipmentAcceptPort(final ShipmentAcceptServicePort shipmentAcceptServicePort,
                                                  final ProcessHubServicePort processHubServicePort,
-                                                 final SupplierRepository supplierRepository) {
-        return new ShipmentAcceptPortImpl(shipmentAcceptServicePort, processHubServicePort, supplierRepository);
+                                                 final SupplierServicePort supplierServicePort) {
+        return new ShipmentAcceptPortImpl(shipmentAcceptServicePort, processHubServicePort, supplierServicePort);
     }
 
     @Bean

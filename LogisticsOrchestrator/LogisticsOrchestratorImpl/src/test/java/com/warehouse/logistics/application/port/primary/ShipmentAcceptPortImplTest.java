@@ -9,7 +9,7 @@ import com.warehouse.logistics.application.port.primary.result.ShipmentAcceptDet
 import com.warehouse.logistics.application.port.primary.result.ShipmentAcceptResponse;
 import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.logistics.application.port.secondary.ShipmentAcceptServicePort;
-import com.warehouse.logistics.application.port.secondary.SupplierRepository;
+import com.warehouse.logistics.application.port.secondary.SupplierServicePort;
 import com.warehouse.logistics.domain.vo.ProcessCommunication;
 import org.junit.jupiter.api.Test;
 
@@ -29,14 +29,14 @@ class ShipmentAcceptPortImplTest {
 
     private final ShipmentAcceptServicePort shipmentAcceptServicePort = mock(ShipmentAcceptServicePort.class);
     private final ProcessHubServicePort processHubServicePort = mock(ProcessHubServicePort.class);
-    private final SupplierRepository supplierRepository = mock(SupplierRepository.class);
+    private final SupplierServicePort supplierRepository = mock(SupplierServicePort.class);
 
     private final ShipmentAcceptPortImpl shipmentAcceptPort = new ShipmentAcceptPortImpl(
             shipmentAcceptServicePort, processHubServicePort, supplierRepository);
 
     @Test
     void shouldAcceptEachShipmentAndReportFailuresPerTrackingNumber() {
-        when(supplierRepository.validBySupplierCode("ABC")).thenReturn(true);
+        when(supplierRepository.validBySupplierCode(new SupplierCode("ABC"))).thenReturn(true);
         when(shipmentAcceptServicePort.acceptInDepartment(PROCESS_ID, ACCEPTED, new SupplierCode("ABC")))
                 .thenReturn(new ShipmentId(100L));
         when(shipmentAcceptServicePort.acceptInDepartment(PROCESS_ID, FAILED, new SupplierCode("ABC")))
@@ -55,7 +55,7 @@ class ShipmentAcceptPortImplTest {
 
     @Test
     void shouldRejectUnknownCourierBeforeAcceptingAnyShipment() {
-        when(supplierRepository.validBySupplierCode("UNKNOWN")).thenReturn(false);
+        when(supplierRepository.validBySupplierCode(new SupplierCode(""))).thenReturn(false);
 
         final ShipmentAcceptResponse result = shipmentAcceptPort.accept(
                 new ShipmentAcceptRequest(PROCESS_ID, new SupplierCode("UNKNOWN"), List.of(ACCEPTED, FAILED)));

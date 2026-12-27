@@ -1,25 +1,24 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
-import jakarta.persistence.OptimisticLockException;
-import org.hibernate.StaleStateException;
-import org.springframework.dao.OptimisticLockingFailureException;
 import com.warehouse.auth.AccessUserControl;
-import com.warehouse.commonassets.enumeration.UserPermission;
-import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
-import com.warehouse.shipment.application.port.primary.command.*;
-import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
-import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
-import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
-
 import com.warehouse.commonassets.enumeration.ShipmentType;
+import com.warehouse.commonassets.enumeration.UserPermission;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.shipment.application.port.primary.ShipmentPort;
+import com.warehouse.shipment.application.port.primary.command.ChangeShipmentTypeRequest;
+import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
+import com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand;
+import com.warehouse.shipment.application.port.primary.command.ShipmentStatusRequest;
+import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
+import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
+import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
+import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
 import com.warehouse.shipment.domain.exception.ShipmentCreationRejectedException;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.vo.Party;
-import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.infrastructure.adapter.primary.api.*;
 import com.warehouse.shipment.infrastructure.adapter.primary.exception.EmptyRequestException;
 import com.warehouse.shipment.infrastructure.adapter.primary.exception.ShipmentValidationException;
@@ -28,6 +27,9 @@ import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentResp
 import com.warehouse.shipment.infrastructure.adapter.primary.validator.ShipmentRequestValidator;
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
+import jakarta.persistence.OptimisticLockException;
+import org.hibernate.StaleStateException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

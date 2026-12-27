@@ -48,7 +48,7 @@ class MailKafkaListenerTest {
 
     @Test
     void shouldSendStatusChangedMails() {
-        listener.handle(new ShipmentStatusChangedIntegrationEvent(shipment));
+        listener.handle(new ShipmentStatusChangedIntegrationEvent(shipment, null));
 
         assertEquals(List.of("shipment.status.sent.sender", "shipment.status.sent.recipient"), mailPort.templateKeys());
     }

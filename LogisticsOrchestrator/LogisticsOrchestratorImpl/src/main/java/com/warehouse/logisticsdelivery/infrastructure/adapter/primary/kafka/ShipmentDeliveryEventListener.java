@@ -81,22 +81,12 @@ public class ShipmentDeliveryEventListener {
     }
 
     @IntegrationEventListener(group = "logistics-orchestrator")
-    public void handle(final ShipmentAcceptedAtDepartmentIntegrationEvent event) {
+    public void handle(final ShipmentStatusChangedIntegrationEvent event) {
         final ShipmentEventData payload = event.payload();
         final ApplyShipmentStatusCommand command = new ApplyShipmentStatusCommand(payload.shipmentId(),
                 payload.shipmentStatus(), payload.shipmentRelatedId(), payload.signatureRequired(), event.userId(),
                 event.departmentId(), event.getDeliveringSupplierCode() == null ? null
                 : courierServicePort.findSupplierId(event.getDeliveringSupplierCode()).orElse(null));
-        shipmentStatusDeliveryStrategyResolver.resolve(payload.shipmentStatus())
-                .ifPresent(strategy -> strategy.apply(command));
-    }
-
-    @IntegrationEventListener(group = "logistics-orchestrator")
-    public void handle(final ShipmentStatusChangedIntegrationEvent event) {
-        final ShipmentEventData payload = event.payload();
-        final ApplyShipmentStatusCommand command = new ApplyShipmentStatusCommand(payload.shipmentId(),
-                payload.shipmentStatus(), payload.shipmentRelatedId(), payload.signatureRequired(), event.userId(),
-                event.departmentId(), null);
         shipmentStatusDeliveryStrategyResolver.resolve(payload.shipmentStatus())
                 .ifPresent(strategy -> strategy.apply(command));
     }

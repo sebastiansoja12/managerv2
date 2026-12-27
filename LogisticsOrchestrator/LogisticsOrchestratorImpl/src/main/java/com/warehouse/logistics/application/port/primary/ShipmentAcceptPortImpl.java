@@ -11,7 +11,7 @@ import com.warehouse.logistics.application.port.primary.result.ShipmentAcceptDet
 import com.warehouse.logistics.application.port.primary.result.ShipmentAcceptResponse;
 import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.logistics.application.port.secondary.ShipmentAcceptServicePort;
-import com.warehouse.logistics.application.port.secondary.SupplierRepository;
+import com.warehouse.logistics.application.port.secondary.SupplierServicePort;
 import com.warehouse.logistics.domain.vo.ProcessCommunication;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,20 +24,20 @@ public class ShipmentAcceptPortImpl implements ShipmentAcceptPort {
 
     private final ProcessHubServicePort processHubServicePort;
 
-    private final SupplierRepository supplierRepository;
+    private final SupplierServicePort supplierServicePort;
 
     public ShipmentAcceptPortImpl(final ShipmentAcceptServicePort shipmentAcceptServicePort,
                                   final ProcessHubServicePort processHubServicePort,
-                                  final SupplierRepository supplierRepository) {
+                                  final SupplierServicePort supplierServicePort) {
         this.shipmentAcceptServicePort = shipmentAcceptServicePort;
         this.processHubServicePort = processHubServicePort;
-        this.supplierRepository = supplierRepository;
+        this.supplierServicePort = supplierServicePort;
     }
 
     @Override
     public ShipmentAcceptResponse accept(final ShipmentAcceptRequest request) {
         if (request.deliveringSupplierCode() == null
-                || !supplierRepository.validBySupplierCode(request.deliveringSupplierCode().value())) {
+                || !supplierServicePort.validBySupplierCode(request.deliveringSupplierCode())) {
             final String message = "Courier code is unknown or inactive";
             processHubServicePort.registerShipmentAcceptance(ProcessCommunication.rejected(request.processId(),
                     ProcessType.ACCEPT, ServiceType.LOGISTICS_ORCHESTRATOR, request.toString(), message));

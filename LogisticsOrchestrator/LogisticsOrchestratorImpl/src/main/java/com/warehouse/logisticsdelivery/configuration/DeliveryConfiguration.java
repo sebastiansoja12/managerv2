@@ -185,6 +185,11 @@ public class DeliveryConfiguration {
     }
 
     @Bean
+    public ShipmentCollectedStrategyStatus shipmentCollectedStrategyStatus(final DeliveryPort deliveryPort) {
+        return new ShipmentCollectedStrategyStatus(deliveryPort);
+    }
+
+    @Bean
     public ShipmentStatusDeliveryStrategy shipmentOutForDeliveryDeliveryStrategy(final DeliveryPort deliveryPort) {
         return new ShipmentOutForDeliveryDeliveryStrategy(deliveryPort);
     }
