@@ -13,6 +13,7 @@ import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentApiServiceMapper;
+import com.warehouse.shipment.infrastructure.adapter.secondary.exception.ShipmentNotFoundException;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
 
@@ -34,6 +35,15 @@ public class ShipmentLogisticsApiServiceAdapter implements ShipmentLogisticsApiS
     @Override
     public ShipmentDetailsDto getShipment(final TrackingNumber trackingNumber) {
         return mapper.map(shipmentPort.loadShipment(trackingNumber));
+    }
+
+    @Override
+    public Optional<ShipmentId> findShipmentId(final TrackingNumber trackingNumber) {
+        try {
+            return Optional.of(shipmentPort.findShipmentId(trackingNumber));
+        } catch (final ShipmentNotFoundException exception) {
+            return Optional.empty();
+        }
     }
 
     @Override

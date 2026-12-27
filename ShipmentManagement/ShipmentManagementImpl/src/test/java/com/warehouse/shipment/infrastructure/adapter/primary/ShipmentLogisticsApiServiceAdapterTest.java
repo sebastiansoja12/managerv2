@@ -1,6 +1,7 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
@@ -19,6 +20,7 @@ import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
 import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentApiServiceMapper;
+import com.warehouse.shipment.infrastructure.adapter.secondary.exception.ShipmentNotFoundException;
 import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
 
 @ExtendWith(MockitoExtension.class)
@@ -66,6 +68,31 @@ class ShipmentLogisticsApiServiceAdapterTest {
         when(this.shipmentPort.sendShipmentOutForDelivery(trackingNumber)).thenReturn(shipmentResult(null));
 
         assertEquals(new ShipmentId(1L), this.adapter.sendShipmentOutForDelivery(trackingNumber).shipmentId());
+    }
+
+    @Test
+    void shouldFindShipmentIdByTrackingNumber() {
+        final TrackingNumber trackingNumber = new TrackingNumber("MGR-COL-1");
+        when(this.shipmentPort.findShipmentId(trackingNumber)).thenReturn(new ShipmentId(1L));
+
+        assertEquals(Optional.of(new ShipmentId(1L)), this.adapter.findShipmentId(trackingNumber));
+    }
+
+    @Test
+    void shouldFindNoShipmentForUnknownTrackingNumber() {
+        final TrackingNumber trackingNumber = new TrackingNumber("MGR-COL-2");
+        when(this.shipmentPort.findShipmentId(trackingNumber))
+                .thenThrow(new ShipmentNotFoundException("Shipment was not found"));
+
+        assertTrue(this.adapter.findShipmentId(trackingNumber).isEmpty());
+    }
+
+    @Test
+    void shouldNotHideOtherLookupFailures() {
+        final TrackingNumber trackingNumber = new TrackingNumber("MGR-COL-3");
+        when(this.shipmentPort.findShipmentId(trackingNumber)).thenThrow(new IllegalStateException("Database unavailable"));
+
+        assertThrows(IllegalStateException.class, () -> this.adapter.findShipmentId(trackingNumber));
     }
 
     private ShipmentResult shipmentResult(final ShipmentId relatedShipmentId) {
