@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-24-collect-shipment-another-courier" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="tenant_configurations" columnName="allow_collect_another_courier_shipment"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="tenant_configurations">
+            <column name="allow_collect_another_courier_shipment" type="boolean" defaultValueBoolean="false"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="2026-12-27-collect-shipment-another-courier-aud" author="s-soja">
+        <addColumn tableName="tenant_configurations_aud">
+            <column name="allow_collect_another_courier_shipment" type="boolean"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="2026-12-27-remove-collect-shipment-of-another-courier-setting" author="s-soja">
+        <delete tableName="supplier_configuration_settings">
+            <where>setting = 'ALLOW_COLLECT_SHIPMENT_OF_ANOTHER_COURIER'</where>
+        </delete>
+        <delete tableName="supplier_configuration_policy_rules">
+            <where>setting = 'ALLOW_COLLECT_SHIPMENT_OF_ANOTHER_COURIER'</where>
+        </delete>
+    </changeSet>
+</databaseChangeLog>
