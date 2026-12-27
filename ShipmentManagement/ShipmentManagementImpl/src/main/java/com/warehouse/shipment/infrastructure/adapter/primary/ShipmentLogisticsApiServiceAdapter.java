@@ -1,21 +1,23 @@
 package com.warehouse.shipment.infrastructure.adapter.primary;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierCode;
+import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.shipment.application.port.primary.ShipmentPort;
+import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
 import com.warehouse.shipment.domain.vo.HandoverReceipt;
+import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
+import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentApiServiceMapper;
+import com.warehouse.shipment.infrastructure.adapter.secondary.exception.ShipmentNotFoundException;
 import com.warehouse.shipment.infrastructure.dto.HandoverReceiptDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
+import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
+
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-
-import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.shipment.application.port.primary.ShipmentPort;
-import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
-import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentApiServiceMapper;
-import com.warehouse.shipment.infrastructure.adapter.secondary.exception.ShipmentNotFoundException;
-import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
-import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
 
 public class ShipmentLogisticsApiServiceAdapter implements ShipmentLogisticsApiService {
 
@@ -62,8 +64,10 @@ public class ShipmentLogisticsApiServiceAdapter implements ShipmentLogisticsApiS
     }
 
     @Override
-    public ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber) {
-        return mapper.map(shipmentPort.acceptShipmentInDepartment(trackingNumber));
+	public ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber,
+			final SupplierCode deliveringSupplierCode) {
+        final ShipmentResult result = shipmentPort.acceptShipmentInDepartment(trackingNumber, deliveringSupplierCode);
+        return mapper.map(result);
     }
 
     @Override

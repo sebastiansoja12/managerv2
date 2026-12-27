@@ -2,7 +2,8 @@ package com.warehouse.logistics.infrastructure.adapter.primary.handler;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.logistics.application.port.primary.ShipmentAcceptPort;
-import com.warehouse.logistics.application.port.primary.result.ShipmentAcceptResult;
+import com.warehouse.logistics.application.port.primary.command.ShipmentAcceptRequest;
+import com.warehouse.logistics.application.port.primary.result.ShipmentAcceptResponse;
 import com.warehouse.logistics.infrastructure.adapter.primary.TerminalProcessContext;
 import com.warehouse.logistics.infrastructure.adapter.primary.TerminalProcessHandler;
 import com.warehouse.logistics.infrastructure.adapter.primary.mapper.AcceptMapper;
@@ -27,7 +28,8 @@ public class AcceptHandler implements TerminalProcessHandler<AcceptRequest, Acce
 
     @Override
     public AcceptResponse handle(final TerminalProcessContext context, final AcceptRequest request) {
-        final ShipmentAcceptResult result = shipmentAcceptPort.accept(acceptMapper.map(context.processId(), request));
+        final ShipmentAcceptRequest shipmentAcceptRequest = acceptMapper.map(context.processId(), request);
+        final ShipmentAcceptResponse result = shipmentAcceptPort.accept(shipmentAcceptRequest);
         return acceptMapper.map(context.processId(), result);
     }
 }

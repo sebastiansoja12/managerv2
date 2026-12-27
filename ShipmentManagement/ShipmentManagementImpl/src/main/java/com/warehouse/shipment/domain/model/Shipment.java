@@ -554,7 +554,7 @@ public class Shipment {
         markAsModified();
     }
 
-    public void acceptInDepartment() {
+    public void notifyAcceptedAtDepartment() {
         ensurePaid();
         ensureCanBeModified();
         if (!departmentAcceptableStatuses().contains(this.shipmentStatus)) {

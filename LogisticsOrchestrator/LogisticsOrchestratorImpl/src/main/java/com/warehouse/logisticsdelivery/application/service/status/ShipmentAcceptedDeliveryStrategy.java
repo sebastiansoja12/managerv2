@@ -22,6 +22,7 @@ public class ShipmentAcceptedDeliveryStrategy implements ShipmentStatusDeliveryS
 
     @Override
     public void apply(final ApplyShipmentStatusCommand command) {
-        deliveryPort.acceptDelivery(new AcceptDeliveryCommand(command.shipmentId(), command.userId(), command.departmentId()));
+        deliveryPort.acceptDelivery(new AcceptDeliveryCommand(command.shipmentId(), command.userId(),
+                command.departmentId(), command.supplierId()));
     }
 }

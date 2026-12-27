@@ -8,21 +8,27 @@ import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.commonassets.identificator.SupplierCode;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CompleteHandedOverDeliveryCommand;
+import com.warehouse.logisticsdelivery.application.port.primary.command.AcceptDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDerivedDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.service.status.ShipmentDeliveredDeliveryStrategy;
+import com.warehouse.logisticsdelivery.application.service.status.ShipmentAcceptedDeliveryStrategy;
 import com.warehouse.logisticsdelivery.application.service.status.ShipmentLostDeliveryStrategy;
 import com.warehouse.logisticsdelivery.application.service.status.ShipmentReturnedDeliveryStrategy;
 import com.warehouse.logisticsdelivery.application.service.status.ShipmentStatusDeliveryStrategyResolver;
+import com.warehouse.logisticsdelivery.application.port.secondary.CourierServicePort;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.PickupMethod;
 import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentHandedOverIntegrationEvent;
+import com.warehouse.shipment.api.event.ShipmentAcceptedAtDepartmentIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentStatusChangedIntegrationEvent;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -36,8 +42,35 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 class ShipmentDeliveryEventListenerTest {
+
+    @Test
+    void shouldRecordCourierWhoDeliveredShipmentWhenItWasAccepted() throws Exception {
+        final DeliveryPort deliveryPort = mock(DeliveryPort.class);
+        final CourierServicePort courierServicePort = mock(CourierServicePort.class);
+        when(courierServicePort.findSupplierId(new SupplierCode("COURIER-7")))
+                .thenReturn(java.util.Optional.of(new SupplierId(7L)));
+        final ShipmentDeliveryEventListener listener = new ShipmentDeliveryEventListener(deliveryPort,
+                courierServicePort, new ShipmentStatusDeliveryStrategyResolver(List.of(
+                new ShipmentAcceptedDeliveryStrategy(deliveryPort))));
+        final ShipmentAcceptedAtDepartmentIntegrationEvent event = JsonMapper.builder().configureForJackson2().build()
+                .readValue("""
+                        {
+                          "payload": {"shipmentId": {"value": 42}, "shipmentStatus": "ACCEPTED"},
+                          "deliveringSupplierCode": {"value": "COURIER-7"},
+                          "tenantId": {"value": 7},
+                          "userId": {"value": 42},
+                          "departmentId": {"value": 12}
+                        }
+                        """, ShipmentAcceptedAtDepartmentIntegrationEvent.class);
+
+        listener.handle(event);
+
+        verify(deliveryPort).acceptDelivery(new AcceptDeliveryCommand(new ShipmentId(42L), new UserId(42L),
+                new DepartmentId(12L), new SupplierId(7L)));
+    }
 
     @Test
     void shouldReadPayloadFromPublishedEvent() throws Exception {
@@ -265,7 +298,8 @@ class ShipmentDeliveryEventListenerTest {
     }
 
     private static ShipmentDeliveryEventListener listener(final DeliveryPort deliveryPort) {
-        return new ShipmentDeliveryEventListener(deliveryPort, new ShipmentStatusDeliveryStrategyResolver(List.of(
+        return new ShipmentDeliveryEventListener(deliveryPort, mock(CourierServicePort.class),
+                new ShipmentStatusDeliveryStrategyResolver(List.of(
                 new ShipmentLostDeliveryStrategy(deliveryPort),
                 new ShipmentDeliveredDeliveryStrategy(deliveryPort),
                 new ShipmentReturnedDeliveryStrategy(deliveryPort))));

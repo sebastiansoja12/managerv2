@@ -1,16 +1,17 @@
 package com.warehouse.shipment.infrastructure;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierCode;
+import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.infrastructure.dto.HandoverReceiptDto;
+import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
+import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
+
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-
-import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
-import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
 
 public interface ShipmentLogisticsApiService {
 
@@ -26,7 +27,7 @@ public interface ShipmentLogisticsApiService {
 
     Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds);
 
-    ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber);
+    ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber, final SupplierCode deliveringSupplierCode);
 
     ShipmentDetailsDto sendShipmentOutForDelivery(final TrackingNumber trackingNumber);
 

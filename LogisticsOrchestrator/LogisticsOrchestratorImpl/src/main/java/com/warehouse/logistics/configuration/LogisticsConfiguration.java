@@ -298,13 +298,18 @@ public class LogisticsConfiguration {
 
     @Bean
     public ShipmentAcceptPort shipmentAcceptPort(final ShipmentAcceptServicePort shipmentAcceptServicePort,
-                                                 final ProcessHubServicePort processHubServicePort) {
-        return new ShipmentAcceptPortImpl(shipmentAcceptServicePort, processHubServicePort);
+                                                 final ProcessHubServicePort processHubServicePort,
+                                                 final SupplierRepository supplierRepository) {
+        return new ShipmentAcceptPortImpl(shipmentAcceptServicePort, processHubServicePort, supplierRepository);
     }
 
     @Bean
-    public ShipmentAcceptServicePort shipmentAcceptServicePort(final ShipmentLogisticsApiService shipmentLogisticsApiService) {
-        return new ShipmentAcceptServiceAdapter(shipmentLogisticsApiService);
+    public ShipmentAcceptServicePort shipmentAcceptServicePort(
+            final ShipmentLogisticsApiService shipmentLogisticsApiService,
+            final ProcessHubEventPublisher processHubEventPublisher,
+            final ObjectConvertToStringService objectConvertToStringService) {
+        return new ShipmentAcceptServiceAdapter(shipmentLogisticsApiService, processHubEventPublisher,
+                objectConvertToStringService);
     }
 
     @Bean

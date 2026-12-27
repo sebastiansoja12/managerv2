@@ -191,6 +191,7 @@
 
     <xs:complexType name="AcceptDetailsType">
         <xs:sequence>
+            <xs:element name="SupplierCode" type="xs:string"/>
             <xs:element name="AcceptDetail" type="AcceptDetailType" maxOccurs="unbounded"/>
         </xs:sequence>
     </xs:complexType>

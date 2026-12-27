@@ -166,7 +166,7 @@ class ShipmentTest {
     @Test
     void shouldNotTreatAcceptedShipmentAsCancelableDraft() {
         final Shipment shipment = shipment(null);
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
 
         assertThrows(ShipmentModificationException.class,
                 () -> shipment.cancel(workflowSettings(30), shipment.getCreatedAt().plusMinutes(10)));
@@ -234,7 +234,7 @@ class ShipmentTest {
     @Test
     void shouldMarkAcceptedShipmentAsSentWhenLoadedOnPallet() {
         final Shipment shipment = shipment(null);
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
 
         shipment.notifyShipmentLoadedOnPallet();
 
@@ -283,7 +283,7 @@ class ShipmentTest {
     @Test
     void shouldIgnorePalletLoadingRevertOfShipmentThatIsNotSent() {
         final Shipment shipment = shipment(null);
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
 
         shipment.revertLoadingFromPallet(ShipmentWorkflowSettings.defaults());
 
@@ -315,7 +315,7 @@ class ShipmentTest {
     void shouldAcceptCreatedShipmentInDepartment() {
         final Shipment shipment = shipment(null);
 
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
 
         assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
     }
@@ -325,7 +325,7 @@ class ShipmentTest {
         final Shipment shipment = shipment(null);
         shipment.notifyShipmentCollected();
 
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
 
         assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
     }
@@ -333,9 +333,9 @@ class ShipmentTest {
     @Test
     void shouldRejectAcceptingAlreadyAcceptedShipmentInDepartment() {
         final Shipment shipment = shipment(null);
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
 
-        assertThrows(ShipmentModificationException.class, shipment::acceptInDepartment);
+        assertThrows(ShipmentModificationException.class, shipment::notifyAcceptedAtDepartment);
     }
 
     @Test
@@ -343,7 +343,7 @@ class ShipmentTest {
         final Shipment shipment = shipment(null);
         shipment.markAsDelivered();
 
-        assertThrows(ShipmentModificationException.class, shipment::acceptInDepartment);
+        assertThrows(ShipmentModificationException.class, shipment::notifyAcceptedAtDepartment);
     }
 
     @Test
@@ -423,7 +423,7 @@ class ShipmentTest {
     @Test
     void shouldSendShipmentOutForDeliveryWhenShipmentIsAccepted() {
         final Shipment shipment = shipment(null);
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
 
         shipment.sendOutForDelivery();
 
@@ -433,10 +433,10 @@ class ShipmentTest {
     @Test
     void shouldSendShipmentOutAgainAfterItReturnedToDepartment() {
         final Shipment shipment = shipment(null);
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
         shipment.sendOutForDelivery();
 
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
         assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
 
         shipment.sendOutForDelivery();
@@ -448,7 +448,7 @@ class ShipmentTest {
         final Shipment shipment = shipment(null);
         shipment.reroute(sender(), recipient());
 
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
 
         assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
     }
@@ -467,7 +467,7 @@ class ShipmentTest {
     @Test
     void shouldHandOverShipmentWhenShipmentIsOutForDelivery() {
         final Shipment shipment = shipment(null);
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
         shipment.sendOutForDelivery();
 
         shipment.handOver();

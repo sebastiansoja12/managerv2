@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
@@ -57,9 +58,12 @@ class ShipmentLogisticsApiServiceAdapterTest {
     @Test
     void shouldAcceptShipmentInDepartment() {
         final TrackingNumber trackingNumber = new TrackingNumber("MGR-ACC-1");
-        when(this.shipmentPort.acceptShipmentInDepartment(trackingNumber)).thenReturn(shipmentResult(null));
+        final SupplierCode deliveringSupplierCode = new SupplierCode("COURIER-7");
+        when(this.shipmentPort.acceptShipmentInDepartment(trackingNumber, deliveringSupplierCode))
+                .thenReturn(shipmentResult(null));
 
-        assertEquals(new ShipmentId(1L), this.adapter.acceptShipmentInDepartment(trackingNumber).shipmentId());
+        assertEquals(new ShipmentId(1L), this.adapter
+                .acceptShipmentInDepartment(trackingNumber, deliveringSupplierCode).shipmentId());
     }
 
     @Test

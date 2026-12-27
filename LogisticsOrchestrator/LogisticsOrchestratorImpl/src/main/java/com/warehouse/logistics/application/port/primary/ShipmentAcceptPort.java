@@ -1,9 +1,9 @@
 package com.warehouse.logistics.application.port.primary;
 
-import com.warehouse.logistics.application.port.primary.command.ShipmentAcceptCommand;
-import com.warehouse.logistics.application.port.primary.result.ShipmentAcceptResult;
+import com.warehouse.logistics.application.port.primary.command.ShipmentAcceptRequest;
+import com.warehouse.logistics.application.port.primary.result.ShipmentAcceptResponse;
 
 public interface ShipmentAcceptPort {
 
-    ShipmentAcceptResult accept(final ShipmentAcceptCommand command);
+    ShipmentAcceptResponse accept(final ShipmentAcceptRequest request);
 }

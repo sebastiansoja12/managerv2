@@ -1,34 +1,36 @@
 package com.warehouse.logisticsdelivery.infrastructure.adapter.primary.kafka;
 
-import java.util.Optional;
-import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
-import com.warehouse.logisticsdelivery.application.port.primary.command.CompleteHandedOverDeliveryCommand;
+import com.warehouse.logisticsdelivery.application.port.secondary.CourierServicePort;
 import com.warehouse.logisticsdelivery.application.port.primary.command.ApplyShipmentStatusCommand;
+import com.warehouse.logisticsdelivery.application.port.primary.command.CompleteHandedOverDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CreateDerivedDeliveryCommand;
 import com.warehouse.logisticsdelivery.application.service.status.ShipmentStatusDeliveryStrategyResolver;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.PickupMethod;
-import com.warehouse.shipment.api.event.ShipmentHandedOverIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentStatusChangedIntegrationEvent;
+import com.warehouse.logisticsdelivery.domain.vo.HandoverReceipt;
+import com.warehouse.shipment.api.event.*;
 import com.warehouse.shipment.api.event.snapshot.ShipmentDeliveryData;
 import com.warehouse.shipment.api.event.snapshot.ShipmentEventData;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 @Component
 public class ShipmentDeliveryEventListener {
 
     private final DeliveryPort deliveryPort;
+
+    private final CourierServicePort courierServicePort;
     private final ShipmentStatusDeliveryStrategyResolver shipmentStatusDeliveryStrategyResolver;
 
     public ShipmentDeliveryEventListener(final DeliveryPort deliveryPort,
+                                         final CourierServicePort courierServicePort,
                                          final ShipmentStatusDeliveryStrategyResolver shipmentStatusDeliveryStrategyResolver) {
         this.deliveryPort = deliveryPort;
+        this.courierServicePort = courierServicePort;
         this.shipmentStatusDeliveryStrategyResolver = shipmentStatusDeliveryStrategyResolver;
     }
 
@@ -79,11 +81,22 @@ public class ShipmentDeliveryEventListener {
     }
 
     @IntegrationEventListener(group = "logistics-orchestrator")
+    public void handle(final ShipmentAcceptedAtDepartmentIntegrationEvent event) {
+        final ShipmentEventData payload = event.payload();
+        final ApplyShipmentStatusCommand command = new ApplyShipmentStatusCommand(payload.shipmentId(),
+                payload.shipmentStatus(), payload.shipmentRelatedId(), payload.signatureRequired(), event.userId(),
+                event.departmentId(), event.getDeliveringSupplierCode() == null ? null
+                : courierServicePort.findSupplierId(event.getDeliveringSupplierCode()).orElse(null));
+        shipmentStatusDeliveryStrategyResolver.resolve(payload.shipmentStatus())
+                .ifPresent(strategy -> strategy.apply(command));
+    }
+
+    @IntegrationEventListener(group = "logistics-orchestrator")
     public void handle(final ShipmentStatusChangedIntegrationEvent event) {
         final ShipmentEventData payload = event.payload();
         final ApplyShipmentStatusCommand command = new ApplyShipmentStatusCommand(payload.shipmentId(),
                 payload.shipmentStatus(), payload.shipmentRelatedId(), payload.signatureRequired(), event.userId(),
-                event.departmentId());
+                event.departmentId(), null);
         shipmentStatusDeliveryStrategyResolver.resolve(payload.shipmentStatus())
                 .ifPresent(strategy -> strategy.apply(command));
     }

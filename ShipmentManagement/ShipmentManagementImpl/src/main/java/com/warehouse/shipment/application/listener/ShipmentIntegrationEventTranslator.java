@@ -1,37 +1,22 @@
 package com.warehouse.shipment.application.listener;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
-
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentHandedOverIntegrationEvent;
-import com.warehouse.shipment.api.event.HandoverTokenRequestedIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentDeliveredIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentOutForDeliveryIntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentStatusChangedIntegrationEvent;
+import com.warehouse.shipment.api.event.*;
 import com.warehouse.shipment.api.event.snapshot.PartySnapshot;
 import com.warehouse.shipment.api.event.snapshot.ShipmentEventData;
 import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPort;
 import com.warehouse.shipment.application.port.secondary.ShipmentEventDataMapperPort;
-import com.warehouse.shipment.domain.event.ShipmentHandedOver;
-import com.warehouse.shipment.domain.event.ShipmentCanceled;
-import com.warehouse.shipment.domain.event.ShipmentCreated;
-import com.warehouse.shipment.domain.event.ShipmentDelivered;
-import com.warehouse.shipment.domain.event.ShipmentDestinationChanged;
-import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
-import com.warehouse.shipment.domain.event.ShipmentStatusChanged;
-import com.warehouse.shipment.domain.event.ShipmentTypeChanged;
+import com.warehouse.shipment.domain.event.*;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 @Component
 public class ShipmentIntegrationEventTranslator {
@@ -56,6 +41,12 @@ public class ShipmentIntegrationEventTranslator {
         return new ShipmentCreatedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
                 event.getDeliveryPlan().map(shipmentEventDataMapper::map).orElse(null),
                 event.getDerivedDestinationDepartmentId().orElse(null));
+    }
+
+    @IntegrationEventTranslation
+    public ShipmentAcceptedAtDepartmentIntegrationEvent translate(final ShipmentAcceptedAtDepartment event) {
+        return new ShipmentAcceptedAtDepartmentIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
+                event.getSupplierCode());
     }
 
     @IntegrationEventTranslation

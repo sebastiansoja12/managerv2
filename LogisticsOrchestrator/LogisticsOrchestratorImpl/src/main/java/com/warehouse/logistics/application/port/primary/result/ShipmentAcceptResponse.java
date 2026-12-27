@@ -2,7 +2,7 @@ package com.warehouse.logistics.application.port.primary.result;
 
 import java.util.List;
 
-public record ShipmentAcceptResult(List<ShipmentAcceptDetail> details) {
+public record ShipmentAcceptResponse(List<ShipmentAcceptDetail> details) {
 
     public boolean allAccepted() {
         return details.stream().allMatch(ShipmentAcceptDetail::accepted);

@@ -3,12 +3,14 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary;
 import com.warehouse.commonassets.enumeration.SupplierSetting;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.logisticsdelivery.application.port.secondary.CourierServicePort;
 import com.warehouse.logisticsdelivery.domain.vo.AssignedCourier;
 import com.warehouse.logisticsdelivery.domain.vo.Courier;
 import com.warehouse.supplier.api.SupplierApiService;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
 import com.warehouse.supplier.api.dto.DeliveryAreaCourierDto;
+import com.warehouse.supplier.api.dto.SupplierProfileDto;
 
 import java.util.List;
 import java.util.Optional;
@@ -41,6 +43,11 @@ public class CourierServiceAdapter implements CourierServicePort {
         return this.supplierApiService.findProfileById(supplierId)
                 .map(profile -> new AssignedCourier(profile.supplierCode(),
                         (profile.firstName() + " " + profile.lastName()).trim()));
+    }
+
+    @Override
+    public Optional<SupplierId> findSupplierId(final SupplierCode supplierCode) {
+        return this.supplierApiService.findProfileByCode(supplierCode).map(SupplierProfileDto::supplierId);
     }
 
     private Courier toCourier(final DeliveryAreaCourierDto courier, final Integer maxShipmentsPerRoute) {

@@ -603,12 +603,19 @@ public class Delivery {
     }
 
     public void acceptAtDepartment(final DepartmentId departmentId, final UserId userId) {
+        acceptAtDepartment(departmentId, userId, null);
+    }
+
+    public void acceptAtDepartment(final DepartmentId departmentId, final UserId userId,
+                                   final SupplierId deliveringSupplierId) {
         ensureCanBeModified();
         relocateTo(departmentId);
         releaseCollection();
         if (lastStepStatus() == DeliveryStatus.DELIVERY) {
-            addStep(DeliveryStep.attempt(deliveryId, DeliveryStatus.DEPOT, userId, supplierId, departmentId, vehicleId,
-                    null, null, deliverySteps.size()));
+            final SupplierId supplierIdAtDepartment = deliveringSupplierId == null
+                    ? supplierId : deliveringSupplierId;
+            addStep(DeliveryStep.attempt(deliveryId, DeliveryStatus.DEPOT, userId, supplierIdAtDepartment,
+                    departmentId, vehicleId, null, null, deliverySteps.size()));
             this.currentDepartmentAcceptedAt = null;
         }
         if (this.currentDepartmentAcceptedAt == null) {

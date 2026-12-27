@@ -123,6 +123,19 @@ class DeliveryCourierAssignmentTest {
     }
 
     @Test
+    void shouldRecordDeliveringCourierWithoutChangingAssignedCourier() {
+        final SupplierId deliveringSupplierId = new SupplierId(12L);
+        final Delivery delivery = assignedTo("d-1", new ShipmentId(1L), SUPPLIER_ID);
+        delivery.sendOut(USER_ID);
+
+        delivery.acceptAtDepartment(DESTINATION_DEPARTMENT_ID, USER_ID, deliveringSupplierId);
+
+        assertThat(delivery.getSupplierId()).isEqualTo(SUPPLIER_ID);
+        assertThat(delivery.getDeliverySteps()).last()
+                .satisfies(step -> assertThat(step.supplierId()).isEqualTo(deliveringSupplierId));
+    }
+
+    @Test
     void shouldNotRecordSendOutTwice() {
         final Delivery delivery = assignedTo("d-1", new ShipmentId(1L), SUPPLIER_ID);
         delivery.sendOut(USER_ID);

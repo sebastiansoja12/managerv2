@@ -180,7 +180,7 @@ class ShipmentAggregateInvariantsTest {
     void shouldBehaveAsActiveShipmentAfterRehydration() {
         final Shipment shipment = ShipmentFixture.builder().version(3L).build();
 
-        shipment.acceptInDepartment();
+        shipment.notifyAcceptedAtDepartment();
 
         assertThat(shipment.getShipmentStatus()).isEqualTo(ShipmentStatus.ACCEPTED);
         assertThat(shipment.getAcceptedAt()).isNotNull();
@@ -288,7 +288,7 @@ class ShipmentAggregateInvariantsTest {
         final Shipment redirected = source.redirectToSender(new TrackingNumber("MGR-REDIRECT"),
                 ExternalId.randomUUID(), ShipmentWorkflowSettings.defaults());
 
-        redirected.acceptInDepartment();
+        redirected.notifyAcceptedAtDepartment();
 
         assertThat(redirected.getShipmentStatus()).isEqualTo(ShipmentStatus.ACCEPTED);
     }
@@ -380,7 +380,7 @@ class ShipmentAggregateInvariantsTest {
                 Arguments.of("changeToChildShipment", (Consumer<Shipment>) shipment ->
                         shipment.changeToChildShipment(RELATED_SHIPMENT_ID)),
                 Arguments.of("markAsPrepared", (Consumer<Shipment>) Shipment::markAsPrepared),
-                Arguments.of("acceptInDepartment", (Consumer<Shipment>) Shipment::acceptInDepartment));
+                Arguments.of("acceptInDepartment", (Consumer<Shipment>) Shipment::notifyAcceptedAtDepartment));
     }
 
     @ParameterizedTest(name = "{0}")

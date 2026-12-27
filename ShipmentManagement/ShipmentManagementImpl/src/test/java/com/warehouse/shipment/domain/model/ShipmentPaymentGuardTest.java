@@ -35,7 +35,7 @@ class ShipmentPaymentGuardTest {
     static Stream<Arguments> nonDraftTransitions() {
         return Stream.of(
                 Arguments.of("notifyShipmentCollected", (Consumer<Shipment>) Shipment::notifyShipmentCollected),
-                Arguments.of("acceptInDepartment", (Consumer<Shipment>) Shipment::acceptInDepartment),
+                Arguments.of("acceptInDepartment", (Consumer<Shipment>) Shipment::notifyAcceptedAtDepartment),
                 Arguments.of("notifyShipmentLoadedOnPallet",
                         (Consumer<Shipment>) Shipment::notifyShipmentLoadedOnPallet),
                 Arguments.of("handOver", (Consumer<Shipment>) Shipment::handOver),
