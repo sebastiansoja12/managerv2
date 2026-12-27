@@ -180,14 +180,19 @@ class CollectE2ETest extends AbstractE2ETest {
         final List<Map<String, Object>> collected = deliveryOperationCommunications(collectedProcessId);
         final List<Map<String, Object>> partiallyCollected = deliveryOperationCommunications(partiallyCollectedProcessId);
 
-        assertThat(collected).hasSize(1).first().satisfies(communication -> {
-            assertThat((String) communication.get("request"))
-                    .contains(CREATED_SHIPMENT_TRACKING_NUMBER.value(), PREPARED_SHIPMENT_TRACKING_NUMBER.value());
-            assertThat((String) communication.get("response")).contains("collected=2", "failed=0");
-            assertThat(communication.get("fault_description")).isNull();
-        });
-        assertThat(partiallyCollected).hasSize(1).first().satisfies(communication ->
-                assertThat((String) communication.get("response")).contains("collected=1"));
+        assertThat(collected).hasSize(3)
+                .allSatisfy(communication -> assertThat(communication.get("fault_description")).isNull())
+                .anySatisfy(communication -> {
+                    assertThat((String) communication.get("request"))
+                            .contains(CREATED_SHIPMENT_TRACKING_NUMBER.value(), PREPARED_SHIPMENT_TRACKING_NUMBER.value());
+                    assertThat((String) communication.get("response")).contains("collected=2", "failed=0");
+                });
+        assertThat(collected).extracting(communication -> (String) communication.get("response"))
+                .contains(recordedCollection(CREATED_SHIPMENT_ID), recordedCollection(PREPARED_SHIPMENT_ID));
+        assertThat(partiallyCollected).hasSize(2)
+                .extracting(communication -> (String) communication.get("response"))
+                .anySatisfy(response -> assertThat(response).contains("collected=1"))
+                .contains(recordedCollection(PARTIALLY_COLLECTED_SHIPMENT_ID));
     }
 
     @Test
@@ -260,6 +265,10 @@ class CollectE2ETest extends AbstractE2ETest {
                 .param("processId", processId)
                 .query()
                 .listOfRows();
+    }
+
+    private String recordedCollection(final ShipmentId shipmentId) {
+        return "CollectShipmentDeliveryResponse{shipmentId=%s, recorded=true}".formatted(shipmentId.getValue());
     }
 
     private List<Map<String, Object>> deliveryOperationCommunications(final UUID processId) {
