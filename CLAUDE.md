@@ -1,5 +1,13 @@
 # Manager v2 - AI Agent Instructions
 
+## Technology stack
+- Java 21
+- Spring Boot 4.1.2
+- PostgreSQL
+- MongoDB for PalletHandlingManager
+- Redis
+- Maven
+
 ## 1. General Rules
 
 - Write backend code in **Java 21**.
@@ -24,6 +32,9 @@
 - Do not use simple identificators (Long, String etc) when there is available identificator object (TenantId, ShipmentId etc.), when not - create one
 - Do NOT add comments
 - DO NOT use .get() on Optional
+- DO NOT use Lombok
+- Keep domain layer clean without calling external services and repositories
+- Use Java records for DTO classes
 
 ---
 
@@ -36,7 +47,7 @@ Each business module should be split into:
 | Part | Responsibility |
 |---|---|
 | `Api` | Internal module API used by other domains or modules when they need to call or retrieve something. |
-| `Core` | Domain implementation, ports, adapters, entities, controllers, and application logic. |
+| `Impl` | Domain implementation, ports, adapters, entities, controllers, and application logic. |
 
 Rules:
 
@@ -247,7 +258,11 @@ public class ShipmentService {
 
 ---
 
-## 7. Null Safety and Defensive Code
+## 7. API Error Handling
+- Use @RestControllerAdvice for centralized exception handling.
+- Return ProblemDetail with appropriate HHTP status codes for API errors.
+
+## 8. Null Safety and Defensive Code
 
 Do not create defensive-code hell.
 
@@ -256,6 +271,7 @@ Do not create defensive-code hell.
 - Confirm the contract by reading call sites, constructors, framework binding code, serialization/deserialization paths, or existing tests.
 - Prefer making invalid states impossible through constructors, value objects, validation at boundaries, and clear method contracts.
 - Use `Optional` to express the absence of a value when returning from methods.
+- Do not pass Optional as an argument to methods
 
 When consuming an `Optional`, prefer functional style:
 
@@ -280,7 +296,7 @@ Do not use `Optional.get()` without a prior `isPresent()` check. Prefer `orElse`
 
 ---
 
-## 8. Authorization
+## 9. Authorization
 
 Application authorization is based on:
 
@@ -301,7 +317,7 @@ Rules:
 
 ---
 
-## 9. Logging
+## 10. Logging
 
 - Use the logging approach already present in the surrounding code.
 - Use SLF4J log levels appropriately:
@@ -314,7 +330,7 @@ Rules:
 
 ---
 
-## 10. Database Changes
+## 11. Database Changes
 
 - All database schema or data changes must be added through Liquibase files.
 - Do not add database changes as standalone SQL migration files outside the Liquibase changelog structure.
@@ -323,7 +339,7 @@ Rules:
 
 ---
 
-## 11. Tests
+## 12. Tests
 
 - Write new tests in JUnit 5 unless the touched area already uses a different established test style.
 - Do not create new JUnit 4 tests.
@@ -351,7 +367,7 @@ Structure test methods with blank lines between setup, action, and assertion. Do
 
 ---
 
-## 12. Creating methods in aggregates for DDD
+## 13. Creating methods in aggregates for DDD
 
 DO NOT DO LIKE THIS
 ```java
@@ -370,14 +386,14 @@ public boolean unloadFromPallet() {
 ```
 Prefer changing state of aggregate instead of checking something and updating state at the same time.
 
-## 13. What NOT to Do
+## 14. What NOT to Do
 
 - Do not use `var`.
 - Do not use `@Autowired`.
 - Do not use field injection.
 - Do not add defensive null checks without verifying that null is realistic.
 - Do not create new abstractions or files unless they are strictly necessary.
-- Do not bypass the Api/Core module split.
+- Do not bypass the Api/Impl module split.
 - Do not call infrastructure directly from another domain.
 - Do not put external-system communication into the domain layer.
 - Do not invent new naming conventions for ports and adapters.
@@ -389,3 +405,5 @@ Prefer changing state of aggregate instead of checking something and updating st
 - Do not commit changes unless explicitly asked by the user.
 - DO NOT add comments in code
 - DO NOT use .get() on Optional. Prefer using ifPresent or other way
+- DO NOT use Lombok
+- DO NOT create unnecessary boilerplate
