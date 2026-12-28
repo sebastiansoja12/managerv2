@@ -16,9 +16,9 @@ public class DeliveryStep {
 	private DeliveryStepOutcome outcome;
 	private DeliveryStepStatus deliveryStatus;
 	private SignatureId signatureId;
-	private UserId userId;
-	private SupplierId supplierId;
-	private DepartmentId departmentId;
+	private UserId currentUserId;
+	private SupplierId currentSupplierId;
+	private DepartmentId currentDepartmentId;
 	private VehicleId vehicleId;
 	private String comment;
 	private DeliveryCommentCode commentCode;
@@ -27,6 +27,11 @@ public class DeliveryStep {
 	private int deliveryStep;
 
 
+    public LocalDateTime attemptedAt() {
+        return attemptedAt;
+    }
 
-
+    public DepartmentId currentDepartmentId() {
+        return currentDepartmentId;
+    }
 }
