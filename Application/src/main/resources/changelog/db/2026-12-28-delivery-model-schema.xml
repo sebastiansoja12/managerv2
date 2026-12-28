@@ -251,7 +251,6 @@
             <column name="id" type="VARCHAR(255)">
                 <constraints primaryKey="true" nullable="false" primaryKeyName="pk_deliveries_rd"/>
             </column>
-            <column name="shipment_id" type="BIGINT"/>
             <column name="target_type" type="VARCHAR(32)">
                 <constraints nullable="false"/>
             </column>

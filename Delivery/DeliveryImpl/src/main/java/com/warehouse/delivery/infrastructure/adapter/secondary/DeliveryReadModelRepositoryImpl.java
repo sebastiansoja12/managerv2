@@ -1,7 +1,6 @@
 package com.warehouse.delivery.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.DeliveryId;
-import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.repository.Criteria;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.delivery.application.port.primary.command.DeliveryReadFilter;
@@ -13,10 +12,12 @@ import com.warehouse.delivery.application.port.secondary.DeliveryReadModelReposi
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
 import com.warehouse.delivery.domain.enumeration.DeliveryTargetType;
 import com.warehouse.delivery.domain.vo.DeliveryReadModelSnapshot;
+import com.warehouse.delivery.domain.vo.DeliveryTarget;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryReadModelMapper;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Root;
 
 import java.util.ArrayList;
@@ -52,7 +53,11 @@ public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelReposit
         final CriteriaBuilder criteriaBuilder = criteria.getCriteriaBuilder();
         final Root<DeliveryReadEntity> root = criteria.getRoot();
         if (!filter.shipmentIds().isEmpty()) {
-            criteria.in("shipmentId.value", filter.shipmentIds().stream().map(ShipmentId::getValue).toList());
+            criteria.eq("target.type", DeliveryTargetType.SHIPMENT);
+            criteria.in("target.id", filter.shipmentIds().stream()
+                    .map(DeliveryTarget::shipment)
+                    .map(DeliveryTarget::id)
+                    .toList());
         }
         if (filter.text() != null) {
             final String pattern = "%" + filter.text().toLowerCase(Locale.ROOT) + "%";
@@ -98,10 +103,12 @@ public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelReposit
         if (filter.createdTo() != null) {
             criteria.lt("createdAt", filter.createdTo().plusDays(1).atStartOfDay());
         }
-        final Expression<?> sortExpression = sortPath(root, command.sort().field());
-        criteria.build().orderBy(
-                command.sort().ascending() ? criteriaBuilder.asc(sortExpression) : criteriaBuilder.desc(sortExpression),
-                criteriaBuilder.desc(root.get("createdAt")), criteriaBuilder.asc(root.get("id").get("id")));
+        final List<Order> orders = new ArrayList<>(sortPaths(root, criteriaBuilder, command.sort().field()).stream()
+                .map(path -> command.sort().ascending() ? criteriaBuilder.asc(path) : criteriaBuilder.desc(path))
+                .toList());
+        orders.add(criteriaBuilder.desc(root.get("createdAt")));
+        orders.add(criteriaBuilder.asc(root.get("id").get("id")));
+        criteria.build().orderBy(orders);
         final List<DeliveryReadItem> items = criteria
                 .firstResult(command.page() * command.size())
                 .maxResults(command.size() + 1)
@@ -124,16 +131,16 @@ public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelReposit
         return hidden;
     }
 
-    private Expression<?> sortPath(final Root<DeliveryReadEntity> root, final DeliveryReadSortField field) {
+    private List<Expression<?>> sortPaths(final Root<DeliveryReadEntity> root, final CriteriaBuilder criteriaBuilder,
+                                          final DeliveryReadSortField field) {
         return switch (field) {
-            case CREATED -> root.get("createdAt");
-            case CLOSED_AT -> root.get("closedAt");
-            case SHIPMENT -> root.get("shipmentId").get("value");
-            case TARGET -> root.get("target").get("id");
-            case LAST_STEP_STATUS -> root.get("lastStepStatus");
-            case STATUS -> root.get("status");
-            case METHOD -> root.get("destinationMethod");
-            case STEP_COUNT -> root.get("stepCount");
+            case CREATED -> List.of(root.get("createdAt"));
+            case CLOSED_AT -> List.of(root.get("closedAt"));
+            case TARGET -> List.of(criteriaBuilder.length(root.get("target").get("id")), root.get("target").get("id"));
+            case LAST_STEP_STATUS -> List.of(root.get("lastStepStatus"));
+            case STATUS -> List.of(root.get("status"));
+            case METHOD -> List.of(root.get("destinationMethod"));
+            case STEP_COUNT -> List.of(root.get("stepCount"));
         };
     }
 

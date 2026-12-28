@@ -11,6 +11,8 @@ import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
 import com.warehouse.delivery.domain.vo.DeliveryReadModelSnapshot;
 import com.warehouse.delivery.application.port.primary.command.DeliveryReadFilter;
+import com.warehouse.delivery.application.port.primary.command.DeliveryReadSort;
+import com.warehouse.delivery.application.port.primary.command.DeliveryReadSortField;
 import com.warehouse.delivery.application.port.primary.command.SearchDeliveriesCommand;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryHistoryEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
@@ -37,6 +39,7 @@ import java.time.LocalTime;
 import java.util.Map;
 import java.util.stream.Stream;
 import jakarta.persistence.EntityManager;
+import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.delivery.application.port.secondary.AssignmentRunMetrics;
@@ -427,6 +430,23 @@ class DeliveryRepositoryIntegrationTest {
     }
 
     @Test
+    void shouldFindDeliveriesByShipmentAndSortByTarget() {
+        final DeliveryTarget ninth = DeliveryTarget.shipment(new ShipmentId(9L));
+        final DeliveryTarget tenth = DeliveryTarget.shipment(new ShipmentId(10L));
+        create(DeliveryTarget.pallet(new PalletId("9")));
+        create(tenth);
+        create(ninth);
+        create(DeliveryTarget.shipment(new ShipmentId(11L)));
+        final DeliveryReadFilter shipments = new DeliveryReadFilter(List.of(new ShipmentId(9L), new ShipmentId(10L)),
+                null, null, false, false, null, null, null, null, null, null, false, null, null);
+
+        final DeliveryReadPage page = inTransaction(() -> readModelPort.search(new SearchDeliveriesCommand(0, 10,
+                shipments, new DeliveryReadSort(DeliveryReadSortField.TARGET, true))));
+
+        assertThat(page.items()).extracting(DeliveryReadItem::target).containsExactly(ninth, tenth);
+    }
+
+    @Test
     void shouldFilterAndPageDeliveries() {
         final List<DeliveryId> shipments = Stream.of(1L, 2L, 3L)
                 .map(id -> create(DeliveryTarget.shipment(new ShipmentId(id)))).toList();
@@ -465,7 +485,7 @@ class DeliveryRepositoryIntegrationTest {
                 CREATED_AT.toLocalDate()))).isEqualTo(2);
 
         assertThat(search(DeliveryReadFilter.none(), 0, 10).items())
-                .extracting(DeliveryReadItem::targetType, DeliveryReadItem::stepCount)
+                .extracting(item -> item.target().type(), DeliveryReadItem::stepCount)
                 .containsExactlyInAnyOrder(tuple(DeliveryTargetType.SHIPMENT, 1), tuple(DeliveryTargetType.PALLET, 2));
     }
 

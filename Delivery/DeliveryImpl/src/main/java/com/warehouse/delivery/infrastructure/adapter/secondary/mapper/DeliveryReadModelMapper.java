@@ -3,6 +3,7 @@ package com.warehouse.delivery.infrastructure.adapter.secondary.mapper;
 import com.warehouse.delivery.application.port.primary.result.DeliveryReadItem;
 import com.warehouse.delivery.domain.vo.DeliveryReadModelSnapshot;
 import com.warehouse.delivery.domain.vo.DeliverySnapshot;
+import com.warehouse.delivery.domain.vo.DeliveryTarget;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryTargetEmbeddable;
 
@@ -12,7 +13,6 @@ public class DeliveryReadModelMapper {
         final DeliverySnapshot delivery = readModel.delivery();
         return DeliveryReadEntity.builder()
                 .id(delivery.deliveryId())
-                .shipmentId(delivery.target().shipmentId().orElse(null))
                 .target(new DeliveryTargetEmbeddable(delivery.target().type(), delivery.target().id()))
                 .status(delivery.status())
                 .originDepartmentId(delivery.origin().departmentId())
@@ -30,8 +30,8 @@ public class DeliveryReadModelMapper {
     }
 
     public DeliveryReadItem toItem(final DeliveryReadEntity entity) {
-        return new DeliveryReadItem(entity.getId(), entity.getShipmentId(), entity.getTarget().type(),
-                entity.getTarget().id(), entity.getStatus(), entity.getOriginDepartmentId(),
+        return new DeliveryReadItem(entity.getId(),
+                new DeliveryTarget(entity.getTarget().type(), entity.getTarget().id()), entity.getStatus(), entity.getOriginDepartmentId(),
                 entity.getDestinationDepartmentId(), entity.getCurrentDepartmentId(), entity.getDestinationMethod(),
                 entity.getStepCount(), entity.getCreatedAt(), entity.getClosedAt(), entity.getSupplierId(),
                 entity.getLastStepStatus(), entity.getAttemptResult());

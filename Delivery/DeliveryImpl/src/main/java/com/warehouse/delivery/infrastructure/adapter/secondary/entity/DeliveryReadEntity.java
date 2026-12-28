@@ -5,7 +5,6 @@ import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.model.BelongsToTenant;
 import com.warehouse.delivery.domain.enumeration.*;
@@ -21,10 +20,6 @@ public class DeliveryReadEntity extends BelongsToTenant {
     @EmbeddedId
     @AttributeOverride(name = "id", column = @Column(name = "id", nullable = false))
     private DeliveryId id;
-
-    @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "shipment_id"))
-    private ShipmentId shipmentId;
 
     @Embedded
     private DeliveryTargetEmbeddable target;
@@ -77,7 +72,6 @@ public class DeliveryReadEntity extends BelongsToTenant {
     }
 
     private DeliveryReadEntity(final DeliveryId id,
-                               final ShipmentId shipmentId,
                                final DeliveryTargetEmbeddable target,
                                final DeliveryStatus status,
                                final DepartmentId originDepartmentId,
@@ -92,7 +86,6 @@ public class DeliveryReadEntity extends BelongsToTenant {
                                final DeliveryAttemptResult attemptResult,
                                final Instant lastEventAt) {
         this.id = id;
-        this.shipmentId = shipmentId;
         this.target = target;
         this.status = status;
         this.originDepartmentId = originDepartmentId;
@@ -113,7 +106,6 @@ public class DeliveryReadEntity extends BelongsToTenant {
     }
 
     public DeliveryId getId() { return id; }
-    public ShipmentId getShipmentId() { return shipmentId; }
     public DeliveryTargetEmbeddable getTarget() { return target; }
     public DeliveryStatus getStatus() { return status; }
     public DepartmentId getOriginDepartmentId() { return originDepartmentId; }
@@ -134,7 +126,6 @@ public class DeliveryReadEntity extends BelongsToTenant {
     public static class DeliveryReadEntityBuilder {
 
         private DeliveryId id;
-        private ShipmentId shipmentId;
         private DeliveryTargetEmbeddable target;
         private DeliveryStatus status;
         private DepartmentId originDepartmentId;
@@ -154,11 +145,6 @@ public class DeliveryReadEntity extends BelongsToTenant {
 
         public DeliveryReadEntityBuilder id(final DeliveryId id) {
             this.id = id;
-            return this;
-        }
-
-        public DeliveryReadEntityBuilder shipmentId(final ShipmentId shipmentId) {
-            this.shipmentId = shipmentId;
             return this;
         }
 
@@ -228,7 +214,9 @@ public class DeliveryReadEntity extends BelongsToTenant {
         }
 
         public DeliveryReadEntity build() {
-            return new DeliveryReadEntity(id, shipmentId, target, status, originDepartmentId, destinationDepartmentId, currentDepartmentId, destinationMethod, stepCount, createdAt, closedAt, supplierId, lastStepStatus, attemptResult, lastEventAt);
+			return new DeliveryReadEntity(id, target, status, originDepartmentId, destinationDepartmentId,
+					currentDepartmentId, destinationMethod, stepCount, createdAt, closedAt, supplierId, lastStepStatus,
+					attemptResult, lastEventAt);
         }
     }
 }
