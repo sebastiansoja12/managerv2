@@ -1,6 +1,17 @@
 package com.warehouse.delivery.configuration;
 
 import jakarta.persistence.EntityManager;
+import com.warehouse.delivery.application.listener.DeliveryChangeListener;
+import com.warehouse.delivery.application.port.primary.DeliveryHistoryPort;
+import com.warehouse.delivery.application.port.primary.DeliveryHistoryPortImpl;
+import com.warehouse.delivery.application.port.primary.DeliveryReadModelPort;
+import com.warehouse.delivery.application.port.primary.DeliveryReadModelPortImpl;
+import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryHistoryRepositoryImpl;
+import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryReadModelRepositoryImpl;
+import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryHistoryEntity;
+import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
+import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryHistoryEntityMapper;
+import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryReadModelMapper;
 import java.time.Clock;
 
 import com.warehouse.commonassets.repository.BaseRepository;
@@ -49,8 +60,41 @@ public class DeliveryConfiguration {
     }
 
     @Bean
+    public BaseRepository<DeliveryHistoryEntity> deliveryHistoryEntityRepository(final EntityManager entityManager,
+                                   final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
+    }
+
+    @Bean
+    public BaseRepository<DeliveryReadEntity> deliveryReadEntityRepository(final EntityManager entityManager,
+                                   final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
+    }
+
+    @Bean
     public DeliveryRepository deliveryRepository(final BaseRepository<DeliveryEntity> repository) {
         return new DeliveryRepositoryImpl(repository, new DeliveryEntityMapper());
+    }
+
+    @Bean
+    public DeliveryHistoryPort deliveryHistoryPort(final BaseRepository<DeliveryHistoryEntity> repository,
+                                                   final TenantContextProvider tenantContextProvider) {
+        return new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(repository,
+                new DeliveryHistoryEntityMapper()), tenantContextProvider);
+    }
+
+    @Bean
+    public DeliveryReadModelPort deliveryReadModelPort(final DeliveryRepository deliveryRepository,
+                                                       final BaseRepository<DeliveryReadEntity> repository,
+                                                       final DomainEventPublisher domainEventPublisher) {
+        return new DeliveryReadModelPortImpl(deliveryRepository, new DeliveryReadModelRepositoryImpl(repository,
+                new DeliveryReadModelMapper()), domainEventPublisher, Clock.systemDefaultZone());
+    }
+
+    @Bean
+    public DeliveryChangeListener deliveryChangeListener(final DeliveryHistoryPort deliveryHistoryPort,
+                                                         final DeliveryReadModelPort deliveryReadModelPort) {
+        return new DeliveryChangeListener(deliveryHistoryPort, deliveryReadModelPort);
     }
 
     @Bean
