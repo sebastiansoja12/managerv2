@@ -1,6 +1,6 @@
 package com.warehouse.delivery.domain.vo;
 
-import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.delivery.domain.enumeration.DeliveryCommentCode;
 import com.warehouse.delivery.domain.enumeration.DeliveryStepOutcome;
@@ -13,7 +13,7 @@ public record DeliveryStepSnapshot(DeliveryStepId id,
                                    int stepNumber,
                                    LocalDateTime attemptedAt,
                                    DeliveryStepOutcome outcome,
-                                   DeliveryStatus deliveryStatus,
+                                   DeliveryStepStatus deliveryStatus,
                                    SignatureId signatureId,
                                    UserId userId,
                                    SupplierId supplierId,

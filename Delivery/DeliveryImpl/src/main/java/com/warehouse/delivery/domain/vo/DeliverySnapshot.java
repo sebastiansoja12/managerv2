@@ -3,12 +3,9 @@ package com.warehouse.delivery.domain.vo;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.delivery.domain.enumeration.*;
-import com.warehouse.delivery.domain.vo.DeliveryCollection;
-import com.warehouse.delivery.domain.vo.DeliveryStepSnapshot;
-import com.warehouse.delivery.domain.vo.DeliveryTarget;
 
 public record DeliverySnapshot(DeliveryId deliveryId,
                                DeliveryTarget target,
@@ -17,7 +14,7 @@ public record DeliverySnapshot(DeliveryId deliveryId,
                                LocalDateTime createdAt,
                                SupplierId supplierId,
                                VehicleId vehicleId,
-                               DeliveryStatus deliveryStatus,
+                               DeliveryStepStatus deliveryStatus,
                                DeliveryLifecycleStatus status,
                                DepartmentId originDepartmentId,
                                DepartmentId destinationDepartmentId,

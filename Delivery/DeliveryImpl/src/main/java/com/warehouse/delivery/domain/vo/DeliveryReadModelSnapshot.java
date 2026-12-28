@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
@@ -16,7 +16,7 @@ public record DeliveryReadModelSnapshot(DeliveryId deliveryId,
                                         DeliveryTargetType targetType,
                                         String targetId,
                                         DeliveryType type,
-                                        DeliveryStatus deliveryStatus,
+                                        DeliveryStepStatus deliveryStatus,
                                         DeliveryLifecycleStatus status,
                                         DepartmentId originDepartmentId,
                                         DepartmentId destinationDepartmentId,
@@ -26,7 +26,7 @@ public record DeliveryReadModelSnapshot(DeliveryId deliveryId,
                                         LocalDateTime createdAt,
                                         LocalDateTime deliveredAt,
                                         SupplierId supplierId,
-                                        DeliveryStatus lastStepStatus,
+                                        DeliveryStepStatus lastStepStatus,
                                         DeliveryStepOutcome lastStepOutcome,
                                         Instant occurredAt) {
 

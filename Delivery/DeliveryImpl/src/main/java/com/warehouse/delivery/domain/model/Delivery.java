@@ -1,6 +1,7 @@
 package com.warehouse.delivery.domain.model;
 
-import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.delivery.domain.enumeration.*;
 import com.warehouse.delivery.domain.exception.DeliveryModificationException;
@@ -11,21 +12,19 @@ import com.warehouse.delivery.domain.vo.DeliveryTarget;
 import com.warehouse.delivery.domain.vo.HandoverReceipt;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 public class Delivery {
-    private final DeliveryId deliveryId;
-    private final DeliveryTarget target;
-    private final ShipmentId shipmentId;
-    private final DeliveryType type;
-    private final List<DeliveryStep> deliverySteps;
-    private final LocalDateTime createdAt;
+    private DeliveryId deliveryId;
+    private DeliveryTarget target;
+    private ShipmentId shipmentId;
+    private DeliveryType type;
+    private List<DeliveryStep> deliverySteps;
+    private LocalDateTime createdAt;
     private SupplierId supplierId;
     private VehicleId vehicleId;
     private DeliveryStatus deliveryStatus;
-    private DeliveryLifecycleStatus status;
     private DepartmentId originDepartmentId;
     private DepartmentId destinationDepartmentId;
     private DepartmentId currentDepartmentId;
@@ -38,121 +37,10 @@ public class Delivery {
     private String instructions;
     private LocalDateTime plannedAt;
     private LocalDateTime deliveredAt;
-    private String token;
     private DeliveryId replacedByDeliveryId;
     private DeliveryCollection collectedBy;
     private Long version;
 
-    public Delivery(final DeliveryTarget target,
-                    final ShipmentId shipmentId,
-                    final DeliveryType type,
-                    final DepartmentId originDepartmentId,
-                    final DepartmentId destinationDepartmentId,
-                    final PickupMethod pickupMethod,
-                    final DeliveryMethod method,
-                    final PickupPointId pickupPointId,
-                    final PickupPointId deliveryPickupPointId,
-                    final SignatureId signatureId,
-                    final Boolean signatureRequired,
-                    final UserId userId) {
-        this.deliveryId = DeliveryId.generate();
-        this.target = target;
-        this.shipmentId = shipmentId;
-        this.type = type;
-        this.deliverySteps = new ArrayList<>();
-        this.createdAt = LocalDateTime.now();
-        this.deliveryStatus = DeliveryStatus.DEPOT;
-        this.status = DeliveryLifecycleStatus.CREATED;
-        this.originDepartmentId = originDepartmentId;
-        this.destinationDepartmentId = destinationDepartmentId;
-        this.currentDepartmentId = originDepartmentId;
-        this.pickupMethod = pickupMethod;
-        this.method = method;
-        this.pickupPointId = pickupPointId;
-        this.deliveryPickupPointId = deliveryPickupPointId;
-        this.signatureRequired = Boolean.TRUE.equals(signatureRequired);
-        this.deliverySteps.add(DeliveryStep.created(deliveryId, createdAt, signatureId,
-                "", userId));
-    }
-
-    public Delivery(final DeliveryId deliveryId,
-                    final DeliveryTarget target,
-                    final ShipmentId shipmentId,
-                    final DeliveryType type,
-                    final List<DeliveryStep> deliverySteps,
-                    final LocalDateTime createdAt,
-                    final SupplierId supplierId,
-                    final VehicleId vehicleId,
-                    final DeliveryStatus deliveryStatus,
-                    final DeliveryLifecycleStatus status,
-                    final DepartmentId originDepartmentId,
-                    final DepartmentId destinationDepartmentId,
-                    final DepartmentId currentDepartmentId,
-                    final LocalDateTime currentDepartmentAcceptedAt,
-                    final PickupMethod pickupMethod,
-                    final DeliveryMethod method,
-                    final PickupPointId pickupPointId,
-                    final PickupPointId deliveryPickupPointId,
-                    final Boolean signatureRequired,
-                    final String instructions,
-                    final LocalDateTime plannedAt,
-                    final LocalDateTime deliveredAt,
-                    final String token,
-                    final DeliveryId replacedByDeliveryId,
-                    final DeliveryCollection collectedBy,
-                    final Long version) {
-        this.deliveryId = deliveryId;
-        this.target = target;
-        this.shipmentId = shipmentId;
-        this.type = type;
-        this.deliverySteps = new ArrayList<>(deliverySteps);
-        this.createdAt = createdAt;
-        this.supplierId = supplierId;
-        this.vehicleId = vehicleId;
-        this.deliveryStatus = deliveryStatus;
-        this.status = status;
-        this.originDepartmentId = originDepartmentId;
-        this.destinationDepartmentId = destinationDepartmentId;
-        this.currentDepartmentId = currentDepartmentId;
-        this.currentDepartmentAcceptedAt = currentDepartmentAcceptedAt;
-        this.pickupMethod = pickupMethod;
-        this.method = method;
-        this.pickupPointId = pickupPointId;
-        this.deliveryPickupPointId = deliveryPickupPointId;
-        this.signatureRequired = signatureRequired;
-        this.instructions = instructions;
-        this.plannedAt = plannedAt;
-        this.deliveredAt = deliveredAt;
-        this.token = token;
-        this.replacedByDeliveryId = replacedByDeliveryId;
-        this.collectedBy = collectedBy;
-        this.version = version;
-    }
-
-    public static Delivery forPallet(final DeliveryTarget target, final DepartmentId originDepartmentId,
-                                     final DepartmentId destinationDepartmentId, final UserId userId) {
-        if (target.type() != DeliveryTargetType.PALLET) {
-            throw new DeliveryModificationException("Pallet delivery requires pallet target");
-        }
-        return new Delivery(target, null, DeliveryType.OUTBOUND, originDepartmentId, destinationDepartmentId, null,
-                DeliveryMethod.COURIER, null, null, null, false, userId);
-    }
-
-    public static Delivery derivedFrom(final Delivery source, final ShipmentId shipmentId,
-                                       final DeliveryDerivationType derivationType,
-                                       final DepartmentId destinationDepartmentId,
-                                       final Boolean signatureRequired, final UserId userId) {
-        final DeliveryTarget target = DeliveryTarget.shipment(shipmentId);
-        if (derivationType.reversesRoute()) {
-            return new Delivery(target, shipmentId, DeliveryType.OUTBOUND, source.destinationDepartmentId,
-                    Objects.requireNonNullElse(destinationDepartmentId, source.originDepartmentId),
-                    PickupMethod.DEPARTMENT, DeliveryMethod.COURIER, null, null, null, signatureRequired, userId);
-        }
-        return new Delivery(target, shipmentId, DeliveryType.OUTBOUND, source.originDepartmentId,
-                Objects.requireNonNullElse(destinationDepartmentId, source.destinationDepartmentId),
-                source.pickupMethod, source.method, source.pickupPointId,
-                source.deliveryPickupPointId, null, signatureRequired, userId);
-    }
 
     public void assignSupplier(final SupplierId supplierId, final VehicleId vehicleId) {
         if (Objects.equals(this.supplierId, supplierId) && Objects.equals(this.vehicleId, vehicleId)) {
@@ -193,11 +81,11 @@ public class Delivery {
                 && this.supplierId == null
                 && this.target.type() == DeliveryTargetType.SHIPMENT
                 && this.method == DeliveryMethod.COURIER
-                && this.deliveryStatus == DeliveryStatus.DEPOT
+                && this.deliveryStatus == DeliveryStepStatus.AT_DEPARTMENT
                 && this.destinationDepartmentId != null
                 && this.destinationDepartmentId.equals(this.currentDepartmentId)
                 && this.currentDepartmentAcceptedAt != null
-                && lastStepStatus() == DeliveryStatus.DEPOT;
+                && lastStepStatus() == DeliveryStepStatus.AT_DEPARTMENT;
     }
 
     public LocalDateTime getCurrentDepartmentSince() {
@@ -303,7 +191,7 @@ public class Delivery {
         step(stepNumber).changeComment(comment);
     }
 
-    public void correctStepStatus(final int stepNumber, final DeliveryStatus correctedStatus) {
+    public void correctStepStatus(final int stepNumber, final DeliveryStepStatus correctedStatus) {
         ensureCanBeModified();
         final DeliveryStep step = step(stepNumber);
         if (step.hasStatus(correctedStatus)) {
@@ -334,7 +222,7 @@ public class Delivery {
         markAsModified();
     }
 
-    public void recordAttempt(final DeliveryStatus attemptStatus, final UserId userId, final SupplierId supplierId,
+    public void recordAttempt(final DeliveryStepStatus attemptStatus, final UserId userId, final SupplierId supplierId,
                               final DepartmentId departmentId, final VehicleId vehicleId, final String comment,
                               final String token) {
         addStep(DeliveryStep.attempt(deliveryId, attemptStatus, userId, supplierId, departmentId, vehicleId, comment,
@@ -342,14 +230,14 @@ public class Delivery {
     }
 
     public void sendOut(final UserId userId) {
-        if (lastStepStatus() == DeliveryStatus.DELIVERY) {
+        if (lastStepStatus() == DeliveryStepStatus.IN_TRANSIT) {
             return;
         }
         if (this.supplierId == null) {
             throw new DeliveryModificationException("Delivery " + deliveryId.getId()
                     + " cannot be sent out without an assigned courier");
         }
-        addStep(DeliveryStep.attempt(deliveryId, DeliveryStatus.DELIVERY, userId, supplierId, currentDepartmentId,
+        addStep(DeliveryStep.attempt(deliveryId, DeliveryStepStatus.IN_TRANSIT, userId, supplierId, currentDepartmentId,
                 vehicleId, null, null, deliverySteps.size()));
         releaseCollection();
         markAsModified();
@@ -493,7 +381,7 @@ public class Delivery {
         return vehicleId;
     }
 
-    public DeliveryStatus getDeliveryStatus() {
+    public DeliveryStepStatus getDeliveryStatus() {
         return deliveryStatus;
     }
 
@@ -567,9 +455,8 @@ public class Delivery {
         relocateTo(resolveCurrentDepartmentId());
     }
 
-    private DeliveryStatus lastStepStatus() {
-        return this.deliverySteps.isEmpty() ? this.deliveryStatus
-                : this.deliverySteps.getLast().deliveryStatus();
+    private DeliveryStepStatus lastStepStatus() {
+        return this.deliverySteps.isEmpty() ? null : this.deliverySteps.getLast().deliveryStatus();
     }
 
     private DepartmentId resolveCurrentDepartmentId() {
@@ -586,7 +473,7 @@ public class Delivery {
 
     private void markAsCompleted() {
         this.status = DeliveryLifecycleStatus.COMPLETED;
-        this.deliveryStatus = DeliveryStatus.DELIVERED;
+        this.deliveryStatus = DeliveryStepStatus.DELIVERED;
         this.deliveredAt = LocalDateTime.now();
     }
 
@@ -600,8 +487,8 @@ public class Delivery {
         ensureCanBeModified();
         relocateTo(departmentId);
         releaseCollection();
-        if (lastStepStatus() == DeliveryStatus.DELIVERY) {
-            addStep(DeliveryStep.attempt(deliveryId, DeliveryStatus.DEPOT, userId, supplierId, departmentId, vehicleId,
+        if (lastStepStatus() == DeliveryStepStatus.IN_TRANSIT) {
+            addStep(DeliveryStep.attempt(deliveryId, DeliveryStepStatus.AT_DEPARTMENT, userId, supplierId, departmentId, vehicleId,
                     null, null, deliverySteps.size()));
             this.currentDepartmentAcceptedAt = null;
         }
