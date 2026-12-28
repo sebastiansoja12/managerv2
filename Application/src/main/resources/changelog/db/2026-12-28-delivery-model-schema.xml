@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-28-shipping-delivery" author="s-soja">
+        <createTable tableName="shipping_delivery">
+            <column name="id" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_shipping_delivery"/>
+            </column>
+            <column name="target_type" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cancel_reason" type="VARCHAR(32)"/>
+            <column name="origin_department_id" type="BIGINT"/>
+            <column name="origin_method" type="VARCHAR(32)"/>
+            <column name="origin_pickup_point_id" type="UUID"/>
+            <column name="destination_department_id" type="BIGINT"/>
+            <column name="destination_method" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="destination_pickup_point_id" type="UUID"/>
+            <column name="current_department_since" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="supplier_id" type="BIGINT"/>
+            <column name="vehicle_id" type="BIGINT"/>
+            <column name="collected_by_supplier_id" type="BIGINT"/>
+            <column name="collected_by_vehicle_id" type="BIGINT"/>
+            <column name="collected_at" type="TIMESTAMP"/>
+            <column name="collection_released_at" type="TIMESTAMP"/>
+            <column name="signature_required" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="instructions" type="VARCHAR(1000)"/>
+            <column name="planned_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="closed_at" type="TIMESTAMP"/>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="shipping_delivery_step">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_shipping_delivery_step"/>
+            </column>
+            <column name="delivery_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="step_number" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attempt_result" type="VARCHAR(32)"/>
+            <column name="location_type" type="VARCHAR(32)"/>
+            <column name="current_department_id" type="BIGINT"/>
+            <column name="pickup_point_id" type="UUID"/>
+            <column name="occurred_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT"/>
+            <column name="supplier_id" type="BIGINT"/>
+            <column name="vehicle_id" type="BIGINT"/>
+            <column name="comment" type="VARCHAR(1000)"/>
+            <column name="signature_id" type="BIGINT"/>
+            <column name="handover_place" type="VARCHAR(32)"/>
+            <column name="handover_received_by" type="VARCHAR(255)"/>
+            <column name="handover_note" type="VARCHAR(200)"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="shipping_delivery_step" baseColumnNames="delivery_id"
+                                 referencedTableName="shipping_delivery" referencedColumnNames="id"
+                                 constraintName="fk_shipping_delivery_step_delivery" onDelete="CASCADE"/>
+        <addUniqueConstraint tableName="shipping_delivery_step" columnNames="delivery_id, step_number"
+                             constraintName="uk_shipping_delivery_step_number"/>
+        <createIndex tableName="shipping_delivery" indexName="idx_shipping_delivery_target">
+            <column name="target_type"/>
+            <column name="target_id"/>
+        </createIndex>
+        <createIndex tableName="shipping_delivery" indexName="idx_shipping_delivery_origin">
+            <column name="tenant_id"/>
+            <column name="origin_department_id"/>
+        </createIndex>
+        <createIndex tableName="shipping_delivery" indexName="idx_shipping_delivery_destination">
+            <column name="tenant_id"/>
+            <column name="destination_department_id"/>
+        </createIndex>
+        <createIndex tableName="shipping_delivery" indexName="idx_shipping_delivery_collected_by">
+            <column name="tenant_id"/>
+            <column name="collected_by_supplier_id"/>
+            <column name="collection_released_at"/>
+        </createIndex>
+        <createIndex tableName="shipping_delivery" indexName="idx_shipping_delivery_created">
+            <column name="tenant_id"/>
+            <column name="created_at"/>
+        </createIndex>
+        <sql>CREATE UNIQUE INDEX uk_shipping_delivery_active_target
+             ON shipping_delivery (target_type, target_id)
+             WHERE status IN ('CREATED', 'IN_PROGRESS')</sql>
+        <sql>CREATE INDEX idx_shipping_delivery_awaiting_courier_arrival
+             ON shipping_delivery (tenant_id, destination_department_id, current_department_since, id)
+             WHERE supplier_id IS NULL AND status IN ('CREATED', 'IN_PROGRESS') AND target_type = 'SHIPMENT'</sql>
+        <sql>CREATE INDEX idx_shipping_delivery_awaiting_courier_created
+             ON shipping_delivery (tenant_id, destination_department_id, created_at, id)
+             WHERE supplier_id IS NULL AND status IN ('CREATED', 'IN_PROGRESS') AND target_type = 'SHIPMENT'</sql>
+        <sql>CREATE INDEX idx_shipping_delivery_active_supplier
+             ON shipping_delivery (supplier_id)
+             WHERE supplier_id IS NOT NULL AND status IN ('CREATED', 'IN_PROGRESS')</sql>
+    </changeSet>
+    <changeSet id="2026-12-28-delivery-attempt-reference" author="s-soja">
+        <addColumn tableName="delivery_missed_details">
+            <column name="delivery_id" type="VARCHAR(255)"/>
+            <column name="delivery_step_id" type="UUID"/>
+        </addColumn>
+        <addColumn tableName="reject_reason">
+            <column name="delivery_id" type="VARCHAR(255)"/>
+            <column name="delivery_step_id" type="UUID"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="2026-12-28-delivery-recipient" author="s-soja">
+        <createTable tableName="delivery_recipient">
+            <column name="delivery_id" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_delivery_recipient"/>
+            </column>
+            <column name="first_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="street" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="postal_code" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="city" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="country_code" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="telephone" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="delivery_recipient" baseColumnNames="delivery_id"
+                                 referencedTableName="shipping_delivery" referencedColumnNames="id"
+                                 constraintName="fk_delivery_recipient_delivery" onDelete="CASCADE"/>
+    </changeSet>
+    <changeSet id="2026-12-28-delivery-relation" author="s-soja">
+        <createTable tableName="delivery_relation">
+            <column name="from_delivery_id" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_delivery_relation"/>
+            </column>
+            <column name="to_delivery_id" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_delivery_relation"/>
+            </column>
+            <column name="reason" type="VARCHAR(32)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_delivery_relation"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="delivery_relation" baseColumnNames="from_delivery_id"
+                                 referencedTableName="shipping_delivery" referencedColumnNames="id"
+                                 constraintName="fk_delivery_relation_from" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="delivery_relation" baseColumnNames="to_delivery_id"
+                                 referencedTableName="shipping_delivery" referencedColumnNames="id"
+                                 constraintName="fk_delivery_relation_to" onDelete="CASCADE"/>
+        <createIndex tableName="delivery_relation" indexName="idx_delivery_relation_to">
+            <column name="to_delivery_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="2026-12-29-shipping-delivery-history" author="s-soja">
+        <createTable tableName="shipping_delivery_history">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_shipping_delivery_history"/>
+            </column>
+            <column name="delivery_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_type" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="occurred_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT"/>
+            <column name="status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_step_status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attempt_result" type="VARCHAR(32)"/>
+            <column name="origin_department_id" type="BIGINT"/>
+            <column name="destination_department_id" type="BIGINT"/>
+            <column name="origin_method" type="VARCHAR(32)"/>
+            <column name="destination_method" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="origin_pickup_point_id" type="UUID"/>
+            <column name="destination_pickup_point_id" type="UUID"/>
+            <column name="supplier_id" type="BIGINT"/>
+            <column name="vehicle_id" type="BIGINT"/>
+            <column name="signature_required" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="instructions" type="VARCHAR(1000)"/>
+            <column name="planned_at" type="TIMESTAMP"/>
+            <column name="step_count" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="collected_by_supplier_id" type="BIGINT"/>
+            <column name="collected_by_vehicle_id" type="BIGINT"/>
+            <column name="collected_at" type="TIMESTAMP"/>
+            <column name="collection_released_at" type="TIMESTAMP"/>
+            <column name="tenant_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="shipping_delivery_history" indexName="idx_shipping_delivery_history_delivery">
+            <column name="delivery_id"/>
+            <column name="occurred_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="2026-12-29-shipping-delivery-read-model" author="s-soja">
+        <createTable tableName="shipping_delivery_rd">
+            <column name="id" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_shipping_delivery_rd"/>
+            </column>
+            <column name="shipment_id" type="BIGINT"/>
+            <column name="target_type" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_step_status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attempt_result" type="VARCHAR(32)"/>
+            <column name="origin_department_id" type="BIGINT"/>
+            <column name="destination_department_id" type="BIGINT"/>
+            <column name="current_department_id" type="BIGINT"/>
+            <column name="destination_method" type="VARCHAR(32)"/>
+            <column name="step_count" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="closed_at" type="TIMESTAMP"/>
+            <column name="supplier_id" type="BIGINT"/>
+            <column name="last_event_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="shipping_delivery_rd" indexName="idx_shipping_delivery_rd_created">
+            <column name="tenant_id"/>
+            <column name="created_at"/>
+        </createIndex>
+        <createIndex tableName="shipping_delivery_rd" indexName="idx_shipping_delivery_rd_current_department">
+            <column name="tenant_id"/>
+            <column name="current_department_id"/>
+            <column name="last_step_status"/>
+        </createIndex>
+        <createIndex tableName="shipping_delivery_rd" indexName="idx_shipping_delivery_rd_courier_work">
+            <column name="tenant_id"/>
+            <column name="current_department_id"/>
+            <column name="supplier_id"/>
+        </createIndex>
+        <sql>CREATE INDEX idx_shipping_delivery_rd_missing_destination
+             ON shipping_delivery_rd (tenant_id, created_at)
+             WHERE target_type = 'SHIPMENT' AND destination_department_id IS NULL</sql>
+    </changeSet>
+</databaseChangeLog>
