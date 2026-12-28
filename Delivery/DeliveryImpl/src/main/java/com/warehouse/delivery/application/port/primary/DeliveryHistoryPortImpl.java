@@ -31,10 +31,10 @@ public class DeliveryHistoryPortImpl implements DeliveryHistoryPort {
     @Transactional
     public void record(final DeliveryChanged event) {
         final DeliveryHistoryEventType eventType = switch (event) {
-            case final DeliveryCreated ignored -> DeliveryHistoryEventType.CREATED;
-            case final DeliveryAttemptRecorded ignored -> DeliveryHistoryEventType.ATTEMPT_RECORDED;
-            case final DeliveryCompleted ignored -> DeliveryHistoryEventType.COMPLETED;
-            case final DeliveryCanceled ignored -> DeliveryHistoryEventType.CANCELED;
+            case final DeliveryCreated created -> DeliveryHistoryEventType.CREATED;
+            case final DeliveryAttemptRecorded attemptRecorded -> DeliveryHistoryEventType.ATTEMPT_RECORDED;
+            case final DeliveryCompleted completed -> DeliveryHistoryEventType.COMPLETED;
+            case final DeliveryCanceled canceled -> DeliveryHistoryEventType.CANCELED;
             default -> DeliveryHistoryEventType.MODIFIED;
         };
         this.deliveryHistoryRepository.save(eventType, event.getSnapshot(),
