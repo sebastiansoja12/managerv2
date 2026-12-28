@@ -64,11 +64,6 @@
         </dependency>
         <dependency>
             <groupId>com.warehouse</groupId>
-            <artifactId>DeliveryImpl</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.warehouse</groupId>
             <artifactId>DocumentStorageImpl</artifactId>
             <version>${project.version}</version>
         </dependency>
