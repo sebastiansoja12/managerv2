@@ -1,46 +1,18 @@
 package com.warehouse.delivery.domain.vo;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.Objects;
 
-import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
-import com.warehouse.commonassets.identificator.DeliveryId;
-import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.delivery.domain.enumeration.*;
+import com.warehouse.delivery.domain.model.Delivery;
 
-public record DeliveryReadModelSnapshot(DeliveryId deliveryId,
-                                        ShipmentId shipmentId,
-                                        DeliveryTargetType targetType,
-                                        String targetId,
-                                        DeliveryType type,
-                                        DeliveryStepStatus deliveryStatus,
-                                        DeliveryLifecycleStatus status,
-                                        DepartmentId originDepartmentId,
-                                        DepartmentId destinationDepartmentId,
-                                        DepartmentId currentDepartmentId,
-                                        DeliveryMethod method,
-                                        int stepCount,
-                                        LocalDateTime createdAt,
-                                        LocalDateTime deliveredAt,
-                                        SupplierId supplierId,
-                                        DeliveryStepStatus lastStepStatus,
-                                        DeliveryStepOutcome lastStepOutcome,
-                                        Instant occurredAt) {
+public record DeliveryReadModelSnapshot(DeliverySnapshot delivery, Instant occurredAt) {
 
     public DeliveryReadModelSnapshot {
-        Objects.requireNonNull(deliveryId, "Delivery ID cannot be null");
+        Objects.requireNonNull(delivery, "Delivery cannot be null");
         Objects.requireNonNull(occurredAt, "Delivery read model occurrence time cannot be null");
     }
 
-    public DeliveryReadModelSnapshot(final DeliverySnapshot delivery, final Instant occurredAt) {
-        this(delivery.deliveryId(), delivery.shipmentId(), delivery.target().type(), delivery.target().id(),
-                delivery.type(), delivery.deliveryStatus(), delivery.status(), delivery.originDepartmentId(),
-                delivery.destinationDepartmentId(), delivery.currentDepartmentId(), delivery.method(),
-                delivery.deliverySteps().size(), delivery.createdAt(), delivery.deliveredAt(), delivery.supplierId(),
-                delivery.deliverySteps().isEmpty() ? null : delivery.deliverySteps().getLast().deliveryStatus(),
-                delivery.deliverySteps().isEmpty() ? null : delivery.deliverySteps().getLast().outcome(), occurredAt);
+    public DeliveryStepSnapshot lastStep() {
+        return delivery.steps().getLast();
     }
 }

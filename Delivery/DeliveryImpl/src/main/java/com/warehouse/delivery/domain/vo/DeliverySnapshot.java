@@ -3,40 +3,27 @@ package com.warehouse.delivery.domain.vo;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
-import com.warehouse.commonassets.identificator.*;
-import com.warehouse.delivery.domain.enumeration.*;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
+import com.warehouse.commonassets.identificator.DeliveryId;
+import com.warehouse.commonassets.identificator.DepartmentId;
 
 public record DeliverySnapshot(DeliveryId deliveryId,
                                DeliveryTarget target,
-                               ShipmentId shipmentId,
-                               DeliveryType type,
-                               LocalDateTime createdAt,
-                               SupplierId supplierId,
-                               VehicleId vehicleId,
-                               DeliveryStepStatus deliveryStatus,
-                               DeliveryLifecycleStatus status,
-                               DepartmentId originDepartmentId,
-                               DepartmentId destinationDepartmentId,
+                               DeliveryStatus status,
+                               DeliveryCancelReason cancelReason,
+                               DeliveryOrigin origin,
+                               DeliveryDestination destination,
+                               DeliveryCarrier carrier,
+                               DeliveryCollection collectedBy,
                                DepartmentId currentDepartmentId,
-                               PickupMethod pickupMethod,
-                               DeliveryMethod method,
-                               PickupPointId pickupPointId,
-                               PickupPointId deliveryPickupPointId,
-                               Boolean signatureRequired,
-                               String instructions,
-                               LocalDateTime plannedAt,
-                               LocalDateTime deliveredAt,
-                               String token,
-                               List<DeliveryStepSnapshot> deliverySteps,
-                               DeliveryCollection collectedBy) {
+                               LocalDateTime acceptedAt,
+                               DeliveryConditions conditions,
+                               LocalDateTime createdAt,
+                               LocalDateTime closedAt,
+                               List<DeliveryStepSnapshot> steps) {
 
     public DeliverySnapshot {
-        deliverySteps = List.copyOf(deliverySteps);
-    }
-
-    public boolean describesCurrentShipmentDelivery() {
-        return target.type() == DeliveryTargetType.SHIPMENT && type == DeliveryType.OUTBOUND
-                && status != DeliveryLifecycleStatus.CANCELED;
+        steps = List.copyOf(steps);
     }
 }

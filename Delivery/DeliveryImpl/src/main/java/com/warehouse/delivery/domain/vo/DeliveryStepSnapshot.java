@@ -1,27 +1,31 @@
 package com.warehouse.delivery.domain.vo;
 
-import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
-import com.warehouse.commonassets.identificator.*;
-import com.warehouse.delivery.domain.enumeration.DeliveryCommentCode;
-import com.warehouse.delivery.domain.enumeration.DeliveryStepOutcome;
-
 import java.time.LocalDateTime;
 
+import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
+import com.warehouse.commonassets.identificator.DeliveryStepId;
+import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.commonassets.identificator.UserId;
 
 public record DeliveryStepSnapshot(DeliveryStepId id,
-                                   DeliveryId deliveryId,
                                    int stepNumber,
-                                   LocalDateTime attemptedAt,
-                                   DeliveryStepOutcome outcome,
-                                   DeliveryStepStatus deliveryStatus,
-                                   SignatureId signatureId,
+                                   DeliveryStepStatus status,
+                                   DeliveryLocation location,
+                                   DeliveryAttemptResult attemptResult,
+                                   LocalDateTime occurredAt,
                                    UserId userId,
-                                   SupplierId supplierId,
-                                   DepartmentId departmentId,
-                                   VehicleId vehicleId,
+                                   DeliveryCarrier carrier,
                                    String comment,
-                                   DeliveryCommentCode commentCode,
-                                   String failureReason,
-                                   String token,
+                                   SignatureId signatureId,
                                    HandoverReceipt handoverReceipt) {
+
+    public DeliveryStepSnapshot {
+        if ((status == DeliveryStepStatus.ATTEMPT_FAILED) != (attemptResult != null)) {
+            throw new IllegalArgumentException("Attempt result does not match step status " + status);
+        }
+        if (location == null && status != DeliveryStepStatus.UNKNOWN) {
+            throw new IllegalArgumentException("Location is required for step status " + status);
+        }
+    }
 }
