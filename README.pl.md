@@ -82,7 +82,7 @@ Moduły biznesowe są zbudowane według architektury heksagonalnej (porty i adap
 `Application` to modularny monolit; `ReturningTrackManager`, `RouteTrackerFlow`, `PalletHandlingManager` i
 `DeliveryProtection` działają jako osobne serwisy. Lista wszystkich modułów jest w [docs/modules.md](docs/modules.md).
 
-Zasady: `AGENTS.md`. Granice sprawdza `ArchitectureTest`.
+Zasady: `CLAUDE.md`. Granice sprawdza `ArchitectureTest`.
 
 ## Zdarzenia domenowe i integracyjne
 
@@ -168,6 +168,6 @@ Szczegółowa dokumentacja jest po angielsku:
 - [Serwer MCP](docs/mcp-server.md): klucze MCP, polityki dostępu i lista narzędzi
 - [Impersonacja](docs/impersonation.md): sesje właściciela platformy za zgodą tenanta
 - [Śledzenie InPost](docs/inpost-global-tracking.md)
-- [`AGENTS.md`](AGENTS.md): zasady kodu i architektury
+- [`CLAUDE.md`](CLAUDE.md): zasady kodu i architektury
 - [`CHANGELOG.md`](CHANGELOG.md): informacje o wydaniach
 - `Writerside`: źródła dokumentacji Writerside

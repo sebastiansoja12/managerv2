@@ -83,7 +83,7 @@ Die Fachmodule folgen der hexagonalen Architektur (Ports und Adapter). Beispiel:
 `Application` ist ein modularer Monolith; `ReturningTrackManager`, `RouteTrackerFlow`, `PalletHandlingManager` und
 `DeliveryProtection` laufen als eigene Dienste. Alle Module sind in [docs/modules.md](docs/modules.md) aufgeführt.
 
-Regeln: `AGENTS.md`. `ArchitectureTest` prüft die Grenzen.
+Regeln: `CLAUDE.md`. `ArchitectureTest` prüft die Grenzen.
 
 ## Domänen- und Integrationsereignisse
 
@@ -172,6 +172,6 @@ Die ausführliche Dokumentation ist auf Englisch:
 - [MCP-Server](docs/mcp-server.md): MCP-Schlüssel, Zugriffsrichtlinien und Liste der Werkzeuge
 - [Impersonation](docs/impersonation.md): Sitzungen des Plattformbetreibers mit Zustimmung des Betreibers
 - [InPost-Sendungsverfolgung](docs/inpost-global-tracking.md)
-- [`AGENTS.md`](AGENTS.md): Regeln für Code und Architektur
+- [`CLAUDE.md`](CLAUDE.md): Regeln für Code und Architektur
 - [`CHANGELOG.md`](CHANGELOG.md): Versionshinweise
 - `Writerside`: Quellen der Writerside-Dokumentation

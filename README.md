@@ -83,7 +83,7 @@ Business modules follow the hexagonal architecture (ports and adapters). Example
 `Application` is a modular monolith; `ReturningTrackManager`, `RouteTrackerFlow`, `PalletHandlingManager` and
 `DeliveryProtection` run as separate services. All modules are listed in [docs/modules.md](docs/modules.md).
 
-Rules: `AGENTS.md`. `ArchitectureTest` checks the boundaries.
+Rules: `CLAUDE.md`. `ArchitectureTest` checks the boundaries.
 
 ## Domain Events and Integration Events
 
@@ -167,6 +167,6 @@ The API is available at `http://localhost:8080/v1/api` and Swagger UI at
 - [MCP server](docs/mcp-server.md): MCP keys, access policies and the list of tools
 - [Impersonation](docs/impersonation.md): platform owner sessions with the tenant's consent
 - [InPost tracking](docs/inpost-global-tracking.md)
-- [`AGENTS.md`](AGENTS.md): coding and architecture rules
+- [`CLAUDE.md`](CLAUDE.md): coding and architecture rules
 - [`CHANGELOG.md`](CHANGELOG.md): release notes
 - `Writerside`: Writerside documentation sources
