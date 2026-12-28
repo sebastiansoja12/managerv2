@@ -15,7 +15,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity(name = "delivery.DeliveryReadEntity")
-@Table(name = "shipping_delivery_rd")
+@Table(name = "deliveries_rd")
 public class DeliveryReadEntity extends BelongsToTenant {
 
     @EmbeddedId

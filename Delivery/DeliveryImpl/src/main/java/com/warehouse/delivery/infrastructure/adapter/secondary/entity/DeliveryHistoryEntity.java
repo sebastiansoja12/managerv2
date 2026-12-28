@@ -20,7 +20,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity(name = "delivery.DeliveryHistoryEntity")
-@Table(name = "shipping_delivery_history")
+@Table(name = "deliveries_history")
 public class DeliveryHistoryEntity extends BelongsToTenant {
 
     @Id

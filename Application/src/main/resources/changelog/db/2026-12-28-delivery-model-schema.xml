@@ -3,9 +3,9 @@
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <changeSet id="2026-12-28-shipping-delivery" author="s-soja">
-        <createTable tableName="shipping_delivery">
+        <createTable tableName="deliveries">
             <column name="id" type="VARCHAR(255)">
-                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_shipping_delivery"/>
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_deliveries"/>
             </column>
             <column name="target_type" type="VARCHAR(32)">
                 <constraints nullable="false"/>
@@ -50,9 +50,9 @@
                 <constraints nullable="false"/>
             </column>
         </createTable>
-        <createTable tableName="shipping_delivery_step">
+        <createTable tableName="delivery_steps">
             <column name="id" type="UUID">
-                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_shipping_delivery_step"/>
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_delivery_steps"/>
             </column>
             <column name="delivery_id" type="VARCHAR(255)">
                 <constraints nullable="false"/>
@@ -79,43 +79,43 @@
             <column name="handover_received_by" type="VARCHAR(255)"/>
             <column name="handover_note" type="VARCHAR(200)"/>
         </createTable>
-        <addForeignKeyConstraint baseTableName="shipping_delivery_step" baseColumnNames="delivery_id"
-                                 referencedTableName="shipping_delivery" referencedColumnNames="id"
-                                 constraintName="fk_shipping_delivery_step_delivery" onDelete="CASCADE"/>
-        <addUniqueConstraint tableName="shipping_delivery_step" columnNames="delivery_id, step_number"
-                             constraintName="uk_shipping_delivery_step_number"/>
-        <createIndex tableName="shipping_delivery" indexName="idx_shipping_delivery_target">
+        <addForeignKeyConstraint baseTableName="delivery_steps" baseColumnNames="delivery_id"
+                                 referencedTableName="deliveries" referencedColumnNames="id"
+                                 constraintName="fk_delivery_steps_delivery" onDelete="CASCADE"/>
+        <addUniqueConstraint tableName="delivery_steps" columnNames="delivery_id, step_number"
+                             constraintName="uk_delivery_steps_number"/>
+        <createIndex tableName="deliveries" indexName="idx_deliveries_target">
             <column name="target_type"/>
             <column name="target_id"/>
         </createIndex>
-        <createIndex tableName="shipping_delivery" indexName="idx_shipping_delivery_origin">
+        <createIndex tableName="deliveries" indexName="idx_deliveries_origin">
             <column name="tenant_id"/>
             <column name="origin_department_id"/>
         </createIndex>
-        <createIndex tableName="shipping_delivery" indexName="idx_shipping_delivery_destination">
+        <createIndex tableName="deliveries" indexName="idx_deliveries_destination">
             <column name="tenant_id"/>
             <column name="destination_department_id"/>
         </createIndex>
-        <createIndex tableName="shipping_delivery" indexName="idx_shipping_delivery_collected_by">
+        <createIndex tableName="deliveries" indexName="idx_deliveries_collected_by">
             <column name="tenant_id"/>
             <column name="collected_by_supplier_id"/>
             <column name="collection_released_at"/>
         </createIndex>
-        <createIndex tableName="shipping_delivery" indexName="idx_shipping_delivery_created">
+        <createIndex tableName="deliveries" indexName="idx_deliveries_created">
             <column name="tenant_id"/>
             <column name="created_at"/>
         </createIndex>
-        <sql>CREATE UNIQUE INDEX uk_shipping_delivery_active_target
-             ON shipping_delivery (target_type, target_id)
+        <sql>CREATE UNIQUE INDEX uk_deliveries_active_target
+             ON deliveries (target_type, target_id)
              WHERE status IN ('CREATED', 'IN_PROGRESS')</sql>
-        <sql>CREATE INDEX idx_shipping_delivery_awaiting_courier_arrival
-             ON shipping_delivery (tenant_id, destination_department_id, current_department_since, id)
+        <sql>CREATE INDEX idx_deliveries_awaiting_courier_arrival
+             ON deliveries (tenant_id, destination_department_id, current_department_since, id)
              WHERE supplier_id IS NULL AND status IN ('CREATED', 'IN_PROGRESS') AND target_type = 'SHIPMENT'</sql>
-        <sql>CREATE INDEX idx_shipping_delivery_awaiting_courier_created
-             ON shipping_delivery (tenant_id, destination_department_id, created_at, id)
+        <sql>CREATE INDEX idx_deliveries_awaiting_courier_created
+             ON deliveries (tenant_id, destination_department_id, created_at, id)
              WHERE supplier_id IS NULL AND status IN ('CREATED', 'IN_PROGRESS') AND target_type = 'SHIPMENT'</sql>
-        <sql>CREATE INDEX idx_shipping_delivery_active_supplier
-             ON shipping_delivery (supplier_id)
+        <sql>CREATE INDEX idx_deliveries_active_supplier
+             ON deliveries (supplier_id)
              WHERE supplier_id IS NOT NULL AND status IN ('CREATED', 'IN_PROGRESS')</sql>
     </changeSet>
     <changeSet id="2026-12-28-delivery-attempt-reference" author="s-soja">
@@ -162,7 +162,7 @@
             </column>
         </createTable>
         <addForeignKeyConstraint baseTableName="delivery_recipient" baseColumnNames="delivery_id"
-                                 referencedTableName="shipping_delivery" referencedColumnNames="id"
+                                 referencedTableName="deliveries" referencedColumnNames="id"
                                  constraintName="fk_delivery_recipient_delivery" onDelete="CASCADE"/>
     </changeSet>
     <changeSet id="2026-12-28-delivery-relation" author="s-soja">
@@ -184,19 +184,19 @@
             </column>
         </createTable>
         <addForeignKeyConstraint baseTableName="delivery_relation" baseColumnNames="from_delivery_id"
-                                 referencedTableName="shipping_delivery" referencedColumnNames="id"
+                                 referencedTableName="deliveries" referencedColumnNames="id"
                                  constraintName="fk_delivery_relation_from" onDelete="CASCADE"/>
         <addForeignKeyConstraint baseTableName="delivery_relation" baseColumnNames="to_delivery_id"
-                                 referencedTableName="shipping_delivery" referencedColumnNames="id"
+                                 referencedTableName="deliveries" referencedColumnNames="id"
                                  constraintName="fk_delivery_relation_to" onDelete="CASCADE"/>
         <createIndex tableName="delivery_relation" indexName="idx_delivery_relation_to">
             <column name="to_delivery_id"/>
         </createIndex>
     </changeSet>
     <changeSet id="2026-12-29-shipping-delivery-history" author="s-soja">
-        <createTable tableName="shipping_delivery_history">
+        <createTable tableName="deliveries_history">
             <column name="id" type="UUID">
-                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_shipping_delivery_history"/>
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_deliveries_history"/>
             </column>
             <column name="delivery_id" type="VARCHAR(255)">
                 <constraints nullable="false"/>
@@ -241,15 +241,15 @@
                 <constraints nullable="false"/>
             </column>
         </createTable>
-        <createIndex tableName="shipping_delivery_history" indexName="idx_shipping_delivery_history_delivery">
+        <createIndex tableName="deliveries_history" indexName="idx_deliveries_history_delivery">
             <column name="delivery_id"/>
             <column name="occurred_at"/>
         </createIndex>
     </changeSet>
     <changeSet id="2026-12-29-shipping-delivery-read-model" author="s-soja">
-        <createTable tableName="shipping_delivery_rd">
+        <createTable tableName="deliveries_rd">
             <column name="id" type="VARCHAR(255)">
-                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_shipping_delivery_rd"/>
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_deliveries_rd"/>
             </column>
             <column name="shipment_id" type="BIGINT"/>
             <column name="target_type" type="VARCHAR(32)">
@@ -284,22 +284,22 @@
                 <constraints nullable="false"/>
             </column>
         </createTable>
-        <createIndex tableName="shipping_delivery_rd" indexName="idx_shipping_delivery_rd_created">
+        <createIndex tableName="deliveries_rd" indexName="idx_deliveries_rd_created">
             <column name="tenant_id"/>
             <column name="created_at"/>
         </createIndex>
-        <createIndex tableName="shipping_delivery_rd" indexName="idx_shipping_delivery_rd_current_department">
+        <createIndex tableName="deliveries_rd" indexName="idx_deliveries_rd_current_department">
             <column name="tenant_id"/>
             <column name="current_department_id"/>
             <column name="last_step_status"/>
         </createIndex>
-        <createIndex tableName="shipping_delivery_rd" indexName="idx_shipping_delivery_rd_courier_work">
+        <createIndex tableName="deliveries_rd" indexName="idx_deliveries_rd_courier_work">
             <column name="tenant_id"/>
             <column name="current_department_id"/>
             <column name="supplier_id"/>
         </createIndex>
-        <sql>CREATE INDEX idx_shipping_delivery_rd_missing_destination
-             ON shipping_delivery_rd (tenant_id, created_at)
+        <sql>CREATE INDEX idx_deliveries_rd_missing_destination
+             ON deliveries_rd (tenant_id, created_at)
              WHERE target_type = 'SHIPMENT' AND destination_department_id IS NULL</sql>
     </changeSet>
 </databaseChangeLog>

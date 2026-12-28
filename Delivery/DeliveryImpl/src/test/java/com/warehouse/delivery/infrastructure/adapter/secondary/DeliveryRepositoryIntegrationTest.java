@@ -171,9 +171,9 @@ class DeliveryRepositoryIntegrationTest {
 
     @BeforeEach
     void cleanDeliveries() {
-        jdbcTemplate.update("DELETE FROM shipping_delivery_history");
-        jdbcTemplate.update("DELETE FROM shipping_delivery_rd");
-        jdbcTemplate.update("DELETE FROM shipping_delivery");
+        jdbcTemplate.update("DELETE FROM deliveries_history");
+        jdbcTemplate.update("DELETE FROM deliveries_rd");
+        jdbcTemplate.update("DELETE FROM deliveries");
         jdbcTemplate.update("DELETE FROM department_assignment_run");
     }
 
@@ -432,7 +432,7 @@ class DeliveryRepositoryIntegrationTest {
                 .map(id -> create(DeliveryTarget.shipment(new ShipmentId(id)))).toList();
         final DeliveryId pallet = create(PALLET);
         inTransaction(() -> deliveryPort.notifyCanceled(shipments.getFirst(), DeliveryCancelReason.MANUAL));
-        jdbcTemplate.update("UPDATE shipping_delivery_rd SET created_at = '2026-12-28 08:00:00'");
+        jdbcTemplate.update("UPDATE deliveries_rd SET created_at = '2026-12-28 08:00:00'");
 
         assertThat(search(filter(null, DeliveryTargetType.PALLET, false), 0, 10).items())
                 .extracting(DeliveryReadItem::deliveryId).containsExactly(pallet);

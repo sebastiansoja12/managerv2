@@ -17,7 +17,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 @Entity(name = "delivery.DeliveryStepEntity")
-@Table(name = "shipping_delivery_step")
+@Table(name = "delivery_steps")
 public class DeliveryStepEntity {
 
     @EmbeddedId
