@@ -1,14 +1,11 @@
 package com.warehouse.commonassets.enumeration.delivery;
 
 public enum DeliveryStepStatus {
-    AT_DEPARTMENT,
-    AT_CLIENT,
-    IN_TRANSIT,
-    AT_SENDER,
-    LOST,
-    UNKNOWN,
+    CREATED,
+    COLLECTED,
+    ACCEPTED,
+    OUT_FOR_DELIVERY,
+    ATTEMPT_FAILED,
     DELIVERED,
-    REJECTED,
-    RETURNED,
-    UNAVAILABLE
+    UNKNOWN
 }
