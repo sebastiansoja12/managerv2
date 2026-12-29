@@ -14,6 +14,8 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.delivery.api.event.DeliveryTargetCollectedIntegrationEvent;
+import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
 import com.warehouse.logisticsdelivery.api.dto.CollectShipmentDeliveryRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptRequestDto;
@@ -22,6 +24,9 @@ import com.warehouse.logisticsdelivery.api.dto.DeliveryTargetDto;
 import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryDto;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 
+import org.springframework.transaction.support.TransactionOperations;
+
+import java.time.Instant;
 import java.util.Optional;
 
 public class DeliveryServiceAdapter implements DeliveryServicePort {
@@ -30,10 +35,18 @@ public class DeliveryServiceAdapter implements DeliveryServicePort {
 
     private final ShipmentLogisticsApiService shipmentLogisticsApiService;
 
+    private final IntegrationEventPublisher integrationEventPublisher;
+
+    private final TransactionOperations transactionOperations;
+
     public DeliveryServiceAdapter(final DeliveryApiService deliveryApiService,
-                                  final ShipmentLogisticsApiService shipmentLogisticsApiService) {
+                                  final ShipmentLogisticsApiService shipmentLogisticsApiService,
+                                  final IntegrationEventPublisher integrationEventPublisher,
+                                  final TransactionOperations transactionOperations) {
         this.deliveryApiService = deliveryApiService;
         this.shipmentLogisticsApiService = shipmentLogisticsApiService;
+        this.integrationEventPublisher = integrationEventPublisher;
+        this.transactionOperations = transactionOperations;
     }
 
     @Override
@@ -72,6 +85,15 @@ public class DeliveryServiceAdapter implements DeliveryServicePort {
 
     @Override
     public void collectShipmentDelivery(final CollectShipmentDeliveryRequest collectShipmentDeliveryRequest) {
+        final DeliveryTargetCollectedIntegrationEvent collectionRequest =
+                new DeliveryTargetCollectedIntegrationEvent(
+                        new com.warehouse.delivery.api.dto.DeliveryTargetDto(
+                                com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType.SHIPMENT,
+                                collectShipmentDeliveryRequest.shipmentId().getValue().toString()),
+                        collectShipmentDeliveryRequest.supplierId(), collectShipmentDeliveryRequest.vehicleId(),
+                        Instant.now());
+        this.transactionOperations.executeWithoutResult(
+                status -> this.integrationEventPublisher.publish(collectionRequest));
         this.deliveryApiService.collectShipmentDelivery(new CollectShipmentDeliveryRequestDto(
                 collectShipmentDeliveryRequest.shipmentId(),
                 collectShipmentDeliveryRequest.supplierId(),

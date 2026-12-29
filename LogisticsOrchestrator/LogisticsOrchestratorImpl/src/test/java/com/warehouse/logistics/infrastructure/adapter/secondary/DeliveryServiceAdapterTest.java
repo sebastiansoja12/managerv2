@@ -13,6 +13,10 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.commonassets.identificator.VehicleId;
+import com.warehouse.delivery.api.event.DeliveryTargetCollectedIntegrationEvent;
+import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
+import com.warehouse.logistics.application.port.secondary.CollectShipmentDeliveryRequest;
 import com.warehouse.logisticsdelivery.api.DeliveryApiService;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptRequestDto;
 import com.warehouse.logisticsdelivery.api.dto.DeliveryAttemptResultDto;
@@ -21,11 +25,16 @@ import com.warehouse.logisticsdelivery.api.dto.ShipmentDeliveryDto;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.transaction.support.TransactionOperations;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -34,6 +43,8 @@ import static org.mockito.Mockito.when;
 class DeliveryServiceAdapterTest {
 
     private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("TRK-001");
+
+    private final List<IntegrationEvent> published = new ArrayList<>();
 
     @Test
     void shouldFindCourierAssignedToActiveDelivery() {
@@ -44,7 +55,7 @@ class DeliveryServiceAdapterTest {
                 new ShipmentDeliveryDto(new DeliveryId("delivery-1"), new ShipmentId(10L), null, null, null,
                         new SupplierId(3L))));
 
-        assertThat(new DeliveryServiceAdapter(deliveryApiService, shipmentApiService)
+        assertThat(adapter(deliveryApiService, shipmentApiService)
                 .findAssignedCourier(TRACKING_NUMBER)).contains(new SupplierId(3L));
     }
 
@@ -54,7 +65,7 @@ class DeliveryServiceAdapterTest {
         final ShipmentLogisticsApiService shipmentApiService = mock(ShipmentLogisticsApiService.class);
         when(shipmentApiService.findShipmentId(TRACKING_NUMBER)).thenReturn(Optional.empty());
 
-        assertThat(new DeliveryServiceAdapter(deliveryApiService, shipmentApiService)
+        assertThat(adapter(deliveryApiService, shipmentApiService)
                 .findAssignedCourier(TRACKING_NUMBER)).isEmpty();
         verifyNoInteractions(deliveryApiService);
     }
@@ -66,14 +77,14 @@ class DeliveryServiceAdapterTest {
         when(shipmentApiService.findShipmentId(TRACKING_NUMBER)).thenReturn(Optional.of(new ShipmentId(10L)));
         when(deliveryApiService.findActiveShipmentDelivery(new ShipmentId(10L))).thenReturn(Optional.empty());
 
-        assertThat(new DeliveryServiceAdapter(deliveryApiService, shipmentApiService)
+        assertThat(adapter(deliveryApiService, shipmentApiService)
                 .findAssignedCourier(TRACKING_NUMBER)).isEmpty();
     }
 
     @Test
     void shouldRecordReturnAttemptThroughDeliveryApi() {
         final DeliveryApiService deliveryApiService = mock(DeliveryApiService.class);
-        final DeliveryServiceAdapter adapter = new DeliveryServiceAdapter(deliveryApiService,
+        final DeliveryServiceAdapter adapter = adapter(deliveryApiService,
                 mock(ShipmentLogisticsApiService.class));
         final DeliveryTargetDto target = new DeliveryTargetDto(DeliveryTargetDto.TargetType.SHIPMENT, "10");
         when(deliveryApiService.recordAttempt(any())).thenReturn(
@@ -99,5 +110,29 @@ class DeliveryServiceAdapterTest {
         assertThat(response.getUpdateStatus()).isEqualTo(UpdateStatus.OK);
         assertThat(response.getDeliverySaveStatus()).isEqualTo(DeliverySaveStatus.SAVED);
         assertThat(response.getTarget()).isEqualTo(DeliveryTarget.shipment(new ShipmentId(10L)));
+    }
+
+    @Test
+    void shouldRequestCollectionEvenWhenPreviousDeliveryRefusesIt() {
+        final DeliveryApiService deliveryApiService = mock(DeliveryApiService.class);
+        doThrow(new IllegalStateException("Delivery cannot be modified"))
+                .when(deliveryApiService).collectShipmentDelivery(any());
+        final DeliveryServiceAdapter adapter = adapter(deliveryApiService, mock(ShipmentLogisticsApiService.class));
+
+        assertThatThrownBy(() -> adapter.collectShipmentDelivery(new CollectShipmentDeliveryRequest(
+                new ShipmentId(10L), new SupplierId(3L), new VehicleId(4L)))).isInstanceOf(IllegalStateException.class);
+
+        assertThat(this.published).hasSize(1).first()
+                .isInstanceOfSatisfying(DeliveryTargetCollectedIntegrationEvent.class, request -> {
+                    assertThat(request.target().id()).isEqualTo("10");
+                    assertThat(request.supplierId()).isEqualTo(new SupplierId(3L));
+                    assertThat(request.vehicleId()).isEqualTo(new VehicleId(4L));
+                });
+    }
+
+    private DeliveryServiceAdapter adapter(final DeliveryApiService deliveryApiService,
+                                           final ShipmentLogisticsApiService shipmentApiService) {
+        return new DeliveryServiceAdapter(deliveryApiService, shipmentApiService, this.published::add,
+                TransactionOperations.withoutTransaction());
     }
 }
