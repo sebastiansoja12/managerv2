@@ -6,7 +6,6 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.delivery.domain.enumeration.DeliveryFailure;
 import com.warehouse.delivery.domain.enumeration.DeliveryMethod;
-import com.warehouse.delivery.domain.enumeration.DeliveryTargetType;
 import com.warehouse.delivery.domain.exception.DeliveryModificationException;
 import com.warehouse.delivery.domain.exception.DeliveryStepNotFoundException;
 import com.warehouse.delivery.domain.vo.*;
@@ -115,9 +114,7 @@ public class Delivery {
     public void notifyDelivered(final SignatureId signatureId, final HandoverReceipt handoverReceipt,
                                 final DeliveryStepContext context) {
         ensureActive();
-        final DeliveryLocation location = isShipment() ? this.destination.location()
-                : DeliveryLocation.of(DeliveryLocationType.DEPARTMENT, this.destination.departmentId());
-        addStep(DeliveryStep.delivered(nextStepNumber(), location, signatureId, handoverReceipt,
+        addStep(DeliveryStep.delivered(nextStepNumber(), this.destination.location(), signatureId, handoverReceipt,
                 withAssignedCarrier(context)));
         this.status = DeliveryStatus.CLOSED;
         this.closedAt = context.occurredAt();
@@ -151,7 +148,7 @@ public class Delivery {
     }
 
     public void changeDestinationDepartment(final DepartmentId departmentId) {
-        if (departmentId == null || !isShipment() || this.destination.method() != DeliveryMethod.COURIER) {
+        if (departmentId == null || this.destination.method() != DeliveryMethod.COURIER) {
             return;
         }
         ensureActive();
@@ -182,13 +179,13 @@ public class Delivery {
         }
     }
 
-    public boolean isInDestinationDepartment() {
+    private boolean isInDestinationDepartment() {
         return this.destination.departmentId() != null
                 && this.destination.departmentId().equals(currentDepartmentId());
     }
 
     public boolean isAwaitingCourierAtDestination() {
-        return isActive() && this.carrier == null && isShipment()
+        return isActive() && this.carrier == null
                 && this.destination.method() == DeliveryMethod.COURIER
                 && lastStepIs(DeliveryStepStatus.ACCEPTED) && isInDestinationDepartment();
     }
@@ -249,10 +246,6 @@ public class Delivery {
 
     private boolean lastStepIs(final DeliveryStepStatus stepStatus) {
         return this.steps.getLast().hasStatus(stepStatus);
-    }
-
-    private boolean isShipment() {
-        return this.target.type() == DeliveryTargetType.SHIPMENT;
     }
 
     private void releaseCollection(final DeliveryStepContext context) {

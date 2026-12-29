@@ -22,6 +22,7 @@ public record DeliveryDestination(DepartmentId departmentId, DeliveryMethod meth
             case COURIER -> DeliveryLocation.of(DeliveryLocationType.RECIPIENT, departmentId);
             case PICKUP_POINT -> new DeliveryLocation(DeliveryLocationType.PICKUP_POINT, departmentId, pickupPointId);
             case LOCKER -> new DeliveryLocation(DeliveryLocationType.LOCKER, departmentId, pickupPointId);
+            case DEPARTMENT -> DeliveryLocation.of(DeliveryLocationType.DEPARTMENT, departmentId);
         };
     }
 }

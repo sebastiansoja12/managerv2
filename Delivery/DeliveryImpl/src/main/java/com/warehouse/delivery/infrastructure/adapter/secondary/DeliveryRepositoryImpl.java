@@ -196,7 +196,6 @@ public class DeliveryRepositoryImpl implements DeliveryRepository {
                 .eq("destination.departmentId.value", query.targetDepartmentId().getValue())
                 .isNull("carrier.supplierId.value")
                 .in("status", ACTIVE)
-                .eq("target.type", DeliveryTargetType.SHIPMENT)
                 .eq("destination.method", DeliveryMethod.COURIER)
                 .ge(eventTime, query.range().fromInclusive())
                 .lt(eventTime, query.range().toExclusive());

@@ -55,7 +55,7 @@ public final class DeliveryFixture {
     }
 
     public static Delivery palletDelivery() {
-        return delivery(PALLET, null, DeliveryMethod.COURIER, false);
+        return delivery(PALLET, null, DeliveryMethod.DEPARTMENT, false);
     }
 
     public static Delivery delivery(final DeliveryTarget target, final PickupMethod pickupMethod,
@@ -79,9 +79,10 @@ public final class DeliveryFixture {
     public static CreateDeliveryCommand command(final DeliveryTarget target, final PickupMethod pickupMethod,
                                                 final DeliveryMethod method, final boolean signatureRequired) {
         final boolean sentFromPoint = pickupMethod == PickupMethod.PICKUP_POINT || pickupMethod == PickupMethod.LOCKER;
+        final boolean deliveredToPoint = method == DeliveryMethod.PICKUP_POINT || method == DeliveryMethod.LOCKER;
         return new CreateDeliveryCommand(target,
                 new DeliveryOrigin(ORIGIN, pickupMethod, sentFromPoint ? PICKUP_POINT : null),
-                new DeliveryDestination(DESTINATION, method, method == DeliveryMethod.COURIER ? null : PICKUP_POINT),
+                new DeliveryDestination(DESTINATION, method, deliveredToPoint ? PICKUP_POINT : null),
                 null, new DeliveryConditions(signatureRequired, null, null), USER_ID);
     }
 

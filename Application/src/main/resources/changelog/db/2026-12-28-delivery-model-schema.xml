@@ -301,4 +301,18 @@
              ON deliveries_rd (tenant_id, created_at)
              WHERE target_type = 'SHIPMENT' AND destination_department_id IS NULL</sql>
     </changeSet>
+    <changeSet id="2026-12-29-delivery-indexes-without-target-type" author="s-soja">
+        <dropIndex tableName="deliveries" indexName="idx_deliveries_awaiting_courier_arrival"/>
+        <dropIndex tableName="deliveries" indexName="idx_deliveries_awaiting_courier_created"/>
+        <dropIndex tableName="deliveries_rd" indexName="idx_deliveries_rd_missing_destination"/>
+        <sql>CREATE INDEX idx_deliveries_awaiting_courier_arrival
+             ON deliveries (tenant_id, destination_department_id, current_department_since, id)
+             WHERE supplier_id IS NULL AND status IN ('CREATED', 'IN_PROGRESS') AND destination_method = 'COURIER'</sql>
+        <sql>CREATE INDEX idx_deliveries_awaiting_courier_created
+             ON deliveries (tenant_id, destination_department_id, created_at, id)
+             WHERE supplier_id IS NULL AND status IN ('CREATED', 'IN_PROGRESS') AND destination_method = 'COURIER'</sql>
+        <sql>CREATE INDEX idx_deliveries_rd_missing_destination
+             ON deliveries_rd (tenant_id, created_at)
+             WHERE destination_department_id IS NULL</sql>
+    </changeSet>
 </databaseChangeLog>

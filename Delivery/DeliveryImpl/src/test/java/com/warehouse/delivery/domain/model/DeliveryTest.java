@@ -240,8 +240,8 @@ class DeliveryTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"COURIER,RECIPIENT", "PICKUP_POINT,PICKUP_POINT", "LOCKER,LOCKER"})
-    void shouldDeliverShipmentAtPlaceResolvedFromMethod(final DeliveryMethod method,
+    @CsvSource({"COURIER,RECIPIENT", "PICKUP_POINT,PICKUP_POINT", "LOCKER,LOCKER", "DEPARTMENT,DEPARTMENT"})
+    void shouldDeliverAtPlaceResolvedFromMethod(final DeliveryMethod method,
                                                         final DeliveryLocationType locationType) {
         final Delivery delivery = delivery(SHIPMENT, PickupMethod.COURIER, method, false);
 
@@ -265,7 +265,7 @@ class DeliveryTest {
     }
 
     @Test
-    void shouldNotAwaitCourierWhenDeliveryIsNotCourierShipmentOrIsFinished() {
+    void shouldNotAwaitCourierWhenMethodIsNotCourierOrDeliveryIsFinished() {
         final Delivery canceled = shipmentDelivery();
         final Delivery pickupPoint = delivery(SHIPMENT, PickupMethod.COURIER, DeliveryMethod.PICKUP_POINT, false);
         final Delivery pallet = palletDelivery();
@@ -399,7 +399,7 @@ class DeliveryTest {
     }
 
     @Test
-    void shouldChangeDestinationDepartmentOnlyOfCourierShipment() {
+    void shouldChangeDestinationDepartmentOnlyOfCourierDelivery() {
         final DepartmentId newDestination = new DepartmentId(9L);
         final Delivery courier = shipmentDelivery();
         final Delivery pickupPoint = delivery(SHIPMENT, PickupMethod.COURIER, DeliveryMethod.PICKUP_POINT, false);
