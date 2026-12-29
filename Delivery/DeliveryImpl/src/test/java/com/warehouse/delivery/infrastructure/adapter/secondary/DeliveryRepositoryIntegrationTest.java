@@ -29,34 +29,15 @@ import com.warehouse.delivery.application.port.primary.DeliveryReadModelPort;
 import com.warehouse.delivery.application.port.primary.DeliveryReadModelPortImpl;
 import com.warehouse.delivery.domain.enumeration.DeliveryHistoryEventType;
 import com.warehouse.delivery.domain.enumeration.DeliveryTargetType;
-import static com.warehouse.delivery.CourierAssignmentFixture.*;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalTime;
-import java.util.Map;
 import java.util.stream.Stream;
 import jakarta.persistence.EntityManager;
 import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import com.warehouse.delivery.application.port.secondary.AssignmentRunMetrics;
-import com.warehouse.delivery.application.port.secondary.CourierServicePort;
-import com.warehouse.delivery.application.port.secondary.DepartmentAssignmentRunRepository;
-import com.warehouse.delivery.application.port.secondary.ShipmentServicePort;
-import com.warehouse.delivery.application.service.AssignmentBatchAssigner;
-import com.warehouse.delivery.application.service.AssignmentRunProcessor;
-import com.warehouse.delivery.application.service.CourierRosterLoader;
-import com.warehouse.delivery.domain.enumeration.AssignmentWindowType;
 import com.warehouse.delivery.domain.enumeration.CourierAssignmentDateField;
-import com.warehouse.delivery.domain.enumeration.DepartmentAssignmentRunStatus;
-import com.warehouse.delivery.domain.model.DepartmentAssignmentRun;
-import com.warehouse.delivery.domain.service.DepartmentAssignmentRunFactory;
-import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DepartmentAssignmentRunEntity;
-import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DepartmentAssignmentRunEntityMapper;
-import com.warehouse.delivery.domain.vo.AssignmentWindow;
 import com.warehouse.delivery.domain.vo.AwaitingCourierDelivery;
 import com.warehouse.delivery.domain.vo.AwaitingCourierQuery;
 import com.warehouse.delivery.domain.vo.DeliveryAssignmentCursor;
@@ -121,7 +102,6 @@ class DeliveryRepositoryIntegrationTest {
     private static JdbcTemplate jdbcTemplate;
     private static TransactionTemplate transactionTemplate;
     private static DeliveryRepository deliveryRepository;
-    private static DepartmentAssignmentRunRepository runRepository;
     private static DeliveryHistoryPort historyPort;
     private static DeliveryReadModelPort readModelPort;
     private static DeliveryPort deliveryPort;
@@ -140,8 +120,7 @@ class DeliveryRepositoryIntegrationTest {
         entityManagerFactoryBean.setDataSource(dataSource);
         entityManagerFactoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         entityManagerFactoryBean.setManagedTypes(PersistenceManagedTypes.of(DeliveryEntity.class.getName(),
-                DeliveryStepEntity.class.getName(), DepartmentAssignmentRunEntity.class.getName(),
-                DeliveryHistoryEntity.class.getName(), DeliveryReadEntity.class.getName()));
+                DeliveryStepEntity.class.getName(), DeliveryHistoryEntity.class.getName(), DeliveryReadEntity.class.getName()));
         entityManagerFactoryBean.afterPropertiesSet();
         final EntityManagerFactory entityManagerFactory = entityManagerFactoryBean.getObject();
         final TenantContextProvider tenantContextProvider =
@@ -151,8 +130,6 @@ class DeliveryRepositoryIntegrationTest {
         final EntityManager entityManager = SharedEntityManagerCreator.createSharedEntityManager(entityManagerFactory);
         deliveryRepository = new DeliveryRepositoryImpl(new BaseRepository<>(entityManager, tenantContextProvider),
                 new DeliveryEntityMapper());
-        runRepository = new DepartmentAssignmentRunRepositoryImpl(
-                new BaseRepository<>(entityManager, tenantContextProvider), new DepartmentAssignmentRunEntityMapper());
         historyPort = new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryHistoryEntityMapper()),
                 tenantContextProvider);
@@ -177,7 +154,6 @@ class DeliveryRepositoryIntegrationTest {
         jdbcTemplate.update("DELETE FROM deliveries_history");
         jdbcTemplate.update("DELETE FROM deliveries_rd");
         jdbcTemplate.update("DELETE FROM deliveries");
-        jdbcTemplate.update("DELETE FROM department_assignment_run");
     }
 
     @Test
@@ -353,39 +329,6 @@ class DeliveryRepositoryIntegrationTest {
         assertThat(inTransaction(() -> deliveryRepository.assignCourier(second))).isFalse();
 
         assertThat(find(delivery).state()).isEqualTo(first.state());
-    }
-
-    @Test
-    void shouldAssignCouriersInWholeDepartmentRun() {
-        final Delivery awaiting = awaitingCourierAtDestination(new ShipmentId(1L));
-        final Delivery inTransit = inTransit(new ShipmentId(2L));
-        save(awaiting);
-        save(inTransit);
-        final Clock clock = Clock.fixed(Instant.parse("2026-11-24T13:00:00Z"), WARSAW);
-        final DepartmentAssignmentRun run = new DepartmentAssignmentRunFactory(clock).create(
-                config(AssignmentWindowType.ROLLING, LocalTime.MIN, LocalTime.MAX),
-                new AssignmentWindow(Instant.parse("2026-11-24T07:00:00Z"), Instant.parse("2026-11-24T11:00:00Z"),
-                        Instant.parse("2026-11-21T13:00:00Z")));
-        transactionTemplate.executeWithoutResult(status -> runRepository.create(run));
-        final CourierServicePort courierServicePort = mock(CourierServicePort.class);
-        final ShipmentServicePort shipmentServicePort = mock(ShipmentServicePort.class);
-        when(courierServicePort.findCouriers(DESTINATION)).thenReturn(List.of(KATOWICE_COURIER));
-        when(shipmentServicePort.findRecipientPostalCodes(List.of(new ShipmentId(1L))))
-                .thenReturn(Map.of(new ShipmentId(1L), "40-001"));
-
-        new AssignmentRunProcessor(runRepository, deliveryRepository,
-                new CourierRosterLoader(courierServicePort, deliveryRepository, transactionTemplate),
-                new AssignmentBatchAssigner(deliveryRepository, shipmentServicePort,
-                        mock(DomainEventPublisher.class), clock), mock(AssignmentRunMetrics.class),
-                transactionTemplate, clock, "worker", Duration.ofMinutes(5), 3, 10).process(run.getRunId());
-
-        final DepartmentAssignmentRun finished = inTransaction(() ->
-                runRepository.findById(run.getRunId()).orElseThrow());
-        assertThat(finished.getStatus()).isEqualTo(DepartmentAssignmentRunStatus.COMPLETED);
-        assertThat(finished.getSummary().assigned()).isEqualTo(1);
-        assertThat(finished.getSummary().skippedNotAtDepartment()).isEqualTo(1);
-        assertThat(find(awaiting).snapshot().carrier().supplierId()).isEqualTo(KATOWICE_COURIER.supplierId());
-        assertThat(find(inTransit).snapshot().carrier()).isNull();
     }
 
     @Test
