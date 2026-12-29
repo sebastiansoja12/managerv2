@@ -183,6 +183,39 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
+    public void notifyActiveCollected(final DeliveryTarget target, final DeliveryStepContext context,
+                                      final Instant requestedAt) {
+        this.deliveryChangeService.change(this.deliveryFinder.getLatest(target),
+                delivery -> delivery.notifyCollected(context, requestedAt), DeliveryModified::new);
+    }
+
+    @Override
+    @Transactional
+    public void notifyActiveAcceptedAtDepartment(final DeliveryTarget target, final DepartmentId departmentId,
+                                                 final DeliveryStepContext context, final Instant requestedAt) {
+        this.deliveryChangeService.change(this.deliveryFinder.getLatest(target),
+                delivery -> delivery.notifyAcceptedAtDepartment(departmentId, context, requestedAt), DeliveryAccepted::new);
+    }
+
+    @Override
+    @Transactional
+    public void notifyActiveSentOut(final DeliveryTarget target, final DeliveryStepContext context,
+                                    final Instant requestedAt) {
+        this.deliveryChangeService.change(this.deliveryFinder.getLatest(target),
+                delivery -> delivery.notifySentOut(context, requestedAt), DeliveryModified::new);
+    }
+
+    @Override
+    @Transactional
+    public void notifyActiveDelivered(final DeliveryTarget target, final SignatureId signatureId,
+                                      final HandoverReceipt handoverReceipt, final DeliveryStepContext context,
+                                      final Instant requestedAt) {
+        this.deliveryChangeService.change(this.deliveryFinder.getLatest(target),
+                delivery -> delivery.notifyDelivered(signatureId, handoverReceipt, context, requestedAt), DeliveryCompleted::new);
+    }
+
+    @Override
+    @Transactional
     public void notifyActiveCanceled(final DeliveryTarget target, final DeliveryCancelReason reason,
                                      final Instant requestedAt) {
         this.deliveryFinder.findOpen(target).ifPresent(delivery -> this.deliveryChangeService.change(delivery,

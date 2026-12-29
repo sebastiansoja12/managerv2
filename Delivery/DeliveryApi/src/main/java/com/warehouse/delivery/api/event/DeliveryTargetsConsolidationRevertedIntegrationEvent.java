@@ -11,19 +11,19 @@ import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-@IntegrationEventType(value = "delivery.consolidation-cancellation-requested", version = 1, topic = DeliveryTopics.REQUESTS)
-public class DeliveryConsolidationCancellationRequestedIntegrationEvent extends DeliveryRequestedIntegrationEvent {
+@IntegrationEventType(value = "delivery-target.consolidation-reverted", version = 1, topic = DeliveryTopics.TARGETS)
+public class DeliveryTargetsConsolidationRevertedIntegrationEvent extends DeliveryTargetIntegrationEvent {
 
     private final DeliveryCancelReason reason;
     private final List<DeliveryTargetDto> resumedTargets;
 
     @JsonCreator
-    public DeliveryConsolidationCancellationRequestedIntegrationEvent(
+    public DeliveryTargetsConsolidationRevertedIntegrationEvent(
             @JsonProperty("target") final DeliveryTargetDto target,
             @JsonProperty("reason") final DeliveryCancelReason reason,
             @JsonProperty("resumedTargets") final List<DeliveryTargetDto> resumedTargets,
-            @JsonProperty("requestedAt") final Instant requestedAt) {
-        super(target, requestedAt);
+            @JsonProperty("reportedAt") final Instant reportedAt) {
+        super(target, reportedAt);
         this.reason = reason;
         this.resumedTargets = resumedTargets;
     }

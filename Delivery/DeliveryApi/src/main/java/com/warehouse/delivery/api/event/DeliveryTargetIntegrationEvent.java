@@ -9,15 +9,15 @@ import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.integration.model.IntegrationEventKey;
 
-public abstract class DeliveryRequestedIntegrationEvent extends TenantAwareContext
+public abstract class DeliveryTargetIntegrationEvent extends TenantAwareContext
         implements IntegrationEvent, IntegrationEventKey {
 
     private final DeliveryTargetDto target;
-    private final Instant requestedAt;
+    private final Instant reportedAt;
 
-    protected DeliveryRequestedIntegrationEvent(final DeliveryTargetDto target, final Instant requestedAt) {
+    protected DeliveryTargetIntegrationEvent(final DeliveryTargetDto target, final Instant reportedAt) {
         this.target = target;
-        this.requestedAt = requestedAt.truncatedTo(ChronoUnit.MICROS);
+        this.reportedAt = reportedAt.truncatedTo(ChronoUnit.MICROS);
     }
 
     @JsonProperty("target")
@@ -25,9 +25,9 @@ public abstract class DeliveryRequestedIntegrationEvent extends TenantAwareConte
         return this.target;
     }
 
-    @JsonProperty("requestedAt")
-    public Instant requestedAt() {
-        return this.requestedAt;
+    @JsonProperty("reportedAt")
+    public Instant reportedAt() {
+        return this.reportedAt;
     }
 
     @Override

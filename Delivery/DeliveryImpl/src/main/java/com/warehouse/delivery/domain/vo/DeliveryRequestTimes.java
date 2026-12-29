@@ -24,7 +24,7 @@ public record DeliveryRequestTimes(Instant lifecycleRequestedAt, Instant routeRe
         return isNewer(requestedAt, this.routeRequestedAt);
     }
 
-    private static boolean isNewer(final Instant requestedAt, final Instant lastRequestedAt) {
+    private boolean isNewer(final Instant requestedAt, final Instant lastRequestedAt) {
         return lastRequestedAt == null || requestedAt.isAfter(lastRequestedAt);
     }
 }

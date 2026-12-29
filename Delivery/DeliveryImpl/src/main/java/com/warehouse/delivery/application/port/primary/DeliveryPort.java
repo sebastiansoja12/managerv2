@@ -62,6 +62,18 @@ public interface DeliveryPort {
     void changeActiveDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
                                            final Instant requestedAt);
 
+    void notifyActiveCollected(final DeliveryTarget target, final DeliveryStepContext context,
+                               final Instant requestedAt);
+
+    void notifyActiveAcceptedAtDepartment(final DeliveryTarget target, final DepartmentId departmentId,
+                                          final DeliveryStepContext context, final Instant requestedAt);
+
+    void notifyActiveSentOut(final DeliveryTarget target, final DeliveryStepContext context, final Instant requestedAt);
+
+    void notifyActiveDelivered(final DeliveryTarget target, final SignatureId signatureId,
+                               final HandoverReceipt handoverReceipt, final DeliveryStepContext context,
+                               final Instant requestedAt);
+
     void notifyActiveCanceled(final DeliveryTarget target, final DeliveryCancelReason reason,
                               final Instant requestedAt);
 

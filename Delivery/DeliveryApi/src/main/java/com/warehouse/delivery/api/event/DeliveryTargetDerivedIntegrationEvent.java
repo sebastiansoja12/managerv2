@@ -11,8 +11,8 @@ import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-@IntegrationEventType(value = "delivery.derivation-requested", version = 1, topic = DeliveryTopics.REQUESTS)
-public class DeliveryDerivationRequestedIntegrationEvent extends DeliveryRequestedIntegrationEvent {
+@IntegrationEventType(value = "delivery-target.derived", version = 1, topic = DeliveryTopics.TARGETS)
+public class DeliveryTargetDerivedIntegrationEvent extends DeliveryTargetIntegrationEvent {
 
     private final DeliveryTargetDto source;
     private final DeliveryDerivationType derivationType;
@@ -20,14 +20,14 @@ public class DeliveryDerivationRequestedIntegrationEvent extends DeliveryRequest
     private final boolean signatureRequired;
 
     @JsonCreator
-    public DeliveryDerivationRequestedIntegrationEvent(
+    public DeliveryTargetDerivedIntegrationEvent(
             @JsonProperty("target") final DeliveryTargetDto target,
             @JsonProperty("source") final DeliveryTargetDto source,
             @JsonProperty("derivationType") final DeliveryDerivationType derivationType,
             @JsonProperty("destinationDepartmentId") final DepartmentId destinationDepartmentId,
             @JsonProperty("signatureRequired") final boolean signatureRequired,
-            @JsonProperty("requestedAt") final Instant requestedAt) {
-        super(target, requestedAt);
+            @JsonProperty("reportedAt") final Instant reportedAt) {
+        super(target, reportedAt);
         this.source = source;
         this.derivationType = derivationType;
         this.destinationDepartmentId = destinationDepartmentId;

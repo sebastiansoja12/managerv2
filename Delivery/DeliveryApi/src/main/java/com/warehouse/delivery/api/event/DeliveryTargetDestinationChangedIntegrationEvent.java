@@ -10,17 +10,17 @@ import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-@IntegrationEventType(value = "delivery.destination-change-requested", version = 1, topic = DeliveryTopics.REQUESTS)
-public class DeliveryDestinationChangeRequestedIntegrationEvent extends DeliveryRequestedIntegrationEvent {
+@IntegrationEventType(value = "delivery-target.destination-changed", version = 1, topic = DeliveryTopics.TARGETS)
+public class DeliveryTargetDestinationChangedIntegrationEvent extends DeliveryTargetIntegrationEvent {
 
     private final DepartmentId destinationDepartmentId;
 
     @JsonCreator
-    public DeliveryDestinationChangeRequestedIntegrationEvent(
+    public DeliveryTargetDestinationChangedIntegrationEvent(
             @JsonProperty("target") final DeliveryTargetDto target,
             @JsonProperty("destinationDepartmentId") final DepartmentId destinationDepartmentId,
-            @JsonProperty("requestedAt") final Instant requestedAt) {
-        super(target, requestedAt);
+            @JsonProperty("reportedAt") final Instant reportedAt) {
+        super(target, reportedAt);
         this.destinationDepartmentId = destinationDepartmentId;
     }
 

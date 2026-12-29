@@ -1,7 +1,7 @@
 package com.warehouse.delivery.configuration;
 
-import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryRequestMapper;
-import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryRequestListener;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryTargetEventMapper;
+import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryTargetEventListener;
 import jakarta.persistence.EntityManager;
 import com.warehouse.delivery.application.listener.DeliveryChangeListener;
 import com.warehouse.delivery.application.port.primary.DeliveryHistoryPort;
@@ -121,8 +121,9 @@ public class DeliveryConfiguration {
     }
 
     @Bean
-    public DeliveryRequestListener deliveryRequestListener(final DeliveryPort deliveryPort,
-                                                           final DeliveryConsolidationPort deliveryConsolidationPort) {
-        return new DeliveryRequestListener(deliveryPort, deliveryConsolidationPort, new DeliveryRequestMapper());
+    public DeliveryTargetEventListener deliveryTargetEventListener(
+            final DeliveryPort deliveryPort, final DeliveryConsolidationPort deliveryConsolidationPort) {
+        return new DeliveryTargetEventListener(deliveryPort, deliveryConsolidationPort,
+                new DeliveryTargetEventMapper());
     }
 }

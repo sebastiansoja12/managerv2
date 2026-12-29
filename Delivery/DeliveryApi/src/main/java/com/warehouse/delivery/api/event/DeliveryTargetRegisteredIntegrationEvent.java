@@ -10,19 +10,19 @@ import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-@IntegrationEventType(value = "delivery.creation-requested", version = 1, topic = DeliveryTopics.REQUESTS)
-public class DeliveryCreationRequestedIntegrationEvent extends DeliveryRequestedIntegrationEvent {
+@IntegrationEventType(value = "delivery-target.registered", version = 1, topic = DeliveryTopics.TARGETS)
+public class DeliveryTargetRegisteredIntegrationEvent extends DeliveryTargetIntegrationEvent {
 
     private final DeliveryRouteDto route;
     private final boolean signatureRequired;
 
     @JsonCreator
-    public DeliveryCreationRequestedIntegrationEvent(
+    public DeliveryTargetRegisteredIntegrationEvent(
             @JsonProperty("target") final DeliveryTargetDto target,
             @JsonProperty("route") final DeliveryRouteDto route,
             @JsonProperty("signatureRequired") final boolean signatureRequired,
-            @JsonProperty("requestedAt") final Instant requestedAt) {
-        super(target, requestedAt);
+            @JsonProperty("reportedAt") final Instant reportedAt) {
+        super(target, reportedAt);
         this.route = route;
         this.signatureRequired = signatureRequired;
     }

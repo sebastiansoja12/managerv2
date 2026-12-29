@@ -88,6 +88,14 @@ public class Delivery {
                 locatedAt(DeliveryLocationType.COURIER), withAssignedCarrier(context)));
     }
 
+    public void notifyCollected(final DeliveryStepContext context, final Instant requestedAt) {
+        if (hasHandled(requestedAt)) {
+            return;
+        }
+        notifyCollected(context);
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
+    }
+
     public void notifyAcceptedAtDepartment(final DepartmentId departmentId, final DeliveryStepContext context) {
         ensureActive();
         if (lastStepIs(DeliveryStepStatus.ACCEPTED) && Objects.equals(currentDepartmentId(), departmentId)) {
@@ -96,6 +104,15 @@ public class Delivery {
         releaseCollection(context);
         addStep(DeliveryStep.of(nextStepNumber(), DeliveryStepStatus.ACCEPTED,
                 DeliveryLocation.of(DeliveryLocationType.DEPARTMENT, departmentId), withAssignedCarrier(context)));
+    }
+
+    public void notifyAcceptedAtDepartment(final DepartmentId departmentId, final DeliveryStepContext context,
+                                           final Instant requestedAt) {
+        if (hasHandled(requestedAt)) {
+            return;
+        }
+        notifyAcceptedAtDepartment(departmentId, context);
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
     }
 
     public void notifySentOut(final DeliveryStepContext context) {
@@ -109,6 +126,14 @@ public class Delivery {
                 locatedAt(DeliveryLocationType.COURIER), withAssignedCarrier(context)));
     }
 
+    public void notifySentOut(final DeliveryStepContext context, final Instant requestedAt) {
+        if (hasHandled(requestedAt)) {
+            return;
+        }
+        notifySentOut(context);
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
+    }
+
     public void notifyAttemptFailed(final DeliveryAttemptResult result, final String comment,
                                     final DeliveryStepContext context) {
         ensureActive();
@@ -119,6 +144,15 @@ public class Delivery {
     public void notifyDelivered(final SignatureId signatureId, final HandoverReceipt handoverReceipt,
                                 final DeliveryStepContext context) {
         close(this.destination.location(), signatureId, handoverReceipt, context);
+    }
+
+    public void notifyDelivered(final SignatureId signatureId, final HandoverReceipt handoverReceipt,
+                                final DeliveryStepContext context, final Instant requestedAt) {
+        if (this.status == DeliveryStatus.CLOSED || hasHandled(requestedAt)) {
+            return;
+        }
+        notifyDelivered(signatureId, handoverReceipt, context);
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
     }
 
     public void notifyDeliveredToDepartment(final DepartmentId departmentId, final DeliveryStepContext context,

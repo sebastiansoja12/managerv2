@@ -1,5 +1,6 @@
 package com.warehouse.delivery.infrastructure.adapter.primary.kafka;
 
+import static com.warehouse.delivery.domain.model.DeliveryFixture.COURIER;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.DESTINATION;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.ORIGIN;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.REQUESTED_AT;
@@ -50,10 +51,12 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.kafka.ConfluentKafkaContainer;
 
 import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType;
 import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
 import com.warehouse.commonassets.event.integration.context.TenantIntegrationEventContext;
@@ -64,17 +67,22 @@ import com.warehouse.commonassets.kafka.infrastructure.config.KafkaConfiguration
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.commonassets.repository.TenantDetails;
+import com.warehouse.delivery.api.dto.DeliveryHandoverReceiptDto;
 import com.warehouse.delivery.api.dto.DeliveryRouteDto;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
-import com.warehouse.delivery.api.event.DeliveryCancellationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryConsolidationCancellationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryConsolidationCompletionRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryConsolidationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryCreationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryDepartmentsChangeRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryDerivationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryDestinationChangeRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryRequestedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetAcceptedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetCollectedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetDeliveredIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetDepartmentsChangedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetDerivedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetDestinationChangedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetRegisteredIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetSentOutIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetWithdrawnIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsConsolidatedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsConsolidationRevertedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsUnloadedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTopics;
 import com.warehouse.delivery.application.listener.DeliveryAuditLogTranslator;
 import com.warehouse.delivery.application.listener.DeliveryIntegrationEventTranslator;
@@ -82,7 +90,9 @@ import com.warehouse.delivery.application.service.DeliveryFinder;
 import com.warehouse.delivery.configuration.DeliveryConfiguration;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.vo.DeliverySnapshot;
+import com.warehouse.delivery.domain.vo.DeliveryStepSnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
+import com.warehouse.delivery.domain.vo.HandoverReceipt;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.eventoutbox.configuration.EventOutboxConfiguration;
@@ -98,7 +108,7 @@ import liquibase.resource.DirectoryResourceAccessor;
 
 @Testcontainers
 @DirtiesContext
-@SpringBootTest(classes = DeliveryRequestKafkaIntegrationTest.TestApplication.class,
+@SpringBootTest(classes = DeliveryTargetKafkaIntegrationTest.TestApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
         "spring.application.name=delivery-request-test",
         "spring.jackson.use-jackson2-defaults=true",
@@ -113,7 +123,7 @@ import liquibase.resource.DirectoryResourceAccessor;
         "manager.events.consumer.retry.multiplier=1",
         "manager.events.consumer.retry.max-delay=1s"
 })
-class DeliveryRequestKafkaIntegrationTest {
+class DeliveryTargetKafkaIntegrationTest {
 
     private static final Path CHANGELOG_ROOT = Path.of("../../Application/src/main/resources");
     private static final Duration TIMEOUT = Duration.ofSeconds(40);
@@ -183,22 +193,22 @@ class DeliveryRequestKafkaIntegrationTest {
         final DeliveryTargetDto revertedPallet = pallet("PAL-202");
 
         request(creation(shipment, 0));
-        request(new DeliveryDestinationChangeRequestedIntegrationEvent(shipment, OTHER_DEPARTMENT, at(1)));
+        request(new DeliveryTargetDestinationChangedIntegrationEvent(shipment, OTHER_DEPARTMENT, at(1)));
         await(shipment, delivery -> OTHER_DEPARTMENT.equals(delivery.destination().departmentId()));
-        request(new DeliveryDerivationRequestedIntegrationEvent(returned, shipment, DeliveryDerivationType.RETURN,
+        request(new DeliveryTargetDerivedIntegrationEvent(returned, shipment, DeliveryDerivationType.RETURN,
                 ORIGIN, false, at(2)));
         await(returned, delivery -> true);
         request(creation(canceled, 0));
-        request(new DeliveryCancellationRequestedIntegrationEvent(canceled, DeliveryCancelReason.SHIPMENT_WITHDRAWN,
+        request(new DeliveryTargetWithdrawnIntegrationEvent(canceled, DeliveryCancelReason.SHIPMENT_WITHDRAWN,
                 at(3)));
         await(canceled, delivery -> delivery.status() == DeliveryStatus.CANCELED);
         request(consolidation(revertedPallet, shipment, 4));
-        request(new DeliveryConsolidationCancellationRequestedIntegrationEvent(revertedPallet,
+        request(new DeliveryTargetsConsolidationRevertedIntegrationEvent(revertedPallet,
                 DeliveryCancelReason.PALLET_LOADING_REVERTED, List.of(shipment), at(5)));
         await(revertedPallet, delivery -> delivery.status() == DeliveryStatus.CANCELED);
         request(consolidation(pallet, shipment, 6));
-        request(new DeliveryDepartmentsChangeRequestedIntegrationEvent(pallet, ORIGIN, OTHER_DEPARTMENT, at(7)));
-        request(new DeliveryConsolidationCompletionRequestedIntegrationEvent(pallet, OTHER_DEPARTMENT,
+        request(new DeliveryTargetDepartmentsChangedIntegrationEvent(pallet, ORIGIN, OTHER_DEPARTMENT, at(7)));
+        request(new DeliveryTargetsUnloadedIntegrationEvent(pallet, OTHER_DEPARTMENT,
                 List.of(shipment), at(8)));
 
         final DeliverySnapshot palletDelivery = await(pallet, delivery -> delivery.status() == DeliveryStatus.CLOSED);
@@ -219,7 +229,7 @@ class DeliveryRequestKafkaIntegrationTest {
 
         request(creation(shipment, 0));
         request(creation(shipment, 0));
-        request(new DeliveryDestinationChangeRequestedIntegrationEvent(shipment, OTHER_DEPARTMENT, at(1)));
+        request(new DeliveryTargetDestinationChangedIntegrationEvent(shipment, OTHER_DEPARTMENT, at(1)));
 
         await(shipment, delivery -> OTHER_DEPARTMENT.equals(delivery.destination().departmentId()));
         assertThat(count("deliveries", shipment)).isEqualTo(1);
@@ -232,9 +242,9 @@ class DeliveryRequestKafkaIntegrationTest {
         request(creation(shipment, 0));
         await(shipment, delivery -> true);
 
-        request(new DeliveryConsolidationCompletionRequestedIntegrationEvent(pallet, DESTINATION, List.of(shipment),
+        request(new DeliveryTargetsUnloadedIntegrationEvent(pallet, DESTINATION, List.of(shipment),
                 at(2)));
-        assertThat(record(DeliveryTopics.REQUESTS + ".delivery.retry-0", pallet).value()).contains("PAL-401");
+        assertThat(record(DeliveryTopics.TARGETS + ".delivery.retry-0", pallet).value()).contains("PAL-401");
         assertThat(latest(pallet)).isEmpty();
         request(consolidation(pallet, shipment, 1));
 
@@ -248,9 +258,9 @@ class DeliveryRequestKafkaIntegrationTest {
     void shouldMoveUnloadingWithoutLoadingToDeadLetterTopic() {
         final DeliveryTargetDto pallet = pallet("PAL-501");
 
-        request(new DeliveryConsolidationCompletionRequestedIntegrationEvent(pallet, DESTINATION, List.of(), at(1)));
+        request(new DeliveryTargetsUnloadedIntegrationEvent(pallet, DESTINATION, List.of(), at(1)));
 
-        assertThat(record(DeliveryTopics.REQUESTS + ".delivery.dlt", pallet).value()).contains("PAL-501");
+        assertThat(record(DeliveryTopics.TARGETS + ".delivery.dlt", pallet).value()).contains("PAL-501");
         assertThat(latest(pallet)).isEmpty();
     }
 
@@ -260,18 +270,40 @@ class DeliveryRequestKafkaIntegrationTest {
         request(creation(shipment, 0));
         await(shipment, delivery -> true);
 
-        request(OTHER_TENANT, new DeliveryCancellationRequestedIntegrationEvent(shipment,
+        request(OTHER_TENANT, new DeliveryTargetWithdrawnIntegrationEvent(shipment,
                 DeliveryCancelReason.SHIPMENT_WITHDRAWN, at(1)));
 
-        assertThat(record(DeliveryTopics.REQUESTS + ".delivery.dlt", shipment).value()).contains("601");
+        assertThat(record(DeliveryTopics.TARGETS + ".delivery.dlt", shipment).value()).contains("601");
         assertThat(latest(shipment).orElseThrow().status()).isEqualTo(DeliveryStatus.CREATED);
     }
 
-    private void request(final DeliveryRequestedIntegrationEvent request) {
+    @Test
+    void shouldCloseDeliveryAfterEveryRequestedStep() {
+        final DeliveryTargetDto shipment = shipment("701");
+        request(creation(shipment, 0));
+        request(new DeliveryTargetCollectedIntegrationEvent(shipment, COURIER.supplierId(), COURIER.vehicleId(),
+                at(1)));
+        request(new DeliveryTargetAcceptedIntegrationEvent(shipment, at(2)));
+        request(new DeliveryTargetSentOutIntegrationEvent(shipment, at(3)));
+
+        request(new DeliveryTargetDeliveredIntegrationEvent(shipment, null,
+                new DeliveryHandoverReceiptDto(HandoverPlace.NEIGHBOUR, "Jan", null), at(4)));
+
+        final DeliverySnapshot delivery = await(shipment, closed -> closed.status() == DeliveryStatus.CLOSED);
+        assertThat(delivery.steps()).extracting(DeliveryStepSnapshot::status).containsExactly(
+                DeliveryStepStatus.CREATED, DeliveryStepStatus.COLLECTED, DeliveryStepStatus.ACCEPTED,
+                DeliveryStepStatus.OUT_FOR_DELIVERY, DeliveryStepStatus.DELIVERED);
+        assertThat(delivery.carrier()).isEqualTo(COURIER);
+        assertThat(delivery.steps().get(2).location().departmentId()).isEqualTo(ORIGIN);
+        assertThat(delivery.steps().getLast().handoverReceipt())
+                .isEqualTo(new HandoverReceipt(HandoverPlace.NEIGHBOUR, "Jan", null));
+    }
+
+    private void request(final DeliveryTargetIntegrationEvent request) {
         request(TENANT, request);
     }
 
-    private void request(final TenantId tenantId, final DeliveryRequestedIntegrationEvent request) {
+    private void request(final TenantId tenantId, final DeliveryTargetIntegrationEvent request) {
         this.tenantContext.runAs(tenantId, USER_ID, ORIGIN, () -> this.transactionTemplate.executeWithoutResult(
                 status -> this.integrationEventPublisher.publish(request)));
     }
@@ -331,15 +363,15 @@ class DeliveryRequestKafkaIntegrationTest {
         throw new AssertionError("No record for " + target + " on " + topic);
     }
 
-    private static DeliveryCreationRequestedIntegrationEvent creation(final DeliveryTargetDto target,
-                                                                      final int second) {
-        return new DeliveryCreationRequestedIntegrationEvent(target, route(DeliveryMethod.COURIER), true, at(second));
+    private static DeliveryTargetRegisteredIntegrationEvent creation(final DeliveryTargetDto target,
+                                                                     final int second) {
+        return new DeliveryTargetRegisteredIntegrationEvent(target, route(DeliveryMethod.COURIER), true, at(second));
     }
 
-    private static DeliveryConsolidationRequestedIntegrationEvent consolidation(final DeliveryTargetDto pallet,
-                                                                                final DeliveryTargetDto shipment,
-                                                                                final int second) {
-        return new DeliveryConsolidationRequestedIntegrationEvent(pallet, route(DeliveryMethod.DEPARTMENT),
+    private static DeliveryTargetsConsolidatedIntegrationEvent consolidation(final DeliveryTargetDto pallet,
+                                                                             final DeliveryTargetDto shipment,
+                                                                             final int second) {
+        return new DeliveryTargetsConsolidatedIntegrationEvent(pallet, route(DeliveryMethod.DEPARTMENT),
                 List.of(shipment), at(second));
     }
 

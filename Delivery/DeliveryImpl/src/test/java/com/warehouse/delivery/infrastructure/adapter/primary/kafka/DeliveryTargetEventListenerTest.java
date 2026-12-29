@@ -2,6 +2,7 @@ package com.warehouse.delivery.infrastructure.adapter.primary.kafka;
 
 import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -17,41 +18,52 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.TenantId;
+import com.warehouse.delivery.api.dto.DeliveryHandoverReceiptDto;
 import com.warehouse.delivery.api.dto.DeliveryRouteDto;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
-import com.warehouse.delivery.api.event.DeliveryCancellationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryConsolidationCancellationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryConsolidationCompletionRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryConsolidationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryCreationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryDepartmentsChangeRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryDerivationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryDestinationChangeRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryRequestedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetAcceptedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetCollectedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetDeliveredIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetDepartmentsChangedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetDerivedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetDestinationChangedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetRegisteredIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetSentOutIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetWithdrawnIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsConsolidatedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsConsolidationRevertedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsUnloadedIntegrationEvent;
 import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPortImpl;
 import com.warehouse.delivery.application.port.primary.DeliveryPortImpl;
 import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
+import com.warehouse.delivery.domain.exception.DeliveryModificationException;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
 import com.warehouse.delivery.domain.vo.DeliveryDestination;
 import com.warehouse.delivery.domain.vo.DeliveryOrigin;
 import com.warehouse.delivery.domain.vo.DeliverySnapshot;
+import com.warehouse.delivery.domain.vo.DeliveryStepSnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
-import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryRequestMapper;
+import com.warehouse.delivery.domain.vo.HandoverReceipt;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryTargetEventMapper;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 
 import tools.jackson.databind.json.JsonMapper;
 
-class DeliveryRequestListenerTest {
+class DeliveryTargetEventListenerTest {
 
     private static final DeliveryTargetDto SHIPMENT_DTO = new DeliveryTargetDto(SHIPMENT.type(), SHIPMENT.id());
     private static final DeliveryTargetDto PALLET_DTO = new DeliveryTargetDto(PALLET.type(), PALLET.id());
@@ -65,11 +77,11 @@ class DeliveryRequestListenerTest {
     private final DeliveryFactory deliveryFactory = new DeliveryFactory(Clock.systemUTC());
     private final DeliveryChangeService deliveryChangeService =
             new DeliveryChangeService(deliveryFinder, deliveryRepository, mock(DomainEventPublisher.class));
-    private final DeliveryRequestListener listener = new DeliveryRequestListener(
+    private final DeliveryTargetEventListener listener = new DeliveryTargetEventListener(
             new DeliveryPortImpl(deliveryFactory, deliveryFinder, deliveryChangeService),
             new DeliveryConsolidationPortImpl(deliveryFactory, deliveryFinder, deliveryChangeService,
                     Clock.systemUTC()),
-            new DeliveryRequestMapper());
+            new DeliveryTargetEventMapper());
 
     @BeforeEach
     void storeDeliveriesInMemory() {
@@ -116,9 +128,9 @@ class DeliveryRequestListenerTest {
     void shouldKeepNewestDestinationWhenRequestsArriveInWrongOrder() {
         createShipmentDelivery(DeliveryMethod.COURIER);
 
-        listener.handle(sent(new DeliveryDestinationChangeRequestedIntegrationEvent(SHIPMENT_DTO, OTHER_DEPARTMENT,
+        listener.handle(sent(new DeliveryTargetDestinationChangedIntegrationEvent(SHIPMENT_DTO, OTHER_DEPARTMENT,
                 PRECISE.plusSeconds(20))));
-        listener.handle(sent(new DeliveryDestinationChangeRequestedIntegrationEvent(SHIPMENT_DTO,
+        listener.handle(sent(new DeliveryTargetDestinationChangedIntegrationEvent(SHIPMENT_DTO,
                 new DepartmentId(9L), PRECISE.plusSeconds(10))));
 
         assertThat(latest(SHIPMENT).destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
@@ -128,7 +140,7 @@ class DeliveryRequestListenerTest {
     void shouldCancelDelivery() {
         createShipmentDelivery(DeliveryMethod.COURIER);
 
-        listener.handle(sent(new DeliveryCancellationRequestedIntegrationEvent(SHIPMENT_DTO,
+        listener.handle(sent(new DeliveryTargetWithdrawnIntegrationEvent(SHIPMENT_DTO,
                 DeliveryCancelReason.SHIPMENT_WITHDRAWN, PRECISE.plusSeconds(10))));
 
         assertThat(latest(SHIPMENT).cancelReason()).isEqualTo(DeliveryCancelReason.SHIPMENT_WITHDRAWN);
@@ -140,9 +152,9 @@ class DeliveryRequestListenerTest {
 
         listener.handle(sent(consolidation(10)));
         assertThat(latest(SHIPMENT).cancelReason()).isEqualTo(DeliveryCancelReason.CONSOLIDATED);
-        listener.handle(sent(new DeliveryDepartmentsChangeRequestedIntegrationEvent(PALLET_DTO, ORIGIN,
+        listener.handle(sent(new DeliveryTargetDepartmentsChangedIntegrationEvent(PALLET_DTO, ORIGIN,
                 OTHER_DEPARTMENT, PRECISE.plusSeconds(15))));
-        listener.handle(sent(new DeliveryConsolidationCancellationRequestedIntegrationEvent(PALLET_DTO,
+        listener.handle(sent(new DeliveryTargetsConsolidationRevertedIntegrationEvent(PALLET_DTO,
                 DeliveryCancelReason.PALLET_LOADING_REVERTED, List.of(SHIPMENT_DTO), PRECISE.plusSeconds(20))));
 
         assertThat(latest(PALLET).destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
@@ -153,8 +165,8 @@ class DeliveryRequestListenerTest {
     @Test
     void shouldIgnoreRepeatedRequests() {
         createShipmentDelivery(DeliveryMethod.COURIER);
-        final DeliveryConsolidationCompletionRequestedIntegrationEvent completion =
-                sent(new DeliveryConsolidationCompletionRequestedIntegrationEvent(PALLET_DTO, DESTINATION,
+        final DeliveryTargetsUnloadedIntegrationEvent completion =
+                sent(new DeliveryTargetsUnloadedIntegrationEvent(PALLET_DTO, DESTINATION,
                         List.of(SHIPMENT_DTO), PRECISE.plusSeconds(20)));
 
         listener.handle(sent(consolidation(10)));
@@ -169,25 +181,88 @@ class DeliveryRequestListenerTest {
         assertThat(latest(SHIPMENT).currentDepartmentId()).isEqualTo(DESTINATION);
     }
 
+    @Test
+    void shouldRecordCourseOfDeliveryFromRequests() {
+        createShipmentDelivery(DeliveryMethod.COURIER);
+
+        listener.handle(sent(collection(10)));
+        listener.handle(sent(new DeliveryTargetAcceptedIntegrationEvent(SHIPMENT_DTO, PRECISE.plusSeconds(20))));
+        listener.handle(sent(new DeliveryTargetSentOutIntegrationEvent(SHIPMENT_DTO, PRECISE.plusSeconds(30))));
+        listener.handle(sent(completion(40)));
+
+        final DeliverySnapshot delivery = latest(SHIPMENT);
+        assertThat(delivery.status()).isEqualTo(DeliveryStatus.CLOSED);
+        assertThat(delivery.carrier()).isEqualTo(COURIER);
+        assertThat(delivery.steps()).extracting(DeliveryStepSnapshot::status).containsExactly(
+                DeliveryStepStatus.CREATED, DeliveryStepStatus.COLLECTED, DeliveryStepStatus.ACCEPTED,
+                DeliveryStepStatus.OUT_FOR_DELIVERY, DeliveryStepStatus.DELIVERED);
+        assertThat(delivery.steps().get(2).location().departmentId()).isEqualTo(ORIGIN);
+        assertThat(delivery.steps().getLast().signatureId()).isEqualTo(new SignatureId(55L));
+        assertThat(delivery.steps().getLast().handoverReceipt())
+                .isEqualTo(new HandoverReceipt(HandoverPlace.NEIGHBOUR, "Jan", null));
+    }
+
+    @Test
+    void shouldIgnoreRepeatedAndLateSteps() {
+        createShipmentDelivery(DeliveryMethod.COURIER);
+        listener.handle(sent(collection(10)));
+        listener.handle(sent(new DeliveryTargetAcceptedIntegrationEvent(SHIPMENT_DTO, PRECISE.plusSeconds(20))));
+
+        listener.handle(sent(collection(10)));
+        listener.handle(sent(new DeliveryTargetAcceptedIntegrationEvent(SHIPMENT_DTO, PRECISE.plusSeconds(20))));
+        listener.handle(sent(completion(40)));
+        listener.handle(sent(completion(40)));
+        listener.handle(sent(new DeliveryTargetDeliveredIntegrationEvent(SHIPMENT_DTO, null, null,
+                PRECISE.plusSeconds(50))));
+
+        assertThat(latest(SHIPMENT).steps()).hasSize(4);
+        assertThat(latest(SHIPMENT).steps().getLast().signatureId()).isEqualTo(new SignatureId(55L));
+    }
+
+    @Test
+    void shouldRefuseStepUntilConsolidatedDeliveryIsResumed() {
+        createShipmentDelivery(DeliveryMethod.COURIER);
+        listener.handle(sent(consolidation(10)));
+        final DeliveryTargetAcceptedIntegrationEvent acceptance =
+                sent(new DeliveryTargetAcceptedIntegrationEvent(SHIPMENT_DTO, PRECISE.plusSeconds(30)));
+
+        assertThatThrownBy(() -> listener.handle(acceptance)).isInstanceOf(DeliveryModificationException.class);
+        listener.handle(sent(new DeliveryTargetsUnloadedIntegrationEvent(PALLET_DTO, DESTINATION,
+                List.of(SHIPMENT_DTO), PRECISE.plusSeconds(20))));
+        listener.handle(acceptance);
+
+        assertThat(latest(SHIPMENT).currentDepartmentId()).isEqualTo(ORIGIN);
+    }
+
+    private static DeliveryTargetCollectedIntegrationEvent collection(final int second) {
+        return new DeliveryTargetCollectedIntegrationEvent(SHIPMENT_DTO, COURIER.supplierId(),
+                COURIER.vehicleId(), PRECISE.plusSeconds(second));
+    }
+
+    private static DeliveryTargetDeliveredIntegrationEvent completion(final int second) {
+        return new DeliveryTargetDeliveredIntegrationEvent(SHIPMENT_DTO, new SignatureId(55L),
+                new DeliveryHandoverReceiptDto(HandoverPlace.NEIGHBOUR, "Jan", null), PRECISE.plusSeconds(second));
+    }
+
     private void createShipmentDelivery(final DeliveryMethod method) {
-        listener.handle(sent(new DeliveryCreationRequestedIntegrationEvent(SHIPMENT_DTO,
+        listener.handle(sent(new DeliveryTargetRegisteredIntegrationEvent(SHIPMENT_DTO,
                 new DeliveryRouteDto(ORIGIN, PickupMethod.DEPARTMENT, null, DESTINATION, method,
                         method == DeliveryMethod.LOCKER ? PICKUP_POINT : null), true, PRECISE)));
     }
 
-    private static DeliveryDerivationRequestedIntegrationEvent derivation(final String targetId,
-                                                                          final DeliveryDerivationType type) {
-        return new DeliveryDerivationRequestedIntegrationEvent(new DeliveryTargetDto(SHIPMENT.type(), targetId),
+    private static DeliveryTargetDerivedIntegrationEvent derivation(final String targetId,
+                                                                    final DeliveryDerivationType type) {
+        return new DeliveryTargetDerivedIntegrationEvent(new DeliveryTargetDto(SHIPMENT.type(), targetId),
                 SHIPMENT_DTO, type, OTHER_DEPARTMENT, true, PRECISE.plusSeconds(5));
     }
 
-    private static DeliveryConsolidationRequestedIntegrationEvent consolidation(final int second) {
-        return new DeliveryConsolidationRequestedIntegrationEvent(PALLET_DTO, new DeliveryRouteDto(ORIGIN,
+    private static DeliveryTargetsConsolidatedIntegrationEvent consolidation(final int second) {
+        return new DeliveryTargetsConsolidatedIntegrationEvent(PALLET_DTO, new DeliveryRouteDto(ORIGIN,
                 PickupMethod.DEPARTMENT, null, DESTINATION, DeliveryMethod.DEPARTMENT, null),
                 List.of(SHIPMENT_DTO), PRECISE.plusSeconds(second));
     }
 
-    private static <T extends DeliveryRequestedIntegrationEvent> T sent(final T request) {
+    private static <T extends DeliveryTargetIntegrationEvent> T sent(final T request) {
         request.assignTenantContext(new TenantId(1L), USER_ID, ORIGIN);
         final String json = JSON.writeValueAsString(request);
         final T received = JSON.readerFor(request.getClass()).readValue(json);

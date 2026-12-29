@@ -11,19 +11,19 @@ import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-@IntegrationEventType(value = "delivery.consolidation-requested", version = 1, topic = DeliveryTopics.REQUESTS)
-public class DeliveryConsolidationRequestedIntegrationEvent extends DeliveryRequestedIntegrationEvent {
+@IntegrationEventType(value = "delivery-target.consolidated", version = 1, topic = DeliveryTopics.TARGETS)
+public class DeliveryTargetsConsolidatedIntegrationEvent extends DeliveryTargetIntegrationEvent {
 
     private final DeliveryRouteDto route;
     private final List<DeliveryTargetDto> consolidatedTargets;
 
     @JsonCreator
-    public DeliveryConsolidationRequestedIntegrationEvent(
+    public DeliveryTargetsConsolidatedIntegrationEvent(
             @JsonProperty("target") final DeliveryTargetDto target,
             @JsonProperty("route") final DeliveryRouteDto route,
             @JsonProperty("consolidatedTargets") final List<DeliveryTargetDto> consolidatedTargets,
-            @JsonProperty("requestedAt") final Instant requestedAt) {
-        super(target, requestedAt);
+            @JsonProperty("reportedAt") final Instant reportedAt) {
+        super(target, reportedAt);
         this.route = route;
         this.consolidatedTargets = consolidatedTargets;
     }
