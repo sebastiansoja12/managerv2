@@ -1465,6 +1465,20 @@ class ShipmentPortImplTest {
     }
 
     @Test
+    void shouldPublishAcceptanceWhenShipmentIsAcceptedInDepartment() {
+        final TrackingNumber trackingNumber = new TrackingNumber("MGR-10");
+        final Shipment shipment = shipment();
+        shipment.notifyShipmentSent();
+        when(this.shipmentRepository.findByTrackingNumber(trackingNumber)).thenReturn(shipment);
+
+        this.shipmentPort.acceptShipmentInDepartment(trackingNumber);
+
+        final ShipmentAcceptedInDepartment event = publishedEvent(ShipmentAcceptedInDepartment.class);
+        assertEquals(ShipmentStatus.SENT, event.getPreviousSnapshot().orElseThrow().shipmentStatus());
+        assertEquals(ShipmentStatus.ACCEPTED, event.getSnapshot().shipmentStatus());
+    }
+
+    @Test
     void shouldHandOverShipmentWhenShipmentWasSent() {
         final TrackingNumber trackingNumber = new TrackingNumber("MGR-10");
         final Shipment shipment = shipment();

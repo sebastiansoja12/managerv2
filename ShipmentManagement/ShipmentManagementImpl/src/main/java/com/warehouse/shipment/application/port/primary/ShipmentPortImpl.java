@@ -492,7 +492,8 @@ public class ShipmentPortImpl implements ShipmentPort {
         final ShipmentSnapshot previousSnapshot = shipment.snapshot();
         shipment.acceptInDepartment();
         this.shipmentRepository.createOrUpdate(shipment);
-        publishStatusChanged(previousSnapshot, shipment);
+        this.domainEventPublisher.publish(new ShipmentAcceptedInDepartment(previousSnapshot, shipment.snapshot(),
+                Instant.now()));
         return this.shipmentResultFactory.create(shipment);
     }
 

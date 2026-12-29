@@ -9,6 +9,7 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
 import com.warehouse.shipment.application.service.ShipmentChangeDetector;
 import com.warehouse.shipment.domain.enumeration.ShipmentAuditLogType;
+import com.warehouse.shipment.domain.event.ShipmentAcceptedInDepartment;
 import com.warehouse.shipment.domain.event.ShipmentHandedOver;
 import com.warehouse.shipment.domain.event.ShipmentCanceled;
 import com.warehouse.shipment.domain.event.ShipmentChanged;
@@ -94,6 +95,7 @@ public class ShipmentAuditLogTranslator {
             case final ShipmentRedirected ignored -> ShipmentAuditLogType.REDIRECTED;
             case final ShipmentReturned ignored -> ShipmentAuditLogType.RETURNED;
             case final ShipmentReturnedCompleted ignored -> ShipmentAuditLogType.RETURN_COMPLETED;
+            case final ShipmentAcceptedInDepartment ignored -> ShipmentAuditLogType.STATUS_CHANGED;
             case final ShipmentHandedOver ignored -> ShipmentAuditLogType.STATUS_CHANGED;
             case final ShipmentStatusChanged statusChanged
                     when statusChanged.getClass() == ShipmentStatusChanged.class -> ShipmentAuditLogType.STATUS_CHANGED;
