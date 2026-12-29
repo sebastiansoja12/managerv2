@@ -655,7 +655,8 @@ public class ShipmentPortImpl implements ShipmentPort {
         final ShipmentSnapshot previousSnapshot = shipment.snapshot();
         shipment.notifyShipmentReturnCanceled();
         this.shipmentRepository.createOrUpdate(shipment);
-        publishStatusChanged(previousSnapshot, shipment);
+        this.domainEventPublisher.publish(new ShipmentReturnCanceled(previousSnapshot, shipment.snapshot(),
+                Instant.now()));
     }
 
     @Override

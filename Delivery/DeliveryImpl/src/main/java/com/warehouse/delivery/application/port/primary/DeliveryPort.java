@@ -5,20 +5,20 @@ import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
 import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
 import com.warehouse.delivery.domain.vo.*;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 public interface DeliveryPort {
 
     DeliverySnapshot createDelivery(final CreateDeliveryCommand command);
 
-    DeliverySnapshot createReturnDelivery(final DeriveDeliveryCommand command);
-
-    DeliverySnapshot createFollowingDelivery(final DeriveDeliveryCommand command);
+    DeliverySnapshot createDerivedDelivery(final DeriveDeliveryCommand command);
 
     DeliverySnapshot notifyAttemptFailed(final DeliveryId deliveryId, final DeliveryAttemptResult result,
                                          final String comment, final DeliveryStepContext context);
@@ -43,6 +43,8 @@ public interface DeliveryPort {
 
     DeliverySnapshot findDelivery(final DeliveryId deliveryId);
 
+    List<DeliveryRelation> findRelations(final DeliveryId deliveryId);
+
     Optional<DeliverySnapshot> findActiveDelivery(final DeliveryTarget target);
 
     void changeDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
@@ -62,6 +64,8 @@ public interface DeliveryPort {
 
     void notifyCanceled(final DeliveryTarget target, final DeliveryCancelReason reason,
                         final Instant requestedAt);
+
+    void notifyReturnCanceled(final DeliveryTarget target, final UserId userId, final Instant requestedAt);
 
     void changeDepartments(final DeliveryTarget target, final DepartmentId originDepartmentId,
                            final DepartmentId destinationDepartmentId, final Instant requestedAt);

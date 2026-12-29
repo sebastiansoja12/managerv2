@@ -4,6 +4,7 @@ import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryTarg
 import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryTargetEventListener;
 import jakarta.persistence.EntityManager;
 import com.warehouse.delivery.application.listener.DeliveryChangeListener;
+import com.warehouse.delivery.application.listener.DeliveryRelationListener;
 import com.warehouse.delivery.application.port.primary.DeliveryHistoryPort;
 import com.warehouse.delivery.application.port.primary.DeliveryHistoryPortImpl;
 import com.warehouse.delivery.application.port.primary.DeliveryReadModelPort;
@@ -26,11 +27,15 @@ import com.warehouse.delivery.application.port.secondary.DeliveryEventDataMapper
 import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
+import com.warehouse.delivery.application.service.DeliveryRelationService;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiRequestMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiResponseMapper;
+import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryRelationRepositoryImpl;
 import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryRepositoryImpl;
+import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryRelationEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
+import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryRelationEntityMapper;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryEntityMapper;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryEventDataMapper;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
@@ -42,17 +47,36 @@ public class DeliveryConfiguration {
 
     @Bean
     public DeliveryPort deliveryPort(final DeliveryFinder deliveryFinder,
-                                     final DeliveryChangeService deliveryChangeService) {
+                                     final DeliveryChangeService deliveryChangeService,
+                                     final DeliveryRelationService deliveryRelationService) {
         return new DeliveryPortImpl(new DeliveryFactory(Clock.systemDefaultZone()), deliveryFinder,
-                deliveryChangeService);
+                deliveryChangeService, deliveryRelationService);
     }
 
     @Bean
     public DeliveryConsolidationPort deliveryConsolidationPort(final DeliveryFinder deliveryFinder,
-                                                               final DeliveryChangeService deliveryChangeService) {
+                                                               final DeliveryChangeService deliveryChangeService,
+                                                               final DomainEventPublisher domainEventPublisher) {
         final Clock clock = Clock.systemDefaultZone();
         return new DeliveryConsolidationPortImpl(new DeliveryFactory(clock), deliveryFinder, deliveryChangeService,
-                clock);
+                domainEventPublisher, clock);
+    }
+
+    @Bean
+    public DeliveryRelationListener deliveryRelationListener(final DeliveryRelationService deliveryRelationService) {
+        return new DeliveryRelationListener(deliveryRelationService);
+    }
+
+    @Bean
+    public DeliveryRelationService deliveryRelationService(final BaseRepository<DeliveryRelationEntity> repository) {
+        return new DeliveryRelationService(new DeliveryRelationRepositoryImpl(repository,
+                new DeliveryRelationEntityMapper()));
+    }
+
+    @Bean
+    public BaseRepository<DeliveryRelationEntity> deliveryRelationEntityRepository(final EntityManager entityManager,
+                                   final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
     @Bean

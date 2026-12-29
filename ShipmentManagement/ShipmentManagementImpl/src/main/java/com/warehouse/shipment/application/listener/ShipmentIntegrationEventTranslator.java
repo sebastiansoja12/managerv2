@@ -78,7 +78,7 @@ public class ShipmentIntegrationEventTranslator {
         return List.of(
                 new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot())),
                 new ShipmentDestinationChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
-                        event.getDestinationDepartmentId().orElse(null)));
+                        event.getDestinationDepartmentId()));
     }
 
     @IntegrationEventTranslation

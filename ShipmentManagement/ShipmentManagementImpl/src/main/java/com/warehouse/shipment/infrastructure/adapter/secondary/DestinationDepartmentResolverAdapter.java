@@ -73,7 +73,7 @@ public class DestinationDepartmentResolverAdapter implements DestinationDepartme
         } catch (final RuntimeException exception) {
             log.error("Destination department lookup failed for {}, {}: {}", recipientAddress.getPostalCode(),
                     recipientAddress.getCity(), exception.getMessage());
-            return Result.success(null);
+            return Result.failure(ErrorCode.SERVICE_UNAVAILABLE);
         }
     }
 

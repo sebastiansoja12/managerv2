@@ -1,5 +1,7 @@
 package com.warehouse.delivery.infrastructure.adapter.primary.kafka;
 
+import com.warehouse.delivery.application.port.secondary.DeliveryRelationRepository;
+import com.warehouse.delivery.application.service.DeliveryRelationService;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -77,10 +79,12 @@ class DeliveryTargetEventListenerTest {
     private final DeliveryFactory deliveryFactory = new DeliveryFactory(Clock.systemUTC());
     private final DeliveryChangeService deliveryChangeService =
             new DeliveryChangeService(deliveryFinder, deliveryRepository, mock(DomainEventPublisher.class));
+    private final DeliveryRelationService deliveryRelationService =
+            new DeliveryRelationService(mock(DeliveryRelationRepository.class));
     private final DeliveryTargetEventListener listener = new DeliveryTargetEventListener(
-            new DeliveryPortImpl(deliveryFactory, deliveryFinder, deliveryChangeService),
+            new DeliveryPortImpl(deliveryFactory, deliveryFinder, deliveryChangeService, deliveryRelationService),
             new DeliveryConsolidationPortImpl(deliveryFactory, deliveryFinder, deliveryChangeService,
-                    Clock.systemUTC()),
+                    mock(DomainEventPublisher.class), Clock.systemUTC()),
             new DeliveryTargetEventMapper());
 
     @BeforeEach
@@ -110,15 +114,15 @@ class DeliveryTargetEventListenerTest {
     }
 
     @Test
-    void shouldReverseRouteOnlyForReturnDelivery() {
+    void shouldStartDerivedDeliveriesAtPlaceOfSourceDelivery() {
         createShipmentDelivery(DeliveryMethod.COURIER);
 
         listener.handle(sent(derivation("43", DeliveryDerivationType.RETURN)));
-        listener.handle(sent(derivation("44", DeliveryDerivationType.FOLLOWING)));
+        listener.handle(sent(derivation("44", DeliveryDerivationType.SPLIT)));
 
         final DeliverySnapshot returned = latest(new DeliveryTarget(SHIPMENT.type(), "43"));
         final DeliverySnapshot following = latest(new DeliveryTarget(SHIPMENT.type(), "44"));
-        assertThat(returned.origin().departmentId()).isEqualTo(DESTINATION);
+        assertThat(returned.origin().departmentId()).isEqualTo(ORIGIN);
         assertThat(returned.destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
         assertThat(following.origin().departmentId()).isEqualTo(ORIGIN);
         assertThat(following.destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);

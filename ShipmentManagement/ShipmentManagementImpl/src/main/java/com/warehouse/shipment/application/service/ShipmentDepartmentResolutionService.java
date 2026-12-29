@@ -9,6 +9,7 @@ import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
 import com.warehouse.shipment.application.port.secondary.PickupPointServicePort;
 import com.warehouse.shipment.application.port.secondary.ShipmentReadModelRepository;
 import com.warehouse.shipment.domain.enumeration.ShipmentSource;
+import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.model.Shipment;
@@ -70,7 +71,8 @@ public class ShipmentDepartmentResolutionService {
         }
         final Result<DepartmentId, ErrorCode> department =
                 this.destinationDepartmentResolver.resolve(recipientAddress);
-        if (department.isFailure() && !validationRules.validateAddressData()) {
+        if (department.isFailure() && (department.getFailure() == ErrorCode.SERVICE_UNAVAILABLE
+                || !validationRules.validateAddressData())) {
             return Result.success(null);
         }
         return department;
@@ -86,7 +88,14 @@ public class ShipmentDepartmentResolutionService {
         if (shipment.recipientAddressMatches(recipient)) {
             return Optional.empty();
         }
-        return resolveCourierDestinationDepartmentId(Address.from(recipient));
+        final Result<DepartmentId, ErrorCode> resolved =
+                this.destinationDepartmentResolver.resolve(Address.from(recipient));
+        final Result<DepartmentId, ErrorCode> department = resolved.isFailure() ? resolved
+                : validateDepartmentId(resolved.getSuccess(), ErrorCode.DESTINATION_DEPARTMENT_NOT_AVAILABLE);
+        if (department.isFailure()) {
+            throw new ShipmentRequestRejectedException(department.getFailure());
+        }
+        return Optional.of(department.getSuccess());
     }
 
     public Result<DepartmentId, ErrorCode> resolveOriginDepartmentId(final ShipmentCreateCommand command) {

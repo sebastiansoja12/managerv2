@@ -1,6 +1,5 @@
 package com.warehouse.delivery.infrastructure.adapter.primary.kafka;
 
-import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
 import com.warehouse.delivery.api.event.DeliveryTargetAcceptedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetCollectedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDeliveredIntegrationEvent;
@@ -8,6 +7,7 @@ import com.warehouse.delivery.api.event.DeliveryTargetDepartmentsChangedIntegrat
 import com.warehouse.delivery.api.event.DeliveryTargetDerivedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDestinationChangedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetRegisteredIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetReturnCanceledIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetSentOutIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetWithdrawnIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetsConsolidatedIntegrationEvent;
@@ -41,11 +41,7 @@ public class DeliveryTargetEventListener {
 
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetDerivedIntegrationEvent event) {
-        if (event.derivationType() == DeliveryDerivationType.RETURN) {
-            this.deliveryPort.createReturnDelivery(this.mapper.map(event));
-        } else {
-            this.deliveryPort.createFollowingDelivery(this.mapper.map(event));
-        }
+        this.deliveryPort.createDerivedDelivery(this.mapper.map(event));
     }
 
     @IntegrationEventListener(group = GROUP)
@@ -88,6 +84,11 @@ public class DeliveryTargetEventListener {
     public void handle(final DeliveryTargetWithdrawnIntegrationEvent event) {
         this.deliveryPort.notifyCanceled(this.mapper.map(event.target()), event.reason(),
                 event.reportedAt());
+    }
+
+    @IntegrationEventListener(group = GROUP)
+    public void handle(final DeliveryTargetReturnCanceledIntegrationEvent event) {
+        this.deliveryPort.notifyReturnCanceled(this.mapper.map(event.target()), event.userId(), event.reportedAt());
     }
 
     @IntegrationEventListener(group = GROUP)

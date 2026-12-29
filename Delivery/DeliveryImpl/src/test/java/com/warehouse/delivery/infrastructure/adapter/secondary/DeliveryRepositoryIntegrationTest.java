@@ -1,5 +1,14 @@
 package com.warehouse.delivery.infrastructure.adapter.secondary;
 
+import static org.mockito.Mockito.doThrow;
+import org.assertj.core.groups.Tuple;
+import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryRelationEntityMapper;
+import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryRelationEntity;
+import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
+import com.warehouse.delivery.domain.enumeration.DeliveryRelationType;
+import com.warehouse.delivery.application.port.secondary.DeliveryRelationRepository;
+import com.warehouse.delivery.application.service.DeliveryRelationService;
 import com.warehouse.delivery.domain.exception.DeliveryModificationException;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import static org.assertj.core.api.Assertions.tuple;
@@ -120,6 +129,7 @@ class DeliveryRepositoryIntegrationTest {
     private static DeliveryHistoryPort historyPort;
     private static DeliveryReadModelPort readModelPort;
     private static DeliveryPort deliveryPort;
+    private static DeliveryRelationService deliveryRelationService;
     private static LocalContainerEntityManagerFactoryBean entityManagerFactoryBean;
 
     @BeforeAll
@@ -135,7 +145,8 @@ class DeliveryRepositoryIntegrationTest {
         entityManagerFactoryBean.setDataSource(dataSource);
         entityManagerFactoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         entityManagerFactoryBean.setManagedTypes(PersistenceManagedTypes.of(DeliveryEntity.class.getName(),
-                DeliveryStepEntity.class.getName(), DeliveryHistoryEntity.class.getName(), DeliveryReadEntity.class.getName()));
+                DeliveryStepEntity.class.getName(), DeliveryRelationEntity.class.getName(),
+                DeliveryHistoryEntity.class.getName(), DeliveryReadEntity.class.getName()));
         entityManagerFactoryBean.afterPropertiesSet();
         final EntityManagerFactory entityManagerFactory = entityManagerFactoryBean.getObject();
         final TenantContextProvider tenantContextProvider =
@@ -145,6 +156,8 @@ class DeliveryRepositoryIntegrationTest {
         final EntityManager entityManager = SharedEntityManagerCreator.createSharedEntityManager(entityManagerFactory);
         deliveryRepository = new DeliveryRepositoryImpl(new BaseRepository<>(entityManager, tenantContextProvider),
                 new DeliveryEntityMapper());
+        deliveryRelationService = new DeliveryRelationService(new DeliveryRelationRepositoryImpl(
+                new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryRelationEntityMapper()));
         historyPort = new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryHistoryEntityMapper()),
                 tenantContextProvider);
@@ -155,7 +168,7 @@ class DeliveryRepositoryIntegrationTest {
         final DeliveryFinder deliveryFinder = new DeliveryFinder(deliveryRepository);
         deliveryPort = new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), deliveryFinder,
                 new DeliveryChangeService(deliveryFinder, deliveryRepository,
-                        event -> listener.handle((DeliveryChanged) event)));
+                        event -> listener.handle((DeliveryChanged) event)), deliveryRelationService);
     }
 
     @AfterAll
@@ -284,7 +297,7 @@ class DeliveryRepositoryIntegrationTest {
         final String nextId = next.snapshot().deliveryId().getId();
         final String insertRelation = """
                 INSERT INTO delivery_relation (from_delivery_id, to_delivery_id, reason, created_at, tenant_id)
-                VALUES (?, ?, 'REROUTE', now(), 1)
+                VALUES (?, ?, 'CONTINUATION', now(), 1)
                 """;
         jdbcTemplate.update(insertRelation, previousId, nextId);
         jdbcTemplate.update("""
@@ -361,7 +374,8 @@ class DeliveryRepositoryIntegrationTest {
         }).when(waitingRepository).createOrUpdate(any());
         final DeliveryFinder finder = new DeliveryFinder(waitingRepository);
         final DeliveryPort port = new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), finder,
-                new DeliveryChangeService(finder, waitingRepository, mock(DomainEventPublisher.class)));
+                new DeliveryChangeService(finder, waitingRepository, mock(DomainEventPublisher.class)),
+                deliveryRelationService);
 
         final List<Throwable> failures = Stream.of(automatic, manual)
                 .map(command -> CompletableFuture.runAsync(() -> inTransaction(() -> port.createDelivery(command))))
@@ -386,9 +400,10 @@ class DeliveryRepositoryIntegrationTest {
         final DeliveryChangeService changes =
                 new DeliveryChangeService(finder, deliveryRepository, mock(DomainEventPublisher.class));
         final DeliveryFactory factory = new DeliveryFactory(Clock.systemUTC());
-        final DeliveryPort deliveries = new DeliveryPortImpl(factory, finder, changes);
+        final DeliveryPort deliveries = new DeliveryPortImpl(factory, finder, changes, deliveryRelationService);
         final DeliveryConsolidationPort consolidation =
-                new DeliveryConsolidationPortImpl(factory, finder, changes, Clock.systemUTC());
+                new DeliveryConsolidationPortImpl(factory, finder, changes,
+                        mock(DomainEventPublisher.class), Clock.systemUTC());
         loaded.forEach(target -> inTransaction(() -> deliveries.createDelivery(
                 command(target, PickupMethod.COURIER, DeliveryMethod.COURIER, true))));
 
@@ -510,7 +525,7 @@ class DeliveryRepositoryIntegrationTest {
         final DeliveryFinder finder = new DeliveryFinder(deliveryRepository);
         return new DeliveryConsolidationPortImpl(new DeliveryFactory(Clock.systemUTC()), finder,
                 new DeliveryChangeService(finder, deliveryRepository, mock(DomainEventPublisher.class)),
-                Clock.systemUTC());
+                mock(DomainEventPublisher.class), Clock.systemUTC());
     }
 
     private static CreateDeliveryCommand load(final int second) {
@@ -527,7 +542,7 @@ class DeliveryRepositoryIntegrationTest {
         final DeliveryConsolidationPort consolidation = new DeliveryConsolidationPortImpl(
                 new DeliveryFactory(Clock.systemUTC()), finder,
                 new DeliveryChangeService(finder, deliveryRepository, mock(DomainEventPublisher.class)),
-                Clock.systemUTC());
+                mock(DomainEventPublisher.class), Clock.systemUTC());
         save(shipmentDelivery());
 
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(
@@ -677,6 +692,60 @@ class DeliveryRepositoryIntegrationTest {
         assertThat(search(DeliveryReadFilter.none(), 0, 10).items())
                 .extracting(item -> item.target().type(), DeliveryReadItem::stepCount)
                 .containsExactlyInAnyOrder(tuple(DeliveryTargetType.SHIPMENT, 1), tuple(DeliveryTargetType.PALLET, 2));
+    }
+
+    @Test
+    void shouldStoreNewDestinationDepartmentInSameDelivery() {
+        final DepartmentId newDestination = new DepartmentId(8L);
+        final DeliveryId deliveryId = create(SHIPMENT);
+
+        IntStream.range(0, 2).forEach(repetition -> transactionTemplate.executeWithoutResult(status ->
+                deliveryPort.changeDestinationDepartment(SHIPMENT, newDestination, at(10))));
+
+        assertThat(inTransaction(() -> deliveryRepository.findByTarget(SHIPMENT))).hasSize(1);
+        assertThat(latest(SHIPMENT).deliveryId()).isEqualTo(deliveryId);
+        assertThat(latest(SHIPMENT).destination().departmentId()).isEqualTo(newDestination);
+        assertThat(latest(SHIPMENT).status()).isEqualTo(DeliveryStatus.CREATED);
+        assertThat(relations(deliveryId)).isEmpty();
+    }
+
+    @Test
+    void shouldLinkReturnedDeliveryOnce() {
+        final DeliveryTarget returned = DeliveryTarget.shipment(new ShipmentId(43L));
+        final DeliveryId earlier = create(SHIPMENT);
+        final DeriveDeliveryCommand command = new DeriveDeliveryCommand(returned, SHIPMENT,
+                DeliveryDerivationType.RETURN, ORIGIN, false, USER_ID, at(10));
+
+        final DeliveryId later = inTransaction(() -> deliveryPort.createDerivedDelivery(command)).deliveryId();
+        inTransaction(() -> deliveryPort.createDerivedDelivery(command));
+
+        assertThat(latest(SHIPMENT).cancelReason()).isEqualTo(DeliveryCancelReason.RETURNED);
+        assertThat(relations(later)).containsExactly(tuple(earlier, later, DeliveryRelationType.RETURN));
+        assertThat(relations(earlier)).isEqualTo(relations(later));
+    }
+
+    @Test
+    void shouldKeepPreviousDeliveryWhenRelationCannotBeSaved() {
+        final DeliveryId earlier = create(SHIPMENT);
+        final DeliveryRelationRepository failing = mock(DeliveryRelationRepository.class);
+        doThrow(new IllegalStateException("relation")).when(failing).save(any());
+        final DeliveryFinder finder = new DeliveryFinder(deliveryRepository);
+        final DeliveryPort port = new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), finder,
+                new DeliveryChangeService(finder, deliveryRepository, mock(DomainEventPublisher.class)),
+                new DeliveryRelationService(failing));
+
+        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> port.createDerivedDelivery(
+                new DeriveDeliveryCommand(DeliveryTarget.shipment(new ShipmentId(43L)), SHIPMENT,
+                        DeliveryDerivationType.RETURN, ORIGIN, false, USER_ID, at(10))))).isInstanceOf(IllegalStateException.class);
+
+        assertThat(latest(SHIPMENT).deliveryId()).isEqualTo(earlier);
+        assertThat(latest(SHIPMENT).status()).isEqualTo(DeliveryStatus.CREATED);
+    }
+
+    private static List<Tuple> relations(final DeliveryId deliveryId) {
+        return inTransaction(() -> deliveryPort.findRelations(deliveryId)).stream()
+                .map(relation -> tuple(relation.earlierDeliveryId(), relation.laterDeliveryId(), relation.type()))
+                .toList();
     }
 
     private static DeliveryId create(final DeliveryTarget target) {

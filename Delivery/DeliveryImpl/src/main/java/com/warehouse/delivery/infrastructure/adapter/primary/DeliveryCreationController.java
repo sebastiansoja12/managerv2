@@ -47,16 +47,10 @@ public class DeliveryCreationController {
         this.deliveryPort.createDelivery(this.mapper.map(request, this.tenantContextProvider.currentUserId()));
     }
 
-    @PostMapping("/returns")
+    @PostMapping("/derived")
     @ResponseStatus(HttpStatus.CREATED)
-    public void createReturnDelivery(@Valid @RequestBody final DeriveDeliveryApiRequest request) {
-        this.deliveryPort.createReturnDelivery(this.mapper.map(request, this.tenantContextProvider.currentUserId()));
-    }
-
-    @PostMapping("/following")
-    @ResponseStatus(HttpStatus.CREATED)
-    public void createFollowingDelivery(@Valid @RequestBody final DeriveDeliveryApiRequest request) {
-        this.deliveryPort.createFollowingDelivery(this.mapper.map(request, this.tenantContextProvider.currentUserId()));
+    public void createDerivedDelivery(@Valid @RequestBody final DeriveDeliveryApiRequest request) {
+        this.deliveryPort.createDerivedDelivery(this.mapper.map(request, this.tenantContextProvider.currentUserId()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

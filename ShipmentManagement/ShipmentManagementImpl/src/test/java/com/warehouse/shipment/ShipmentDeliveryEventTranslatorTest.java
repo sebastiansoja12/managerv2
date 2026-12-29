@@ -1,5 +1,7 @@
 package com.warehouse.shipment;
 
+import com.warehouse.shipment.domain.event.ShipmentReturnCanceled;
+import com.warehouse.delivery.api.event.DeliveryTargetReturnCanceledIntegrationEvent;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
@@ -80,7 +82,7 @@ class ShipmentDeliveryEventTranslatorTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"RETURN, RETURN", "REDIRECT, FOLLOWING", "SPLIT, FOLLOWING"})
+    @CsvSource({"RETURN, RETURN", "REDIRECT, REDIRECT", "SPLIT, SPLIT"})
     void shouldRequestDeliveryDerivedFromSourceShipment(final ShipmentDerivationType shipmentDerivation,
                                                         final DeliveryDerivationType deliveryDerivation) {
         final DeliveryTargetDerivedIntegrationEvent request = translate(new ShipmentCreated(snapshot,
@@ -94,11 +96,16 @@ class ShipmentDeliveryEventTranslatorTest {
     }
 
     @Test
-    void shouldRequestDestinationChangeOnlyWhenDepartmentIsKnown() {
+    void shouldRequestDestinationChange() {
         assertThat(translate(new ShipmentDestinationChanged(snapshot, DESTINATION, NOW),
                 DeliveryTargetDestinationChangedIntegrationEvent.class).destinationDepartmentId())
                 .isEqualTo(DESTINATION);
-        assertThat(registry.translate(new ShipmentDestinationChanged(snapshot, NOW))).isEmpty();
+    }
+
+    @Test
+    void shouldRequestRestorationOfDeliveryWhenReturnIsCanceled() {
+        assertThat(translate(new ShipmentReturnCanceled(snapshot, snapshot, NOW),
+                DeliveryTargetReturnCanceledIntegrationEvent.class).target()).isEqualTo(target);
     }
 
     @Test

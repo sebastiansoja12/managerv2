@@ -1,5 +1,7 @@
 package com.warehouse.delivery.infrastructure.adapter.primary;
 
+import com.warehouse.delivery.application.port.secondary.DeliveryRelationRepository;
+import com.warehouse.delivery.application.service.DeliveryRelationService;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.nullValue;
@@ -61,7 +63,8 @@ class DeliveryReadControllerTest {
     private final DeliveryFinder deliveryFinder = new DeliveryFinder(deliveryRepository);
     private final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new DeliveryReadController(
                     new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), deliveryFinder,
-                            new DeliveryChangeService(deliveryFinder, deliveryRepository, domainEventPublisher)),
+                            new DeliveryChangeService(deliveryFinder, deliveryRepository, domainEventPublisher),
+                            new DeliveryRelationService(mock(DeliveryRelationRepository.class))),
                     new DeliveryReadModelPortImpl(deliveryRepository, readModelRepository, domainEventPublisher,
                             Clock.systemUTC()),
                     new DeliveryApiRequestMapper(), new DeliveryApiResponseMapper()))

@@ -21,16 +21,17 @@ import com.warehouse.delivery.api.event.DeliveryTargetDerivedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDestinationChangedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetRegisteredIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetReturnCanceledIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetSentOutIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetWithdrawnIntegrationEvent;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
-import com.warehouse.shipment.domain.enumeration.ShipmentDerivationType;
 import com.warehouse.shipment.domain.event.ShipmentAcceptedInDepartment;
 import com.warehouse.shipment.domain.event.ShipmentCanceled;
 import com.warehouse.shipment.domain.event.ShipmentCreated;
 import com.warehouse.shipment.domain.event.ShipmentDelivered;
 import com.warehouse.shipment.domain.event.ShipmentDestinationChanged;
 import com.warehouse.shipment.domain.event.ShipmentHandedOver;
+import com.warehouse.shipment.domain.event.ShipmentReturnCanceled;
 import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
 import com.warehouse.shipment.domain.event.ShipmentStatusChanged;
 import com.warehouse.shipment.domain.vo.HandoverReceipt;
@@ -49,13 +50,9 @@ public class ShipmentDeliveryEventTranslator {
     }
 
     @IntegrationEventTranslation
-    public List<DeliveryTargetIntegrationEvent> translate(final ShipmentDestinationChanged event) {
-        return event.getDestinationDepartmentId()
-                .<DeliveryTargetIntegrationEvent>map(departmentId ->
-                        new DeliveryTargetDestinationChangedIntegrationEvent(target(event.shipmentId()),
-                                departmentId, event.getTimestamp()))
-                .stream()
-                .toList();
+    public DeliveryTargetDestinationChangedIntegrationEvent translate(final ShipmentDestinationChanged event) {
+        return new DeliveryTargetDestinationChangedIntegrationEvent(target(event.shipmentId()),
+                event.getDestinationDepartmentId(), event.getTimestamp());
     }
 
     @IntegrationEventTranslation
@@ -84,6 +81,11 @@ public class ShipmentDeliveryEventTranslator {
     }
 
     @IntegrationEventTranslation
+    public DeliveryTargetReturnCanceledIntegrationEvent translate(final ShipmentReturnCanceled event) {
+        return new DeliveryTargetReturnCanceledIntegrationEvent(target(event.shipmentId()), event.getTimestamp());
+    }
+
+    @IntegrationEventTranslation
     public List<DeliveryTargetWithdrawnIntegrationEvent> translate(final ShipmentStatusChanged event) {
         return event.getSnapshot().shipmentStatus() == ShipmentStatus.LOST ? List.of(withdrawal(event)) : List.of();
     }
@@ -100,8 +102,7 @@ public class ShipmentDeliveryEventTranslator {
                                                       final ShipmentDerivation derivation) {
         return new DeliveryTargetDerivedIntegrationEvent(target(event.shipmentId()),
                 target(derivation.sourceShipmentId()),
-                derivation.type() == ShipmentDerivationType.RETURN ? DeliveryDerivationType.RETURN
-                        : DeliveryDerivationType.FOLLOWING,
+                DeliveryDerivationType.valueOf(derivation.type().name()),
                 derivation.destinationDepartmentId(), Boolean.TRUE.equals(event.getSnapshot().signatureRequired()),
                 event.getTimestamp());
     }

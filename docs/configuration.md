@@ -102,7 +102,9 @@ the customer API `POST /external/shipments` returns only the message text.
   without a destination department. An approximate match, for example only the city, counts as found.
 - The city comparison ignores letter case, surrounding spaces and a suffix in brackets, but not Polish characters:
   `Lodz` does not match `Łódź`.
-- `validateAddressData` and `validatePostalCode` do not apply to address changes and reroutes.
+- `validateAddressData` and `validatePostalCode` do not apply to address changes and reroutes. A changed recipient
+  address always needs a destination department: the change is rejected with `RECIPIENT_ADDRESS_NOT_FOUND`,
+  `DESTINATION_DEPARTMENT_NOT_AVAILABLE` or, when the lookup fails, `SERVICE_UNAVAILABLE`.
 
 ## E-mail Notifications
 

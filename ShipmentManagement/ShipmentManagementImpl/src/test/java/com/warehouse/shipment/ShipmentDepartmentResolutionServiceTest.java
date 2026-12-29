@@ -75,6 +75,19 @@ class ShipmentDepartmentResolutionServiceTest {
     }
 
     @Test
+    void shouldAcceptCourierShipmentWithoutDepartmentWhenDepartmentLookupIsUnavailable() {
+        when(command.getDeliveryMethod()).thenReturn(DeliveryMethod.COURIER);
+        when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS))
+                .thenReturn(Result.failure(ErrorCode.SERVICE_UNAVAILABLE));
+
+        final Result<DepartmentId, ErrorCode> result = service.resolveTargetDepartmentId(command, RECIPIENT_ADDRESS,
+                ShipmentValidationRules.defaults());
+
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.getSuccess()).isNull();
+    }
+
+    @Test
     void shouldRejectCourierShipmentWhenRecipientAddressIsNotFound() {
         when(command.getDeliveryMethod()).thenReturn(DeliveryMethod.COURIER);
         when(destinationDepartmentResolver.resolve(RECIPIENT_ADDRESS))

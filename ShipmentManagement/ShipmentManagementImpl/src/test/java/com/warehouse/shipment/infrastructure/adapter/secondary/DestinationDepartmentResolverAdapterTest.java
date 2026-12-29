@@ -108,14 +108,11 @@ class DestinationDepartmentResolverAdapterTest {
     }
 
     @Test
-    void shouldLeaveDepartmentEmptyWhenGeocodingProviderFails() {
+    void shouldReportUnavailableServiceWhenGeocodingProviderFails() {
         when(this.geocodingCoordinatesService.findCoordinates(GEOCODING_ADDRESS))
                 .thenThrow(new IllegalStateException("provider unavailable"));
 
-        final Result<DepartmentId, ErrorCode> department = this.adapter.resolve(recipientAddress());
-
-        assertThat(department.isSuccess()).isTrue();
-        assertThat(department.getSuccess()).isNull();
+        assertThat(this.adapter.resolve(recipientAddress()).getFailure()).isEqualTo(ErrorCode.SERVICE_UNAVAILABLE);
     }
 
     private Address recipientAddress() {
