@@ -20,20 +20,8 @@ public interface DeliveryPort {
 
     DeliverySnapshot createFollowingDelivery(final DeriveDeliveryCommand command);
 
-    DeliverySnapshot notifyCollected(final DeliveryId deliveryId, final DeliveryStepContext context);
-
-    DeliverySnapshot notifyAcceptedAtDepartment(final DeliveryId deliveryId, final DepartmentId departmentId,
-                                                final DeliveryStepContext context);
-
-    DeliverySnapshot notifySentOut(final DeliveryId deliveryId, final DeliveryStepContext context);
-
     DeliverySnapshot notifyAttemptFailed(final DeliveryId deliveryId, final DeliveryAttemptResult result,
                                          final String comment, final DeliveryStepContext context);
-
-    DeliverySnapshot notifyDelivered(final DeliveryId deliveryId, final SignatureId signatureId,
-                                     final HandoverReceipt handoverReceipt, final DeliveryStepContext context);
-
-    DeliverySnapshot notifyCanceled(final DeliveryId deliveryId, final DeliveryCancelReason reason);
 
     DeliverySnapshot assignCourier(final DeliveryId deliveryId, final DeliveryCarrier carrier);
 
@@ -41,8 +29,6 @@ public interface DeliveryPort {
 
     DeliverySnapshot changePlan(final DeliveryId deliveryId, final DeliveryOrigin origin,
                                 final DeliveryDestination destination, final DeliveryConditions conditions);
-
-    DeliverySnapshot changeDestinationDepartment(final DeliveryId deliveryId, final DepartmentId departmentId);
 
     DeliverySnapshot correctAttemptResult(final DeliveryId deliveryId, final int stepNumber,
                                           final DeliveryAttemptResult result);
@@ -59,24 +45,24 @@ public interface DeliveryPort {
 
     Optional<DeliverySnapshot> findActiveDelivery(final DeliveryTarget target);
 
-    void changeActiveDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
-                                           final Instant requestedAt);
+    void changeDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
+                                     final Instant requestedAt);
 
-    void notifyActiveCollected(final DeliveryTarget target, final DeliveryStepContext context,
-                               final Instant requestedAt);
+    void notifyCollected(final DeliveryTarget target, final DeliveryStepContext context,
+                         final Instant requestedAt);
 
-    void notifyActiveAcceptedAtDepartment(final DeliveryTarget target, final DepartmentId departmentId,
-                                          final DeliveryStepContext context, final Instant requestedAt);
+    void notifyAcceptedAtDepartment(final DeliveryTarget target, final DepartmentId departmentId,
+                                    final DeliveryStepContext context, final Instant requestedAt);
 
-    void notifyActiveSentOut(final DeliveryTarget target, final DeliveryStepContext context, final Instant requestedAt);
+    void notifySentOut(final DeliveryTarget target, final DeliveryStepContext context, final Instant requestedAt);
 
-    void notifyActiveDelivered(final DeliveryTarget target, final SignatureId signatureId,
-                               final HandoverReceipt handoverReceipt, final DeliveryStepContext context,
-                               final Instant requestedAt);
+    void notifyDelivered(final DeliveryTarget target, final SignatureId signatureId,
+                         final HandoverReceipt handoverReceipt, final DeliveryStepContext context,
+                         final Instant requestedAt);
 
-    void notifyActiveCanceled(final DeliveryTarget target, final DeliveryCancelReason reason,
-                              final Instant requestedAt);
+    void notifyCanceled(final DeliveryTarget target, final DeliveryCancelReason reason,
+                        final Instant requestedAt);
 
-    void changeActiveDepartments(final DeliveryTarget target, final DepartmentId originDepartmentId,
-                                 final DepartmentId destinationDepartmentId, final Instant requestedAt);
+    void changeDepartments(final DeliveryTarget target, final DepartmentId originDepartmentId,
+                           final DepartmentId destinationDepartmentId, final Instant requestedAt);
 }

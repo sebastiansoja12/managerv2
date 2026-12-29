@@ -174,15 +174,15 @@ class DeliveryRepositoryIntegrationTest {
     void shouldRestoreSavedDeliveryWithAllSteps() {
         final Delivery delivery = delivery(SHIPMENT, PickupMethod.LOCKER, DeliveryMethod.PICKUP_POINT, true);
         save(delivery);
-        delivery.notifyCollected(BY_COURIER);
-        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
+        delivery.notifyCollected(BY_COURIER, at(1));
+        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(2));
         delivery.assignCourier(COURIER);
         save(delivery);
-        delivery.notifySentOut(BY_COURIER);
+        delivery.notifySentOut(BY_COURIER, at(3));
         delivery.notifyAttemptFailed(DeliveryAttemptResult.RECIPIENT_UNAVAILABLE, "Closed", BY_COURIER);
         delivery.correctAttemptResult(5, DeliveryAttemptResult.REJECTED);
         delivery.notifyDelivered(new SignatureId(3L), new HandoverReceipt(HandoverPlace.values()[0], "Anna", "Note"),
-                BY_COURIER);
+                BY_COURIER, at(4));
         save(delivery);
 
         assertThat(find(delivery).state()).isEqualTo(delivery.state());
@@ -195,7 +195,7 @@ class DeliveryRepositoryIntegrationTest {
         save(delivery);
 
         final Delivery restored = find(delivery);
-        restored.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
+        restored.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
         save(restored);
 
         assertThat(find(delivery).snapshot().steps()).hasSize(2);
@@ -219,7 +219,7 @@ class DeliveryRepositoryIntegrationTest {
     @Test
     void shouldFindOnlyActiveDeliveryOfTarget() {
         final Delivery canceled = shipmentDelivery();
-        canceled.notifyCanceled(DeliveryCancelReason.REROUTED);
+        canceled.notifyCanceled(DeliveryCancelReason.REROUTED, at(1));
         save(canceled);
         assertThat(findActiveByShipment()).isEmpty();
         assertThat(targetsWithCurrentDelivery()).isEmpty();
@@ -238,7 +238,7 @@ class DeliveryRepositoryIntegrationTest {
     void shouldFindDeliveriesByDepartmentAndCourier() {
         final Delivery delivery = shipmentDelivery();
         delivery.assignCourier(COURIER);
-        delivery.notifyCollected(BY_COURIER);
+        delivery.notifyCollected(BY_COURIER, at(1));
         save(delivery);
 
         assertThat(inTransaction(() -> deliveryRepository.findByDepartment(DESTINATION, 0, 10))).hasSize(1);
@@ -403,9 +403,9 @@ class DeliveryRepositoryIntegrationTest {
 
         transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(30), loaded));
         transactionTemplate.executeWithoutResult(status -> {
-            deliveries.notifyActiveCanceled(withdrawn, DeliveryCancelReason.SHIPMENT_WITHDRAWN, at(40));
-            deliveries.changeActiveDestinationDepartment(SHIPMENT, newDestination, at(40));
-            deliveries.changeActiveDepartments(PALLET, ORIGIN, newDestination, at(40));
+            deliveries.notifyCanceled(withdrawn, DeliveryCancelReason.SHIPMENT_WITHDRAWN, at(40));
+            deliveries.changeDestinationDepartment(SHIPMENT, newDestination, at(40));
+            deliveries.changeDepartments(PALLET, ORIGIN, newDestination, at(40));
         });
         IntStream.range(0, 2).forEach(repetition -> transactionTemplate.executeWithoutResult(status ->
                 consolidation.notifyConsolidationCompleted(PALLET, hub, List.of(SHIPMENT, withdrawn), USER_ID,
@@ -494,12 +494,12 @@ class DeliveryRepositoryIntegrationTest {
     void shouldNotCancelManualDeliveryWhenOldCancellationIsRepeated() {
         final CreateDeliveryCommand automatic = command(SHIPMENT, PickupMethod.COURIER, DeliveryMethod.COURIER, false);
         inTransaction(() -> deliveryPort.createDelivery(automatic));
-        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyActiveCanceled(SHIPMENT,
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyCanceled(SHIPMENT,
                 DeliveryCancelReason.SHIPMENT_WITHDRAWN, at(10)));
         inTransaction(() -> deliveryPort.createDelivery(new CreateDeliveryCommand(SHIPMENT, automatic.origin(),
                 automatic.destination(), null, automatic.conditions(), USER_ID, null)));
 
-        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyActiveCanceled(SHIPMENT,
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyCanceled(SHIPMENT,
                 DeliveryCancelReason.SHIPMENT_WITHDRAWN, at(10)));
 
         assertThat(latest(SHIPMENT).status()).isEqualTo(DeliveryStatus.CREATED);
@@ -542,7 +542,7 @@ class DeliveryRepositoryIntegrationTest {
     void shouldKeepHistoryAndReadModelTogetherWithDelivery() {
         final DeliveryId deliveryId = create(SHIPMENT);
         inTransaction(() -> deliveryPort.assignCourier(deliveryId, COURIER));
-        inTransaction(() -> deliveryPort.notifyCollected(deliveryId, BY_COURIER));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyCollected(SHIPMENT, BY_COURIER, at(10)));
         inTransaction(() -> deliveryPort.notifyAttemptFailed(deliveryId, DeliveryAttemptResult.REJECTED, null,
                 BY_COURIER));
 
@@ -601,7 +601,8 @@ class DeliveryRepositoryIntegrationTest {
         final List<DeliveryId> shipments = Stream.of(1L, 2L, 3L)
                 .map(id -> create(DeliveryTarget.shipment(new ShipmentId(id)))).toList();
         final DeliveryId pallet = create(PALLET);
-        inTransaction(() -> deliveryPort.notifyCanceled(shipments.getFirst(), DeliveryCancelReason.MANUAL));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyCanceled(
+                DeliveryTarget.shipment(new ShipmentId(1L)), DeliveryCancelReason.MANUAL, at(10)));
         jdbcTemplate.update("UPDATE deliveries_rd SET created_at = '2026-12-28 08:00:00'");
 
         assertThat(search(filter(null, DeliveryTargetType.PALLET, false), 0, 10).items())
@@ -627,7 +628,7 @@ class DeliveryRepositoryIntegrationTest {
         final Delivery newer = palletDelivery();
         save(newer);
         final Delivery changed = find(newer);
-        changed.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
+        changed.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
         transactionTemplate.executeWithoutResult(status -> readModelPort.sync(
                 new DeliveryReadModelSnapshot(changed.snapshot(), Instant.now().plusSeconds(60))));
 

@@ -148,8 +148,8 @@ class DeliveryPortImplTest {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(shipmentDelivery()));
         when(deliveryRepository.findActiveByTarget(SHIPMENT)).thenReturn(Optional.of(shipmentDelivery()));
 
-        deliveryPort.changeActiveDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER);
-        deliveryPort.notifyActiveCanceled(SHIPMENT, DeliveryCancelReason.SHIPMENT_WITHDRAWN, LATER);
+        deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER);
+        deliveryPort.notifyCanceled(SHIPMENT, DeliveryCancelReason.SHIPMENT_WITHDRAWN, LATER);
 
         final ArgumentCaptor<DeliveryChanged> events = ArgumentCaptor.forClass(DeliveryChanged.class);
         verify(domainEventPublisher, times(2)).publish(events.capture());
@@ -165,18 +165,18 @@ class DeliveryPortImplTest {
     void shouldIgnoreCancellationAndRerouteWhenDeliveryIsAlreadyFinished() {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(canceledDelivery()));
 
-        deliveryPort.changeActiveDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER);
-        deliveryPort.notifyActiveCanceled(SHIPMENT, DeliveryCancelReason.SHIPMENT_WITHDRAWN, LATER);
+        deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER);
+        deliveryPort.notifyCanceled(SHIPMENT, DeliveryCancelReason.SHIPMENT_WITHDRAWN, LATER);
 
         verifyNothingChanged();
     }
 
     @Test
     void shouldFailCancellationAndRerouteWhenDeliveryWasNotCreatedYet() {
-        assertThatThrownBy(() -> deliveryPort.notifyActiveCanceled(SHIPMENT, DeliveryCancelReason.SHIPMENT_WITHDRAWN,
+        assertThatThrownBy(() -> deliveryPort.notifyCanceled(SHIPMENT, DeliveryCancelReason.SHIPMENT_WITHDRAWN,
                 LATER))
                 .isInstanceOf(DeliveryNotFoundException.class);
-        assertThatThrownBy(() -> deliveryPort.changeActiveDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER))
+        assertThatThrownBy(() -> deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER))
                 .isInstanceOf(DeliveryNotFoundException.class);
 
         verifyNothingChanged();
@@ -217,9 +217,9 @@ class DeliveryPortImplTest {
 
     @Test
     void shouldNeitherSaveNorPublishWhenNothingChanged() {
-        final DeliveryId deliveryId = stored(canceledDelivery());
+        final DeliveryId deliveryId = stored(shipmentDelivery());
 
-        deliveryPort.notifyCanceled(deliveryId, DeliveryCancelReason.MANUAL);
+        deliveryPort.unassignCourier(deliveryId);
 
         verify(deliveryRepository, never()).createOrUpdate(any());
         verifyNoInteractions(domainEventPublisher);
@@ -229,7 +229,7 @@ class DeliveryPortImplTest {
     void shouldNeitherSaveNorPublishWhenChangeIsRefused() {
         final DeliveryId deliveryId = stored(closedDelivery());
 
-        assertThatThrownBy(() -> deliveryPort.notifySentOut(deliveryId, BY_COURIER))
+        assertThatThrownBy(() -> deliveryPort.assignCourier(deliveryId, COURIER))
                 .isInstanceOf(DeliveryModificationException.class);
 
         verify(deliveryRepository, never()).createOrUpdate(any());

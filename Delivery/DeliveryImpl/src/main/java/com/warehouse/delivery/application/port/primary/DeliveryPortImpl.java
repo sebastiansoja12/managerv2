@@ -57,47 +57,10 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
-    public DeliverySnapshot notifyCollected(final DeliveryId deliveryId, final DeliveryStepContext context) {
-        return this.deliveryChangeService.change(deliveryId,
-                delivery -> delivery.notifyCollected(context), DeliveryModified::new);
-    }
-
-    @Override
-    @Transactional
-    public DeliverySnapshot notifyAcceptedAtDepartment(final DeliveryId deliveryId, final DepartmentId departmentId,
-                                                       final DeliveryStepContext context) {
-        return this.deliveryChangeService.change(deliveryId,
-                delivery -> delivery.notifyAcceptedAtDepartment(departmentId, context), DeliveryAccepted::new);
-    }
-
-    @Override
-    @Transactional
-    public DeliverySnapshot notifySentOut(final DeliveryId deliveryId, final DeliveryStepContext context) {
-        return this.deliveryChangeService.change(deliveryId,
-                delivery -> delivery.notifySentOut(context), DeliveryModified::new);
-    }
-
-    @Override
-    @Transactional
     public DeliverySnapshot notifyAttemptFailed(final DeliveryId deliveryId, final DeliveryAttemptResult result,
                                                 final String comment, final DeliveryStepContext context) {
         return this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.notifyAttemptFailed(result, comment, context), DeliveryAttemptRecorded::new);
-    }
-
-    @Override
-    @Transactional
-    public DeliverySnapshot notifyDelivered(final DeliveryId deliveryId, final SignatureId signatureId,
-                                            final HandoverReceipt handoverReceipt, final DeliveryStepContext context) {
-        return this.deliveryChangeService.change(deliveryId,
-                delivery -> delivery.notifyDelivered(signatureId, handoverReceipt, context), DeliveryCompleted::new);
-    }
-
-    @Override
-    @Transactional
-    public DeliverySnapshot notifyCanceled(final DeliveryId deliveryId, final DeliveryCancelReason reason) {
-        return this.deliveryChangeService.change(deliveryId,
-                delivery -> delivery.notifyCanceled(reason), DeliveryCanceled::new);
     }
 
     @Override
@@ -120,13 +83,6 @@ public class DeliveryPortImpl implements DeliveryPort {
                                        final DeliveryDestination destination, final DeliveryConditions conditions) {
         return this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.changePlan(origin, destination, conditions), DeliveryModified::new);
-    }
-
-    @Override
-    @Transactional
-    public DeliverySnapshot changeDestinationDepartment(final DeliveryId deliveryId, final DepartmentId departmentId) {
-        return this.deliveryChangeService.change(deliveryId,
-                delivery -> delivery.changeDestinationDepartment(departmentId), DeliveryModified::new);
     }
 
     @Override
@@ -175,57 +131,59 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
-    public void changeActiveDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
-                                                  final Instant requestedAt) {
+    public void changeDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
+                                            final Instant requestedAt) {
         this.deliveryFinder.findOpen(target).ifPresent(delivery -> this.deliveryChangeService.change(delivery,
                 open -> open.changeDestinationDepartment(departmentId, requestedAt), DeliveryModified::new));
     }
 
     @Override
     @Transactional
-    public void notifyActiveCollected(final DeliveryTarget target, final DeliveryStepContext context,
-                                      final Instant requestedAt) {
+    public void notifyCollected(final DeliveryTarget target, final DeliveryStepContext context,
+                                final Instant requestedAt) {
         this.deliveryChangeService.change(this.deliveryFinder.getLatest(target),
                 delivery -> delivery.notifyCollected(context, requestedAt), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public void notifyActiveAcceptedAtDepartment(final DeliveryTarget target, final DepartmentId departmentId,
-                                                 final DeliveryStepContext context, final Instant requestedAt) {
+    public void notifyAcceptedAtDepartment(final DeliveryTarget target, final DepartmentId departmentId,
+                                           final DeliveryStepContext context, final Instant requestedAt) {
         this.deliveryChangeService.change(this.deliveryFinder.getLatest(target),
-                delivery -> delivery.notifyAcceptedAtDepartment(departmentId, context, requestedAt), DeliveryAccepted::new);
+                delivery -> delivery.notifyAcceptedAtDepartment(departmentId, context, requestedAt),
+                DeliveryAccepted::new);
     }
 
     @Override
     @Transactional
-    public void notifyActiveSentOut(final DeliveryTarget target, final DeliveryStepContext context,
-                                    final Instant requestedAt) {
+    public void notifySentOut(final DeliveryTarget target, final DeliveryStepContext context,
+                              final Instant requestedAt) {
         this.deliveryChangeService.change(this.deliveryFinder.getLatest(target),
                 delivery -> delivery.notifySentOut(context, requestedAt), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public void notifyActiveDelivered(final DeliveryTarget target, final SignatureId signatureId,
-                                      final HandoverReceipt handoverReceipt, final DeliveryStepContext context,
-                                      final Instant requestedAt) {
+    public void notifyDelivered(final DeliveryTarget target, final SignatureId signatureId,
+                                final HandoverReceipt handoverReceipt, final DeliveryStepContext context,
+                                final Instant requestedAt) {
         this.deliveryChangeService.change(this.deliveryFinder.getLatest(target),
-                delivery -> delivery.notifyDelivered(signatureId, handoverReceipt, context, requestedAt), DeliveryCompleted::new);
+                delivery -> delivery.notifyDelivered(signatureId, handoverReceipt, context, requestedAt),
+                DeliveryCompleted::new);
     }
 
     @Override
     @Transactional
-    public void notifyActiveCanceled(final DeliveryTarget target, final DeliveryCancelReason reason,
-                                     final Instant requestedAt) {
+    public void notifyCanceled(final DeliveryTarget target, final DeliveryCancelReason reason,
+                               final Instant requestedAt) {
         this.deliveryFinder.findOpen(target).ifPresent(delivery -> this.deliveryChangeService.change(delivery,
                 open -> open.notifyCanceled(reason, requestedAt), DeliveryCanceled::new));
     }
 
     @Override
     @Transactional
-    public void changeActiveDepartments(final DeliveryTarget target, final DepartmentId originDepartmentId,
-                                        final DepartmentId destinationDepartmentId, final Instant requestedAt) {
+    public void changeDepartments(final DeliveryTarget target, final DepartmentId originDepartmentId,
+                                  final DepartmentId destinationDepartmentId, final Instant requestedAt) {
         this.deliveryFinder.findActive(target).ifPresent(delivery -> this.deliveryChangeService.change(delivery,
                 active -> active.changeDepartments(originDepartmentId, destinationDepartmentId, requestedAt),
                 DeliveryModified::new));

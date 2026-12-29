@@ -50,43 +50,43 @@ public class DeliveryTargetEventListener {
 
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetDestinationChangedIntegrationEvent event) {
-        this.deliveryPort.changeActiveDestinationDepartment(this.mapper.map(event.target()),
+        this.deliveryPort.changeDestinationDepartment(this.mapper.map(event.target()),
                 event.destinationDepartmentId(), event.reportedAt());
     }
 
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetDepartmentsChangedIntegrationEvent event) {
-        this.deliveryPort.changeActiveDepartments(this.mapper.map(event.target()), event.originDepartmentId(),
+        this.deliveryPort.changeDepartments(this.mapper.map(event.target()), event.originDepartmentId(),
                 event.destinationDepartmentId(), event.reportedAt());
     }
 
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetCollectedIntegrationEvent event) {
-        this.deliveryPort.notifyActiveCollected(this.mapper.map(event.target()), this.mapper.mapContext(event),
+        this.deliveryPort.notifyCollected(this.mapper.map(event.target()), this.mapper.mapContext(event),
                 event.reportedAt());
     }
 
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetAcceptedIntegrationEvent event) {
-        this.deliveryPort.notifyActiveAcceptedAtDepartment(this.mapper.map(event.target()), event.departmentId(),
+        this.deliveryPort.notifyAcceptedAtDepartment(this.mapper.map(event.target()), event.departmentId(),
                 this.mapper.mapContext(event), event.reportedAt());
     }
 
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetSentOutIntegrationEvent event) {
-        this.deliveryPort.notifyActiveSentOut(this.mapper.map(event.target()), this.mapper.mapContext(event),
+        this.deliveryPort.notifySentOut(this.mapper.map(event.target()), this.mapper.mapContext(event),
                 event.reportedAt());
     }
 
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetDeliveredIntegrationEvent event) {
-        this.deliveryPort.notifyActiveDelivered(this.mapper.map(event.target()), event.signatureId(),
+        this.deliveryPort.notifyDelivered(this.mapper.map(event.target()), event.signatureId(),
                 this.mapper.map(event.handoverReceipt()), this.mapper.mapContext(event), event.reportedAt());
     }
 
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetWithdrawnIntegrationEvent event) {
-        this.deliveryPort.notifyActiveCanceled(this.mapper.map(event.target()), event.reason(),
+        this.deliveryPort.notifyCanceled(this.mapper.map(event.target()), event.reason(),
                 event.reportedAt());
     }
 
