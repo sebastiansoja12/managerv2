@@ -27,6 +27,7 @@ import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiRequestMapper;
 import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryRepositoryImpl;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryEntityMapper;
@@ -112,6 +113,11 @@ public class DeliveryConfiguration {
     @Bean
     public DeliveryEventDataMapperPort deliveryEventDataMapper() {
         return new DeliveryEventDataMapper();
+    }
+
+    @Bean
+    public DeliveryApiRequestMapper deliveryApiRequestMapper() {
+        return new DeliveryApiRequestMapper();
     }
 
     @Bean
