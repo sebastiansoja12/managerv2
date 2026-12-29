@@ -1,5 +1,6 @@
 package com.warehouse.shipment;
 
+import com.warehouse.shipment.domain.enumeration.ShipmentDerivationType;
 import com.warehouse.shipment.domain.event.ShipmentDelivered;
 import com.warehouse.shipment.domain.vo.HandoverReceipt;
 import com.warehouse.commonassets.enumeration.Feature;
@@ -49,6 +50,7 @@ import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
 import com.warehouse.shipment.domain.vo.Dimensions;
 import com.warehouse.shipment.domain.vo.LengthUnit;
+import com.warehouse.shipment.domain.vo.ShipmentDerivation;
 import com.warehouse.shipment.domain.vo.Weight;
 import com.warehouse.shipment.domain.vo.WeightUnit;
 import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
@@ -399,6 +401,9 @@ class ShipmentPortImplTest {
         assertEquals(PaymentState.NOT_REQUIRED, parent.getPaymentState());
         assertNull(parent.getPriceQuoteId());
         assertEquals(shipmentId(), parent.getShipmentRelatedId());
+        final ShipmentDerivation derivation = publishedEvent(ShipmentCreated.class).getDerivation().orElseThrow();
+        assertEquals(shipmentId(), derivation.sourceShipmentId());
+        assertEquals(ShipmentDerivationType.SPLIT, derivation.type());
     }
 
     @Test
@@ -1313,7 +1318,8 @@ class ShipmentPortImplTest {
 
         final ShipmentCreated created = publishedEvent(ShipmentCreated.class);
         assertEquals("KT1-RETURN", created.getSnapshot().trackingNumber().value());
-        assertEquals(Optional.of(sourceOriginDepartmentId), created.getDerivedDestinationDepartmentId());
+        assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.RETURN,
+                sourceOriginDepartmentId)), created.getDerivation());
     }
 
     @Test
@@ -1332,8 +1338,8 @@ class ShipmentPortImplTest {
 
         this.shipmentPort.redirectShipmentToSender(shipmentId());
 
-        assertEquals(Optional.of(sourceDestinationDepartmentId),
-                publishedEvent(ShipmentCreated.class).getDerivedDestinationDepartmentId());
+        assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.REDIRECT,
+                sourceDestinationDepartmentId)), publishedEvent(ShipmentCreated.class).getDerivation());
     }
 
     @Test
@@ -1387,9 +1393,8 @@ class ShipmentPortImplTest {
         this.shipmentPort.createReturnShipmentDraft(shipmentId());
 
         final ShipmentCreated created = publishedEvent(ShipmentCreated.class);
-        final DepartmentId returnDeliveringDepartmentId = created.getDerivedDestinationDepartmentId().orElseThrow();
-        assertNotEquals(archivedOriginDepartmentId, returnDeliveringDepartmentId);
-        assertEquals(newDeliveringDepartmentId, returnDeliveringDepartmentId);
+        assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.RETURN,
+                newDeliveringDepartmentId)), created.getDerivation());
         assertEquals("WR1-RETURN", created.getSnapshot().trackingNumber().value());
         assertEquals(originalSenderCity, returnRecipientAddress.getValue().getCity());
     }
@@ -1413,8 +1418,8 @@ class ShipmentPortImplTest {
 
         this.shipmentPort.returnToSender(shipmentId());
 
-        assertEquals(Optional.of(newDeliveringDepartmentId),
-                publishedEvent(ShipmentCreated.class).getDerivedDestinationDepartmentId());
+        assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.RETURN,
+                newDeliveringDepartmentId)), publishedEvent(ShipmentCreated.class).getDerivation());
     }
 
     @Test
