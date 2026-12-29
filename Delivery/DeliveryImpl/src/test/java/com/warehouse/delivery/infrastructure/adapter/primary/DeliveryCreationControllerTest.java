@@ -1,5 +1,8 @@
 package com.warehouse.delivery.infrastructure.adapter.primary;
 
+import static org.mockito.Mockito.atLeastOnce;
+import com.warehouse.delivery.application.port.secondary.DeliveryRelationRepository;
+import com.warehouse.delivery.application.service.DeliveryRelationService;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -61,6 +64,7 @@ class DeliveryCreationControllerTest {
             {
               "target": {"type": "%1$s", "id": "NEW-1"},
               "source": {"type": "%1$s", "id": "%2$s"},
+              "derivationType": "%3$s",
               "signatureRequired": false
             }
             """;
@@ -70,7 +74,8 @@ class DeliveryCreationControllerTest {
     private final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new DeliveryCreationController(
                     new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), deliveryFinder,
                             new DeliveryChangeService(deliveryFinder, deliveryRepository,
-                                    mock(DomainEventPublisher.class))),
+                                    mock(DomainEventPublisher.class)),
+                            new DeliveryRelationService(mock(DeliveryRelationRepository.class))),
                     new DeliveryApiRequestMapper(),
                     () -> Optional.of(new TenantDetails(new TenantId(1L), USER_ID, ORIGIN))))
             .setControllerAdvice(new ExceptionHandler())
@@ -94,23 +99,31 @@ class DeliveryCreationControllerTest {
     void shouldCreateReturnDeliveryWithReversedRoute() throws Exception {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(shipmentDelivery()));
 
-        send("/deliveries/returns", DERIVE.formatted("SHIPMENT", "10"), 201);
+        send("/deliveries/derived", DERIVE.formatted("SHIPMENT", "10", "RETURN"), 201);
 
-        assertThat(saved().origin().departmentId()).isEqualTo(DESTINATION);
+        assertThat(lastSaved().origin().departmentId()).isEqualTo(DESTINATION);
     }
 
     @Test
-    void shouldCreateFollowingDeliveryWithSameRoute() throws Exception {
+    void shouldCreateSplitDeliveryWithSameRoute() throws Exception {
         when(deliveryRepository.findByTarget(PALLET)).thenReturn(List.of(palletDelivery()));
 
-        send("/deliveries/following", DERIVE.formatted("PALLET", "PAL-1"), 201);
+        send("/deliveries/derived", DERIVE.formatted("PALLET", "PAL-1", "SPLIT"), 201);
 
         assertThat(saved().origin().departmentId()).isEqualTo(ORIGIN);
     }
 
     @Test
     void shouldAnswerNotFoundWhenSourceHasNoDelivery() throws Exception {
-        send("/deliveries/returns", DERIVE.formatted("PALLET", "PAL-1"), 404);
+        send("/deliveries/derived", DERIVE.formatted("PALLET", "PAL-1", "RETURN"), 404);
+    }
+
+    @Test
+    void shouldRejectDerivedDeliveryWithoutType() throws Exception {
+        send("/deliveries/derived", DERIVE.formatted("PALLET", "PAL-1", "RETURN")
+                .replace("derivationType", "unknown"), 400);
+
+        verify(deliveryRepository, never()).createOrUpdate(any());
     }
 
     @Test
@@ -147,6 +160,12 @@ class DeliveryCreationControllerTest {
                 .replace("\"deliveryMethod\": \"DEPARTMENT\"", "\"deliveryMethod\": \"" + method + "\""), 400);
 
         verify(deliveryRepository, never()).createOrUpdate(any());
+    }
+
+    private DeliverySnapshot lastSaved() {
+        final ArgumentCaptor<Delivery> delivery = ArgumentCaptor.forClass(Delivery.class);
+        verify(deliveryRepository, atLeastOnce()).createOrUpdate(delivery.capture());
+        return delivery.getValue().snapshot();
     }
 
     private DeliverySnapshot saved() {

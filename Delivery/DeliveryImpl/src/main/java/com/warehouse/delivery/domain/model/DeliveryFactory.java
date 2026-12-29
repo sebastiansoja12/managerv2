@@ -1,5 +1,6 @@
 package com.warehouse.delivery.domain.model;
 
+import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
 import com.warehouse.delivery.domain.vo.DeliveryRequestTimes;
 import java.time.Instant;
 import java.time.Clock;
@@ -29,21 +30,32 @@ public class DeliveryFactory {
         return create(command, DeliveryRequestTimes.startedAt(command.requestedAt()));
     }
 
-    public Delivery createReturn(final DeliverySnapshot source, final DeriveDeliveryCommand command) {
+    public Delivery createDerived(final DeliverySnapshot source, final DeriveDeliveryCommand command) {
+        if (command.derivationType() != DeliveryDerivationType.RETURN) {
+            return derive(command, source.origin(), source.destination());
+        }
         return derive(command,
                 new DeliveryOrigin(source.destination().departmentId(), PickupMethod.DEPARTMENT, null),
                 new DeliveryDestination(source.origin().departmentId(), DeliveryMethod.COURIER, null));
     }
 
-    public Delivery createFollowing(final DeliverySnapshot source, final DeriveDeliveryCommand command) {
-        return derive(command, source.origin(), source.destination());
+    public Delivery createRerouted(final Delivery rerouted, final DepartmentId destinationDepartmentId,
+                                   final UserId userId) {
+        final DeliverySnapshot source = rerouted.snapshot();
+        final Delivery delivery = createNextRun(source, source.destination().withDepartment(destinationDepartmentId),
+                userId, rerouted.state().requestTimes());
+        if (source.acceptedAt() != null) {
+            delivery.recordAcceptance(source.currentDepartmentId(),
+                    new DeliveryStepContext(userId, null, source.acceptedAt()));
+        }
+        delivery.takeOverFromCourier(source);
+        return delivery;
     }
 
     public Delivery createResumed(final Delivery consolidated, final DepartmentId departmentId, final UserId userId,
                                   final Instant requestedAt) {
         final DeliverySnapshot source = consolidated.snapshot();
-        final Delivery delivery = create(new CreateDeliveryCommand(source.target(), source.origin(),
-                source.destination(), null, source.conditions(), userId, requestedAt),
+        final Delivery delivery = createNextRun(source, source.destination(), userId,
                 consolidated.state().requestTimes().withLifecycle(requestedAt));
         if (departmentId != null || source.acceptedAt() != null) {
             delivery.recordAcceptance(
@@ -51,6 +63,12 @@ public class DeliveryFactory {
                     new DeliveryStepContext(userId, null, LocalDateTime.now(clock)));
         }
         return delivery;
+    }
+
+    private Delivery createNextRun(final DeliverySnapshot source, final DeliveryDestination destination,
+                                   final UserId userId, final DeliveryRequestTimes requestTimes) {
+        return create(new CreateDeliveryCommand(source.target(), source.origin(), destination, null,
+                source.conditions(), userId, requestTimes.lifecycleRequestedAt()), requestTimes);
     }
 
     private Delivery create(final CreateDeliveryCommand command, final DeliveryRequestTimes requestTimes) {

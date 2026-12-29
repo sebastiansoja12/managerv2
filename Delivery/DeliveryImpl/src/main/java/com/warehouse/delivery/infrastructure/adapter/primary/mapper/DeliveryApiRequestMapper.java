@@ -36,7 +36,8 @@ public class DeliveryApiRequestMapper {
 
     public DeriveDeliveryCommand map(final DeriveDeliveryApiRequest request, final UserId userId) {
         return new DeriveDeliveryCommand(map(request.target()), map(request.source()),
-                map(request.destinationDepartmentId()), request.signatureRequired(), userId, null);
+                request.derivationType(), map(request.destinationDepartmentId()), request.signatureRequired(),
+                userId, null);
     }
 
     public SearchDeliveriesCommand map(final SearchDeliveriesApiRequest request) {

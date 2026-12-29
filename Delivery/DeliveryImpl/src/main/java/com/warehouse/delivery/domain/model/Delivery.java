@@ -106,6 +106,22 @@ public class Delivery {
         recordAcceptance(departmentId, context);
     }
 
+    void takeOverFromCourier(final DeliverySnapshot previous) {
+        previous.steps().reversed().stream()
+                .filter(step -> step.status() == DeliveryStepStatus.ACCEPTED
+                        || step.status() == DeliveryStepStatus.COLLECTED
+                        || step.status() == DeliveryStepStatus.OUT_FOR_DELIVERY)
+                .findFirst()
+                .filter(step -> step.status() != DeliveryStepStatus.ACCEPTED)
+                .ifPresent(step -> {
+                    this.carrier = previous.carrier();
+                    this.collectedBy = previous.collectedBy();
+                    addStep(DeliveryStep.of(nextStepNumber(), step.status(), step.location(),
+                            new DeliveryStepContext(step.userId(), step.carrier(), step.occurredAt())));
+                    this.status = DeliveryStatus.IN_PROGRESS;
+                });
+    }
+
     void recordAcceptance(final DepartmentId departmentId, final DeliveryStepContext context) {
         releaseCollection(context);
         addStep(DeliveryStep.of(nextStepNumber(), DeliveryStepStatus.ACCEPTED,
@@ -169,8 +185,30 @@ public class Delivery {
         if (reason == null) {
             throw new DeliveryModificationException(DeliveryFailure.CANCEL_REASON_REQUIRED.message());
         }
-        this.status = DeliveryStatus.CANCELED;
-        this.cancelReason = reason;
+        cancel(reason);
+    }
+
+    public void notifyDerived(final DeliveryDerivationType derivationType) {
+        if (!isOpen()) {
+            return;
+        }
+        switch (derivationType) {
+            case RETURN -> cancel(DeliveryCancelReason.RETURNED);
+            case REDIRECT -> cancel(DeliveryCancelReason.REDIRECTED);
+            case SPLIT -> { }
+        }
+    }
+
+    public void notifyRerouted(final DepartmentId departmentId, final Instant requestedAt) {
+        if (!this.requestTimes.isNewRoute(requestedAt)) {
+            return;
+        }
+        this.requestTimes = this.requestTimes.withRoute(requestedAt);
+        if (departmentId == null || this.destination.method() != DeliveryMethod.COURIER) {
+            return;
+        }
+        ensureActive();
+        cancel(DeliveryCancelReason.REROUTED);
     }
 
     public void notifyConsolidated(final Instant requestedAt) {
@@ -281,6 +319,10 @@ public class Delivery {
         return isActive() || isConsolidated();
     }
 
+    public boolean isRerouted() {
+        return this.status == DeliveryStatus.CANCELED && this.cancelReason == DeliveryCancelReason.REROUTED;
+    }
+
     public boolean isConsolidated() {
         return this.status == DeliveryStatus.CANCELED && this.cancelReason == DeliveryCancelReason.CONSOLIDATED;
     }
@@ -303,6 +345,11 @@ public class Delivery {
         return new DeliverySnapshot(deliveryId, target, status, cancelReason, origin, destination, carrier,
                 collectedBy, currentDepartmentId(), acceptedAt(), conditions, createdAt, closedAt,
                 steps.stream().map(DeliveryStep::snapshot).toList());
+    }
+
+    private void cancel(final DeliveryCancelReason reason) {
+        this.status = DeliveryStatus.CANCELED;
+        this.cancelReason = reason;
     }
 
     private void close(final DeliveryLocation location, final SignatureId signatureId,

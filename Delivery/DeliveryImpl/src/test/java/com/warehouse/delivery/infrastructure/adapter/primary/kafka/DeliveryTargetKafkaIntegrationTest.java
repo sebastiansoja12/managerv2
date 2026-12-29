@@ -187,6 +187,7 @@ class DeliveryTargetKafkaIntegrationTest {
     @Test
     void shouldHandleEveryKindOfRequest() {
         final DeliveryTargetDto shipment = shipment("201");
+        final DeliveryTargetDto source = shipment("204");
         final DeliveryTargetDto returned = shipment("202");
         final DeliveryTargetDto canceled = shipment("203");
         final DeliveryTargetDto pallet = pallet("PAL-201");
@@ -195,7 +196,8 @@ class DeliveryTargetKafkaIntegrationTest {
         request(creation(shipment, 0));
         request(new DeliveryTargetDestinationChangedIntegrationEvent(shipment, OTHER_DEPARTMENT, at(1)));
         await(shipment, delivery -> OTHER_DEPARTMENT.equals(delivery.destination().departmentId()));
-        request(new DeliveryTargetDerivedIntegrationEvent(returned, shipment, DeliveryDerivationType.RETURN,
+        request(creation(source, 0));
+        request(new DeliveryTargetDerivedIntegrationEvent(returned, source, DeliveryDerivationType.RETURN,
                 ORIGIN, false, at(2)));
         await(returned, delivery -> true);
         request(creation(canceled, 0));
@@ -207,9 +209,11 @@ class DeliveryTargetKafkaIntegrationTest {
                 DeliveryCancelReason.PALLET_LOADING_REVERTED, List.of(shipment), at(5)));
         await(revertedPallet, delivery -> delivery.status() == DeliveryStatus.CANCELED);
         request(consolidation(pallet, shipment, 6));
-        request(new DeliveryTargetDepartmentsChangedIntegrationEvent(pallet, ORIGIN, OTHER_DEPARTMENT, at(7)));
+        request(consolidation(pallet, shipment, 6));
+        request(consolidation(pallet, shipment, 7));
+        request(new DeliveryTargetDepartmentsChangedIntegrationEvent(pallet, ORIGIN, OTHER_DEPARTMENT, at(8)));
         request(new DeliveryTargetsUnloadedIntegrationEvent(pallet, OTHER_DEPARTMENT,
-                List.of(shipment), at(8)));
+                List.of(shipment), at(9)));
 
         final DeliverySnapshot palletDelivery = await(pallet, delivery -> delivery.status() == DeliveryStatus.CLOSED);
         final DeliverySnapshot shipmentDelivery = latest(shipment).orElseThrow();
@@ -218,8 +222,12 @@ class DeliveryTargetKafkaIntegrationTest {
                 .isEqualTo(DeliveryCancelReason.PALLET_LOADING_REVERTED);
         assertThat(shipmentDelivery.destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
         assertThat(shipmentDelivery.currentDepartmentId()).isEqualTo(OTHER_DEPARTMENT);
-        assertThat(count("deliveries", shipment)).isEqualTo(3);
-        assertThat(latest(returned).orElseThrow().origin().departmentId()).isEqualTo(OTHER_DEPARTMENT);
+        assertThat(count("deliveries", shipment)).isEqualTo(4);
+        assertThat(relationsFrom(shipment)).containsExactlyInAnyOrder("REROUTE", "CONSOLIDATION", "CONTINUATION",
+                "CONSOLIDATION", "CONTINUATION");
+        assertThat(relationsFrom(source)).containsExactly("RETURN");
+        assertThat(latest(returned).orElseThrow().origin().departmentId()).isEqualTo(DESTINATION);
+        assertThat(latest(source).orElseThrow().cancelReason()).isEqualTo(DeliveryCancelReason.RETURNED);
         assertThat(latest(canceled).orElseThrow().cancelReason()).isEqualTo(DeliveryCancelReason.SHIPMENT_WITHDRAWN);
     }
 
@@ -232,7 +240,7 @@ class DeliveryTargetKafkaIntegrationTest {
         request(new DeliveryTargetDestinationChangedIntegrationEvent(shipment, OTHER_DEPARTMENT, at(1)));
 
         await(shipment, delivery -> OTHER_DEPARTMENT.equals(delivery.destination().departmentId()));
-        assertThat(count("deliveries", shipment)).isEqualTo(1);
+        assertThat(count("deliveries", shipment)).isEqualTo(2);
     }
 
     @Test
@@ -335,6 +343,14 @@ class DeliveryTargetKafkaIntegrationTest {
     private int count(final String table, final DeliveryTargetDto target) {
         return this.jdbcTemplate.queryForObject("SELECT COUNT(*) FROM " + table + " WHERE target_id = ?",
                 Integer.class, target.id());
+    }
+
+    private List<String> relationsFrom(final DeliveryTargetDto target) {
+        return this.jdbcTemplate.queryForList("""
+                SELECT relation.reason FROM delivery_relation relation
+                  JOIN deliveries delivery ON delivery.id = relation.from_delivery_id
+                 WHERE delivery.target_id = ?
+                """, String.class, target.id());
     }
 
     private int publishedFor(final DeliverySnapshot delivery) {

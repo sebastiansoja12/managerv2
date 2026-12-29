@@ -6,8 +6,11 @@ import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
+import com.warehouse.delivery.application.service.DeliveryRelationService;
+import com.warehouse.delivery.domain.enumeration.DeliveryRelationType;
 import com.warehouse.delivery.domain.event.*;
 import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
 import com.warehouse.delivery.domain.model.Delivery;
@@ -16,8 +19,8 @@ import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
 import com.warehouse.delivery.domain.vo.*;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 public class DeliveryPortImpl implements DeliveryPort {
 
@@ -27,32 +30,29 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     private final DeliveryChangeService deliveryChangeService;
 
+    private final DeliveryRelationService deliveryRelationService;
+
     public DeliveryPortImpl(final DeliveryFactory deliveryFactory,
                             final DeliveryFinder deliveryFinder,
-                            final DeliveryChangeService deliveryChangeService) {
+                            final DeliveryChangeService deliveryChangeService,
+                            final DeliveryRelationService deliveryRelationService) {
         this.deliveryFactory = deliveryFactory;
         this.deliveryFinder = deliveryFinder;
         this.deliveryChangeService = deliveryChangeService;
+        this.deliveryRelationService = deliveryRelationService;
     }
 
     @Override
     @Transactional
     public DeliverySnapshot createDelivery(final CreateDeliveryCommand command) {
-        return create(command.target(), command.manual(), () -> this.deliveryFactory.create(command));
+        return findHandled(command.target(), command.manual())
+                .orElseGet(() -> saveRequested(this.deliveryFactory.create(command), command.target()));
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot createReturnDelivery(final DeriveDeliveryCommand command) {
-        return create(command.target(), command.manual(), () -> this.deliveryFactory.createReturn(
-                this.deliveryFinder.getLatest(command.source()).snapshot(), command));
-    }
-
-    @Override
-    @Transactional
-    public DeliverySnapshot createFollowingDelivery(final DeriveDeliveryCommand command) {
-        return create(command.target(), command.manual(), () -> this.deliveryFactory.createFollowing(
-                this.deliveryFinder.getLatest(command.source()).snapshot(), command));
+    public DeliverySnapshot createDerivedDelivery(final DeriveDeliveryCommand command) {
+        return findHandled(command.target(), command.manual()).orElseGet(() -> derive(command));
     }
 
     @Override
@@ -125,6 +125,12 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional(readOnly = true)
+    public List<DeliveryRelation> findRelations(final DeliveryId deliveryId) {
+        return this.deliveryRelationService.find(this.deliveryFinder.get(deliveryId).snapshot().deliveryId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<DeliverySnapshot> findActiveDelivery(final DeliveryTarget target) {
         return this.deliveryFinder.findActive(target).map(Delivery::snapshot);
     }
@@ -132,9 +138,15 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Override
     @Transactional
     public void changeDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
-                                            final Instant requestedAt) {
-        this.deliveryFinder.findOpen(target).ifPresent(delivery -> this.deliveryChangeService.change(delivery,
-                open -> open.changeDestinationDepartment(departmentId, requestedAt), DeliveryModified::new));
+                                            final UserId userId, final Instant requestedAt) {
+        this.deliveryFinder.findOpen(target).ifPresent(delivery -> {
+            if (delivery.isConsolidated()) {
+                this.deliveryChangeService.change(delivery, consolidated ->
+                        consolidated.changeDestinationDepartment(departmentId, requestedAt), DeliveryModified::new);
+            } else {
+                reroute(delivery, departmentId, userId, requestedAt);
+            }
+        });
     }
 
     @Override
@@ -189,16 +201,43 @@ public class DeliveryPortImpl implements DeliveryPort {
                 DeliveryModified::new));
     }
 
-    private DeliverySnapshot create(final DeliveryTarget target, final boolean manual,
-                                    final Supplier<Delivery> newDelivery) {
+    private Optional<DeliverySnapshot> findHandled(final DeliveryTarget target, final boolean manual) {
         if (manual) {
             this.deliveryFinder.ensureNoCurrent(target);
-            final Delivery delivery = newDelivery.get();
-            this.deliveryFinder.findLatest(target).ifPresent(delivery::continueRequestsOf);
-            return this.deliveryChangeService.save(delivery, DeliveryCreated::new);
+            return Optional.empty();
         }
-        return this.deliveryFinder.findLatest(target)
-                .map(Delivery::snapshot)
-                .orElseGet(() -> this.deliveryChangeService.save(newDelivery.get(), DeliveryCreated::new));
+        return this.deliveryFinder.findLatest(target).map(Delivery::snapshot);
+    }
+
+    private DeliverySnapshot derive(final DeriveDeliveryCommand command) {
+        final Delivery source = this.deliveryFinder.getLatest(command.source());
+        final DeliverySnapshot earlier = this.deliveryChangeService.change(source,
+                delivery -> delivery.notifyDerived(command.derivationType()), DeliveryCanceled::new);
+        final DeliverySnapshot derived = saveRequested(this.deliveryFactory.createDerived(earlier, command),
+                command.target());
+        this.deliveryRelationService.link(earlier.deliveryId(), derived.deliveryId(),
+                DeliveryRelationType.valueOf(command.derivationType().name()));
+        return derived;
+    }
+
+    private void reroute(final Delivery delivery, final DepartmentId departmentId, final UserId userId,
+                         final Instant requestedAt) {
+        final DeliverySnapshot earlier = this.deliveryChangeService.change(delivery,
+                active -> active.notifyRerouted(departmentId, requestedAt), DeliveryCanceled::new);
+        if (delivery.isRerouted()) {
+            final DeliverySnapshot later =
+                    save(this.deliveryFactory.createRerouted(delivery, departmentId, userId));
+            this.deliveryRelationService.link(earlier.deliveryId(), later.deliveryId(),
+                    DeliveryRelationType.REROUTE);
+        }
+    }
+
+    private DeliverySnapshot saveRequested(final Delivery delivery, final DeliveryTarget target) {
+        this.deliveryFinder.findLatest(target).ifPresent(delivery::continueRequestsOf);
+        return save(delivery);
+    }
+
+    private DeliverySnapshot save(final Delivery delivery) {
+        return this.deliveryChangeService.save(delivery, DeliveryCreated::new);
     }
 }

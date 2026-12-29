@@ -472,6 +472,40 @@ class DeliveryTest {
     }
 
     @Test
+    void shouldStartReroutedDeliveryAtLastKnownPlace() {
+        final DeliveryFactory factory = new DeliveryFactory(Clock.systemUTC());
+        final Delivery accepted = shipmentDelivery();
+        accepted.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
+        accepted.assignCourier(COURIER);
+        final Delivery collected = shipmentDelivery();
+        collected.notifyCollected(BY_COURIER, at(1));
+        final Delivery sentOut = shipmentDelivery();
+        sentOut.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
+        sentOut.assignCourier(COURIER);
+        sentOut.notifySentOut(BY_COURIER, at(2));
+        sentOut.notifyAttemptFailed(DeliveryAttemptResult.REJECTED, null, BY_COURIER);
+
+        final DeliverySnapshot fromDepartment = rerouted(factory, accepted);
+        final DeliverySnapshot fromSender = rerouted(factory, collected);
+        final DeliverySnapshot fromCourier = rerouted(factory, sentOut);
+
+        assertThat(fromDepartment.currentDepartmentId()).isEqualTo(DESTINATION);
+        assertThat(fromDepartment.acceptedAt()).isEqualTo(accepted.snapshot().acceptedAt());
+        assertThat(fromDepartment.carrier()).isNull();
+        assertThat(fromSender.steps()).extracting(DeliveryStepSnapshot::status)
+                .containsExactly(DeliveryStepStatus.CREATED, DeliveryStepStatus.COLLECTED);
+        assertThat(fromSender.collectedBy()).isEqualTo(collected.snapshot().collectedBy());
+        assertThat(fromCourier.steps()).extracting(DeliveryStepSnapshot::status).containsExactly(
+                DeliveryStepStatus.CREATED, DeliveryStepStatus.ACCEPTED, DeliveryStepStatus.OUT_FOR_DELIVERY);
+        assertThat(fromCourier.carrier()).isEqualTo(COURIER);
+    }
+
+    private static DeliverySnapshot rerouted(final DeliveryFactory factory, final Delivery delivery) {
+        delivery.notifyRerouted(new DepartmentId(9L), at(5));
+        return factory.createRerouted(delivery, new DepartmentId(9L), USER_ID).snapshot();
+    }
+
+    @Test
     void shouldKeepDestinationDepartmentWhenNewOneIsUnknown() {
         final Delivery delivery = shipmentDelivery();
 

@@ -34,8 +34,8 @@ public class DeliveryTargetEventMapper {
 
     public DeriveDeliveryCommand map(final DeliveryTargetDerivedIntegrationEvent event) {
         return new DeriveDeliveryCommand(map(event.target()), map(event.source()),
-                event.destinationDepartmentId(), event.signatureRequired(), event.userId(),
-                event.reportedAt());
+                event.derivationType(), event.destinationDepartmentId(), event.signatureRequired(),
+                event.userId(), event.reportedAt());
     }
 
     public DeliveryTarget map(final DeliveryTargetDto target) {

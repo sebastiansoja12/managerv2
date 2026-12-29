@@ -1,6 +1,5 @@
 package com.warehouse.delivery.infrastructure.adapter.primary.kafka;
 
-import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
 import com.warehouse.delivery.api.event.DeliveryTargetAcceptedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetCollectedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDeliveredIntegrationEvent;
@@ -41,17 +40,13 @@ public class DeliveryTargetEventListener {
 
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetDerivedIntegrationEvent event) {
-        if (event.derivationType() == DeliveryDerivationType.RETURN) {
-            this.deliveryPort.createReturnDelivery(this.mapper.map(event));
-        } else {
-            this.deliveryPort.createFollowingDelivery(this.mapper.map(event));
-        }
+        this.deliveryPort.createDerivedDelivery(this.mapper.map(event));
     }
 
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetDestinationChangedIntegrationEvent event) {
         this.deliveryPort.changeDestinationDepartment(this.mapper.map(event.target()),
-                event.destinationDepartmentId(), event.reportedAt());
+                event.destinationDepartmentId(), event.userId(), event.reportedAt());
     }
 
     @IntegrationEventListener(group = GROUP)
