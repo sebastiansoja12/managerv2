@@ -2,7 +2,7 @@ package com.warehouse.delivery.infrastructure.adapter.secondary.entity;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
-import com.warehouse.delivery.domain.enumeration.DeliveryMethod;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

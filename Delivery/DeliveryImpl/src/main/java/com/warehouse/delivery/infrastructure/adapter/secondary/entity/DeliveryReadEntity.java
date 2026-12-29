@@ -7,7 +7,7 @@ import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.model.BelongsToTenant;
-import com.warehouse.delivery.domain.enumeration.*;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import jakarta.persistence.*;
 
 import java.time.Instant;

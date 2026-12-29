@@ -1,6 +1,6 @@
 package com.warehouse.delivery.infrastructure.adapter.secondary.entity;
 
-import com.warehouse.delivery.domain.enumeration.DeliveryTargetType;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;

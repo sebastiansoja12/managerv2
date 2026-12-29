@@ -3,7 +3,7 @@ package com.warehouse.delivery.domain.vo;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryLocationType;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
-import com.warehouse.delivery.domain.enumeration.PickupMethod;
+import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
 
 public record DeliveryOrigin(DepartmentId departmentId, PickupMethod method, PickupPointId pickupPointId) {
 

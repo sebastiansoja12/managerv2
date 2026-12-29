@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.identificator.SignatureId;
-import com.warehouse.delivery.domain.enumeration.DeliveryMethod;
-import com.warehouse.delivery.domain.enumeration.PickupMethod;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
+import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.vo.HandoverReceipt;
 

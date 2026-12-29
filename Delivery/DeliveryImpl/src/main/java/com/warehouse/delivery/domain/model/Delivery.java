@@ -5,7 +5,7 @@ import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.delivery.domain.enumeration.DeliveryFailure;
-import com.warehouse.delivery.domain.enumeration.DeliveryMethod;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import com.warehouse.delivery.domain.exception.DeliveryModificationException;
 import com.warehouse.delivery.domain.exception.DeliveryStepNotFoundException;
 import com.warehouse.delivery.domain.vo.*;

@@ -1,7 +1,7 @@
 package com.warehouse.delivery.infrastructure.adapter.secondary;
 
 import com.warehouse.delivery.domain.enumeration.CourierAssignmentDateField;
-import com.warehouse.delivery.domain.enumeration.DeliveryMethod;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import com.warehouse.delivery.domain.vo.AwaitingCourierDelivery;
 import com.warehouse.delivery.domain.vo.AwaitingCourierQuery;
 import com.warehouse.delivery.domain.vo.DeliveryAssignmentCursor;
@@ -14,7 +14,7 @@ import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.repository.Criteria;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
-import com.warehouse.delivery.domain.enumeration.DeliveryTargetType;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryEntity;

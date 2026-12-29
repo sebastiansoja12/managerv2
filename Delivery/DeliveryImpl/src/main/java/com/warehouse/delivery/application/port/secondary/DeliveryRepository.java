@@ -5,7 +5,7 @@ import com.warehouse.delivery.domain.vo.AwaitingCourierQuery;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
-import com.warehouse.delivery.domain.enumeration.DeliveryTargetType;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
 

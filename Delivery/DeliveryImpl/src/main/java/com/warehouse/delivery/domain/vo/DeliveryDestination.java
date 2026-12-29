@@ -5,7 +5,7 @@ import java.util.Objects;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryLocationType;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
-import com.warehouse.delivery.domain.enumeration.DeliveryMethod;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 
 public record DeliveryDestination(DepartmentId departmentId, DeliveryMethod method, PickupPointId pickupPointId) {
 

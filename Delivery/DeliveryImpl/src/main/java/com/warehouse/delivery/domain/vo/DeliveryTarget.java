@@ -2,7 +2,7 @@ package com.warehouse.delivery.domain.vo;
 
 import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.delivery.domain.enumeration.DeliveryTargetType;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType;
 
 import java.util.Objects;
 
