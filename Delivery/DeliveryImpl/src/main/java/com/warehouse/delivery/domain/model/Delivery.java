@@ -1,5 +1,7 @@
 package com.warehouse.delivery.domain.model;
 
+import com.warehouse.delivery.domain.vo.DeliveryRequestTimes;
+import java.time.Instant;
 import com.warehouse.commonassets.enumeration.delivery.*;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
@@ -30,6 +32,7 @@ public class Delivery {
     private DeliveryCollection collectedBy;
     private DeliveryConditions conditions;
     private LocalDateTime closedAt;
+    private DeliveryRequestTimes requestTimes;
     private Long version;
 
     private Delivery(final DeliveryState state) {
@@ -46,11 +49,12 @@ public class Delivery {
         this.collectedBy = snapshot.collectedBy();
         this.conditions = snapshot.conditions();
         this.closedAt = snapshot.closedAt();
+        this.requestTimes = state.requestTimes();
         this.version = state.version();
     }
 
     Delivery(final DeliveryId deliveryId, final CreateDeliveryCommand command,
-             final LocalDateTime createdAt) {
+             final DeliveryRequestTimes requestTimes, final LocalDateTime createdAt) {
         this.deliveryId = deliveryId;
         this.target = command.target();
         this.createdAt = createdAt;
@@ -59,6 +63,7 @@ public class Delivery {
         this.destination = command.destination();
         this.carrier = command.carrier();
         this.conditions = command.conditions();
+        this.requestTimes = requestTimes;
         this.steps = new ArrayList<>();
         this.steps.add(DeliveryStep.of(1, DeliveryStepStatus.CREATED, command.origin().location(),
                 new DeliveryStepContext(command.userId(), null, createdAt)));
@@ -113,15 +118,21 @@ public class Delivery {
 
     public void notifyDelivered(final SignatureId signatureId, final HandoverReceipt handoverReceipt,
                                 final DeliveryStepContext context) {
-        ensureActive();
-        addStep(DeliveryStep.delivered(nextStepNumber(), this.destination.location(), signatureId, handoverReceipt,
-                withAssignedCarrier(context)));
-        this.status = DeliveryStatus.CLOSED;
-        this.closedAt = context.occurredAt();
+        close(this.destination.location(), signatureId, handoverReceipt, context);
+    }
+
+    public void notifyDeliveredToDepartment(final DepartmentId departmentId, final DeliveryStepContext context,
+                                            final Instant requestedAt) {
+        if (hasHandled(requestedAt)) {
+            return;
+        }
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
+        notifyAcceptedAtDepartment(departmentId, context);
+        close(DeliveryLocation.of(DeliveryLocationType.DEPARTMENT, departmentId), null, null, context);
     }
 
     public void notifyCanceled(final DeliveryCancelReason reason) {
-        if (this.status == DeliveryStatus.CANCELED) {
+        if (this.status == DeliveryStatus.CANCELED && !isConsolidated()) {
             return;
         }
         if (this.status == DeliveryStatus.CLOSED) {
@@ -132,6 +143,53 @@ public class Delivery {
         }
         this.status = DeliveryStatus.CANCELED;
         this.cancelReason = reason;
+    }
+
+    public void notifyCanceled(final DeliveryCancelReason reason, final Instant requestedAt) {
+        if (requestedAt.equals(this.requestTimes.lifecycleRequestedAt())) {
+            return;
+        }
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
+        notifyCanceled(reason);
+    }
+
+    public void notifyConsolidated(final Instant requestedAt) {
+        if (hasHandled(requestedAt)) {
+            return;
+        }
+        notifyCanceled(DeliveryCancelReason.CONSOLIDATED, requestedAt);
+    }
+
+    public void notifyConsolidationStarted(final DeliveryOrigin newOrigin, final DeliveryDestination newDestination,
+                                           final Instant requestedAt) {
+        if (hasHandled(requestedAt)) {
+            return;
+        }
+        ensureActive();
+        this.requestTimes = DeliveryRequestTimes.startedAt(requestedAt);
+        this.origin = newOrigin;
+        this.destination = newDestination;
+    }
+
+    public void notifyConsolidationCanceled(final DeliveryCancelReason reason, final Instant requestedAt) {
+        if (hasHandled(requestedAt)) {
+            return;
+        }
+        notifyCanceled(reason, requestedAt);
+    }
+
+    public void continueRequestsOf(final Delivery previous) {
+        this.requestTimes = previous.requestTimes;
+    }
+
+    public boolean hasHandled(final Instant requestedAt) {
+        return !this.requestTimes.isNewLifecycle(requestedAt);
+    }
+
+    public void ensureRequestHandled(final Instant requestedAt) {
+        if (!hasHandled(requestedAt)) {
+            throw new DeliveryModificationException(DeliveryFailure.PRECEDING_REQUEST_MISSING.message());
+        }
     }
 
     public void assignCourier(final DeliveryCarrier newCarrier) {
@@ -151,8 +209,27 @@ public class Delivery {
         if (departmentId == null || this.destination.method() != DeliveryMethod.COURIER) {
             return;
         }
-        ensureActive();
+        ensureOpen();
         this.destination = this.destination.withDepartment(departmentId);
+    }
+
+    public void changeDestinationDepartment(final DepartmentId departmentId, final Instant requestedAt) {
+        if (!this.requestTimes.isNewRoute(requestedAt)) {
+            return;
+        }
+        this.requestTimes = this.requestTimes.withRoute(requestedAt);
+        changeDestinationDepartment(departmentId);
+    }
+
+    public void changeDepartments(final DepartmentId originDepartmentId, final DepartmentId destinationDepartmentId,
+                                  final Instant requestedAt) {
+        if (!this.requestTimes.isNewRoute(requestedAt)) {
+            return;
+        }
+        ensureActive();
+        this.requestTimes = this.requestTimes.withRoute(requestedAt);
+        this.origin = this.origin.withDepartment(originDepartmentId);
+        this.destination = this.destination.withDepartment(destinationDepartmentId);
     }
 
     public void correctAttemptResult(final int stepNumber, final DeliveryAttemptResult result) {
@@ -184,6 +261,14 @@ public class Delivery {
                 && this.destination.departmentId().equals(currentDepartmentId());
     }
 
+    public boolean isOpen() {
+        return isActive() || isConsolidated();
+    }
+
+    public boolean isConsolidated() {
+        return this.status == DeliveryStatus.CANCELED && this.cancelReason == DeliveryCancelReason.CONSOLIDATED;
+    }
+
     public boolean isAwaitingCourierAtDestination() {
         return isActive() && this.carrier == null
                 && this.destination.method() == DeliveryMethod.COURIER
@@ -195,13 +280,22 @@ public class Delivery {
     }
 
     public DeliveryState state() {
-        return new DeliveryState(snapshot(), this.version);
+        return new DeliveryState(snapshot(), this.requestTimes, this.version);
     }
 
     public DeliverySnapshot snapshot() {
         return new DeliverySnapshot(deliveryId, target, status, cancelReason, origin, destination, carrier,
                 collectedBy, currentDepartmentId(), acceptedAt(), conditions, createdAt, closedAt,
                 steps.stream().map(DeliveryStep::snapshot).toList());
+    }
+
+    private void close(final DeliveryLocation location, final SignatureId signatureId,
+                       final HandoverReceipt handoverReceipt, final DeliveryStepContext context) {
+        ensureActive();
+        addStep(DeliveryStep.delivered(nextStepNumber(), location, signatureId, handoverReceipt,
+                withAssignedCarrier(context)));
+        this.status = DeliveryStatus.CLOSED;
+        this.closedAt = context.occurredAt();
     }
 
     private void addStep(final DeliveryStep step) {
@@ -251,6 +345,12 @@ public class Delivery {
     private void releaseCollection(final DeliveryStepContext context) {
         if (this.collectedBy != null) {
             this.collectedBy = this.collectedBy.release(context.occurredAt());
+        }
+    }
+
+    private void ensureOpen() {
+        if (!isOpen()) {
+            throw new DeliveryModificationException(DeliveryFailure.NOT_ACTIVE.message());
         }
     }
 

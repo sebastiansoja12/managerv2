@@ -27,6 +27,7 @@ import com.warehouse.delivery.domain.vo.DeliveryTarget;
 public final class DeliveryFixture {
 
     public static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 12, 28, 8, 0);
+    public static final Instant REQUESTED_AT = Instant.parse("2026-12-28T08:00:00Z");
     public static final LocalDateTime OCCURRED_AT = CREATED_AT.plusHours(2);
     public static final LocalDateTime ARRIVED_AT = LocalDateTime.of(2026, 11, 24, 9, 15);
     public static final DepartmentId ORIGIN = new DepartmentId(1L);
@@ -78,12 +79,18 @@ public final class DeliveryFixture {
 
     public static CreateDeliveryCommand command(final DeliveryTarget target, final PickupMethod pickupMethod,
                                                 final DeliveryMethod method, final boolean signatureRequired) {
+        return command(target, pickupMethod, method, signatureRequired, REQUESTED_AT);
+    }
+
+    public static CreateDeliveryCommand command(final DeliveryTarget target, final PickupMethod pickupMethod,
+                                                final DeliveryMethod method, final boolean signatureRequired,
+                                                final Instant requestedAt) {
         final boolean sentFromPoint = pickupMethod == PickupMethod.PICKUP_POINT || pickupMethod == PickupMethod.LOCKER;
         final boolean deliveredToPoint = method == DeliveryMethod.PICKUP_POINT || method == DeliveryMethod.LOCKER;
         return new CreateDeliveryCommand(target,
                 new DeliveryOrigin(ORIGIN, pickupMethod, sentFromPoint ? PICKUP_POINT : null),
                 new DeliveryDestination(DESTINATION, method, deliveredToPoint ? PICKUP_POINT : null),
-                null, new DeliveryConditions(signatureRequired, null, null), USER_ID);
+                null, new DeliveryConditions(signatureRequired, null, null), USER_ID, requestedAt);
     }
 
     public static Delivery failedDelivery() {

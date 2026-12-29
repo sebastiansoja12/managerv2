@@ -1,5 +1,7 @@
 package com.warehouse.delivery.configuration;
 
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryRequestMapper;
+import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryRequestListener;
 import jakarta.persistence.EntityManager;
 import com.warehouse.delivery.application.listener.DeliveryChangeListener;
 import com.warehouse.delivery.application.port.primary.DeliveryHistoryPort;
@@ -16,6 +18,8 @@ import java.time.Clock;
 
 import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPort;
+import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPortImpl;
 import com.warehouse.delivery.application.port.primary.DeliveryPort;
 import com.warehouse.delivery.application.port.primary.DeliveryPortImpl;
 import com.warehouse.delivery.application.port.secondary.DeliveryEventDataMapperPort;
@@ -23,8 +27,6 @@ import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
-import com.warehouse.delivery.infrastructure.adapter.DeliveryApiService;
-import com.warehouse.delivery.infrastructure.adapter.primary.DeliveryApiServiceAdapter;
 import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryRepositoryImpl;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryEntityMapper;
@@ -41,6 +43,14 @@ public class DeliveryConfiguration {
                                      final DeliveryChangeService deliveryChangeService) {
         return new DeliveryPortImpl(new DeliveryFactory(Clock.systemDefaultZone()), deliveryFinder,
                 deliveryChangeService);
+    }
+
+    @Bean
+    public DeliveryConsolidationPort deliveryConsolidationPort(final DeliveryFinder deliveryFinder,
+                                                               final DeliveryChangeService deliveryChangeService) {
+        final Clock clock = Clock.systemDefaultZone();
+        return new DeliveryConsolidationPortImpl(new DeliveryFactory(clock), deliveryFinder, deliveryChangeService,
+                clock);
     }
 
     @Bean
@@ -105,7 +115,8 @@ public class DeliveryConfiguration {
     }
 
     @Bean
-    public DeliveryApiService deliveryApiService(final DeliveryPort deliveryPort) {
-        return new DeliveryApiServiceAdapter(deliveryPort);
+    public DeliveryRequestListener deliveryRequestListener(final DeliveryPort deliveryPort,
+                                                           final DeliveryConsolidationPort deliveryConsolidationPort) {
+        return new DeliveryRequestListener(deliveryPort, deliveryConsolidationPort, new DeliveryRequestMapper());
     }
 }

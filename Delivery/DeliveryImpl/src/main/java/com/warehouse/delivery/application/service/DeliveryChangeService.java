@@ -1,5 +1,6 @@
 package com.warehouse.delivery.application.service;
 
+import com.warehouse.delivery.domain.vo.DeliveryState;
 import java.time.Instant;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -29,10 +30,20 @@ public class DeliveryChangeService {
 
     public DeliverySnapshot change(final DeliveryId deliveryId, final Consumer<Delivery> change,
                                    final BiFunction<DeliverySnapshot, Instant, DeliveryChanged> event) {
-        final Delivery delivery = this.deliveryFinder.get(deliveryId);
-        final DeliverySnapshot previousSnapshot = delivery.snapshot();
+        return change(this.deliveryFinder.get(deliveryId), change, event);
+    }
+
+    public DeliverySnapshot change(final Delivery delivery, final Consumer<Delivery> change,
+                                   final BiFunction<DeliverySnapshot, Instant, DeliveryChanged> event) {
+        final DeliveryState previousState = delivery.state();
         change.accept(delivery);
-        return previousSnapshot.equals(delivery.snapshot()) ? previousSnapshot : save(delivery, event);
+        if (!previousState.snapshot().equals(delivery.snapshot())) {
+            return save(delivery, event);
+        }
+        if (!previousState.equals(delivery.state())) {
+            this.deliveryRepository.createOrUpdate(delivery);
+        }
+        return previousState.snapshot();
     }
 
     public DeliverySnapshot save(final Delivery delivery,

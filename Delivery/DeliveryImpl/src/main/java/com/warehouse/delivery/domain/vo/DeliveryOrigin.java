@@ -7,6 +7,10 @@ import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
 
 public record DeliveryOrigin(DepartmentId departmentId, PickupMethod method, PickupPointId pickupPointId) {
 
+    public DeliveryOrigin withDepartment(final DepartmentId newDepartmentId) {
+        return new DeliveryOrigin(newDepartmentId, method, pickupPointId);
+    }
+
     public DeliveryLocation location() {
         return switch (method) {
             case COURIER -> DeliveryLocation.of(DeliveryLocationType.SENDER, departmentId);

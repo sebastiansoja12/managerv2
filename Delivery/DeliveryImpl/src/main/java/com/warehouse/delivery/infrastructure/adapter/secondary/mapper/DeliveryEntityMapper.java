@@ -1,5 +1,6 @@
 package com.warehouse.delivery.infrastructure.adapter.secondary.mapper;
 
+import com.warehouse.delivery.domain.vo.DeliveryRequestTimes;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryState;
@@ -26,7 +27,9 @@ public class DeliveryEntityMapper {
                 embeddableMapper.toDomain(entity.getConditions()),
                 entity.getCreatedAt(),
                 entity.getClosedAt(),
-                entity.getDeliverySteps().stream().map(this::toDomain).toList()), entity.getVersion()));
+                entity.getDeliverySteps().stream().map(this::toDomain).toList()),
+                new DeliveryRequestTimes(entity.getLifecycleRequestedAt(), entity.getRouteRequestedAt()),
+                entity.getVersion()));
     }
 
     public DeliveryEntity toEntity(final Delivery delivery) {
@@ -45,6 +48,8 @@ public class DeliveryEntityMapper {
                 embeddableMapper.toEmbeddable(snapshot.conditions()),
                 snapshot.createdAt(),
                 snapshot.closedAt(),
+                state.requestTimes().lifecycleRequestedAt(),
+                state.requestTimes().routeRequestedAt(),
                 snapshot.steps().stream().map(this::toEntity).toList(),
                 state.version());
     }

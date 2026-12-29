@@ -1,11 +1,15 @@
 package com.warehouse.delivery.infrastructure.adapter.secondary;
 
+import com.warehouse.delivery.domain.exception.DeliveryModificationException;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.ArgumentMatchers.any;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.delivery.application.listener.DeliveryChangeListener;
 import com.warehouse.delivery.domain.event.DeliveryChanged;
+import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
@@ -51,12 +55,18 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.CompletableFuture;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.mockito.AdditionalAnswers;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -80,7 +90,11 @@ import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
+import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPort;
+import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPortImpl;
+import com.warehouse.delivery.domain.exception.DeliveryNotFoundException;
 import com.warehouse.delivery.domain.model.Delivery;
+import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.domain.vo.HandoverReceipt;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryStepEntity;
@@ -332,6 +346,199 @@ class DeliveryRepositoryIntegrationTest {
     }
 
     @Test
+    void shouldKeepOneDeliveryWhenEventAndUserCreateItAtTheSameTime() throws Exception {
+        final CreateDeliveryCommand automatic = command(SHIPMENT, PickupMethod.COURIER, DeliveryMethod.COURIER, false);
+        final CreateDeliveryCommand manual = new CreateDeliveryCommand(SHIPMENT, automatic.origin(),
+                automatic.destination(), null, automatic.conditions(), USER_ID, null);
+        final CyclicBarrier bothChecked = new CyclicBarrier(2);
+        final DeliveryRepository waitingRepository = mock(DeliveryRepository.class,
+                AdditionalAnswers.delegatesTo(deliveryRepository));
+        doAnswer(invocation -> {
+            bothChecked.await(20, TimeUnit.SECONDS);
+            deliveryRepository.createOrUpdate(invocation.getArgument(0));
+            return null;
+        }).when(waitingRepository).createOrUpdate(any());
+        final DeliveryFinder finder = new DeliveryFinder(waitingRepository);
+        final DeliveryPort port = new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), finder,
+                new DeliveryChangeService(finder, waitingRepository, mock(DomainEventPublisher.class)));
+
+        final List<Throwable> failures = Stream.of(automatic, manual)
+                .map(command -> CompletableFuture.runAsync(() -> inTransaction(() -> port.createDelivery(command))))
+                .toList().stream()
+                .map(creation -> creation.handle((created, failure) -> Optional.ofNullable(failure)).join())
+                .flatMap(Optional::stream)
+                .map(Throwable::getCause)
+                .toList();
+
+        assertThat(failures).hasSize(1).hasOnlyElementsOfType(DataIntegrityViolationException.class);
+        assertThat(inTransaction(() -> deliveryRepository.findByTarget(SHIPMENT))).hasSize(1);
+    }
+
+    @Test
+    void shouldMoveDeliveriesThroughPalletLoadingRevertAndUnloading() {
+        final DeliveryTarget withdrawn = DeliveryTarget.shipment(new ShipmentId(11L));
+        final DeliveryTarget missing = DeliveryTarget.shipment(new ShipmentId(12L));
+        final List<DeliveryTarget> loaded = List.of(SHIPMENT, withdrawn, missing);
+        final DepartmentId hub = new DepartmentId(7L);
+        final DepartmentId newDestination = new DepartmentId(8L);
+        final DeliveryFinder finder = new DeliveryFinder(deliveryRepository);
+        final DeliveryChangeService changes =
+                new DeliveryChangeService(finder, deliveryRepository, mock(DomainEventPublisher.class));
+        final DeliveryFactory factory = new DeliveryFactory(Clock.systemUTC());
+        final DeliveryPort deliveries = new DeliveryPortImpl(factory, finder, changes);
+        final DeliveryConsolidationPort consolidation =
+                new DeliveryConsolidationPortImpl(factory, finder, changes, Clock.systemUTC());
+        loaded.forEach(target -> inTransaction(() -> deliveries.createDelivery(
+                command(target, PickupMethod.COURIER, DeliveryMethod.COURIER, true))));
+
+        transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(10), loaded));
+        transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(10), loaded));
+        assertThat(latest(PALLET).status()).isEqualTo(DeliveryStatus.CREATED);
+        assertThat(latest(SHIPMENT).cancelReason()).isEqualTo(DeliveryCancelReason.CONSOLIDATED);
+
+        transactionTemplate.executeWithoutResult(status -> consolidation.notifyConsolidationCanceled(PALLET,
+                DeliveryCancelReason.PALLET_LOADING_REVERTED, loaded, USER_ID, at(20)));
+        assertThat(latest(PALLET).cancelReason()).isEqualTo(DeliveryCancelReason.PALLET_LOADING_REVERTED);
+        assertThat(latest(SHIPMENT).status()).isEqualTo(DeliveryStatus.CREATED);
+
+        transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(30), loaded));
+        transactionTemplate.executeWithoutResult(status -> {
+            deliveries.notifyActiveCanceled(withdrawn, DeliveryCancelReason.SHIPMENT_WITHDRAWN, at(40));
+            deliveries.changeActiveDestinationDepartment(SHIPMENT, newDestination, at(40));
+            deliveries.changeActiveDepartments(PALLET, ORIGIN, newDestination, at(40));
+        });
+        IntStream.range(0, 2).forEach(repetition -> transactionTemplate.executeWithoutResult(status ->
+                consolidation.notifyConsolidationCompleted(PALLET, hub, List.of(SHIPMENT, withdrawn), USER_ID,
+                        at(50))));
+
+        assertThat(latest(PALLET).status()).isEqualTo(DeliveryStatus.CLOSED);
+        assertThat(latest(PALLET).destination().departmentId()).isEqualTo(newDestination);
+        assertThat(latest(PALLET).currentDepartmentId()).isEqualTo(hub);
+        assertThat(latest(PALLET).steps().getLast().location().departmentId()).isEqualTo(hub);
+        assertThat(inTransaction(() -> deliveryRepository.findByTarget(PALLET))).hasSize(2);
+        final DeliverySnapshot resumed = latest(SHIPMENT);
+        assertThat(resumed.status()).isEqualTo(DeliveryStatus.IN_PROGRESS);
+        assertThat(resumed.origin().departmentId()).isEqualTo(ORIGIN);
+        assertThat(resumed.destination().departmentId()).isEqualTo(newDestination);
+        assertThat(resumed.currentDepartmentId()).isEqualTo(hub);
+        assertThat(resumed.conditions().signatureRequired()).isTrue();
+        assertThat(inTransaction(() -> deliveryRepository.findByTarget(SHIPMENT))).hasSize(3);
+        assertThat(latest(withdrawn).cancelReason()).isEqualTo(DeliveryCancelReason.SHIPMENT_WITHDRAWN);
+        assertThat(latest(missing).cancelReason()).isEqualTo(DeliveryCancelReason.CONSOLIDATED);
+    
+        transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(60), List.of(SHIPMENT)));
+
+        assertThat(latest(PALLET).status()).isEqualTo(DeliveryStatus.CREATED);
+        assertThat(inTransaction(() -> deliveryRepository.findByTarget(PALLET))).hasSize(3);
+        assertThat(latest(SHIPMENT).cancelReason()).isEqualTo(DeliveryCancelReason.CONSOLIDATED);
+    }
+
+    @Test
+    void shouldKeepShipmentOnNextPalletWhenUnloadingOfPreviousOneArrivesLate() {
+        final DeliveryTarget nextPallet = DeliveryTarget.pallet(new PalletId("PAL-2"));
+        final DepartmentId hub = new DepartmentId(7L);
+        final DeliveryConsolidationPort consolidation = consolidation();
+        save(shipmentDelivery());
+
+        transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(10), List.of(SHIPMENT)));
+        transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(command(nextPallet,
+                PickupMethod.DEPARTMENT, DeliveryMethod.DEPARTMENT, false, at(30)), List.of(SHIPMENT)));
+        transactionTemplate.executeWithoutResult(status -> consolidation.notifyConsolidationCompleted(PALLET, hub,
+                List.of(SHIPMENT), USER_ID, at(20)));
+
+        assertThat(latest(PALLET).status()).isEqualTo(DeliveryStatus.CLOSED);
+        assertThat(latest(SHIPMENT).cancelReason()).isEqualTo(DeliveryCancelReason.CONSOLIDATED);
+
+        transactionTemplate.executeWithoutResult(status -> consolidation.notifyConsolidationCompleted(nextPallet,
+                DESTINATION, List.of(SHIPMENT), USER_ID, at(40)));
+        assertThat(latest(SHIPMENT).currentDepartmentId()).isEqualTo(DESTINATION);
+    }
+
+    @Test
+    void shouldResumeOnlyShipmentsLeftBehindWhenRevertArrivesAfterNextLoading() {
+        final DeliveryTarget leftBehind = DeliveryTarget.shipment(new ShipmentId(11L));
+        final DeliveryConsolidationPort consolidation = consolidation();
+        save(shipmentDelivery());
+        save(delivery(leftBehind, PickupMethod.COURIER, DeliveryMethod.COURIER, false));
+
+        transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(10),
+                List.of(SHIPMENT, leftBehind)));
+        transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(30), List.of(SHIPMENT)));
+        transactionTemplate.executeWithoutResult(status -> consolidation.notifyConsolidationCanceled(PALLET,
+                DeliveryCancelReason.PALLET_LOADING_REVERTED, List.of(SHIPMENT, leftBehind), USER_ID, at(20)));
+
+        assertThat(latest(PALLET).status()).isEqualTo(DeliveryStatus.CREATED);
+        assertThat(latest(SHIPMENT).cancelReason()).isEqualTo(DeliveryCancelReason.CONSOLIDATED);
+        assertThat(latest(leftBehind).status()).isEqualTo(DeliveryStatus.CREATED);
+    }
+
+    @Test
+    void shouldRetryUnloadingWhenLoadingHasNotArrivedYet() {
+        final DeliveryConsolidationPort consolidation = consolidation();
+        save(shipmentDelivery());
+        transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(10), List.of(SHIPMENT)));
+        transactionTemplate.executeWithoutResult(status -> consolidation.notifyConsolidationCanceled(PALLET,
+                DeliveryCancelReason.PALLET_LOADING_REVERTED, List.of(SHIPMENT), USER_ID, at(20)));
+
+        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status ->
+                consolidation.notifyConsolidationCompleted(PALLET, DESTINATION, List.of(SHIPMENT), USER_ID, at(40))))
+                .isInstanceOf(DeliveryModificationException.class);
+
+        transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(30), List.of(SHIPMENT)));
+        transactionTemplate.executeWithoutResult(status -> consolidation.notifyConsolidationCompleted(PALLET,
+                DESTINATION, List.of(SHIPMENT), USER_ID, at(40)));
+        assertThat(latest(SHIPMENT).currentDepartmentId()).isEqualTo(DESTINATION);
+    }
+
+    @Test
+    void shouldNotCancelManualDeliveryWhenOldCancellationIsRepeated() {
+        final CreateDeliveryCommand automatic = command(SHIPMENT, PickupMethod.COURIER, DeliveryMethod.COURIER, false);
+        inTransaction(() -> deliveryPort.createDelivery(automatic));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyActiveCanceled(SHIPMENT,
+                DeliveryCancelReason.SHIPMENT_WITHDRAWN, at(10)));
+        inTransaction(() -> deliveryPort.createDelivery(new CreateDeliveryCommand(SHIPMENT, automatic.origin(),
+                automatic.destination(), null, automatic.conditions(), USER_ID, null)));
+
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyActiveCanceled(SHIPMENT,
+                DeliveryCancelReason.SHIPMENT_WITHDRAWN, at(10)));
+
+        assertThat(latest(SHIPMENT).status()).isEqualTo(DeliveryStatus.CREATED);
+    }
+
+    private static DeliveryConsolidationPort consolidation() {
+        final DeliveryFinder finder = new DeliveryFinder(deliveryRepository);
+        return new DeliveryConsolidationPortImpl(new DeliveryFactory(Clock.systemUTC()), finder,
+                new DeliveryChangeService(finder, deliveryRepository, mock(DomainEventPublisher.class)),
+                Clock.systemUTC());
+    }
+
+    private static CreateDeliveryCommand load(final int second) {
+        return command(PALLET, PickupMethod.DEPARTMENT, DeliveryMethod.DEPARTMENT, false, at(second));
+    }
+
+    private static Instant at(final int second) {
+        return REQUESTED_AT.plusSeconds(second);
+    }
+
+    @Test
+    void shouldNotLoadPalletPartiallyWhenShipmentHasNoDeliveryYet() {
+        final DeliveryFinder finder = new DeliveryFinder(deliveryRepository);
+        final DeliveryConsolidationPort consolidation = new DeliveryConsolidationPortImpl(
+                new DeliveryFactory(Clock.systemUTC()), finder,
+                new DeliveryChangeService(finder, deliveryRepository, mock(DomainEventPublisher.class)),
+                Clock.systemUTC());
+        save(shipmentDelivery());
+
+        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(
+                command(PALLET, PickupMethod.DEPARTMENT, DeliveryMethod.DEPARTMENT, false),
+                List.of(SHIPMENT, DeliveryTarget.shipment(new ShipmentId(99L))))))
+                .isInstanceOf(DeliveryNotFoundException.class);
+
+        assertThat(latest(SHIPMENT).status()).isEqualTo(DeliveryStatus.CREATED);
+        assertThat(inTransaction(() -> deliveryRepository.findByTarget(PALLET))).isEmpty();
+    }
+
+    @Test
     void shouldKeepHistoryAndReadModelTogetherWithDelivery() {
         final DeliveryId deliveryId = create(SHIPMENT);
         inTransaction(() -> deliveryPort.assignCourier(deliveryId, COURIER));
@@ -463,6 +670,10 @@ class DeliveryRepositoryIntegrationTest {
 
     private static Optional<Delivery> findActiveByShipment() {
         return inTransaction(() -> deliveryRepository.findActiveByTarget(SHIPMENT));
+    }
+
+    private static DeliverySnapshot latest(final DeliveryTarget target) {
+        return inTransaction(() -> deliveryRepository.findByTarget(target).getFirst().snapshot());
     }
 
     private static Set<String> targetsWithCurrentDelivery() {

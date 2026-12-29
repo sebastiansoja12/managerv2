@@ -10,5 +10,6 @@
     <include file="/changelog/db/2026-12-24-collect-shipment-another-courier.xml"/>
     <include file="/changelog/db/2026-12-27-delivery-collected-by.xml"/>
     <include file="/changelog/db/2026-12-28-delivery-model-schema.xml"/>
+    <include file="/changelog/db/2026-12-29-delivery-requests.xml"/>
 
 </databaseChangeLog>

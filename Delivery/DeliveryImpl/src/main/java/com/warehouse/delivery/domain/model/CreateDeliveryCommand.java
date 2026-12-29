@@ -1,5 +1,6 @@
 package com.warehouse.delivery.domain.model;
 
+import java.time.Instant;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.delivery.domain.vo.DeliveryCarrier;
 import com.warehouse.delivery.domain.vo.DeliveryConditions;
@@ -12,5 +13,10 @@ public record CreateDeliveryCommand(DeliveryTarget target,
                                     DeliveryDestination destination,
                                     DeliveryCarrier carrier,
                                     DeliveryConditions conditions,
-                                    UserId userId) {
+                                    UserId userId,
+                                    Instant requestedAt) {
+
+    public boolean manual() {
+        return this.requestedAt == null;
+    }
 }

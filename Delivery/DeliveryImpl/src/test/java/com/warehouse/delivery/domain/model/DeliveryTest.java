@@ -1,10 +1,12 @@
 package com.warehouse.delivery.domain.model;
 
+import com.warehouse.delivery.domain.vo.DeliveryRequestTimes;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -53,6 +55,30 @@ class DeliveryTest {
             assertThat(step.status()).isEqualTo(DeliveryStepStatus.CREATED);
             assertThat(step.location().type()).isEqualTo(locationType);
         });
+    }
+
+    @Test
+    void shouldReplaceCancelReasonOnlyOfConsolidatedDelivery() {
+        final Delivery consolidated = shipmentDelivery();
+        consolidated.notifyCanceled(DeliveryCancelReason.CONSOLIDATED);
+        final Delivery canceled = canceledDelivery();
+
+        consolidated.notifyCanceled(DeliveryCancelReason.SHIPMENT_WITHDRAWN);
+        canceled.notifyCanceled(DeliveryCancelReason.CONSOLIDATED);
+
+        assertThat(consolidated.snapshot().cancelReason()).isEqualTo(DeliveryCancelReason.SHIPMENT_WITHDRAWN);
+        assertThat(consolidated.isConsolidated()).isFalse();
+        assertThat(canceled.snapshot().cancelReason()).isEqualTo(DeliveryCancelReason.REROUTED);
+    }
+
+    @Test
+    void shouldResumeDeliveryInLastKnownDepartment() {
+        final Delivery accepted = shipmentDelivery();
+        accepted.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
+        final DeliveryFactory factory = new DeliveryFactory(Clock.systemUTC());
+
+        assertThat(factory.createResumed(accepted, null, USER_ID, REQUESTED_AT).isAwaitingCourierAtDestination()).isTrue();
+        assertThat(factory.createResumed(shipmentDelivery(), null, USER_ID, REQUESTED_AT).snapshot().steps()).hasSize(1);
     }
 
     @Test
@@ -431,7 +457,7 @@ class DeliveryTest {
         final DeliveryState state = new DeliveryState(new DeliverySnapshot(source.deliveryId(), source.target(),
                 source.status(), null, source.origin(), source.destination(), source.carrier(), source.collectedBy(),
                 source.currentDepartmentId(), source.acceptedAt(), source.conditions(), source.createdAt(), null,
-                steps), 4L);
+                steps), new DeliveryRequestTimes(REQUESTED_AT, null), 4L);
 
         assertThat(Delivery.rehydrate(state).state()).isEqualTo(state);
     }

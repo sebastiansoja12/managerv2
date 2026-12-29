@@ -1,5 +1,6 @@
 package com.warehouse.delivery.application.port.primary;
 
+import java.time.Instant;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.identificator.DeliveryId;
@@ -11,10 +12,12 @@ import com.warehouse.delivery.domain.event.*;
 import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
+import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
 import com.warehouse.delivery.domain.vo.*;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public class DeliveryPortImpl implements DeliveryPort {
 
@@ -35,8 +38,21 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Override
     @Transactional
     public DeliverySnapshot createDelivery(final CreateDeliveryCommand command) {
-        this.deliveryFinder.ensureDoesNotExist(command.target());
-        return this.deliveryChangeService.save(this.deliveryFactory.create(command), DeliveryCreated::new);
+        return create(command.target(), command.manual(), () -> this.deliveryFactory.create(command));
+    }
+
+    @Override
+    @Transactional
+    public DeliverySnapshot createReturnDelivery(final DeriveDeliveryCommand command) {
+        return create(command.target(), command.manual(), () -> this.deliveryFactory.createReturn(
+                this.deliveryFinder.getLatest(command.source()).snapshot(), command));
+    }
+
+    @Override
+    @Transactional
+    public DeliverySnapshot createFollowingDelivery(final DeriveDeliveryCommand command) {
+        return create(command.target(), command.manual(), () -> this.deliveryFactory.createFollowing(
+                this.deliveryFinder.getLatest(command.source()).snapshot(), command));
     }
 
     @Override
@@ -155,5 +171,43 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Transactional(readOnly = true)
     public Optional<DeliverySnapshot> findActiveDelivery(final DeliveryTarget target) {
         return this.deliveryFinder.findActive(target).map(Delivery::snapshot);
+    }
+
+    @Override
+    @Transactional
+    public void changeActiveDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
+                                                  final Instant requestedAt) {
+        this.deliveryFinder.findOpen(target).ifPresent(delivery -> this.deliveryChangeService.change(delivery,
+                open -> open.changeDestinationDepartment(departmentId, requestedAt), DeliveryModified::new));
+    }
+
+    @Override
+    @Transactional
+    public void notifyActiveCanceled(final DeliveryTarget target, final DeliveryCancelReason reason,
+                                     final Instant requestedAt) {
+        this.deliveryFinder.findOpen(target).ifPresent(delivery -> this.deliveryChangeService.change(delivery,
+                open -> open.notifyCanceled(reason, requestedAt), DeliveryCanceled::new));
+    }
+
+    @Override
+    @Transactional
+    public void changeActiveDepartments(final DeliveryTarget target, final DepartmentId originDepartmentId,
+                                        final DepartmentId destinationDepartmentId, final Instant requestedAt) {
+        this.deliveryFinder.findActive(target).ifPresent(delivery -> this.deliveryChangeService.change(delivery,
+                active -> active.changeDepartments(originDepartmentId, destinationDepartmentId, requestedAt),
+                DeliveryModified::new));
+    }
+
+    private DeliverySnapshot create(final DeliveryTarget target, final boolean manual,
+                                    final Supplier<Delivery> newDelivery) {
+        if (manual) {
+            this.deliveryFinder.ensureNoCurrent(target);
+            final Delivery delivery = newDelivery.get();
+            this.deliveryFinder.findLatest(target).ifPresent(delivery::continueRequestsOf);
+            return this.deliveryChangeService.save(delivery, DeliveryCreated::new);
+        }
+        return this.deliveryFinder.findLatest(target)
+                .map(Delivery::snapshot)
+                .orElseGet(() -> this.deliveryChangeService.save(newDelivery.get(), DeliveryCreated::new));
     }
 }

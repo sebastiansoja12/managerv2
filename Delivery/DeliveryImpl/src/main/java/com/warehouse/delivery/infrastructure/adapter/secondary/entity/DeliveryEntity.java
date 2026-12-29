@@ -1,5 +1,6 @@
 package com.warehouse.delivery.infrastructure.adapter.secondary.entity;
 
+import java.time.Instant;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
@@ -66,6 +67,12 @@ public class DeliveryEntity extends BelongsToTenant {
     @Column(name = "closed_at")
     private LocalDateTime closedAt;
 
+    @Column(name = "lifecycle_requested_at")
+    private Instant lifecycleRequestedAt;
+
+    @Column(name = "route_requested_at")
+    private Instant routeRequestedAt;
+
     @BatchSize(size = 50)
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "delivery_id", referencedColumnName = "id", nullable = false)
@@ -91,6 +98,8 @@ public class DeliveryEntity extends BelongsToTenant {
                           final DeliveryConditionsEmbeddable conditions,
                           final LocalDateTime createdAt,
                           final LocalDateTime closedAt,
+                          final Instant lifecycleRequestedAt,
+                          final Instant routeRequestedAt,
                           final List<DeliveryStepEntity> deliverySteps,
                           final Long version) {
         this.id = id;
@@ -105,6 +114,8 @@ public class DeliveryEntity extends BelongsToTenant {
         this.conditions = conditions;
         this.createdAt = createdAt;
         this.closedAt = closedAt;
+        this.lifecycleRequestedAt = lifecycleRequestedAt;
+        this.routeRequestedAt = routeRequestedAt;
         this.deliverySteps = deliverySteps;
         this.version = version;
     }
@@ -155,6 +166,14 @@ public class DeliveryEntity extends BelongsToTenant {
 
     public LocalDateTime getClosedAt() {
         return closedAt;
+    }
+
+    public Instant getLifecycleRequestedAt() {
+        return lifecycleRequestedAt;
+    }
+
+    public Instant getRouteRequestedAt() {
+        return routeRequestedAt;
     }
 
     public List<DeliveryStepEntity> getDeliverySteps() {

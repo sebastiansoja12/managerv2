@@ -2,6 +2,7 @@ package com.warehouse.delivery.application.service;
 
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
+import com.warehouse.delivery.domain.enumeration.DeliveryFailure;
 import com.warehouse.delivery.domain.exception.DeliveryAlreadyExistsException;
 import com.warehouse.delivery.domain.exception.DeliveryNotFoundException;
 import com.warehouse.delivery.domain.model.Delivery;
@@ -27,9 +28,22 @@ public class DeliveryFinder {
         return this.deliveryRepository.findActiveByTarget(target);
     }
 
-    public void ensureDoesNotExist(final DeliveryTarget target) {
+    public Optional<Delivery> findLatest(final DeliveryTarget target) {
+        return this.deliveryRepository.findByTarget(target).stream().findFirst();
+    }
+
+    public Optional<Delivery> findOpen(final DeliveryTarget target) {
+        return Optional.of(getLatest(target)).filter(Delivery::isOpen);
+    }
+
+    public void ensureNoCurrent(final DeliveryTarget target) {
         if (!this.deliveryRepository.findTargetIdsWithCurrentDelivery(target.type(), Set.of(target.id())).isEmpty()) {
-            throw new DeliveryAlreadyExistsException("Delivery for target " + target.id() + " already exists");
+            throw new DeliveryAlreadyExistsException(DeliveryFailure.ALREADY_EXISTS.message());
         }
+    }
+
+    public Delivery getLatest(final DeliveryTarget target) {
+        return findLatest(target).orElseThrow(() -> new DeliveryNotFoundException("Delivery for target " + target.id()
+                + " was not found"));
     }
 }

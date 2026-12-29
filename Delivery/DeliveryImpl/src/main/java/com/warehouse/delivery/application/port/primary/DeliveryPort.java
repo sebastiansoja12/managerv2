@@ -1,25 +1,24 @@
 package com.warehouse.delivery.application.port.primary;
 
-import java.util.Optional;
-
 import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
-import com.warehouse.delivery.domain.vo.DeliveryCarrier;
-import com.warehouse.delivery.domain.vo.DeliveryConditions;
-import com.warehouse.delivery.domain.vo.DeliveryDestination;
-import com.warehouse.delivery.domain.vo.DeliveryOrigin;
-import com.warehouse.delivery.domain.vo.DeliverySnapshot;
-import com.warehouse.delivery.domain.vo.DeliveryStepContext;
-import com.warehouse.delivery.domain.vo.DeliveryTarget;
-import com.warehouse.delivery.domain.vo.HandoverReceipt;
+import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
+import com.warehouse.delivery.domain.vo.*;
+
+import java.time.Instant;
+import java.util.Optional;
 
 public interface DeliveryPort {
 
     DeliverySnapshot createDelivery(final CreateDeliveryCommand command);
+
+    DeliverySnapshot createReturnDelivery(final DeriveDeliveryCommand command);
+
+    DeliverySnapshot createFollowingDelivery(final DeriveDeliveryCommand command);
 
     DeliverySnapshot notifyCollected(final DeliveryId deliveryId, final DeliveryStepContext context);
 
@@ -59,4 +58,13 @@ public interface DeliveryPort {
     DeliverySnapshot findDelivery(final DeliveryId deliveryId);
 
     Optional<DeliverySnapshot> findActiveDelivery(final DeliveryTarget target);
+
+    void changeActiveDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
+                                           final Instant requestedAt);
+
+    void notifyActiveCanceled(final DeliveryTarget target, final DeliveryCancelReason reason,
+                              final Instant requestedAt);
+
+    void changeActiveDepartments(final DeliveryTarget target, final DepartmentId originDepartmentId,
+                                 final DepartmentId destinationDepartmentId, final Instant requestedAt);
 }
