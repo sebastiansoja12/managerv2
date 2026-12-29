@@ -28,7 +28,8 @@ public enum ErrorCode {
     SENDER_REFERENCE_REQUIRED(400, "Sender reference is required by the tenant"),
     SENDER_CITY_POSTAL_CODE_MISMATCH(400, "Sender city does not match the postal code"),
     RECIPIENT_CITY_POSTAL_CODE_MISMATCH(400, "Recipient city does not match the postal code"),
-    RECIPIENT_ADDRESS_NOT_FOUND(400, "Recipient address not found");
+    RECIPIENT_ADDRESS_NOT_FOUND(400, "Recipient address not found"),
+    SERVICE_UNAVAILABLE(503, "Destination department lookup is temporarily unavailable");
 
     private final int code;
 

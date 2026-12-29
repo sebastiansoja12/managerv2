@@ -7,6 +7,7 @@ import com.warehouse.reroute.api.event.ShipmentRerouteRequestedIntegrationEvent;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.domain.exception.ShipmentModificationException;
 import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
+import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.vo.ShipmentOwnerContext;
 import com.warehouse.shipment.infrastructure.adapter.primary.kafka.mapper.ShipmentRerouteEventMapper;
 import org.slf4j.Logger;
@@ -42,7 +43,13 @@ public class ShipmentRerouteIntegrationListener {
 
         try {
             tenantContext.runAs(context.tenantId(), null, null, () -> shipmentPort.reroute(mapper.map(event)));
-        } catch (final ShipmentModificationException | ShipmentRequestRejectedException exception) {
+        } catch (final ShipmentRequestRejectedException exception) {
+            if (exception.getErrorCode() == ErrorCode.SERVICE_UNAVAILABLE) {
+                throw exception;
+            }
+            log.warn("Reroute skipped, shipment {} cannot be rerouted: {}", event.trackingNumber(), exception.getMessage());
+            return;
+        } catch (final ShipmentModificationException exception) {
             log.warn("Reroute skipped, shipment {} cannot be rerouted: {}", event.trackingNumber(), exception.getMessage());
             return;
         }

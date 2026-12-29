@@ -71,7 +71,8 @@ public class ShipmentDepartmentResolutionService {
         }
         final Result<DepartmentId, ErrorCode> department =
                 this.destinationDepartmentResolver.resolve(recipientAddress);
-        if (department.isFailure() && !validationRules.validateAddressData()) {
+        if (department.isFailure() && (department.getFailure() == ErrorCode.SERVICE_UNAVAILABLE
+                || !validationRules.validateAddressData())) {
             return Result.success(null);
         }
         return department;
