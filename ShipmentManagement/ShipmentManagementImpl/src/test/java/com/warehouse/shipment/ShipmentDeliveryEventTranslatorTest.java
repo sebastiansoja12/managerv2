@@ -1,5 +1,7 @@
 package com.warehouse.shipment;
 
+import com.warehouse.shipment.domain.event.ShipmentReturnCanceled;
+import com.warehouse.delivery.api.event.DeliveryTargetReturnCanceledIntegrationEvent;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
@@ -98,6 +100,12 @@ class ShipmentDeliveryEventTranslatorTest {
         assertThat(translate(new ShipmentDestinationChanged(snapshot, DESTINATION, NOW),
                 DeliveryTargetDestinationChangedIntegrationEvent.class).destinationDepartmentId())
                 .isEqualTo(DESTINATION);
+    }
+
+    @Test
+    void shouldRequestRestorationOfDeliveryWhenReturnIsCanceled() {
+        assertThat(translate(new ShipmentReturnCanceled(snapshot, snapshot, NOW),
+                DeliveryTargetReturnCanceledIntegrationEvent.class).target()).isEqualTo(target);
     }
 
     @Test

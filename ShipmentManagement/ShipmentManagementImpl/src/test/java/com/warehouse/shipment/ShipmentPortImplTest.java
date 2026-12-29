@@ -1780,7 +1780,7 @@ class ShipmentPortImplTest {
 
         assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus());
         verify(shipmentRepository, times(1)).createOrUpdate(shipment);
-        verify(domainEventPublisher, times(1)).publish(any(com.warehouse.shipment.domain.event.ShipmentStatusChanged.class));
+        verify(domainEventPublisher, times(1)).publish(any(com.warehouse.shipment.domain.event.ShipmentReturnCanceled.class));
     }
 
     @Test

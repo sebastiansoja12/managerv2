@@ -21,6 +21,7 @@ import com.warehouse.delivery.api.event.DeliveryTargetDerivedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDestinationChangedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetRegisteredIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetReturnCanceledIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetSentOutIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetWithdrawnIntegrationEvent;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
@@ -30,6 +31,7 @@ import com.warehouse.shipment.domain.event.ShipmentCreated;
 import com.warehouse.shipment.domain.event.ShipmentDelivered;
 import com.warehouse.shipment.domain.event.ShipmentDestinationChanged;
 import com.warehouse.shipment.domain.event.ShipmentHandedOver;
+import com.warehouse.shipment.domain.event.ShipmentReturnCanceled;
 import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
 import com.warehouse.shipment.domain.event.ShipmentStatusChanged;
 import com.warehouse.shipment.domain.vo.HandoverReceipt;
@@ -76,6 +78,11 @@ public class ShipmentDeliveryEventTranslator {
     @IntegrationEventTranslation
     public DeliveryTargetWithdrawnIntegrationEvent translate(final ShipmentCanceled event) {
         return withdrawal(event);
+    }
+
+    @IntegrationEventTranslation
+    public DeliveryTargetReturnCanceledIntegrationEvent translate(final ShipmentReturnCanceled event) {
+        return new DeliveryTargetReturnCanceledIntegrationEvent(target(event.shipmentId()), event.getTimestamp());
     }
 
     @IntegrationEventTranslation
