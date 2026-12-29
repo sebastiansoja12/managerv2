@@ -77,7 +77,7 @@ public class DeliveryRequestListener {
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryConsolidationCompletionRequestedIntegrationEvent request) {
         this.deliveryConsolidationPort.notifyConsolidationCompleted(this.mapper.map(request.target()),
-                request.departmentId(), this.mapper.map(request.resumedTargets()), request.userId(),
+                request.completionDepartmentId(), this.mapper.map(request.resumedTargets()), request.userId(),
                 request.requestedAt());
     }
 }

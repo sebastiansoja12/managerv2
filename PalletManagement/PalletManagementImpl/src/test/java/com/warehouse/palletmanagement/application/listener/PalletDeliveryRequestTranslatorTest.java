@@ -73,7 +73,7 @@ class PalletDeliveryRequestTranslatorTest {
                         List.of(new ShipmentId(10L)), List.of(new ShipmentId(11L)), DESTINATION), NOW));
 
         assertThat(request.target()).isEqualTo(PALLET);
-        assertThat(request.departmentId()).isEqualTo(DESTINATION);
+        assertThat(request.completionDepartmentId()).isEqualTo(DESTINATION);
         assertThat(request.resumedTargets()).containsExactly(FIRST);
     }
 
