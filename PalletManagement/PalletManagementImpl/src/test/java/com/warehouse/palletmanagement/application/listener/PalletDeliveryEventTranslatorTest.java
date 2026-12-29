@@ -15,10 +15,10 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.delivery.api.dto.DeliveryRouteDto;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
-import com.warehouse.delivery.api.event.DeliveryConsolidationCancellationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryConsolidationCompletionRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryConsolidationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryDepartmentsChangeRequestedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetDepartmentsChangedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsConsolidatedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsConsolidationRevertedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsUnloadedIntegrationEvent;
 import com.warehouse.palletmanagement.PalletFixture;
 import com.warehouse.palletmanagement.domain.event.PalletDepartmentsChanged;
 import com.warehouse.palletmanagement.domain.event.PalletLoaded;
@@ -29,7 +29,7 @@ import com.warehouse.palletmanagement.domain.vo.PalletLoadedSnapshot;
 import com.warehouse.palletmanagement.domain.vo.PalletLoadingRevertedSnapshot;
 import com.warehouse.palletmanagement.domain.vo.PalletUnloadedSnapshot;
 
-class PalletDeliveryRequestTranslatorTest {
+class PalletDeliveryEventTranslatorTest {
 
     private static final DeliveryTargetDto PALLET =
             new DeliveryTargetDto(DeliveryTargetType.PALLET, PalletFixture.PALLET_ID.value());
@@ -40,11 +40,11 @@ class PalletDeliveryRequestTranslatorTest {
     private static final DepartmentId DESTINATION = new DepartmentId(2L);
     private static final Instant NOW = Instant.parse("2026-12-29T10:00:00Z");
 
-    private final PalletDeliveryRequestTranslator translator = new PalletDeliveryRequestTranslator();
+    private final PalletDeliveryEventTranslator translator = new PalletDeliveryEventTranslator();
 
     @Test
     void shouldRequestConsolidationOfLoadedShipments() {
-        final DeliveryConsolidationRequestedIntegrationEvent request = translator.translate(new PalletLoaded(
+        final DeliveryTargetsConsolidatedIntegrationEvent request = translator.translate(new PalletLoaded(
                 new PalletLoadedSnapshot(PalletFixture.PALLET_ID, PalletFixture.TRACKING_NUMBER, SHIPMENTS, ORIGIN,
                         DESTINATION), NOW));
 
@@ -52,12 +52,12 @@ class PalletDeliveryRequestTranslatorTest {
         assertThat(request.route()).isEqualTo(new DeliveryRouteDto(ORIGIN, PickupMethod.DEPARTMENT, null,
                 DESTINATION, DeliveryMethod.DEPARTMENT, null));
         assertThat(request.consolidatedTargets()).containsExactly(FIRST, SECOND);
-        assertThat(request.requestedAt()).isEqualTo(NOW);
+        assertThat(request.reportedAt()).isEqualTo(NOW);
     }
 
     @Test
     void shouldRequestCancellationOfConsolidationWhenLoadingIsReverted() {
-        final DeliveryConsolidationCancellationRequestedIntegrationEvent request = translator.translate(
+        final DeliveryTargetsConsolidationRevertedIntegrationEvent request = translator.translate(
                 new PalletLoadingReverted(new PalletLoadingRevertedSnapshot(PalletFixture.PALLET_ID,
                         PalletFixture.TRACKING_NUMBER, SHIPMENTS), NOW));
 
@@ -68,7 +68,7 @@ class PalletDeliveryRequestTranslatorTest {
 
     @Test
     void shouldRequestCompletionOnlyForUnloadedShipments() {
-        final DeliveryConsolidationCompletionRequestedIntegrationEvent request = translator.translate(
+        final DeliveryTargetsUnloadedIntegrationEvent request = translator.translate(
                 new PalletUnloaded(new PalletUnloadedSnapshot(PalletFixture.PALLET_ID, PalletFixture.TRACKING_NUMBER,
                         List.of(new ShipmentId(10L)), List.of(new ShipmentId(11L)), DESTINATION), NOW));
 
@@ -79,7 +79,7 @@ class PalletDeliveryRequestTranslatorTest {
 
     @Test
     void shouldRequestDepartmentsChange() {
-        final DeliveryDepartmentsChangeRequestedIntegrationEvent request = translator.translate(
+        final DeliveryTargetDepartmentsChangedIntegrationEvent request = translator.translate(
                 new PalletDepartmentsChanged(new PalletDepartmentsChangedSnapshot(PalletFixture.PALLET_ID,
                         PalletFixture.TRACKING_NUMBER, ORIGIN, DESTINATION), NOW));
 

@@ -12,10 +12,10 @@ import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.delivery.api.dto.DeliveryRouteDto;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
-import com.warehouse.delivery.api.event.DeliveryConsolidationCancellationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryConsolidationCompletionRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryConsolidationRequestedIntegrationEvent;
-import com.warehouse.delivery.api.event.DeliveryDepartmentsChangeRequestedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetDepartmentsChangedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsConsolidatedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsConsolidationRevertedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsUnloadedIntegrationEvent;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
 import com.warehouse.palletmanagement.domain.event.PalletDepartmentsChanged;
 import com.warehouse.palletmanagement.domain.event.PalletLoaded;
@@ -27,35 +27,35 @@ import com.warehouse.palletmanagement.domain.vo.PalletLoadingRevertedSnapshot;
 import com.warehouse.palletmanagement.domain.vo.PalletUnloadedSnapshot;
 
 @Component
-public class PalletDeliveryRequestTranslator {
+public class PalletDeliveryEventTranslator {
 
     @IntegrationEventTranslation
-    public DeliveryConsolidationRequestedIntegrationEvent translate(final PalletLoaded event) {
+    public DeliveryTargetsConsolidatedIntegrationEvent translate(final PalletLoaded event) {
         final PalletLoadedSnapshot pallet = event.getSnapshot();
-        return new DeliveryConsolidationRequestedIntegrationEvent(target(pallet.palletId()),
+        return new DeliveryTargetsConsolidatedIntegrationEvent(target(pallet.palletId()),
                 new DeliveryRouteDto(pallet.originDepartmentId(), PickupMethod.DEPARTMENT, null,
                         pallet.destinationDepartmentId(), DeliveryMethod.DEPARTMENT, null),
                 targets(pallet.shipmentIds()), event.getTimestamp());
     }
 
     @IntegrationEventTranslation
-    public DeliveryConsolidationCancellationRequestedIntegrationEvent translate(final PalletLoadingReverted event) {
+    public DeliveryTargetsConsolidationRevertedIntegrationEvent translate(final PalletLoadingReverted event) {
         final PalletLoadingRevertedSnapshot pallet = event.getSnapshot();
-        return new DeliveryConsolidationCancellationRequestedIntegrationEvent(target(pallet.palletId()),
+        return new DeliveryTargetsConsolidationRevertedIntegrationEvent(target(pallet.palletId()),
                 DeliveryCancelReason.PALLET_LOADING_REVERTED, targets(pallet.shipmentIds()), event.getTimestamp());
     }
 
     @IntegrationEventTranslation
-    public DeliveryConsolidationCompletionRequestedIntegrationEvent translate(final PalletUnloaded event) {
+    public DeliveryTargetsUnloadedIntegrationEvent translate(final PalletUnloaded event) {
         final PalletUnloadedSnapshot pallet = event.getSnapshot();
-        return new DeliveryConsolidationCompletionRequestedIntegrationEvent(target(pallet.palletId()),
+        return new DeliveryTargetsUnloadedIntegrationEvent(target(pallet.palletId()),
                 pallet.unloadDepartmentId(), targets(pallet.unloadedShipmentIds()), event.getTimestamp());
     }
 
     @IntegrationEventTranslation
-    public DeliveryDepartmentsChangeRequestedIntegrationEvent translate(final PalletDepartmentsChanged event) {
+    public DeliveryTargetDepartmentsChangedIntegrationEvent translate(final PalletDepartmentsChanged event) {
         final PalletDepartmentsChangedSnapshot pallet = event.getSnapshot();
-        return new DeliveryDepartmentsChangeRequestedIntegrationEvent(target(pallet.palletId()),
+        return new DeliveryTargetDepartmentsChangedIntegrationEvent(target(pallet.palletId()),
                 pallet.originDepartmentId(), pallet.destinationDepartmentId(), event.getTimestamp());
     }
 
