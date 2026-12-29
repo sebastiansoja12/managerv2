@@ -24,7 +24,6 @@ import com.warehouse.delivery.api.event.DeliveryTargetRegisteredIntegrationEvent
 import com.warehouse.delivery.api.event.DeliveryTargetSentOutIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetWithdrawnIntegrationEvent;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
-import com.warehouse.shipment.domain.enumeration.ShipmentDerivationType;
 import com.warehouse.shipment.domain.event.ShipmentAcceptedInDepartment;
 import com.warehouse.shipment.domain.event.ShipmentCanceled;
 import com.warehouse.shipment.domain.event.ShipmentCreated;
@@ -100,8 +99,7 @@ public class ShipmentDeliveryEventTranslator {
                                                       final ShipmentDerivation derivation) {
         return new DeliveryTargetDerivedIntegrationEvent(target(event.shipmentId()),
                 target(derivation.sourceShipmentId()),
-                derivation.type() == ShipmentDerivationType.RETURN ? DeliveryDerivationType.RETURN
-                        : DeliveryDerivationType.FOLLOWING,
+                DeliveryDerivationType.valueOf(derivation.type().name()),
                 derivation.destinationDepartmentId(), Boolean.TRUE.equals(event.getSnapshot().signatureRequired()),
                 event.getTimestamp());
     }

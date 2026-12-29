@@ -80,7 +80,7 @@ class ShipmentDeliveryEventTranslatorTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"RETURN, RETURN", "REDIRECT, FOLLOWING", "SPLIT, FOLLOWING"})
+    @CsvSource({"RETURN, RETURN", "REDIRECT, REDIRECT", "SPLIT, SPLIT"})
     void shouldRequestDeliveryDerivedFromSourceShipment(final ShipmentDerivationType shipmentDerivation,
                                                         final DeliveryDerivationType deliveryDerivation) {
         final DeliveryTargetDerivedIntegrationEvent request = translate(new ShipmentCreated(snapshot,
