@@ -94,11 +94,10 @@ class ShipmentDeliveryEventTranslatorTest {
     }
 
     @Test
-    void shouldRequestDestinationChangeOnlyWhenDepartmentIsKnown() {
+    void shouldRequestDestinationChange() {
         assertThat(translate(new ShipmentDestinationChanged(snapshot, DESTINATION, NOW),
                 DeliveryTargetDestinationChangedIntegrationEvent.class).destinationDepartmentId())
                 .isEqualTo(DESTINATION);
-        assertThat(registry.translate(new ShipmentDestinationChanged(snapshot, NOW))).isEmpty();
     }
 
     @Test

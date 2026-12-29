@@ -35,6 +35,7 @@ import com.warehouse.shipment.domain.enumeration.PackagingType;
 import com.warehouse.shipment.domain.enumeration.PersonType;
 import com.warehouse.shipment.domain.enumeration.PickupMethod;
 import com.warehouse.shipment.domain.event.*;
+import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.model.Shipment;
@@ -952,6 +953,7 @@ class ShipmentPortImplTest {
                 com.warehouse.shipment.domain.vo.Party.builder().firstName("Jan").city("Poznan").build();
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
         when(this.postalCodeServicePort.findCountryCode(null, "Poznan")).thenReturn(Optional.of(CountryCode.PL));
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(new DepartmentId(8L)));
 
         this.shipmentPort.changePersonTo(newRecipient, PersonType.RECIPIENT, shipmentId());
 
@@ -971,8 +973,42 @@ class ShipmentPortImplTest {
 
         this.shipmentPort.changePersonTo(newRecipient, PersonType.RECIPIENT, shipmentId());
 
-        assertEquals(Optional.of(new DepartmentId(8L)),
+        assertEquals(new DepartmentId(8L),
                 publishedEvent(ShipmentDestinationChanged.class).getDestinationDepartmentId());
+    }
+
+    @Test
+    void shouldRejectRecipientChangeWhenNoDepartmentServesNewAddress() {
+        final Shipment shipment = shipment();
+        final com.warehouse.shipment.domain.vo.Party newRecipient =
+                com.warehouse.shipment.domain.vo.Party.builder().firstName("Jan").city("Poznan").build();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+        when(this.postalCodeServicePort.findCountryCode(null, "Poznan")).thenReturn(Optional.of(CountryCode.PL));
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(null));
+
+        final ShipmentRequestRejectedException exception = assertThrows(ShipmentRequestRejectedException.class,
+                () -> this.shipmentPort.changePersonTo(newRecipient, PersonType.RECIPIENT, shipmentId()));
+
+        assertEquals(ErrorCode.DESTINATION_DEPARTMENT_NOT_AVAILABLE, exception.getErrorCode());
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
+        verifyNoInteractions(this.domainEventPublisher);
+    }
+
+    @Test
+    void shouldRejectRecipientChangeWhenNewAddressIsNotFound() {
+        final Shipment shipment = shipment();
+        final com.warehouse.shipment.domain.vo.Party newRecipient =
+                com.warehouse.shipment.domain.vo.Party.builder().firstName("Jan").city("Poznan").build();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+        when(this.postalCodeServicePort.findCountryCode(null, "Poznan")).thenReturn(Optional.of(CountryCode.PL));
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.failure(ErrorCode.RECIPIENT_ADDRESS_NOT_FOUND));
+
+        final ShipmentRequestRejectedException exception = assertThrows(ShipmentRequestRejectedException.class,
+                () -> this.shipmentPort.changePersonTo(newRecipient, PersonType.RECIPIENT, shipmentId()));
+
+        assertEquals(ErrorCode.RECIPIENT_ADDRESS_NOT_FOUND, exception.getErrorCode());
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
+        verifyNoInteractions(this.domainEventPublisher);
     }
 
     @Test
@@ -983,6 +1019,7 @@ class ShipmentPortImplTest {
                 .firstName("Jan").city(current.getCity()).postalCode(current.getPostalCode())
                 .street(current.getStreet() + " 2").build();
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(new DepartmentId(8L)));
 
         this.shipmentPort.changePersonTo(newRecipient, PersonType.RECIPIENT, shipmentId());
 

@@ -1,5 +1,6 @@
 package com.warehouse.shipment;
 
+import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.auditlog.api.dto.AuditLogChangeDto;
 import com.warehouse.auditlog.api.dto.AuditLogResourceTypeDto;
 import com.warehouse.auditlog.api.event.AuditLogEntryIntegrationEvent;
@@ -86,7 +87,8 @@ class ShipmentAuditLogTranslatorTest {
     void shouldIgnoreDestinationChangedBecauseRecipientChangeIsRecorded() {
         final Shipment shipment = DataTestCreator.shipment();
 
-        this.bridge.onDomainEvent(new ShipmentDestinationChanged(shipment.snapshot(), OCCURRED_AT));
+        this.bridge.onDomainEvent(new ShipmentDestinationChanged(shipment.snapshot(), new DepartmentId(8L),
+                OCCURRED_AT));
 
         assertTrue(this.published.isEmpty());
     }

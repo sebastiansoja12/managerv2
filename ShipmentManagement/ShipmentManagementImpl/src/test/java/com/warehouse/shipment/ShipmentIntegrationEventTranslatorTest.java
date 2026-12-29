@@ -155,7 +155,8 @@ class ShipmentIntegrationEventTranslatorTest {
 
     @Test
     void shouldPublishStatusChangedAndDestinationChangedWhenDestinationChanges() {
-        this.bridge.onDomainEvent(new ShipmentDestinationChanged(this.shipment.snapshot(), Instant.now()));
+        this.bridge.onDomainEvent(new ShipmentDestinationChanged(this.shipment.snapshot(), new DepartmentId(8L),
+                Instant.now()));
 
         assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentDestinationChangedIntegrationEvent.class);
     }

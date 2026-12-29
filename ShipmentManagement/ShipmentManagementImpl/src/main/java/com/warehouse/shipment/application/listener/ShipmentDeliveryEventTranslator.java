@@ -48,13 +48,9 @@ public class ShipmentDeliveryEventTranslator {
     }
 
     @IntegrationEventTranslation
-    public List<DeliveryTargetIntegrationEvent> translate(final ShipmentDestinationChanged event) {
-        return event.getDestinationDepartmentId()
-                .<DeliveryTargetIntegrationEvent>map(departmentId ->
-                        new DeliveryTargetDestinationChangedIntegrationEvent(target(event.shipmentId()),
-                                departmentId, event.getTimestamp()))
-                .stream()
-                .toList();
+    public DeliveryTargetDestinationChangedIntegrationEvent translate(final ShipmentDestinationChanged event) {
+        return new DeliveryTargetDestinationChangedIntegrationEvent(target(event.shipmentId()),
+                event.getDestinationDepartmentId(), event.getTimestamp());
     }
 
     @IntegrationEventTranslation
