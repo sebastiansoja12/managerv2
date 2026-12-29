@@ -36,6 +36,7 @@ import com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType;
 import static org.mockito.Mockito.mock;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.stream.Stream;
 import jakarta.persistence.EntityManager;
 import com.warehouse.commonassets.identificator.PalletId;
@@ -622,6 +623,44 @@ class DeliveryRepositoryIntegrationTest {
     }
 
     @Test
+    void shouldApplyEveryFilterAndSortField() {
+        final DeliveryId rejected = create(SHIPMENT);
+        inTransaction(() -> deliveryPort.notifyAttemptFailed(rejected, DeliveryAttemptResult.REJECTED, null,
+                BY_COURIER));
+        final DeliveryId accepted = create(PALLET);
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyAcceptedAtDepartment(PALLET,
+                DESTINATION, BY_DEPARTMENT, at(10)));
+        jdbcTemplate.update("UPDATE deliveries_rd SET created_at = '2026-12-28 08:00:00'");
+        jdbcTemplate.update("UPDATE deliveries_rd SET destination_department_id = NULL, "
+                + "destination_method = 'DEPARTMENT', created_at = '2026-12-20 23:59:59' WHERE id = ?", accepted.getId());
+        final LocalDate twentieth = LocalDate.of(2026, 12, 20);
+
+        assertFound(new DeliveryReadFilter(null, null, null, false, false, List.of(DeliveryStepStatus.ACCEPTED), null,
+                null, null, null, null, false, null, null), accepted);
+        assertFound(new DeliveryReadFilter(null, null, null, false, false, null,
+                List.of(DeliveryAttemptResult.REJECTED), null, null, null, null, false, null, null), rejected);
+        assertFound(new DeliveryReadFilter(null, null, null, false, false, null, null, null,
+                DeliveryMethod.DEPARTMENT, null, null, false, null, null), accepted);
+        assertFound(new DeliveryReadFilter(null, null, null, false, false, null, null, null, null, DESTINATION, null,
+                false, null, null), rejected);
+        assertFound(new DeliveryReadFilter(null, null, null, false, false, null, null, null, null, null, DESTINATION,
+                false, null, null), accepted);
+        assertFound(new DeliveryReadFilter(null, null, null, false, false, null, null, null, null, null, null, true,
+                null, null), accepted);
+        assertFound(new DeliveryReadFilter(null, null, null, false, false, null, null, null, null, null, null, false,
+                twentieth, twentieth), accepted);
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyDelivered(SHIPMENT, null, null,
+                BY_COURIER, at(10)));
+        assertFound(new DeliveryReadFilter(null, null, List.of(DeliveryStatus.CLOSED), false, false, null, null, null,
+                null, null, null, false, null, null), rejected);
+        assertFound(new DeliveryReadFilter(null, null, null, false, true, null, null, null, null, null, null, false,
+                null, null), accepted);
+        assertThat(DeliveryReadSortField.values()).allSatisfy(field -> assertThat(inTransaction(() -> readModelPort
+                .search(new SearchDeliveriesCommand(0, 10, null, new DeliveryReadSort(field, true)))).items())
+                .hasSize(2));
+    }
+
+    @Test
     void shouldRebuildMissingReadModelWithoutOverwritingNewerOne() {
         final Delivery missing = shipmentDelivery();
         save(missing);
@@ -643,6 +682,10 @@ class DeliveryRepositoryIntegrationTest {
     private static DeliveryId create(final DeliveryTarget target) {
         return inTransaction(() -> deliveryPort.createDelivery(command(target, PickupMethod.COURIER,
                 DeliveryMethod.COURIER, false))).deliveryId();
+    }
+
+    private static void assertFound(final DeliveryReadFilter filter, final DeliveryId expected) {
+        assertThat(search(filter, 0, 10).items()).extracting(DeliveryReadItem::deliveryId).containsExactly(expected);
     }
 
     private static DeliveryReadPage search(final DeliveryReadFilter filter, final int page, final int size) {
