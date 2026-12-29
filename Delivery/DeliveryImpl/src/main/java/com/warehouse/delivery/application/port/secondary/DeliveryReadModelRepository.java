@@ -1,0 +1,12 @@
+package com.warehouse.delivery.application.port.secondary;
+
+import com.warehouse.delivery.application.port.primary.command.SearchDeliveriesCommand;
+import com.warehouse.delivery.application.port.primary.result.DeliveryReadPage;
+import com.warehouse.delivery.domain.vo.DeliveryReadModelSnapshot;
+
+public interface DeliveryReadModelRepository {
+
+    void sync(final DeliveryReadModelSnapshot delivery);
+
+    DeliveryReadPage search(final SearchDeliveriesCommand command);
+}

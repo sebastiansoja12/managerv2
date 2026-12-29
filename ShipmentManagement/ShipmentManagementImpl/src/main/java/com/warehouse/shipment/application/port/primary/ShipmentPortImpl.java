@@ -1,6 +1,7 @@
 package com.warehouse.shipment.application.port.primary;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.shipment.domain.enumeration.ShipmentDerivationType;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.*;
@@ -263,7 +264,8 @@ public class ShipmentPortImpl implements ShipmentPort {
             changeShipmentTypeTo(request.shipmentId(), ShipmentType.CHILD, parentShipmentId);
             this.shipmentRepository.createOrUpdate(parentShipment);
             this.domainEventPublisher.publish(new ShipmentCreated(parentShipment.snapshot(),
-                    parentDestinationDepartmentId, Instant.now()));
+                    new ShipmentDerivation(shipment.getShipmentId(), ShipmentDerivationType.SPLIT,
+                            parentDestinationDepartmentId), Instant.now()));
         } else {
             changeShipmentTypeTo(request.shipmentId(), ShipmentType.PARENT, null);
             lockShipment(shipment.getShipmentRelatedId());
@@ -490,7 +492,8 @@ public class ShipmentPortImpl implements ShipmentPort {
         final ShipmentSnapshot previousSnapshot = shipment.snapshot();
         shipment.acceptInDepartment();
         this.shipmentRepository.createOrUpdate(shipment);
-        publishStatusChanged(previousSnapshot, shipment);
+        this.domainEventPublisher.publish(new ShipmentAcceptedInDepartment(previousSnapshot, shipment.snapshot(),
+                Instant.now()));
         return this.shipmentResultFactory.create(shipment);
     }
 
@@ -583,8 +586,9 @@ public class ShipmentPortImpl implements ShipmentPort {
         final Shipment redirectedShipment = shipment.redirectToSender(trackingNumber, ExternalId.randomUUID(),
                 shipmentConfiguration.workflowSettings());
         this.shipmentRepository.createOrUpdate(redirectedShipment);
-        this.domainEventPublisher.publish(new ShipmentCreated(redirectedShipment.snapshot(), destinationDepartmentId,
-                Instant.now()));
+        this.domainEventPublisher.publish(new ShipmentCreated(redirectedShipment.snapshot(),
+                new ShipmentDerivation(shipment.getShipmentId(), ShipmentDerivationType.REDIRECT,
+                        destinationDepartmentId), Instant.now()));
     }
 
     @Override
@@ -636,8 +640,9 @@ public class ShipmentPortImpl implements ShipmentPort {
                 shipmentConfiguration.workflowSettings(), ExternalId.randomUUID());
         this.shipmentRepository.createOrUpdate(returnShipment);
         this.shipmentRepository.createOrUpdate(shipment);
-        this.domainEventPublisher.publish(new ShipmentCreated(returnShipment.snapshot(), destinationDepartmentId,
-                Instant.now()));
+        this.domainEventPublisher.publish(new ShipmentCreated(returnShipment.snapshot(),
+                new ShipmentDerivation(shipment.getShipmentId(), ShipmentDerivationType.RETURN,
+                        destinationDepartmentId), Instant.now()));
         this.domainEventPublisher.publish(new ShipmentTypeChanged(previousSnapshot, shipment.snapshot(),
                 Instant.now()));
         return returnShipmentId;
@@ -687,8 +692,9 @@ public class ShipmentPortImpl implements ShipmentPort {
         final Shipment returnedShipment = shipment.returnToSender(trackingNumber,
                 shipmentConfiguration.workflowSettings(), ExternalId.randomUUID());
         this.shipmentRepository.createOrUpdate(returnedShipment);
-        this.domainEventPublisher.publish(new ShipmentCreated(returnedShipment.snapshot(), destinationDepartmentId,
-                Instant.now()));
+        this.domainEventPublisher.publish(new ShipmentCreated(returnedShipment.snapshot(),
+                new ShipmentDerivation(shipment.getShipmentId(), ShipmentDerivationType.RETURN,
+                        destinationDepartmentId), Instant.now()));
     }
 
     @Override

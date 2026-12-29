@@ -18,6 +18,7 @@
 	<modules>
 		<module>Application</module>
 		<module>ShipmentManagement</module>
+        <module>Delivery</module>
         <module>ReturningTrackManager</module>
 		<module>DeliveryNetwork</module>
 		<module>PickupPointManagement</module>

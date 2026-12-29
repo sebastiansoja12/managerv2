@@ -1,5 +1,6 @@
 package com.warehouse.shipment;
 
+import com.warehouse.shipment.domain.enumeration.ShipmentDerivationType;
 import com.warehouse.shipment.domain.vo.HandoverReceipt;
 import com.warehouse.shipment.api.event.snapshot.HandoverReceiptData;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -63,6 +64,7 @@ import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
 import com.warehouse.shipment.domain.vo.Party;
+import com.warehouse.shipment.domain.vo.ShipmentDerivation;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 import com.warehouse.shipment.domain.vo.conf.TenantShipmentConfiguration;
 import com.warehouse.shipment.infrastructure.adapter.secondary.mapper.ShipmentEventDataMapper;
@@ -105,10 +107,14 @@ class ShipmentIntegrationEventTranslatorTest {
 
     @Test
     void shouldPublishCreatedIntegrationEventWithoutDeliveryDataForDerivedShipment() {
-        this.bridge.onDomainEvent(new ShipmentCreated(this.shipment.snapshot(), Instant.now()));
+        this.bridge.onDomainEvent(new ShipmentCreated(this.shipment.snapshot(),
+                new ShipmentDerivation(new ShipmentId(7L), ShipmentDerivationType.RETURN, new DepartmentId(9L)),
+                Instant.now()));
 
         assertPublished(ShipmentCreatedIntegrationEvent.class);
-        assertNull(((ShipmentCreatedIntegrationEvent) this.published.getFirst()).delivery());
+        final ShipmentCreatedIntegrationEvent event = (ShipmentCreatedIntegrationEvent) this.published.getFirst();
+        assertNull(event.delivery());
+        assertEquals(new DepartmentId(9L), event.derivedDestinationDepartmentId());
     }
 
     @Test

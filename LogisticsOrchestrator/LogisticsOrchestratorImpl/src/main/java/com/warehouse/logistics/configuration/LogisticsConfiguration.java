@@ -108,6 +108,7 @@ import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryR
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeviceInformationDtoMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.support.TransactionOperations;
 
 import com.warehouse.auth.UserApiService;
 import com.warehouse.deliverycollect.api.DeliveryCollectApiService;
@@ -117,6 +118,7 @@ import com.warehouse.palletmanagement.api.PalletApiService;
 import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.supplier.api.SupplierApiService;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
 import com.warehouse.process.ProcessHubApiService;
@@ -207,8 +209,11 @@ public class LogisticsConfiguration {
 
     @Bean("logistics.deliveryServicePort")
     public DeliveryServicePort deliveryServicePort(final DeliveryApiService deliveryApiService,
-                                                   final ShipmentLogisticsApiService shipmentLogisticsApiService) {
-        return new DeliveryServiceAdapter(deliveryApiService, shipmentLogisticsApiService);
+                                                   final ShipmentLogisticsApiService shipmentLogisticsApiService,
+                                                   final IntegrationEventPublisher integrationEventPublisher,
+                                                   final TransactionOperations transactionOperations) {
+        return new DeliveryServiceAdapter(deliveryApiService, shipmentLogisticsApiService, integrationEventPublisher,
+                transactionOperations);
     }
 
     @Bean

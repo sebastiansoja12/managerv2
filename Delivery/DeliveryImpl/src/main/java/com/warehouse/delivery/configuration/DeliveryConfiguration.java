@@ -1,0 +1,135 @@
+package com.warehouse.delivery.configuration;
+
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryTargetEventMapper;
+import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryTargetEventListener;
+import jakarta.persistence.EntityManager;
+import com.warehouse.delivery.application.listener.DeliveryChangeListener;
+import com.warehouse.delivery.application.port.primary.DeliveryHistoryPort;
+import com.warehouse.delivery.application.port.primary.DeliveryHistoryPortImpl;
+import com.warehouse.delivery.application.port.primary.DeliveryReadModelPort;
+import com.warehouse.delivery.application.port.primary.DeliveryReadModelPortImpl;
+import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryHistoryRepositoryImpl;
+import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryReadModelRepositoryImpl;
+import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryHistoryEntity;
+import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
+import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryHistoryEntityMapper;
+import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryReadModelMapper;
+import java.time.Clock;
+
+import com.warehouse.commonassets.repository.BaseRepository;
+import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPort;
+import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPortImpl;
+import com.warehouse.delivery.application.port.primary.DeliveryPort;
+import com.warehouse.delivery.application.port.primary.DeliveryPortImpl;
+import com.warehouse.delivery.application.port.secondary.DeliveryEventDataMapperPort;
+import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
+import com.warehouse.delivery.application.service.DeliveryChangeService;
+import com.warehouse.delivery.application.service.DeliveryFinder;
+import com.warehouse.delivery.domain.model.DeliveryFactory;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiRequestMapper;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiResponseMapper;
+import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryRepositoryImpl;
+import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
+import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryEntityMapper;
+import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryEventDataMapper;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class DeliveryConfiguration {
+
+    @Bean
+    public DeliveryPort deliveryPort(final DeliveryFinder deliveryFinder,
+                                     final DeliveryChangeService deliveryChangeService) {
+        return new DeliveryPortImpl(new DeliveryFactory(Clock.systemDefaultZone()), deliveryFinder,
+                deliveryChangeService);
+    }
+
+    @Bean
+    public DeliveryConsolidationPort deliveryConsolidationPort(final DeliveryFinder deliveryFinder,
+                                                               final DeliveryChangeService deliveryChangeService) {
+        final Clock clock = Clock.systemDefaultZone();
+        return new DeliveryConsolidationPortImpl(new DeliveryFactory(clock), deliveryFinder, deliveryChangeService,
+                clock);
+    }
+
+    @Bean
+    public DeliveryFinder deliveryFinder(final DeliveryRepository deliveryRepository) {
+        return new DeliveryFinder(deliveryRepository);
+    }
+
+    @Bean
+    public DeliveryChangeService deliveryChangeService(final DeliveryFinder deliveryFinder,
+                                                       final DeliveryRepository deliveryRepository,
+                                                       final DomainEventPublisher domainEventPublisher) {
+        return new DeliveryChangeService(deliveryFinder, deliveryRepository, domainEventPublisher);
+    }
+
+    @Bean
+    public BaseRepository<DeliveryEntity> deliveryEntityRepository(final EntityManager entityManager,
+                                   final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
+    }
+
+    @Bean
+    public BaseRepository<DeliveryHistoryEntity> deliveryHistoryEntityRepository(final EntityManager entityManager,
+                                   final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
+    }
+
+    @Bean
+    public BaseRepository<DeliveryReadEntity> deliveryReadEntityRepository(final EntityManager entityManager,
+                                   final TenantContextProvider tenantContextProvider) {
+        return new BaseRepository<>(entityManager, tenantContextProvider);
+    }
+
+    @Bean
+    public DeliveryRepository deliveryRepository(final BaseRepository<DeliveryEntity> repository) {
+        return new DeliveryRepositoryImpl(repository, new DeliveryEntityMapper());
+    }
+
+    @Bean
+    public DeliveryHistoryPort deliveryHistoryPort(final BaseRepository<DeliveryHistoryEntity> repository,
+                                                   final TenantContextProvider tenantContextProvider) {
+        return new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(repository,
+                new DeliveryHistoryEntityMapper()), tenantContextProvider);
+    }
+
+    @Bean
+    public DeliveryReadModelPort deliveryReadModelPort(final DeliveryRepository deliveryRepository,
+                                                       final BaseRepository<DeliveryReadEntity> repository,
+                                                       final DomainEventPublisher domainEventPublisher) {
+        return new DeliveryReadModelPortImpl(deliveryRepository, new DeliveryReadModelRepositoryImpl(repository,
+                new DeliveryReadModelMapper()), domainEventPublisher, Clock.systemDefaultZone());
+    }
+
+    @Bean
+    public DeliveryChangeListener deliveryChangeListener(final DeliveryHistoryPort deliveryHistoryPort,
+                                                         final DeliveryReadModelPort deliveryReadModelPort) {
+        return new DeliveryChangeListener(deliveryHistoryPort, deliveryReadModelPort);
+    }
+
+    @Bean
+    public DeliveryEventDataMapperPort deliveryEventDataMapper() {
+        return new DeliveryEventDataMapper();
+    }
+
+    @Bean
+    public DeliveryApiRequestMapper deliveryApiRequestMapper() {
+        return new DeliveryApiRequestMapper();
+    }
+
+    @Bean
+    public DeliveryApiResponseMapper deliveryApiResponseMapper() {
+        return new DeliveryApiResponseMapper();
+    }
+
+    @Bean
+    public DeliveryTargetEventListener deliveryTargetEventListener(
+            final DeliveryPort deliveryPort, final DeliveryConsolidationPort deliveryConsolidationPort) {
+        return new DeliveryTargetEventListener(deliveryPort, deliveryConsolidationPort,
+                new DeliveryTargetEventMapper());
+    }
+}
