@@ -114,7 +114,7 @@ class DeliveryTargetEventListenerTest {
     }
 
     @Test
-    void shouldReverseRouteOnlyForReturnDelivery() {
+    void shouldStartDerivedDeliveriesAtPlaceOfSourceDelivery() {
         createShipmentDelivery(DeliveryMethod.COURIER);
 
         listener.handle(sent(derivation("43", DeliveryDerivationType.RETURN)));
@@ -122,7 +122,7 @@ class DeliveryTargetEventListenerTest {
 
         final DeliverySnapshot returned = latest(new DeliveryTarget(SHIPMENT.type(), "43"));
         final DeliverySnapshot following = latest(new DeliveryTarget(SHIPMENT.type(), "44"));
-        assertThat(returned.origin().departmentId()).isEqualTo(DESTINATION);
+        assertThat(returned.origin().departmentId()).isEqualTo(ORIGIN);
         assertThat(returned.destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
         assertThat(following.origin().departmentId()).isEqualTo(ORIGIN);
         assertThat(following.destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);

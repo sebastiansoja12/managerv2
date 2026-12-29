@@ -1,5 +1,6 @@
 package com.warehouse.delivery.infrastructure.adapter.primary.kafka;
 
+import com.warehouse.delivery.api.event.DeliveryTargetReturnCanceledIntegrationEvent;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.COURIER;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.DESTINATION;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.ORIGIN;
@@ -222,13 +223,35 @@ class DeliveryTargetKafkaIntegrationTest {
                 .isEqualTo(DeliveryCancelReason.PALLET_LOADING_REVERTED);
         assertThat(shipmentDelivery.destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
         assertThat(shipmentDelivery.currentDepartmentId()).isEqualTo(OTHER_DEPARTMENT);
-        assertThat(count("deliveries", shipment)).isEqualTo(4);
-        assertThat(relationsFrom(shipment)).containsExactlyInAnyOrder("REROUTE", "CONSOLIDATION", "CONTINUATION",
+        assertThat(count("deliveries", shipment)).isEqualTo(3);
+        assertThat(relationsFrom(shipment)).containsExactlyInAnyOrder("CONSOLIDATION", "CONTINUATION",
                 "CONSOLIDATION", "CONTINUATION");
         assertThat(relationsFrom(source)).containsExactly("RETURN");
-        assertThat(latest(returned).orElseThrow().origin().departmentId()).isEqualTo(DESTINATION);
+        assertThat(latest(returned).orElseThrow().origin().departmentId()).isEqualTo(ORIGIN);
         assertThat(latest(source).orElseThrow().cancelReason()).isEqualTo(DeliveryCancelReason.RETURNED);
         assertThat(latest(canceled).orElseThrow().cancelReason()).isEqualTo(DeliveryCancelReason.SHIPMENT_WITHDRAWN);
+    }
+
+    @Test
+    void shouldResumeDeliveryWhenReturnIsCanceled() {
+        final DeliveryTargetDto source = shipment("251");
+        final DeliveryTargetDto returned = shipment("252");
+        request(creation(source, 0));
+        request(new DeliveryTargetAcceptedIntegrationEvent(source, at(1)));
+        await(source, delivery -> delivery.status() == DeliveryStatus.IN_PROGRESS);
+        request(new DeliveryTargetDerivedIntegrationEvent(returned, source, DeliveryDerivationType.RETURN,
+                ORIGIN, false, at(2)));
+        await(source, delivery -> delivery.cancelReason() == DeliveryCancelReason.RETURNED);
+
+        request(new DeliveryTargetWithdrawnIntegrationEvent(returned, DeliveryCancelReason.SHIPMENT_WITHDRAWN,
+                at(3)));
+        request(new DeliveryTargetReturnCanceledIntegrationEvent(source, at(4)));
+        request(new DeliveryTargetReturnCanceledIntegrationEvent(source, at(4)));
+
+        await(source, delivery -> delivery.status() == DeliveryStatus.IN_PROGRESS);
+        await(returned, delivery -> delivery.status() == DeliveryStatus.CANCELED);
+        assertThat(count("deliveries", source)).isEqualTo(2);
+        assertThat(relationsFrom(source)).containsExactlyInAnyOrder("RETURN", "CONTINUATION");
     }
 
     @Test
@@ -240,7 +263,7 @@ class DeliveryTargetKafkaIntegrationTest {
         request(new DeliveryTargetDestinationChangedIntegrationEvent(shipment, OTHER_DEPARTMENT, at(1)));
 
         await(shipment, delivery -> OTHER_DEPARTMENT.equals(delivery.destination().departmentId()));
-        assertThat(count("deliveries", shipment)).isEqualTo(2);
+        assertThat(count("deliveries", shipment)).isEqualTo(1);
     }
 
     @Test

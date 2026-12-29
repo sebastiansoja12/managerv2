@@ -73,6 +73,14 @@ public class Delivery {
         return new Delivery(state);
     }
 
+    public DeliveryId deliveryId() {
+        return deliveryId;
+    }
+
+    public DeliveryTarget target() {
+        return target;
+    }
+
     public void notifyCollected(final DeliveryStepContext context, final Instant requestedAt) {
         if (hasHandled(requestedAt)) {
             return;
@@ -199,18 +207,6 @@ public class Delivery {
         }
     }
 
-    public void notifyRerouted(final DepartmentId departmentId, final Instant requestedAt) {
-        if (!this.requestTimes.isNewRoute(requestedAt)) {
-            return;
-        }
-        this.requestTimes = this.requestTimes.withRoute(requestedAt);
-        if (departmentId == null || this.destination.method() != DeliveryMethod.COURIER) {
-            return;
-        }
-        ensureActive();
-        cancel(DeliveryCancelReason.REROUTED);
-    }
-
     public void notifyConsolidated(final Instant requestedAt) {
         if (hasHandled(requestedAt)) {
             return;
@@ -319,8 +315,8 @@ public class Delivery {
         return isActive() || isConsolidated();
     }
 
-    public boolean isRerouted() {
-        return this.status == DeliveryStatus.CANCELED && this.cancelReason == DeliveryCancelReason.REROUTED;
+    public boolean isReturned() {
+        return this.status == DeliveryStatus.CANCELED && this.cancelReason == DeliveryCancelReason.RETURNED;
     }
 
     public boolean isConsolidated() {

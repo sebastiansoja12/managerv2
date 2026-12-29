@@ -297,7 +297,7 @@ class DeliveryRepositoryIntegrationTest {
         final String nextId = next.snapshot().deliveryId().getId();
         final String insertRelation = """
                 INSERT INTO delivery_relation (from_delivery_id, to_delivery_id, reason, created_at, tenant_id)
-                VALUES (?, ?, 'REROUTE', now(), 1)
+                VALUES (?, ?, 'CONTINUATION', now(), 1)
                 """;
         jdbcTemplate.update(insertRelation, previousId, nextId);
         jdbcTemplate.update("""
@@ -420,7 +420,7 @@ class DeliveryRepositoryIntegrationTest {
         transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(30), loaded));
         transactionTemplate.executeWithoutResult(status -> {
             deliveries.notifyCanceled(withdrawn, DeliveryCancelReason.SHIPMENT_WITHDRAWN, at(40));
-            deliveries.changeDestinationDepartment(SHIPMENT, newDestination, USER_ID, at(40));
+            deliveries.changeDestinationDepartment(SHIPMENT, newDestination, at(40));
             deliveries.changeDepartments(PALLET, ORIGIN, newDestination, at(40));
         });
         IntStream.range(0, 2).forEach(repetition -> transactionTemplate.executeWithoutResult(status ->
@@ -695,24 +695,18 @@ class DeliveryRepositoryIntegrationTest {
     }
 
     @Test
-    void shouldReplaceDeliveryOnceWhenDestinationChanges() {
+    void shouldStoreNewDestinationDepartmentInSameDelivery() {
         final DepartmentId newDestination = new DepartmentId(8L);
-        final DeliveryId earlier = create(SHIPMENT);
+        final DeliveryId deliveryId = create(SHIPMENT);
 
         IntStream.range(0, 2).forEach(repetition -> transactionTemplate.executeWithoutResult(status ->
-                deliveryPort.changeDestinationDepartment(SHIPMENT, newDestination, USER_ID, at(10))));
+                deliveryPort.changeDestinationDepartment(SHIPMENT, newDestination, at(10))));
 
-        final DeliverySnapshot later = latest(SHIPMENT);
-        assertThat(inTransaction(() -> deliveryRepository.findByTarget(SHIPMENT))).hasSize(2);
-        assertThat(later.destination().departmentId()).isEqualTo(newDestination);
-        assertThat(findActiveByShipment()).hasValueSatisfying(active ->
-                assertThat(active.snapshot().deliveryId()).isEqualTo(later.deliveryId()));
-        final DeliverySnapshot replaced = inTransaction(() -> deliveryPort.findDelivery(earlier));
-        assertThat(replaced.cancelReason()).isEqualTo(DeliveryCancelReason.REROUTED);
-        assertThat(replaced.destination().departmentId()).isEqualTo(DESTINATION);
-        assertThat(relations(earlier)).containsExactly(tuple(earlier, later.deliveryId(),
-                DeliveryRelationType.REROUTE));
-        assertThat(relations(later.deliveryId())).isEqualTo(relations(earlier));
+        assertThat(inTransaction(() -> deliveryRepository.findByTarget(SHIPMENT))).hasSize(1);
+        assertThat(latest(SHIPMENT).deliveryId()).isEqualTo(deliveryId);
+        assertThat(latest(SHIPMENT).destination().departmentId()).isEqualTo(newDestination);
+        assertThat(latest(SHIPMENT).status()).isEqualTo(DeliveryStatus.CREATED);
+        assertThat(relations(deliveryId)).isEmpty();
     }
 
     @Test
@@ -740,8 +734,9 @@ class DeliveryRepositoryIntegrationTest {
                 new DeliveryChangeService(finder, deliveryRepository, mock(DomainEventPublisher.class)),
                 new DeliveryRelationService(failing));
 
-        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> port.changeDestinationDepartment(
-                SHIPMENT, new DepartmentId(8L), USER_ID, at(10)))).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> port.createDerivedDelivery(
+                new DeriveDeliveryCommand(DeliveryTarget.shipment(new ShipmentId(43L)), SHIPMENT,
+                        DeliveryDerivationType.RETURN, ORIGIN, false, USER_ID, at(10))))).isInstanceOf(IllegalStateException.class);
 
         assertThat(latest(SHIPMENT).deliveryId()).isEqualTo(earlier);
         assertThat(latest(SHIPMENT).status()).isEqualTo(DeliveryStatus.CREATED);

@@ -1,10 +1,12 @@
 package com.warehouse.delivery.application.port.primary;
 
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.ParameterizedTest;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
 import com.warehouse.delivery.domain.vo.DeliveryRelation;
 import com.warehouse.delivery.domain.enumeration.DeliveryRelationType;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.delivery.application.port.secondary.DeliveryRelationRepository;
 import com.warehouse.delivery.application.service.DeliveryRelationService;
 import java.time.Instant;
@@ -42,7 +44,6 @@ import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
 import com.warehouse.delivery.domain.event.DeliveryAttemptRecorded;
 import com.warehouse.delivery.domain.event.DeliveryCanceled;
-import com.warehouse.delivery.domain.event.DeliveryChanged;
 import com.warehouse.delivery.domain.event.DeliveryCreated;
 import com.warehouse.delivery.domain.event.DeliveryModified;
 import com.warehouse.delivery.domain.exception.DeliveryAlreadyExistsException;
@@ -98,9 +99,8 @@ class DeliveryPortImplTest {
     }
 
     @Test
-    void shouldReverseRouteOfReturnDelivery() {
-        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(
-                delivery(SHIPMENT, PickupMethod.LOCKER, DeliveryMethod.PICKUP_POINT, false)));
+    void shouldReverseRouteWhenHandedOverDeliveryIsReturned() {
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(closedDelivery()));
 
         final DeliverySnapshot returned =
                 deliveryPort.createDerivedDelivery(derived(DeliveryDerivationType.RETURN, null));
@@ -110,6 +110,104 @@ class DeliveryPortImplTest {
         assertThat(returned.destination()).isEqualTo(new DeliveryDestination(ORIGIN, DeliveryMethod.COURIER, null));
         assertThat(returned.conditions().signatureRequired()).isTrue();
         verify(domainEventPublisher).publish(any(DeliveryCreated.class));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"RETURN, 1", "REDIRECT, 2"})
+    void shouldStartDerivedDeliveryInLastDepartmentAndDropPickupPoint(final DeliveryDerivationType type,
+                                                                      final Long destinationDepartmentId) {
+        final Delivery source = delivery(SHIPMENT, PickupMethod.LOCKER, DeliveryMethod.LOCKER, false);
+        source.notifyAcceptedAtDepartment(OTHER_DEPARTMENT, BY_DEPARTMENT, STEP_REQUESTED_AT);
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(source));
+
+        final DeliverySnapshot derived = deliveryPort.createDerivedDelivery(derived(type, null));
+
+        assertThat(derived.origin()).isEqualTo(new DeliveryOrigin(OTHER_DEPARTMENT, PickupMethod.DEPARTMENT, null));
+        assertThat(derived.currentDepartmentId()).isEqualTo(OTHER_DEPARTMENT);
+        assertThat(derived.destination()).isEqualTo(new DeliveryDestination(
+                new DepartmentId(destinationDepartmentId), DeliveryMethod.COURIER, null));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = DeliveryDerivationType.class, names = {"RETURN", "REDIRECT"})
+    void shouldStartDerivedDeliveryAtOriginWhenShipmentWasNotPickedUp(final DeliveryDerivationType type) {
+        final Delivery source = delivery(SHIPMENT, PickupMethod.LOCKER, DeliveryMethod.COURIER, false);
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(source));
+
+        final DeliverySnapshot derived = deliveryPort.createDerivedDelivery(derived(type, null));
+
+        assertThat(derived.origin()).isEqualTo(source.snapshot().origin());
+        assertThat(derived.steps()).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = DeliveryDerivationType.class, names = {"RETURN", "REDIRECT"})
+    void shouldLeaveDerivedDeliveryWithCourierHoldingShipment(final DeliveryDerivationType type) {
+        final Delivery source = shipmentDelivery();
+        source.notifyCollected(BY_COURIER, STEP_REQUESTED_AT);
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(source));
+
+        final DeliverySnapshot derived = deliveryPort.createDerivedDelivery(derived(type, null));
+
+        assertThat(derived.carrier()).isEqualTo(COURIER);
+        assertThat(derived.collectedBy()).isEqualTo(source.snapshot().collectedBy());
+        assertThat(derived.steps().getLast().status()).isEqualTo(DeliveryStepStatus.COLLECTED);
+    }
+
+    @Test
+    void shouldResumeReturnedDeliveryOnceWhenReturnIsCanceled() {
+        final Delivery source = delivery(SHIPMENT, PickupMethod.COURIER, DeliveryMethod.LOCKER, false);
+        source.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, STEP_REQUESTED_AT);
+        final Delivery returning = returning(source);
+        returning.notifyAcceptedAtDepartment(OTHER_DEPARTMENT, BY_DEPARTMENT, STEP_REQUESTED_AT.plusMillis(1));
+
+        deliveryPort.notifyReturnCanceled(SHIPMENT, USER_ID, LATER);
+
+        final Delivery resumed = lastSaved();
+        assertThat(resumed.target()).isEqualTo(SHIPMENT);
+        assertThat(resumed.isOpen()).isTrue();
+        assertThat(resumed.snapshot().destination()).isEqualTo(source.snapshot().destination());
+        assertThat(resumed.snapshot().currentDepartmentId()).isEqualTo(OTHER_DEPARTMENT);
+        verifyLinked(source, resumed.snapshot(), DeliveryRelationType.CONTINUATION);
+
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(resumed, source));
+        deliveryPort.notifyReturnCanceled(SHIPMENT, USER_ID, LATER);
+
+        verify(deliveryRepository, times(1)).createOrUpdate(any());
+    }
+
+    @Test
+    void shouldResumeReturnedDeliveryWithCourierHoldingShipment() {
+        final Delivery source = shipmentDelivery();
+        source.notifyCollected(BY_COURIER, STEP_REQUESTED_AT);
+        returning(source);
+
+        deliveryPort.notifyReturnCanceled(SHIPMENT, USER_ID, LATER);
+
+        final DeliverySnapshot resumed = lastSaved().snapshot();
+        assertThat(resumed.carrier()).isEqualTo(COURIER);
+        assertThat(resumed.steps().getLast().status()).isEqualTo(DeliveryStepStatus.COLLECTED);
+    }
+
+    @Test
+    void shouldNotResumeDeliveryWhichWasHandedOverOrCanceledForAnotherReason() {
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(closedDelivery()),
+                List.of(canceledDelivery()));
+
+        deliveryPort.notifyReturnCanceled(SHIPMENT, USER_ID, LATER);
+        deliveryPort.notifyReturnCanceled(SHIPMENT, USER_ID, LATER);
+
+        verifyNothingChanged();
+    }
+
+    @Test
+    void shouldFailReturnCancellationWhenReturnWasNotHandledYet() {
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(shipmentDelivery()));
+
+        assertThatThrownBy(() -> deliveryPort.notifyReturnCanceled(SHIPMENT, USER_ID, LATER))
+                .isInstanceOf(DeliveryModificationException.class);
+
+        verifyNothingChanged();
     }
 
     @Test
@@ -183,29 +281,26 @@ class DeliveryPortImplTest {
     }
 
     @Test
-    void shouldReplaceActiveDeliveryWhenDestinationChanges() {
-        final Delivery rerouted = shipmentDelivery();
-        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(rerouted));
+    void shouldChangeDestinationDepartmentOfSameDelivery() {
+        final Delivery delivery = shipmentDelivery();
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(delivery));
 
-        deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, USER_ID, LATER);
+        deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER);
+        deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER);
 
-        final ArgumentCaptor<DeliveryChanged> events = ArgumentCaptor.forClass(DeliveryChanged.class);
-        verify(domainEventPublisher, times(2)).publish(events.capture());
-        assertThat(events.getAllValues().getFirst()).isInstanceOf(DeliveryCanceled.class);
-        assertThat(events.getAllValues().getLast()).isInstanceOf(DeliveryCreated.class);
-        assertThat(rerouted.snapshot().cancelReason()).isEqualTo(DeliveryCancelReason.REROUTED);
-        final DeliverySnapshot created = events.getAllValues().getLast().getSnapshot();
-        assertThat(created.target()).isEqualTo(SHIPMENT);
-        assertThat(created.destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
-        verifyLinked(rerouted, created, DeliveryRelationType.REROUTE);
+        assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CREATED);
+        assertThat(delivery.snapshot().destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
+        verify(deliveryRepository, times(1)).createOrUpdate(delivery);
+        verify(domainEventPublisher, times(1)).publish(any(DeliveryModified.class));
+        verifyNoInteractions(deliveryRelationRepository);
     }
 
     @Test
-    void shouldNotReplaceDeliveryToPickupPointWhenDestinationChanges() {
+    void shouldKeepDepartmentOfDeliveryToPickupPointWhenDestinationChanges() {
         final Delivery delivery = delivery(SHIPMENT, PickupMethod.COURIER, DeliveryMethod.PICKUP_POINT, false);
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(delivery));
 
-        deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, USER_ID, LATER);
+        deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER);
 
         assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CREATED);
         verifyNoInteractions(domainEventPublisher, deliveryRelationRepository);
@@ -223,21 +318,21 @@ class DeliveryPortImplTest {
     }
 
     @Test
-    void shouldIgnoreCancellationAndRerouteWhenDeliveryIsAlreadyFinished() {
+    void shouldIgnoreCancellationAndDestinationChangeWhenDeliveryIsAlreadyFinished() {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(canceledDelivery()));
 
-        deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, USER_ID, LATER);
+        deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER);
         deliveryPort.notifyCanceled(SHIPMENT, DeliveryCancelReason.SHIPMENT_WITHDRAWN, LATER);
 
         verifyNothingChanged();
     }
 
     @Test
-    void shouldFailCancellationAndRerouteWhenDeliveryWasNotCreatedYet() {
+    void shouldFailCancellationAndDestinationChangeWhenDeliveryWasNotCreatedYet() {
         assertThatThrownBy(() -> deliveryPort.notifyCanceled(SHIPMENT, DeliveryCancelReason.SHIPMENT_WITHDRAWN,
                 LATER))
                 .isInstanceOf(DeliveryNotFoundException.class);
-        assertThatThrownBy(() -> deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, USER_ID, LATER))
+        assertThatThrownBy(() -> deliveryPort.changeDestinationDepartment(SHIPMENT, OTHER_DEPARTMENT, LATER))
                 .isInstanceOf(DeliveryNotFoundException.class);
 
         verifyNothingChanged();
@@ -305,8 +400,27 @@ class DeliveryPortImplTest {
         assertThatThrownBy(() -> deliveryPort.findDelivery(deliveryId)).isInstanceOf(DeliveryNotFoundException.class);
     }
 
+    private Delivery returning(final Delivery source) {
+        source.notifyDerived(DeliveryDerivationType.RETURN);
+        final Delivery returning = new DeliveryFactory(Clock.systemUTC())
+                .createDerived(source.snapshot(), derived(DeliveryDerivationType.RETURN, null));
+        stored(returning);
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(source));
+        when(deliveryRepository.findByTarget(DERIVED)).thenReturn(List.of(returning));
+        when(deliveryRelationRepository.findByDeliveryId(source.deliveryId())).thenReturn(List.of(
+                new DeliveryRelation(source.deliveryId(), returning.deliveryId(), DeliveryRelationType.RETURN,
+                        CREATED_AT)));
+        return returning;
+    }
+
+    private Delivery lastSaved() {
+        final ArgumentCaptor<Delivery> saved = ArgumentCaptor.forClass(Delivery.class);
+        verify(deliveryRepository).createOrUpdate(saved.capture());
+        return saved.getValue();
+    }
+
     private DeliveryId stored(final Delivery delivery) {
-        final DeliveryId deliveryId = delivery.snapshot().deliveryId();
+        final DeliveryId deliveryId = delivery.deliveryId();
         when(deliveryRepository.findById(deliveryId)).thenReturn(Optional.of(delivery));
         return deliveryId;
     }

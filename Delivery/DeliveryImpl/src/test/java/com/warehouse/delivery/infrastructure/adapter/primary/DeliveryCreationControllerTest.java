@@ -97,11 +97,11 @@ class DeliveryCreationControllerTest {
 
     @Test
     void shouldCreateReturnDeliveryWithReversedRoute() throws Exception {
-        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(shipmentDelivery()));
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(closedDelivery()));
 
         send("/deliveries/derived", DERIVE.formatted("SHIPMENT", "10", "RETURN"), 201);
 
-        assertThat(lastSaved().origin().departmentId()).isEqualTo(DESTINATION);
+        assertThat(saved().origin().departmentId()).isEqualTo(DESTINATION);
     }
 
     @Test

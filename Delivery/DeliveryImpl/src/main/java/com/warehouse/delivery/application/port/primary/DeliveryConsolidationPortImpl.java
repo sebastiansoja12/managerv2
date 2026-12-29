@@ -59,7 +59,7 @@ public class DeliveryConsolidationPortImpl implements DeliveryConsolidationPort 
                 open -> open.notifyConsolidated(command.requestedAt()), DeliveryCanceled::new));
         if (!deliveries.isEmpty()) {
             this.domainEventPublisher.publish(new DeliveriesConsolidated(consolidating,
-                    deliveries.stream().map(delivery -> delivery.snapshot().deliveryId()).toList(), Instant.now()));
+                    deliveries.stream().map(Delivery::deliveryId).toList(), Instant.now()));
         }
     }
 
@@ -129,7 +129,7 @@ public class DeliveryConsolidationPortImpl implements DeliveryConsolidationPort 
         final DeliverySnapshot resumed = this.deliveryChangeService.save(
                 this.deliveryFactory.createResumed(consolidated, departmentId, userId, requestedAt),
                 DeliveryCreated::new);
-        this.domainEventPublisher.publish(new DeliveryResumed(resumed, consolidated.snapshot().deliveryId(),
+        this.domainEventPublisher.publish(new DeliveryResumed(resumed, consolidated.deliveryId(),
                 Instant.now()));
     }
 }

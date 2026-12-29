@@ -48,7 +48,7 @@ public interface DeliveryPort {
     Optional<DeliverySnapshot> findActiveDelivery(final DeliveryTarget target);
 
     void changeDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
-                                     final UserId userId, final Instant requestedAt);
+                                     final Instant requestedAt);
 
     void notifyCollected(final DeliveryTarget target, final DeliveryStepContext context,
                          final Instant requestedAt);
@@ -64,6 +64,8 @@ public interface DeliveryPort {
 
     void notifyCanceled(final DeliveryTarget target, final DeliveryCancelReason reason,
                         final Instant requestedAt);
+
+    void notifyReturnCanceled(final DeliveryTarget target, final UserId userId, final Instant requestedAt);
 
     void changeDepartments(final DeliveryTarget target, final DepartmentId originDepartmentId,
                            final DepartmentId destinationDepartmentId, final Instant requestedAt);

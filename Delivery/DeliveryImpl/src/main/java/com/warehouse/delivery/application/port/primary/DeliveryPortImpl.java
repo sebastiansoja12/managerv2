@@ -126,7 +126,7 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Override
     @Transactional(readOnly = true)
     public List<DeliveryRelation> findRelations(final DeliveryId deliveryId) {
-        return this.deliveryRelationService.find(this.deliveryFinder.get(deliveryId).snapshot().deliveryId());
+        return this.deliveryRelationService.find(this.deliveryFinder.get(deliveryId).deliveryId());
     }
 
     @Override
@@ -138,15 +138,9 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Override
     @Transactional
     public void changeDestinationDepartment(final DeliveryTarget target, final DepartmentId departmentId,
-                                            final UserId userId, final Instant requestedAt) {
-        this.deliveryFinder.findOpen(target).ifPresent(delivery -> {
-            if (delivery.isConsolidated()) {
-                this.deliveryChangeService.change(delivery, consolidated ->
-                        consolidated.changeDestinationDepartment(departmentId, requestedAt), DeliveryModified::new);
-            } else {
-                reroute(delivery, departmentId, userId, requestedAt);
-            }
-        });
+                                            final Instant requestedAt) {
+        this.deliveryFinder.findOpen(target).ifPresent(delivery -> this.deliveryChangeService.change(delivery,
+                open -> open.changeDestinationDepartment(departmentId, requestedAt), DeliveryModified::new));
     }
 
     @Override
@@ -194,6 +188,18 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
+    public void notifyReturnCanceled(final DeliveryTarget target, final UserId userId, final Instant requestedAt) {
+        final Delivery latest = this.deliveryFinder.getLatest(target);
+        if (latest.isOpen()) {
+            latest.ensureRequestHandled(requestedAt);
+        }
+        if (latest.isReturned() && !latest.hasHandled(requestedAt)) {
+            resumeReturned(latest, userId, requestedAt);
+        }
+    }
+
+    @Override
+    @Transactional
     public void changeDepartments(final DeliveryTarget target, final DepartmentId originDepartmentId,
                                   final DepartmentId destinationDepartmentId, final Instant requestedAt) {
         this.deliveryFinder.findActive(target).ifPresent(delivery -> this.deliveryChangeService.change(delivery,
@@ -220,16 +226,14 @@ public class DeliveryPortImpl implements DeliveryPort {
         return derived;
     }
 
-    private void reroute(final Delivery delivery, final DepartmentId departmentId, final UserId userId,
-                         final Instant requestedAt) {
-        final DeliverySnapshot earlier = this.deliveryChangeService.change(delivery,
-                active -> active.notifyRerouted(departmentId, requestedAt), DeliveryCanceled::new);
-        if (delivery.isRerouted()) {
-            final DeliverySnapshot later =
-                    save(this.deliveryFactory.createRerouted(delivery, departmentId, userId));
-            this.deliveryRelationService.link(earlier.deliveryId(), later.deliveryId(),
-                    DeliveryRelationType.REROUTE);
-        }
+    private void resumeReturned(final Delivery returned, final UserId userId, final Instant requestedAt) {
+        final Delivery returning = this.deliveryFinder.get(this.deliveryRelationService.getLaterDeliveryId(
+                returned.deliveryId(), DeliveryRelationType.RETURN));
+        final Delivery resumed = this.deliveryFactory.createAfterCanceledReturn(returned,
+                this.deliveryFinder.getLatest(returning.target()), userId, requestedAt);
+        save(resumed);
+        this.deliveryRelationService.link(returned.deliveryId(), resumed.deliveryId(),
+                DeliveryRelationType.CONTINUATION);
     }
 
     private DeliverySnapshot saveRequested(final Delivery delivery, final DeliveryTarget target) {
