@@ -10,14 +10,13 @@ import com.warehouse.delivery.application.port.primary.result.DeliveryReadItem;
 import com.warehouse.delivery.application.port.primary.result.DeliveryReadPage;
 import com.warehouse.delivery.application.port.secondary.DeliveryReadModelRepository;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
-import com.warehouse.delivery.domain.enumeration.DeliveryTargetType;
 import com.warehouse.delivery.domain.vo.DeliveryReadModelSnapshot;
-import com.warehouse.delivery.domain.vo.DeliveryTarget;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryReadModelMapper;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Order;
+import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 
 import java.util.ArrayList;
@@ -52,12 +51,12 @@ public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelReposit
         final Criteria<DeliveryReadEntity> criteria = this.repository.createCriteria(DeliveryReadEntity.class);
         final CriteriaBuilder criteriaBuilder = criteria.getCriteriaBuilder();
         final Root<DeliveryReadEntity> root = criteria.getRoot();
-        if (!filter.shipmentIds().isEmpty()) {
-            criteria.eq("target.type", DeliveryTargetType.SHIPMENT);
-            criteria.in("target.id", filter.shipmentIds().stream()
-                    .map(DeliveryTarget::shipment)
-                    .map(DeliveryTarget::id)
-                    .toList());
+        if (!filter.targets().isEmpty()) {
+            criteria.and(criteriaBuilder.or(filter.targets().stream()
+                    .map(target -> criteriaBuilder.and(
+                            criteriaBuilder.equal(root.get("target").get("type"), target.type()),
+                            criteriaBuilder.equal(root.get("target").get("id"), target.id())))
+                    .toArray(Predicate[]::new)));
         }
         if (filter.text() != null) {
             final String pattern = "%" + filter.text().toLowerCase(Locale.ROOT) + "%";
@@ -94,7 +93,6 @@ public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelReposit
             criteria.eq("currentDepartmentId.value", filter.currentDepartmentId().getValue());
         }
         if (filter.missingDestination()) {
-            criteria.eq("target.type", DeliveryTargetType.SHIPMENT);
             criteria.isNull("destinationDepartmentId.value");
         }
         if (filter.createdFrom() != null) {

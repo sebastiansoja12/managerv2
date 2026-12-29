@@ -3,15 +3,15 @@ package com.warehouse.delivery.application.port.primary.command;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
 import com.warehouse.delivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.delivery.domain.enumeration.DeliveryTargetType;
+import com.warehouse.delivery.domain.vo.DeliveryTarget;
 
 import java.time.LocalDate;
 import java.util.List;
 
-public record DeliveryReadFilter(List<ShipmentId> shipmentIds,
+public record DeliveryReadFilter(List<DeliveryTarget> targets,
                                  String text,
                                  List<DeliveryStatus> statuses,
                                  boolean hideCanceled,
@@ -27,7 +27,7 @@ public record DeliveryReadFilter(List<ShipmentId> shipmentIds,
                                  LocalDate createdTo) {
 
     public DeliveryReadFilter {
-        shipmentIds = shipmentIds == null ? List.of() : List.copyOf(shipmentIds);
+        targets = targets == null ? List.of() : List.copyOf(targets);
         statuses = statuses == null ? List.of() : List.copyOf(statuses);
         lastStepStatuses = lastStepStatuses == null ? List.of() : List.copyOf(lastStepStatuses);
         attemptResults = attemptResults == null ? List.of() : List.copyOf(attemptResults);

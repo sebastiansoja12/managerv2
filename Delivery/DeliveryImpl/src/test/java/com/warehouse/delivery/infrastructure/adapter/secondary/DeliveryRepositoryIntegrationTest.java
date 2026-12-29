@@ -373,14 +373,14 @@ class DeliveryRepositoryIntegrationTest {
     }
 
     @Test
-    void shouldFindDeliveriesByShipmentAndSortByTarget() {
+    void shouldFindDeliveriesByTargetsAndSortByTarget() {
         final DeliveryTarget ninth = DeliveryTarget.shipment(new ShipmentId(9L));
         final DeliveryTarget tenth = DeliveryTarget.shipment(new ShipmentId(10L));
         create(DeliveryTarget.pallet(new PalletId("9")));
         create(tenth);
         create(ninth);
         create(DeliveryTarget.shipment(new ShipmentId(11L)));
-        final DeliveryReadFilter shipments = new DeliveryReadFilter(List.of(new ShipmentId(9L), new ShipmentId(10L)),
+        final DeliveryReadFilter shipments = new DeliveryReadFilter(List.of(ninth, tenth),
                 null, null, false, false, null, null, null, null, null, null, false, null, null);
 
         final DeliveryReadPage page = inTransaction(() -> readModelPort.search(new SearchDeliveriesCommand(0, 10,
