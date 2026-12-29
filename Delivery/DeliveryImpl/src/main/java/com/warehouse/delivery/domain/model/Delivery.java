@@ -73,10 +73,14 @@ public class Delivery {
         return new Delivery(state);
     }
 
-    public void notifyCollected(final DeliveryStepContext context) {
+    public void notifyCollected(final DeliveryStepContext context, final Instant requestedAt) {
+        if (hasHandled(requestedAt)) {
+            return;
+        }
         ensureActive();
         final DeliveryCarrier collector = context.carrier();
         ensureCourier(collector);
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
         if (lastStepIs(DeliveryStepStatus.COLLECTED) && this.collectedBy.isHeldBy(collector)) {
             return;
         }
@@ -86,24 +90,7 @@ public class Delivery {
         this.collectedBy = DeliveryCollection.startedBy(collector, context.occurredAt());
         addStep(DeliveryStep.of(nextStepNumber(), DeliveryStepStatus.COLLECTED,
                 locatedAt(DeliveryLocationType.COURIER), withAssignedCarrier(context)));
-    }
-
-    public void notifyCollected(final DeliveryStepContext context, final Instant requestedAt) {
-        if (hasHandled(requestedAt)) {
-            return;
-        }
-        notifyCollected(context);
-        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
-    }
-
-    public void notifyAcceptedAtDepartment(final DepartmentId departmentId, final DeliveryStepContext context) {
-        ensureActive();
-        if (lastStepIs(DeliveryStepStatus.ACCEPTED) && Objects.equals(currentDepartmentId(), departmentId)) {
-            return;
-        }
-        releaseCollection(context);
-        addStep(DeliveryStep.of(nextStepNumber(), DeliveryStepStatus.ACCEPTED,
-                DeliveryLocation.of(DeliveryLocationType.DEPARTMENT, departmentId), withAssignedCarrier(context)));
+        this.status = DeliveryStatus.IN_PROGRESS;
     }
 
     public void notifyAcceptedAtDepartment(final DepartmentId departmentId, final DeliveryStepContext context,
@@ -111,12 +98,27 @@ public class Delivery {
         if (hasHandled(requestedAt)) {
             return;
         }
-        notifyAcceptedAtDepartment(departmentId, context);
+        ensureActive();
         this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
+        if (lastStepIs(DeliveryStepStatus.ACCEPTED) && Objects.equals(currentDepartmentId(), departmentId)) {
+            return;
+        }
+        recordAcceptance(departmentId, context);
     }
 
-    public void notifySentOut(final DeliveryStepContext context) {
+    void recordAcceptance(final DepartmentId departmentId, final DeliveryStepContext context) {
+        releaseCollection(context);
+        addStep(DeliveryStep.of(nextStepNumber(), DeliveryStepStatus.ACCEPTED,
+                DeliveryLocation.of(DeliveryLocationType.DEPARTMENT, departmentId), withAssignedCarrier(context)));
+        this.status = DeliveryStatus.IN_PROGRESS;
+    }
+
+    public void notifySentOut(final DeliveryStepContext context, final Instant requestedAt) {
+        if (hasHandled(requestedAt)) {
+            return;
+        }
         ensureActive();
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
         if (lastStepIs(DeliveryStepStatus.OUT_FOR_DELIVERY)) {
             return;
         }
@@ -124,14 +126,7 @@ public class Delivery {
         releaseCollection(context);
         addStep(DeliveryStep.of(nextStepNumber(), DeliveryStepStatus.OUT_FOR_DELIVERY,
                 locatedAt(DeliveryLocationType.COURIER), withAssignedCarrier(context)));
-    }
-
-    public void notifySentOut(final DeliveryStepContext context, final Instant requestedAt) {
-        if (hasHandled(requestedAt)) {
-            return;
-        }
-        notifySentOut(context);
-        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
+        this.status = DeliveryStatus.IN_PROGRESS;
     }
 
     public void notifyAttemptFailed(final DeliveryAttemptResult result, final String comment,
@@ -139,11 +134,7 @@ public class Delivery {
         ensureActive();
         addStep(DeliveryStep.failedAttempt(nextStepNumber(), locatedAt(DeliveryLocationType.RECIPIENT), result, comment,
                 withAssignedCarrier(context)));
-    }
-
-    public void notifyDelivered(final SignatureId signatureId, final HandoverReceipt handoverReceipt,
-                                final DeliveryStepContext context) {
-        close(this.destination.location(), signatureId, handoverReceipt, context);
+        this.status = DeliveryStatus.IN_PROGRESS;
     }
 
     public void notifyDelivered(final SignatureId signatureId, final HandoverReceipt handoverReceipt,
@@ -151,7 +142,7 @@ public class Delivery {
         if (this.status == DeliveryStatus.CLOSED || hasHandled(requestedAt)) {
             return;
         }
-        notifyDelivered(signatureId, handoverReceipt, context);
+        close(this.destination.location(), signatureId, handoverReceipt, context);
         this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
     }
 
@@ -160,12 +151,15 @@ public class Delivery {
         if (hasHandled(requestedAt)) {
             return;
         }
-        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
-        notifyAcceptedAtDepartment(departmentId, context);
+        notifyAcceptedAtDepartment(departmentId, context, requestedAt);
         close(DeliveryLocation.of(DeliveryLocationType.DEPARTMENT, departmentId), null, null, context);
     }
 
-    public void notifyCanceled(final DeliveryCancelReason reason) {
+    public void notifyCanceled(final DeliveryCancelReason reason, final Instant requestedAt) {
+        if (requestedAt.equals(this.requestTimes.lifecycleRequestedAt())) {
+            return;
+        }
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
         if (this.status == DeliveryStatus.CANCELED && !isConsolidated()) {
             return;
         }
@@ -177,14 +171,6 @@ public class Delivery {
         }
         this.status = DeliveryStatus.CANCELED;
         this.cancelReason = reason;
-    }
-
-    public void notifyCanceled(final DeliveryCancelReason reason, final Instant requestedAt) {
-        if (requestedAt.equals(this.requestTimes.lifecycleRequestedAt())) {
-            return;
-        }
-        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
-        notifyCanceled(reason);
     }
 
     public void notifyConsolidated(final Instant requestedAt) {
@@ -239,20 +225,16 @@ public class Delivery {
         this.conditions = newConditions;
     }
 
-    public void changeDestinationDepartment(final DepartmentId departmentId) {
-        if (departmentId == null || this.destination.method() != DeliveryMethod.COURIER) {
-            return;
-        }
-        ensureOpen();
-        this.destination = this.destination.withDepartment(departmentId);
-    }
-
     public void changeDestinationDepartment(final DepartmentId departmentId, final Instant requestedAt) {
         if (!this.requestTimes.isNewRoute(requestedAt)) {
             return;
         }
         this.requestTimes = this.requestTimes.withRoute(requestedAt);
-        changeDestinationDepartment(departmentId);
+        if (departmentId == null || this.destination.method() != DeliveryMethod.COURIER) {
+            return;
+        }
+        ensureOpen();
+        this.destination = this.destination.withDepartment(departmentId);
     }
 
     public void changeDepartments(final DepartmentId originDepartmentId, final DepartmentId destinationDepartmentId,
@@ -334,7 +316,6 @@ public class Delivery {
 
     private void addStep(final DeliveryStep step) {
         this.steps.add(step);
-        this.status = DeliveryStatus.IN_PROGRESS;
     }
 
     private int nextStepNumber() {

@@ -46,7 +46,7 @@ public class DeliveryFactory {
                 source.destination(), null, source.conditions(), userId, requestedAt),
                 consolidated.state().requestTimes().withLifecycle(requestedAt));
         if (departmentId != null || source.acceptedAt() != null) {
-            delivery.notifyAcceptedAtDepartment(
+            delivery.recordAcceptance(
                     Objects.requireNonNullElse(departmentId, source.currentDepartmentId()),
                     new DeliveryStepContext(userId, null, LocalDateTime.now(clock)));
         }

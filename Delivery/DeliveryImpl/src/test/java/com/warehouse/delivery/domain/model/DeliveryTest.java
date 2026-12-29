@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -60,11 +61,11 @@ class DeliveryTest {
     @Test
     void shouldReplaceCancelReasonOnlyOfConsolidatedDelivery() {
         final Delivery consolidated = shipmentDelivery();
-        consolidated.notifyCanceled(DeliveryCancelReason.CONSOLIDATED);
+        consolidated.notifyCanceled(DeliveryCancelReason.CONSOLIDATED, at(1));
         final Delivery canceled = canceledDelivery();
 
-        consolidated.notifyCanceled(DeliveryCancelReason.SHIPMENT_WITHDRAWN);
-        canceled.notifyCanceled(DeliveryCancelReason.CONSOLIDATED);
+        consolidated.notifyCanceled(DeliveryCancelReason.SHIPMENT_WITHDRAWN, at(2));
+        canceled.notifyCanceled(DeliveryCancelReason.CONSOLIDATED, at(3));
 
         assertThat(consolidated.snapshot().cancelReason()).isEqualTo(DeliveryCancelReason.SHIPMENT_WITHDRAWN);
         assertThat(consolidated.isConsolidated()).isFalse();
@@ -74,25 +75,27 @@ class DeliveryTest {
     @Test
     void shouldResumeDeliveryInLastKnownDepartment() {
         final Delivery accepted = shipmentDelivery();
-        accepted.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
+        accepted.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
         final DeliveryFactory factory = new DeliveryFactory(Clock.systemUTC());
 
-        assertThat(factory.createResumed(accepted, null, USER_ID, REQUESTED_AT).isAwaitingCourierAtDestination()).isTrue();
-        assertThat(factory.createResumed(shipmentDelivery(), null, USER_ID, REQUESTED_AT).snapshot().steps()).hasSize(1);
+        assertThat(factory.createResumed(accepted, null, USER_ID, REQUESTED_AT)
+                .isAwaitingCourierAtDestination()).isTrue();
+        assertThat(factory.createResumed(shipmentDelivery(), null, USER_ID, REQUESTED_AT).snapshot().steps())
+                .hasSize(1);
     }
 
     @Test
     void shouldCloseDeliveryWithDeliveredStep() {
         final Delivery delivery = shipmentDelivery();
-        delivery.notifyCollected(BY_COURIER);
-        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
-        delivery.notifySentOut(BY_COURIER);
+        delivery.notifyCollected(BY_COURIER, at(1));
+        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(2));
+        delivery.notifySentOut(BY_COURIER, at(3));
         delivery.notifyAttemptFailed(DeliveryAttemptResult.RECIPIENT_UNAVAILABLE, null, BY_COURIER);
-        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
-        delivery.notifySentOut(BY_COURIER);
+        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(4));
+        delivery.notifySentOut(BY_COURIER, at(5));
         assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.IN_PROGRESS);
 
-        delivery.notifyDelivered(null, null, BY_COURIER);
+        delivery.notifyDelivered(null, null, BY_COURIER, at(6));
 
         assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CLOSED);
         assertThat(delivery.snapshot().closedAt()).isEqualTo(OCCURRED_AT);
@@ -108,7 +111,7 @@ class DeliveryTest {
     void shouldDeliverDirectlyFromCreated() {
         final Delivery delivery = shipmentDelivery();
 
-        delivery.notifyDelivered(null, null, BY_COURIER);
+        delivery.notifyDelivered(null, null, BY_COURIER, at(1));
 
         assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CLOSED);
         assertThat(delivery.snapshot().steps()).hasSize(2);
@@ -116,15 +119,14 @@ class DeliveryTest {
 
     static Stream<Consumer<Delivery>> changesOfActiveDelivery() {
         return Stream.of(
-                delivery -> delivery.notifyCollected(BY_COURIER),
-                delivery -> delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT),
-                delivery -> delivery.notifySentOut(BY_COURIER),
+                delivery -> delivery.notifyCollected(BY_COURIER, at(1)),
+                delivery -> delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(2)),
+                delivery -> delivery.notifySentOut(BY_COURIER, at(3)),
                 delivery -> delivery.notifyAttemptFailed(DeliveryAttemptResult.REJECTED, null, BY_COURIER),
-                delivery -> delivery.notifyDelivered(null, null, BY_COURIER),
                 delivery -> delivery.assignCourier(OTHER_COURIER),
                 delivery -> delivery.changePlan(new DeliveryOrigin(DESTINATION, null, null),
                         delivery.snapshot().destination(), delivery.snapshot().conditions()),
-                delivery -> delivery.changeDestinationDepartment(new DepartmentId(9L)),
+                delivery -> delivery.changeDestinationDepartment(new DepartmentId(9L), at(5)),
                 delivery -> delivery.correctAttemptResult(2, DeliveryAttemptResult.REJECTED),
                 delivery -> delivery.reassignStepCarrier(2, OTHER_COURIER));
     }
@@ -142,6 +144,18 @@ class DeliveryTest {
     }
 
     @Test
+    void shouldNotDeliverFinishedDeliveryAgain() {
+        final Delivery closed = closedDelivery();
+        final DeliverySnapshot delivered = closed.snapshot();
+
+        closed.notifyDelivered(null, null, BY_COURIER, at(1));
+
+        assertThat(closed.snapshot()).isEqualTo(delivered);
+        assertThatThrownBy(() -> canceledDelivery().notifyDelivered(null, null, BY_COURIER, at(1)))
+                .isInstanceOf(DeliveryModificationException.class);
+    }
+
+    @Test
     void shouldKeepCreatedStatusWhenCourierIsAssigned() {
         final Delivery delivery = shipmentDelivery();
 
@@ -155,10 +169,11 @@ class DeliveryTest {
     @Test
     void shouldNotRecordCollectionTwiceForSameCourier() {
         final Delivery delivery = shipmentDelivery();
-        delivery.notifyCollected(BY_COURIER);
+        delivery.notifyCollected(BY_COURIER, at(1));
         final DeliverySnapshot collected = delivery.snapshot();
 
-        delivery.notifyCollected(new DeliveryStepContext(USER_ID, COURIER, OCCURRED_AT.plusHours(1)));
+        delivery.notifyCollected(new DeliveryStepContext(USER_ID, COURIER, OCCURRED_AT.plusHours(1)),
+                at(2));
 
         assertThat(delivery.snapshot()).isEqualTo(collected);
         assertThat(collected.carrier()).isEqualTo(COURIER);
@@ -170,7 +185,7 @@ class DeliveryTest {
         final Delivery delivery = shipmentDelivery();
         delivery.assignCourier(COURIER);
 
-        delivery.notifyCollected(new DeliveryStepContext(USER_ID, OTHER_COURIER, OCCURRED_AT));
+        delivery.notifyCollected(new DeliveryStepContext(USER_ID, OTHER_COURIER, OCCURRED_AT), at(1));
 
         assertThat(delivery.snapshot().carrier()).isEqualTo(COURIER);
         assertThat(delivery.snapshot().collectedBy().supplierId()).isEqualTo(OTHER_COURIER.supplierId());
@@ -181,7 +196,8 @@ class DeliveryTest {
     void shouldRefuseCollectionWithoutCourier() {
         final Delivery delivery = shipmentDelivery();
 
-        assertThatThrownBy(() -> delivery.notifyCollected(BY_DEPARTMENT)).isInstanceOf(DeliveryModificationException.class);
+        assertThatThrownBy(() -> delivery.notifyCollected(BY_DEPARTMENT, at(1)))
+                .isInstanceOf(DeliveryModificationException.class);
 
         assertThat(delivery.snapshot().steps()).hasSize(1);
     }
@@ -189,10 +205,11 @@ class DeliveryTest {
     @Test
     void shouldNotRecordAcceptanceTwiceInSameDepartment() {
         final Delivery delivery = shipmentDelivery();
-        delivery.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT);
+        delivery.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT, at(1));
         final DeliverySnapshot accepted = delivery.snapshot();
 
-        delivery.notifyAcceptedAtDepartment(ORIGIN, new DeliveryStepContext(USER_ID, null, OCCURRED_AT.plusHours(1)));
+        delivery.notifyAcceptedAtDepartment(ORIGIN, new DeliveryStepContext(USER_ID, null, OCCURRED_AT.plusHours(1)),
+                at(2));
 
         assertThat(delivery.snapshot()).isEqualTo(accepted);
         assertThat(accepted.acceptedAt()).isEqualTo(OCCURRED_AT);
@@ -201,9 +218,10 @@ class DeliveryTest {
     @Test
     void shouldRecordAcceptanceInAnotherDepartment() {
         final Delivery delivery = shipmentDelivery();
-        delivery.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT);
+        delivery.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT, at(1));
 
-        delivery.notifyAcceptedAtDepartment(DESTINATION, new DeliveryStepContext(USER_ID, null, OCCURRED_AT.plusHours(1)));
+        delivery.notifyAcceptedAtDepartment(DESTINATION,
+                new DeliveryStepContext(USER_ID, null, OCCURRED_AT.plusHours(1)), at(2));
 
         assertThat(delivery.snapshot().currentDepartmentId()).isEqualTo(DESTINATION);
         assertThat(delivery.snapshot().acceptedAt()).isEqualTo(OCCURRED_AT.plusHours(1));
@@ -213,10 +231,10 @@ class DeliveryTest {
     @Test
     void shouldStayInLastAcceptingDepartmentAfterLaterSteps() {
         final Delivery delivery = shipmentDelivery();
-        delivery.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT);
-        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
+        delivery.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT, at(1));
+        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(2));
         delivery.assignCourier(COURIER);
-        delivery.notifySentOut(BY_COURIER);
+        delivery.notifySentOut(BY_COURIER, at(3));
         delivery.notifyAttemptFailed(DeliveryAttemptResult.REJECTED, null, BY_COURIER);
 
         assertThat(Delivery.rehydrate(delivery.state()).snapshot().currentDepartmentId()).isEqualTo(DESTINATION);
@@ -227,9 +245,9 @@ class DeliveryTest {
     @Test
     void shouldReleaseCollectionWhenAcceptedInDepartment() {
         final Delivery delivery = shipmentDelivery();
-        delivery.notifyCollected(BY_COURIER);
+        delivery.notifyCollected(BY_COURIER, at(1));
 
-        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
+        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(2));
 
         assertThat(delivery.snapshot().collectedBy().releasedAt()).isEqualTo(OCCURRED_AT);
     }
@@ -238,7 +256,8 @@ class DeliveryTest {
     void shouldRefuseSendOutWithoutCourier() {
         final Delivery delivery = shipmentDelivery();
 
-        assertThatThrownBy(() -> delivery.notifySentOut(BY_DEPARTMENT)).isInstanceOf(DeliveryModificationException.class);
+        assertThatThrownBy(() -> delivery.notifySentOut(BY_DEPARTMENT, at(1)))
+                .isInstanceOf(DeliveryModificationException.class);
 
         assertThat(delivery.snapshot().steps()).hasSize(1);
     }
@@ -247,19 +266,31 @@ class DeliveryTest {
     void shouldNotRecordSendOutTwice() {
         final Delivery delivery = shipmentDelivery();
         delivery.assignCourier(COURIER);
-        delivery.notifySentOut(BY_DEPARTMENT);
+        delivery.notifySentOut(BY_DEPARTMENT, at(1));
 
-        delivery.notifySentOut(BY_DEPARTMENT);
+        delivery.notifySentOut(BY_DEPARTMENT, at(2));
 
         assertThat(delivery.snapshot().steps()).hasSize(2);
         assertThat(delivery.snapshot().steps().getLast().carrier()).isEqualTo(COURIER);
     }
 
     @Test
+    void shouldIgnoreRepeatedSendOutAfterCourierIsUnassigned() {
+        final Delivery delivery = shipmentDelivery();
+        delivery.assignCourier(COURIER);
+        delivery.notifySentOut(BY_DEPARTMENT, at(1));
+        delivery.assignCourier(null);
+
+        delivery.notifySentOut(BY_DEPARTMENT, at(2));
+
+        assertThat(delivery.snapshot().steps()).hasSize(2);
+    }
+
+    @Test
     void shouldDeliverPalletAtDestinationDepartment() {
         final Delivery delivery = palletDelivery();
 
-        delivery.notifyDelivered(null, null, BY_DEPARTMENT);
+        delivery.notifyDelivered(null, null, BY_DEPARTMENT, at(1));
 
         assertThat(delivery.snapshot().steps().getLast().location().type()).isEqualTo(DeliveryLocationType.DEPARTMENT);
         assertThat(delivery.snapshot().steps().getLast().location().departmentId()).isEqualTo(DESTINATION);
@@ -271,7 +302,7 @@ class DeliveryTest {
                                                         final DeliveryLocationType locationType) {
         final Delivery delivery = delivery(SHIPMENT, PickupMethod.COURIER, method, false);
 
-        delivery.notifyDelivered(null, null, BY_COURIER);
+        delivery.notifyDelivered(null, null, BY_COURIER, at(1));
 
         assertThat(delivery.snapshot().steps().getLast().location().type()).isEqualTo(locationType);
     }
@@ -280,10 +311,10 @@ class DeliveryTest {
     void shouldAwaitCourierOnlyAfterAcceptanceInDestinationDepartment() {
         final Delivery delivery = shipmentDelivery();
         assertThat(delivery.isAwaitingCourierAtDestination()).isFalse();
-        delivery.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT);
+        delivery.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT, at(1));
         assertThat(delivery.isAwaitingCourierAtDestination()).isFalse();
 
-        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
+        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(2));
 
         assertThat(delivery.isAwaitingCourierAtDestination()).isTrue();
         delivery.assignCourier(COURIER);
@@ -296,8 +327,8 @@ class DeliveryTest {
         final Delivery pickupPoint = delivery(SHIPMENT, PickupMethod.COURIER, DeliveryMethod.PICKUP_POINT, false);
         final Delivery pallet = palletDelivery();
         List.of(canceled, pickupPoint, pallet)
-                .forEach(delivery -> delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT));
-        canceled.notifyCanceled(DeliveryCancelReason.MANUAL);
+                .forEach(delivery -> delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1)));
+        canceled.notifyCanceled(DeliveryCancelReason.MANUAL, at(2));
 
         assertThat(List.of(canceled, pickupPoint, pallet)).noneMatch(Delivery::isAwaitingCourierAtDestination);
     }
@@ -306,7 +337,8 @@ class DeliveryTest {
     void shouldRequireCancelReason() {
         final Delivery delivery = shipmentDelivery();
 
-        assertThatThrownBy(() -> delivery.notifyCanceled(null)).isInstanceOf(DeliveryModificationException.class);
+        assertThatThrownBy(() -> delivery.notifyCanceled(null, at(1)))
+                .isInstanceOf(DeliveryModificationException.class);
 
         assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CREATED);
     }
@@ -315,7 +347,7 @@ class DeliveryTest {
     void shouldKeepFirstCancelReason() {
         final Delivery delivery = canceledDelivery();
 
-        delivery.notifyCanceled(DeliveryCancelReason.MANUAL);
+        delivery.notifyCanceled(DeliveryCancelReason.MANUAL, at(1));
 
         assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CANCELED);
         assertThat(delivery.snapshot().cancelReason()).isEqualTo(DeliveryCancelReason.REROUTED);
@@ -325,7 +357,7 @@ class DeliveryTest {
     void shouldRefuseToCancelClosedDelivery() {
         final Delivery delivery = closedDelivery();
 
-        assertThatThrownBy(() -> delivery.notifyCanceled(DeliveryCancelReason.MANUAL))
+        assertThatThrownBy(() -> delivery.notifyCanceled(DeliveryCancelReason.MANUAL, at(1)))
                 .isInstanceOf(DeliveryModificationException.class);
 
         assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CLOSED);
@@ -411,7 +443,7 @@ class DeliveryTest {
         final DepartmentId newOrigin = new DepartmentId(9L);
         final Delivery notAccepted = shipmentDelivery();
         final Delivery accepted = shipmentDelivery();
-        accepted.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
+        accepted.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
 
         for (final Delivery delivery : List.of(notAccepted, accepted)) {
             delivery.changePlan(new DeliveryOrigin(newOrigin, PickupMethod.DEPARTMENT, null),
@@ -432,7 +464,7 @@ class DeliveryTest {
         final Delivery pallet = palletDelivery();
 
         List.of(courier, pickupPoint, pallet)
-                .forEach(delivery -> delivery.changeDestinationDepartment(newDestination));
+                .forEach(delivery -> delivery.changeDestinationDepartment(newDestination, at(1)));
 
         assertThat(courier.snapshot().destination().departmentId()).isEqualTo(newDestination);
         assertThat(pickupPoint.snapshot().destination().departmentId()).isEqualTo(DESTINATION);
@@ -443,7 +475,7 @@ class DeliveryTest {
     void shouldKeepDestinationDepartmentWhenNewOneIsUnknown() {
         final Delivery delivery = shipmentDelivery();
 
-        delivery.changeDestinationDepartment(null);
+        delivery.changeDestinationDepartment(null, at(1));
 
         assertThat(delivery.snapshot().destination().departmentId()).isEqualTo(DESTINATION);
     }
@@ -460,5 +492,9 @@ class DeliveryTest {
                 steps), new DeliveryRequestTimes(REQUESTED_AT, null), 4L);
 
         assertThat(Delivery.rehydrate(state).state()).isEqualTo(state);
+    }
+
+    private static Instant at(final int second) {
+        return REQUESTED_AT.plusSeconds(second);
     }
 }

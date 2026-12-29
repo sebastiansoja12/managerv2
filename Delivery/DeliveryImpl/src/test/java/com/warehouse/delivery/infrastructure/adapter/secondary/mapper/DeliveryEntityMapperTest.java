@@ -21,10 +21,10 @@ class DeliveryEntityMapperTest {
     @Test
     void shouldRestoreSameDeliveryFromEntity() {
         final Delivery signed = delivery(SHIPMENT, PickupMethod.LOCKER, DeliveryMethod.PICKUP_POINT, true);
-        signed.notifyCollected(BY_COURIER);
-        signed.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT);
+        signed.notifyCollected(BY_COURIER, REQUESTED_AT.plusSeconds(1));
+        signed.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, REQUESTED_AT.plusSeconds(2));
         signed.notifyDelivered(new SignatureId(3L), new HandoverReceipt(HandoverPlace.values()[0], "Anna", "Note"),
-                BY_COURIER);
+                BY_COURIER, REQUESTED_AT.plusSeconds(3));
 
         for (final Delivery delivery : List.of(shipmentDelivery(), palletDelivery(), signed, failedDelivery(),
                 closedDelivery(), canceledDelivery())) {

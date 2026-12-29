@@ -28,6 +28,7 @@ public final class DeliveryFixture {
 
     public static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 12, 28, 8, 0);
     public static final Instant REQUESTED_AT = Instant.parse("2026-12-28T08:00:00Z");
+    public static final Instant STEP_REQUESTED_AT = REQUESTED_AT.plusMillis(1);
     public static final LocalDateTime OCCURRED_AT = CREATED_AT.plusHours(2);
     public static final LocalDateTime ARRIVED_AT = LocalDateTime.of(2026, 11, 24, 9, 15);
     public static final DepartmentId ORIGIN = new DepartmentId(1L);
@@ -67,7 +68,8 @@ public final class DeliveryFixture {
     public static Delivery awaitingCourierAtDestination(final ShipmentId shipmentId) {
         final Delivery delivery = delivery(DeliveryTarget.shipment(shipmentId), PickupMethod.DEPARTMENT,
                 DeliveryMethod.COURIER, false);
-        delivery.notifyAcceptedAtDepartment(DESTINATION, new DeliveryStepContext(USER_ID, null, ARRIVED_AT));
+        delivery.notifyAcceptedAtDepartment(DESTINATION, new DeliveryStepContext(USER_ID, null, ARRIVED_AT),
+                STEP_REQUESTED_AT);
         return delivery;
     }
 
@@ -101,13 +103,13 @@ public final class DeliveryFixture {
 
     public static Delivery closedDelivery() {
         final Delivery delivery = failedDelivery();
-        delivery.notifyDelivered(null, null, BY_COURIER);
+        delivery.notifyDelivered(null, null, BY_COURIER, STEP_REQUESTED_AT);
         return delivery;
     }
 
     public static Delivery canceledDelivery() {
         final Delivery delivery = failedDelivery();
-        delivery.notifyCanceled(DeliveryCancelReason.REROUTED);
+        delivery.notifyCanceled(DeliveryCancelReason.REROUTED, STEP_REQUESTED_AT);
         return delivery;
     }
 }
