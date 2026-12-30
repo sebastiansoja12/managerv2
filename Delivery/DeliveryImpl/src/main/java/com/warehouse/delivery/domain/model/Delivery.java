@@ -254,6 +254,9 @@ public class Delivery {
     public void changePlan(final DeliveryOrigin newOrigin, final DeliveryDestination newDestination,
                            final DeliveryConditions newConditions) {
         ensureActive();
+        if (!this.origin.equals(newOrigin) || !this.destination.equals(newDestination)) {
+            ensureNotPickedUp();
+        }
         this.origin = newOrigin;
         this.destination = newDestination;
         this.conditions = newConditions;
@@ -415,6 +418,12 @@ public class Delivery {
     private void ensureActive() {
         if (!isActive()) {
             throw new DeliveryModificationException(DeliveryFailure.NOT_ACTIVE.message());
+        }
+    }
+
+    private void ensureNotPickedUp() {
+        if (this.status != DeliveryStatus.CREATED) {
+            throw new DeliveryModificationException(DeliveryFailure.ROUTE_LOCKED.message());
         }
     }
 

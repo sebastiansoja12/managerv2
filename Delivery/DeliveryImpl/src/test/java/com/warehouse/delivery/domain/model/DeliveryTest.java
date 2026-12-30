@@ -439,21 +439,32 @@ class DeliveryTest {
     }
 
     @Test
-    void shouldMoveToNewOriginOnlyBeforeFirstAcceptance() {
+    void shouldChangeRouteOnlyBeforePickup() {
         final DepartmentId newOrigin = new DepartmentId(9L);
-        final Delivery notAccepted = shipmentDelivery();
+        final DeliveryOrigin origin = new DeliveryOrigin(newOrigin, PickupMethod.DEPARTMENT, null);
+        final DeliveryDestination destination = new DeliveryDestination(newOrigin, DeliveryMethod.COURIER, null);
+        final DeliveryConditions conditions = new DeliveryConditions(true, null, null);
+        final Delivery created = shipmentDelivery();
+        final Delivery collected = shipmentDelivery();
+        collected.notifyCollected(BY_COURIER, at(1));
         final Delivery accepted = shipmentDelivery();
-        accepted.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
+        accepted.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT, at(1));
 
-        for (final Delivery delivery : List.of(notAccepted, accepted)) {
-            delivery.changePlan(new DeliveryOrigin(newOrigin, PickupMethod.DEPARTMENT, null),
-                    new DeliveryDestination(DESTINATION, DeliveryMethod.COURIER, null),
-                    new DeliveryConditions(true, null, null));
+        created.changePlan(origin, destination, conditions);
+
+        assertThat(created.snapshot().currentDepartmentId()).isEqualTo(newOrigin);
+        assertThat(created.snapshot().status()).isEqualTo(DeliveryStatus.CREATED);
+        for (final Delivery delivery : List.of(collected, accepted)) {
+            final DeliverySnapshot before = delivery.snapshot();
+            assertThatThrownBy(() -> delivery.changePlan(origin, before.destination(), conditions))
+                    .isInstanceOf(DeliveryModificationException.class);
+            assertThatThrownBy(() -> delivery.changePlan(before.origin(), destination, conditions))
+                    .isInstanceOf(DeliveryModificationException.class);
+            assertThat(delivery.snapshot()).isEqualTo(before);
+
+            delivery.changePlan(before.origin(), before.destination(), conditions);
+            assertThat(delivery.snapshot().conditions()).isEqualTo(conditions);
         }
-
-        assertThat(notAccepted.snapshot().currentDepartmentId()).isEqualTo(newOrigin);
-        assertThat(notAccepted.snapshot().status()).isEqualTo(DeliveryStatus.CREATED);
-        assertThat(accepted.snapshot().currentDepartmentId()).isEqualTo(DESTINATION);
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.warehouse.delivery.domain.enumeration;
 public enum DeliveryFailure {
     ALREADY_EXISTS("Target already has a delivery"),
     NOT_ACTIVE("Finished delivery cannot be changed"),
+    ROUTE_LOCKED("Route cannot be changed after pickup"),
     CLOSED("Closed delivery cannot be canceled"),
     COURIER_REQUIRED("Courier is required"),
     CANCEL_REASON_REQUIRED("Cancel reason is required"),

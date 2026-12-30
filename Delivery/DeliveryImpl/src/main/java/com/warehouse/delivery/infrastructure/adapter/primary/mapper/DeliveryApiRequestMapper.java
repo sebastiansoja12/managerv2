@@ -10,14 +10,22 @@ import java.util.List;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
 import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
+import com.warehouse.delivery.domain.vo.DeliveryCarrier;
 import com.warehouse.delivery.domain.vo.DeliveryConditions;
 import com.warehouse.delivery.domain.vo.DeliveryDestination;
+import com.warehouse.delivery.domain.vo.DeliveryInstruction;
 import com.warehouse.delivery.domain.vo.DeliveryOrigin;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.AssignCourierApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.CreateDeliveryApiRequest;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryConditionsApiDto;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryDestinationApiDto;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryOriginApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryTargetApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DepartmentIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeriveDeliveryApiRequest;
@@ -38,6 +46,26 @@ public class DeliveryApiRequestMapper {
         return new DeriveDeliveryCommand(map(request.target()), map(request.source()),
                 request.derivationType(), map(request.destinationDepartmentId()), request.signatureRequired(),
                 userId, null);
+    }
+
+    public DeliveryCarrier map(final AssignCourierApiRequest request) {
+        return new DeliveryCarrier(new SupplierId(request.supplierId().value()),
+                request.vehicleId() == null ? null : new VehicleId(request.vehicleId().value()));
+    }
+
+    public DeliveryOrigin map(final DeliveryOriginApiDto origin) {
+        return new DeliveryOrigin(map(origin.departmentId()), origin.method(), map(origin.pickupPointId()));
+    }
+
+    public DeliveryDestination map(final DeliveryDestinationApiDto destination) {
+        return new DeliveryDestination(map(destination.departmentId()), destination.method(),
+                map(destination.pickupPointId()));
+    }
+
+    public DeliveryConditions map(final DeliveryConditionsApiDto conditions) {
+        return new DeliveryConditions(conditions.signatureRequired(),
+                conditions.instructions() == null ? null : new DeliveryInstruction(conditions.instructions()),
+                conditions.plannedAt());
     }
 
     public SearchDeliveriesCommand map(final SearchDeliveriesApiRequest request) {
