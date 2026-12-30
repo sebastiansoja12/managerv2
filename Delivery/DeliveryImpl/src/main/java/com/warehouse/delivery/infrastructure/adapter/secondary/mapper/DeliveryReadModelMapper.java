@@ -2,30 +2,28 @@ package com.warehouse.delivery.infrastructure.adapter.secondary.mapper;
 
 import com.warehouse.delivery.application.port.primary.result.DeliveryReadItem;
 import com.warehouse.delivery.domain.vo.DeliveryReadModelSnapshot;
-import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryTargetEmbeddable;
 
 public class DeliveryReadModelMapper {
 
-    public DeliveryReadEntity toEntity(final DeliveryReadModelSnapshot readModel) {
-        final DeliverySnapshot delivery = readModel.delivery();
+    public DeliveryReadEntity toEntity(final DeliveryReadModelSnapshot delivery) {
         return DeliveryReadEntity.builder()
                 .id(delivery.deliveryId())
                 .target(new DeliveryTargetEmbeddable(delivery.target().type(), delivery.target().id()))
                 .status(delivery.status())
-                .originDepartmentId(delivery.origin().departmentId())
-                .destinationDepartmentId(delivery.destination().departmentId())
+                .originDepartmentId(delivery.originDepartmentId())
+                .destinationDepartmentId(delivery.destinationDepartmentId())
                 .currentDepartmentId(delivery.currentDepartmentId())
-                .destinationMethod(delivery.destination().method())
-                .stepCount(delivery.steps().size())
+                .destinationMethod(delivery.deliveryMethod())
+                .stepCount(delivery.stepCount())
                 .createdAt(delivery.createdAt())
                 .closedAt(delivery.closedAt())
-                .supplierId(delivery.carrier() == null ? null : delivery.carrier().supplierId())
-                .lastStepStatus(readModel.lastStep().status())
-                .attemptResult(readModel.lastStep().attemptResult())
-                .lastEventAt(readModel.occurredAt())
+                .supplierId(delivery.supplierId())
+                .lastStepStatus(delivery.lastStepStatus())
+                .attemptResult(delivery.attemptResult())
+                .lastEventAt(delivery.occurredAt())
                 .build();
     }
 

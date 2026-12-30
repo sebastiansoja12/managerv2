@@ -1,9 +1,12 @@
 package com.warehouse.delivery.configuration;
 
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryHistoryEventMapper;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryReadModelEventMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryTargetEventMapper;
+import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryHistoryEventListener;
+import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryReadModelEventListener;
 import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryTargetEventListener;
 import jakarta.persistence.EntityManager;
-import com.warehouse.delivery.application.listener.DeliveryChangeListener;
 import com.warehouse.delivery.application.listener.DeliveryRelationListener;
 import com.warehouse.delivery.application.port.primary.DeliveryHistoryPort;
 import com.warehouse.delivery.application.port.primary.DeliveryHistoryPortImpl;
@@ -115,10 +118,9 @@ public class DeliveryConfiguration {
     }
 
     @Bean("delivery.deliveryHistoryPort")
-    public DeliveryHistoryPort deliveryHistoryPort(final BaseRepository<DeliveryHistoryEntity> repository,
-                                                   final TenantContextProvider tenantContextProvider) {
+    public DeliveryHistoryPort deliveryHistoryPort(final BaseRepository<DeliveryHistoryEntity> repository) {
         return new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(repository,
-                new DeliveryHistoryEntityMapper()), tenantContextProvider);
+                new DeliveryHistoryEntityMapper()));
     }
 
     @Bean("delivery.deliveryReadModelPort")
@@ -129,10 +131,15 @@ public class DeliveryConfiguration {
                 new DeliveryReadModelMapper()), domainEventPublisher, Clock.systemDefaultZone());
     }
 
-    @Bean("delivery.deliveryChangeListener")
-    public DeliveryChangeListener deliveryChangeListener(final DeliveryHistoryPort deliveryHistoryPort,
-                                                         final DeliveryReadModelPort deliveryReadModelPort) {
-        return new DeliveryChangeListener(deliveryHistoryPort, deliveryReadModelPort);
+    @Bean("delivery.deliveryHistoryEventListener")
+    public DeliveryHistoryEventListener deliveryHistoryEventListener(final DeliveryHistoryPort deliveryHistoryPort) {
+        return new DeliveryHistoryEventListener(deliveryHistoryPort, new DeliveryHistoryEventMapper());
+    }
+
+    @Bean("delivery.deliveryReadModelEventListener")
+    public DeliveryReadModelEventListener deliveryReadModelEventListener(
+            final DeliveryReadModelPort deliveryReadModelPort) {
+        return new DeliveryReadModelEventListener(deliveryReadModelPort, new DeliveryReadModelEventMapper());
     }
 
     @Bean("delivery.deliveryEventDataMapper")
