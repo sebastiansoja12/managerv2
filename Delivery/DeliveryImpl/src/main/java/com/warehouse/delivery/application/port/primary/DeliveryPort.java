@@ -16,30 +16,30 @@ import java.util.Optional;
 
 public interface DeliveryPort {
 
-    DeliverySnapshot createDelivery(final CreateDeliveryCommand command);
+    DeliveryId createDelivery(final CreateDeliveryCommand command);
 
-    DeliverySnapshot createDerivedDelivery(final DeriveDeliveryCommand command);
+    DeliveryId createDerivedDelivery(final DeriveDeliveryCommand command);
 
-    DeliverySnapshot notifyAttemptFailed(final DeliveryId deliveryId, final DeliveryAttemptResult result,
-                                         final String comment, final DeliveryStepContext context);
+    void notifyAttemptFailed(final DeliveryId deliveryId, final DeliveryAttemptResult result,
+                             final String comment, final DeliveryStepContext context);
 
-    DeliverySnapshot assignCourier(final DeliveryId deliveryId, final DeliveryCarrier carrier);
+    void assignCourier(final DeliveryId deliveryId, final DeliveryCarrier carrier);
 
-    DeliverySnapshot unassignCourier(final DeliveryId deliveryId);
+    void unassignCourier(final DeliveryId deliveryId);
 
-    DeliverySnapshot changePlan(final DeliveryId deliveryId, final DeliveryOrigin origin,
-                                final DeliveryDestination destination, final DeliveryConditions conditions);
+    void changePlan(final DeliveryId deliveryId, final DeliveryOrigin origin,
+                    final DeliveryDestination destination, final DeliveryConditions conditions);
 
-    DeliverySnapshot correctAttemptResult(final DeliveryId deliveryId, final int stepNumber,
-                                          final DeliveryAttemptResult result);
+    void correctAttemptResult(final DeliveryId deliveryId, final int stepNumber,
+                              final DeliveryAttemptResult result);
 
-    DeliverySnapshot changeStepComment(final DeliveryId deliveryId, final int stepNumber, final String comment);
+    void changeStepComment(final DeliveryId deliveryId, final int stepNumber, final String comment);
 
-    DeliverySnapshot attachSignature(final DeliveryId deliveryId, final int stepNumber,
-                                     final SignatureId signatureId);
+    void attachSignature(final DeliveryId deliveryId, final int stepNumber,
+                         final SignatureId signatureId);
 
-    DeliverySnapshot reassignStepCarrier(final DeliveryId deliveryId, final int stepNumber,
-                                         final DeliveryCarrier carrier);
+    void reassignStepCarrier(final DeliveryId deliveryId, final int stepNumber,
+                             final DeliveryCarrier carrier);
 
     DeliverySnapshot findDelivery(final DeliveryId deliveryId);
 

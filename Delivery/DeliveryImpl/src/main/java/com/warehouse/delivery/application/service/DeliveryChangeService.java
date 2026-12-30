@@ -28,29 +28,25 @@ public class DeliveryChangeService {
         this.domainEventPublisher = domainEventPublisher;
     }
 
-    public DeliverySnapshot change(final DeliveryId deliveryId, final Consumer<Delivery> change,
-                                   final BiFunction<DeliverySnapshot, Instant, DeliveryChanged> event) {
-        return change(this.deliveryFinder.get(deliveryId), change, event);
+    public void change(final DeliveryId deliveryId, final Consumer<Delivery> change,
+                       final BiFunction<DeliverySnapshot, Instant, DeliveryChanged> event) {
+        change(this.deliveryFinder.get(deliveryId), change, event);
     }
 
-    public DeliverySnapshot change(final Delivery delivery, final Consumer<Delivery> change,
-                                   final BiFunction<DeliverySnapshot, Instant, DeliveryChanged> event) {
+    public void change(final Delivery delivery, final Consumer<Delivery> change,
+                       final BiFunction<DeliverySnapshot, Instant, DeliveryChanged> event) {
         final DeliveryState previousState = delivery.state();
         change.accept(delivery);
         if (!previousState.snapshot().equals(delivery.snapshot())) {
-            return save(delivery, event);
-        }
-        if (!previousState.equals(delivery.state())) {
+            save(delivery, event);
+        } else if (!previousState.equals(delivery.state())) {
             this.deliveryRepository.createOrUpdate(delivery);
         }
-        return previousState.snapshot();
     }
 
-    public DeliverySnapshot save(final Delivery delivery,
-                                 final BiFunction<DeliverySnapshot, Instant, DeliveryChanged> event) {
+    public void save(final Delivery delivery,
+                     final BiFunction<DeliverySnapshot, Instant, DeliveryChanged> event) {
         this.deliveryRepository.createOrUpdate(delivery);
-        final DeliverySnapshot snapshot = delivery.snapshot();
-        this.domainEventPublisher.publish(event.apply(snapshot, Instant.now()));
-        return snapshot;
+        this.domainEventPublisher.publish(event.apply(delivery.snapshot(), Instant.now()));
     }
 }

@@ -44,76 +44,76 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
-    public DeliverySnapshot createDelivery(final CreateDeliveryCommand command) {
+    public DeliveryId createDelivery(final CreateDeliveryCommand command) {
         return findHandled(command.target(), command.manual())
                 .orElseGet(() -> saveRequested(this.deliveryFactory.create(command), command.target()));
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot createDerivedDelivery(final DeriveDeliveryCommand command) {
+    public DeliveryId createDerivedDelivery(final DeriveDeliveryCommand command) {
         return findHandled(command.target(), command.manual()).orElseGet(() -> derive(command));
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot notifyAttemptFailed(final DeliveryId deliveryId, final DeliveryAttemptResult result,
-                                                final String comment, final DeliveryStepContext context) {
-        return this.deliveryChangeService.change(deliveryId,
+    public void notifyAttemptFailed(final DeliveryId deliveryId, final DeliveryAttemptResult result,
+                                    final String comment, final DeliveryStepContext context) {
+        this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.notifyAttemptFailed(result, comment, context), DeliveryAttemptRecorded::new);
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot assignCourier(final DeliveryId deliveryId, final DeliveryCarrier carrier) {
-        return this.deliveryChangeService.change(deliveryId,
+    public void assignCourier(final DeliveryId deliveryId, final DeliveryCarrier carrier) {
+        this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.assignCourier(carrier), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot unassignCourier(final DeliveryId deliveryId) {
-        return this.deliveryChangeService.change(deliveryId,
+    public void unassignCourier(final DeliveryId deliveryId) {
+        this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.assignCourier(null), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot changePlan(final DeliveryId deliveryId, final DeliveryOrigin origin,
-                                       final DeliveryDestination destination, final DeliveryConditions conditions) {
-        return this.deliveryChangeService.change(deliveryId,
+    public void changePlan(final DeliveryId deliveryId, final DeliveryOrigin origin,
+                           final DeliveryDestination destination, final DeliveryConditions conditions) {
+        this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.changePlan(origin, destination, conditions), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot correctAttemptResult(final DeliveryId deliveryId, final int stepNumber,
-                                                 final DeliveryAttemptResult result) {
-        return this.deliveryChangeService.change(deliveryId,
+    public void correctAttemptResult(final DeliveryId deliveryId, final int stepNumber,
+                                     final DeliveryAttemptResult result) {
+        this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.correctAttemptResult(stepNumber, result), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot changeStepComment(final DeliveryId deliveryId, final int stepNumber,
-                                              final String comment) {
-        return this.deliveryChangeService.change(deliveryId,
+    public void changeStepComment(final DeliveryId deliveryId, final int stepNumber,
+                                  final String comment) {
+        this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.changeStepComment(stepNumber, comment), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot attachSignature(final DeliveryId deliveryId, final int stepNumber,
-                                            final SignatureId signatureId) {
-        return this.deliveryChangeService.change(deliveryId,
+    public void attachSignature(final DeliveryId deliveryId, final int stepNumber,
+                                final SignatureId signatureId) {
+        this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.attachSignature(stepNumber, signatureId), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public DeliverySnapshot reassignStepCarrier(final DeliveryId deliveryId, final int stepNumber,
-                                                final DeliveryCarrier carrier) {
-        return this.deliveryChangeService.change(deliveryId,
+    public void reassignStepCarrier(final DeliveryId deliveryId, final int stepNumber,
+                                    final DeliveryCarrier carrier) {
+        this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.reassignStepCarrier(stepNumber, carrier), DeliveryModified::new);
     }
 
@@ -207,23 +207,23 @@ public class DeliveryPortImpl implements DeliveryPort {
                 DeliveryModified::new));
     }
 
-    private Optional<DeliverySnapshot> findHandled(final DeliveryTarget target, final boolean manual) {
+    private Optional<DeliveryId> findHandled(final DeliveryTarget target, final boolean manual) {
         if (manual) {
             this.deliveryFinder.ensureNoCurrent(target);
             return Optional.empty();
         }
-        return this.deliveryFinder.findLatest(target).map(Delivery::snapshot);
+        return this.deliveryFinder.findLatest(target).map(Delivery::deliveryId);
     }
 
-    private DeliverySnapshot derive(final DeriveDeliveryCommand command) {
+    private DeliveryId derive(final DeriveDeliveryCommand command) {
         final Delivery source = this.deliveryFinder.getLatest(command.source());
-        final DeliverySnapshot earlier = this.deliveryChangeService.change(source,
+        this.deliveryChangeService.change(source,
                 delivery -> delivery.notifyDerived(command.derivationType()), DeliveryCanceled::new);
-        final DeliverySnapshot derived = saveRequested(this.deliveryFactory.createDerived(earlier, command),
-                command.target());
-        this.deliveryRelationService.link(earlier.deliveryId(), derived.deliveryId(),
+        final DeliveryId derivedId = saveRequested(
+                this.deliveryFactory.createDerived(source.snapshot(), command), command.target());
+        this.deliveryRelationService.link(source.deliveryId(), derivedId,
                 DeliveryRelationType.valueOf(command.derivationType().name()));
-        return derived;
+        return derivedId;
     }
 
     private void resumeReturned(final Delivery returned, final UserId userId, final Instant requestedAt) {
@@ -236,12 +236,13 @@ public class DeliveryPortImpl implements DeliveryPort {
                 DeliveryRelationType.CONTINUATION);
     }
 
-    private DeliverySnapshot saveRequested(final Delivery delivery, final DeliveryTarget target) {
+    private DeliveryId saveRequested(final Delivery delivery, final DeliveryTarget target) {
         this.deliveryFinder.findLatest(target).ifPresent(delivery::continueRequestsOf);
-        return save(delivery);
+        save(delivery);
+        return delivery.deliveryId();
     }
 
-    private DeliverySnapshot save(final Delivery delivery) {
-        return this.deliveryChangeService.save(delivery, DeliveryCreated::new);
+    private void save(final Delivery delivery) {
+        this.deliveryChangeService.save(delivery, DeliveryCreated::new);
     }
 }

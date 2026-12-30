@@ -14,6 +14,7 @@ import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -78,14 +79,14 @@ class DeliveryPortImplTest {
 
     @Test
     void shouldSaveCreatedDeliveryBeforePublishingEvent() {
-        final DeliverySnapshot created = deliveryPort.createDelivery(COMMAND);
+        final DeliveryId createdId = deliveryPort.createDelivery(COMMAND);
 
         final ArgumentCaptor<DeliveryCreated> event = ArgumentCaptor.forClass(DeliveryCreated.class);
         final InOrder order = inOrder(deliveryRepository, domainEventPublisher);
         order.verify(deliveryRepository).createOrUpdate(any(Delivery.class));
         order.verify(domainEventPublisher).publish(event.capture());
-        assertThat(event.getValue().getSnapshot()).isEqualTo(created);
-        assertThat(created.target()).isEqualTo(SHIPMENT);
+        assertThat(event.getValue().getSnapshot()).isEqualTo(saved(createdId));
+        assertThat(saved(createdId).target()).isEqualTo(SHIPMENT);
     }
 
     @Test
@@ -93,7 +94,7 @@ class DeliveryPortImplTest {
         final Delivery canceled = canceledDelivery();
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(canceled));
 
-        assertThat(deliveryPort.createDelivery(COMMAND)).isEqualTo(canceled.snapshot());
+        assertThat(deliveryPort.createDelivery(COMMAND)).isEqualTo(canceled.deliveryId());
 
         verifyNothingChanged();
     }
@@ -103,7 +104,7 @@ class DeliveryPortImplTest {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(closedDelivery()));
 
         final DeliverySnapshot returned =
-                deliveryPort.createDerivedDelivery(derived(DeliveryDerivationType.RETURN, null));
+                saved(deliveryPort.createDerivedDelivery(derived(DeliveryDerivationType.RETURN, null)));
 
         assertThat(returned.target()).isEqualTo(DERIVED);
         assertThat(returned.origin()).isEqualTo(new DeliveryOrigin(DESTINATION, PickupMethod.DEPARTMENT, null));
@@ -120,7 +121,7 @@ class DeliveryPortImplTest {
         source.notifyAcceptedAtDepartment(OTHER_DEPARTMENT, BY_DEPARTMENT, STEP_REQUESTED_AT);
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(source));
 
-        final DeliverySnapshot derived = deliveryPort.createDerivedDelivery(derived(type, null));
+        final DeliverySnapshot derived = saved(deliveryPort.createDerivedDelivery(derived(type, null)));
 
         assertThat(derived.origin()).isEqualTo(new DeliveryOrigin(OTHER_DEPARTMENT, PickupMethod.DEPARTMENT, null));
         assertThat(derived.currentDepartmentId()).isEqualTo(OTHER_DEPARTMENT);
@@ -134,7 +135,7 @@ class DeliveryPortImplTest {
         final Delivery source = delivery(SHIPMENT, PickupMethod.LOCKER, DeliveryMethod.COURIER, false);
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(source));
 
-        final DeliverySnapshot derived = deliveryPort.createDerivedDelivery(derived(type, null));
+        final DeliverySnapshot derived = saved(deliveryPort.createDerivedDelivery(derived(type, null)));
 
         assertThat(derived.origin()).isEqualTo(source.snapshot().origin());
         assertThat(derived.steps()).hasSize(1);
@@ -147,7 +148,7 @@ class DeliveryPortImplTest {
         source.notifyCollected(BY_COURIER, STEP_REQUESTED_AT);
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(source));
 
-        final DeliverySnapshot derived = deliveryPort.createDerivedDelivery(derived(type, null));
+        final DeliverySnapshot derived = saved(deliveryPort.createDerivedDelivery(derived(type, null)));
 
         assertThat(derived.carrier()).isEqualTo(COURIER);
         assertThat(derived.collectedBy()).isEqualTo(source.snapshot().collectedBy());
@@ -215,7 +216,7 @@ class DeliveryPortImplTest {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(shipmentDelivery()));
 
         final DeliverySnapshot returned =
-                deliveryPort.createDerivedDelivery(derived(DeliveryDerivationType.RETURN, OTHER_DEPARTMENT));
+                saved(deliveryPort.createDerivedDelivery(derived(DeliveryDerivationType.RETURN, OTHER_DEPARTMENT)));
 
         assertThat(returned.destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
     }
@@ -226,7 +227,7 @@ class DeliveryPortImplTest {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(source));
 
         final DeliverySnapshot following =
-                deliveryPort.createDerivedDelivery(derived(DeliveryDerivationType.SPLIT, OTHER_DEPARTMENT));
+                saved(deliveryPort.createDerivedDelivery(derived(DeliveryDerivationType.SPLIT, OTHER_DEPARTMENT)));
 
         assertThat(following.target()).isEqualTo(DERIVED);
         assertThat(following.origin()).isEqualTo(source.snapshot().origin());
@@ -260,7 +261,7 @@ class DeliveryPortImplTest {
         final Delivery source = shipmentDelivery();
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(source));
 
-        final DeliverySnapshot derived = deliveryPort.createDerivedDelivery(derived(type, null));
+        final DeliverySnapshot derived = saved(deliveryPort.createDerivedDelivery(derived(type, null)));
 
         assertThat(source.snapshot().status()).isEqualTo(status);
         assertThat(source.snapshot().cancelReason()).isEqualTo(reason);
@@ -273,7 +274,7 @@ class DeliveryPortImplTest {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(source));
 
         final DeliverySnapshot returned =
-                deliveryPort.createDerivedDelivery(derived(DeliveryDerivationType.RETURN, null));
+                saved(deliveryPort.createDerivedDelivery(derived(DeliveryDerivationType.RETURN, null)));
 
         assertThat(source.snapshot().status()).isEqualTo(DeliveryStatus.CLOSED);
         verify(deliveryRepository, never()).createOrUpdate(source);
@@ -342,7 +343,7 @@ class DeliveryPortImplTest {
     void shouldCreateDeliveryManuallyAfterPreviousOneWasCanceled() {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(canceledDelivery()));
 
-        final DeliverySnapshot created = deliveryPort.createDelivery(manual());
+        final DeliverySnapshot created = saved(deliveryPort.createDelivery(manual()));
 
         assertThat(created.status()).isEqualTo(DeliveryStatus.CREATED);
         verify(domainEventPublisher).publish(any(DeliveryCreated.class));
@@ -361,12 +362,12 @@ class DeliveryPortImplTest {
 
     @Test
     void shouldNotifyAttemptFailed() {
-        final DeliveryId deliveryId = stored(shipmentDelivery());
+        final Delivery delivery = shipmentDelivery();
 
-        final DeliverySnapshot changed = deliveryPort.notifyAttemptFailed(deliveryId,
-                DeliveryAttemptResult.RECIPIENT_UNAVAILABLE, null, BY_COURIER);
+        deliveryPort.notifyAttemptFailed(stored(delivery), DeliveryAttemptResult.RECIPIENT_UNAVAILABLE, null,
+                BY_COURIER);
 
-        assertThat(changed.steps()).hasSize(2);
+        assertThat(delivery.snapshot().steps()).hasSize(2);
         verify(deliveryRepository).createOrUpdate(any(Delivery.class));
         verify(domainEventPublisher).publish(any(DeliveryAttemptRecorded.class));
     }
@@ -417,6 +418,16 @@ class DeliveryPortImplTest {
         final ArgumentCaptor<Delivery> saved = ArgumentCaptor.forClass(Delivery.class);
         verify(deliveryRepository).createOrUpdate(saved.capture());
         return saved.getValue();
+    }
+
+    private DeliverySnapshot saved(final DeliveryId deliveryId) {
+        final ArgumentCaptor<Delivery> saved = ArgumentCaptor.forClass(Delivery.class);
+        verify(deliveryRepository, atLeastOnce()).createOrUpdate(saved.capture());
+        return saved.getAllValues().stream()
+                .filter(delivery -> delivery.deliveryId().equals(deliveryId))
+                .findFirst()
+                .orElseThrow()
+                .snapshot();
     }
 
     private DeliveryId stored(final Delivery delivery) {

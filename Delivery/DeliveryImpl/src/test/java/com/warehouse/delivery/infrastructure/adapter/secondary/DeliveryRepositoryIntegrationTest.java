@@ -579,10 +579,10 @@ class DeliveryRepositoryIntegrationTest {
     @Test
     void shouldStoreHistoryAndReadModelOfChangedDelivery() {
         final DeliveryId deliveryId = create(SHIPMENT);
-        inTransaction(() -> deliveryPort.assignCourier(deliveryId, COURIER));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.assignCourier(deliveryId, COURIER));
         transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyCollected(SHIPMENT, BY_COURIER, at(10)));
-        inTransaction(() -> deliveryPort.notifyAttemptFailed(deliveryId, DeliveryAttemptResult.REJECTED, null,
-                BY_COURIER));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyAttemptFailed(deliveryId,
+                DeliveryAttemptResult.REJECTED, null, BY_COURIER));
 
         final List<DeliveryHistoryEntry> history = inTransaction(() -> historyPort.findHistory(deliveryId));
         assertThat(history).extracting(DeliveryHistoryEntry::eventType).containsExactly(
@@ -659,8 +659,8 @@ class DeliveryRepositoryIntegrationTest {
     @Test
     void shouldApplyEveryFilterAndSortField() {
         final DeliveryId rejected = create(SHIPMENT);
-        inTransaction(() -> deliveryPort.notifyAttemptFailed(rejected, DeliveryAttemptResult.REJECTED, null,
-                BY_COURIER));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyAttemptFailed(rejected,
+                DeliveryAttemptResult.REJECTED, null, BY_COURIER));
         final DeliveryId accepted = create(PALLET);
         transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyAcceptedAtDepartment(PALLET,
                 DESTINATION, BY_DEPARTMENT, at(10)));
@@ -735,7 +735,7 @@ class DeliveryRepositoryIntegrationTest {
         final DeriveDeliveryCommand command = new DeriveDeliveryCommand(returned, SHIPMENT,
                 DeliveryDerivationType.RETURN, ORIGIN, false, USER_ID, at(10));
 
-        final DeliveryId later = inTransaction(() -> deliveryPort.createDerivedDelivery(command)).deliveryId();
+        final DeliveryId later = inTransaction(() -> deliveryPort.createDerivedDelivery(command));
         inTransaction(() -> deliveryPort.createDerivedDelivery(command));
 
         assertThat(latest(SHIPMENT).cancelReason()).isEqualTo(DeliveryCancelReason.RETURNED);
@@ -782,7 +782,7 @@ class DeliveryRepositoryIntegrationTest {
 
     private static DeliveryId create(final DeliveryTarget target) {
         return inTransaction(() -> deliveryPort.createDelivery(command(target, PickupMethod.COURIER,
-                DeliveryMethod.COURIER, false))).deliveryId();
+                DeliveryMethod.COURIER, false)));
     }
 
     private static void assertFound(final DeliveryReadFilter filter, final DeliveryId expected) {

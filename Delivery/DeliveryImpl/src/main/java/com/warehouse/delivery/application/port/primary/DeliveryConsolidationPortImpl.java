@@ -53,12 +53,12 @@ public class DeliveryConsolidationPortImpl implements DeliveryConsolidationPort 
     @Override
     @Transactional
     public void consolidate(final CreateDeliveryCommand command, final List<DeliveryTarget> consolidatedTargets) {
-        final DeliverySnapshot consolidating = startConsolidation(command);
+        final Delivery consolidating = startConsolidation(command);
         final List<Delivery> deliveries = findToConsolidate(consolidatedTargets, command.requestedAt());
         deliveries.forEach(delivery -> this.deliveryChangeService.change(delivery,
                 open -> open.notifyConsolidated(command.requestedAt()), DeliveryCanceled::new));
         if (!deliveries.isEmpty()) {
-            this.domainEventPublisher.publish(new DeliveriesConsolidated(consolidating,
+            this.domainEventPublisher.publish(new DeliveriesConsolidated(consolidating.snapshot(),
                     deliveries.stream().map(Delivery::deliveryId).toList(), Instant.now()));
         }
     }
@@ -84,20 +84,23 @@ public class DeliveryConsolidationPortImpl implements DeliveryConsolidationPort 
         resume(resumedTargets, departmentId, userId, requestedAt);
     }
 
-    private DeliverySnapshot startConsolidation(final CreateDeliveryCommand command) {
+    private Delivery startConsolidation(final CreateDeliveryCommand command) {
         return this.deliveryFinder.findLatest(command.target())
                 .filter(delivery -> delivery.isOpen() || delivery.hasHandled(command.requestedAt()))
                 .map(delivery -> updateConsolidation(delivery, command))
                 .orElseGet(() -> createConsolidation(command));
     }
 
-    private DeliverySnapshot updateConsolidation(final Delivery delivery, final CreateDeliveryCommand command) {
-        return this.deliveryChangeService.change(delivery, current -> current.notifyConsolidationStarted(
+    private Delivery updateConsolidation(final Delivery delivery, final CreateDeliveryCommand command) {
+        this.deliveryChangeService.change(delivery, current -> current.notifyConsolidationStarted(
                 command.origin(), command.destination(), command.requestedAt()), DeliveryModified::new);
+        return delivery;
     }
 
-    private DeliverySnapshot createConsolidation(final CreateDeliveryCommand command) {
-        return this.deliveryChangeService.save(this.deliveryFactory.create(command), DeliveryCreated::new);
+    private Delivery createConsolidation(final CreateDeliveryCommand command) {
+        final Delivery delivery = this.deliveryFactory.create(command);
+        this.deliveryChangeService.save(delivery, DeliveryCreated::new);
+        return delivery;
     }
 
     private List<Delivery> findToConsolidate(final List<DeliveryTarget> targets, final Instant requestedAt) {
@@ -126,10 +129,9 @@ public class DeliveryConsolidationPortImpl implements DeliveryConsolidationPort 
 
     private void resume(final Delivery consolidated, final DepartmentId departmentId, final UserId userId,
                         final Instant requestedAt) {
-        final DeliverySnapshot resumed = this.deliveryChangeService.save(
-                this.deliveryFactory.createResumed(consolidated, departmentId, userId, requestedAt),
-                DeliveryCreated::new);
-        this.domainEventPublisher.publish(new DeliveryResumed(resumed, consolidated.deliveryId(),
+        final Delivery resumed = this.deliveryFactory.createResumed(consolidated, departmentId, userId, requestedAt);
+        this.deliveryChangeService.save(resumed, DeliveryCreated::new);
+        this.domainEventPublisher.publish(new DeliveryResumed(resumed.snapshot(), consolidated.deliveryId(),
                 Instant.now()));
     }
 }

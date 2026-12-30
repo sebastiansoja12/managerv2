@@ -17,9 +17,9 @@ import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.exception.ProblemDetails;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
+import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.delivery.application.port.primary.DeliveryPort;
-import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.CreateDeliveryApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeriveDeliveryApiRequest;
@@ -64,7 +64,7 @@ public class DeliveryCreationController {
                         HttpStatus.CONFLICT.getReasonPhrase()));
     }
 
-    private ResponseEntity<DeliveryIdDto> created(final DeliverySnapshot delivery) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(new DeliveryIdDto(delivery.deliveryId().getId()));
+    private ResponseEntity<DeliveryIdDto> created(final DeliveryId deliveryId) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(new DeliveryIdDto(deliveryId.getId()));
     }
 }
