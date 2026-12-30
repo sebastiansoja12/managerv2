@@ -7,7 +7,7 @@ INSERT INTO shipment (shipment_id, first_name, last_name, sender_telephone, send
                       payment_state)
 VALUES (900000202, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'Katowice', 'Nadawcza 1', '40-001', 'PL',
         'Anna', 'Odbiorca', 'odbiorca@manager.local', '+48444555666', 'Katowice', 'Odbiorcza 2', '40-002', 'PL',
-        'UNDELIVERABLE', 'CHILD', 900000212, now() - interval '1 day', now(), false, 'MEDIUM',
+        'DELIVERY', 'CHILD', 900000212, now() - interval '1 day', now(), false, 'MEDIUM',
         'STANDARD', false, 25.00, 'PLN', 30.000, 20.000, 10.000, 'CM', 2.500, 'KG',
         '3b0f6d1e-6a2c-4f8e-9d5b-2e7a1c9f0202', 'E2E-RETURN-0202', 1, 'NOT_REQUIRED');
 
@@ -28,7 +28,7 @@ INSERT INTO shipment (shipment_id, first_name, last_name, sender_telephone, send
                       payment_state)
 VALUES (900000201, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'Katowice', 'Nadawcza 1', '40-001', 'PL',
         'Anna', 'Odbiorca', 'odbiorca@manager.local', '+48444555666', 'Katowice', 'Odbiorcza 2', '40-002', 'PL',
-        'UNDELIVERABLE', 'CHILD', 900000211, now() - interval '1 day', now(), false, 'MEDIUM',
+        'DELIVERY', 'CHILD', 900000211, now() - interval '1 day', now(), false, 'MEDIUM',
         'STANDARD', false, 25.00, 'PLN', 30.000, 20.000, 10.000, 'CM', 2.500, 'KG',
         '3b0f6d1e-6a2c-4f8e-9d5b-2e7a1c9f0201', 'E2E-RETURN-0201', 1, 'NOT_REQUIRED');
 

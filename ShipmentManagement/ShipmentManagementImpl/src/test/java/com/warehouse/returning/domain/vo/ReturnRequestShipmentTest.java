@@ -27,9 +27,9 @@ class ReturnRequestShipmentTest {
     }
 
     @Test
-    void shouldBeReturnableOnlyWhenDeliveredOrUndeliverable() {
+    void shouldBeReturnableOnlyWhenDelivered() {
         assertThat(shipment(ShipmentStatus.DELIVERY, "jan@x.pl").isReturnable()).isTrue();
-        assertThat(shipment(ShipmentStatus.UNDELIVERABLE, "jan@x.pl").isReturnable()).isTrue();
+        assertThat(shipment(ShipmentStatus.UNDELIVERABLE, "jan@x.pl").isReturnable()).isFalse();
         assertThat(shipment(ShipmentStatus.SENT, "jan@x.pl").isReturnable()).isFalse();
     }
 

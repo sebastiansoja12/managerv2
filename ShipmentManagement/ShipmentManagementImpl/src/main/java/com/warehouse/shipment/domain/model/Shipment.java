@@ -838,8 +838,7 @@ public class Shipment {
     }
 
     private void validateReturnRequest() {
-        if (this.shipmentStatus != ShipmentStatus.DELIVERY
-                && this.shipmentStatus != ShipmentStatus.UNDELIVERABLE) {
+        if (this.shipmentStatus != ShipmentStatus.DELIVERY) {
             throw new ShipmentModificationException("Cannot return shipment in current status");
         }
     }

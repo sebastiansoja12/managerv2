@@ -724,6 +724,31 @@ class ShipmentTest {
     }
 
     @Test
+    void shouldRejectReturnWhenShipmentIsUndeliverable() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentStatus(ShipmentStatus.UNDELIVERABLE).build();
+        final ShipmentId returnShipmentId = new ShipmentId(20L);
+        final TrackingNumber trackingNumber = new TrackingNumber("RETURN-DRAFT-TRACKING-NUMBER");
+        final ShipmentWorkflowSettings settings = ShipmentWorkflowSettings.defaults();
+        final ExternalId<UUID> externalId = ExternalId.randomUUID();
+
+        assertThrows(ShipmentModificationException.class, () -> shipment.notifyShipmentReturned(returnShipmentId));
+        assertThrows(ShipmentModificationException.class,
+                () -> shipment.prepareReturnShipmentDraft(returnShipmentId, trackingNumber, settings, externalId));
+
+        assertEquals(ShipmentStatus.UNDELIVERABLE, shipment.getShipmentStatus());
+        assertNull(shipment.getShipmentRelatedId());
+    }
+
+    @Test
+    void shouldReturnUndeliverableShipmentAfterIncident() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentStatus(ShipmentStatus.UNDELIVERABLE).build();
+
+        shipment.returnAfterIncident(new ShipmentId(20L));
+
+        assertEquals(ShipmentStatus.RETURN, shipment.getShipmentStatus());
+    }
+
+    @Test
     void shouldCancelShipmentReturn() {
         final Shipment shipment = shipment(null);
         shipment.markAsDelivered();
