@@ -66,6 +66,20 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
+    public void notifyCompletedManually(final DeliveryId deliveryId, final DeliveryStepContext context) {
+        this.deliveryChangeService.change(deliveryId,
+                delivery -> delivery.notifyCompletedManually(context, Instant.now()), DeliveryCompleted::new);
+    }
+
+    @Override
+    @Transactional
+    public void notifyCanceledManually(final DeliveryId deliveryId) {
+        this.deliveryChangeService.change(deliveryId,
+                delivery -> delivery.notifyCanceledManually(Instant.now()), DeliveryCanceled::new);
+    }
+
+    @Override
+    @Transactional
     public void assignCourier(final DeliveryId deliveryId, final DeliveryCarrier carrier) {
         this.deliveryChangeService.change(deliveryId,
                 delivery -> delivery.assignCourier(carrier), DeliveryModified::new);

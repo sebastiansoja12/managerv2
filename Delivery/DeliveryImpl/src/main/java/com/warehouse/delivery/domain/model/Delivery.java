@@ -171,6 +171,11 @@ public class Delivery {
         this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
     }
 
+    public void notifyCompletedManually(final DeliveryStepContext context, final Instant requestedAt) {
+        close(this.destination.location(), null, null, context);
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
+    }
+
     public void notifyDeliveredToDepartment(final DepartmentId departmentId, final DeliveryStepContext context,
                                             final Instant requestedAt) {
         if (hasHandled(requestedAt)) {
@@ -195,6 +200,12 @@ public class Delivery {
             throw new DeliveryModificationException(DeliveryFailure.CANCEL_REASON_REQUIRED.message());
         }
         cancel(reason);
+    }
+
+    public void notifyCanceledManually(final Instant requestedAt) {
+        if (this.status != DeliveryStatus.CANCELED) {
+            notifyCanceled(DeliveryCancelReason.MANUAL, requestedAt);
+        }
     }
 
     public void notifyDerived(final DeliveryDerivationType derivationType) {

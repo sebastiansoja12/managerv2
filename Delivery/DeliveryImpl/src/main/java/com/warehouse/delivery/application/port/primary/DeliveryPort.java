@@ -24,6 +24,10 @@ public interface DeliveryPort {
     void notifyAttemptFailed(final DeliveryId deliveryId, final DeliveryAttemptResult result,
                              final String comment, final DeliveryStepContext context);
 
+    void notifyCompletedManually(final DeliveryId deliveryId, final DeliveryStepContext context);
+
+    void notifyCanceledManually(final DeliveryId deliveryId);
+
     void assignCourier(final DeliveryId deliveryId, final DeliveryCarrier carrier);
 
     void unassignCourier(final DeliveryId deliveryId);

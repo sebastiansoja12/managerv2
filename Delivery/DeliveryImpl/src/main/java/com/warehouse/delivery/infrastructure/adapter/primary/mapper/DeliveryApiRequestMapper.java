@@ -1,11 +1,15 @@
 package com.warehouse.delivery.infrastructure.adapter.primary.mapper;
 
+import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.delivery.application.port.primary.command.DeliveryReadFilter;
 import com.warehouse.delivery.application.port.primary.command.DeliveryReadSort;
 import com.warehouse.delivery.application.port.primary.command.SearchDeliveriesCommand;
+import com.warehouse.delivery.domain.vo.DeliveryStepContext;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.AttachSignatureApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.SearchDeliveriesApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.SortDirection;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
@@ -77,6 +81,14 @@ public class DeliveryApiRequestMapper {
                         Boolean.TRUE.equals(request.missingDestination()), request.createdFrom(),
                         request.createdTo()),
                 new DeliveryReadSort(request.sort(), request.direction() == SortDirection.ASC));
+    }
+
+    public DeliveryStepContext stepContext(final UserId userId) {
+        return new DeliveryStepContext(userId, null, LocalDateTime.now());
+    }
+
+    public SignatureId map(final AttachSignatureApiRequest request) {
+        return new SignatureId(request.signatureId().value());
     }
 
     private DeliveryTarget map(final DeliveryTargetApiDto target) {

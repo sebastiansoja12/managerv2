@@ -422,6 +422,31 @@ class DeliveryTest {
     }
 
     @Test
+    void shouldIgnoreHandoverReportedBeforeManualCompletion() {
+        final Delivery delivery = signedDelivery();
+
+        delivery.notifyCompletedManually(BY_DEPARTMENT, at(5));
+        final DeliverySnapshot completed = delivery.snapshot();
+        delivery.notifySentOut(BY_COURIER, at(4));
+        delivery.notifyDelivered(new SignatureId(3L), null, BY_COURIER, at(6));
+
+        assertThat(completed.status()).isEqualTo(DeliveryStatus.CLOSED);
+        assertThat(delivery.snapshot()).isEqualTo(completed);
+        assertThatThrownBy(() -> delivery.notifyCompletedManually(BY_DEPARTMENT, at(7)))
+                .isInstanceOf(DeliveryModificationException.class);
+    }
+
+    @Test
+    void shouldKeepConsolidatedDeliveryWhenItIsCanceledManually() {
+        final Delivery delivery = shipmentDelivery();
+        delivery.notifyConsolidated(at(1));
+
+        delivery.notifyCanceledManually(at(2));
+
+        assertThat(delivery.isConsolidated()).isTrue();
+    }
+
+    @Test
     void shouldReassignCarrierOfStep() {
         final Delivery delivery = failedDelivery();
 

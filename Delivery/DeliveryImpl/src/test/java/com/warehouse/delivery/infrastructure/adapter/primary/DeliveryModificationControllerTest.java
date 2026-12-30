@@ -8,7 +8,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Clock;
@@ -24,16 +26,25 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
 import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.VehicleId;
+import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.delivery.application.port.primary.DeliveryPortImpl;
 import com.warehouse.delivery.application.port.secondary.DeliveryRelationRepository;
 import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
 import com.warehouse.delivery.application.service.DeliveryRelationService;
+import com.warehouse.delivery.domain.event.DeliveryAttemptRecorded;
+import com.warehouse.delivery.domain.event.DeliveryCanceled;
+import com.warehouse.delivery.domain.event.DeliveryCompleted;
 import com.warehouse.delivery.domain.event.DeliveryModified;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
@@ -42,6 +53,7 @@ import com.warehouse.delivery.domain.vo.DeliveryConditions;
 import com.warehouse.delivery.domain.vo.DeliveryDestination;
 import com.warehouse.delivery.domain.vo.DeliveryInstruction;
 import com.warehouse.delivery.domain.vo.DeliveryOrigin;
+import com.warehouse.delivery.domain.vo.DeliveryStepSnapshot;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiRequestMapper;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.exceptionhandler.ExceptionHandler;
@@ -66,7 +78,8 @@ class DeliveryModificationControllerTest {
                     new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), deliveryFinder,
                             new DeliveryChangeService(deliveryFinder, deliveryRepository, eventPublisher),
                             new DeliveryRelationService(mock(DeliveryRelationRepository.class))),
-                    new DeliveryApiRequestMapper()))
+                    new DeliveryApiRequestMapper(),
+                    () -> Optional.of(new TenantDetails(new TenantId(1L), USER_ID, ORIGIN))))
             .setControllerAdvice(new ExceptionHandler())
             .build();
 
@@ -211,6 +224,86 @@ class DeliveryModificationControllerTest {
         send(put(path(delivery, "plans")), PLAN.replace("Gate 2", "x".repeat(1001)), 400);
 
         verify(deliveryRepository, never()).createOrUpdate(any());
+    }
+
+    @Test
+    void shouldRegisterFailedAttemptByAssignedCourier() throws Exception {
+        final Delivery delivery = shipmentDelivery();
+        delivery.assignCourier(COURIER);
+        stored(delivery);
+
+        send(post(path(delivery, "attempts")), "{\"result\": \"REJECTED\", \"comment\": \"Refused\"}", 204);
+
+        final DeliveryStepSnapshot attempt = delivery.snapshot().steps().getLast();
+        assertThat(attempt.status()).isEqualTo(DeliveryStepStatus.ATTEMPT_FAILED);
+        assertThat(attempt.attemptResult()).isEqualTo(DeliveryAttemptResult.REJECTED);
+        assertThat(attempt.comment()).isEqualTo("Refused");
+        assertThat(attempt.userId()).isEqualTo(USER_ID);
+        assertThat(attempt.carrier()).isEqualTo(COURIER);
+        verify(eventPublisher).publish(any(DeliveryAttemptRecorded.class));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{\"result\": \"DELIVERED\"}"})
+    void shouldRejectAttemptWithoutFailureResult(final String body) throws Exception {
+        final Delivery delivery = stored(shipmentDelivery());
+
+        send(post(path(delivery, "attempts")), body, 400);
+
+        verify(deliveryRepository, never()).createOrUpdate(any());
+    }
+
+    @Test
+    void shouldCompleteDelivery() throws Exception {
+        final Delivery delivery = stored(failedDelivery());
+
+        mockMvc.perform(post(path(delivery, "completions"))).andExpect(status().isNoContent());
+
+        assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CLOSED);
+        assertThat(delivery.snapshot().closedAt()).isNotNull();
+        assertThat(delivery.snapshot().steps().getLast().status()).isEqualTo(DeliveryStepStatus.DELIVERED);
+        assertThat(delivery.snapshot().steps().getLast().userId()).isEqualTo(USER_ID);
+        verify(eventPublisher).publish(any(DeliveryCompleted.class));
+    }
+
+    @Test
+    void shouldCancelDeliveryManually() throws Exception {
+        final Delivery delivery = stored(failedDelivery());
+
+        mockMvc.perform(post(path(delivery, "cancellations"))).andExpect(status().isNoContent());
+
+        assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CANCELED);
+        assertThat(delivery.snapshot().cancelReason()).isEqualTo(DeliveryCancelReason.MANUAL);
+        verify(eventPublisher).publish(any(DeliveryCanceled.class));
+    }
+
+    @Test
+    void shouldKeepReasonWhenCanceledDeliveryIsCanceledAgain() throws Exception {
+        final Delivery delivery = stored(canceledDelivery());
+
+        mockMvc.perform(post(path(delivery, "cancellations"))).andExpect(status().isNoContent());
+
+        assertThat(delivery.snapshot().cancelReason()).isEqualTo(DeliveryCancelReason.REROUTED);
+        verify(deliveryRepository, never()).createOrUpdate(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"attempts", "completions", "cancellations"})
+    void shouldRefuseToFinishClosedDeliveryAgain(final String part) throws Exception {
+        final Delivery delivery = stored(closedDelivery());
+
+        mockMvc.perform(post(path(delivery, part)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"result\": \"REJECTED\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+
+        verify(deliveryRepository, never()).createOrUpdate(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"attempts", "completions", "cancellations"})
+    void shouldAnswerNotFoundWhenUnknownDeliveryIsFinished(final String part) throws Exception {
+        send(post("/v2/deliveries/unknown/" + part), "{\"result\": \"REJECTED\"}", 404);
     }
 
     private Delivery stored(final Delivery delivery) {
