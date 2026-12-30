@@ -84,9 +84,10 @@ class DeliveryCreationControllerTest {
     @ParameterizedTest
     @CsvSource({"SHIPMENT, 10", "PALLET, PAL-1"})
     void shouldCreateDeliveryOfAnyTarget(final DeliveryTargetType type, final String id) throws Exception {
-        send("/v2/deliveries", CREATE.formatted(type, id), 201);
+        final String response = send("/v2/deliveries", CREATE.formatted(type, id), 201);
 
         final DeliverySnapshot delivery = saved();
+        assertThat(response).isEqualTo("{\"value\":\"" + delivery.deliveryId().getId() + "\"}");
         assertThat(delivery.target()).isEqualTo(new DeliveryTarget(type, id));
         assertThat(delivery.origin()).isEqualTo(new DeliveryOrigin(ORIGIN, PickupMethod.DEPARTMENT, null));
         assertThat(delivery.destination())
@@ -174,8 +175,8 @@ class DeliveryCreationControllerTest {
         return delivery.getValue().snapshot();
     }
 
-    private void send(final String path, final String body, final int expectedStatus) throws Exception {
-        mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().is(expectedStatus));
+    private String send(final String path, final String body, final int expectedStatus) throws Exception {
+        return mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().is(expectedStatus)).andReturn().getResponse().getContentAsString();
     }
 }

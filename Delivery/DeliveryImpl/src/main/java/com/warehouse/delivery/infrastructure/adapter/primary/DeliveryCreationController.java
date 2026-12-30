@@ -20,7 +20,9 @@ import com.warehouse.commonassets.exception.ProblemDetails;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.delivery.application.port.primary.DeliveryPort;
+import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.CreateDeliveryApiRequest;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeriveDeliveryApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiRequestMapper;
 
@@ -43,14 +45,16 @@ public class DeliveryCreationController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void createDelivery(@Valid @RequestBody final CreateDeliveryApiRequest request) {
-        this.deliveryPort.createDelivery(this.mapper.map(request, this.tenantContextProvider.currentUserId()));
+    public DeliveryIdDto createDelivery(@Valid @RequestBody final CreateDeliveryApiRequest request) {
+        return map(this.deliveryPort.createDelivery(
+                this.mapper.map(request, this.tenantContextProvider.currentUserId())));
     }
 
     @PostMapping("/derived")
     @ResponseStatus(HttpStatus.CREATED)
-    public void createDerivedDelivery(@Valid @RequestBody final DeriveDeliveryApiRequest request) {
-        this.deliveryPort.createDerivedDelivery(this.mapper.map(request, this.tenantContextProvider.currentUserId()));
+    public DeliveryIdDto createDerivedDelivery(@Valid @RequestBody final DeriveDeliveryApiRequest request) {
+        return map(this.deliveryPort.createDerivedDelivery(
+                this.mapper.map(request, this.tenantContextProvider.currentUserId())));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -61,5 +65,9 @@ public class DeliveryCreationController {
         return ResponseEntity.status(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(ProblemDetails.fromException(problem, request.getRequestURI(),
                         HttpStatus.CONFLICT.getReasonPhrase()));
+    }
+
+    private DeliveryIdDto map(final DeliverySnapshot delivery) {
+        return new DeliveryIdDto(delivery.deliveryId().getId());
     }
 }
