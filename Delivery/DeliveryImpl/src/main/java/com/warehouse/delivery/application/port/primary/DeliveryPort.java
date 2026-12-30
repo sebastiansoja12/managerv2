@@ -3,6 +3,7 @@ package com.warehouse.delivery.application.port.primary;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.identificator.DeliveryId;
+import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -30,15 +31,15 @@ public interface DeliveryPort {
     void changePlan(final DeliveryId deliveryId, final DeliveryOrigin origin,
                     final DeliveryDestination destination, final DeliveryConditions conditions);
 
-    void correctAttemptResult(final DeliveryId deliveryId, final int stepNumber,
+    void correctAttemptResult(final DeliveryId deliveryId, final DeliveryStepId stepId,
                               final DeliveryAttemptResult result);
 
-    void changeStepComment(final DeliveryId deliveryId, final int stepNumber, final String comment);
+    void changeStepComment(final DeliveryId deliveryId, final DeliveryStepId stepId, final String comment);
 
-    void attachSignature(final DeliveryId deliveryId, final int stepNumber,
+    void attachSignature(final DeliveryId deliveryId, final DeliveryStepId stepId,
                          final SignatureId signatureId);
 
-    void reassignStepCarrier(final DeliveryId deliveryId, final int stepNumber,
+    void reassignStepCarrier(final DeliveryId deliveryId, final DeliveryStepId stepId,
                              final DeliveryCarrier carrier);
 
     DeliverySnapshot findDelivery(final DeliveryId deliveryId);

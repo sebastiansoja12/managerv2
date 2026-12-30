@@ -151,6 +151,7 @@ class DeliveryReadControllerTest {
                 .andExpect(jsonPath("$.destination.departmentId.value").value(2))
                 .andExpect(jsonPath("$.conditions.signatureRequired").value(false))
                 .andExpect(jsonPath("$.steps.length()").value(2))
+                .andExpect(jsonPath("$.steps[0].id.value").value(stepId(delivery, 1).value().toString()))
                 .andExpect(jsonPath("$.steps[0].status").value("CREATED"))
                 .andExpect(jsonPath("$.steps[0].location.type").value("SENDER"))
                 .andExpect(jsonPath("$.steps[0].userId.value").value(5))

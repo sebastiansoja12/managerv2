@@ -4,6 +4,7 @@ import java.time.Instant;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.identificator.DeliveryId;
+import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -87,34 +88,34 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
-    public void correctAttemptResult(final DeliveryId deliveryId, final int stepNumber,
+    public void correctAttemptResult(final DeliveryId deliveryId, final DeliveryStepId stepId,
                                      final DeliveryAttemptResult result) {
         this.deliveryChangeService.change(deliveryId,
-                delivery -> delivery.correctAttemptResult(stepNumber, result), DeliveryModified::new);
+                delivery -> delivery.correctAttemptResult(stepId, result), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public void changeStepComment(final DeliveryId deliveryId, final int stepNumber,
+    public void changeStepComment(final DeliveryId deliveryId, final DeliveryStepId stepId,
                                   final String comment) {
         this.deliveryChangeService.change(deliveryId,
-                delivery -> delivery.changeStepComment(stepNumber, comment), DeliveryModified::new);
+                delivery -> delivery.changeStepComment(stepId, comment), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public void attachSignature(final DeliveryId deliveryId, final int stepNumber,
+    public void attachSignature(final DeliveryId deliveryId, final DeliveryStepId stepId,
                                 final SignatureId signatureId) {
         this.deliveryChangeService.change(deliveryId,
-                delivery -> delivery.attachSignature(stepNumber, signatureId), DeliveryModified::new);
+                delivery -> delivery.attachSignature(stepId, signatureId), DeliveryModified::new);
     }
 
     @Override
     @Transactional
-    public void reassignStepCarrier(final DeliveryId deliveryId, final int stepNumber,
+    public void reassignStepCarrier(final DeliveryId deliveryId, final DeliveryStepId stepId,
                                     final DeliveryCarrier carrier) {
         this.deliveryChangeService.change(deliveryId,
-                delivery -> delivery.reassignStepCarrier(stepNumber, carrier), DeliveryModified::new);
+                delivery -> delivery.reassignStepCarrier(stepId, carrier), DeliveryModified::new);
     }
 
     @Override

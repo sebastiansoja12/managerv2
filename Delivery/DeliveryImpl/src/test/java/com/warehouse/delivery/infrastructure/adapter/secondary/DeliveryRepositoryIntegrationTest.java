@@ -216,7 +216,7 @@ class DeliveryRepositoryIntegrationTest {
         save(delivery);
         delivery.notifySentOut(BY_COURIER, at(3));
         delivery.notifyAttemptFailed(DeliveryAttemptResult.RECIPIENT_UNAVAILABLE, "Closed", BY_COURIER);
-        delivery.correctAttemptResult(5, DeliveryAttemptResult.REJECTED);
+        delivery.correctAttemptResult(stepId(delivery, 5), DeliveryAttemptResult.REJECTED);
         delivery.notifyDelivered(new SignatureId(3L), new HandoverReceipt(HandoverPlace.values()[0], "Anna", "Note"),
                 BY_COURIER, at(4));
         save(delivery);

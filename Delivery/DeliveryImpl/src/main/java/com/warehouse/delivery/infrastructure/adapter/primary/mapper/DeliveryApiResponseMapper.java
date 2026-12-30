@@ -26,6 +26,7 @@ import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryLocatio
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryOriginApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryPageApiResponse;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryStepApiDto;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryStepIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryTargetApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DepartmentIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.HandoverReceiptApiDto;
@@ -63,9 +64,9 @@ public class DeliveryApiResponseMapper {
     }
 
     private DeliveryStepApiDto map(final DeliveryStepSnapshot step) {
-        return new DeliveryStepApiDto(step.stepNumber(), step.status(), map(step.location()), step.attemptResult(),
-                step.occurredAt(), map(step.userId()), map(step.carrier()), step.comment(), map(step.signatureId()),
-                map(step.handoverReceipt()));
+        return new DeliveryStepApiDto(new DeliveryStepIdDto(step.id().value()), step.stepNumber(), step.status(),
+                map(step.location()), step.attemptResult(), step.occurredAt(), map(step.userId()),
+                map(step.carrier()), step.comment(), map(step.signatureId()), map(step.handoverReceipt()));
     }
 
     private DeliveryTargetApiDto map(final DeliveryTarget target) {

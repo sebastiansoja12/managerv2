@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
+import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.PickupPointId;
@@ -93,6 +94,10 @@ public final class DeliveryFixture {
                 new DeliveryOrigin(ORIGIN, pickupMethod, sentFromPoint ? PICKUP_POINT : null),
                 new DeliveryDestination(DESTINATION, method, deliveredToPoint ? PICKUP_POINT : null),
                 null, new DeliveryConditions(signatureRequired, null, null), USER_ID, requestedAt);
+    }
+
+    public static DeliveryStepId stepId(final Delivery delivery, final int stepNumber) {
+        return delivery.snapshot().steps().get(stepNumber - 1).id();
     }
 
     public static Delivery failedDelivery() {

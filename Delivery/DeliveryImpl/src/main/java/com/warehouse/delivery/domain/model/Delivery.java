@@ -4,6 +4,7 @@ import com.warehouse.delivery.domain.vo.DeliveryRequestTimes;
 import java.time.Instant;
 import com.warehouse.commonassets.enumeration.delivery.*;
 import com.warehouse.commonassets.identificator.DeliveryId;
+import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.delivery.domain.enumeration.DeliveryFailure;
@@ -285,22 +286,22 @@ public class Delivery {
         this.destination = this.destination.withDepartment(destinationDepartmentId);
     }
 
-    public void correctAttemptResult(final int stepNumber, final DeliveryAttemptResult result) {
+    public void correctAttemptResult(final DeliveryStepId stepId, final DeliveryAttemptResult result) {
         ensureActive();
-        step(stepNumber).correctAttemptResult(result);
+        step(stepId).correctAttemptResult(result);
     }
 
-    public void reassignStepCarrier(final int stepNumber, final DeliveryCarrier newCarrier) {
+    public void reassignStepCarrier(final DeliveryStepId stepId, final DeliveryCarrier newCarrier) {
         ensureActive();
-        step(stepNumber).reassignCarrier(newCarrier);
+        step(stepId).reassignCarrier(newCarrier);
     }
 
-    public void changeStepComment(final int stepNumber, final String comment) {
-        step(stepNumber).changeComment(comment);
+    public void changeStepComment(final DeliveryStepId stepId, final String comment) {
+        step(stepId).changeComment(comment);
     }
 
-    public void attachSignature(final int stepNumber, final SignatureId signatureId) {
-        step(stepNumber).attachSignature(signatureId);
+    public void attachSignature(final DeliveryStepId stepId, final SignatureId signatureId) {
+        step(stepId).attachSignature(signatureId);
     }
 
     public void ensureRecipientSignature(final boolean recipientSigned) {
@@ -373,11 +374,11 @@ public class Delivery {
                 : new DeliveryStepContext(context.userId(), this.carrier, context.occurredAt());
     }
 
-    private DeliveryStep step(final int stepNumber) {
+    private DeliveryStep step(final DeliveryStepId stepId) {
         return this.steps.stream()
-                .filter(step -> step.hasNumber(stepNumber))
+                .filter(step -> step.hasId(stepId))
                 .findFirst()
-                .orElseThrow(() -> new DeliveryStepNotFoundException("Delivery step " + stepNumber
+                .orElseThrow(() -> new DeliveryStepNotFoundException("Delivery step " + stepId.value()
                         + " was not found in delivery " + this.deliveryId.getId()));
     }
 
