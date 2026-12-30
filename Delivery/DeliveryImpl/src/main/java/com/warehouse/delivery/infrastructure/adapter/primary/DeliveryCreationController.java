@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouse.auth.AccessUserControl;
@@ -44,16 +43,14 @@ public class DeliveryCreationController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public DeliveryIdDto createDelivery(@Valid @RequestBody final CreateDeliveryApiRequest request) {
-        return map(this.deliveryPort.createDelivery(
+    public ResponseEntity<DeliveryIdDto> createDelivery(@Valid @RequestBody final CreateDeliveryApiRequest request) {
+        return created(this.deliveryPort.createDelivery(
                 this.mapper.map(request, this.tenantContextProvider.currentUserId())));
     }
 
     @PostMapping("/derived")
-    @ResponseStatus(HttpStatus.CREATED)
-    public DeliveryIdDto createDerivedDelivery(@Valid @RequestBody final DeriveDeliveryApiRequest request) {
-        return map(this.deliveryPort.createDerivedDelivery(
+    public ResponseEntity<DeliveryIdDto> createDerivedDelivery(@Valid @RequestBody final DeriveDeliveryApiRequest request) {
+        return created(this.deliveryPort.createDerivedDelivery(
                 this.mapper.map(request, this.tenantContextProvider.currentUserId())));
     }
 
@@ -67,7 +64,7 @@ public class DeliveryCreationController {
                         HttpStatus.CONFLICT.getReasonPhrase()));
     }
 
-    private DeliveryIdDto map(final DeliverySnapshot delivery) {
-        return new DeliveryIdDto(delivery.deliveryId().getId());
+    private ResponseEntity<DeliveryIdDto> created(final DeliverySnapshot delivery) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(new DeliveryIdDto(delivery.deliveryId().getId()));
     }
 }

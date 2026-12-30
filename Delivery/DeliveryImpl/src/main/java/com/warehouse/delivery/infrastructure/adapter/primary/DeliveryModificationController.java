@@ -2,13 +2,12 @@ package com.warehouse.delivery.infrastructure.adapter.primary;
 
 import jakarta.validation.Valid;
 
-import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouse.auth.AccessUserControl;
@@ -32,23 +31,23 @@ public class DeliveryModificationController {
     }
 
     @PutMapping("/carriers")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void assignCourier(@PathVariable final String deliveryId,
-                              @Valid @RequestBody final AssignCourierApiRequest request) {
+    public ResponseEntity<Void> assignCourier(@PathVariable final String deliveryId,
+                                              @Valid @RequestBody final AssignCourierApiRequest request) {
         this.deliveryPort.assignCourier(new DeliveryId(deliveryId), this.mapper.map(request));
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/carriers")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void unassignCourier(@PathVariable final String deliveryId) {
+    public ResponseEntity<Void> unassignCourier(@PathVariable final String deliveryId) {
         this.deliveryPort.unassignCourier(new DeliveryId(deliveryId));
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/plans")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changePlan(@PathVariable final String deliveryId,
-                           @Valid @RequestBody final ChangeDeliveryPlanApiRequest request) {
+    public ResponseEntity<Void> changePlan(@PathVariable final String deliveryId,
+                                           @Valid @RequestBody final ChangeDeliveryPlanApiRequest request) {
         this.deliveryPort.changePlan(new DeliveryId(deliveryId), this.mapper.map(request.origin()),
                 this.mapper.map(request.destination()), this.mapper.map(request.conditions()));
+        return ResponseEntity.noContent().build();
     }
 }

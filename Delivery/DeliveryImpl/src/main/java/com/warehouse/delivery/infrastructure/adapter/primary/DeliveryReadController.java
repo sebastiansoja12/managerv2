@@ -10,6 +10,7 @@ import com.warehouse.delivery.infrastructure.adapter.primary.api.SearchDeliverie
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiRequestMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiResponseMapper;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,12 +38,15 @@ public class DeliveryReadController {
     }
 
     @GetMapping("/query")
-    public DeliveryPageApiResponse searchDeliveries(@Valid @ModelAttribute final SearchDeliveriesApiRequest request) {
-        return this.responseMapper.map(this.deliveryReadModelPort.search(this.requestMapper.map(request)));
+    public ResponseEntity<DeliveryPageApiResponse> searchDeliveries(
+            @Valid @ModelAttribute final SearchDeliveriesApiRequest request) {
+        return ResponseEntity.ok(this.responseMapper.map(
+                this.deliveryReadModelPort.search(this.requestMapper.map(request))));
     }
 
     @GetMapping("/{deliveryId}")
-    public DeliveryDetailsApiResponse getDelivery(@PathVariable final String deliveryId) {
-        return this.responseMapper.map(this.deliveryPort.findDelivery(new DeliveryId(deliveryId)));
+    public ResponseEntity<DeliveryDetailsApiResponse> getDelivery(@PathVariable final String deliveryId) {
+        return ResponseEntity.ok(this.responseMapper.map(
+                this.deliveryPort.findDelivery(new DeliveryId(deliveryId))));
     }
 }
