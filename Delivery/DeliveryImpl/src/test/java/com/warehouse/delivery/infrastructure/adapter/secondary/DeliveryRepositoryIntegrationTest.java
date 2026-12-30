@@ -2,6 +2,10 @@ package com.warehouse.delivery.infrastructure.adapter.secondary;
 
 import static org.mockito.Mockito.doThrow;
 import org.assertj.core.groups.Tuple;
+import com.warehouse.delivery.application.port.primary.DeliverySignaturePort;
+import com.warehouse.delivery.application.port.primary.DeliverySignaturePortImpl;
+import com.warehouse.delivery.domain.model.Signature;
+import com.warehouse.delivery.infrastructure.adapter.secondary.entity.SignatureEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryRelationEntityMapper;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryRelationEntity;
 import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
@@ -73,6 +77,7 @@ import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.util.List;
@@ -90,6 +95,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.mockito.AdditionalAnswers;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.jpa.repository.support.JpaRepositoryFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.jpa.JpaTransactionManager;
@@ -140,6 +146,7 @@ class DeliveryRepositoryIntegrationTest {
     private static DeliveryRepository deliveryRepository;
     private static DeliveryHistoryPort historyPort;
     private static DeliveryReadModelPort readModelPort;
+    private static DeliverySignaturePort signaturePort;
     private static DeliveryHistoryEventListener historyListener;
     private static DeliveryChangedIntegrationEvent publishedEvent;
     private static DeliveryPort deliveryPort;
@@ -160,7 +167,8 @@ class DeliveryRepositoryIntegrationTest {
         entityManagerFactoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         entityManagerFactoryBean.setManagedTypes(PersistenceManagedTypes.of(DeliveryEntity.class.getName(),
                 DeliveryStepEntity.class.getName(), DeliveryRelationEntity.class.getName(),
-                DeliveryHistoryEntity.class.getName(), DeliveryReadEntity.class.getName()));
+                DeliveryHistoryEntity.class.getName(), DeliveryReadEntity.class.getName(),
+                SignatureEntity.class.getName()));
         entityManagerFactoryBean.afterPropertiesSet();
         final EntityManagerFactory entityManagerFactory = entityManagerFactoryBean.getObject();
         final TenantContextProvider tenantContextProvider =
@@ -172,7 +180,8 @@ class DeliveryRepositoryIntegrationTest {
                 new DeliveryEntityMapper());
         deliveryRelationService = new DeliveryRelationService(new DeliveryRelationRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryRelationEntityMapper()));
-        historyPort = new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(
+        final DeliveryFinder deliveryFinder = new DeliveryFinder(deliveryRepository);
+        historyPort = new DeliveryHistoryPortImpl(deliveryFinder, new DeliveryHistoryRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryHistoryEntityMapper()));
         readModelPort = new DeliveryReadModelPortImpl(deliveryRepository, new DeliveryReadModelRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryReadModelMapper()),
@@ -182,7 +191,8 @@ class DeliveryRepositoryIntegrationTest {
                 new DeliveryReadModelEventMapper());
         final DeliveryIntegrationEventTranslator translator = new DeliveryIntegrationEventTranslator(
                 new DeliveryEventDataMapper());
-        final DeliveryFinder deliveryFinder = new DeliveryFinder(deliveryRepository);
+        signaturePort = new DeliverySignaturePortImpl(deliveryFinder, new SignatureRepositoryImpl(
+                new JpaRepositoryFactory(entityManager).getRepository(DeliverySignatureReadRepository.class)));
         deliveryPort = new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), deliveryFinder,
                 new DeliveryChangeService(deliveryFinder, deliveryRepository,
                         event -> {
@@ -204,6 +214,24 @@ class DeliveryRepositoryIntegrationTest {
         jdbcTemplate.update("DELETE FROM deliveries_history");
         jdbcTemplate.update("DELETE FROM deliveries_rd");
         jdbcTemplate.update("DELETE FROM deliveries");
+    }
+
+    @Test
+    void shouldReadRecipientSignatureOfHandedOverDelivery() {
+        final Delivery delivery = shipmentDelivery();
+        delivery.notifyDelivered(new SignatureId(77L), null, BY_COURIER, at(1));
+        save(delivery);
+        jdbcTemplate.update("DELETE FROM signature");
+        jdbcTemplate.update("""
+                INSERT INTO signature (signature_id, signer_name, signed_at, signature_method, signature)
+                VALUES (77, 'Anna', now(), 'HANDWRITTEN', 'drawing'::bytea)
+                """);
+
+        final Signature signature = inTransaction(() -> signaturePort.findSignature(delivery.deliveryId()))
+                .orElseThrow();
+
+        assertThat(signature.getSignerName()).isEqualTo("Anna");
+        assertThat(new String(signature.getSignature(), StandardCharsets.UTF_8)).isEqualTo("drawing");
     }
 
     @Test

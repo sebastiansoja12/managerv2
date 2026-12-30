@@ -126,6 +126,12 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional(readOnly = true)
+    public DeliverySnapshot findLatestDelivery(final DeliveryTarget target) {
+        return this.deliveryFinder.getLatest(target).snapshot();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<DeliveryRelation> findRelations(final DeliveryId deliveryId) {
         return this.deliveryRelationService.find(this.deliveryFinder.get(deliveryId).deliveryId());
     }

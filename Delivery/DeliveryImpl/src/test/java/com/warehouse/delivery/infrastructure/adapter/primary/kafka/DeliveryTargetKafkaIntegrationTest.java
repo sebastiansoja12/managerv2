@@ -94,6 +94,7 @@ import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryStepSnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
 import com.warehouse.delivery.domain.vo.HandoverReceipt;
+import com.warehouse.delivery.infrastructure.adapter.secondary.DeliverySignatureReadRepository;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.eventoutbox.configuration.EventOutboxConfiguration;
@@ -449,7 +450,8 @@ class DeliveryTargetKafkaIntegrationTest {
 
     @SpringBootConfiguration
     @EntityScan(basePackageClasses = {DeliveryEntity.class, OutboxEventEntity.class})
-    @EnableJpaRepositories(basePackageClasses = OutboxEventJpaRepository.class)
+    @EnableJpaRepositories(basePackageClasses = {OutboxEventJpaRepository.class,
+            DeliverySignatureReadRepository.class})
     @ImportAutoConfiguration({DataSourceAutoConfiguration.class, JdbcTemplateAutoConfiguration.class,
             HibernateJpaAutoConfiguration.class, DataJpaRepositoriesAutoConfiguration.class,
             TransactionAutoConfiguration.class, JacksonAutoConfiguration.class, KafkaAutoConfiguration.class})

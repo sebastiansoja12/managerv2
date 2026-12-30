@@ -1,16 +1,22 @@
 package com.warehouse.delivery.infrastructure.adapter.primary.mapper;
 
+import java.nio.charset.StandardCharsets;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.VehicleId;
+import com.warehouse.delivery.application.port.primary.result.DeliveryHistoryEntry;
 import com.warehouse.delivery.application.port.primary.result.DeliveryReadItem;
 import com.warehouse.delivery.application.port.primary.result.DeliveryReadPage;
+import com.warehouse.delivery.domain.model.Signature;
 import com.warehouse.delivery.domain.vo.DeliveryCarrier;
 import com.warehouse.delivery.domain.vo.DeliveryCollection;
 import com.warehouse.delivery.domain.vo.DeliveryConditions;
+import com.warehouse.delivery.domain.vo.DeliveryDestination;
 import com.warehouse.delivery.domain.vo.DeliveryLocation;
+import com.warehouse.delivery.domain.vo.DeliveryOrigin;
+import com.warehouse.delivery.domain.vo.DeliveryRelation;
 import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryStepSnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
@@ -20,17 +26,20 @@ import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryCollect
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryConditionsApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryDestinationApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryDetailsApiResponse;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryHistoryEntryApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryListItemApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryLocationApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryOriginApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryPageApiResponse;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryRelationApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryStepApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryStepIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryTargetApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DepartmentIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.HandoverReceiptApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.PickupPointIdDto;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.SignatureApiResponse;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.SignatureIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.SupplierIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.UserIdDto;
@@ -46,13 +55,37 @@ public class DeliveryApiResponseMapper {
     public DeliveryDetailsApiResponse map(final DeliverySnapshot delivery) {
         return new DeliveryDetailsApiResponse(new DeliveryIdDto(delivery.deliveryId().getId()), map(delivery.target()),
                 delivery.status(), delivery.cancelReason(),
-                new DeliveryOriginApiDto(map(delivery.origin().departmentId()), delivery.origin().method(),
-                        map(delivery.origin().pickupPointId())),
-                new DeliveryDestinationApiDto(map(delivery.destination().departmentId()),
-                        delivery.destination().method(), map(delivery.destination().pickupPointId())),
-                map(delivery.carrier()), map(delivery.collectedBy()), map(delivery.currentDepartmentId()),
-                delivery.acceptedAt(), map(delivery.conditions()), delivery.createdAt(), delivery.closedAt(),
+                map(delivery.origin()), map(delivery.destination()), map(delivery.carrier()),
+                map(delivery.collectedBy()), map(delivery.currentDepartmentId()), delivery.acceptedAt(),
+                map(delivery.conditions()), delivery.createdAt(), delivery.closedAt(),
                 delivery.steps().stream().map(this::map).toList());
+    }
+
+    public DeliveryHistoryEntryApiDto map(final DeliveryHistoryEntry entry) {
+        return new DeliveryHistoryEntryApiDto(entry.eventType(), entry.occurredAt(), map(entry.userId()),
+                entry.status(), entry.lastStepStatus(), entry.attemptResult(), map(entry.origin()),
+                map(entry.destination()), map(entry.carrier()), map(entry.collectedBy()), map(entry.conditions()),
+                entry.stepCount());
+    }
+
+    public DeliveryRelationApiDto map(final DeliveryRelation relation) {
+        return new DeliveryRelationApiDto(new DeliveryIdDto(relation.earlierDeliveryId().getId()),
+                new DeliveryIdDto(relation.laterDeliveryId().getId()), relation.type(), relation.createdAt());
+    }
+
+    public SignatureApiResponse map(final Signature signature) {
+        return new SignatureApiResponse(map(signature.getSignatureId()), signature.getSignerName(),
+                signature.getSignedAt(), signature.getSignatureMethod(), signature.getDocumentReference(),
+                new String(signature.getSignature(), StandardCharsets.UTF_8));
+    }
+
+    private DeliveryOriginApiDto map(final DeliveryOrigin origin) {
+        return new DeliveryOriginApiDto(map(origin.departmentId()), origin.method(), map(origin.pickupPointId()));
+    }
+
+    private DeliveryDestinationApiDto map(final DeliveryDestination destination) {
+        return new DeliveryDestinationApiDto(map(destination.departmentId()), destination.method(),
+                map(destination.pickupPointId()));
     }
 
     private DeliveryListItemApiDto map(final DeliveryReadItem item) {

@@ -44,6 +44,8 @@ public interface DeliveryPort {
 
     DeliverySnapshot findDelivery(final DeliveryId deliveryId);
 
+    DeliverySnapshot findLatestDelivery(final DeliveryTarget target);
+
     List<DeliveryRelation> findRelations(final DeliveryId deliveryId);
 
     Optional<DeliverySnapshot> findActiveDelivery(final DeliveryTarget target);

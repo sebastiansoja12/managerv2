@@ -1,6 +1,12 @@
 package com.warehouse.delivery.infrastructure.adapter.primary;
 
+import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.delivery.application.port.primary.DeliveryHistoryPortImpl;
+import com.warehouse.delivery.application.port.primary.DeliverySignaturePortImpl;
+import com.warehouse.delivery.application.port.primary.result.DeliveryHistoryEntry;
+import com.warehouse.delivery.application.port.secondary.DeliveryHistoryRepository;
 import com.warehouse.delivery.application.port.secondary.DeliveryRelationRepository;
+import com.warehouse.delivery.application.port.secondary.SignatureRepository;
 import com.warehouse.delivery.application.service.DeliveryRelationService;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -14,6 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -48,8 +55,14 @@ import com.warehouse.delivery.application.port.secondary.DeliveryReadModelReposi
 import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
+import com.warehouse.delivery.domain.enumeration.DeliveryHistoryEventType;
+import com.warehouse.delivery.domain.enumeration.DeliveryRelationType;
+import com.warehouse.delivery.domain.enumeration.SignatureMethod;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
+import com.warehouse.delivery.domain.model.Signature;
+import com.warehouse.delivery.domain.vo.DeliveryRelation;
+import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiRequestMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiResponseMapper;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
@@ -59,14 +72,19 @@ class DeliveryReadControllerTest {
 
     private final DeliveryRepository deliveryRepository = mock(DeliveryRepository.class);
     private final DeliveryReadModelRepository readModelRepository = mock(DeliveryReadModelRepository.class);
+    private final DeliveryHistoryRepository historyRepository = mock(DeliveryHistoryRepository.class);
+    private final DeliveryRelationRepository relationRepository = mock(DeliveryRelationRepository.class);
+    private final SignatureRepository signatureRepository = mock(SignatureRepository.class);
     private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);
     private final DeliveryFinder deliveryFinder = new DeliveryFinder(deliveryRepository);
     private final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new DeliveryReadController(
                     new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), deliveryFinder,
                             new DeliveryChangeService(deliveryFinder, deliveryRepository, domainEventPublisher),
-                            new DeliveryRelationService(mock(DeliveryRelationRepository.class))),
+                            new DeliveryRelationService(relationRepository)),
                     new DeliveryReadModelPortImpl(deliveryRepository, readModelRepository, domainEventPublisher,
                             Clock.systemUTC()),
+                    new DeliveryHistoryPortImpl(deliveryFinder, historyRepository),
+                    new DeliverySignaturePortImpl(deliveryFinder, signatureRepository),
                     new DeliveryApiRequestMapper(), new DeliveryApiResponseMapper()))
             .setControllerAdvice(new ExceptionHandler())
             .build();
@@ -180,6 +198,102 @@ class DeliveryReadControllerTest {
     @Test
     void shouldAnswerNotFoundWhenDeliveryDoesNotExist() throws Exception {
         mockMvc.perform(get("/v2/deliveries/unknown")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturnLatestDeliveryOfTarget() throws Exception {
+        final Delivery latest = palletDelivery();
+        when(deliveryRepository.findByTarget(PALLET)).thenReturn(List.of(latest, palletDelivery()));
+
+        mockMvc.perform(get("/v2/deliveries/targets/PALLET/PAL-1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id.value").value(latest.deliveryId().getId()))
+                .andExpect(jsonPath("$.target.id").value("PAL-1"));
+    }
+
+    @Test
+    void shouldAnswerNotFoundWhenTargetHasNoDelivery() throws Exception {
+        mockMvc.perform(get("/v2/deliveries/targets/SHIPMENT/10")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldRejectUnknownTargetType() throws Exception {
+        mockMvc.perform(get("/v2/deliveries/targets/PACKAGE/10")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturnHistory() throws Exception {
+        final DeliverySnapshot delivery = stored(failedDelivery());
+        when(historyRepository.findByDeliveryId(delivery.deliveryId())).thenReturn(List.of(new DeliveryHistoryEntry(
+                delivery.deliveryId(), DeliveryHistoryEventType.ATTEMPT_RECORDED, REQUESTED_AT, USER_ID,
+                DeliveryStatus.IN_PROGRESS, DeliveryStepStatus.ATTEMPT_FAILED, DeliveryAttemptResult.REJECTED,
+                delivery.origin(), delivery.destination(), COURIER, null, delivery.conditions(), 2)));
+
+        mockMvc.perform(get("/v2/deliveries/{id}/histories", delivery.deliveryId().getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].eventType").value("ATTEMPT_RECORDED"))
+                .andExpect(jsonPath("$[0].userId.value").value(5))
+                .andExpect(jsonPath("$[0].status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$[0].attemptResult").value("REJECTED"))
+                .andExpect(jsonPath("$[0].origin.departmentId.value").value(1))
+                .andExpect(jsonPath("$[0].destination.departmentId.value").value(2))
+                .andExpect(jsonPath("$[0].carrier.supplierId.value").value(11))
+                .andExpect(jsonPath("$[0].stepCount").value(2));
+    }
+
+    @Test
+    void shouldReturnRelations() throws Exception {
+        final DeliverySnapshot delivery = stored(failedDelivery());
+        when(relationRepository.findByDeliveryId(delivery.deliveryId())).thenReturn(List.of(new DeliveryRelation(
+                delivery.deliveryId(), new DeliveryId("later"), DeliveryRelationType.RETURN, CREATED_AT)));
+
+        mockMvc.perform(get("/v2/deliveries/{id}/relations", delivery.deliveryId().getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].earlierDeliveryId.value").value(delivery.deliveryId().getId()))
+                .andExpect(jsonPath("$[0].laterDeliveryId.value").value("later"))
+                .andExpect(jsonPath("$[0].type").value("RETURN"));
+    }
+
+    @Test
+    void shouldReturnSignatureOfDeliveredStep() throws Exception {
+        final Delivery delivery = shipmentDelivery();
+        final SignatureId signatureId = new SignatureId(3L);
+        delivery.notifyDelivered(signatureId, null, BY_COURIER, STEP_REQUESTED_AT);
+        stored(delivery);
+        when(signatureRepository.findById(signatureId)).thenReturn(Optional.of(new Signature(signatureId, "Anna",
+                REQUESTED_AT, SignatureMethod.HANDWRITTEN, null, "drawing".getBytes(StandardCharsets.UTF_8))));
+
+        mockMvc.perform(get("/v2/deliveries/{id}/signatures", delivery.deliveryId().getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id.value").value(3))
+                .andExpect(jsonPath("$.signerName").value("Anna"))
+                .andExpect(jsonPath("$.signatureMethod").value("HANDWRITTEN"))
+                .andExpect(jsonPath("$.signature").value("drawing"));
+    }
+
+    @Test
+    void shouldAnswerNotFoundWhenDeliveryHasNoSignature() throws Exception {
+        final DeliverySnapshot delivery = stored(closedDelivery());
+
+        mockMvc.perform(get("/v2/deliveries/{id}/signatures", delivery.deliveryId().getId()))
+                .andExpect(status().isNotFound());
+
+        verify(signatureRepository, never()).findById(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"histories", "relations", "signatures"})
+    void shouldAnswerNotFoundForPartsOfUnknownDelivery(final String part) throws Exception {
+        mockMvc.perform(get("/v2/deliveries/unknown/" + part)).andExpect(status().isNotFound());
+
+        verify(historyRepository, never()).findByDeliveryId(any());
+        verify(relationRepository, never()).findByDeliveryId(any());
+    }
+
+    private DeliverySnapshot stored(final Delivery delivery) {
+        when(deliveryRepository.findById(delivery.deliveryId())).thenReturn(Optional.of(delivery));
+        return delivery.snapshot();
     }
 
     private SearchDeliveriesCommand searched() {

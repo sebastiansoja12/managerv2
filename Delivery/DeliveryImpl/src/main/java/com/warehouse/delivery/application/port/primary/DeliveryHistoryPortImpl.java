@@ -5,13 +5,18 @@ import java.util.List;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.delivery.application.port.primary.result.DeliveryHistoryEntry;
 import com.warehouse.delivery.application.port.secondary.DeliveryHistoryRepository;
+import com.warehouse.delivery.application.service.DeliveryFinder;
 import org.springframework.transaction.annotation.Transactional;
 
 public class DeliveryHistoryPortImpl implements DeliveryHistoryPort {
 
+    private final DeliveryFinder deliveryFinder;
+
     private final DeliveryHistoryRepository deliveryHistoryRepository;
 
-    public DeliveryHistoryPortImpl(final DeliveryHistoryRepository deliveryHistoryRepository) {
+    public DeliveryHistoryPortImpl(final DeliveryFinder deliveryFinder,
+                                   final DeliveryHistoryRepository deliveryHistoryRepository) {
+        this.deliveryFinder = deliveryFinder;
         this.deliveryHistoryRepository = deliveryHistoryRepository;
     }
 
@@ -26,6 +31,7 @@ public class DeliveryHistoryPortImpl implements DeliveryHistoryPort {
     @Override
     @Transactional(readOnly = true)
     public List<DeliveryHistoryEntry> findHistory(final DeliveryId deliveryId) {
-        return this.deliveryHistoryRepository.findByDeliveryId(deliveryId);
+        return this.deliveryHistoryRepository.findByDeliveryId(
+                this.deliveryFinder.get(deliveryId).deliveryId());
     }
 }

@@ -1,5 +1,7 @@
 package com.warehouse.delivery.configuration;
 
+import com.warehouse.delivery.application.port.primary.DeliverySignaturePort;
+import com.warehouse.delivery.application.port.primary.DeliverySignaturePortImpl;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryHistoryEventMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryReadModelEventMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryTargetEventMapper;
@@ -14,6 +16,8 @@ import com.warehouse.delivery.application.port.primary.DeliveryReadModelPort;
 import com.warehouse.delivery.application.port.primary.DeliveryReadModelPortImpl;
 import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryHistoryRepositoryImpl;
 import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryReadModelRepositoryImpl;
+import com.warehouse.delivery.infrastructure.adapter.secondary.DeliverySignatureReadRepository;
+import com.warehouse.delivery.infrastructure.adapter.secondary.SignatureRepositoryImpl;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryHistoryEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryHistoryEntityMapper;
@@ -118,9 +122,16 @@ public class DeliveryConfiguration {
     }
 
     @Bean("delivery.deliveryHistoryPort")
-    public DeliveryHistoryPort deliveryHistoryPort(final BaseRepository<DeliveryHistoryEntity> repository) {
-        return new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(repository,
+    public DeliveryHistoryPort deliveryHistoryPort(final DeliveryFinder deliveryFinder,
+                                                   final BaseRepository<DeliveryHistoryEntity> repository) {
+        return new DeliveryHistoryPortImpl(deliveryFinder, new DeliveryHistoryRepositoryImpl(repository,
                 new DeliveryHistoryEntityMapper()));
+    }
+
+    @Bean
+    public DeliverySignaturePort deliverySignaturePort(final DeliveryFinder deliveryFinder,
+                                                       final DeliverySignatureReadRepository repository) {
+        return new DeliverySignaturePortImpl(deliveryFinder, new SignatureRepositoryImpl(repository));
     }
 
     @Bean("delivery.deliveryReadModelPort")

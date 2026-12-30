@@ -25,6 +25,8 @@ import com.warehouse.delivery.api.event.snapshot.DeliveryEventData;
 import com.warehouse.delivery.application.port.primary.DeliveryHistoryPortImpl;
 import com.warehouse.delivery.application.port.primary.result.DeliveryHistoryEntry;
 import com.warehouse.delivery.application.port.secondary.DeliveryHistoryRepository;
+import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
+import com.warehouse.delivery.application.service.DeliveryFinder;
 import com.warehouse.delivery.domain.enumeration.DeliveryHistoryEventType;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.vo.DeliverySnapshot;
@@ -38,7 +40,8 @@ class DeliveryHistoryEventListenerTest {
 
     private final DeliveryHistoryRepository repository = mock(DeliveryHistoryRepository.class);
     private final DeliveryHistoryEventListener listener = new DeliveryHistoryEventListener(
-            new DeliveryHistoryPortImpl(repository), new DeliveryHistoryEventMapper());
+            new DeliveryHistoryPortImpl(new DeliveryFinder(mock(DeliveryRepository.class)), repository),
+            new DeliveryHistoryEventMapper());
 
     static Stream<Arguments> events() {
         return Stream.of(
