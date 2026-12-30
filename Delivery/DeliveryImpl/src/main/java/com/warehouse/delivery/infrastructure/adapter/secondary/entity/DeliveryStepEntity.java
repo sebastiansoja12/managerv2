@@ -16,7 +16,7 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-@Entity(name = "delivery.DeliveryStepEntity")
+@Entity(name = "deliveries.DeliveryStepEntity")
 @Table(name = "delivery_steps")
 public class DeliveryStepEntity {
 

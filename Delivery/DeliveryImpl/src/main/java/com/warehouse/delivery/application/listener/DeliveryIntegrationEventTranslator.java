@@ -16,7 +16,7 @@ import com.warehouse.delivery.domain.event.DeliveryModified;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
 import org.springframework.stereotype.Component;
 
-@Component
+@Component("delivery.deliveryIntegrationEventTranslator")
 public class DeliveryIntegrationEventTranslator {
 
     private final DeliveryEventDataMapperPort deliveryEventDataMapper;

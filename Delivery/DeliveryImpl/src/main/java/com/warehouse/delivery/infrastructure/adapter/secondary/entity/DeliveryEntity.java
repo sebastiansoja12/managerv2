@@ -24,7 +24,7 @@ import org.hibernate.annotations.BatchSize;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Entity(name = "delivery.DeliveryEntity")
+@Entity(name = "deliveries.DeliveryEntity")
 @Table(name = "deliveries")
 public class DeliveryEntity extends BelongsToTenant {
 

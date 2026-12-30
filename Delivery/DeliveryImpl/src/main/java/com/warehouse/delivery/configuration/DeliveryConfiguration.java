@@ -42,10 +42,10 @@ import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-@Configuration
+@Configuration("delivery.deliveryConfiguration")
 public class DeliveryConfiguration {
 
-    @Bean
+    @Bean("delivery.deliveryPort")
     public DeliveryPort deliveryPort(final DeliveryFinder deliveryFinder,
                                      final DeliveryChangeService deliveryChangeService,
                                      final DeliveryRelationService deliveryRelationService) {
@@ -79,49 +79,49 @@ public class DeliveryConfiguration {
         return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
-    @Bean
+    @Bean("delivery.deliveryFinder")
     public DeliveryFinder deliveryFinder(final DeliveryRepository deliveryRepository) {
         return new DeliveryFinder(deliveryRepository);
     }
 
-    @Bean
+    @Bean("delivery.deliveryChangeService")
     public DeliveryChangeService deliveryChangeService(final DeliveryFinder deliveryFinder,
                                                        final DeliveryRepository deliveryRepository,
                                                        final DomainEventPublisher domainEventPublisher) {
         return new DeliveryChangeService(deliveryFinder, deliveryRepository, domainEventPublisher);
     }
 
-    @Bean
+    @Bean("delivery.deliveryEntityRepository")
     public BaseRepository<DeliveryEntity> deliveryEntityRepository(final EntityManager entityManager,
                                    final TenantContextProvider tenantContextProvider) {
         return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
-    @Bean
+    @Bean("delivery.deliveryHistoryEntityRepository")
     public BaseRepository<DeliveryHistoryEntity> deliveryHistoryEntityRepository(final EntityManager entityManager,
                                    final TenantContextProvider tenantContextProvider) {
         return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
-    @Bean
+    @Bean("delivery.deliveryReadEntityRepository")
     public BaseRepository<DeliveryReadEntity> deliveryReadEntityRepository(final EntityManager entityManager,
                                    final TenantContextProvider tenantContextProvider) {
         return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
-    @Bean
+    @Bean("delivery.deliveryRepository")
     public DeliveryRepository deliveryRepository(final BaseRepository<DeliveryEntity> repository) {
         return new DeliveryRepositoryImpl(repository, new DeliveryEntityMapper());
     }
 
-    @Bean
+    @Bean("delivery.deliveryHistoryPort")
     public DeliveryHistoryPort deliveryHistoryPort(final BaseRepository<DeliveryHistoryEntity> repository,
                                                    final TenantContextProvider tenantContextProvider) {
         return new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(repository,
                 new DeliveryHistoryEntityMapper()), tenantContextProvider);
     }
 
-    @Bean
+    @Bean("delivery.deliveryReadModelPort")
     public DeliveryReadModelPort deliveryReadModelPort(final DeliveryRepository deliveryRepository,
                                                        final BaseRepository<DeliveryReadEntity> repository,
                                                        final DomainEventPublisher domainEventPublisher) {
@@ -129,13 +129,13 @@ public class DeliveryConfiguration {
                 new DeliveryReadModelMapper()), domainEventPublisher, Clock.systemDefaultZone());
     }
 
-    @Bean
+    @Bean("delivery.deliveryChangeListener")
     public DeliveryChangeListener deliveryChangeListener(final DeliveryHistoryPort deliveryHistoryPort,
                                                          final DeliveryReadModelPort deliveryReadModelPort) {
         return new DeliveryChangeListener(deliveryHistoryPort, deliveryReadModelPort);
     }
 
-    @Bean
+    @Bean("delivery.deliveryEventDataMapper")
     public DeliveryEventDataMapperPort deliveryEventDataMapper() {
         return new DeliveryEventDataMapper();
     }
