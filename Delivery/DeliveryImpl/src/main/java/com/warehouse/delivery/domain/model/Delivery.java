@@ -4,6 +4,7 @@ import com.warehouse.delivery.domain.vo.DeliveryRequestTimes;
 import java.time.Instant;
 import com.warehouse.commonassets.enumeration.delivery.*;
 import com.warehouse.commonassets.identificator.DeliveryId;
+import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.delivery.domain.enumeration.DeliveryFailure;
@@ -170,6 +171,11 @@ public class Delivery {
         this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
     }
 
+    public void notifyCompletedManually(final DeliveryStepContext context, final Instant requestedAt) {
+        close(this.destination.location(), null, null, context);
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
+    }
+
     public void notifyDeliveredToDepartment(final DepartmentId departmentId, final DeliveryStepContext context,
                                             final Instant requestedAt) {
         if (hasHandled(requestedAt)) {
@@ -194,6 +200,12 @@ public class Delivery {
             throw new DeliveryModificationException(DeliveryFailure.CANCEL_REASON_REQUIRED.message());
         }
         cancel(reason);
+    }
+
+    public void notifyCanceledManually(final Instant requestedAt) {
+        if (this.status != DeliveryStatus.CANCELED) {
+            notifyCanceled(DeliveryCancelReason.MANUAL, requestedAt);
+        }
     }
 
     public void notifyDerived(final DeliveryDerivationType derivationType) {
@@ -254,6 +266,9 @@ public class Delivery {
     public void changePlan(final DeliveryOrigin newOrigin, final DeliveryDestination newDestination,
                            final DeliveryConditions newConditions) {
         ensureActive();
+        if (!this.origin.equals(newOrigin) || !this.destination.equals(newDestination)) {
+            ensureNotPickedUp();
+        }
         this.origin = newOrigin;
         this.destination = newDestination;
         this.conditions = newConditions;
@@ -282,22 +297,22 @@ public class Delivery {
         this.destination = this.destination.withDepartment(destinationDepartmentId);
     }
 
-    public void correctAttemptResult(final int stepNumber, final DeliveryAttemptResult result) {
+    public void correctAttemptResult(final DeliveryStepId stepId, final DeliveryAttemptResult result) {
         ensureActive();
-        step(stepNumber).correctAttemptResult(result);
+        step(stepId).correctAttemptResult(result);
     }
 
-    public void reassignStepCarrier(final int stepNumber, final DeliveryCarrier newCarrier) {
+    public void reassignStepCarrier(final DeliveryStepId stepId, final DeliveryCarrier newCarrier) {
         ensureActive();
-        step(stepNumber).reassignCarrier(newCarrier);
+        step(stepId).reassignCarrier(newCarrier);
     }
 
-    public void changeStepComment(final int stepNumber, final String comment) {
-        step(stepNumber).changeComment(comment);
+    public void changeStepComment(final DeliveryStepId stepId, final String comment) {
+        step(stepId).changeComment(comment);
     }
 
-    public void attachSignature(final int stepNumber, final SignatureId signatureId) {
-        step(stepNumber).attachSignature(signatureId);
+    public void attachSignature(final DeliveryStepId stepId, final SignatureId signatureId) {
+        step(stepId).attachSignature(signatureId);
     }
 
     public void ensureRecipientSignature(final boolean recipientSigned) {
@@ -370,11 +385,11 @@ public class Delivery {
                 : new DeliveryStepContext(context.userId(), this.carrier, context.occurredAt());
     }
 
-    private DeliveryStep step(final int stepNumber) {
+    private DeliveryStep step(final DeliveryStepId stepId) {
         return this.steps.stream()
-                .filter(step -> step.hasNumber(stepNumber))
+                .filter(step -> step.hasId(stepId))
                 .findFirst()
-                .orElseThrow(() -> new DeliveryStepNotFoundException("Delivery step " + stepNumber
+                .orElseThrow(() -> new DeliveryStepNotFoundException("Delivery step " + stepId.value()
                         + " was not found in delivery " + this.deliveryId.getId()));
     }
 
@@ -415,6 +430,12 @@ public class Delivery {
     private void ensureActive() {
         if (!isActive()) {
             throw new DeliveryModificationException(DeliveryFailure.NOT_ACTIVE.message());
+        }
+    }
+
+    private void ensureNotPickedUp() {
+        if (this.status != DeliveryStatus.CREATED) {
+            throw new DeliveryModificationException(DeliveryFailure.ROUTE_LOCKED.message());
         }
     }
 

@@ -3,6 +3,7 @@ package com.warehouse.delivery.application.port.primary;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.identificator.DeliveryId;
+import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -16,32 +17,38 @@ import java.util.Optional;
 
 public interface DeliveryPort {
 
-    DeliverySnapshot createDelivery(final CreateDeliveryCommand command);
+    DeliveryId createDelivery(final CreateDeliveryCommand command);
 
-    DeliverySnapshot createDerivedDelivery(final DeriveDeliveryCommand command);
+    DeliveryId createDerivedDelivery(final DeriveDeliveryCommand command);
 
-    DeliverySnapshot notifyAttemptFailed(final DeliveryId deliveryId, final DeliveryAttemptResult result,
-                                         final String comment, final DeliveryStepContext context);
+    void notifyAttemptFailed(final DeliveryId deliveryId, final DeliveryAttemptResult result,
+                             final String comment, final DeliveryStepContext context);
 
-    DeliverySnapshot assignCourier(final DeliveryId deliveryId, final DeliveryCarrier carrier);
+    void notifyCompletedManually(final DeliveryId deliveryId, final DeliveryStepContext context);
 
-    DeliverySnapshot unassignCourier(final DeliveryId deliveryId);
+    void notifyCanceledManually(final DeliveryId deliveryId);
 
-    DeliverySnapshot changePlan(final DeliveryId deliveryId, final DeliveryOrigin origin,
-                                final DeliveryDestination destination, final DeliveryConditions conditions);
+    void assignCourier(final DeliveryId deliveryId, final DeliveryCarrier carrier);
 
-    DeliverySnapshot correctAttemptResult(final DeliveryId deliveryId, final int stepNumber,
-                                          final DeliveryAttemptResult result);
+    void unassignCourier(final DeliveryId deliveryId);
 
-    DeliverySnapshot changeStepComment(final DeliveryId deliveryId, final int stepNumber, final String comment);
+    void changePlan(final DeliveryId deliveryId, final DeliveryOrigin origin,
+                    final DeliveryDestination destination, final DeliveryConditions conditions);
 
-    DeliverySnapshot attachSignature(final DeliveryId deliveryId, final int stepNumber,
-                                     final SignatureId signatureId);
+    void correctAttemptResult(final DeliveryId deliveryId, final DeliveryStepId stepId,
+                              final DeliveryAttemptResult result);
 
-    DeliverySnapshot reassignStepCarrier(final DeliveryId deliveryId, final int stepNumber,
-                                         final DeliveryCarrier carrier);
+    void changeStepComment(final DeliveryId deliveryId, final DeliveryStepId stepId, final String comment);
+
+    void attachSignature(final DeliveryId deliveryId, final DeliveryStepId stepId,
+                         final SignatureId signatureId);
+
+    void reassignStepCarrier(final DeliveryId deliveryId, final DeliveryStepId stepId,
+                             final DeliveryCarrier carrier);
 
     DeliverySnapshot findDelivery(final DeliveryId deliveryId);
+
+    DeliverySnapshot findLatestDelivery(final DeliveryTarget target);
 
     List<DeliveryRelation> findRelations(final DeliveryId deliveryId);
 

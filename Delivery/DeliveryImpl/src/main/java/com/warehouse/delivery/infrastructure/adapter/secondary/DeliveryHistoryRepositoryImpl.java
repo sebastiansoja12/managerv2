@@ -4,12 +4,10 @@ import java.time.Instant;
 import java.util.List;
 
 import com.warehouse.commonassets.identificator.DeliveryId;
-import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.delivery.application.port.primary.result.DeliveryHistoryEntry;
 import com.warehouse.delivery.application.port.secondary.DeliveryHistoryRepository;
 import com.warehouse.delivery.domain.enumeration.DeliveryHistoryEventType;
-import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryHistoryEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryHistoryEntityMapper;
 
@@ -26,9 +24,18 @@ public class DeliveryHistoryRepositoryImpl implements DeliveryHistoryRepository 
     }
 
     @Override
-    public void save(final DeliveryHistoryEventType eventType, final DeliverySnapshot delivery, final UserId userId,
-                     final Instant occurredAt) {
-        this.repository.create(this.mapper.toEntity(eventType, delivery, userId, occurredAt));
+    public void save(final DeliveryHistoryEntry entry) {
+        this.repository.create(this.mapper.toEntity(entry));
+    }
+
+    @Override
+    public boolean exists(final DeliveryId deliveryId, final DeliveryHistoryEventType eventType,
+                          final Instant occurredAt) {
+        return this.repository.createCriteria(DeliveryHistoryEntity.class)
+                .eq("deliveryId.id", deliveryId.getId())
+                .eq("eventType", eventType)
+                .eq("occurredAt", occurredAt)
+                .count() > 0;
     }
 
     @Override

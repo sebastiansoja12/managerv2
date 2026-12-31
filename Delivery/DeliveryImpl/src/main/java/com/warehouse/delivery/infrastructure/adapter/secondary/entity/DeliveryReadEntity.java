@@ -13,7 +13,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import java.time.LocalDateTime;
 
-@Entity(name = "delivery.DeliveryReadEntity")
+@Entity(name = "deliveries.DeliveryReadEntity")
 @Table(name = "deliveries_rd")
 public class DeliveryReadEntity extends BelongsToTenant {
 

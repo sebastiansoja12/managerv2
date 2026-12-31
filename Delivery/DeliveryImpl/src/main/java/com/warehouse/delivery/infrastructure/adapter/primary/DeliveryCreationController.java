@@ -11,22 +11,23 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.exception.ProblemDetails;
 import com.warehouse.commonassets.exception.ProblemDetailsException;
+import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.delivery.application.port.primary.DeliveryPort;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.CreateDeliveryApiRequest;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeriveDeliveryApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiRequestMapper;
 
 @AccessUserControl
 @RestController
-@RequestMapping("/deliveries")
+@RequestMapping("/v2/deliveries")
 public class DeliveryCreationController {
 
     private final DeliveryPort deliveryPort;
@@ -42,15 +43,15 @@ public class DeliveryCreationController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public void createDelivery(@Valid @RequestBody final CreateDeliveryApiRequest request) {
-        this.deliveryPort.createDelivery(this.mapper.map(request, this.tenantContextProvider.currentUserId()));
+    public ResponseEntity<DeliveryIdDto> createDelivery(@Valid @RequestBody final CreateDeliveryApiRequest request) {
+        return created(this.deliveryPort.createDelivery(
+                this.mapper.map(request, this.tenantContextProvider.currentUserId())));
     }
 
     @PostMapping("/derived")
-    @ResponseStatus(HttpStatus.CREATED)
-    public void createDerivedDelivery(@Valid @RequestBody final DeriveDeliveryApiRequest request) {
-        this.deliveryPort.createDerivedDelivery(this.mapper.map(request, this.tenantContextProvider.currentUserId()));
+    public ResponseEntity<DeliveryIdDto> createDerivedDelivery(@Valid @RequestBody final DeriveDeliveryApiRequest request) {
+        return created(this.deliveryPort.createDerivedDelivery(
+                this.mapper.map(request, this.tenantContextProvider.currentUserId())));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -61,5 +62,9 @@ public class DeliveryCreationController {
         return ResponseEntity.status(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(ProblemDetails.fromException(problem, request.getRequestURI(),
                         HttpStatus.CONFLICT.getReasonPhrase()));
+    }
+
+    private ResponseEntity<DeliveryIdDto> created(final DeliveryId deliveryId) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(new DeliveryIdDto(deliveryId.getId()));
     }
 }

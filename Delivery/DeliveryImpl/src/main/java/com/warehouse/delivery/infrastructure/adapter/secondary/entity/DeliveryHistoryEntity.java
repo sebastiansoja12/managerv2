@@ -19,7 +19,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-@Entity(name = "delivery.DeliveryHistoryEntity")
+@Entity(name = "deliveries.DeliveryHistoryEntity")
 @Table(name = "deliveries_history")
 public class DeliveryHistoryEntity extends BelongsToTenant {
 

@@ -94,6 +94,7 @@ import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryStepSnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
 import com.warehouse.delivery.domain.vo.HandoverReceipt;
+import com.warehouse.delivery.infrastructure.adapter.secondary.DeliverySignatureReadRepository;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import com.warehouse.eventoutbox.configuration.EventOutboxConfiguration;
@@ -181,8 +182,14 @@ class DeliveryTargetKafkaIntegrationTest {
         assertThat(delivery.origin().departmentId()).isEqualTo(ORIGIN);
         assertThat(delivery.destination().departmentId()).isEqualTo(DESTINATION);
         assertThat(delivery.steps().getFirst().userId()).isEqualTo(USER_ID);
-        assertThat(count("deliveries_rd", shipment)).isEqualTo(1);
         await(() -> publishedFor(delivery) >= 1);
+        await(() -> "CREATED".equals(readModelStatus(shipment)));
+
+        request(new DeliveryTargetAcceptedIntegrationEvent(shipment, at(1)));
+        await(() -> "IN_PROGRESS".equals(readModelStatus(shipment)));
+        assertThat(count("deliveries_rd", shipment)).isEqualTo(1);
+        await(() -> List.of("CREATED:" + USER_ID.value(), "MODIFIED:" + USER_ID.value())
+                .equals(history(delivery)));
     }
 
     @Test
@@ -368,6 +375,17 @@ class DeliveryTargetKafkaIntegrationTest {
                 Integer.class, target.id());
     }
 
+    private List<String> history(final DeliverySnapshot delivery) {
+        return this.jdbcTemplate.queryForList("SELECT event_type || ':' || user_id FROM deliveries_history "
+                        + "WHERE delivery_id = ? AND tenant_id = ? ORDER BY occurred_at",
+                String.class, delivery.deliveryId().getId(), TENANT.value());
+    }
+
+    private String readModelStatus(final DeliveryTargetDto target) {
+        return this.jdbcTemplate.queryForList("SELECT status FROM deliveries_rd WHERE target_id = ? AND tenant_id = ?",
+                String.class, target.id(), TENANT.value()).stream().findFirst().orElse(null);
+    }
+
     private List<String> relationsFrom(final DeliveryTargetDto target) {
         return this.jdbcTemplate.queryForList("""
                 SELECT relation.reason FROM delivery_relation relation
@@ -432,7 +450,8 @@ class DeliveryTargetKafkaIntegrationTest {
 
     @SpringBootConfiguration
     @EntityScan(basePackageClasses = {DeliveryEntity.class, OutboxEventEntity.class})
-    @EnableJpaRepositories(basePackageClasses = OutboxEventJpaRepository.class)
+    @EnableJpaRepositories(basePackageClasses = {OutboxEventJpaRepository.class,
+            DeliverySignatureReadRepository.class})
     @ImportAutoConfiguration({DataSourceAutoConfiguration.class, JdbcTemplateAutoConfiguration.class,
             HibernateJpaAutoConfiguration.class, DataJpaRepositoriesAutoConfiguration.class,
             TransactionAutoConfiguration.class, JacksonAutoConfiguration.class, KafkaAutoConfiguration.class})

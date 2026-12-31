@@ -3,9 +3,11 @@ package com.warehouse.e2e.shipment;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.http.HttpResponse;
+import java.time.Duration;
 
 import javax.sql.DataSource;
 
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -47,6 +49,21 @@ class ShipmentLifecycleE2ETest extends AbstractE2ETest {
         assertThat(shipment.get("shipmentStatus").asString()).isIn("CREATED", "PREPARED");
         assertThat(shipment.get("paymentState").asString()).isEqualTo("NOT_REQUIRED");
         assertThat(shipment.get("priceQuoteId").isNull()).isTrue();
+    }
+
+    @Test
+    void shouldListDeliveryOfCreatedShipment() {
+        final String shipmentId = create("NewDelivery").get("shipmentId").asString();
+
+        final JsonNode delivery = Awaitility.await().atMost(Duration.ofSeconds(30)).until(
+                () -> manager.json(manager.get("/v2/deliveries/query?text=" + shipmentId)).get("items").path(0),
+                item -> !item.isMissingNode());
+
+        assertThat(delivery.get("target").get("id").asString()).isEqualTo(shipmentId);
+        assertThat(delivery.get("status").asString()).isEqualTo("CREATED");
+        final JsonNode details = manager.json(manager.get("/v2/deliveries/"
+                + delivery.get("id").get("value").asString()));
+        assertThat(details.get("steps").size()).isEqualTo(1);
     }
 
     @Test

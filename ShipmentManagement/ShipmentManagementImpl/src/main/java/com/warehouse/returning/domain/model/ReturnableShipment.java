@@ -8,13 +8,12 @@ public record ReturnableShipment(ShipmentId shipmentId, TrackingNumber trackingN
                                  ShipmentId relatedShipmentId) {
 
     public boolean isReturnable() {
-        return status == ShipmentStatus.DELIVERY || status == ShipmentStatus.UNDELIVERABLE;
+        return status == ShipmentStatus.DELIVERY;
     }
 
     public void validateReturnRequest() {
         if (!isReturnable()) {
-            throw new IllegalArgumentException(
-                    "Return can be requested only for a delivered or undeliverable shipment");
+            throw new IllegalArgumentException("Return can be requested only for a delivered shipment");
         }
     }
 }

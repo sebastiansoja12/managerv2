@@ -15,7 +15,7 @@ import com.warehouse.delivery.domain.event.DeliveryCreated;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
 import org.springframework.stereotype.Component;
 
-@Component
+@Component("delivery.deliveryAuditLogTranslator")
 public class DeliveryAuditLogTranslator {
 
     @IntegrationEventTranslation

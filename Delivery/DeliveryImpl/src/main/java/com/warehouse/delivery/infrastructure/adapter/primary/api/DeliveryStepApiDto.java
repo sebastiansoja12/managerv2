@@ -5,7 +5,8 @@ import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 
 import java.time.LocalDateTime;
 
-public record DeliveryStepApiDto(int stepNumber,
+public record DeliveryStepApiDto(DeliveryStepIdDto id,
+                                 int stepNumber,
                                  DeliveryStepStatus status,
                                  DeliveryLocationApiDto location,
                                  DeliveryAttemptResult attemptResult,

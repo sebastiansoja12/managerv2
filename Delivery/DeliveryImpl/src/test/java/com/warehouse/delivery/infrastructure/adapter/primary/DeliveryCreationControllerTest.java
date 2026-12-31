@@ -84,9 +84,10 @@ class DeliveryCreationControllerTest {
     @ParameterizedTest
     @CsvSource({"SHIPMENT, 10", "PALLET, PAL-1"})
     void shouldCreateDeliveryOfAnyTarget(final DeliveryTargetType type, final String id) throws Exception {
-        send("/deliveries", CREATE.formatted(type, id), 201);
+        final String response = send("/v2/deliveries", CREATE.formatted(type, id), 201);
 
         final DeliverySnapshot delivery = saved();
+        assertThat(response).isEqualTo("{\"value\":\"" + delivery.deliveryId().getId() + "\"}");
         assertThat(delivery.target()).isEqualTo(new DeliveryTarget(type, id));
         assertThat(delivery.origin()).isEqualTo(new DeliveryOrigin(ORIGIN, PickupMethod.DEPARTMENT, null));
         assertThat(delivery.destination())
@@ -99,7 +100,7 @@ class DeliveryCreationControllerTest {
     void shouldCreateReturnDeliveryWithReversedRoute() throws Exception {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(closedDelivery()));
 
-        send("/deliveries/derived", DERIVE.formatted("SHIPMENT", "10", "RETURN"), 201);
+        send("/v2/deliveries/derived", DERIVE.formatted("SHIPMENT", "10", "RETURN"), 201);
 
         assertThat(saved().origin().departmentId()).isEqualTo(DESTINATION);
     }
@@ -108,19 +109,19 @@ class DeliveryCreationControllerTest {
     void shouldCreateSplitDeliveryWithSameRoute() throws Exception {
         when(deliveryRepository.findByTarget(PALLET)).thenReturn(List.of(palletDelivery()));
 
-        send("/deliveries/derived", DERIVE.formatted("PALLET", "PAL-1", "SPLIT"), 201);
+        send("/v2/deliveries/derived", DERIVE.formatted("PALLET", "PAL-1", "SPLIT"), 201);
 
         assertThat(saved().origin().departmentId()).isEqualTo(ORIGIN);
     }
 
     @Test
     void shouldAnswerNotFoundWhenSourceHasNoDelivery() throws Exception {
-        send("/deliveries/derived", DERIVE.formatted("PALLET", "PAL-1", "RETURN"), 404);
+        send("/v2/deliveries/derived", DERIVE.formatted("PALLET", "PAL-1", "RETURN"), 404);
     }
 
     @Test
     void shouldRejectDerivedDeliveryWithoutType() throws Exception {
-        send("/deliveries/derived", DERIVE.formatted("PALLET", "PAL-1", "RETURN")
+        send("/v2/deliveries/derived", DERIVE.formatted("PALLET", "PAL-1", "RETURN")
                 .replace("derivationType", "unknown"), 400);
 
         verify(deliveryRepository, never()).createOrUpdate(any());
@@ -131,7 +132,7 @@ class DeliveryCreationControllerTest {
         when(deliveryRepository.findTargetIdsWithCurrentDelivery(DeliveryTargetType.PALLET, Set.of("PAL-1")))
                 .thenReturn(Set.of("PAL-1"));
 
-        send("/deliveries", CREATE.formatted("PALLET", "PAL-1"), 409);
+        send("/v2/deliveries", CREATE.formatted("PALLET", "PAL-1"), 409);
 
         verify(deliveryRepository, never()).createOrUpdate(any());
     }
@@ -141,14 +142,14 @@ class DeliveryCreationControllerTest {
         doThrow(new DataIntegrityViolationException("uk_deliveries_active_target"))
                 .when(deliveryRepository).createOrUpdate(any());
 
-        send("/deliveries", CREATE.formatted("PALLET", "PAL-1"), 409);
+        send("/v2/deliveries", CREATE.formatted("PALLET", "PAL-1"), 409);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"target", "originDepartmentId", "pickupMethod", "destinationDepartmentId",
             "deliveryMethod", "signatureRequired"})
     void shouldRejectRequestWithoutRequiredField(final String field) throws Exception {
-        send("/deliveries", CREATE.formatted("PALLET", "PAL-1").replace(field, "unknown"), 400);
+        send("/v2/deliveries", CREATE.formatted("PALLET", "PAL-1").replace(field, "unknown"), 400);
 
         verify(deliveryRepository, never()).createOrUpdate(any());
     }
@@ -156,7 +157,7 @@ class DeliveryCreationControllerTest {
     @ParameterizedTest
     @ValueSource(strings = {"LOCKER", "PICKUP_POINT"})
     void shouldRejectPointDeliveryWithoutPoint(final String method) throws Exception {
-        send("/deliveries", CREATE.formatted("SHIPMENT", "10")
+        send("/v2/deliveries", CREATE.formatted("SHIPMENT", "10")
                 .replace("\"deliveryMethod\": \"DEPARTMENT\"", "\"deliveryMethod\": \"" + method + "\""), 400);
 
         verify(deliveryRepository, never()).createOrUpdate(any());
@@ -174,8 +175,8 @@ class DeliveryCreationControllerTest {
         return delivery.getValue().snapshot();
     }
 
-    private void send(final String path, final String body, final int expectedStatus) throws Exception {
-        mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().is(expectedStatus));
+    private String send(final String path, final String body, final int expectedStatus) throws Exception {
+        return mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().is(expectedStatus)).andReturn().getResponse().getContentAsString();
     }
 }

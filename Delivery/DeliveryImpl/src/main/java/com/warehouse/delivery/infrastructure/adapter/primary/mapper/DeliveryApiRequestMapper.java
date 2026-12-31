@@ -1,23 +1,35 @@
 package com.warehouse.delivery.infrastructure.adapter.primary.mapper;
 
+import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.delivery.application.port.primary.command.DeliveryReadFilter;
 import com.warehouse.delivery.application.port.primary.command.DeliveryReadSort;
 import com.warehouse.delivery.application.port.primary.command.SearchDeliveriesCommand;
+import com.warehouse.delivery.domain.vo.DeliveryStepContext;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.AttachSignatureApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.SearchDeliveriesApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.SortDirection;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
 import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
+import com.warehouse.delivery.domain.vo.DeliveryCarrier;
 import com.warehouse.delivery.domain.vo.DeliveryConditions;
 import com.warehouse.delivery.domain.vo.DeliveryDestination;
+import com.warehouse.delivery.domain.vo.DeliveryInstruction;
 import com.warehouse.delivery.domain.vo.DeliveryOrigin;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.AssignCourierApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.CreateDeliveryApiRequest;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryConditionsApiDto;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryDestinationApiDto;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryOriginApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryTargetApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DepartmentIdDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeriveDeliveryApiRequest;
@@ -40,6 +52,26 @@ public class DeliveryApiRequestMapper {
                 userId, null);
     }
 
+    public DeliveryCarrier map(final AssignCourierApiRequest request) {
+        return new DeliveryCarrier(new SupplierId(request.supplierId().value()),
+                request.vehicleId() == null ? null : new VehicleId(request.vehicleId().value()));
+    }
+
+    public DeliveryOrigin map(final DeliveryOriginApiDto origin) {
+        return new DeliveryOrigin(map(origin.departmentId()), origin.method(), map(origin.pickupPointId()));
+    }
+
+    public DeliveryDestination map(final DeliveryDestinationApiDto destination) {
+        return new DeliveryDestination(map(destination.departmentId()), destination.method(),
+                map(destination.pickupPointId()));
+    }
+
+    public DeliveryConditions map(final DeliveryConditionsApiDto conditions) {
+        return new DeliveryConditions(conditions.signatureRequired(),
+                conditions.instructions() == null ? null : new DeliveryInstruction(conditions.instructions()),
+                conditions.plannedAt());
+    }
+
     public SearchDeliveriesCommand map(final SearchDeliveriesApiRequest request) {
         return new SearchDeliveriesCommand(request.page(), request.size(),
                 new DeliveryReadFilter(List.of(), request.text(), request.statuses(),
@@ -49,6 +81,14 @@ public class DeliveryApiRequestMapper {
                         Boolean.TRUE.equals(request.missingDestination()), request.createdFrom(),
                         request.createdTo()),
                 new DeliveryReadSort(request.sort(), request.direction() == SortDirection.ASC));
+    }
+
+    public DeliveryStepContext stepContext(final UserId userId) {
+        return new DeliveryStepContext(userId, null, LocalDateTime.now());
+    }
+
+    public SignatureId map(final AttachSignatureApiRequest request) {
+        return new SignatureId(request.signatureId().value());
     }
 
     private DeliveryTarget map(final DeliveryTargetApiDto target) {

@@ -6,6 +6,8 @@ import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.delivery.domain.enumeration.SignatureMethod;
 import jakarta.persistence.*;
 
+@Entity(name = "deliveries.SignatureEntity")
+@Table(name = "signature")
 public class SignatureEntity {
 
     @EmbeddedId

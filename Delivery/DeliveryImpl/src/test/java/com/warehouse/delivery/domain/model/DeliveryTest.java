@@ -127,8 +127,8 @@ class DeliveryTest {
                 delivery -> delivery.changePlan(new DeliveryOrigin(DESTINATION, null, null),
                         delivery.snapshot().destination(), delivery.snapshot().conditions()),
                 delivery -> delivery.changeDestinationDepartment(new DepartmentId(9L), at(5)),
-                delivery -> delivery.correctAttemptResult(2, DeliveryAttemptResult.REJECTED),
-                delivery -> delivery.reassignStepCarrier(2, OTHER_COURIER));
+                delivery -> delivery.correctAttemptResult(stepId(delivery, 2), DeliveryAttemptResult.REJECTED),
+                delivery -> delivery.reassignStepCarrier(stepId(delivery, 2), OTHER_COURIER));
     }
 
     @ParameterizedTest
@@ -367,7 +367,7 @@ class DeliveryTest {
     void shouldCorrectResultOfFailedAttempt() {
         final Delivery delivery = failedDelivery();
 
-        delivery.correctAttemptResult(2, DeliveryAttemptResult.REJECTED);
+        delivery.correctAttemptResult(stepId(delivery, 2), DeliveryAttemptResult.REJECTED);
 
         assertThat(delivery.snapshot().steps()).hasSize(2);
         assertThat(delivery.snapshot().steps().getLast().status()).isEqualTo(DeliveryStepStatus.ATTEMPT_FAILED);
@@ -389,13 +389,13 @@ class DeliveryTest {
     void shouldRefuseToCorrectStepOtherThanFailedAttempt() {
         final Delivery delivery = shipmentDelivery();
 
-        assertThatThrownBy(() -> delivery.correctAttemptResult(1, DeliveryAttemptResult.REJECTED))
+        assertThatThrownBy(() -> delivery.correctAttemptResult(stepId(delivery, 1), DeliveryAttemptResult.REJECTED))
                 .isInstanceOf(DeliveryModificationException.class);
     }
 
     @Test
     void shouldThrowExceptionWhenStepDoesNotExist() {
-        assertThatThrownBy(() -> shipmentDelivery().changeStepComment(7, "Comment"))
+        assertThatThrownBy(() -> shipmentDelivery().changeStepComment(DeliveryStepId.generate(), "Comment"))
                 .isInstanceOf(DeliveryStepNotFoundException.class);
     }
 
@@ -403,7 +403,7 @@ class DeliveryTest {
     void shouldChangeCommentOfClosedDelivery() {
         final Delivery delivery = closedDelivery();
 
-        delivery.changeStepComment(3, "Left with the recipient");
+        delivery.changeStepComment(stepId(delivery, 3), "Left with the recipient");
 
         assertThat(delivery.snapshot().steps().getLast().comment()).isEqualTo("Left with the recipient");
         assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CLOSED);
@@ -414,18 +414,43 @@ class DeliveryTest {
         final Delivery delivery = closedDelivery();
         final SignatureId signatureId = new SignatureId(3L);
 
-        delivery.attachSignature(3, signatureId);
+        delivery.attachSignature(stepId(delivery, 3), signatureId);
 
         assertThat(delivery.snapshot().steps().getLast().signatureId()).isEqualTo(signatureId);
-        assertThatThrownBy(() -> delivery.attachSignature(2, signatureId))
+        assertThatThrownBy(() -> delivery.attachSignature(stepId(delivery, 2), signatureId))
                 .isInstanceOf(DeliveryModificationException.class);
+    }
+
+    @Test
+    void shouldIgnoreHandoverReportedBeforeManualCompletion() {
+        final Delivery delivery = signedDelivery();
+
+        delivery.notifyCompletedManually(BY_DEPARTMENT, at(5));
+        final DeliverySnapshot completed = delivery.snapshot();
+        delivery.notifySentOut(BY_COURIER, at(4));
+        delivery.notifyDelivered(new SignatureId(3L), null, BY_COURIER, at(6));
+
+        assertThat(completed.status()).isEqualTo(DeliveryStatus.CLOSED);
+        assertThat(delivery.snapshot()).isEqualTo(completed);
+        assertThatThrownBy(() -> delivery.notifyCompletedManually(BY_DEPARTMENT, at(7)))
+                .isInstanceOf(DeliveryModificationException.class);
+    }
+
+    @Test
+    void shouldKeepConsolidatedDeliveryWhenItIsCanceledManually() {
+        final Delivery delivery = shipmentDelivery();
+        delivery.notifyConsolidated(at(1));
+
+        delivery.notifyCanceledManually(at(2));
+
+        assertThat(delivery.isConsolidated()).isTrue();
     }
 
     @Test
     void shouldReassignCarrierOfStep() {
         final Delivery delivery = failedDelivery();
 
-        delivery.reassignStepCarrier(2, OTHER_COURIER);
+        delivery.reassignStepCarrier(stepId(delivery, 2), OTHER_COURIER);
 
         assertThat(delivery.snapshot().steps().getLast().carrier()).isEqualTo(OTHER_COURIER);
     }
@@ -439,21 +464,32 @@ class DeliveryTest {
     }
 
     @Test
-    void shouldMoveToNewOriginOnlyBeforeFirstAcceptance() {
+    void shouldChangeRouteOnlyBeforePickup() {
         final DepartmentId newOrigin = new DepartmentId(9L);
-        final Delivery notAccepted = shipmentDelivery();
+        final DeliveryOrigin origin = new DeliveryOrigin(newOrigin, PickupMethod.DEPARTMENT, null);
+        final DeliveryDestination destination = new DeliveryDestination(newOrigin, DeliveryMethod.COURIER, null);
+        final DeliveryConditions conditions = new DeliveryConditions(true, null, null);
+        final Delivery created = shipmentDelivery();
+        final Delivery collected = shipmentDelivery();
+        collected.notifyCollected(BY_COURIER, at(1));
         final Delivery accepted = shipmentDelivery();
-        accepted.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
+        accepted.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT, at(1));
 
-        for (final Delivery delivery : List.of(notAccepted, accepted)) {
-            delivery.changePlan(new DeliveryOrigin(newOrigin, PickupMethod.DEPARTMENT, null),
-                    new DeliveryDestination(DESTINATION, DeliveryMethod.COURIER, null),
-                    new DeliveryConditions(true, null, null));
+        created.changePlan(origin, destination, conditions);
+
+        assertThat(created.snapshot().currentDepartmentId()).isEqualTo(newOrigin);
+        assertThat(created.snapshot().status()).isEqualTo(DeliveryStatus.CREATED);
+        for (final Delivery delivery : List.of(collected, accepted)) {
+            final DeliverySnapshot before = delivery.snapshot();
+            assertThatThrownBy(() -> delivery.changePlan(origin, before.destination(), conditions))
+                    .isInstanceOf(DeliveryModificationException.class);
+            assertThatThrownBy(() -> delivery.changePlan(before.origin(), destination, conditions))
+                    .isInstanceOf(DeliveryModificationException.class);
+            assertThat(delivery.snapshot()).isEqualTo(before);
+
+            delivery.changePlan(before.origin(), before.destination(), conditions);
+            assertThat(delivery.snapshot().conditions()).isEqualTo(conditions);
         }
-
-        assertThat(notAccepted.snapshot().currentDepartmentId()).isEqualTo(newOrigin);
-        assertThat(notAccepted.snapshot().status()).isEqualTo(DeliveryStatus.CREATED);
-        assertThat(accepted.snapshot().currentDepartmentId()).isEqualTo(DESTINATION);
     }
 
     @Test

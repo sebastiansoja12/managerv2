@@ -2,6 +2,10 @@ package com.warehouse.delivery.infrastructure.adapter.secondary;
 
 import static org.mockito.Mockito.doThrow;
 import org.assertj.core.groups.Tuple;
+import com.warehouse.delivery.application.port.primary.DeliverySignaturePort;
+import com.warehouse.delivery.application.port.primary.DeliverySignaturePortImpl;
+import com.warehouse.delivery.domain.model.Signature;
+import com.warehouse.delivery.infrastructure.adapter.secondary.entity.SignatureEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryRelationEntityMapper;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryRelationEntity;
 import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
@@ -16,8 +20,20 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.ArgumentMatchers.any;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
-import com.warehouse.delivery.application.listener.DeliveryChangeListener;
+import com.warehouse.delivery.api.event.DeliveryChangedIntegrationEvent;
+import com.warehouse.delivery.application.listener.DeliveryIntegrationEventTranslator;
+import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryHistoryEventListener;
+import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryReadModelEventListener;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryHistoryEventMapper;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryReadModelEventMapper;
+import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryEventDataMapper;
 import com.warehouse.delivery.domain.event.DeliveryChanged;
+import com.warehouse.delivery.domain.event.DeliveryCreated;
+import com.warehouse.delivery.domain.event.DeliveryAccepted;
+import com.warehouse.delivery.domain.event.DeliveryModified;
+import com.warehouse.delivery.domain.event.DeliveryAttemptRecorded;
+import com.warehouse.delivery.domain.event.DeliveryCompleted;
+import com.warehouse.delivery.domain.event.DeliveryCanceled;
 import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
@@ -61,6 +77,7 @@ import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.util.List;
@@ -78,6 +95,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.mockito.AdditionalAnswers;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.jpa.repository.support.JpaRepositoryFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.jpa.JpaTransactionManager;
@@ -128,6 +146,9 @@ class DeliveryRepositoryIntegrationTest {
     private static DeliveryRepository deliveryRepository;
     private static DeliveryHistoryPort historyPort;
     private static DeliveryReadModelPort readModelPort;
+    private static DeliverySignaturePort signaturePort;
+    private static DeliveryHistoryEventListener historyListener;
+    private static DeliveryChangedIntegrationEvent publishedEvent;
     private static DeliveryPort deliveryPort;
     private static DeliveryRelationService deliveryRelationService;
     private static LocalContainerEntityManagerFactoryBean entityManagerFactoryBean;
@@ -146,7 +167,8 @@ class DeliveryRepositoryIntegrationTest {
         entityManagerFactoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         entityManagerFactoryBean.setManagedTypes(PersistenceManagedTypes.of(DeliveryEntity.class.getName(),
                 DeliveryStepEntity.class.getName(), DeliveryRelationEntity.class.getName(),
-                DeliveryHistoryEntity.class.getName(), DeliveryReadEntity.class.getName()));
+                DeliveryHistoryEntity.class.getName(), DeliveryReadEntity.class.getName(),
+                SignatureEntity.class.getName()));
         entityManagerFactoryBean.afterPropertiesSet();
         final EntityManagerFactory entityManagerFactory = entityManagerFactoryBean.getObject();
         final TenantContextProvider tenantContextProvider =
@@ -158,17 +180,27 @@ class DeliveryRepositoryIntegrationTest {
                 new DeliveryEntityMapper());
         deliveryRelationService = new DeliveryRelationService(new DeliveryRelationRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryRelationEntityMapper()));
-        historyPort = new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(
-                new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryHistoryEntityMapper()),
-                tenantContextProvider);
+        final DeliveryFinder deliveryFinder = new DeliveryFinder(deliveryRepository);
+        historyPort = new DeliveryHistoryPortImpl(deliveryFinder, new DeliveryHistoryRepositoryImpl(
+                new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryHistoryEntityMapper()));
         readModelPort = new DeliveryReadModelPortImpl(deliveryRepository, new DeliveryReadModelRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryReadModelMapper()),
                 mock(DomainEventPublisher.class), Clock.systemUTC());
-        final DeliveryChangeListener listener = new DeliveryChangeListener(historyPort, readModelPort);
-        final DeliveryFinder deliveryFinder = new DeliveryFinder(deliveryRepository);
+        historyListener = new DeliveryHistoryEventListener(historyPort, new DeliveryHistoryEventMapper());
+        final DeliveryReadModelEventListener readModelListener = new DeliveryReadModelEventListener(readModelPort,
+                new DeliveryReadModelEventMapper());
+        final DeliveryIntegrationEventTranslator translator = new DeliveryIntegrationEventTranslator(
+                new DeliveryEventDataMapper());
+        signaturePort = new DeliverySignaturePortImpl(deliveryFinder, new SignatureRepositoryImpl(
+                new JpaRepositoryFactory(entityManager).getRepository(DeliverySignatureReadRepository.class)));
         deliveryPort = new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), deliveryFinder,
                 new DeliveryChangeService(deliveryFinder, deliveryRepository,
-                        event -> listener.handle((DeliveryChanged) event)), deliveryRelationService);
+                        event -> {
+                            publishedEvent = translate(translator, (DeliveryChanged) event);
+                            publishedEvent.assignTenantContext(TENANT_ID, USER_ID, ORIGIN);
+                            historyListener.handle(publishedEvent);
+                            readModelListener.handle(publishedEvent);
+                        }), deliveryRelationService);
     }
 
     @AfterAll
@@ -185,6 +217,24 @@ class DeliveryRepositoryIntegrationTest {
     }
 
     @Test
+    void shouldReadRecipientSignatureOfHandedOverDelivery() {
+        final Delivery delivery = shipmentDelivery();
+        delivery.notifyDelivered(new SignatureId(77L), null, BY_COURIER, at(1));
+        save(delivery);
+        jdbcTemplate.update("DELETE FROM signature");
+        jdbcTemplate.update("""
+                INSERT INTO signature (signature_id, signer_name, signed_at, signature_method, signature)
+                VALUES (77, 'Anna', now(), 'HANDWRITTEN', 'drawing'::bytea)
+                """);
+
+        final Signature signature = inTransaction(() -> signaturePort.findSignature(delivery.deliveryId()))
+                .orElseThrow();
+
+        assertThat(signature.getSignerName()).isEqualTo("Anna");
+        assertThat(new String(signature.getSignature(), StandardCharsets.UTF_8)).isEqualTo("drawing");
+    }
+
+    @Test
     void shouldRestoreSavedDeliveryWithAllSteps() {
         final Delivery delivery = delivery(SHIPMENT, PickupMethod.LOCKER, DeliveryMethod.PICKUP_POINT, true);
         save(delivery);
@@ -194,7 +244,7 @@ class DeliveryRepositoryIntegrationTest {
         save(delivery);
         delivery.notifySentOut(BY_COURIER, at(3));
         delivery.notifyAttemptFailed(DeliveryAttemptResult.RECIPIENT_UNAVAILABLE, "Closed", BY_COURIER);
-        delivery.correctAttemptResult(5, DeliveryAttemptResult.REJECTED);
+        delivery.correctAttemptResult(stepId(delivery, 5), DeliveryAttemptResult.REJECTED);
         delivery.notifyDelivered(new SignatureId(3L), new HandoverReceipt(HandoverPlace.values()[0], "Anna", "Note"),
                 BY_COURIER, at(4));
         save(delivery);
@@ -555,12 +605,12 @@ class DeliveryRepositoryIntegrationTest {
     }
 
     @Test
-    void shouldKeepHistoryAndReadModelTogetherWithDelivery() {
+    void shouldStoreHistoryAndReadModelOfChangedDelivery() {
         final DeliveryId deliveryId = create(SHIPMENT);
-        inTransaction(() -> deliveryPort.assignCourier(deliveryId, COURIER));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.assignCourier(deliveryId, COURIER));
         transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyCollected(SHIPMENT, BY_COURIER, at(10)));
-        inTransaction(() -> deliveryPort.notifyAttemptFailed(deliveryId, DeliveryAttemptResult.REJECTED, null,
-                BY_COURIER));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyAttemptFailed(deliveryId,
+                DeliveryAttemptResult.REJECTED, null, BY_COURIER));
 
         final List<DeliveryHistoryEntry> history = inTransaction(() -> historyPort.findHistory(deliveryId));
         assertThat(history).extracting(DeliveryHistoryEntry::eventType).containsExactly(
@@ -584,15 +634,12 @@ class DeliveryRepositoryIntegrationTest {
     }
 
     @Test
-    void shouldLeaveNoHistoryNorReadModelWhenChangeIsRolledBack() {
-        final DeliveryId deliveryId = transactionTemplate.execute(status -> {
-            status.setRollbackOnly();
-            return deliveryPort.createDelivery(command(SHIPMENT, PickupMethod.COURIER, DeliveryMethod.COURIER, false))
-                    .deliveryId();
-        });
+    void shouldStoreHistoryOfRepeatedEventOnce() {
+        final DeliveryId deliveryId = create(SHIPMENT);
 
-        assertThat(inTransaction(() -> historyPort.findHistory(deliveryId))).isEmpty();
-        assertThat(search(DeliveryReadFilter.none(), 0, 10).items()).isEmpty();
+        transactionTemplate.executeWithoutResult(status -> historyListener.handle(publishedEvent));
+
+        assertThat(inTransaction(() -> historyPort.findHistory(deliveryId))).hasSize(1);
     }
 
     @Test
@@ -640,8 +687,8 @@ class DeliveryRepositoryIntegrationTest {
     @Test
     void shouldApplyEveryFilterAndSortField() {
         final DeliveryId rejected = create(SHIPMENT);
-        inTransaction(() -> deliveryPort.notifyAttemptFailed(rejected, DeliveryAttemptResult.REJECTED, null,
-                BY_COURIER));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyAttemptFailed(rejected,
+                DeliveryAttemptResult.REJECTED, null, BY_COURIER));
         final DeliveryId accepted = create(PALLET);
         transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyAcceptedAtDepartment(PALLET,
                 DESTINATION, BY_DEPARTMENT, at(10)));
@@ -716,7 +763,7 @@ class DeliveryRepositoryIntegrationTest {
         final DeriveDeliveryCommand command = new DeriveDeliveryCommand(returned, SHIPMENT,
                 DeliveryDerivationType.RETURN, ORIGIN, false, USER_ID, at(10));
 
-        final DeliveryId later = inTransaction(() -> deliveryPort.createDerivedDelivery(command)).deliveryId();
+        final DeliveryId later = inTransaction(() -> deliveryPort.createDerivedDelivery(command));
         inTransaction(() -> deliveryPort.createDerivedDelivery(command));
 
         assertThat(latest(SHIPMENT).cancelReason()).isEqualTo(DeliveryCancelReason.RETURNED);
@@ -742,6 +789,19 @@ class DeliveryRepositoryIntegrationTest {
         assertThat(latest(SHIPMENT).status()).isEqualTo(DeliveryStatus.CREATED);
     }
 
+    private static DeliveryChangedIntegrationEvent translate(final DeliveryIntegrationEventTranslator translator,
+                                                             final DeliveryChanged event) {
+        return switch (event) {
+            case final DeliveryCreated created -> translator.translate(created);
+            case final DeliveryAccepted accepted -> translator.translate(accepted);
+            case final DeliveryModified modified -> translator.translate(modified);
+            case final DeliveryAttemptRecorded attemptRecorded -> translator.translate(attemptRecorded);
+            case final DeliveryCompleted completed -> translator.translate(completed);
+            case final DeliveryCanceled canceled -> translator.translate(canceled);
+            default -> throw new IllegalArgumentException("Unknown delivery event " + event);
+        };
+    }
+
     private static List<Tuple> relations(final DeliveryId deliveryId) {
         return inTransaction(() -> deliveryPort.findRelations(deliveryId)).stream()
                 .map(relation -> tuple(relation.earlierDeliveryId(), relation.laterDeliveryId(), relation.type()))
@@ -750,7 +810,7 @@ class DeliveryRepositoryIntegrationTest {
 
     private static DeliveryId create(final DeliveryTarget target) {
         return inTransaction(() -> deliveryPort.createDelivery(command(target, PickupMethod.COURIER,
-                DeliveryMethod.COURIER, false))).deliveryId();
+                DeliveryMethod.COURIER, false)));
     }
 
     private static void assertFound(final DeliveryReadFilter filter, final DeliveryId expected) {

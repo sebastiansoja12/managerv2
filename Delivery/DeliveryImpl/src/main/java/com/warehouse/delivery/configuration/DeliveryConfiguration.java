@@ -1,9 +1,14 @@
 package com.warehouse.delivery.configuration;
 
+import com.warehouse.delivery.application.port.primary.DeliverySignaturePort;
+import com.warehouse.delivery.application.port.primary.DeliverySignaturePortImpl;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryHistoryEventMapper;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryReadModelEventMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryTargetEventMapper;
+import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryHistoryEventListener;
+import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryReadModelEventListener;
 import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryTargetEventListener;
 import jakarta.persistence.EntityManager;
-import com.warehouse.delivery.application.listener.DeliveryChangeListener;
 import com.warehouse.delivery.application.listener.DeliveryRelationListener;
 import com.warehouse.delivery.application.port.primary.DeliveryHistoryPort;
 import com.warehouse.delivery.application.port.primary.DeliveryHistoryPortImpl;
@@ -11,6 +16,8 @@ import com.warehouse.delivery.application.port.primary.DeliveryReadModelPort;
 import com.warehouse.delivery.application.port.primary.DeliveryReadModelPortImpl;
 import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryHistoryRepositoryImpl;
 import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryReadModelRepositoryImpl;
+import com.warehouse.delivery.infrastructure.adapter.secondary.DeliverySignatureReadRepository;
+import com.warehouse.delivery.infrastructure.adapter.secondary.SignatureRepositoryImpl;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryHistoryEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryReadEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryHistoryEntityMapper;
@@ -42,10 +49,10 @@ import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-@Configuration
+@Configuration("delivery.deliveryConfiguration")
 public class DeliveryConfiguration {
 
-    @Bean
+    @Bean("delivery.deliveryPort")
     public DeliveryPort deliveryPort(final DeliveryFinder deliveryFinder,
                                      final DeliveryChangeService deliveryChangeService,
                                      final DeliveryRelationService deliveryRelationService) {
@@ -79,49 +86,55 @@ public class DeliveryConfiguration {
         return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
-    @Bean
+    @Bean("delivery.deliveryFinder")
     public DeliveryFinder deliveryFinder(final DeliveryRepository deliveryRepository) {
         return new DeliveryFinder(deliveryRepository);
     }
 
-    @Bean
+    @Bean("delivery.deliveryChangeService")
     public DeliveryChangeService deliveryChangeService(final DeliveryFinder deliveryFinder,
                                                        final DeliveryRepository deliveryRepository,
                                                        final DomainEventPublisher domainEventPublisher) {
         return new DeliveryChangeService(deliveryFinder, deliveryRepository, domainEventPublisher);
     }
 
-    @Bean
+    @Bean("delivery.deliveryEntityRepository")
     public BaseRepository<DeliveryEntity> deliveryEntityRepository(final EntityManager entityManager,
                                    final TenantContextProvider tenantContextProvider) {
         return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
-    @Bean
+    @Bean("delivery.deliveryHistoryEntityRepository")
     public BaseRepository<DeliveryHistoryEntity> deliveryHistoryEntityRepository(final EntityManager entityManager,
                                    final TenantContextProvider tenantContextProvider) {
         return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
-    @Bean
+    @Bean("delivery.deliveryReadEntityRepository")
     public BaseRepository<DeliveryReadEntity> deliveryReadEntityRepository(final EntityManager entityManager,
                                    final TenantContextProvider tenantContextProvider) {
         return new BaseRepository<>(entityManager, tenantContextProvider);
     }
 
-    @Bean
+    @Bean("delivery.deliveryRepository")
     public DeliveryRepository deliveryRepository(final BaseRepository<DeliveryEntity> repository) {
         return new DeliveryRepositoryImpl(repository, new DeliveryEntityMapper());
     }
 
-    @Bean
-    public DeliveryHistoryPort deliveryHistoryPort(final BaseRepository<DeliveryHistoryEntity> repository,
-                                                   final TenantContextProvider tenantContextProvider) {
-        return new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(repository,
-                new DeliveryHistoryEntityMapper()), tenantContextProvider);
+    @Bean("delivery.deliveryHistoryPort")
+    public DeliveryHistoryPort deliveryHistoryPort(final DeliveryFinder deliveryFinder,
+                                                   final BaseRepository<DeliveryHistoryEntity> repository) {
+        return new DeliveryHistoryPortImpl(deliveryFinder, new DeliveryHistoryRepositoryImpl(repository,
+                new DeliveryHistoryEntityMapper()));
     }
 
     @Bean
+    public DeliverySignaturePort deliverySignaturePort(final DeliveryFinder deliveryFinder,
+                                                       final DeliverySignatureReadRepository repository) {
+        return new DeliverySignaturePortImpl(deliveryFinder, new SignatureRepositoryImpl(repository));
+    }
+
+    @Bean("delivery.deliveryReadModelPort")
     public DeliveryReadModelPort deliveryReadModelPort(final DeliveryRepository deliveryRepository,
                                                        final BaseRepository<DeliveryReadEntity> repository,
                                                        final DomainEventPublisher domainEventPublisher) {
@@ -129,13 +142,18 @@ public class DeliveryConfiguration {
                 new DeliveryReadModelMapper()), domainEventPublisher, Clock.systemDefaultZone());
     }
 
-    @Bean
-    public DeliveryChangeListener deliveryChangeListener(final DeliveryHistoryPort deliveryHistoryPort,
-                                                         final DeliveryReadModelPort deliveryReadModelPort) {
-        return new DeliveryChangeListener(deliveryHistoryPort, deliveryReadModelPort);
+    @Bean("delivery.deliveryHistoryEventListener")
+    public DeliveryHistoryEventListener deliveryHistoryEventListener(final DeliveryHistoryPort deliveryHistoryPort) {
+        return new DeliveryHistoryEventListener(deliveryHistoryPort, new DeliveryHistoryEventMapper());
     }
 
-    @Bean
+    @Bean("delivery.deliveryReadModelEventListener")
+    public DeliveryReadModelEventListener deliveryReadModelEventListener(
+            final DeliveryReadModelPort deliveryReadModelPort) {
+        return new DeliveryReadModelEventListener(deliveryReadModelPort, new DeliveryReadModelEventMapper());
+    }
+
+    @Bean("delivery.deliveryEventDataMapper")
     public DeliveryEventDataMapperPort deliveryEventDataMapper() {
         return new DeliveryEventDataMapper();
     }

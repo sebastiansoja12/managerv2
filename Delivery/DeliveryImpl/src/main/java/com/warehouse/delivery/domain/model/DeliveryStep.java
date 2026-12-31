@@ -90,8 +90,8 @@ public class DeliveryStep {
         return status == expected;
     }
 
-    boolean hasNumber(final int number) {
-        return stepNumber == number;
+    boolean hasId(final DeliveryStepId stepId) {
+        return id.equals(stepId);
     }
 
     void correctAttemptResult(final DeliveryAttemptResult correctedResult) {
