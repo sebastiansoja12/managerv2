@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-31-news" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="news"/>
+            </not>
+        </preConditions>
+        <createTable tableName="news">
+            <column name="news_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_news"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="published_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="news" indexName="idx_news_status_published_at">
+            <column name="status"/>
+            <column name="published_at" descending="true"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="2026-12-31-news-translations" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="news_translations"/>
+            </not>
+        </preConditions>
+        <createTable tableName="news_translations">
+            <column name="news_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_news_translations_news" references="news(news_id)"/>
+            </column>
+            <column name="language" type="VARCHAR(2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="body" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="news_translations" columnNames="news_id, language"
+                       constraintName="pk_news_translations"/>
+    </changeSet>
+</databaseChangeLog>
