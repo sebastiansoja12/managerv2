@@ -64,7 +64,7 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
 
     @Override
     public void markDelivered(final ShipmentId shipmentId) {
-        shipmentApiService.markDelivered(shipmentId);
+        shipmentApiService.markReturnShipmentDelivered(shipmentId);
     }
 
     @Override

@@ -9,17 +9,13 @@ import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
 import com.warehouse.commonassets.enumeration.Currency;
-import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.enumeration.ShipmentPriority;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.model.Money;
-import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
 import com.warehouse.shipment.domain.enumeration.PackagingType;
 import com.warehouse.shipment.domain.enumeration.ShipmentSource;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
-import com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.Dimensions;
 import com.warehouse.shipment.domain.vo.LengthUnit;
@@ -28,7 +24,6 @@ import com.warehouse.shipment.domain.vo.WeightUnit;
 import com.warehouse.shipment.domain.vo.CustomerReference;
 import com.warehouse.shipment.domain.vo.conf.ShipmentServiceLevel;
 import com.warehouse.shipment.domain.vo.ShipmentSearchCriteria;
-import com.warehouse.shipment.application.port.primary.command.ShipmentStatusRequest;
 import com.warehouse.shipment.infrastructure.adapter.primary.api.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.WARN)
@@ -95,22 +90,6 @@ public interface ShipmentRequestMapper {
     }
 
     Party mapToParty(final PersonApi person);
-
-    default ShipmentStatusRequest map(final ShipmentStatusRequestApi shipmentStatusRequest) {
-        return new ShipmentStatusRequest(
-                new ShipmentId(shipmentStatusRequest.shipmentId().getValue()),
-                ShipmentStatus.valueOf(shipmentStatusRequest.shipmentStatus().name()));
-    }
-
-    default ShipmentDeliveryCommand map(final ShipmentDeliveryRequestApiDto deliveryRequest) {
-        if (deliveryRequest.shipmentId() == null || deliveryRequest.supplierCode() == null
-                || deliveryRequest.deliveryMethod() == null || deliveryRequest.deliveryStatus() == null) {
-            throw new IllegalArgumentException("shipmentId, deliveryMethod, supplierCode and deliveryStatus are required");
-        }
-        return new ShipmentDeliveryCommand(new ShipmentId(deliveryRequest.shipmentId().getValue()),
-                DeliveryMethod.valueOf(deliveryRequest.deliveryMethod()), new SupplierCode(deliveryRequest.supplierCode().value()),
-                DeliveryStatus.valueOf(deliveryRequest.deliveryStatus()));
-    }
 
     default ShipmentSearchCriteria map(final ShipmentSearchRequestApi request) {
         if (request == null) {

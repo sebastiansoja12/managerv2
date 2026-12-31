@@ -257,6 +257,7 @@ class ShipmentAggregateInvariantsTest {
                 .acceptedAt(LocalDateTime.of(2026, 1, 1, 12, 0))
                 .version(5L)
                 .build();
+        source.notifyShipmentCollected();
         source.notifyRelatedShipmentRedirected(RELATED_SHIPMENT_ID);
         final ExternalId<UUID> externalId = ExternalId.randomUUID();
 
@@ -284,6 +285,7 @@ class ShipmentAggregateInvariantsTest {
     @Test
     void shouldAllowRedirectedShipmentToBeAcceptedInDepartment() {
         final Shipment source = ShipmentFixture.builder().sender(party("Jan")).recipient(party("Anna")).build();
+        source.notifyShipmentCollected();
         source.notifyRelatedShipmentRedirected(RELATED_SHIPMENT_ID);
         final Shipment redirected = source.redirectToSender(new TrackingNumber("MGR-REDIRECT"),
                 ExternalId.randomUUID(), ShipmentWorkflowSettings.defaults());
@@ -296,6 +298,7 @@ class ShipmentAggregateInvariantsTest {
     @Test
     void shouldAllowCancellingRedirectedShipmentWithinWindowCountedFromItsCreation() {
         final Shipment source = ShipmentFixture.builder().sender(party("Jan")).recipient(party("Anna")).build();
+        source.notifyShipmentCollected();
         source.notifyRelatedShipmentRedirected(RELATED_SHIPMENT_ID);
         final Shipment redirected = source.redirectToSender(new TrackingNumber("MGR-REDIRECT"),
                 ExternalId.randomUUID(), ShipmentWorkflowSettings.defaults());
@@ -318,6 +321,7 @@ class ShipmentAggregateInvariantsTest {
     @Test
     void shouldCreateReturnedShipmentUnderLinkedReturnIdAndKeepSourceUnchanged() {
         final Shipment source = ShipmentFixture.builder().sender(party("Jan")).recipient(party("Anna")).build();
+        source.notifyShipmentCollected();
         source.markAsDelivered();
         source.notifyShipmentReturned(RELATED_SHIPMENT_ID);
 
@@ -349,6 +353,7 @@ class ShipmentAggregateInvariantsTest {
     @Test
     void shouldPrepareReturnDraftWithoutChangingDeliveredSource() {
         final Shipment source = ShipmentFixture.builder().build();
+        source.notifyShipmentCollected();
         source.markAsDelivered();
 
         final Shipment draft = source.prepareReturnShipmentDraft(RELATED_SHIPMENT_ID, new TrackingNumber("MGR-D"),
@@ -362,6 +367,7 @@ class ShipmentAggregateInvariantsTest {
     @Test
     void shouldRejectReturnDraftUnderSourceShipmentId() {
         final Shipment source = ShipmentFixture.builder().build();
+        source.notifyShipmentCollected();
         source.markAsDelivered();
 
         assertThatThrownBy(() -> source.prepareReturnShipmentDraft(SHIPMENT_ID, new TrackingNumber("MGR-D"),
@@ -372,14 +378,12 @@ class ShipmentAggregateInvariantsTest {
     static Stream<Arguments> transitionsForbiddenForCanceledShipment() {
         return Stream.of(
                 Arguments.of("notifyShipmentSent", (Consumer<Shipment>) Shipment::notifyShipmentSent),
-                Arguments.of("notifyShipmentRerouted", (Consumer<Shipment>) Shipment::notifyShipmentRerouted),
                 Arguments.of("markAsDelivered", (Consumer<Shipment>) Shipment::markAsDelivered),
                 Arguments.of("repack", (Consumer<Shipment>) shipment -> shipment.repack(PackagingType.BOX, null, null)),
                 Arguments.of("notifyRelatedShipmentRedirected", (Consumer<Shipment>) shipment ->
                         shipment.notifyRelatedShipmentRedirected(RELATED_SHIPMENT_ID)),
                 Arguments.of("changeToChildShipment", (Consumer<Shipment>) shipment ->
                         shipment.changeToChildShipment(RELATED_SHIPMENT_ID)),
-                Arguments.of("markAsPrepared", (Consumer<Shipment>) Shipment::markAsPrepared),
                 Arguments.of("acceptInDepartment", (Consumer<Shipment>) Shipment::acceptInDepartment));
     }
 
@@ -408,14 +412,6 @@ class ShipmentAggregateInvariantsTest {
     }
 
     @Test
-    void shouldRejectPreparingLockedShipment() {
-        final Shipment shipment = ShipmentFixture.builder().locked(true).build();
-
-        assertThatThrownBy(shipment::markAsPrepared).isInstanceOf(ShipmentModificationException.class);
-        assertThat(shipment.getShipmentStatus()).isEqualTo(ShipmentStatus.CREATED);
-    }
-
-    @Test
     void shouldRejectChangingPartiesToMissingValue() {
         final Shipment shipment = ShipmentFixture.builder().sender(party("Jan")).recipient(party("Anna")).build();
 
@@ -437,6 +433,7 @@ class ShipmentAggregateInvariantsTest {
     void shouldKeepPriceAndCurrencyFromQuoteThroughPaymentAndDerivation() {
         final Shipment shipment = newShipment(ShipmentStatus.CREATED, new PricedShipment(PRICE_QUOTE_ID, PRICE));
         shipment.markAsPaid();
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         shipment.notifyShipmentReturned(RELATED_SHIPMENT_ID);
 

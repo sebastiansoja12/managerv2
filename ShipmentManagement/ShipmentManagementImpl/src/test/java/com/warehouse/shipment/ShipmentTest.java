@@ -111,6 +111,7 @@ class ShipmentTest {
     void shouldMarkDeliveredShipmentAsFullyDelivered() {
         final Shipment shipment = shipment(null);
 
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
 
         assertAll(
@@ -124,12 +125,12 @@ class ShipmentTest {
     void shouldRejectAnyChangeAfterShipmentIsDelivered() {
         final Shipment shipment = shipment(null);
 
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
 
         assertAll(
                 () -> assertThrows(ShipmentModificationException.class, () -> shipment.changeSender(sender())),
                 () -> assertThrows(ShipmentModificationException.class, () -> shipment.changeRecipient(recipient())),
-                () -> assertThrows(ShipmentModificationException.class, shipment::markAsPrepared),
                 () -> assertThrows(ShipmentModificationException.class, shipment::changeToParentShipment),
                 () -> assertThrows(ShipmentModificationException.class,
                         () -> shipment.changeToChildShipment(new ShipmentId(2L)))
@@ -177,7 +178,7 @@ class ShipmentTest {
         final Shipment shipment = shipment(null);
 
         shipment.notifyShipmentSent();
-        shipment.notifyShipmentAccepted();
+        shipment.acceptInDepartment();
 
         assertAll(
                 () -> assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus()),
@@ -293,6 +294,7 @@ class ShipmentTest {
     @Test
     void shouldRejectPalletLoadingOfDeliveredShipment() {
         final Shipment shipment = shipment(null);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
 
         assertThrows(ShipmentModificationException.class, shipment::notifyShipmentLoadedOnPallet);
@@ -341,6 +343,7 @@ class ShipmentTest {
     @Test
     void shouldRejectAcceptingDeliveredShipmentInDepartment() {
         final Shipment shipment = shipment(null);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
 
         assertThrows(ShipmentModificationException.class, shipment::acceptInDepartment);
@@ -358,6 +361,7 @@ class ShipmentTest {
     @Test
     void shouldMarkPlannedReturnShipmentDraftAsCollectedWhenCollectedFromClient() {
         final Shipment shipment = shipment(null);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         final Shipment draft = shipment.prepareReturnShipmentDraft(new ShipmentId(21L),
                 new TrackingNumber("RETURN-DRAFT-TRACKING-NUMBER"), ShipmentWorkflowSettings.defaults(),
@@ -370,22 +374,11 @@ class ShipmentTest {
 
     @Test
     void shouldMarkPreparedShipmentAsCollectedWhenCollectedFromClient() {
-        final Shipment shipment = shipment(null);
-        shipment.markAsPrepared();
+        final Shipment shipment = ShipmentFixture.builder().shipmentStatus(ShipmentStatus.PREPARED).build();
 
         shipment.notifyShipmentCollected();
 
         assertEquals(ShipmentStatus.COLLECTED, shipment.getShipmentStatus());
-    }
-
-    @Test
-    void shouldAcceptCollectedShipmentInDepartment() {
-        final Shipment shipment = shipment(null);
-        shipment.notifyShipmentCollected();
-
-        shipment.notifyShipmentAccepted();
-
-        assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
     }
 
     @Test
@@ -591,6 +584,7 @@ class ShipmentTest {
         final Party originalSender = shipment.getSender();
         final Party originalRecipient = shipment.getRecipient();
         final ShipmentId redirectedShipmentId = new ShipmentId(10L);
+        shipment.notifyShipmentCollected();
         shipment.notifyRelatedShipmentRedirected(redirectedShipmentId);
         final TrackingNumber redirectedTrackingNumber = new TrackingNumber("REDIRECTED-TRACKING-NUMBER");
         final ExternalId<UUID> externalId = new ExternalId<>(
@@ -643,19 +637,11 @@ class ShipmentTest {
     }
 
     @Test
-    void shouldMarkShipmentAsPrepared() {
-        final Shipment shipment = shipment(null);
-
-        shipment.markAsPrepared();
-
-        assertEquals(ShipmentStatus.PREPARED, shipment.getShipmentStatus());
-    }
-
-    @Test
     void shouldApplyRelatedShipmentRedirectNotification() {
         final Shipment shipment = shipment(null);
         final ShipmentId relatedShipmentId = new ShipmentId(21L);
 
+        shipment.notifyShipmentCollected();
         shipment.notifyRelatedShipmentRedirected(relatedShipmentId);
 
         assertAll(
@@ -681,15 +667,6 @@ class ShipmentTest {
     }
 
     @Test
-    void shouldApplyShipmentReroutedNotification() {
-        final Shipment shipment = shipment(null);
-
-        shipment.notifyShipmentRerouted();
-
-        assertEquals(ShipmentStatus.REROUTE, shipment.getShipmentStatus());
-    }
-
-    @Test
     void shouldApplyShipmentSentNotification() {
         final Shipment shipment = shipment(null);
 
@@ -701,6 +678,7 @@ class ShipmentTest {
     @Test
     void shouldReturnDeliveredShipment() {
         final Shipment shipment = shipment(null);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
 
         shipment.notifyShipmentReturned(new ShipmentId(20L));
@@ -751,6 +729,7 @@ class ShipmentTest {
     @Test
     void shouldCancelShipmentReturn() {
         final Shipment shipment = shipment(null);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         shipment.notifyShipmentReturned(new ShipmentId(20L));
 
@@ -769,6 +748,7 @@ class ShipmentTest {
         final Party originalSender = shipment.getSender();
         final ShipmentId returnShipmentId = new ShipmentId(20L);
         final TrackingNumber returnTrackingNumber = new TrackingNumber("RETURN-TRACKING-NUMBER");
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         shipment.notifyShipmentReturned(returnShipmentId);
 
@@ -794,6 +774,7 @@ class ShipmentTest {
         final Party originalSender = shipment.getSender();
         final ShipmentId draftShipmentId = new ShipmentId(21L);
         final TrackingNumber draftTrackingNumber = new TrackingNumber("RETURN-DRAFT-TRACKING-NUMBER");
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
 
         final Shipment draft = shipment.prepareReturnShipmentDraft(draftShipmentId, draftTrackingNumber,
@@ -816,6 +797,7 @@ class ShipmentTest {
     @Test
     void shouldUnlinkDeliveredShipmentWhenReturnIsCanceledBeforePickup() {
         final Shipment shipment = shipment(null);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         shipment.prepareReturnShipmentDraft(new ShipmentId(21L), new TrackingNumber("RETURN-DRAFT-TRACKING-NUMBER"),
                 ShipmentWorkflowSettings.defaults(), ExternalId.randomUUID());
@@ -832,6 +814,7 @@ class ShipmentTest {
     @Test
     void shouldRestoreReturnedShipmentAsParentWhenReturnIsCanceled() {
         final Shipment shipment = shipment(null);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         shipment.notifyShipmentReturned(new ShipmentId(21L));
 
@@ -856,6 +839,7 @@ class ShipmentTest {
     @Test
     void shouldKeepReturnStatusAndLockShipmentWhenReturnIsCompleted() {
         final Shipment shipment = shipment(null);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         shipment.notifyShipmentReturned(new ShipmentId(20L));
 
@@ -871,6 +855,7 @@ class ShipmentTest {
     @Test
     void shouldRejectReturnCompletionForShipmentThatWasNotReturned() {
         final Shipment shipment = shipment(null);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
 
         final ShipmentModificationException exception = assertThrows(
@@ -949,6 +934,7 @@ class ShipmentTest {
         final ExternalId<UUID> externalId = new ExternalId<>(
                 UUID.fromString("00000000-0000-4000-8000-000000000001"));
         final ShipmentWorkflowSettings workflowSettings = ShipmentWorkflowSettings.defaults();
+        shipment.notifyShipmentCollected();
         shipment.notifyRelatedShipmentRedirected(new ShipmentId(31L));
 
         final Shipment redirectedShipment = shipment.redirectToSender(newTrackingNumber, externalId,

@@ -48,7 +48,6 @@ import com.warehouse.shipment.application.port.primary.ShipmentReadModelSyncPort
 import com.warehouse.shipment.application.port.secondary.*;
 import com.warehouse.shipment.application.service.*;
 import com.warehouse.shipment.application.service.delivery.*;
-import com.warehouse.shipment.application.service.status.*;
 import com.warehouse.shipment.domain.service.*;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
@@ -158,7 +157,6 @@ public class ShipmentConfiguration {
 									 final TrackingNumberGenerationService trackingNumberGenerationService,
                                      final ShipmentConfigurationPort shipmentConfigurationServicePort,
                                      final ShipmentDeliveryStrategyResolver shipmentDeliveryStrategyResolver,
-                                     final ShipmentStatusChangeStrategyResolver shipmentStatusChangeStrategyResolver,
                                      final DomainEventPublisher domainEventPublisher,
                                      final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService,
                                      final PostalCodeServicePort postalCodeServicePort,
@@ -176,7 +174,7 @@ public class ShipmentConfiguration {
 				shipmentResultFactory,
 				trackingNumberGenerationService,
 				shipmentConfigurationServicePort,
-                shipmentDeliveryStrategyResolver, shipmentStatusChangeStrategyResolver,
+                shipmentDeliveryStrategyResolver,
                 domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
                 shipmentCountryService, shipmentTenantServicePort,
                 new ShipmentCreationValidationService(shipmentCountryService, addressValidationService,
@@ -289,87 +287,6 @@ public class ShipmentConfiguration {
     public ShipmentDeliveryStrategyResolver shipmentDeliveryStrategyResolver(
             final List<ShipmentDeliveryStrategy> strategies) {
         return new ShipmentDeliveryStrategyResolver(strategies);
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentCreatedStatusChangeStrategy() {
-        return new ShipmentCreatedStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentPlannedStatusChangeStrategy() {
-        return new ShipmentPlannedStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentCollectedStatusChangeStrategy() {
-        return new ShipmentCollectedStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentAcceptedStatusChangeStrategy() {
-        return new ShipmentAcceptedStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentRedirectedStatusChangeStrategy() {
-        return new ShipmentRedirectedStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentReroutedStatusChangeStrategy() {
-        return new ShipmentReroutedStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentSentStatusChangeStrategy() {
-        return new ShipmentSentStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentHandedOverStatusChangeStrategy() {
-        return new ShipmentHandedOverStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentSentOutForDeliveryStatusChangeStrategy() {
-        return new ShipmentSentOutForDeliveryStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentDeliveredStatusChangeStrategy() {
-        return new ShipmentDeliveredStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentUndeliverableStatusChangeStrategy() {
-        return new ShipmentUndeliverableStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentLostStatusChangeStrategy() {
-        return new ShipmentLostStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentReturnedStatusChangeStrategy() {
-        return new ShipmentReturnedStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentPreparedStatusChangeStrategy() {
-        return new ShipmentPreparedStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategy shipmentCanceledStatusChangeStrategy() {
-        return new ShipmentCanceledStatusChangeStrategy();
-    }
-
-    @Bean
-    public ShipmentStatusChangeStrategyResolver shipmentStatusChangeStrategyResolver(
-            final List<ShipmentStatusChangeStrategy> strategies) {
-        return new ShipmentStatusChangeStrategyResolver(strategies);
     }
 
 	@Bean

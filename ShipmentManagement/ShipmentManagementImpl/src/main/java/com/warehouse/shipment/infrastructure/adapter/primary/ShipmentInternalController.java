@@ -121,42 +121,7 @@ public class ShipmentInternalController {
                 new TrackingNumber(trackingNumber));
         return ResponseEntity.status(HttpStatus.OK).body(responseMapper.mapShipmentRouteLog(shipment, departmentServicePort));
     }
-
-    @PutMapping("/deliveries")
-    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
-    @Counted(value = "controller.shipment.delivery")
-    @Timed(value = "controller.shipment.delivery")
-    public ResponseEntity<?> deliverShipment(@RequestBody final ShipmentDeliveryRequestApiDto deliveryRequest) {
-        final ShipmentDeliveryCommand command = requestMapper.map(deliveryRequest);
-        this.shipmentPort.processShipmentDelivery(command);
-        return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
-    }
     
-    @PutMapping("/status")
-    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
-    @Counted(value = "controller.shipment.status.update")
-    @Timed(value = "controller.shipment.status.update")
-    public ResponseEntity<?> updateStatus(@RequestBody final ShipmentStatusRequestApi shipmentStatusRequest) {
-        shipmentRequestValidator.validateBody(shipmentStatusRequest);
-        final ShipmentStatusRequest request = requestMapper.map(shipmentStatusRequest);
-        shipmentPort.changeShipmentStatusManually(request);
-        return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
-    }
-
-    @PutMapping("/tracking-numbers/{trackingNumber}/status")
-    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
-    @Counted(value = "controller.shipment.trackingnumber.status.update")
-    @Timed(value = "controller.shipment.trackingnumber.status.update")
-    public ResponseEntity<?> updateStatusByTrackingNumber(@PathVariable final String trackingNumber,
-                                                          @RequestBody final ShipmentStatusChangeRequestApi statusRequest) {
-        final ShipmentStatusRequestApi shipmentStatusRequest = new ShipmentStatusRequestApi(
-                ShipmentIdDto.from(shipmentPort.findShipmentId(new TrackingNumber(trackingNumber))),
-                statusRequest == null ? null : statusRequest.shipmentStatus());
-        shipmentRequestValidator.validateBody(shipmentStatusRequest);
-        shipmentPort.changeShipmentStatusManually(requestMapper.map(shipmentStatusRequest));
-        return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
-    }
-
     @GetMapping("/exists/{shipmentId}")
     @Counted(value = "controller.shipment.exist")
     @Timed(value = "controller.shipment.exist")

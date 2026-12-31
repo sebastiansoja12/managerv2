@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 
 public class Shipment {
@@ -335,12 +336,6 @@ public class Shipment {
         markAsModified();
     }
 
-    public void markAsPrepared() {
-        ensureCanBeModified();
-        this.shipmentStatus = ShipmentStatus.PREPARED;
-        markAsModified();
-    }
-
     public void changeToChildShipment(final ShipmentId parentShipmentId) {
         ensurePaid();
         ensureShipmentIsActive();
@@ -370,6 +365,7 @@ public class Shipment {
         ensureShipmentIsActive();
         ensureShipmentIsNotCanceled();
         ensureValidRelatedShipment(relatedShipmentId);
+        ensureStatusCanChangeTo(ShipmentStatus.REDIRECT, inTransitStatuses());
         this.shipmentRelatedId = relatedShipmentId;
         this.shipmentType = ShipmentType.CHILD;
         this.shipmentStatus = ShipmentStatus.REDIRECT;
@@ -405,17 +401,11 @@ public class Shipment {
         }
     }
 
-    public void notifyShipmentRerouted() {
-        ensureShipmentIsActive();
-        ensureShipmentIsNotCanceled();
-        this.shipmentStatus = ShipmentStatus.REROUTE;
-        markAsModified();
-    }
-
     public void notifyShipmentSent() {
         ensurePaid();
         ensureShipmentIsActive();
         ensureShipmentIsNotCanceled();
+        ensureStatusCanChangeTo(ShipmentStatus.SENT, sendableStatuses());
         this.shipmentStatus = ShipmentStatus.SENT;
         markAsModified();
     }
@@ -466,13 +456,6 @@ public class Shipment {
         markAsModified();
     }
 
-    public void ensureStatusCanBeChangedManually() {
-        if (this.incidentOpen) {
-            throw new ShipmentModificationException(
-                    "Shipment status cannot be changed manually while an incident is open");
-        }
-    }
-
     public void acceptAfterFound() {
         if (!ShipmentStatus.LOST.equals(this.shipmentStatus)) {
             return;
@@ -521,12 +504,11 @@ public class Shipment {
     }
 
     public void markAsDelivered() {
-        ensurePaid();
-        ensureShipmentIsNotLost();
-        ensureShipmentIsNotCanceled();
-        this.shipmentStatus = ShipmentStatus.DELIVERY;
-        this.locked = true;
-        markAsModified();
+        deliverFrom(deliverableStatuses());
+    }
+
+    public void markReturnShipmentAsDelivered() {
+        deliverFrom(Stream.concat(draftStatuses().stream(), deliverableStatuses().stream()).toList());
     }
 
     public void notifyShipmentReturnCanceled() {
@@ -539,18 +521,6 @@ public class Shipment {
         this.shipmentType = ShipmentType.PARENT;
         this.shipmentRelatedId = null;
         this.locked = true;
-        markAsModified();
-    }
-
-    public void notifyShipmentAccepted() {
-        ensurePaid();
-        ensureCanBeModified();
-        if (!ShipmentStatus.SENT.equals(this.shipmentStatus)
-                && !ShipmentStatus.COLLECTED.equals(this.shipmentStatus)) {
-            throw new ShipmentModificationException("Shipment cannot be accepted from status " + shipmentStatus);
-        }
-        this.shipmentStatus = ShipmentStatus.ACCEPTED;
-        this.acceptedAt = LocalDateTime.now();
         markAsModified();
     }
 
@@ -791,13 +761,6 @@ public class Shipment {
         markAsModified();
     }
 
-    public void markAsSent() {
-        ensurePaid();
-        ensureShipmentIsNotDelivered();
-        this.shipmentStatus = ShipmentStatus.SENT;
-        markAsModified();
-    }
-
     public void markAsCanceledWithoutPolicy() {
         markAsCanceledWithoutPolicy(null, LocalDateTime.now());
     }
@@ -849,6 +812,24 @@ public class Shipment {
         }
     }
 
+    private void deliverFrom(final List<ShipmentStatus> allowedStatuses) {
+        ensurePaid();
+        ensureShipmentIsNotLost();
+        ensureShipmentIsNotCanceled();
+        ensureStatusCanChangeTo(ShipmentStatus.DELIVERY, allowedStatuses);
+        this.shipmentStatus = ShipmentStatus.DELIVERY;
+        this.locked = true;
+        markAsModified();
+    }
+
+    private void ensureStatusCanChangeTo(final ShipmentStatus targetStatus,
+                                         final List<ShipmentStatus> allowedStatuses) {
+        if (!allowedStatuses.contains(this.shipmentStatus)) {
+            throw new ShipmentModificationException("Shipment status change from " + this.shipmentStatus + " to "
+                    + targetStatus + " is not allowed");
+        }
+    }
+
     private void ensureShipmentIsActive() {
         ensureShipmentIsNotDelivered();
         ensureShipmentIsNotLost();
@@ -895,6 +876,21 @@ public class Shipment {
     private List<ShipmentStatus> handoverableStatuses() {
         return List.of(ShipmentStatus.SENT, ShipmentStatus.COLLECTED, ShipmentStatus.ACCEPTED,
                 ShipmentStatus.OUT_FOR_DELIVERY, ShipmentStatus.REROUTE, ShipmentStatus.REDIRECT);
+    }
+
+    private List<ShipmentStatus> inTransitStatuses() {
+        return List.of(ShipmentStatus.COLLECTED, ShipmentStatus.ACCEPTED, ShipmentStatus.SENT,
+                ShipmentStatus.OUT_FOR_DELIVERY, ShipmentStatus.HANDOVER, ShipmentStatus.UNDELIVERABLE,
+                ShipmentStatus.REROUTE);
+    }
+
+    private List<ShipmentStatus> deliverableStatuses() {
+        return Stream.concat(inTransitStatuses().stream(), Stream.of(ShipmentStatus.REDIRECT)).toList();
+    }
+
+    private List<ShipmentStatus> sendableStatuses() {
+        return List.of(ShipmentStatus.CREATED, ShipmentStatus.PREPARED, ShipmentStatus.COLLECTED,
+                ShipmentStatus.ACCEPTED, ShipmentStatus.SENT, ShipmentStatus.OUT_FOR_DELIVERY);
     }
 
     private List<ShipmentStatus> draftStatuses() {
