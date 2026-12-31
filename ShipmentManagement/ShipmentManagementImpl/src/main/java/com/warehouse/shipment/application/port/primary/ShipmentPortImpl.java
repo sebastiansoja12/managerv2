@@ -395,12 +395,12 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     public ShipmentRouteLog loadShipmentWithRouteLog(final ShipmentId shipmentId) {
-        return this.shipmentResultFactory.createControlCenter(find(shipmentId));
+        return this.shipmentResultFactory.createDetails(find(shipmentId));
     }
 
     @Override
     public ShipmentRouteLog loadShipmentWithRouteLog(final TrackingNumber trackingNumber) {
-        return this.shipmentResultFactory.createControlCenter(find(trackingNumber));
+        return this.shipmentResultFactory.createDetails(find(trackingNumber));
     }
 
     @Override

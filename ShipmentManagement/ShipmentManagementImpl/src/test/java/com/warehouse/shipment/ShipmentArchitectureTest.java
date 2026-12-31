@@ -194,7 +194,7 @@ class ShipmentArchitectureTest {
                 .doesNotContain("targetDepartmentId == null");
         assertThat(shipmentPortImplementationSource)
                 .contains("shipmentResultFactory.create")
-                .contains("shipmentResultFactory.createControlCenter")
+                .contains("shipmentResultFactory.createDetails")
                 .doesNotContain("resolveDepartmentCode");
         assertThat(shipmentControllerSource)
                 .doesNotContain("import com.warehouse.shipment.domain.model.Shipment;")

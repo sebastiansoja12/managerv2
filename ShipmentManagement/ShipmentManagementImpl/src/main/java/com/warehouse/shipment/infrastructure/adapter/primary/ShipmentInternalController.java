@@ -95,13 +95,13 @@ public class ShipmentInternalController {
         return ResponseEntity.status(HttpStatus.OK).body(shipmentResponse);
     }
 
-    @GetMapping("/{shipmentId}/control-center")
-    @Counted(value = "controller.shipment.controlcenter.get")
-    @Timed(value = "controller.shipment.controlcenter.get")
-    public ResponseEntity<?> getControlCenter(@PathVariable final Long shipmentId) {
-        final ShipmentRouteLog controlCenter = shipmentPort.loadShipmentWithRouteLog(
+    @GetMapping("/{shipmentId}/details")
+    @Counted(value = "controller.shipment.details.get")
+    @Timed(value = "controller.shipment.details.get")
+    public ResponseEntity<?> getDetails(@PathVariable final Long shipmentId) {
+        final ShipmentRouteLog shipmentDetails = shipmentPort.loadShipmentWithRouteLog(
                 new ShipmentId(shipmentId));
-        return ResponseEntity.status(HttpStatus.OK).body(responseMapper.mapShipmentRouteLog(controlCenter, departmentServicePort));
+        return ResponseEntity.status(HttpStatus.OK).body(responseMapper.mapShipmentRouteLog(shipmentDetails, departmentServicePort));
     }
 
     @GetMapping("/tracking-numbers/{trackingNumber}")
@@ -113,10 +113,10 @@ public class ShipmentInternalController {
         return ResponseEntity.status(HttpStatus.OK).body(shipmentResponse);
     }
 
-    @GetMapping("/tracking-numbers/{trackingNumber}/control-center")
-    @Counted(value = "controller.shipment.trackingnumber.controlcenter.get")
-    @Timed(value = "controller.shipment.trackingnumber.controlcenter.get")
-    public ResponseEntity<?> getControlCenterByTrackingNumber(@PathVariable final String trackingNumber) {
+    @GetMapping("/tracking-numbers/{trackingNumber}/details")
+    @Counted(value = "controller.shipment.trackingnumber.details.get")
+    @Timed(value = "controller.shipment.trackingnumber.details.get")
+    public ResponseEntity<?> getDetailsByTrackingNumber(@PathVariable final String trackingNumber) {
         final ShipmentRouteLog shipment = shipmentPort.loadShipmentWithRouteLog(
                 new TrackingNumber(trackingNumber));
         return ResponseEntity.status(HttpStatus.OK).body(responseMapper.mapShipmentRouteLog(shipment, departmentServicePort));
