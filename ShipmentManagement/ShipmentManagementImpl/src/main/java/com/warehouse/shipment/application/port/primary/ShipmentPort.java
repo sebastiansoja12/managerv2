@@ -24,11 +24,9 @@ public interface ShipmentPort {
 
     void changeShipmentTypeTo(final ChangeShipmentTypeRequest request);
 
-    void changeShipmentStatusTo(final ShipmentStatusRequest request);
-
-    void changeShipmentStatusManually(final ShipmentStatusRequest request);
-
     void markDelivered(final ShipmentId shipmentId);
+
+    void markReturnShipmentDelivered(final ShipmentId returnShipmentId);
 
     void markDelivered(final ShipmentId shipmentId, final HandoverReceipt handoverReceipt);
 

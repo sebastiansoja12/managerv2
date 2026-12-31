@@ -35,12 +35,12 @@ class ShipmentResultFactoryTest {
         when(returningServicePort.findReturnByShipmentId(shipment.getShipmentId()))
                 .thenThrow(new ReturnDetailsUnavailableException("Return details are unavailable", null));
 
-        final ShipmentRouteLog controlCenter = factory.createControlCenter(shipment);
+        final ShipmentRouteLog details = factory.createDetails(shipment);
 
         assertAll(
-                () -> assertEquals(shipment.getShipmentId(), controlCenter.shipment().snapshot().shipmentId()),
-                () -> assertNull(controlCenter.returnPackage()),
-                () -> assertTrue(controlCenter.returnPackageUnavailable())
+                () -> assertEquals(shipment.getShipmentId(), details.shipment().snapshot().shipmentId()),
+                () -> assertNull(details.returnPackage()),
+                () -> assertTrue(details.returnPackageUnavailable())
         );
     }
 
@@ -50,11 +50,11 @@ class ShipmentResultFactoryTest {
         when(routeLogService.findByShipmentId(any(ShipmentId.class))).thenReturn(Optional.empty());
         when(returningServicePort.findReturnByShipmentId(shipment.getShipmentId())).thenReturn(Optional.empty());
 
-        final ShipmentRouteLog controlCenter = factory.createControlCenter(shipment);
+        final ShipmentRouteLog details = factory.createDetails(shipment);
 
         assertAll(
-                () -> assertNull(controlCenter.returnPackage()),
-                () -> assertFalse(controlCenter.returnPackageUnavailable())
+                () -> assertNull(details.returnPackage()),
+                () -> assertFalse(details.returnPackageUnavailable())
         );
     }
 

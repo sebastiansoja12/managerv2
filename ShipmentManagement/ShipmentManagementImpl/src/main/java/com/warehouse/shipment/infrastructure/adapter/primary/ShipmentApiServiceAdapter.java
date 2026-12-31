@@ -165,8 +165,8 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     }
 
     @Override
-    public void markDelivered(final ShipmentId shipmentId) {
-        shipmentPort.markDelivered(shipmentId);
+    public void markReturnShipmentDelivered(final ShipmentId returnShipmentId) {
+        shipmentPort.markReturnShipmentDelivered(returnShipmentId);
     }
 
     @Override

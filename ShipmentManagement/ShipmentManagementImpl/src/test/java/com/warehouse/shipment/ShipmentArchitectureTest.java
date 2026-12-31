@@ -1,5 +1,6 @@
 package com.warehouse.shipment;
 
+import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
 import com.warehouse.eventoutbox.infrastructure.adapter.secondary.SpringDomainEventPublisher;
@@ -24,7 +25,6 @@ import com.warehouse.shipment.application.listener.ShipmentReadModelSyncIntegrat
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.application.port.primary.ShipmentPortImpl;
 import com.warehouse.shipment.application.port.primary.ShipmentReadModelSyncPort;
-import com.warehouse.shipment.application.port.primary.command.ShipmentStatusRequest;
 import com.warehouse.shipment.application.service.ShipmentReadModelSyncServiceImpl;
 import com.warehouse.shipment.infrastructure.adapter.primary.kafka.ShipmentIntegrationListener;
 import com.warehouse.shipment.domain.event.ShipmentChanged;
@@ -194,7 +194,7 @@ class ShipmentArchitectureTest {
                 .doesNotContain("targetDepartmentId == null");
         assertThat(shipmentPortImplementationSource)
                 .contains("shipmentResultFactory.create")
-                .contains("shipmentResultFactory.createControlCenter")
+                .contains("shipmentResultFactory.createDetails")
                 .doesNotContain("resolveDepartmentCode");
         assertThat(shipmentControllerSource)
                 .doesNotContain("import com.warehouse.shipment.domain.model.Shipment;")
@@ -203,11 +203,19 @@ class ShipmentArchitectureTest {
 
     @Test
     void shipmentStatusChangeShouldBeTransactional() throws NoSuchMethodException {
-        assertThat(transactionPropagation(
-                ShipmentPortImpl.class,
-                "changeShipmentStatusTo",
-                ShipmentStatusRequest.class))
+        assertThat(transactionPropagation(ShipmentPortImpl.class, "markLost", ShipmentId.class))
                 .isEqualTo(Propagation.REQUIRED);
+        assertThat(transactionPropagation(ShipmentPortImpl.class, "markDelivered", ShipmentId.class))
+                .isEqualTo(Propagation.REQUIRED);
+        assertThat(transactionPropagation(ShipmentPortImpl.class, "markReturnShipmentDelivered", ShipmentId.class))
+                .isEqualTo(Propagation.REQUIRED);
+    }
+
+    @Test
+    void shipmentPortShouldNotAcceptArbitraryTargetStatus() {
+        assertThat(Arrays.stream(ShipmentPort.class.getMethods()).map(Method::getName))
+                .doesNotContain("changeShipmentStatusTo", "changeShipmentStatusManually");
+        assertThat(Path.of("src/main/java/com/warehouse/shipment/application/service/status")).doesNotExist();
     }
 
     @Test
@@ -253,17 +261,10 @@ class ShipmentArchitectureTest {
                 .doesNotContain("nextShipmentId()")
                 .contains("ShipmentId.nextId()")
                 .doesNotContain("shipmentIdGenerator")
-                .contains(".resolve(request.shipmentStatus())")
                 .doesNotContain("processShipmentReturn")
                 .doesNotContain("shipmentReturnStrategyResolver")
                 .doesNotContain("switch (returnStatus)")
                 .doesNotContain("case REDIRECT");
-
-        final String redirectedStatusStrategy = Files.readString(Path.of(
-                "src/main/java/com/warehouse/shipment/application/service/status/ShipmentRedirectedStatusChangeStrategy.java"));
-        assertThat(redirectedStatusStrategy)
-                .contains("ShipmentStatus.REDIRECT")
-                .contains("new ShipmentRedirected(");
 
         final String shipmentPortContract = Files.readString(Path.of(
                 "src/main/java/com/warehouse/shipment/application/port/primary/ShipmentPort.java"));

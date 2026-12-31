@@ -72,7 +72,7 @@ public class ShipmentResultFactory {
                 .toList();
     }
 
-    public ShipmentRouteLog createControlCenter(final Shipment shipment) {
+    public ShipmentRouteLog createDetails(final Shipment shipment) {
         final RouteLogRecord routeLog = this.routeLogService.findByShipmentId(shipment.getShipmentId()).orElse(null);
         try {
             final ReturnDetailsDto returnDetails = this.returningServicePort

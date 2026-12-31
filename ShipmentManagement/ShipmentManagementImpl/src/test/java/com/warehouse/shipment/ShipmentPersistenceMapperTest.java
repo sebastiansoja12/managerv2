@@ -48,7 +48,7 @@ class ShipmentPersistenceMapperTest {
     void shouldPersistAndRehydrateAcceptanceTimestamp() {
         final Shipment original = DataTestCreator.shipment();
         original.notifyShipmentSent();
-        original.notifyShipmentAccepted();
+        original.acceptInDepartment();
 
         final Shipment rehydrated = this.mapper.toDomain(this.mapper.toEntity(original));
 

@@ -36,7 +36,8 @@
 - Renamed the tenant delivery switch to `requireHandoverToken`.
 - A handed-over shipment is saved together with the recipient signature and a `shipment.handed-over` integration event, and the delivery is completed by the consumer of that event instead of a synchronous call.
 - Handover reads of the supplier and tenant configuration are recorded in the process log.
-- Manual shipment status changes and shipment delivery updates over REST require the administrator or manager update permission.
+- Renamed the shipment `control-center` REST endpoints to `details`.
+- Sending, delivering and redirecting a shipment check its current status and refuse a change that is not allowed, without saving the shipment or publishing an event (FFT-377).
 - Return tokens are keyed on the return shipment instead of the shipment the return was created from; the terminal validates the token on the scanned return shipment and links it to the original one.
 - Returned, redirected and return draft shipments are created as child shipment aggregates of the original through `ShipmentFactory`, with guarded type, relation and canceled-state invariants and optimistic locking.
 - Return event deduplication and return processing state use tenant-scoped JPA repositories with row locks instead of JDBC.
@@ -55,6 +56,7 @@
 - Return token writes are flushed so the previous token is revoked before the new one is inserted.
 
 ### Removed
+- REST endpoints for setting any shipment status and for shipment delivery updates, together with the status change strategies; the status changes only through the business operations (FFT-377).
 - Default secrets from the configuration.
 
 ## [2026.4] - 2026-11-26

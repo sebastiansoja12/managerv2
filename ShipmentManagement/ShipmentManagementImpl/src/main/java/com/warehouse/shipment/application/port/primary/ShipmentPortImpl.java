@@ -14,7 +14,6 @@ import com.warehouse.shipment.application.port.secondary.ShipmentConfigurationPo
 import com.warehouse.shipment.application.port.secondary.ShipmentRepository;
 import com.warehouse.shipment.application.service.*;
 import com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrategyResolver;
-import com.warehouse.shipment.application.service.status.ShipmentStatusChangeStrategyResolver;
 import com.warehouse.shipment.domain.enumeration.PackagingType;
 import com.warehouse.shipment.domain.enumeration.PersonType;
 import com.warehouse.shipment.domain.event.*;
@@ -45,7 +44,6 @@ public class ShipmentPortImpl implements ShipmentPort {
     private final TrackingNumberGenerationService trackingNumberGenerationService;
     private final ShipmentConfigurationPort shipmentConfigurationPort;
     private final ShipmentDeliveryStrategyResolver shipmentDeliveryStrategyResolver;
-    private final ShipmentStatusChangeStrategyResolver shipmentStatusChangeStrategyResolver;
     private final DomainEventPublisher domainEventPublisher;
     private final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService;
     private final AddressValidationService addressValidationService;
@@ -67,7 +65,6 @@ public class ShipmentPortImpl implements ShipmentPort {
                             final TrackingNumberGenerationService trackingNumberGenerationService,
                             final ShipmentConfigurationPort shipmentConfigurationPort,
                             final ShipmentDeliveryStrategyResolver shipmentDeliveryStrategyResolver,
-                            final ShipmentStatusChangeStrategyResolver shipmentStatusChangeStrategyResolver,
                             final DomainEventPublisher domainEventPublisher,
                             final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService,
                             final AddressValidationService addressValidationService,
@@ -86,7 +83,6 @@ public class ShipmentPortImpl implements ShipmentPort {
         this.trackingNumberGenerationService = trackingNumberGenerationService;
         this.shipmentConfigurationPort = shipmentConfigurationPort;
         this.shipmentDeliveryStrategyResolver = shipmentDeliveryStrategyResolver;
-        this.shipmentStatusChangeStrategyResolver = shipmentStatusChangeStrategyResolver;
         this.domainEventPublisher = domainEventPublisher;
         this.shipmentDepartmentResolutionService = shipmentDepartmentResolutionService;
         this.addressValidationService = addressValidationService;
@@ -170,7 +166,14 @@ public class ShipmentPortImpl implements ShipmentPort {
     @Override
     @Transactional
     public void markLost(final ShipmentId shipmentId) {
-        changeShipmentStatusTo(new ShipmentStatusRequest(shipmentId, ShipmentStatus.LOST));
+        final Shipment shipment = find(shipmentId);
+        final ShipmentSnapshot previousSnapshot = shipment.snapshot();
+        shipment.markAsLost();
+        if (previousSnapshot.shipmentStatus() == shipment.getShipmentStatus()) {
+            return;
+        }
+        this.shipmentRepository.createOrUpdate(shipment);
+        publishStatusChanged(previousSnapshot, shipment);
     }
 
     @Override
@@ -291,35 +294,26 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     @Transactional
-    public void changeShipmentStatusTo(final ShipmentStatusRequest request) {
-        final Shipment shipment = find(request.shipmentId());
-        final ShipmentEvent event = this.shipmentStatusChangeStrategyResolver
-                .resolve(request.shipmentStatus())
-                .process(shipment);
-        this.shipmentRepository.createOrUpdate(shipment);
-        this.domainEventPublisher.publish(event);
-    }
-
-    @Override
-    @Transactional
-    public void changeShipmentStatusManually(final ShipmentStatusRequest request) {
-        final Shipment shipment = find(request.shipmentId());
-        shipment.ensureStatusCanBeChangedManually();
-        final ShipmentEvent event = this.shipmentStatusChangeStrategyResolver
-                .resolve(request.shipmentStatus())
-                .process(shipment);
-        this.shipmentRepository.createOrUpdate(shipment);
-        this.domainEventPublisher.publish(event);
-    }
-
-    @Override
-    @Transactional
     public void markDelivered(final ShipmentId shipmentId) {
         final Shipment shipment = find(shipmentId);
         if (shipment.isFullyDelivered()) {
             return;
         }
-        changeShipmentStatusTo(new ShipmentStatusRequest(shipmentId, ShipmentStatus.DELIVERY));
+        shipment.markAsDelivered();
+        this.shipmentRepository.createOrUpdate(shipment);
+        this.domainEventPublisher.publish(new ShipmentDelivered(shipment.snapshot(), Instant.now()));
+    }
+
+    @Override
+    @Transactional
+    public void markReturnShipmentDelivered(final ShipmentId returnShipmentId) {
+        final Shipment returnShipment = find(returnShipmentId);
+        if (returnShipment.isFullyDelivered()) {
+            return;
+        }
+        returnShipment.markReturnShipmentAsDelivered();
+        this.shipmentRepository.createOrUpdate(returnShipment);
+        this.domainEventPublisher.publish(new ShipmentDelivered(returnShipment.snapshot(), Instant.now()));
     }
 
     @Override
@@ -401,12 +395,12 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     public ShipmentRouteLog loadShipmentWithRouteLog(final ShipmentId shipmentId) {
-        return this.shipmentResultFactory.createControlCenter(find(shipmentId));
+        return this.shipmentResultFactory.createDetails(find(shipmentId));
     }
 
     @Override
     public ShipmentRouteLog loadShipmentWithRouteLog(final TrackingNumber trackingNumber) {
-        return this.shipmentResultFactory.createControlCenter(find(trackingNumber));
+        return this.shipmentResultFactory.createDetails(find(trackingNumber));
     }
 
     @Override

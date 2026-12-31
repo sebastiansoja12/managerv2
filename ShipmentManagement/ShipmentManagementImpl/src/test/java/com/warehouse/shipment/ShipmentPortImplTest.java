@@ -18,7 +18,6 @@ import com.warehouse.shipment.application.port.primary.ShipmentPortImpl;
 import com.warehouse.shipment.application.port.primary.command.ChangeShipmentTypeRequest;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
 import com.warehouse.shipment.application.port.primary.command.ShipmentHandoverCommand;
-import com.warehouse.shipment.application.port.primary.command.ShipmentStatusRequest;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
@@ -26,7 +25,6 @@ import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequ
 import com.warehouse.shipment.application.port.secondary.*;
 import com.warehouse.shipment.application.service.*;
 import com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrategyResolver;
-import com.warehouse.shipment.application.service.status.*;
 import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
 import com.warehouse.shipment.domain.enumeration.PaymentState;
 import com.warehouse.commonassets.enumeration.CancellationReason;
@@ -35,6 +33,7 @@ import com.warehouse.shipment.domain.enumeration.PackagingType;
 import com.warehouse.shipment.domain.enumeration.PersonType;
 import com.warehouse.shipment.domain.enumeration.PickupMethod;
 import com.warehouse.shipment.domain.event.*;
+import com.warehouse.shipment.domain.exception.ShipmentModificationException;
 import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
@@ -159,20 +158,6 @@ class ShipmentPortImplTest {
 
     @BeforeEach
     void setUp() {
-		final ShipmentStatusChangeStrategyResolver shipmentStatusChangeStrategyResolver =
-				new ShipmentStatusChangeStrategyResolver(List.of(
-						new ShipmentPlannedStatusChangeStrategy(),
-						new ShipmentCreatedStatusChangeStrategy(),
-						new ShipmentAcceptedStatusChangeStrategy(),
-						new ShipmentRedirectedStatusChangeStrategy(),
-						new ShipmentReroutedStatusChangeStrategy(),
-						new ShipmentSentStatusChangeStrategy(),
-						new ShipmentHandedOverStatusChangeStrategy(),
-						new ShipmentDeliveredStatusChangeStrategy(),
-						new ShipmentReturnedStatusChangeStrategy(),
-						new ShipmentPreparedStatusChangeStrategy(),
-						new ShipmentCanceledStatusChangeStrategy(),
-						new ShipmentLostStatusChangeStrategy()));
 		final ShipmentResultFactory shipmentResultFactory = new ShipmentResultFactory(
 				departmentServicePort, routeLogService, returningServicePort, mock(ShipmentReadModelRepository.class));
 		final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService =
@@ -185,7 +170,7 @@ class ShipmentPortImplTest {
 				this.logger,
 				shipmentResultFactory,
                 this.trackingNumberGenerationService, this.shipmentConfigurationPort,
-                shipmentDeliveryStrategyResolver, shipmentStatusChangeStrategyResolver,
+                shipmentDeliveryStrategyResolver,
                 this.domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
                 shipmentCountryService, tenantServicePort,
                 new ShipmentCreationValidationService(shipmentCountryService, this.addressValidationService,
@@ -363,20 +348,10 @@ class ShipmentPortImplTest {
         when(this.trackingNumberGenerationService.generate(eq(configuration.trackingNumberRule()),
                 any(ShipmentId.class), any())).thenReturn(new TrackingNumber("MGR-PARENT"));
 
-        assertThrows(com.warehouse.shipment.domain.exception.ShipmentModificationException.class,
-                () -> shipmentPort.changeShipmentTypeTo(new ChangeShipmentTypeRequest(shipmentId(), ShipmentType.CHILD)));
+        final ChangeShipmentTypeRequest request = new ChangeShipmentTypeRequest(shipmentId(), ShipmentType.CHILD);
 
-        verify(this.shipmentRepository, never()).createOrUpdate(any());
-        verifyNoInteractions(domainEventPublisher);
-    }
-
-    @Test
-    void shouldRejectRedirectStatusOfUnpaidShipment() {
-        final Shipment shipment = unpaidShipment();
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-
-        assertThrows(com.warehouse.shipment.domain.exception.ShipmentModificationException.class,
-                () -> shipmentPort.changeShipmentStatusTo(new ShipmentStatusRequest(shipmentId(), ShipmentStatus.REDIRECT)));
+        assertThrows(ShipmentModificationException.class,
+                () -> shipmentPort.changeShipmentTypeTo(request));
 
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verifyNoInteractions(domainEventPublisher);
@@ -522,51 +497,10 @@ class ShipmentPortImplTest {
     }
 
     @Test
-    void shouldChangeShipmentStatusToRedirected() {
-        final ShipmentId shipmentId = shipmentId();
-        final Shipment shipment = shipment();
-        final ShipmentStatusRequest request = new ShipmentStatusRequest(shipmentId, ShipmentStatus.REDIRECT);
-        doReturn(shipment)
-                .when(shipmentRepository)
-                .findById(shipmentId);
-        shipmentPort.changeShipmentStatusTo(request);
-        assertEquals(ShipmentStatus.REDIRECT, shipment.getShipmentStatus());
-        assertEquals(ShipmentType.CHILD, shipment.getShipmentType());
-        assertNotNull(shipment.getShipmentRelatedId());
-        assertTrue(shipment.getLocked());
-        verify(shipmentRepository).createOrUpdate(shipment);
-    }
-
-    @Test
-    void shouldRejectAcceptingPlannedShipmentBeforeItIsSent() {
-        final Shipment shipment = plannedShipment();
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-
-        assertThrows(com.warehouse.shipment.domain.exception.ShipmentModificationException.class,
-                () -> shipmentPort.changeShipmentStatusTo(new ShipmentStatusRequest(shipmentId(), ShipmentStatus.ACCEPTED)));
-
-        assertEquals(ShipmentStatus.PLANNED, shipment.getShipmentStatus());
-        verify(shipmentRepository, never()).createOrUpdate(any());
-        verifyNoInteractions(domainEventPublisher);
-    }
-
-    @Test
-    void shouldChangeShipmentStatusToRerouted() {
-        final ShipmentId shipmentId = shipmentId();
-        final Shipment shipment = shipment();
-        final ShipmentStatusRequest request = new ShipmentStatusRequest(shipmentId, ShipmentStatus.REROUTE);
-        doReturn(shipment)
-                .when(shipmentRepository)
-                .findById(shipmentId);
-        shipmentPort.changeShipmentStatusTo(request);
-        assertEquals(ShipmentStatus.REROUTE, shipment.getShipmentStatus());
-        verify(shipmentRepository).createOrUpdate(shipment);
-    }
-
-    @Test
     void shouldMarkShipmentDeliveredAfterDeliveryCompletion() {
         final ShipmentId shipmentId = shipmentId();
         final Shipment shipment = shipment();
+        shipment.notifyShipmentCollected();
         doReturn(shipment)
                 .when(shipmentRepository)
                 .findById(shipmentId);
@@ -580,6 +514,7 @@ class ShipmentPortImplTest {
     void shouldPublishHandoverReceiptWhenShipmentIsMarkedDeliveredAfterHandover() {
         final ShipmentId shipmentId = shipmentId();
         final Shipment shipment = shipment();
+        shipment.notifyShipmentCollected();
         doReturn(shipment)
                 .when(shipmentRepository)
                 .findById(shipmentId);
@@ -599,6 +534,7 @@ class ShipmentPortImplTest {
     void shouldNotMarkAlreadyDeliveredShipmentAgainWithHandoverReceipt() {
         final ShipmentId shipmentId = shipmentId();
         final Shipment shipment = shipment();
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         doReturn(shipment)
                 .when(shipmentRepository)
@@ -611,9 +547,64 @@ class ShipmentPortImplTest {
     }
 
     @Test
+    void shouldNotSaveOrPublishWhenShipmentWasNeverPickedUpAndCannotBeDelivered() {
+        final ShipmentId shipmentId = shipmentId();
+        final Shipment shipment = shipment();
+        when(this.shipmentRepository.findById(shipmentId)).thenReturn(shipment);
+
+        final ShipmentModificationException exception = assertThrows(ShipmentModificationException.class,
+                () -> this.shipmentPort.markDelivered(shipmentId));
+
+        assertEquals("Shipment status change from CREATED to DELIVERY is not allowed", exception.getMessage());
+        assertEquals(ShipmentStatus.CREATED, shipment.getShipmentStatus());
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
+        verifyNoInteractions(this.domainEventPublisher);
+    }
+
+    @Test
+    void shouldDeliverReturnShipmentThatWasNotCollectedByCourier() {
+        final Shipment returnShipment = plannedShipment();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(returnShipment);
+
+        this.shipmentPort.markReturnShipmentDelivered(shipmentId());
+
+        assertEquals(ShipmentStatus.DELIVERY, returnShipment.getShipmentStatus());
+        verify(this.shipmentRepository).createOrUpdate(returnShipment);
+        assertEquals(ShipmentStatus.DELIVERY,
+                publishedEvent(ShipmentDelivered.class).getSnapshot().shipmentStatus());
+    }
+
+    @Test
+    void shouldMarkShipmentLostAndPublishStatusChange() {
+        final Shipment shipment = shipment();
+        shipment.notifyShipmentCollected();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+
+        this.shipmentPort.markLost(shipmentId());
+
+        verify(this.shipmentRepository).createOrUpdate(shipment);
+        final ShipmentStatusChanged event = publishedEvent(ShipmentStatusChanged.class);
+        assertEquals(ShipmentStatus.COLLECTED, event.getPreviousSnapshot().orElseThrow().shipmentStatus());
+        assertEquals(ShipmentStatus.LOST, event.getSnapshot().shipmentStatus());
+    }
+
+    @Test
+    void shouldNotSaveOrPublishWhenShipmentIsAlreadyLost() {
+        final Shipment shipment = shipment();
+        shipment.markAsLost();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+
+        this.shipmentPort.markLost(shipmentId());
+
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
+        verifyNoInteractions(this.domainEventPublisher);
+    }
+
+    @Test
     void shouldNotMarkAlreadyDeliveredShipmentAgain() {
         final ShipmentId shipmentId = shipmentId();
         final Shipment shipment = shipment();
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         doReturn(shipment)
                 .when(shipmentRepository)
@@ -621,56 +612,6 @@ class ShipmentPortImplTest {
         shipmentPort.markDelivered(shipmentId);
         verify(shipmentRepository, never()).createOrUpdate(any());
         verifyNoInteractions(domainEventPublisher);
-    }
-
-    @Test
-    void shouldChangeShipmentStatusToSent() {
-        final ShipmentId shipmentId = shipmentId();
-        final Shipment shipment = shipment();
-        final ShipmentStatusRequest request = new ShipmentStatusRequest(shipmentId, ShipmentStatus.SENT);
-        doReturn(shipment)
-                .when(shipmentRepository)
-                .findById(shipmentId);
-        shipmentPort.changeShipmentStatusTo(request);
-        assertEquals(ShipmentStatus.SENT, shipment.getShipmentStatus());
-        verify(shipmentRepository).createOrUpdate(shipment);
-    }
-
-    @Test
-    void shouldRejectManualReturnStatusWithoutRtmProcessing() {
-        final Shipment shipment = shipment();
-        shipment.markAsDelivered();
-        when(shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-
-        assertThrows(IllegalStateException.class,
-                () -> shipmentPort.changeShipmentStatusTo(new ShipmentStatusRequest(shipmentId(), ShipmentStatus.RETURN)));
-
-        assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus());
-        verify(shipmentRepository, never()).createOrUpdate(any());
-        verifyNoInteractions(domainEventPublisher);
-    }
-
-    @Test
-    void shouldChangeShipmentStatusToDelivered() {
-        final ShipmentId shipmentId = shipmentId();
-        final Shipment shipment = shipment();
-        final ShipmentStatusRequest request = new ShipmentStatusRequest(shipmentId, ShipmentStatus.DELIVERY);
-        doReturn(shipment)
-                .when(shipmentRepository)
-                .findById(shipmentId);
-        shipmentPort.changeShipmentStatusTo(request);
-        assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus());
-        assertTrue(shipment.getLocked());
-        verify(shipmentRepository).createOrUpdate(shipment);
-    }
-
-    @Test
-    void shouldTryChangeShipmentStatusToCreatedAndThrowException() {
-        final ShipmentId shipmentId = shipmentId();
-        final ShipmentStatusRequest request = new ShipmentStatusRequest(shipmentId, ShipmentStatus.CREATED);
-        final Executable executable = () -> shipmentPort.changeShipmentStatusTo(request);
-        final RuntimeException exception = assertThrows(RuntimeException.class, executable);
-        assertEquals("Shipment already created, status cannot be changed", exception.getMessage());
     }
 
     @Test
@@ -703,66 +644,6 @@ class ShipmentPortImplTest {
                 .when(shipmentRepository)
                 .findById(shipmentId);
         final Executable executable = () -> shipmentPort.changeShipmentTypeTo(request);
-        final ShipmentNotFoundException exception = assertThrows(ShipmentNotFoundException.class, executable);
-        assertEquals(SHIPMENT_WAS_NOT_FOUND, exception.getMessage());
-    }
-
-    @Test
-    void shouldNotChangeShipmentStatusToRedirect() {
-        final ShipmentId shipmentId = shipmentId();
-        final ShipmentStatusRequest request = new ShipmentStatusRequest(shipmentId, ShipmentStatus.REDIRECT);
-        doThrow(new ShipmentNotFoundException(SHIPMENT_WAS_NOT_FOUND))
-                .when(shipmentRepository)
-                .findById(shipmentId);
-        final Executable executable = () -> shipmentPort.changeShipmentStatusTo(request);
-        final ShipmentNotFoundException exception = assertThrows(ShipmentNotFoundException.class, executable);
-        assertEquals(SHIPMENT_WAS_NOT_FOUND, exception.getMessage());
-    }
-
-    @Test
-    void shouldNotChangeShipmentStatusToRerouted() {
-        final ShipmentId shipmentId = shipmentId();
-        final ShipmentStatusRequest request = new ShipmentStatusRequest(shipmentId, ShipmentStatus.REROUTE);
-        doThrow(new ShipmentNotFoundException(SHIPMENT_WAS_NOT_FOUND))
-                .when(shipmentRepository)
-                .findById(shipmentId);
-        final Executable executable = () -> shipmentPort.changeShipmentStatusTo(request);
-        final ShipmentNotFoundException exception = assertThrows(ShipmentNotFoundException.class, executable);
-        assertEquals(SHIPMENT_WAS_NOT_FOUND, exception.getMessage());
-    }
-
-    @Test
-    void shouldNotChangeShipmentStatusToSent() {
-        final ShipmentId shipmentId = shipmentId();
-        final ShipmentStatusRequest request = new ShipmentStatusRequest(shipmentId, ShipmentStatus.SENT);
-        doThrow(new ShipmentNotFoundException(SHIPMENT_WAS_NOT_FOUND))
-                .when(shipmentRepository)
-                .findById(shipmentId);
-        final Executable executable = () -> shipmentPort.changeShipmentStatusTo(request);
-        final ShipmentNotFoundException exception = assertThrows(ShipmentNotFoundException.class, executable);
-        assertEquals(SHIPMENT_WAS_NOT_FOUND, exception.getMessage());
-    }
-
-    @Test
-    void shouldNotChangeShipmentStatusToReturned() {
-        final ShipmentId shipmentId = shipmentId();
-        final ShipmentStatusRequest request = new ShipmentStatusRequest(shipmentId, ShipmentStatus.RETURN);
-        doThrow(new ShipmentNotFoundException(SHIPMENT_WAS_NOT_FOUND))
-                .when(shipmentRepository)
-                .findById(shipmentId);
-        final Executable executable = () -> shipmentPort.changeShipmentStatusTo(request);
-        final ShipmentNotFoundException exception = assertThrows(ShipmentNotFoundException.class, executable);
-        assertEquals(SHIPMENT_WAS_NOT_FOUND, exception.getMessage());
-    }
-
-    @Test
-    void shouldNotChangeShipmentStatusToDelivered() {
-        final ShipmentId shipmentId = shipmentId();
-        final ShipmentStatusRequest request = new ShipmentStatusRequest(shipmentId, ShipmentStatus.DELIVERY);
-        doThrow(new ShipmentNotFoundException(SHIPMENT_WAS_NOT_FOUND))
-                .when(shipmentRepository)
-                .findById(shipmentId);
-        final Executable executable = () -> shipmentPort.changeShipmentStatusTo(request);
         final ShipmentNotFoundException exception = assertThrows(ShipmentNotFoundException.class, executable);
         assertEquals(SHIPMENT_WAS_NOT_FOUND, exception.getMessage());
     }
@@ -1190,32 +1071,6 @@ class ShipmentPortImplTest {
     }
 
     @Test
-    void shouldRejectManualStatusChangeWhileIncidentIsOpen() {
-        final Shipment shipment = ShipmentFixture.builder().shipmentId(shipmentId())
-                .shipmentStatus(ShipmentStatus.ACCEPTED).incidentOpen(true).build();
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-
-        assertThrows(com.warehouse.shipment.domain.exception.ShipmentModificationException.class,
-                () -> this.shipmentPort.changeShipmentStatusManually(
-                        new ShipmentStatusRequest(shipmentId(), ShipmentStatus.LOST)));
-
-        assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
-        verify(this.shipmentRepository, never()).createOrUpdate(any());
-    }
-
-    @Test
-    void shouldChangeStatusManuallyWithoutOpenIncident() {
-        final Shipment shipment = ShipmentFixture.builder().shipmentId(shipmentId())
-                .shipmentStatus(ShipmentStatus.ACCEPTED).build();
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-
-        this.shipmentPort.changeShipmentStatusManually(new ShipmentStatusRequest(shipmentId(), ShipmentStatus.LOST));
-
-        assertEquals(ShipmentStatus.LOST, shipment.getShipmentStatus());
-        verify(this.shipmentRepository).createOrUpdate(shipment);
-    }
-
-    @Test
     void shouldOpenIncidentOnShipment() {
         final Shipment shipment = ShipmentFixture.builder().shipmentId(shipmentId()).build();
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
@@ -1382,6 +1237,7 @@ class ShipmentPortImplTest {
     @Test
     void shouldCreatePlannedReturnShipmentDraftAndPublishCreatedEvent() {
         final Shipment shipment = DataTestCreator.shipment(null, false);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         final TenantShipmentConfiguration configuration = permissiveConfiguration();
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
@@ -1410,6 +1266,7 @@ class ShipmentPortImplTest {
     @Test
     void shouldAssignNewDeliveringDepartmentToReturnOfDeliveredShipmentWhenOriginDepartmentWasArchived() {
         final Shipment shipment = DataTestCreator.shipment(null, false);
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         final String originalSenderCity = shipment.getSender().getCity();
         final TenantShipmentConfiguration configuration = permissiveConfiguration();
@@ -1464,6 +1321,7 @@ class ShipmentPortImplTest {
         final ShipmentId returnShipmentId = new ShipmentId(2L);
         final Shipment returnShipment = DataTestCreator.shipment(null, false);
         final Shipment sourceShipment = DataTestCreator.shipment(returnShipmentId, false);
+        sourceShipment.notifyShipmentCollected();
         sourceShipment.markAsDelivered();
         sourceShipment.notifyShipmentReturned(returnShipmentId);
         final DepartmentId archivedOriginDepartmentId = new DepartmentId(4L);
@@ -1557,23 +1415,13 @@ class ShipmentPortImplTest {
         final TrackingNumber trackingNumber = new TrackingNumber("PLANNED-TRACKING-NUMBER");
         when(this.shipmentRepository.findByTrackingNumber(trackingNumber)).thenReturn(plannedShipment());
 
-        assertThrows(com.warehouse.shipment.domain.exception.ShipmentModificationException.class,
-                () -> this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber, null, RECIPIENT_RECEIPT)));
+        final ShipmentHandoverCommand command = new ShipmentHandoverCommand(trackingNumber, null, RECIPIENT_RECEIPT);
+
+        assertThrows(ShipmentModificationException.class,
+                () -> this.shipmentPort.handOverShipment(command));
 
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verify(this.domainEventPublisher, never()).publish(any(DomainEvent.class));
-    }
-
-    @Test
-    void shouldChangeShipmentStatusToHandover() {
-        final Shipment shipment = shipment();
-        shipment.notifyShipmentSent();
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-
-        this.shipmentPort.changeShipmentStatusTo(new ShipmentStatusRequest(shipmentId(), ShipmentStatus.HANDOVER));
-
-        assertEquals(ShipmentStatus.HANDOVER, shipment.getShipmentStatus());
-        verify(this.shipmentRepository).createOrUpdate(shipment);
     }
 
     private ShipmentDeliveryPlan publishedDeliveryPlan() {
@@ -1648,6 +1496,7 @@ class ShipmentPortImplTest {
 
     private Shipment returnedShipment() {
         final Shipment shipment = shipment();
+        shipment.notifyShipmentCollected();
         shipment.markAsDelivered();
         shipment.notifyShipmentReturned(new ShipmentId(20L));
         return shipment;
@@ -1740,6 +1589,7 @@ class ShipmentPortImplTest {
     void shouldCollectReturnShipmentWhenOriginalReturned() {
         final ShipmentId returnShipmentId = new ShipmentId(2L);
         final Shipment original = shipment();
+        original.notifyShipmentCollected();
         original.markAsDelivered();
         final Shipment returnShipment = ShipmentFixture.builder().shipmentId(returnShipmentId)
                 .shipmentStatus(ShipmentStatus.PLANNED).paymentState(PaymentState.NOT_REQUIRED).build();
@@ -1757,15 +1607,17 @@ class ShipmentPortImplTest {
 
     @Test
     void shouldLeaveOriginalUntouchedWhenReturnShipmentNotDraft() {
+        final ShipmentId originalShipmentId = shipmentId();
         final ShipmentId returnShipmentId = new ShipmentId(2L);
         final Shipment original = shipment();
+        original.notifyShipmentCollected();
         original.markAsDelivered();
         final Shipment returnShipment = ShipmentFixture.builder().shipmentId(returnShipmentId)
                 .shipmentStatus(ShipmentStatus.COLLECTED).paymentState(PaymentState.NOT_REQUIRED).build();
         when(this.shipmentRepository.findById(returnShipmentId)).thenReturn(returnShipment);
 
-        assertThrows(com.warehouse.shipment.domain.exception.ShipmentModificationException.class,
-                () -> this.shipmentPort.returnShipment(shipmentId(), returnShipmentId));
+        assertThrows(ShipmentModificationException.class,
+                () -> this.shipmentPort.returnShipment(originalShipmentId, returnShipmentId));
 
         assertEquals(ShipmentStatus.DELIVERY, original.getShipmentStatus());
         verify(this.shipmentRepository, never()).createOrUpdate(original);

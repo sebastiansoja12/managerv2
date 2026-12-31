@@ -65,7 +65,7 @@ public interface ShipmentApiService {
 
     ShipmentReturnResponseDto returnShipment(final ShipmentId shipmentId, final ShipmentId returnShipmentId);
 
-    void markDelivered(final ShipmentId shipmentId);
+    void markReturnShipmentDelivered(final ShipmentId returnShipmentId);
 
     void restoreAfterReturnCancellation(final ShipmentId shipmentId);
 

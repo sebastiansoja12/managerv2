@@ -123,27 +123,6 @@ public class ShipmentRequestValidatorImpl implements ShipmentRequestValidator {
         validateValue(shipmentId);
     }
 
-    @Override
-    public void validateBody(final ShipmentStatusRequestApi shipmentStatusRequest) {
-        validateRequestObj(shipmentStatusRequest);
-        final List<String> errors = new ArrayList<>();
-        errors.addAll(validateShipment(shipmentStatusRequest.shipmentId()));
-        if (shipmentStatusRequest.shipmentStatus() == null) {
-            errors.add("Shipment status is required");
-        }
-        if (!errors.isEmpty()) {
-            throw new ShipmentValidationException(errors, HttpStatus.BAD_REQUEST);
-        }
-    }
-
-    private Collection<String> validateShipment(final ShipmentIdDto shipmentId) {
-        final Set<String> errors = new HashSet<>();
-        if (shipmentId == null || shipmentId.getValue() == null) {
-            errors.add("Shipment Id is required");
-        }
-        return errors.isEmpty() ? Collections.emptyList() : new ArrayList<>(errors);
-    }
-
     private void validateRequestObj(final Object obj) {
         if (Objects.isNull(obj)) {
             throw new EmptyRequestException("Request cannot be null");
