@@ -4,7 +4,6 @@ import com.warehouse.returning.api.ReturningApiService;
 
 import org.mapstruct.factory.Mappers;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.http.converter.autoconfigure.ClientHttpMessageConvertersCustomizer;
 import org.springframework.cloud.openfeign.support.FeignHttpMessageConverters;
 import org.springframework.cloud.openfeign.support.HttpMessageConverterCustomizer;
@@ -473,18 +472,15 @@ public class ShipmentConfiguration {
 		return new CountryRepositoryImpl(repository);
 	}
 
-	@Bean
-	@ConditionalOnProperty(name = "services.mock", havingValue = "true", matchIfMissing = true)
-	public RouteLogServicePort routeLogServiceMockPort() {
-		LOGGER_FACTORY.getLogger(ShipmentConfiguration.class).warn("Using mock Route log service port");
-		return new RouteLogServiceMockAdapter();
-	}
-
 	@Bean(name = "shipment.routeLogServicePort")
-	@ConditionalOnProperty(name = "services.mock", havingValue = "false")
-	public RouteLogServicePort routeLogServicePort(final GenericFeignResourceService genericFeignResourceService,
+	public RouteLogServicePort routeLogServicePort(@Value("${services.mock:true}") final boolean servicesMocked,
+											   final GenericFeignResourceService genericFeignResourceService,
 											   final RouteTrackerLogProperties routeTrackerLogProperties,
 											   final RouteLogRecordMapper routeLogRecordMapper) {
+		if (servicesMocked) {
+			LOGGER_FACTORY.getLogger(ShipmentConfiguration.class).warn("Using mock Route log service port");
+			return new RouteLogServiceMockAdapter();
+		}
 		LOGGER_FACTORY.getLogger(ShipmentConfiguration.class).warn("Using Route log service port");
 		return new RouteLogServiceClient(genericFeignResourceService, routeTrackerLogProperties,
 				routeLogRecordMapper);
