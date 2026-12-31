@@ -30,6 +30,9 @@ class MaintenanceModeTest {
         assertThat(enabled.blocks("/maintenance", "GET", false)).isFalse();
         assertThat(enabled.blocks("/auth/csrf", "GET", false)).isFalse();
         assertThat(enabled.blocks("/announcements/active", "GET", false)).isFalse();
+        assertThat(enabled.blocks("/public/news", "GET", false)).isFalse();
+        assertThat(enabled.blocks("/public/news/5", "GET", false)).isFalse();
+        assertThat(enabled.blocks("/public/return-requests/tenants", "GET", false)).isTrue();
     }
 
     @Test

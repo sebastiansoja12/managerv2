@@ -15,7 +15,10 @@ public record MaintenanceMode(boolean enabled, String message, String updatedBy,
             "/auth/logout"
     );
 
-    private static final String ANNOUNCEMENT_PATH = "/announcements/";
+    private static final List<String> READABLE_PATHS = List.of(
+            "/announcements/",
+            "/public/news"
+    );
 
     public static MaintenanceMode disabled() {
         return new MaintenanceMode(false, null, null, null);
@@ -36,7 +39,7 @@ public record MaintenanceMode(boolean enabled, String message, String updatedBy,
         if (!enabled || platformActor || path == null) {
             return false;
         }
-        if (path.startsWith(ANNOUNCEMENT_PATH) && "GET".equalsIgnoreCase(httpMethod)) {
+        if ("GET".equalsIgnoreCase(httpMethod) && READABLE_PATHS.stream().anyMatch(path::startsWith)) {
             return false;
         }
         return ALWAYS_AVAILABLE_PATHS.stream()
