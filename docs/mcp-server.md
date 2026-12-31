@@ -74,6 +74,9 @@ left out keep their current values.
 | `update_courier` / `set_courier_active` | `courierCode` and the fields to change / `active` | Edit, activate or deactivate a courier. |
 | `update_configuration` | `section`, `changes` (JSON object) | Changes only the given fields of a configuration section; unknown fields are rejected. |
 
+Both configuration tools name the settings that are stored but have no effect yet. The list lives in
+`ConfigurationToolDescriptions`; remove a setting from it in the change that makes the system enforce it.
+
 All tools run in the tenant context of the MCP key owner. `MCP_SERVER_ENABLED=false` disables the endpoint
 and `MCP_WRITE_ENABLED=false` disables only the tools that change data. Example for Claude Code:
 
