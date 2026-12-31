@@ -95,6 +95,7 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers("/maintenance", "/maintenance/**", "/reroutes/**",
                                 "/public/return-requests/**", "/ws", "/ws/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/public/news", "/public/news/*").permitAll()
                         .requestMatchers(apiExposureProperties::isPublicEndpoint).permitAll()
                         .anyRequest().authenticated()
                 )

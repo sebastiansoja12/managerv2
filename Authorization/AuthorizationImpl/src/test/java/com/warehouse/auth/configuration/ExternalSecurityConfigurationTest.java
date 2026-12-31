@@ -42,6 +42,7 @@ import org.springframework.test.context.TestConstructor;
 import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -107,6 +108,29 @@ class ExternalSecurityConfigurationTest {
 
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_OK);
         assertThat(reached.get()).isTrue();
+    }
+
+    @Test
+    void shouldLetAnonymousVisitorsReadPublicNews() throws Exception {
+        for (final String path : List.of("/public/news", "/public/news/5")) {
+            final AtomicBoolean reached = new AtomicBoolean(false);
+
+            final MockHttpServletResponse response = perform(request("GET", path), reached);
+
+            assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_OK);
+            assertThat(reached.get()).isTrue();
+        }
+    }
+
+    @Test
+    void shouldNotLetAnonymousVisitorsChangePublicNewsOrReadPlatformNews() throws Exception {
+        final AtomicBoolean reached = new AtomicBoolean(false);
+
+        perform(request("POST", "/public/news"), reached);
+        perform(request("DELETE", "/public/news/5"), reached);
+        perform(request("GET", "/platform/news"), reached);
+
+        assertThat(reached.get()).isFalse();
     }
 
     @Test

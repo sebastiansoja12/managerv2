@@ -41,6 +41,7 @@ public class TenantMdcFilter extends OncePerRequestFilter {
             "/v1/api/maintenance",
             "/v1/api/reroutes",
             "/v1/api/public/return-requests",
+            "/v1/api/public/news",
             "/v1/api/platform/auth/login",
             "/v1/api/platform/auth/refresh",
             "/v1/api/platform/auth/logout",
