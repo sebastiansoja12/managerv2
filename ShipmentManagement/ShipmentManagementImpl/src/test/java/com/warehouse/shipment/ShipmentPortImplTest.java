@@ -348,8 +348,10 @@ class ShipmentPortImplTest {
         when(this.trackingNumberGenerationService.generate(eq(configuration.trackingNumberRule()),
                 any(ShipmentId.class), any())).thenReturn(new TrackingNumber("MGR-PARENT"));
 
+        final ChangeShipmentTypeRequest request = new ChangeShipmentTypeRequest(shipmentId(), ShipmentType.CHILD);
+
         assertThrows(ShipmentModificationException.class,
-                () -> shipmentPort.changeShipmentTypeTo(new ChangeShipmentTypeRequest(shipmentId(), ShipmentType.CHILD)));
+                () -> shipmentPort.changeShipmentTypeTo(request));
 
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verifyNoInteractions(domainEventPublisher);
@@ -546,11 +548,12 @@ class ShipmentPortImplTest {
 
     @Test
     void shouldNotSaveOrPublishWhenShipmentWasNeverPickedUpAndCannotBeDelivered() {
+        final ShipmentId shipmentId = shipmentId();
         final Shipment shipment = shipment();
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+        when(this.shipmentRepository.findById(shipmentId)).thenReturn(shipment);
 
         final ShipmentModificationException exception = assertThrows(ShipmentModificationException.class,
-                () -> this.shipmentPort.markDelivered(shipmentId()));
+                () -> this.shipmentPort.markDelivered(shipmentId));
 
         assertEquals("Shipment status change from CREATED to DELIVERY is not allowed", exception.getMessage());
         assertEquals(ShipmentStatus.CREATED, shipment.getShipmentStatus());
@@ -1412,8 +1415,10 @@ class ShipmentPortImplTest {
         final TrackingNumber trackingNumber = new TrackingNumber("PLANNED-TRACKING-NUMBER");
         when(this.shipmentRepository.findByTrackingNumber(trackingNumber)).thenReturn(plannedShipment());
 
+        final ShipmentHandoverCommand command = new ShipmentHandoverCommand(trackingNumber, null, RECIPIENT_RECEIPT);
+
         assertThrows(ShipmentModificationException.class,
-                () -> this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber, null, RECIPIENT_RECEIPT)));
+                () -> this.shipmentPort.handOverShipment(command));
 
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verify(this.domainEventPublisher, never()).publish(any(DomainEvent.class));
@@ -1602,6 +1607,7 @@ class ShipmentPortImplTest {
 
     @Test
     void shouldLeaveOriginalUntouchedWhenReturnShipmentNotDraft() {
+        final ShipmentId originalShipmentId = shipmentId();
         final ShipmentId returnShipmentId = new ShipmentId(2L);
         final Shipment original = shipment();
         original.notifyShipmentCollected();
@@ -1611,7 +1617,7 @@ class ShipmentPortImplTest {
         when(this.shipmentRepository.findById(returnShipmentId)).thenReturn(returnShipment);
 
         assertThrows(ShipmentModificationException.class,
-                () -> this.shipmentPort.returnShipment(shipmentId(), returnShipmentId));
+                () -> this.shipmentPort.returnShipment(originalShipmentId, returnShipmentId));
 
         assertEquals(ShipmentStatus.DELIVERY, original.getShipmentStatus());
         verify(this.shipmentRepository, never()).createOrUpdate(original);
