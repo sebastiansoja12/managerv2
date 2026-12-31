@@ -83,6 +83,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -231,17 +232,19 @@ class PaymentGatewayFlowTest {
     void shouldReturn404WithRetryHintWhenPaymentNotOpenedYet() throws Exception {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, null, CUSTOMER_ID));
 
-        externalApi().perform(get("/external/payments/TRK-1"))
+        externalApi().perform(get("/external/v1/payments/TRK-1"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.retryAfterSeconds").value(2));
+                .andExpect(header().string("Retry-After", "2"))
+                .andExpect(jsonPath("$.code").value("PAYMENT_NOT_READY"));
         assertThat(this.paymentRepository.all()).isEmpty();
     }
 
     @Test
     void shouldReturn404WhenShipmentIsUnknown() throws Exception {
-        externalApi().perform(get("/external/payments/UNKNOWN"))
+        externalApi().perform(get("/external/v1/payments/UNKNOWN"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.retryAfterSeconds").doesNotExist());
+                .andExpect(header().doesNotExist("Retry-After"))
+                .andExpect(jsonPath("$.code").isNotEmpty());
     }
 
     @Test
@@ -249,7 +252,7 @@ class PaymentGatewayFlowTest {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID,
                 OTHER_CUSTOMER_ID));
 
-        externalApi().perform(get("/external/payments/TRK-1"))
+        externalApi().perform(get("/external/v1/payments/TRK-1"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Shipment was not found"));
         assertThat(this.paymentRepository.all()).isEmpty();
@@ -271,7 +274,7 @@ class PaymentGatewayFlowTest {
                 CUSTOMER_ID));
         when(this.paymentActorServicePort.findCurrentActiveBillingCustomer()).thenReturn(Optional.empty());
 
-        externalApi().perform(get("/external/payments/TRK-1"))
+        externalApi().perform(get("/external/v1/payments/TRK-1"))
                 .andExpect(status().isForbidden());
         assertThat(this.paymentRepository.all()).isEmpty();
     }
@@ -280,7 +283,7 @@ class PaymentGatewayFlowTest {
     void shouldOpenPaymentFromQuoteOnFirstExternalCall() throws Exception {
         this.shipments.put(TRACKING_NUMBER, new PaymentQuoteReference(TENANT_ID, true, PRICE_QUOTE_ID, CUSTOMER_ID));
 
-        externalApi().perform(get("/external/payments/TRK-1"))
+        externalApi().perform(get("/external/v1/payments/TRK-1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.amount").value(17.22))

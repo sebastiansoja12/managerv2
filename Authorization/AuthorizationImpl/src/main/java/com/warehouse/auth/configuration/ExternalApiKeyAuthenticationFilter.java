@@ -4,6 +4,7 @@ import com.warehouse.auth.domain.model.OrganizationUser;
 import com.warehouse.auth.application.service.ApiKeyEncoder;
 import com.warehouse.auth.application.service.TenantAccessPolicy;
 import com.warehouse.auth.domain.vo.ApiKey;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.model.UsernameTenantPasswordAuthenticationToken;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -43,14 +44,18 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
     private final ApiExposureProperties apiExposureProperties;
 
+    private final ExternalApiProblemWriter problemWriter;
+
     public ExternalApiKeyAuthenticationFilter(final UserPort userPort,
                                               final TenantAccessPolicy tenantAccessPolicy,
                                               final ApiKeyEncoder apiKeyEncoder,
-                                              final ApiExposureProperties apiExposureProperties) {
+                                              final ApiExposureProperties apiExposureProperties,
+                                              final ExternalApiProblemWriter problemWriter) {
         this.userPort = userPort;
         this.tenantAccessPolicy = tenantAccessPolicy;
         this.apiKeyEncoder = apiKeyEncoder;
         this.apiExposureProperties = apiExposureProperties;
+        this.problemWriter = problemWriter;
     }
 
     @Override
@@ -60,7 +65,7 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
         final Optional<OrganizationUser> authenticatedUser = resolveCredential(request).flatMap(this::authenticate);
 
         if (authenticatedUser.isEmpty()) {
-            unauthorized(response);
+            unauthorized(request, response);
             return;
         }
 
@@ -112,9 +117,11 @@ public class ExternalApiKeyAuthenticationFilter extends OncePerRequestFilter {
         MDC.put("method", request.getMethod());
     }
 
-    private void unauthorized(final HttpServletResponse response) {
+    private void unauthorized(final HttpServletRequest request, final HttpServletResponse response)
+            throws IOException {
         log.warn("External API key authentication failed");
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setHeader(HttpHeaders.WWW_AUTHENTICATE, BEARER_REALM);
+        this.problemWriter.write(request, response, ProblemCode.UNAUTHORIZED, HttpServletResponse.SC_UNAUTHORIZED,
+                "Valid API key is required");
     }
 }

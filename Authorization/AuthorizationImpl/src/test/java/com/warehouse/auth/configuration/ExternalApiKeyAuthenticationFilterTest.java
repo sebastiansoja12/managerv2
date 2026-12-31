@@ -44,7 +44,7 @@ class ExternalApiKeyAuthenticationFilterTest {
     private final ApiKeyEncoder apiKeyEncoder = apiKeyEncoder();
     private final ApiExposureProperties apiExposureProperties = new ApiExposureProperties();
     private final ExternalApiKeyAuthenticationFilter filter = new ExternalApiKeyAuthenticationFilter(userPort,
-            tenantAccessPolicy, apiKeyEncoder, apiExposureProperties);
+            tenantAccessPolicy, apiKeyEncoder, apiExposureProperties, new ExternalApiProblemWriter());
 
     @AfterEach
     void tearDown() {
@@ -53,8 +53,8 @@ class ExternalApiKeyAuthenticationFilterTest {
 
     @Test
     void shouldFilterOnlyExternalPaths() {
-        assertThat(filter.shouldNotFilter(request("/external/shipments"))).isFalse();
-        assertThat(filter.shouldNotFilter(request("/external/payments/TRK-1"))).isFalse();
+        assertThat(filter.shouldNotFilter(request("/external/v1/shipments"))).isFalse();
+        assertThat(filter.shouldNotFilter(request("/external/v1/payments/TRK-1"))).isFalse();
         assertThat(filter.shouldNotFilter(request("/externals"))).isTrue();
         assertThat(filter.shouldNotFilter(request("/shipments"))).isTrue();
     }
@@ -123,7 +123,7 @@ class ExternalApiKeyAuthenticationFilterTest {
         final MockHttpServletResponse response = new MockHttpServletResponse();
         final AtomicBoolean reached = new AtomicBoolean(false);
 
-        filter.doFilter(request("/external/shipments"), response,
+        filter.doFilter(request("/external/v1/shipments"), response,
                 (servletRequest, servletResponse) -> reached.set(true));
 
         assertUnauthorized(response, reached);
@@ -171,7 +171,8 @@ class ExternalApiKeyAuthenticationFilterTest {
             throws Exception {
         assertThat(reached.get()).isFalse();
         assertThat(response.getStatus()).isEqualTo(401);
-        assertThat(response.getContentAsString()).isEmpty();
+        assertThat(response.getContentType()).startsWith("application/problem+json");
+        assertThat(response.getContentAsString()).contains("\"code\":\"UNAUTHORIZED\"");
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 
@@ -191,7 +192,7 @@ class ExternalApiKeyAuthenticationFilterTest {
     }
 
     private MockHttpServletRequest bearer(final String credential) {
-        final MockHttpServletRequest request = request("/external/shipments");
+        final MockHttpServletRequest request = request("/external/v1/shipments");
         request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + credential);
         return request;
     }

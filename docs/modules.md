@@ -15,7 +15,7 @@
 | `Device` | Device pairing, device verification and terminal/device access validation. |
 | `AuditLog` | Shared tenant-scoped audit log (`/audit-log`): what was done (resource, action, changed fields) and who did it (user, department). Modules translate their domain events into `AuditLogEntryIntegrationEvent`, publish it through the Kafka outbox (`audit-log.entries`) and `AuditLogKafkaEventListener` stores it idempotently by event ID. |
 | `McpServer` | MCP server (`/v1/api/mcp`) that lets AI assistants look up and change shipments, deliveries, departments, couriers and configuration. |
-| `Billing` | Price lists, shipment quotes, counter and Stripe payments, refunds, invoices with corrections sent by e-mail, and business customers authenticated by API key (`/billing`, `/external/payments`). |
+| `Billing` | Price lists, shipment quotes, counter and Stripe payments, refunds, invoices with corrections sent by e-mail, and business customers authenticated by API key (`/billing`, `/external/v1/payments`). |
 | `DriverHub` | Carriers, drivers, carrier vehicles and courier vehicle and device assignment (`/carriers`, `/drivers`). |
 | `DeliveryNetwork` | Tenant delivery network with department connections (`/delivery-networks/current`). |
 | `PalletManagement` | Pallets, pallet documents, carrier assignment, pallet transports and unloading (`/pallets`). |

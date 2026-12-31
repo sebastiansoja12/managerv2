@@ -11,7 +11,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import com.warehouse.commonassets.exception.ProblemCode;
+import com.warehouse.commonassets.exception.ProblemDetailsException;
 import com.warehouse.commonassets.security.RequestRateLimiter;
+import com.warehouse.commonassets.publicapi.PublicApi;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -52,6 +55,10 @@ public class RequestRateLimitInterceptor implements HandlerInterceptor {
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(Math.max(1, window.toSeconds())));
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+        if (PublicApi.isPublicApi(request)) {
+            throw new ProblemDetailsException(ProblemCode.RATE_LIMIT, HttpStatus.TOO_MANY_REQUESTS.value(),
+                    "Too many requests. Try again later");
+        }
         return false;
     }
 }

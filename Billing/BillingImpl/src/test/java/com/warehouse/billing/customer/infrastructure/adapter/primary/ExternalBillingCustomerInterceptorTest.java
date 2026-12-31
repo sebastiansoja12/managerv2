@@ -4,6 +4,7 @@ import com.warehouse.billing.customer.application.port.primary.BillingCustomerPo
 import com.warehouse.billing.customer.configuration.BillingCustomerWebConfiguration;
 import com.warehouse.billing.customer.domain.exception.BillingCustomerException;
 import com.warehouse.billing.customer.domain.model.BillingCustomer;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Bean;
@@ -29,6 +30,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringJUnitWebConfig(ExternalBillingCustomerInterceptorTest.TestWebConfiguration.class)
@@ -60,8 +62,10 @@ class ExternalBillingCustomerInterceptorTest {
         when(this.billingCustomerPort.currentActive()).thenThrow(new BillingCustomerException(
                 BillingCustomerException.Reason.NOT_ACTIVE, "Business customer is not active"));
 
-        this.mockMvc.perform(post("/external/shipments")).andExpect(status().isForbidden());
-        this.mockMvc.perform(get("/external/payments/TRK-1")).andExpect(status().isForbidden());
+        this.mockMvc.perform(post("/external/v1/shipments")).andExpect(status().isForbidden());
+        this.mockMvc.perform(get("/external/v1/payments/TRK-1"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("BILLING_CUSTOMER_NOT_ACTIVE"));
 
         assertThat(this.stubController.calls.get()).isZero();
     }
@@ -70,8 +74,8 @@ class ExternalBillingCustomerInterceptorTest {
     void shouldLetActiveCustomerThrough() throws Exception {
         when(this.billingCustomerPort.currentActive()).thenReturn(mock(BillingCustomer.class));
 
-        this.mockMvc.perform(post("/external/shipments")).andExpect(status().isOk());
-        this.mockMvc.perform(get("/external/payments/TRK-1")).andExpect(status().isOk());
+        this.mockMvc.perform(post("/external/v1/shipments")).andExpect(status().isOk());
+        this.mockMvc.perform(get("/external/v1/payments/TRK-1")).andExpect(status().isOk());
 
         assertThat(this.stubController.calls.get()).isEqualTo(2);
     }
@@ -88,13 +92,13 @@ class ExternalBillingCustomerInterceptorTest {
 
         private final AtomicInteger calls = new AtomicInteger();
 
-        @PostMapping("/external/shipments")
+        @PostMapping("/external/v1/shipments")
         String createShipment() {
             this.calls.incrementAndGet();
             return "ok";
         }
 
-        @GetMapping("/external/payments/{trackingNumber}")
+        @GetMapping("/external/v1/payments/{trackingNumber}")
         String payment(@PathVariable final String trackingNumber) {
             this.calls.incrementAndGet();
             return "ok";
@@ -108,7 +112,7 @@ class ExternalBillingCustomerInterceptorTest {
 
     @Configuration
     @EnableWebMvc
-    @Import(BillingCustomerWebConfiguration.class)
+    @Import({BillingCustomerWebConfiguration.class, ExceptionHandler.class})
     static class TestWebConfiguration {
 
         @Bean
