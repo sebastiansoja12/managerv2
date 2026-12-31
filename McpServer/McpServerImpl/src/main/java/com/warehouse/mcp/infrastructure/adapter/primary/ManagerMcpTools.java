@@ -160,7 +160,8 @@ public class ManagerMcpTools {
     @Mcp(module = McpModule.CONFIGURATION)
     @Tool(name = "get_configuration", description = "Returns one section of the tenant configuration as JSON: "
             + "SHIPMENT, DEPARTMENTS, FLEET, COMMUNICATION, REGIONAL, SORTING or PICKUP_POINTS. Use it before "
-            + "update_configuration to see the field names and current values.")
+            + "update_configuration to see the field names and current values."
+            + ConfigurationToolDescriptions.NOT_ENFORCED_SETTINGS)
     public ConfigurationToolResponse getConfiguration(
             @ToolParam(description = "Configuration section, e.g. FLEET")
             final String section) {

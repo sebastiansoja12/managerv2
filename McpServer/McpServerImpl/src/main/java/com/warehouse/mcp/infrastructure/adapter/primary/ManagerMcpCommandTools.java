@@ -399,7 +399,8 @@ public class ManagerMcpCommandTools {
     @Mcp(module = McpModule.CONFIGURATION, write = true, minimumLevel = AccountLevel.MANAGER)
     @Tool(name = "update_configuration", description = "Changes one section of the tenant configuration. Pass "
             + "only the fields to change as a JSON object, nested like in get_configuration, e.g. "
-            + "{\"maxVehicles\": 20}. Unknown fields are rejected. Returns the whole updated section." + CHANGES_DATA)
+            + "{\"maxVehicles\": 20}. Unknown fields are rejected. Returns the whole updated section."
+            + ConfigurationToolDescriptions.NOT_ENFORCED_SETTINGS + CHANGES_DATA)
     public ConfigurationToolResponse updateConfiguration(
             @ToolParam(description = "Configuration section: SHIPMENT, DEPARTMENTS, FLEET, COMMUNICATION, REGIONAL, "
                     + "SORTING or PICKUP_POINTS") final String section,
