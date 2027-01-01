@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -24,6 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.enumeration.SuggestedDeliveryAction;
@@ -36,6 +38,7 @@ import com.warehouse.deliverymissed.application.port.primary.result.DeliveryMiss
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryInstructionServicePort;
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryMissedDetailsRepository;
 import com.warehouse.deliverymissed.application.port.secondary.ShipmentIdentificationServicePort;
+import com.warehouse.deliverymissed.application.port.secondary.ShipmentNotificationServicePort;
 import com.warehouse.deliverymissed.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliverymissed.domain.exception.ShipmentNotIdentifiedException;
 import com.warehouse.deliverymissed.domain.model.DeliveryMissed;
@@ -61,11 +64,13 @@ class DeliveryMissedPortImplTest {
             mock(DeliveryMissedDetailsRepository.class);
     private final SupplierConfigurationServicePort supplierConfigurationServicePort =
             mock(SupplierConfigurationServicePort.class);
+    private final ShipmentNotificationServicePort shipmentNotificationServicePort =
+            mock(ShipmentNotificationServicePort.class);
     private final List<DeliveryMissed> savedAttempts = new ArrayList<>();
     private final DeliveryMissedPortImpl deliveryMissedPort = new DeliveryMissedPortImpl(
             shipmentIdentificationServicePort, deliveryInstructionServicePort, deliveryMissedDetailsRepository,
             new DeliveryMissedFactory(CLOCK), new SuggestedActionDetermineServiceImpl(),
-            supplierConfigurationServicePort, CLOCK);
+            supplierConfigurationServicePort, shipmentNotificationServicePort, CLOCK);
 
     @Test
     void shouldSaveFirstAttemptWhenShipmentHasNoDeliveryInstruction() {
@@ -91,6 +96,18 @@ class DeliveryMissedPortImplTest {
         assertEquals(new DeliveryAttemptNumber(1),
                 response.deliveryMissedResponseDetails().getFirst().deliveryAttemptNumber());
         assertEquals(List.of(), savedAttempts());
+        verifyNoInteractions(shipmentNotificationServicePort);
+    }
+
+    @Test
+    void shouldNotifyShipmentAboutNewAttemptAfterItIsSaved() {
+        givenAttemptsBeforeToday(0);
+
+        deliveryMissedPort.process(request());
+
+        final InOrder order = inOrder(deliveryMissedDetailsRepository, shipmentNotificationServicePort);
+        order.verify(deliveryMissedDetailsRepository).saveAll(anyList());
+        order.verify(shipmentNotificationServicePort).notifyDeliveryAttemptFailed(PROCESS_ID, SHIPMENT_ID);
     }
 
     @Test

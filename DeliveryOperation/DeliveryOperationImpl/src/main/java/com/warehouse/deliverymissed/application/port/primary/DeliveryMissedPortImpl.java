@@ -9,6 +9,7 @@ import com.warehouse.deliverymissed.application.port.primary.result.DeliveryMiss
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryInstructionServicePort;
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryMissedDetailsRepository;
 import com.warehouse.deliverymissed.application.port.secondary.ShipmentIdentificationServicePort;
+import com.warehouse.deliverymissed.application.port.secondary.ShipmentNotificationServicePort;
 import com.warehouse.deliverymissed.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliverymissed.domain.exception.ShipmentNotIdentifiedException;
 import com.warehouse.deliverymissed.domain.model.DeliveryMissed;
@@ -32,6 +33,7 @@ public class DeliveryMissedPortImpl implements DeliveryMissedPort {
     private final DeliveryMissedFactory deliveryMissedFactory;
     private final SuggestedActionDetermineService suggestedActionDetermineService;
     private final SupplierConfigurationServicePort supplierConfigurationServicePort;
+    private final ShipmentNotificationServicePort shipmentNotificationServicePort;
 
     private final Clock clock;
 
@@ -41,6 +43,7 @@ public class DeliveryMissedPortImpl implements DeliveryMissedPort {
                                   final DeliveryMissedFactory deliveryMissedFactory,
                                   final SuggestedActionDetermineService suggestedActionDetermineService,
                                   final SupplierConfigurationServicePort supplierConfigurationServicePort,
+                                  final ShipmentNotificationServicePort shipmentNotificationServicePort,
                                   final Clock clock) {
         this.shipmentIdentificationServicePort = shipmentIdentificationServicePort;
         this.deliveryInstructionServicePort = deliveryInstructionServicePort;
@@ -48,6 +51,7 @@ public class DeliveryMissedPortImpl implements DeliveryMissedPort {
         this.deliveryMissedFactory = deliveryMissedFactory;
         this.suggestedActionDetermineService = suggestedActionDetermineService;
         this.supplierConfigurationServicePort = supplierConfigurationServicePort;
+        this.shipmentNotificationServicePort = shipmentNotificationServicePort;
         this.clock = clock;
     }
 
@@ -79,6 +83,8 @@ public class DeliveryMissedPortImpl implements DeliveryMissedPort {
                         deliveryMissed.deliveryAttemptNumber()))
                 .toList();
         this.deliveryMissedDetailsRepository.saveAll(newAttempts);
+        newAttempts.forEach(deliveryMissed -> this.shipmentNotificationServicePort
+                .notifyDeliveryAttemptFailed(request.processId(), deliveryMissed.shipmentId()));
 
         final List<DeliveryMissedResponseDetails> deliveryMissedResponseDetails = this.suggestedActionDetermineService
                 .determineSuggestedActions(deliveryMisses);

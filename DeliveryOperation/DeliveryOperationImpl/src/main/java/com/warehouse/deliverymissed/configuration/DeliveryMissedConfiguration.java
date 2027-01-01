@@ -7,6 +7,7 @@ import com.warehouse.deliverymissed.application.port.primary.DeliveryMissedPortI
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryInstructionServicePort;
 import com.warehouse.deliverymissed.application.port.secondary.DeliveryMissedDetailsRepository;
 import com.warehouse.deliverymissed.application.port.secondary.ShipmentIdentificationServicePort;
+import com.warehouse.deliverymissed.application.port.secondary.ShipmentNotificationServicePort;
 import com.warehouse.deliverymissed.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliverymissed.domain.model.DeliveryMissedFactory;
 import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineService;
@@ -14,6 +15,7 @@ import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineServi
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryInstructionServiceAdapter;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryMissedDetailsRepositoryImpl;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.ShipmentIdentificationServiceAdapter;
+import com.warehouse.deliverymissed.infrastructure.adapter.secondary.ShipmentNotificationServiceAdapter;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.SupplierConfigurationServiceAdapter;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.entity.DeliveryMissedDetailsEntity;
 import com.warehouse.logisticsdelivery.api.DeliveryManagementApiService;
@@ -34,11 +36,20 @@ public class DeliveryMissedConfiguration {
 												 final DeliveryInstructionServicePort deliveryInstructionServicePort,
 												 final DeliveryMissedDetailsRepository deliveryMissedDetailsRepository,
 												 final SuggestedActionDetermineService suggestedActionDetermineService,
-												 final SupplierConfigurationServicePort supplierConfigurationServicePort) {
+												 final SupplierConfigurationServicePort supplierConfigurationServicePort,
+												 final ShipmentNotificationServicePort shipmentNotificationServicePort) {
 		final Clock clock = Clock.systemDefaultZone();
 		return new DeliveryMissedPortImpl(shipmentIdentificationServicePort, deliveryInstructionServicePort,
 				deliveryMissedDetailsRepository, new DeliveryMissedFactory(clock), suggestedActionDetermineService,
-				supplierConfigurationServicePort, clock);
+				supplierConfigurationServicePort, shipmentNotificationServicePort, clock);
+	}
+
+	@Bean("deliveryMissed.shipmentNotificationServicePort")
+	public ShipmentNotificationServicePort shipmentNotificationServicePort(final ShipmentApiService shipmentApiService,
+			final ProcessHubEventPublisher processHubEventPublisher,
+			final ObjectConvertToStringService objectConvertToStringService) {
+		return new ShipmentNotificationServiceAdapter(shipmentApiService, processHubEventPublisher,
+				objectConvertToStringService);
 	}
 
 	@Bean("deliveryMissed.shipmentIdentificationServicePort")
