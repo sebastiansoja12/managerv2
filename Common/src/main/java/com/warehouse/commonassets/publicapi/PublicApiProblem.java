@@ -15,7 +15,7 @@ public record PublicApiProblem(String type, String title, int status, String det
     public static PublicApiProblem from(final ProblemDetailsException exception, final ProblemDetails details) {
         return new PublicApiProblem(details.getType(), details.getTitle(), details.getStatus(), details.getDetail(),
                 details.getInstance(), exception.getCode().name(),
-                exception.getProperties().get(ERRORS_PROPERTY) instanceof List<?> errors
+                details.getProperties().get(ERRORS_PROPERTY) instanceof List<?> errors
                         ? errors.stream().map(String::valueOf).toList()
                         : null);
     }
