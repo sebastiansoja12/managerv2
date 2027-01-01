@@ -6,7 +6,7 @@ final class ConfigurationToolDescriptions {
             + "when they ask about them: all of FLEET, SORTING and PICKUP_POINTS; COMMUNICATION except "
             + "defaultCustomerLanguage; REGIONAL except timeZone; in SHIPMENT the sections returnConfiguration, "
             + "slaConfiguration, dataRetentionConfiguration and the fields autoGenerateLabels, includeReturnLabel, "
-            + "attachPackingSlip, autoAssignCourier, autoCloseDelivered, pickupCutoffTime, notifySenderOnException, "
+            + "attachPackingSlip, autoAssignCourier, autoCloseDelivered, pickupCutoffTime, "
             + "redirectToPickupPointAfterFailure, allowCashOnDelivery, maxCashOnDeliveryAmount, "
             + "cashOnDeliveryPaymentMethod, requireInsuranceAboveValue.";
 

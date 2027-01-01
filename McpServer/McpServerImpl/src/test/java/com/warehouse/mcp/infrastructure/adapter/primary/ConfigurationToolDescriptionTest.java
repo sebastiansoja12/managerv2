@@ -28,7 +28,8 @@ class ConfigurationToolDescriptionTest {
                 .contains("all of FLEET, SORTING and PICKUP_POINTS")
                 .contains("COMMUNICATION except defaultCustomerLanguage")
                 .contains("REGIONAL except timeZone")
-                .contains("returnConfiguration, slaConfiguration, dataRetentionConfiguration");
+                .contains("returnConfiguration, slaConfiguration, dataRetentionConfiguration")
+                .doesNotContain("notifySenderOnException");
     }
 
     private static Stream<Arguments> configurationTools() {
