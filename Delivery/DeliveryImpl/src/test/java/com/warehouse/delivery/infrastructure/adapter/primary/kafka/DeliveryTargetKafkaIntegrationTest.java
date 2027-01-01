@@ -206,7 +206,7 @@ class DeliveryTargetKafkaIntegrationTest {
         await(shipment, delivery -> OTHER_DEPARTMENT.equals(delivery.destination().departmentId()));
         request(creation(source, 0));
         request(new DeliveryTargetDerivedIntegrationEvent(returned, source, DeliveryDerivationType.RETURN,
-                ORIGIN, false, at(2)));
+                false, at(2)));
         await(returned, delivery -> true);
         request(creation(canceled, 0));
         request(new DeliveryTargetWithdrawnIntegrationEvent(canceled, DeliveryCancelReason.SHIPMENT_WITHDRAWN,
@@ -247,7 +247,7 @@ class DeliveryTargetKafkaIntegrationTest {
         request(new DeliveryTargetAcceptedIntegrationEvent(source, at(1)));
         await(source, delivery -> delivery.status() == DeliveryStatus.IN_PROGRESS);
         request(new DeliveryTargetDerivedIntegrationEvent(returned, source, DeliveryDerivationType.RETURN,
-                ORIGIN, false, at(2)));
+                false, at(2)));
         await(source, delivery -> delivery.cancelReason() == DeliveryCancelReason.RETURNED);
 
         request(new DeliveryTargetWithdrawnIntegrationEvent(returned, DeliveryCancelReason.SHIPMENT_WITHDRAWN,
