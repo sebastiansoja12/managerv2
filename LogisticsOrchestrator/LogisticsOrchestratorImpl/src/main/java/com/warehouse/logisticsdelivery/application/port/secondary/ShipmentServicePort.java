@@ -20,8 +20,6 @@ public interface ShipmentServicePort {
 
     Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId);
 
-    Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId);
-
     Map<ShipmentId, String> findRecipientPostalCodes(final Collection<ShipmentId> shipmentIds);
 
     Set<ShipmentId> findCanceled(final Collection<ShipmentId> shipmentIds);

@@ -44,11 +44,6 @@ public class ShipmentServiceAdapter implements ShipmentServicePort {
     }
 
     @Override
-    public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
-        return this.shipmentLogisticsApiService.resolveDerivedDestinationDepartment(derivedShipmentId);
-    }
-
-    @Override
     public Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId) {
         return this.shipmentLogisticsApiService.resolveDestinationDepartment(shipmentId);
     }

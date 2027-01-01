@@ -38,7 +38,7 @@ public class ShipmentDeliveryEventListener {
         final ShipmentEventData payload = event.payload();
         if (delivery == null) {
             final CreateDerivedDeliveryCommand command = new CreateDerivedDeliveryCommand(payload.shipmentId(),
-                    payload.signatureRequired(), event.userId(), event.derivedDestinationDepartmentId());
+                    payload.signatureRequired(), event.userId());
             deliveryPort.createDerivedDelivery(command);
             return;
         }

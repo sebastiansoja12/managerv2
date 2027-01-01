@@ -187,7 +187,7 @@ class DeliveryTest {
         final Delivery source = shipmentDelivery(new ShipmentId(10L));
 
         final DeliverySnapshot derived = Delivery.derivedFrom(source, new ShipmentId(11L),
-                DeliveryDerivationType.REDIRECT, null, false, USER_ID).snapshot();
+                DeliveryDerivationType.REDIRECT, false, USER_ID).snapshot();
 
         assertThat(derived.target()).isEqualTo(DeliveryTarget.shipment(new ShipmentId(11L)));
         assertThat(derived.originDepartmentId()).isEqualTo(ORIGIN_DEPARTMENT_ID);
@@ -199,26 +199,11 @@ class DeliveryTest {
     }
 
     @Test
-    void shouldUseDestinationEstablishedByShipmentForDerivedDelivery() {
-        final Delivery source = shipmentDelivery(new ShipmentId(10L));
-
-        final DeliverySnapshot returned = Delivery.derivedFrom(source, new ShipmentId(11L),
-                DeliveryDerivationType.RETURN, new DepartmentId(77L), false, USER_ID).snapshot();
-        final DeliverySnapshot split = Delivery.derivedFrom(source, new ShipmentId(12L),
-                DeliveryDerivationType.SPLIT, new DepartmentId(78L), false, USER_ID).snapshot();
-
-        assertThat(returned.originDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
-        assertThat(returned.destinationDepartmentId()).isEqualTo(new DepartmentId(77L));
-        assertThat(split.originDepartmentId()).isEqualTo(ORIGIN_DEPARTMENT_ID);
-        assertThat(split.destinationDepartmentId()).isEqualTo(new DepartmentId(78L));
-    }
-
-    @Test
     void shouldReverseRouteForReturnedDelivery() {
         final Delivery source = shipmentDelivery(new ShipmentId(10L));
 
         final DeliverySnapshot derived = Delivery.derivedFrom(source, new ShipmentId(11L),
-                DeliveryDerivationType.RETURN, null, false, USER_ID).snapshot();
+                DeliveryDerivationType.RETURN, false, USER_ID).snapshot();
 
         assertThat(derived.originDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
         assertThat(derived.destinationDepartmentId()).isEqualTo(ORIGIN_DEPARTMENT_ID);
