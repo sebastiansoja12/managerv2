@@ -14,6 +14,7 @@ import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -38,6 +39,7 @@ import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
@@ -399,6 +401,34 @@ class DeliveryPortImplTest {
         when(deliveryRepository.findById(deliveryId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> deliveryPort.findDelivery(deliveryId)).isInstanceOf(DeliveryNotFoundException.class);
+    }
+
+    @Test
+    void shouldFindDeliveriesOfCourierBeforeDeliveriesOfDepartment() {
+        final Delivery delivery = shipmentDelivery();
+        final SupplierId courierId = COURIER.supplierId();
+        when(deliveryRepository.findBySupplier(courierId, 5, 10)).thenReturn(List.of(delivery));
+
+        final List<DeliverySnapshot> deliveries = deliveryPort.findDeliveries(ORIGIN, courierId, 5, 10);
+
+        assertThat(deliveries).containsExactly(delivery.snapshot());
+        verify(deliveryRepository, never()).findByDepartment(any(), anyInt(), anyInt());
+    }
+
+    @Test
+    void shouldFindDeliveriesOfDepartment() {
+        final Delivery delivery = shipmentDelivery();
+        when(deliveryRepository.findByDepartment(ORIGIN, 5, 10)).thenReturn(List.of(delivery));
+
+        assertThat(deliveryPort.findDeliveries(ORIGIN, null, 5, 10)).containsExactly(delivery.snapshot());
+    }
+
+    @Test
+    void shouldFindRecentDeliveriesWithoutFilter() {
+        final Delivery delivery = palletDelivery();
+        when(deliveryRepository.findRecent(5, 10)).thenReturn(List.of(delivery));
+
+        assertThat(deliveryPort.findDeliveries(null, null, 5, 10)).containsExactly(delivery.snapshot());
     }
 
     private Delivery returning(final Delivery source) {

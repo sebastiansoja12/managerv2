@@ -4,6 +4,7 @@ import static org.mockito.Mockito.doThrow;
 import org.assertj.core.groups.Tuple;
 import com.warehouse.delivery.application.port.primary.DeliverySignaturePort;
 import com.warehouse.delivery.application.port.primary.DeliverySignaturePortImpl;
+import com.warehouse.delivery.application.port.primary.command.RegisterRecipientSignatureCommand;
 import com.warehouse.delivery.domain.model.Signature;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.SignatureEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryRelationEntityMapper;
@@ -230,6 +231,23 @@ class DeliveryRepositoryIntegrationTest {
         final Signature signature = inTransaction(() -> signaturePort.findSignature(delivery.deliveryId()))
                 .orElseThrow();
 
+        assertThat(signature.getSignerName()).isEqualTo("Anna");
+        assertThat(new String(signature.getSignature(), StandardCharsets.UTF_8)).isEqualTo("drawing");
+    }
+
+    @Test
+    void shouldStoreRecipientSignatureBeforeHandover() {
+        final Delivery delivery = signedDelivery();
+        save(delivery);
+        jdbcTemplate.update("DELETE FROM signature");
+
+        transactionTemplate.executeWithoutResult(status -> signaturePort.registerRecipientSignature(
+                new RegisterRecipientSignatureCommand(SHIPMENT, new SignatureId(78L), "Anna", "drawing")));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyDelivered(SHIPMENT,
+                new SignatureId(78L), null, BY_COURIER, at(1)));
+
+        final Signature signature = inTransaction(() -> signaturePort.findSignature(delivery.deliveryId()))
+                .orElseThrow();
         assertThat(signature.getSignerName()).isEqualTo("Anna");
         assertThat(new String(signature.getSignature(), StandardCharsets.UTF_8)).isEqualTo("drawing");
     }

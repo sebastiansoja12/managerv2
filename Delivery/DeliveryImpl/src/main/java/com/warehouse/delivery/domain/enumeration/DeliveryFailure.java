@@ -11,6 +11,7 @@ public enum DeliveryFailure {
     NOT_A_FAILED_ATTEMPT("Only the result of a failed attempt can be corrected"),
     NOT_DELIVERED("Signature can be attached only to a delivered step"),
     SIGNATURE_REQUIRED("Recipient signature is required for this delivery"),
+    SIGNATURE_CONTENT_REQUIRED("Recipient signature content is required"),
     PRECEDING_REQUEST_MISSING("Request preceding this one has not been handled yet");
 
     private final String message;

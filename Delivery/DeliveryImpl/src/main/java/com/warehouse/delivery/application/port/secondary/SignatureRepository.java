@@ -8,4 +8,6 @@ import com.warehouse.delivery.domain.model.Signature;
 public interface SignatureRepository {
 
     Optional<Signature> findById(final SignatureId signatureId);
+
+    void save(final Signature signature);
 }

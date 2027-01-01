@@ -7,6 +7,7 @@ import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
@@ -142,6 +143,15 @@ public class DeliveryPortImpl implements DeliveryPort {
     @Transactional(readOnly = true)
     public DeliverySnapshot findLatestDelivery(final DeliveryTarget target) {
         return this.deliveryFinder.getLatest(target).snapshot();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DeliverySnapshot> findDeliveries(final DepartmentId departmentId, final SupplierId supplierId,
+                                                 final int offset, final int limit) {
+        return this.deliveryFinder.find(departmentId, supplierId, offset, limit).stream()
+                .map(Delivery::snapshot)
+                .toList();
     }
 
     @Override

@@ -23,9 +23,13 @@ import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryRe
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryHistoryEntityMapper;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryReadModelMapper;
 import java.time.Clock;
+import com.warehouse.commonassets.context.TenantContext;
 
 import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.delivery.api.DeliveryApiService;
+import com.warehouse.delivery.api.DeliveryReadModelRebuildApiService;
+import com.warehouse.delivery.api.McpDeliveryApiService;
 import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPort;
 import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPortImpl;
 import com.warehouse.delivery.application.port.primary.DeliveryPort;
@@ -36,6 +40,10 @@ import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
 import com.warehouse.delivery.application.service.DeliveryRelationService;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
+import com.warehouse.delivery.infrastructure.adapter.primary.DeliveryApiServiceAdapter;
+import com.warehouse.delivery.infrastructure.adapter.primary.DeliveryReadModelRebuildApiServiceAdapter;
+import com.warehouse.delivery.infrastructure.adapter.primary.McpDeliveryApiServiceAdapter;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiDtoMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiRequestMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiResponseMapper;
 import com.warehouse.delivery.infrastructure.adapter.secondary.DeliveryRelationRepositoryImpl;
@@ -173,5 +181,22 @@ public class DeliveryConfiguration {
             final DeliveryPort deliveryPort, final DeliveryConsolidationPort deliveryConsolidationPort) {
         return new DeliveryTargetEventListener(deliveryPort, deliveryConsolidationPort,
                 new DeliveryTargetEventMapper());
+    }
+
+    @Bean("delivery.deliveryApiService")
+    public DeliveryApiService deliveryApiService(final DeliveryPort deliveryPort,
+                                                 final DeliverySignaturePort deliverySignaturePort) {
+        return new DeliveryApiServiceAdapter(deliveryPort, deliverySignaturePort, new DeliveryApiDtoMapper());
+    }
+
+    @Bean("delivery.mcpDeliveryApiService")
+    public McpDeliveryApiService mcpDeliveryApiService(final DeliveryPort deliveryPort) {
+        return new McpDeliveryApiServiceAdapter(deliveryPort, new DeliveryApiDtoMapper());
+    }
+
+    @Bean("delivery.deliveryReadModelRebuildApiService")
+    public DeliveryReadModelRebuildApiService deliveryReadModelRebuildApiService(
+            final DeliveryReadModelPort deliveryReadModelPort, final TenantContext tenantContext) {
+        return new DeliveryReadModelRebuildApiServiceAdapter(deliveryReadModelPort, tenantContext);
     }
 }
