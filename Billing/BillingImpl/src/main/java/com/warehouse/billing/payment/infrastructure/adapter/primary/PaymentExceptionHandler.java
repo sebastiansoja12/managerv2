@@ -27,8 +27,8 @@ public class PaymentExceptionHandler {
     private static final int RETRY_AFTER_SECONDS = 2;
 
     @ExceptionHandler(PaymentNotReadyException.class)
-    public ResponseEntity<?> handlePaymentNotReady(final PaymentNotReadyException exception,
-                                                   final HttpServletRequest request) {
+    public ResponseEntity<Object> handlePaymentNotReady(final PaymentNotReadyException exception,
+                                                        final HttpServletRequest request) {
         if (PublicApi.isPublicApi(request)) {
             final ProblemDetailsException problem = new ProblemDetailsException(ProblemCode.PAYMENT_NOT_READY,
                     HttpStatus.NOT_FOUND.value(), exception.getMessage());
