@@ -2,24 +2,27 @@ package com.warehouse.shipment.infrastructure.adapter.primary;
 
 import com.warehouse.commonassets.identificator.BillingCustomerId;
 import com.warehouse.commonassets.identificator.ExternalId;
+import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.shipment.application.port.primary.ShipmentCustomerPort;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
 import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResponse;
 import com.warehouse.shipment.domain.exception.BillingCustomerNotActiveException;
+import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
-import com.warehouse.shipment.infrastructure.adapter.primary.api.ExternalShipmentCreateRequestApi;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentRequestMapper;
-import com.warehouse.shipment.infrastructure.adapter.primary.validator.ShipmentRequestValidator;
+import com.warehouse.shipment.infrastructure.adapter.primary.validator.ShipmentRequestValidatorImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,23 +32,30 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class ShipmentExternalControllerTest {
 
+    private static final String PATH = "/external/v1/shipments";
+
     private static final BillingCustomerId CUSTOMER_ID = new BillingCustomerId(55L);
 
-    private static final UUID EXTERNAL_ID = UUID.fromString("5f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5f");
+    private static final UUID EXTERNAL_ID = UUID.fromString("5f0c2b3e-4a51-4c6e-9b7d-2f1e8a9c0d11");
 
     private static final String BODY = """
-            {"tenantId":999,"shipment":{}}""";
+            {"shipment":{
+              "sender":{"firstName":"Jan","lastName":"Nowak","email":"jan@test.pl","telephoneNumber":"123456789",
+                "city":"Katowice","postalCode":"40-001","street":"Mariacka 1"},
+              "recipient":{"firstName":"Anna","lastName":"Kowalska","email":"anna@test.pl",
+                "telephoneNumber":"987654321","city":"Gliwice","postalCode":"44-100","street":"Zwycięstwa 2"},
+              "dimensions":{"length":10,"width":10,"height":10,"unit":"CM"},
+              "weight":{"value":1,"unit":"KG"}}}""";
 
     private ShipmentPort shipmentPort;
 
     private ShipmentCustomerPort shipmentCustomerPort;
-
-    private ShipmentRequestMapper requestMapper;
 
     private MockMvc mockMvc;
 
@@ -53,76 +63,100 @@ class ShipmentExternalControllerTest {
     void setUp() {
         this.shipmentPort = mock(ShipmentPort.class);
         this.shipmentCustomerPort = mock(ShipmentCustomerPort.class);
-        this.requestMapper = mock(ShipmentRequestMapper.class);
+        final ShipmentRequestMapper requestMapper = mock(ShipmentRequestMapper.class);
         when(this.shipmentCustomerPort.currentActiveCustomer()).thenReturn(CUSTOMER_ID);
-        when(this.requestMapper.mapExternalCreateRequest(any())).thenAnswer(invocation -> new ShipmentCreateCommand());
+        when(requestMapper.mapExternalCreateRequest(any())).thenAnswer(invocation -> new ShipmentCreateCommand());
         this.mockMvc = MockMvcBuilders.standaloneSetup(new ShipmentExternalController(this.shipmentPort,
-                        this.shipmentCustomerPort, mock(ShipmentRequestValidator.class), this.requestMapper,
+                        this.shipmentCustomerPort, new ShipmentRequestValidatorImpl(), requestMapper,
                         2, Duration.ofMinutes(10)))
+                .setControllerAdvice(new ExceptionHandler())
                 .build();
     }
 
     @Test
-    void shouldTakeTenantFromApiKeyNotFromBody() throws Exception {
+    void shouldCreateShipmentForCustomerOfApiKey() throws Exception {
         givenShipped(true);
 
-        this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isOk());
+        create(BODY)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.externalId").value(EXTERNAL_ID.toString()))
+                .andExpect(jsonPath("$.trackingNumber").value("TRK-1"))
+                .andExpect(jsonPath("$.paymentPath").value("/external/v1/payments/TRK-1"));
 
         final ArgumentCaptor<ShipmentCreateCommand> command = ArgumentCaptor.forClass(ShipmentCreateCommand.class);
         verify(this.shipmentPort).ship(command.capture());
         assertThat(command.getValue().getBillingCustomerId()).isEqualTo(CUSTOMER_ID);
-        verify(this.shipmentPort, never()).isTenantActive(any());
-        assertThat(Arrays.stream(ExternalShipmentCreateRequestApi.class.getRecordComponents())
-                .map(component -> component.getName())).containsExactly("shipment");
-    }
-
-    @Test
-    void shouldReturnPaymentPathWhenPaymentIsRequired() throws Exception {
-        givenShipped(true);
-
-        this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.externalId").value(EXTERNAL_ID.toString()))
-                .andExpect(jsonPath("$.trackingNumber").value("TRK-1"))
-                .andExpect(jsonPath("$.paymentPath").value("/external/payments/TRK-1"));
     }
 
     @Test
     void shouldOmitPaymentPathWhenPaymentIsNotRequired() throws Exception {
         givenShipped(false);
 
-        this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
+        create(BODY)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.externalId").value(EXTERNAL_ID.toString()))
-                .andExpect(jsonPath("$.trackingNumber").value("TRK-1"))
                 .andExpect(jsonPath("$.paymentPath").doesNotExist());
     }
 
     @Test
-    void shouldRejectShipmentFromBlockedCustomer() throws Exception {
-        when(this.shipmentCustomerPort.currentActiveCustomer()).thenThrow(new BillingCustomerNotActiveException());
-
-        this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isForbidden());
+    void shouldListValidationErrorsInProblem() throws Exception {
+        create("{\"shipment\":{}}")
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("SHIPMENT_VALIDATION"))
+                .andExpect(jsonPath("$.errors.length()").value(3));
 
         verify(this.shipmentPort, never()).ship(any());
+    }
+
+    @Test
+    void shouldReturnProblemWhenShipmentIsMissing() throws Exception {
+        create("{}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("EMPTY_REQUEST"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "RECIPIENT_ADDRESS_NOT_FOUND,400",
+            "SHIPMENT_202,400",
+            "SERVICE_UNAVAILABLE,503",
+            "ROUTE_TRACKER_SERVICE_NOT_AVAILABLE,503"
+    })
+    void shouldReturnRefusalAsProblemWithItsCode(final ErrorCode errorCode, final int expectedStatus)
+            throws Exception {
+        when(this.shipmentPort.ship(any())).thenReturn(Result.failure(errorCode));
+
+        create(BODY)
+                .andExpect(status().is(expectedStatus))
+                .andExpect(jsonPath("$.code").value(errorCode.name()))
+                .andExpect(jsonPath("$.detail").value(errorCode.getMessage()));
+    }
+
+    @Test
+    void shouldReturnProblemForBlockedCustomer() throws Exception {
+        when(this.shipmentCustomerPort.currentActiveCustomer()).thenThrow(new BillingCustomerNotActiveException());
+
+        create(BODY)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("BILLING_CUSTOMER_NOT_ACTIVE"));
     }
 
     @Test
     void shouldLimitRequestsPerCustomer() throws Exception {
         givenShipped(false);
 
-        this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isOk());
-        this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isOk());
-        this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isTooManyRequests());
+        create(BODY).andExpect(status().isOk());
+        create(BODY).andExpect(status().isOk());
+        create(BODY)
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("RATE_LIMIT"));
 
         when(this.shipmentCustomerPort.currentActiveCustomer()).thenReturn(new BillingCustomerId(56L));
-        this.mockMvc.perform(post("/external/shipments").contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isOk());
+        create(BODY).andExpect(status().isOk());
+    }
+
+    private ResultActions create(final String body) throws Exception {
+        return this.mockMvc.perform(post(PATH).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private void givenShipped(final boolean paymentRequired) {

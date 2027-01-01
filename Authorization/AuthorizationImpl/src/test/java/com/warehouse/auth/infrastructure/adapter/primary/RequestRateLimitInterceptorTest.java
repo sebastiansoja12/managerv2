@@ -1,6 +1,7 @@
 package com.warehouse.auth.infrastructure.adapter.primary;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -15,6 +16,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import com.warehouse.commonassets.exception.ProblemCode;
+import com.warehouse.commonassets.exception.ProblemDetailsException;
 import com.warehouse.commonassets.security.InMemoryRequestRateLimiter;
 
 class RequestRateLimitInterceptorTest {
@@ -53,6 +56,18 @@ class RequestRateLimitInterceptorTest {
         assertThat(interceptor.preHandle(request("10.0.0.1"), new MockHttpServletResponse(), new Object())).isTrue();
         assertThat(interceptor.preHandle(request("10.0.0.2"), new MockHttpServletResponse(), new Object())).isTrue();
         assertThat(interceptor.preHandle(request("10.0.0.3"), new MockHttpServletResponse(), new Object())).isFalse();
+    }
+
+    @Test
+    void shouldReportExceededLimitAsProblemInPublicApi() {
+        final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/external/v1/payments/TRK-1");
+        final MockHttpServletResponse rejected = new MockHttpServletResponse();
+        interceptor.preHandle(request, new MockHttpServletResponse(), new Object());
+
+        assertThatThrownBy(() -> interceptor.preHandle(request, rejected, new Object()))
+                .isInstanceOfSatisfying(ProblemDetailsException.class,
+                        exception -> assertThat(exception.getCode()).isEqualTo(ProblemCode.RATE_LIMIT));
+        assertThat(rejected.getHeader("Retry-After")).isEqualTo("10");
     }
 
     private MockHttpServletRequest request(final String remoteAddress) {

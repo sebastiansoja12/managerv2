@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -107,6 +108,43 @@ class ExceptionHandlerTest {
                 .andExpect(jsonPath("$.properties.code").value("REQUEST_REJECTED"));
     }
 
+    @Test
+    void shouldReturnCodeAndErrorsAtTopLevelInPublicApi() throws Exception {
+        mockMvc.perform(get("/external/v1/problem"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.title").value("Bad Request"))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.instance").value("/external/v1/problem"))
+                .andExpect(jsonPath("$.code").value("SHIPMENT_VALIDATION"))
+                .andExpect(jsonPath("$.errors[0]").value("Weight is required"))
+                .andExpect(jsonPath("$.properties").doesNotExist());
+    }
+
+    @Test
+    void shouldOmitErrorsInPublicApiWhenThereAreNone() throws Exception {
+        mockMvc.perform(post("/external/v1/body").contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"))
+                .andExpect(jsonPath("$.errors").doesNotExist());
+    }
+
+    @Test
+    void shouldNotRevealExceptionMessageInPublicApi() throws Exception {
+        mockMvc.perform(get("/external/v1/unexpected"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+                .andExpect(jsonPath("$.detail").value("Unexpected error"));
+    }
+
+    @Test
+    void shouldReturnProblemForUnsupportedMethodInPublicApi() throws Exception {
+        mockMvc.perform(post("/external/v1/unexpected"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.code").value("REQUEST_REJECTED"));
+    }
+
     @RestController
     static class ThrowingController {
 
@@ -115,7 +153,7 @@ class ExceptionHandlerTest {
             throw new AccessDeniedException("no");
         }
 
-        @PostMapping("/body")
+        @PostMapping({"/body", "/external/v1/body"})
         void body(@RequestBody final Map<String, Object> body) {
             // body is never parsed
         }
@@ -142,7 +180,7 @@ class ExceptionHandlerTest {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "already done");
         }
 
-        @GetMapping("/unexpected")
+        @GetMapping({"/unexpected", "/external/v1/unexpected"})
         void unexpected() {
             throw new IllegalStateException("boom");
         }
@@ -150,6 +188,12 @@ class ExceptionHandlerTest {
         @GetMapping("/problem")
         void problem() {
             throw new ProblemDetailsException(ProblemCode.REQUEST_REJECTED, 409, "x");
+        }
+
+        @GetMapping("/external/v1/problem")
+        void validationProblem() {
+            throw new ProblemDetailsException(ProblemCode.SHIPMENT_VALIDATION, 400, "Weight is required",
+                    Map.of("errors", List.of("Weight is required")));
         }
     }
 }

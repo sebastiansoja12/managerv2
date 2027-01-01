@@ -3,6 +3,7 @@ package com.warehouse.billing.payment.infrastructure.adapter.primary;
 import com.warehouse.billing.payment.application.port.primary.PaymentPort;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.api.ExternalPaymentApiResponse;
 import com.warehouse.billing.payment.infrastructure.adapter.primary.mapper.PaymentWebMapper;
+import com.warehouse.commonassets.publicapi.PublicApi;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/external/payments")
+@RequestMapping(PublicApi.V1_PATH + "/payments")
 public class ExternalPaymentController {
 
     private final PaymentPort paymentPort;

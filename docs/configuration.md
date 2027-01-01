@@ -90,7 +90,7 @@ own values. Consumers read only the result through `SupplierConfigurationApiServ
 
 A superadmin of the tenant sets the validation rules with `PUT /tenant-configurations/shipment/validation`. They
 are checked when a shipment is created. A rejected shipment returns status 400 with the reason in `properties.code`;
-the customer API `POST /external/shipments` returns only the message text.
+the customer API `POST /external/v1/shipments` returns it in `code`.
 
 | Rule | Default | Effect | Problem codes |
 | --- | --- | --- | --- |

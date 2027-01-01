@@ -91,7 +91,7 @@ class ExternalSecurityConfigurationTest {
     void shouldAuthenticateBusinessCustomerKeyOnExternalPath() throws Exception {
         final AtomicBoolean reached = new AtomicBoolean(false);
 
-        final MockHttpServletResponse response = perform(withApiKey(request("POST", "/external/shipments"),
+        final MockHttpServletResponse response = perform(withApiKey(request("POST", "/external/v1/shipments"),
                 SHOP_API_KEY), reached);
 
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_OK);
@@ -102,7 +102,7 @@ class ExternalSecurityConfigurationTest {
     void shouldAuthenticateBusinessCustomerKeyOnExternalPaymentPath() throws Exception {
         final AtomicBoolean reached = new AtomicBoolean(false);
 
-        final MockHttpServletResponse response = perform(withApiKey(request("GET", "/external/payments/TRK-1"),
+        final MockHttpServletResponse response = perform(withApiKey(request("GET", "/external/v1/payments/TRK-1"),
                 SHOP_API_KEY), reached);
 
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_OK);
@@ -144,7 +144,7 @@ class ExternalSecurityConfigurationTest {
     void shouldRejectRegularUserKeyOnExternalPath() throws Exception {
         final AtomicBoolean reached = new AtomicBoolean(false);
 
-        final MockHttpServletResponse response = perform(withApiKey(request("POST", "/external/shipments"),
+        final MockHttpServletResponse response = perform(withApiKey(request("POST", "/external/v1/shipments"),
                 ADMIN_API_KEY), reached);
 
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
@@ -155,7 +155,7 @@ class ExternalSecurityConfigurationTest {
     void shouldRejectRegularUserJwtOnExternalPath() throws Exception {
         final AtomicBoolean reached = new AtomicBoolean(false);
 
-        final MockHttpServletResponse response = perform(withJwt(request("GET", "/external/payments/TRK-1"),
+        final MockHttpServletResponse response = perform(withJwt(request("GET", "/external/v1/payments/TRK-1"),
                 ADMIN_JWT), reached);
 
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
@@ -166,9 +166,11 @@ class ExternalSecurityConfigurationTest {
     void shouldRejectAnonymousRequestOnExternalPath() throws Exception {
         final AtomicBoolean reached = new AtomicBoolean(false);
 
-        final MockHttpServletResponse response = perform(request("POST", "/external/shipments"), reached);
+        final MockHttpServletResponse response = perform(request("POST", "/external/v1/shipments"), reached);
 
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
+        assertThat(response.getContentType()).startsWith("application/problem+json");
+        assertThat(response.getContentAsString()).contains("\"code\":\"UNAUTHORIZED\"");
         assertThat(reached.get()).isFalse();
     }
 

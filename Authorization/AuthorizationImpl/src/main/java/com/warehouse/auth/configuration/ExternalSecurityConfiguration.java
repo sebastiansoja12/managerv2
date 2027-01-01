@@ -2,6 +2,7 @@ package com.warehouse.auth.configuration;
 
 import com.warehouse.auth.application.service.ApiKeyEncoder;
 import com.warehouse.auth.application.service.TenantAccessPolicy;
+import com.warehouse.commonassets.exception.ProblemCode;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,9 +28,10 @@ public class ExternalSecurityConfiguration {
                                                            final ApiKeyEncoder apiKeyEncoder,
                                                            final ApiExposureProperties apiExposureProperties)
             throws Exception {
+        final ExternalApiProblemWriter problemWriter = new ExternalApiProblemWriter();
         final ExternalApiKeyAuthenticationFilter externalApiKeyAuthenticationFilter =
                 new ExternalApiKeyAuthenticationFilter(userPort, tenantAccessPolicy, apiKeyEncoder,
-                        apiExposureProperties);
+                        apiExposureProperties, problemWriter);
 
         http
                 .securityMatcher(apiExposureProperties.externalSecurityMatchers())
@@ -40,10 +42,12 @@ public class ExternalSecurityConfiguration {
                         .authenticationEntryPoint((request, response, authenticationException) -> {
                             response.setHeader(HttpHeaders.WWW_AUTHENTICATE,
                                     ExternalApiKeyAuthenticationFilter.BEARER_REALM);
-                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            problemWriter.write(request, response, ProblemCode.UNAUTHORIZED,
+                                    HttpServletResponse.SC_UNAUTHORIZED, "Valid API key is required");
                         })
                         .accessDeniedHandler((request, response, accessDeniedException) ->
-                                response.setStatus(HttpServletResponse.SC_FORBIDDEN)))
+                                problemWriter.write(request, response, ProblemCode.ACCESS_DENIED,
+                                        HttpServletResponse.SC_FORBIDDEN, "Access denied")))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().hasAuthority(ExternalApiKeyAuthenticationFilter.EXTERNAL_AUTHORITY))
