@@ -8,9 +8,10 @@ import static com.warehouse.delivery.domain.model.DeliveryFixture.REQUESTED_AT;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.USER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -19,11 +20,12 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
+import javax.sql.DataSource;
+
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -31,7 +33,7 @@ import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration;
 import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
-import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
+import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration;
 import org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -41,15 +43,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.kafka.test.EmbeddedKafkaBroker;
+import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.kafka.ConfluentKafkaContainer;
 
 import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.HandoverPlace;
@@ -102,13 +100,15 @@ import com.warehouse.eventoutbox.infrastructure.adapter.secondary.SpringDomainEv
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.OutboxEventJpaRepository;
 import com.warehouse.eventoutbox.outbox.infrastructure.adapter.secondary.entity.OutboxEventEntity;
 
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
 import liquibase.database.jvm.JdbcConnection;
+import liquibase.exception.LiquibaseException;
 import liquibase.resource.DirectoryResourceAccessor;
 
-@Testcontainers
+@EmbeddedKafka
 @DirtiesContext
 @SpringBootTest(classes = DeliveryTargetKafkaIntegrationTest.TestApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
@@ -133,11 +133,8 @@ class DeliveryTargetKafkaIntegrationTest {
     private static final TenantId OTHER_TENANT = new TenantId(2L);
     private static final DepartmentId OTHER_DEPARTMENT = new DepartmentId(8L);
 
-    @Container
-    private static final PostgreSQLContainer<?> POSTGRESQL = new PostgreSQLContainer<>("postgres:16-alpine");
-
-    @Container
-    private static final ConfluentKafkaContainer KAFKA = new ConfluentKafkaContainer("confluentinc/cp-kafka:7.6.1");
+    @Autowired
+    private EmbeddedKafkaBroker embeddedKafkaBroker;
 
     @Autowired
     private IntegrationEventPublisher integrationEventPublisher;
@@ -153,23 +150,6 @@ class DeliveryTargetKafkaIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
-
-    @DynamicPropertySource
-    static void containers(final DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", POSTGRESQL::getJdbcUrl);
-        registry.add("spring.datasource.username", POSTGRESQL::getUsername);
-        registry.add("spring.datasource.password", POSTGRESQL::getPassword);
-        registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
-    }
-
-    @BeforeAll
-    static void createSchema() throws Exception {
-        try (Connection connection = DriverManager.getConnection(POSTGRESQL.getJdbcUrl(), POSTGRESQL.getUsername(),
-                POSTGRESQL.getPassword())) {
-            new Liquibase("changelog/db.changelog-master.xml", new DirectoryResourceAccessor(CHANGELOG_ROOT),
-                    new JdbcConnection(connection)).update(new Contexts(), new LabelExpression());
-        }
-    }
 
     @Test
     void shouldCreateDeliveryWithReadModelHistoryAndPublishedEvents() {
@@ -401,9 +381,9 @@ class DeliveryTargetKafkaIntegrationTest {
                 """, Integer.class, DeliveryTopics.EVENTS, String.valueOf(delivery.deliveryId().getId()));
     }
 
-    private static ConsumerRecord<String, String> record(final String topic, final DeliveryTargetDto target) {
+    private ConsumerRecord<String, String> record(final String topic, final DeliveryTargetDto target) {
         try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(Map.of(
-                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers(),
+                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, this.embeddedKafkaBroker.getBrokersAsString(),
                 ConsumerConfig.GROUP_ID_CONFIG, "reader-" + topic,
                 ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest"),
                 new StringDeserializer(), new StringDeserializer())) {
@@ -452,13 +432,28 @@ class DeliveryTargetKafkaIntegrationTest {
     @EntityScan(basePackageClasses = {DeliveryEntity.class, OutboxEventEntity.class})
     @EnableJpaRepositories(basePackageClasses = {OutboxEventJpaRepository.class,
             DeliverySignatureReadRepository.class})
-    @ImportAutoConfiguration({DataSourceAutoConfiguration.class, JdbcTemplateAutoConfiguration.class,
-            HibernateJpaAutoConfiguration.class, DataJpaRepositoriesAutoConfiguration.class,
+    @ImportAutoConfiguration({JdbcTemplateAutoConfiguration.class, HibernateJpaAutoConfiguration.class,
+            DataJpaRepositoriesAutoConfiguration.class,
             TransactionAutoConfiguration.class, JacksonAutoConfiguration.class, KafkaAutoConfiguration.class})
     @Import({EventOutboxConfiguration.class, KafkaConfiguration.class, TenantContext.class,
             TenantIntegrationEventContext.class, SpringDomainEventPublisher.class, DeliveryConfiguration.class,
             DeliveryIntegrationEventTranslator.class, DeliveryAuditLogTranslator.class})
     static class TestApplication {
+
+        @Bean
+        EmbeddedPostgres embeddedPostgres() throws IOException {
+            return EmbeddedPostgres.start();
+        }
+
+        @Bean
+        DataSource dataSource(final EmbeddedPostgres embeddedPostgres)
+                throws IOException, SQLException, LiquibaseException {
+            try (Connection connection = embeddedPostgres.getPostgresDatabase().getConnection()) {
+                new Liquibase("changelog/db.changelog-master.xml", new DirectoryResourceAccessor(CHANGELOG_ROOT),
+                        new JdbcConnection(connection)).update(new Contexts(), new LabelExpression());
+            }
+            return DataSourceBuilder.create().url(embeddedPostgres.getJdbcUrl("postgres", "postgres")).build();
+        }
 
         @Bean
         TenantContextProvider tenantContextProvider() {

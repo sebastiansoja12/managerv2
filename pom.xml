@@ -70,6 +70,8 @@
 		<spring-ai.version>1.1.8</spring-ai.version>
 		<spring-starter.version>4.1.2</spring-starter.version>
         <spring-cloud.version>2025.1.4</spring-cloud.version>
+		<embedded-postgres.version>2.2.3</embedded-postgres.version>
+		<embedded-postgres-binaries.version>16.16.0</embedded-postgres-binaries.version>
 		<spring-boot.run.skip>true</spring-boot.run.skip>
 		<maven-jaxb2-plugin.version>0.15.1</maven-jaxb2-plugin.version>
 		<maven-jaxb2-basics-plugin.version>1.11.1</maven-jaxb2-basics-plugin.version>
@@ -132,6 +134,19 @@
                 <version>${spring-ai.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.zonky.test.postgres</groupId>
+                <artifactId>embedded-postgres-binaries-bom</artifactId>
+                <version>${embedded-postgres-binaries.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.zonky.test</groupId>
+                <artifactId>embedded-postgres</artifactId>
+                <version>${embedded-postgres.version}</version>
+                <scope>test</scope>
             </dependency>
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
