@@ -1,41 +1,15 @@
 package com.warehouse.mcp.application.port.primary;
 
-import java.util.List;
-
+import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.mcp.application.port.primary.result.DepartmentList;
-import com.warehouse.mcp.application.port.primary.result.DeviceList;
-import com.warehouse.mcp.application.port.primary.result.ShipmentOverview;
-import com.warehouse.mcp.application.port.secondary.CurrentUserServicePort;
-import com.warehouse.mcp.application.port.secondary.DeliveryNetworkServicePort;
-import com.warehouse.mcp.application.port.secondary.DepartmentServicePort;
-import com.warehouse.mcp.application.port.secondary.DeviceServicePort;
-import com.warehouse.mcp.application.port.secondary.ProcessServicePort;
-import com.warehouse.mcp.application.port.secondary.ShipmentServicePort;
+import com.warehouse.mcp.application.port.primary.result.*;
+import com.warehouse.mcp.application.port.secondary.*;
 import com.warehouse.mcp.domain.service.PersonalDataMasking;
-import com.warehouse.mcp.domain.vo.CurrentUserProfile;
-import com.warehouse.mcp.domain.vo.DepartmentDetails;
-import com.warehouse.mcp.domain.vo.DepartmentEntry;
-import com.warehouse.mcp.domain.vo.DepartmentFilter;
-import com.warehouse.mcp.domain.vo.DeviceAccess;
-import com.warehouse.mcp.domain.vo.DeviceFilter;
-import com.warehouse.mcp.domain.vo.ProcessDetails;
-import com.warehouse.mcp.domain.vo.ShipmentRoute;
-import com.warehouse.mcp.domain.vo.ShipmentTracking;
-import com.warehouse.commonassets.identificator.DeliveryId;
-import com.warehouse.mcp.application.port.primary.result.ConfigurationView;
-import com.warehouse.mcp.application.port.primary.result.CourierList;
-import com.warehouse.mcp.application.port.primary.result.DeliveryList;
-import com.warehouse.mcp.application.port.primary.result.DeliveryOverview;
-import com.warehouse.mcp.domain.vo.ConfigurationSection;
-import com.warehouse.mcp.domain.vo.DeliveryFilter;
-import com.warehouse.mcp.application.port.secondary.ConfigurationServicePort;
-import com.warehouse.mcp.application.port.secondary.CourierServicePort;
-import com.warehouse.mcp.application.port.secondary.DeliveryServicePort;
-import com.warehouse.mcp.domain.vo.Courier;
-import com.warehouse.mcp.domain.vo.DeliveryDetails;
+import com.warehouse.mcp.domain.vo.*;
+
+import java.util.List;
 import java.util.function.Function;
 
 public class McpQueryPortImpl implements McpQueryPort {
@@ -146,7 +120,7 @@ public class McpQueryPortImpl implements McpQueryPort {
     @Override
     public DeliveryList listDeliveries(final DeliveryFilter filter) {
         final int limit = filter.limit() == null ? DEFAULT_DELIVERIES
-                : Math.max(1, Math.min(filter.limit(), MAX_DELIVERIES));
+                : Math.clamp(filter.limit(), 1, MAX_DELIVERIES);
         final Function<DeliveryDetails, DeliveryOverview> overview =
                 this.references.overviews();
         return new DeliveryList(this.deliveryServicePort.findDeliveries(
