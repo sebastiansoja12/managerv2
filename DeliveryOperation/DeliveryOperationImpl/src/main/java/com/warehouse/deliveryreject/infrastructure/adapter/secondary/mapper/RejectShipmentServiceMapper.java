@@ -30,7 +30,6 @@ public class RejectShipmentServiceMapper {
         return new ShipmentRejectRequestItemDto(
                 request.shipmentId().getValue(),
                 request.processType().name(),
-                request.deliveryStatus().name(),
                 null
         );
     }
