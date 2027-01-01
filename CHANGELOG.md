@@ -31,6 +31,8 @@
 - E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, tenant isolation, device activation, delivery return, missed delivery and warehouse access.
 
 ### Changed
+- A rejection from the terminal is logged in ProcessHub once, as the call to ShipmentManagement; the call between LogisticsOrchestrator and DeliveryOperation is no longer logged separately (FFT-393).
+- The route of a returned or redirected shipment is taken over from the source delivery by the delivery module; ShipmentManagement no longer reads it from the shipment read model, so such a shipment gets a temporary tracking number when the prefix is the destination department code (FFT-393).
 - MCP configuration tools say which tenant settings are stored but have no effect yet (FFT-151).
 - Rebuilt RouteTrackerFlow on hexagonal layers with an immutable route log aggregate: the history is returned in time order, repeated events are recorded once, a missing history returns 404 and the unused `GET /routes` list is removed.
 - Route log records belong to a tenant and point to a target type and id instead of a shipment id; an event without a tenant is moved to the dead letter topic. Their statuses and process types are stored as text.
@@ -57,8 +59,10 @@
 - Criteria queries keep every ordering instead of replacing the previous one.
 - Automatic delivery assignment only picks couriers who enabled assignment by delivery area.
 - Return token writes are flushed so the previous token is revoked before the new one is inserted.
+- A shipment rejected by the recipient is returned instead of redirected, and its return shipment no longer points back to it (FFT-393).
 
 ### Removed
+- Changing the shipment type (`PUT .../shipment-type`), which split a shipment into a parent and a child, is no longer available (FFT-393).
 - REST endpoints for setting any shipment status and for shipment delivery updates, together with the status change strategies; the status changes only through the business operations (FFT-377).
 - Default secrets from the configuration.
 
