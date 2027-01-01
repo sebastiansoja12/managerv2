@@ -23,6 +23,7 @@ import com.warehouse.logistics.application.port.primary.SupplierValidatorPortImp
 import com.warehouse.logistics.application.port.secondary.DeliveryCollectServicePort;
 import com.warehouse.logistics.application.port.secondary.ShipmentAcceptServicePort;
 import com.warehouse.logistics.application.port.secondary.DeliveryHandoverServicePort;
+import com.warehouse.logistics.application.port.secondary.DeliveryAttemptServicePort;
 import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.DepartmentServicePort;
 import com.warehouse.logistics.application.port.secondary.CurrentUserServicePort;
@@ -60,6 +61,7 @@ import com.warehouse.logistics.infrastructure.adapter.primary.mapper.PalletScanM
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryCollectServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentAcceptServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryHandoverServiceAdapter;
+import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryAttemptServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DepartmentServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeviceAgentServiceAdapter;
@@ -202,11 +204,16 @@ public class LogisticsConfiguration {
     }
 
 	@Bean
-	public LogisticsService logisticsService(final DeliveryServicePort deliveryServicePort,
+	public LogisticsService logisticsService(final DeliveryAttemptServicePort deliveryAttemptServicePort,
                                              final DepartmentServicePort departmentServicePort,
                                              final TenantContextProvider tenantContextProvider) {
-		return new LogisticsServiceImpl(deliveryServicePort, departmentServicePort, tenantContextProvider);
+		return new LogisticsServiceImpl(deliveryAttemptServicePort, departmentServicePort, tenantContextProvider);
 	}
+
+    @Bean("logistics.deliveryAttemptServicePort")
+    public DeliveryAttemptServicePort deliveryAttemptServicePort(final DeliveryApiService deliveryApiService) {
+        return new DeliveryAttemptServiceAdapter(deliveryApiService);
+    }
 
     @Bean("logistics.deliveryServicePort")
     public DeliveryServicePort deliveryServicePort(final DeliveryApiService deliveryApiService,
