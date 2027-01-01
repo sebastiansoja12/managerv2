@@ -6,6 +6,7 @@ import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
 import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
@@ -49,6 +50,9 @@ public interface DeliveryPort {
     DeliverySnapshot findDelivery(final DeliveryId deliveryId);
 
     DeliverySnapshot findLatestDelivery(final DeliveryTarget target);
+
+    List<DeliverySnapshot> findDeliveries(final DepartmentId departmentId, final SupplierId supplierId,
+                                          final int offset, final int limit);
 
     List<DeliveryRelation> findRelations(final DeliveryId deliveryId);
 

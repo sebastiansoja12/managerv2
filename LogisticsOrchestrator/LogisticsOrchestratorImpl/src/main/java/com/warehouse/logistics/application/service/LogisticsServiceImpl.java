@@ -2,7 +2,7 @@ package com.warehouse.logistics.application.service;
 
 import com.warehouse.logistics.application.port.primary.command.LogisticsRequest;
 import com.warehouse.logistics.application.port.primary.result.LogisticsResponse;
-import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
+import com.warehouse.logistics.application.port.secondary.DeliveryAttemptServicePort;
 import com.warehouse.logistics.application.port.secondary.DepartmentServicePort;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -13,14 +13,14 @@ import java.util.stream.Collectors;
 
 public class LogisticsServiceImpl implements LogisticsService {
 
-    private final DeliveryServicePort deliveryServicePort;
+    private final DeliveryAttemptServicePort deliveryAttemptServicePort;
     private final DepartmentServicePort departmentServicePort;
     private final TenantContextProvider tenantContextProvider;
 
-    public LogisticsServiceImpl(final DeliveryServicePort deliveryServicePort,
+    public LogisticsServiceImpl(final DeliveryAttemptServicePort deliveryAttemptServicePort,
                                 final DepartmentServicePort departmentServicePort,
                                 final TenantContextProvider tenantContextProvider) {
-        this.deliveryServicePort = deliveryServicePort;
+        this.deliveryAttemptServicePort = deliveryAttemptServicePort;
         this.departmentServicePort = departmentServicePort;
         this.tenantContextProvider = tenantContextProvider;
     }
@@ -35,6 +35,6 @@ public class LogisticsServiceImpl implements LogisticsService {
     private LogisticsResponse process(final LogisticsRequest request) {
         final UserId userId = tenantContextProvider.currentUserId();
         final DepartmentId departmentId = departmentServicePort.findIdByCode(request.getDepartmentCode());
-        return deliveryServicePort.recordAttempt(request, userId, departmentId);
+        return deliveryAttemptServicePort.recordAttempt(request, userId, departmentId);
     }
 }

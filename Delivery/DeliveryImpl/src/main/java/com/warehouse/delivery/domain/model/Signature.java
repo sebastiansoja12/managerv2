@@ -1,9 +1,12 @@
 package com.warehouse.delivery.domain.model;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
 import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.delivery.domain.enumeration.DeliveryFailure;
 import com.warehouse.delivery.domain.enumeration.SignatureMethod;
+import com.warehouse.delivery.domain.exception.DeliveryModificationException;
 
 public class Signature {
 
@@ -33,6 +36,15 @@ public class Signature {
                      final String documentReference,
                      final byte[] signature) {
         this(SignatureId.nextId(), signerName, Instant.now(), signatureMethod, documentReference, signature);
+    }
+
+    public static Signature handwritten(final SignatureId signatureId, final String signerName,
+                                        final String content) {
+        if (content == null || content.isBlank()) {
+            throw new DeliveryModificationException(DeliveryFailure.SIGNATURE_CONTENT_REQUIRED.message());
+        }
+        return new Signature(signatureId, signerName, Instant.now(), SignatureMethod.HANDWRITTEN, null,
+                content.getBytes(StandardCharsets.UTF_8));
     }
 
     public SignatureId getSignatureId() {

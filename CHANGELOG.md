@@ -29,6 +29,7 @@
 - Gitleaks scanning, a local secrets generator and container log rotation.
 - E-mail to the sender about a failed delivery attempt reported on the terminal, a damaged shipment, an invalid address, a lost shipment and a started return, controlled by the tenant setting `notifySenderOnException` (FFT-143).
 - E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, tenant isolation, device activation, delivery return, missed delivery and warehouse access.
+- `DeliveryApi` operations of the new delivery module for callers that need an immediate answer: latest and active delivery, recipient signature, delivery management and read model rebuild, with consumer adapters that are not connected yet (FFT-383).
 
 ### Changed
 - A rejection from the terminal is logged in ProcessHub once, as the call to ShipmentManagement; the call between LogisticsOrchestrator and DeliveryOperation is no longer logged separately (FFT-393).

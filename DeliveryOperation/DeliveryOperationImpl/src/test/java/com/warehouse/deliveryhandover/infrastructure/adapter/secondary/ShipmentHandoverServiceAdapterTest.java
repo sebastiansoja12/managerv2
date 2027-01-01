@@ -50,8 +50,8 @@ class ShipmentHandoverServiceAdapterTest {
     private final SimpleTransactionStatus transaction = new SimpleTransactionStatus();
 
     private final ShipmentHandoverServiceAdapter adapter = new ShipmentHandoverServiceAdapter(shipmentApiService,
-            deliveryApiService, new TransactionTemplate(transactionManager), mock(ProcessHubEventPublisher.class),
-            mock(ObjectConvertToStringService.class));
+            new RecipientSignatureServiceAdapter(deliveryApiService), new TransactionTemplate(transactionManager),
+            mock(ProcessHubEventPublisher.class), mock(ObjectConvertToStringService.class));
 
     @BeforeEach
     void setUp() {

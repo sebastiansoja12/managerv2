@@ -4,6 +4,7 @@ import static org.mockito.Mockito.doThrow;
 import org.assertj.core.groups.Tuple;
 import com.warehouse.delivery.application.port.primary.DeliverySignaturePort;
 import com.warehouse.delivery.application.port.primary.DeliverySignaturePortImpl;
+import com.warehouse.delivery.application.port.primary.command.RegisterRecipientSignatureCommand;
 import com.warehouse.delivery.domain.model.Signature;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.SignatureEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryRelationEntityMapper;
@@ -77,6 +78,7 @@ import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -89,6 +91,8 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
+import javax.sql.DataSource;
+
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -97,14 +101,12 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.jpa.repository.support.JpaRepositoryFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.SharedEntityManagerCreator;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.orm.jpa.persistenceunit.PersistenceManagedTypes;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
 
 import com.warehouse.commonassets.enumeration.HandoverPlace;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
@@ -129,6 +131,7 @@ import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliverySt
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryEntityMapper;
 
 import jakarta.persistence.EntityManagerFactory;
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
@@ -137,10 +140,10 @@ import liquibase.resource.DirectoryResourceAccessor;
 
 class DeliveryRepositoryIntegrationTest {
 
-    private static final PostgreSQLContainer<?> POSTGRESQL = new PostgreSQLContainer<>("postgres:16-alpine");
     private static final Path CHANGELOG_ROOT = Path.of("../../Application/src/main/resources");
     private static final TenantId TENANT_ID = new TenantId(1L);
 
+    private static EmbeddedPostgres embeddedPostgres;
     private static JdbcTemplate jdbcTemplate;
     private static TransactionTemplate transactionTemplate;
     private static DeliveryRepository deliveryRepository;
@@ -155,9 +158,8 @@ class DeliveryRepositoryIntegrationTest {
 
     @BeforeAll
     static void startDatabase() throws Exception {
-        POSTGRESQL.start();
-        final DriverManagerDataSource dataSource = new DriverManagerDataSource(POSTGRESQL.getJdbcUrl(),
-                POSTGRESQL.getUsername(), POSTGRESQL.getPassword());
+        embeddedPostgres = EmbeddedPostgres.start();
+        final DataSource dataSource = embeddedPostgres.getPostgresDatabase();
         try (Connection connection = dataSource.getConnection()) {
             new Liquibase("changelog/db.changelog-master.xml", new DirectoryResourceAccessor(CHANGELOG_ROOT),
                     new JdbcConnection(connection)).update(new Contexts(), new LabelExpression());
@@ -204,9 +206,9 @@ class DeliveryRepositoryIntegrationTest {
     }
 
     @AfterAll
-    static void stopDatabase() {
+    static void stopDatabase() throws IOException {
         entityManagerFactoryBean.destroy();
-        POSTGRESQL.stop();
+        embeddedPostgres.close();
     }
 
     @BeforeEach
@@ -230,6 +232,23 @@ class DeliveryRepositoryIntegrationTest {
         final Signature signature = inTransaction(() -> signaturePort.findSignature(delivery.deliveryId()))
                 .orElseThrow();
 
+        assertThat(signature.getSignerName()).isEqualTo("Anna");
+        assertThat(new String(signature.getSignature(), StandardCharsets.UTF_8)).isEqualTo("drawing");
+    }
+
+    @Test
+    void shouldStoreRecipientSignatureBeforeHandover() {
+        final Delivery delivery = signedDelivery();
+        save(delivery);
+        jdbcTemplate.update("DELETE FROM signature");
+
+        transactionTemplate.executeWithoutResult(status -> signaturePort.registerRecipientSignature(
+                new RegisterRecipientSignatureCommand(SHIPMENT, new SignatureId(78L), "Anna", "drawing")));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyDelivered(SHIPMENT,
+                new SignatureId(78L), null, BY_COURIER, at(1)));
+
+        final Signature signature = inTransaction(() -> signaturePort.findSignature(delivery.deliveryId()))
+                .orElseThrow();
         assertThat(signature.getSignerName()).isEqualTo("Anna");
         assertThat(new String(signature.getSignature(), StandardCharsets.UTF_8)).isEqualTo("drawing");
     }
