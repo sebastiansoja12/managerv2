@@ -1,10 +1,15 @@
 package com.warehouse.delivery.infrastructure.adapter.secondary;
 
+import com.warehouse.commonassets.enumeration.delivery.CourierWorkState;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.repository.Criteria;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
+import com.warehouse.delivery.application.port.primary.command.CourierWorkFilter;
 import com.warehouse.delivery.application.port.primary.command.DeliveryReadFilter;
 import com.warehouse.delivery.application.port.primary.command.DeliveryReadSortField;
+import com.warehouse.delivery.application.port.primary.command.SearchCourierWorkCommand;
 import com.warehouse.delivery.application.port.primary.command.SearchDeliveriesCommand;
 import com.warehouse.delivery.application.port.primary.result.DeliveryReadItem;
 import com.warehouse.delivery.application.port.primary.result.DeliveryReadPage;
@@ -116,6 +121,56 @@ public class DeliveryReadModelRepositoryImpl implements DeliveryReadModelReposit
         final boolean hasNext = items.size() > command.size();
         return new DeliveryReadPage(hasNext ? items.subList(0, command.size()) : items, command.page(),
                 command.size(), hasNext);
+    }
+
+    @Override
+    public List<DeliveryReadItem> findCourierWork(final CourierWorkFilter filter) {
+        return courierWork(filter).list().stream()
+                .map(this.mapper::toItem)
+                .toList();
+    }
+
+    @Override
+    public DeliveryReadPage searchCourierWork(final SearchCourierWorkCommand command) {
+        final Criteria<DeliveryReadEntity> criteria = courierWork(command.filter());
+        if (command.supplierId() == null) {
+            criteria.isNull("supplierId.value");
+        } else {
+            criteria.eq("supplierId.value", command.supplierId().value());
+        }
+        final List<DeliveryReadItem> items = criteria
+                .asc("createdAt")
+                .asc("id.id")
+                .firstResult(command.page() * command.size())
+                .maxResults(command.size() + 1)
+                .list().stream()
+                .map(this.mapper::toItem)
+                .toList();
+        final boolean hasNext = items.size() > command.size();
+        return new DeliveryReadPage(hasNext ? items.subList(0, command.size()) : items, command.page(),
+                command.size(), hasNext);
+    }
+
+    private Criteria<DeliveryReadEntity> courierWork(final CourierWorkFilter filter) {
+        final Criteria<DeliveryReadEntity> criteria = this.repository.createCriteria(DeliveryReadEntity.class)
+                .eq("currentDepartmentId.value", filter.departmentId().getValue());
+        final CriteriaBuilder criteriaBuilder = criteria.getCriteriaBuilder();
+        final Root<DeliveryReadEntity> root = criteria.getRoot();
+        criteria.and(criteriaBuilder.or(
+                criteriaBuilder.isNotNull(root.get("supplierId").get("value")),
+                criteriaBuilder.and(
+                        criteriaBuilder.equal(root.get("destinationMethod"), DeliveryMethod.COURIER),
+                        criteriaBuilder.equal(root.get("destinationDepartmentId").get("value"),
+                                filter.departmentId().getValue()))));
+        if (filter.state() == CourierWorkState.COMPLETED) {
+            return criteria.eq("status", DeliveryStatus.CLOSED)
+                    .ge("closedAt", filter.day().atStartOfDay())
+                    .lt("closedAt", filter.day().plusDays(1).atStartOfDay());
+        }
+        criteria.in("status", List.of(DeliveryStatus.CREATED, DeliveryStatus.IN_PROGRESS));
+        return filter.state() == CourierWorkState.FAILED
+                ? criteria.eq("lastStepStatus", DeliveryStepStatus.ATTEMPT_FAILED)
+                : criteria.ne("lastStepStatus", DeliveryStepStatus.ATTEMPT_FAILED);
     }
 
     private List<DeliveryStatus> hiddenStatuses(final DeliveryReadFilter filter) {

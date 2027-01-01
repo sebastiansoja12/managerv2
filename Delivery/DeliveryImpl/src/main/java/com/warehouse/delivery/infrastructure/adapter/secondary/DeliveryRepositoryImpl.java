@@ -1,6 +1,6 @@
 package com.warehouse.delivery.infrastructure.adapter.secondary;
 
-import com.warehouse.delivery.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.commonassets.enumeration.delivery.CourierAssignmentDateField;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import com.warehouse.delivery.domain.vo.AwaitingCourierDelivery;
 import com.warehouse.delivery.domain.vo.AwaitingCourierQuery;
@@ -148,7 +148,7 @@ public class DeliveryRepositoryImpl implements DeliveryRepository {
     @Transactional(readOnly = true)
     public List<AwaitingCourierDelivery> findAwaitingCourier(final AwaitingCourierQuery query) {
         return awaitingCourier(query).list().stream()
-                .map(entity -> new AwaitingCourierDelivery(mapper.toDomain(entity), new DeliveryAssignmentCursor(
+                .map(entity -> AwaitingCourierDelivery.of(mapper.toDomain(entity), new DeliveryAssignmentCursor(
                         query.dateField() == CourierAssignmentDateField.CREATION ? entity.getCreatedAt()
                                 : entity.getCurrentDepartmentSince(), entity.getId())))
                 .toList();

@@ -63,12 +63,30 @@ import static org.mockito.Mockito.mock;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.stream.Stream;
 import jakarta.persistence.EntityManager;
 import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
-import com.warehouse.delivery.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.commonassets.enumeration.delivery.CourierAssignmentDateField;
+import com.warehouse.commonassets.enumeration.delivery.CourierWorkState;
+import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.delivery.api.exception.DeliveryChangedConcurrentlyException;
+import com.warehouse.delivery.application.port.primary.CourierAssignmentPort;
+import com.warehouse.delivery.application.port.primary.CourierAssignmentPortImpl;
+import com.warehouse.delivery.application.port.primary.CourierWorkPort;
+import com.warehouse.delivery.application.port.primary.CourierWorkPortImpl;
+import com.warehouse.delivery.application.port.primary.DepartmentWorkloadPort;
+import com.warehouse.delivery.application.port.primary.DepartmentWorkloadPortImpl;
+import com.warehouse.delivery.application.port.primary.command.AssignAwaitingCourierCommand;
+import com.warehouse.delivery.application.port.primary.command.CourierWorkFilter;
+import com.warehouse.delivery.application.port.primary.command.SearchCourierWorkCommand;
+import com.warehouse.delivery.application.port.primary.command.TransferToCourierCommand;
+import com.warehouse.delivery.application.port.secondary.DeliveryReadModelRepository;
+import com.warehouse.delivery.application.service.CourierWorkCalculator;
+import com.warehouse.delivery.domain.vo.CourierWorkSummary;
 import com.warehouse.delivery.domain.vo.AwaitingCourierDelivery;
 import com.warehouse.delivery.domain.vo.AwaitingCourierQuery;
 import com.warehouse.delivery.domain.vo.DeliveryAssignmentCursor;
@@ -97,6 +115,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.AdditionalAnswers;
+import org.springframework.aop.framework.ProxyFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.jpa.repository.support.JpaRepositoryFactory;
@@ -106,6 +125,8 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.SharedEntityManagerCreator;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.orm.jpa.persistenceunit.PersistenceManagedTypes;
+import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
+import org.springframework.transaction.interceptor.TransactionInterceptor;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.warehouse.commonassets.enumeration.HandoverPlace;
@@ -154,6 +175,9 @@ class DeliveryRepositoryIntegrationTest {
     private static DeliveryChangedIntegrationEvent publishedEvent;
     private static DeliveryPort deliveryPort;
     private static DeliveryRelationService deliveryRelationService;
+    private static CourierAssignmentPort courierAssignmentPort;
+    private static CourierWorkPort courierWorkPort;
+    private static DepartmentWorkloadPort departmentWorkloadPort;
     private static LocalContainerEntityManagerFactoryBean entityManagerFactoryBean;
 
     @BeforeAll
@@ -185,8 +209,9 @@ class DeliveryRepositoryIntegrationTest {
         final DeliveryFinder deliveryFinder = new DeliveryFinder(deliveryRepository);
         historyPort = new DeliveryHistoryPortImpl(deliveryFinder, new DeliveryHistoryRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryHistoryEntityMapper()));
-        readModelPort = new DeliveryReadModelPortImpl(deliveryRepository, new DeliveryReadModelRepositoryImpl(
-                new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryReadModelMapper()),
+        final DeliveryReadModelRepository readModelRepository = new DeliveryReadModelRepositoryImpl(
+                new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryReadModelMapper());
+        readModelPort = new DeliveryReadModelPortImpl(deliveryRepository, readModelRepository,
                 mock(DomainEventPublisher.class), Clock.systemUTC());
         historyListener = new DeliveryHistoryEventListener(historyPort, new DeliveryHistoryEventMapper());
         final DeliveryReadModelEventListener readModelListener = new DeliveryReadModelEventListener(readModelPort,
@@ -195,14 +220,24 @@ class DeliveryRepositoryIntegrationTest {
                 new DeliveryEventDataMapper());
         signaturePort = new DeliverySignaturePortImpl(deliveryFinder, new SignatureRepositoryImpl(
                 new JpaRepositoryFactory(entityManager).getRepository(DeliverySignatureReadRepository.class)));
+        final DeliveryChangeService deliveryChangeService = new DeliveryChangeService(deliveryFinder,
+                deliveryRepository, event -> {
+                    publishedEvent = translate(translator, (DeliveryChanged) event);
+                    publishedEvent.assignTenantContext(TENANT_ID, USER_ID, ORIGIN);
+                    historyListener.handle(publishedEvent);
+                    readModelListener.handle(publishedEvent);
+                });
         deliveryPort = new DeliveryPortImpl(new DeliveryFactory(Clock.systemUTC()), deliveryFinder,
-                new DeliveryChangeService(deliveryFinder, deliveryRepository,
-                        event -> {
-                            publishedEvent = translate(translator, (DeliveryChanged) event);
-                            publishedEvent.assignTenantContext(TENANT_ID, USER_ID, ORIGIN);
-                            historyListener.handle(publishedEvent);
-                            readModelListener.handle(publishedEvent);
-                        }), deliveryRelationService);
+                deliveryChangeService, deliveryRelationService);
+        final ProxyFactory courierAssignment = new ProxyFactory(new CourierAssignmentPortImpl(deliveryFinder,
+                deliveryRepository, mock(DomainEventPublisher.class), Clock.systemUTC()));
+        courierAssignment.addAdvice(new TransactionInterceptor(transactionTemplate.getTransactionManager(),
+                new AnnotationTransactionAttributeSource()));
+        courierAssignmentPort = (CourierAssignmentPort) courierAssignment.getProxy();
+        courierWorkPort = new CourierWorkPortImpl(readModelRepository,
+                new CourierWorkCalculator(readModelRepository), deliveryFinder, deliveryChangeService);
+        departmentWorkloadPort = new DepartmentWorkloadPortImpl(deliveryRepository, deliveryChangeService,
+                Clock.fixed(at(60), ZoneOffset.UTC));
     }
 
     @AfterAll
@@ -404,11 +439,15 @@ class DeliveryRepositoryIntegrationTest {
         assertThat(firstPage).hasSize(2);
         assertThat(secondPage).hasSize(1);
         assertThat(Stream.concat(firstPage.stream(), secondPage.stream())
-                .map(found -> found.delivery().snapshot().deliveryId()))
+                .map(AwaitingCourierDelivery::deliveryId))
                 .containsExactlyInAnyOrderElementsOf(awaiting.stream()
                         .map(delivery -> delivery.snapshot().deliveryId()).toList());
-        assertThat(firstPage).allSatisfy(found ->
-                assertThat(found.position().eventTime()).isEqualTo(ARRIVED_AT));
+        assertThat(firstPage).allSatisfy(found -> {
+            assertThat(found.position().eventTime()).isEqualTo(ARRIVED_AT);
+            assertThat(found.version()).isNotNull();
+            assertThat(found.inDestinationDepartment()).isTrue();
+            assertThat(found.awaitingCourier()).isTrue();
+        });
         assertThat(findAwaiting(CourierAssignmentDateField.CREATION, null)).allSatisfy(found ->
                 assertThat(found.position().eventTime()).isEqualTo(CREATED_AT));
     }
@@ -806,6 +845,129 @@ class DeliveryRepositoryIntegrationTest {
 
         assertThat(latest(SHIPMENT).deliveryId()).isEqualTo(earlier);
         assertThat(latest(SHIPMENT).status()).isEqualTo(DeliveryStatus.CREATED);
+    }
+
+    @Test
+    void shouldKeepOtherAssignmentsOfBatchWhenOneDeliveryChangedConcurrently() {
+        final Delivery first = awaitingCourierAtDestination(new ShipmentId(1L));
+        final Delivery changed = awaitingCourierAtDestination(new ShipmentId(2L));
+        final Delivery last = awaitingCourierAtDestination(new ShipmentId(3L));
+        Stream.of(first, changed, last).forEach(DeliveryRepositoryIntegrationTest::save);
+
+        transactionTemplate.executeWithoutResult(status -> {
+            assignAwaiting(first, first.state().version());
+            assertThatThrownBy(() -> assignAwaiting(changed, changed.state().version() + 1))
+                    .isInstanceOf(DeliveryChangedConcurrentlyException.class);
+            assignAwaiting(last, last.state().version());
+        });
+
+        assertThat(find(first).snapshot().carrier()).isEqualTo(COURIER);
+        assertThat(find(changed).snapshot().carrier()).isNull();
+        assertThat(find(last).snapshot().carrier()).isEqualTo(COURIER);
+    }
+
+    @Test
+    void shouldFindCourierWorkInEveryState() {
+        final DeliveryId toDo = createAccepted(1L);
+        final DeliveryId failed = createAccepted(2L);
+        final DeliveryId completed = createAccepted(3L);
+        create(DeliveryTarget.shipment(new ShipmentId(4L)));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.assignCourier(failed, COURIER));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyAttemptFailed(failed,
+                DeliveryAttemptResult.REJECTED, null, BY_COURIER));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.assignCourier(completed, COURIER));
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyDelivered(
+                DeliveryTarget.shipment(new ShipmentId(3L)), null, null, BY_COURIER, at(20)));
+        final LocalDate day = OCCURRED_AT.toLocalDate();
+
+        assertThat(inTransaction(() -> courierWorkPort.findCourierWorkSummaries(DESTINATION, day)))
+                .containsExactlyInAnyOrder(new CourierWorkSummary(null, 1, 0, 0),
+                        new CourierWorkSummary(COURIER.supplierId(), 0, 1, 1));
+        assertThat(courierWork(CourierWorkState.TO_DO, day, null, 0).items())
+                .extracting(DeliveryReadItem::deliveryId).containsExactly(toDo);
+        assertThat(courierWork(CourierWorkState.FAILED, day, COURIER.supplierId(), 0).items())
+                .extracting(DeliveryReadItem::deliveryId).containsExactly(failed);
+        assertThat(courierWork(CourierWorkState.COMPLETED, day, COURIER.supplierId(), 0).items())
+                .extracting(DeliveryReadItem::deliveryId).containsExactly(completed);
+        assertThat(courierWork(CourierWorkState.COMPLETED, day.plusDays(1), COURIER.supplierId(), 0).items())
+                .isEmpty();
+    }
+
+    @Test
+    void shouldPageCourierWorkOfCurrentTenant() {
+        final DeliveryId first = createAccepted(1L);
+        final DeliveryId second = createAccepted(2L);
+        final DeliveryId third = createAccepted(3L);
+        final DeliveryId ofOtherTenant = createAccepted(4L);
+        jdbcTemplate.update("UPDATE deliveries_rd SET tenant_id = 2 WHERE id = ?", ofOtherTenant.getId());
+        final LocalDate day = OCCURRED_AT.toLocalDate();
+
+        final DeliveryReadPage firstPage = courierWork(CourierWorkState.TO_DO, day, null, 0);
+        final DeliveryReadPage secondPage = courierWork(CourierWorkState.TO_DO, day, null, 1);
+
+        assertThat(firstPage.hasNext()).isTrue();
+        assertThat(secondPage.hasNext()).isFalse();
+        assertThat(firstPage.items()).hasSize(2);
+        assertThat(Stream.concat(firstPage.items().stream(), secondPage.items().stream())
+                .map(DeliveryReadItem::deliveryId)).containsExactlyInAnyOrder(first, second, third);
+    }
+
+    @Test
+    void shouldTransferCourierWorkAndKeepStatus() {
+        final DeliveryId deliveryId = createAccepted(1L);
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.assignCourier(deliveryId, COURIER));
+
+        transactionTemplate.executeWithoutResult(status -> courierWorkPort.transferToCourier(
+                new TransferToCourierCommand(List.of(deliveryId), COURIER.supplierId(), OTHER_COURIER)));
+
+        assertThat(inTransaction(() -> courierWorkPort.findDeliveries(List.of(deliveryId))))
+                .hasSize(1)
+                .allSatisfy(delivery -> {
+                    assertThat(delivery.carrier()).isEqualTo(OTHER_COURIER);
+                    assertThat(delivery.status()).isEqualTo(DeliveryStatus.IN_PROGRESS);
+                });
+    }
+
+    @Test
+    void shouldCountAndTransferDeliveriesOfClosedDepartment() {
+        final DepartmentId newDepartment = new DepartmentId(8L);
+        final DeliveryId active = createAccepted(1L);
+        final DeliveryId canceled = createAccepted(2L);
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyCanceledManually(canceled));
+        final LocalDateTime from = LocalDateTime.now(ZoneOffset.UTC).minusDays(1);
+
+        assertThat(inTransaction(() -> departmentWorkloadPort.countActiveDeliveries(DESTINATION))).isEqualTo(1L);
+        assertThat(inTransaction(() -> departmentWorkloadPort.countCreatedForDestination(DESTINATION, from,
+                from.plusDays(2)))).isEqualTo(1L);
+
+        transactionTemplate.executeWithoutResult(status ->
+                departmentWorkloadPort.transferActiveDeliveries(DESTINATION, newDepartment));
+
+        final DeliverySnapshot transferred = inTransaction(() -> deliveryPort.findDelivery(active));
+        assertThat(transferred.origin().departmentId()).isEqualTo(ORIGIN);
+        assertThat(transferred.destination().departmentId()).isEqualTo(newDepartment);
+        assertThat(inTransaction(() -> deliveryPort.findDelivery(canceled)).destination().departmentId())
+                .isEqualTo(DESTINATION);
+        assertThat(inTransaction(() -> departmentWorkloadPort.countActiveDeliveries(DESTINATION))).isZero();
+    }
+
+    private static void assignAwaiting(final Delivery delivery, final Long version) {
+        courierAssignmentPort.assignAwaitingCourier(
+                new AssignAwaitingCourierCommand(delivery.deliveryId(), version, COURIER));
+    }
+
+    private static DeliveryId createAccepted(final long shipmentId) {
+        final DeliveryTarget target = DeliveryTarget.shipment(new ShipmentId(shipmentId));
+        final DeliveryId deliveryId = create(target);
+        transactionTemplate.executeWithoutResult(status -> deliveryPort.notifyAcceptedAtDepartment(target,
+                DESTINATION, BY_DEPARTMENT, at(10)));
+        return deliveryId;
+    }
+
+    private static DeliveryReadPage courierWork(final CourierWorkState state, final LocalDate day,
+                                                final SupplierId supplierId, final int page) {
+        return inTransaction(() -> courierWorkPort.findCourierWork(new SearchCourierWorkCommand(
+                new CourierWorkFilter(DESTINATION, state, day), supplierId, page, 2)));
     }
 
     private static DeliveryChangedIntegrationEvent translate(final DeliveryIntegrationEventTranslator translator,

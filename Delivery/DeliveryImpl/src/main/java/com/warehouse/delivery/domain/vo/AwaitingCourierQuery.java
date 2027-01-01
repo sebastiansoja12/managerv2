@@ -1,7 +1,7 @@
 package com.warehouse.delivery.domain.vo;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.delivery.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.commonassets.enumeration.delivery.CourierAssignmentDateField;
 
 public record AwaitingCourierQuery(DepartmentId targetDepartmentId,
                                    CourierAssignmentDateField dateField,
