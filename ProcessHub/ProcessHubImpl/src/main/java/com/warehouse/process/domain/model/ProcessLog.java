@@ -171,6 +171,12 @@ public class ProcessLog {
         registerExchange(ExchangeType.DELIVERY_INSTRUCTION, exchange, retrievedBy, now);
     }
 
+    public void registerDeliveryAttemptNotification(final ServiceExchange exchange,
+                                                    final UserId notifiedBy,
+                                                    final Instant now) {
+        registerExchange(ExchangeType.DELIVERY_ATTEMPT_NOTIFICATION, exchange, notifiedBy, now);
+    }
+
     public void registerShipmentAcceptance(final ServiceExchange exchange,
                                            final UserId acceptedBy,
                                            final Instant now) {

@@ -67,6 +67,7 @@ import com.warehouse.process.domain.event.ProcessShipmentSentOutForDelivery;
 import com.warehouse.process.domain.event.ProcessSupplierAssigned;
 import com.warehouse.process.domain.event.ProcessTenantConfigurationRetrieved;
 import com.warehouse.process.domain.event.ProcessShipmentIdentified;
+import com.warehouse.process.domain.event.ProcessDeliveryAttemptNotified;
 import com.warehouse.process.domain.event.ProcessDeliveryInstructionRetrieved;
 import com.warehouse.process.domain.event.ProcessSupplierConfigurationRetrieved;
 import com.warehouse.process.domain.model.ProcessLog;
@@ -208,6 +209,10 @@ class ProcessPortImplTest {
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerShipmentIdentification(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessShipmentIdentified.class, USER_ID),
+                arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port
+                                .registerDeliveryAttemptNotification(
+                                        new RegisterServiceExchangeCommand(processId, EXCHANGE)),
+                        ProcessDeliveryAttemptNotified.class, USER_ID),
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerDeliveryInstruction(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessDeliveryInstructionRetrieved.class, USER_ID),

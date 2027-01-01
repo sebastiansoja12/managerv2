@@ -45,6 +45,7 @@ import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEve
 import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
 import com.warehouse.process.infrastructure.event.TenantConfigurationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentIdentificationCommunicationEvent;
+import com.warehouse.process.infrastructure.event.DeliveryAttemptNotificationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryInstructionCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierConfigurationCommunicationEvent;
 
@@ -111,6 +112,9 @@ class ProcessResourceEventListenerTest {
                         (Consumer<ProcessPort>) port -> port.registerTenantConfiguration(COMMAND)),
                 arguments(new ShipmentIdentificationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
                         (Consumer<ProcessPort>) port -> port.registerShipmentIdentification(COMMAND)),
+                arguments(new DeliveryAttemptNotificationCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE,
+                                SERVICE_CALL),
+                        (Consumer<ProcessPort>) port -> port.registerDeliveryAttemptNotification(COMMAND)),
                 arguments(new DeliveryInstructionCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
                         (Consumer<ProcessPort>) port -> port.registerDeliveryInstruction(COMMAND)),
                 arguments(new ShipmentAcceptanceCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),

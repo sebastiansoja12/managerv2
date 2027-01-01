@@ -41,6 +41,7 @@ import com.warehouse.process.infrastructure.event.ShipmentReturnCommunicationEve
 import com.warehouse.process.infrastructure.event.SupplierAssignmentCommunicationEvent;
 import com.warehouse.process.infrastructure.event.TenantConfigurationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.ShipmentIdentificationCommunicationEvent;
+import com.warehouse.process.infrastructure.event.DeliveryAttemptNotificationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryInstructionCommunicationEvent;
 import com.warehouse.process.infrastructure.event.SupplierConfigurationCommunicationEvent;
 
@@ -165,6 +166,13 @@ public class ProcessResourceEventListener {
         logEvent(event);
         this.processPort.registerShipmentIdentification(RequestMapper.map(event, this.traceIdProvider.currentTraceId(
                 )));
+    }
+
+    @EventListener
+    public void handle(final DeliveryAttemptNotificationCommunicationEvent event) {
+        logEvent(event);
+        this.processPort.registerDeliveryAttemptNotification(RequestMapper.map(event,
+                this.traceIdProvider.currentTraceId()));
     }
 
     @EventListener

@@ -48,6 +48,8 @@ public interface ProcessPort {
 
     void registerDeliveryInstruction(final RegisterServiceExchangeCommand command);
 
+    void registerDeliveryAttemptNotification(final RegisterServiceExchangeCommand command);
+
     void registerShipmentAcceptance(final RegisterServiceExchangeCommand command);
 
     void registerShipmentOutForDelivery(final RegisterServiceExchangeCommand command);
