@@ -17,6 +17,7 @@ import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDeliveredIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
+import com.warehouse.shipment.api.event.ShipmentExceptionReportedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentOutForDeliveryIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentStatusChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.snapshot.PartySnapshot;
@@ -28,6 +29,7 @@ import com.warehouse.shipment.domain.event.ShipmentCanceled;
 import com.warehouse.shipment.domain.event.ShipmentCreated;
 import com.warehouse.shipment.domain.event.ShipmentDelivered;
 import com.warehouse.shipment.domain.event.ShipmentDestinationChanged;
+import com.warehouse.shipment.domain.event.ShipmentExceptionReported;
 import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
 import com.warehouse.shipment.domain.event.ShipmentStatusChanged;
 import com.warehouse.shipment.domain.event.ShipmentTypeChanged;
@@ -62,6 +64,12 @@ public class ShipmentIntegrationEventTranslator {
     @IntegrationEventTranslation
     public ShipmentStatusChangedIntegrationEvent translate(final ShipmentStatusChanged event) {
         return new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()));
+    }
+
+    @IntegrationEventTranslation
+    public ShipmentExceptionReportedIntegrationEvent translate(final ShipmentExceptionReported event) {
+        return new ShipmentExceptionReportedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
+                event.getExceptionType());
     }
 
     @IntegrationEventTranslation

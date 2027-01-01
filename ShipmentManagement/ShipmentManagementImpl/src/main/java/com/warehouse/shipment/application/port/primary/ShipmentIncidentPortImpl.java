@@ -22,6 +22,8 @@ public class ShipmentIncidentPortImpl implements ShipmentIncidentPort {
     @Transactional
     public void reportIncident(final ShipmentIncidentNoteCommand command) {
         this.shipmentPort.notifyIncidentOpened(command.shipmentId());
+        command.incidentSource().exceptionType()
+                .ifPresent(exceptionType -> this.shipmentPort.reportException(command.shipmentId(), exceptionType));
         addNote(command);
     }
 
