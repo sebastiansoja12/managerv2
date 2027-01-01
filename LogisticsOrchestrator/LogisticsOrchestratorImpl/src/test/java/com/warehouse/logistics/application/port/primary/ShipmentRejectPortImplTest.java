@@ -22,9 +22,9 @@ import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.logistics.application.port.primary.command.LogisticsRequest;
-import com.warehouse.logistics.application.port.primary.command.ShipmentRejectCommand;
+import com.warehouse.logistics.application.port.primary.command.DeliveryRejectRequest;
 import com.warehouse.logistics.application.port.primary.result.ShipmentRejectDetail;
-import com.warehouse.logistics.application.port.primary.result.ShipmentRejectResult;
+import com.warehouse.logistics.application.port.primary.result.DeliveryRejectResponse;
 import com.warehouse.logistics.application.port.secondary.DeliveryRejectServicePort;
 import com.warehouse.logistics.application.service.LogisticsService;
 import com.warehouse.logistics.domain.vo.RejectReason;
@@ -44,13 +44,13 @@ class ShipmentRejectPortImplTest {
 
     @Test
     void shouldRecordDeliveryAttemptsOnlyForSuccessfullyRejectedShipments() {
-        final ShipmentRejectCommand command = new ShipmentRejectCommand(PROCESS_ID, null, List.of());
-        final ShipmentRejectResult result = new ShipmentRejectResult(List.of(
+        final DeliveryRejectRequest command = new DeliveryRejectRequest(PROCESS_ID, null, List.of());
+        final DeliveryRejectResponse result = new DeliveryRejectResponse(List.of(
                 detail("TRK-1", 1L, 11L, true, null),
                 detail("TRK-2", 2L, null, false, "Shipment TRK-2 not found")));
         when(deliveryRejectServicePort.reject(command)).thenReturn(result);
 
-        final ShipmentRejectResult rejected = shipmentRejectPort.reject(command);
+        final DeliveryRejectResponse rejected = shipmentRejectPort.reject(command);
 
         assertSame(result, rejected);
         assertFalse(rejected.allSucceeded());
