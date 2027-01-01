@@ -1,62 +1,34 @@
 package com.warehouse.logistics.infrastructure.adapter.secondary;
 
-import java.time.Instant;
-
-import com.warehouse.commonassets.enumeration.ProcessType;
-import com.warehouse.commonassets.enumeration.ServiceType;
-import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.deliveryreject.DeliveryRejectService;
-import com.warehouse.logistics.application.port.primary.command.ShipmentRejectCommand;
-import com.warehouse.logistics.application.port.primary.result.ShipmentRejectResult;
+import com.warehouse.deliveryreject.dto.request.DeliveryRejectRequestDto;
+import com.warehouse.deliveryreject.dto.response.DeliveryRejectResponseDto;
+import com.warehouse.logistics.application.port.primary.command.DeliveryRejectRequest;
+import com.warehouse.logistics.application.port.primary.result.DeliveryRejectResponse;
 import com.warehouse.logistics.application.port.secondary.DeliveryRejectServicePort;
-import com.warehouse.logistics.infrastructure.adapter.secondary.api.dto.DeliveryRejectRequestLogDto;
-import com.warehouse.logistics.infrastructure.adapter.secondary.api.dto.DeliveryRejectResponseLogDto;
-import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryRejectDtoMapper;
-import com.warehouse.process.ProcessHubEventPublisher;
-import com.warehouse.process.infrastructure.event.ServiceCall;
-import com.warehouse.process.infrastructure.event.DeliveryRejectCommunicationEvent;
-import com.warehouse.xmlconverter.XmlToStringService;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryRejectRequestMapper;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryRejectResponseMapper;
 
 public class DeliveryRejectServiceAdapter implements DeliveryRejectServicePort {
 
     private final DeliveryRejectService deliveryRejectService;
 
-    private final DeliveryRejectDtoMapper deliveryRejectDtoMapper;
+    private final DeliveryRejectRequestMapper requestMapper;
 
-    private final ProcessHubEventPublisher processHubEventPublisher;
-
-    private final XmlToStringService xmlToStringService;
+    private final DeliveryRejectResponseMapper responseMapper;
 
     public DeliveryRejectServiceAdapter(final DeliveryRejectService deliveryRejectService,
-                                        final DeliveryRejectDtoMapper deliveryRejectDtoMapper,
-                                        final ProcessHubEventPublisher processHubEventPublisher,
-                                        final XmlToStringService xmlToStringService) {
+                                        final DeliveryRejectRequestMapper requestMapper,
+                                        final DeliveryRejectResponseMapper responseMapper) {
         this.deliveryRejectService = deliveryRejectService;
-        this.deliveryRejectDtoMapper = deliveryRejectDtoMapper;
-        this.processHubEventPublisher = processHubEventPublisher;
-        this.xmlToStringService = xmlToStringService;
+        this.requestMapper = requestMapper;
+        this.responseMapper = responseMapper;
     }
 
     @Override
-    public ShipmentRejectResult reject(final ShipmentRejectCommand command) {
-        final Instant startedAt = Instant.now();
-        final String request = xmlToStringService.convertToString(new DeliveryRejectRequestLogDto(command));
-        final ShipmentRejectResult result;
-        try {
-            result = deliveryRejectDtoMapper.map(
-                    deliveryRejectService.processDeliveryReject(deliveryRejectDtoMapper.map(command)));
-        } catch (final RuntimeException exception) {
-            publishCommunication(command.processId(), ServiceCall.failed(startedAt, request, exception));
-            throw exception;
-        }
-        publishCommunication(command.processId(), ServiceCall.responded(startedAt, request,
-                xmlToStringService.convertToString(new DeliveryRejectResponseLogDto(result)),
-                        result.failureDescription()));
-        return result;
-    }
-
-    private void publishCommunication(final ProcessId processId, final ServiceCall serviceCall) {
-        processHubEventPublisher.publish(new DeliveryRejectCommunicationEvent(processId,
-                ServiceType.LOGISTICS_ORCHESTRATOR, ServiceType.DELIVERY_OPERATION, ProcessType.REJECT, serviceCall));
+    public DeliveryRejectResponse reject(final DeliveryRejectRequest deliveryRejectRequest) {
+        final DeliveryRejectRequestDto request = requestMapper.map(deliveryRejectRequest);
+        final DeliveryRejectResponseDto response = deliveryRejectService.processDeliveryReject(request);
+        return responseMapper.map(response);
     }
 }

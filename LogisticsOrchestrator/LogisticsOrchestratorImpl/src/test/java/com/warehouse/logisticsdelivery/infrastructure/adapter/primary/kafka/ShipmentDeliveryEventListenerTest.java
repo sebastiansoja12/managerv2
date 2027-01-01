@@ -111,8 +111,7 @@ class ShipmentDeliveryEventListenerTest {
                   "payload": {"shipmentId": {"value": 43}, "signatureRequired": true},
                   "tenantId": {"value": 7},
                   "userId": {"value": 42},
-                  "departmentId": {"value": 12},
-                  "derivedDestinationDepartmentId": {"value": 4}
+                  "departmentId": {"value": 12}
                 }
                 """, ShipmentCreatedIntegrationEvent.class);
 
@@ -124,7 +123,6 @@ class ShipmentDeliveryEventListenerTest {
         verify(deliveryPort, never()).createDelivery(any());
         assertEquals(new ShipmentId(43L), command.getValue().shipmentId());
         assertEquals(Boolean.TRUE, command.getValue().signatureRequired());
-        assertEquals(new DepartmentId(4L), command.getValue().destinationDepartmentId());
     }
 
     @Test

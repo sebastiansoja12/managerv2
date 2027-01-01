@@ -13,11 +13,6 @@ public class ShipmentRequestRejectedException extends ProblemDetailsException {
         this.errorCode = errorCode;
     }
 
-    public ShipmentRequestRejectedException(final ErrorCode errorCode, final String detail) {
-        super(ProblemCode.valueOf(errorCode.name()), errorCode.getCode(), detail);
-        this.errorCode = errorCode;
-    }
-
     public ErrorCode getErrorCode() {
         return errorCode;
     }

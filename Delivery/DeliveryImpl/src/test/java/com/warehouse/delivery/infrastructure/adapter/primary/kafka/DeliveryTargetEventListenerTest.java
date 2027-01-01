@@ -114,7 +114,7 @@ class DeliveryTargetEventListenerTest {
     }
 
     @Test
-    void shouldStartDerivedDeliveriesAtPlaceOfSourceDelivery() {
+    void shouldTakeRouteOfDerivedDeliveriesFromSourceDelivery() {
         createShipmentDelivery(DeliveryMethod.COURIER);
 
         listener.handle(sent(derivation("43", DeliveryDerivationType.RETURN)));
@@ -123,9 +123,22 @@ class DeliveryTargetEventListenerTest {
         final DeliverySnapshot returned = latest(new DeliveryTarget(SHIPMENT.type(), "43"));
         final DeliverySnapshot following = latest(new DeliveryTarget(SHIPMENT.type(), "44"));
         assertThat(returned.origin().departmentId()).isEqualTo(ORIGIN);
-        assertThat(returned.destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
+        assertThat(returned.destination().departmentId()).isEqualTo(ORIGIN);
         assertThat(following.origin().departmentId()).isEqualTo(ORIGIN);
-        assertThat(following.destination().departmentId()).isEqualTo(OTHER_DEPARTMENT);
+        assertThat(following.destination().departmentId()).isEqualTo(DESTINATION);
+    }
+
+    @Test
+    void shouldReverseRouteOfDeliveredShipmentWhenItIsReturned() {
+        createShipmentDelivery(DeliveryMethod.LOCKER);
+        listener.handle(sent(completion(4)));
+
+        listener.handle(sent(derivation("43", DeliveryDerivationType.RETURN)));
+
+        final DeliverySnapshot returned = latest(new DeliveryTarget(SHIPMENT.type(), "43"));
+        assertThat(returned.origin()).isEqualTo(new DeliveryOrigin(DESTINATION, PickupMethod.DEPARTMENT, null));
+        assertThat(returned.destination())
+                .isEqualTo(new DeliveryDestination(ORIGIN, DeliveryMethod.COURIER, null));
     }
 
     @Test
@@ -257,7 +270,7 @@ class DeliveryTargetEventListenerTest {
     private static DeliveryTargetDerivedIntegrationEvent derivation(final String targetId,
                                                                     final DeliveryDerivationType type) {
         return new DeliveryTargetDerivedIntegrationEvent(new DeliveryTargetDto(SHIPMENT.type(), targetId),
-                SHIPMENT_DTO, type, OTHER_DEPARTMENT, true, PRECISE.plusSeconds(5));
+                SHIPMENT_DTO, type, true, PRECISE.plusSeconds(5));
     }
 
     private static DeliveryTargetsConsolidatedIntegrationEvent consolidation(final int second) {

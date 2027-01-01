@@ -85,11 +85,7 @@ public class DeliveryPortImpl implements DeliveryPort {
         this.shipmentServicePort.findSourceShipment(command.shipmentId()).ifPresentOrElse(
                 sourceShipment -> this.deliveryChangeService.save(Delivery.derivedFrom(
                         this.deliveryFinder.getShipmentDelivery(sourceShipment.shipmentId()), command.shipmentId(),
-                        sourceShipment.derivationType(), Optional.ofNullable(command.destinationDepartmentId())
-                                .or(() -> this.shipmentServicePort.resolveDerivedDestinationDepartment(
-                                        command.shipmentId()))
-                                .orElse(null),
-                        command.signatureRequired(), command.userId()),
+                        sourceShipment.derivationType(), command.signatureRequired(), command.userId()),
                         DeliveryCreated::new),
                 () -> log.info("Shipment {} is not linked to a source shipment yet, delivery will be derived once linked",
                         command.shipmentId().getValue()));

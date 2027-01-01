@@ -228,47 +228,6 @@ class DeliveryPortImplTest {
     }
 
     @Test
-    void shouldDeliverReturnFromDepartmentEstablishedByShipmentWhenSourceOriginDepartmentWasArchived() {
-        final ShipmentId sourceShipmentId = new ShipmentId(10L);
-        final ShipmentId returnShipmentId = new ShipmentId(11L);
-        final DepartmentId newDeliveringDepartmentId = new DepartmentId(9L);
-        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(returnShipmentId),
-                DeliveryType.OUTBOUND)).thenReturn(Optional.empty());
-        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(sourceShipmentId),
-                DeliveryType.OUTBOUND)).thenReturn(Optional.of(shipmentDelivery(sourceShipmentId)));
-        when(this.shipmentServicePort.findSourceShipment(returnShipmentId))
-                .thenReturn(Optional.of(new SourceShipment(sourceShipmentId, DeliveryDerivationType.RETURN)));
-        when(this.shipmentServicePort.resolveDerivedDestinationDepartment(returnShipmentId))
-                .thenReturn(Optional.of(newDeliveringDepartmentId));
-
-        this.deliveryPort.createDerivedDelivery(new CreateDerivedDeliveryCommand(returnShipmentId, false, USER_ID));
-
-        final Delivery saved = savedDelivery();
-        assertThat(saved.getOriginDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
-        assertThat(saved.getDestinationDepartmentId())
-                .isEqualTo(newDeliveringDepartmentId)
-                .isNotEqualTo(ORIGIN_DEPARTMENT_ID);
-    }
-
-    @Test
-    void shouldPreferDestinationFromEventOverAskingShipmentForDerivedDelivery() {
-        final ShipmentId sourceShipmentId = new ShipmentId(10L);
-        final ShipmentId returnShipmentId = new ShipmentId(11L);
-        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(returnShipmentId),
-                DeliveryType.OUTBOUND)).thenReturn(Optional.empty());
-        when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(sourceShipmentId),
-                DeliveryType.OUTBOUND)).thenReturn(Optional.of(shipmentDelivery(sourceShipmentId)));
-        when(this.shipmentServicePort.findSourceShipment(returnShipmentId))
-                .thenReturn(Optional.of(new SourceShipment(sourceShipmentId, DeliveryDerivationType.RETURN)));
-
-        this.deliveryPort.createDerivedDelivery(new CreateDerivedDeliveryCommand(returnShipmentId, false, USER_ID,
-                new DepartmentId(9L)));
-
-        assertThat(savedDelivery().getDestinationDepartmentId()).isEqualTo(new DepartmentId(9L));
-        verify(this.shipmentServicePort, never()).resolveDerivedDestinationDepartment(any());
-    }
-
-    @Test
     void shouldCopyRouteOfSourceDeliveryForSplitShipment() {
         final ShipmentId sourceShipmentId = new ShipmentId(10L);
         final ShipmentId shipmentId = new ShipmentId(11L);
@@ -904,7 +863,7 @@ class DeliveryPortImplTest {
     void shouldRefuseUnsignedHandoverWhenDeliveryRequiresSignature() {
         final ShipmentId shipmentId = new ShipmentId(10L);
         final Delivery delivery = Delivery.derivedFrom(shipmentDelivery(new ShipmentId(9L)), shipmentId,
-                DeliveryDerivationType.REDIRECT, null, true, USER_ID);
+                DeliveryDerivationType.REDIRECT, true, USER_ID);
         when(this.deliveryRepository.findCurrentByTargetAndType(DeliveryTarget.shipment(shipmentId), DeliveryType.OUTBOUND))
                 .thenReturn(Optional.of(delivery));
 

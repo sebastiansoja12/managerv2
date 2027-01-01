@@ -230,7 +230,8 @@ class ShipmentArchitectureTest {
         assertThat(Path.of("src/main/java/com/warehouse/shipment/application/port/primary/command/ShipmentCreateCommand.java"))
                 .exists();
         assertThat(Path.of("src/main/java/com/warehouse/shipment/application/port/primary/command/ShipmentDeliveryCommand.java"))
-                .exists();
+                .doesNotExist();
+        assertThat(Path.of("src/main/java/com/warehouse/shipment/application/service/delivery")).doesNotExist();
         assertThat(Path.of("src/main/java/com/warehouse/shipment/application/port/primary/command/ShipmentReturnCommand.java"))
                 .doesNotExist();
         assertThat(Path.of("src/main/java/com/warehouse/shipment/application/port/secondary/ShipmentRepository.java"))

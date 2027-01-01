@@ -77,37 +77,6 @@ class ShipmentTest {
     }
 
     @Test
-    void shouldChangeShipmentTypeToParentAndClearRelation() {
-        final Shipment shipment = shipment(new ShipmentId(2L));
-        final LocalDateTime previousUpdatedAt = shipment.getUpdatedAt();
-
-        shipment.changeToParentShipment();
-
-        assertAll(
-                () -> assertEquals(ShipmentType.PARENT, shipment.getShipmentType()),
-                () -> assertNull(shipment.getShipmentRelatedId()),
-                () -> assertFalse(shipment.getLocked()),
-                () -> assertTrue(shipment.getUpdatedAt().isAfter(previousUpdatedAt)
-                        || shipment.getUpdatedAt().isEqual(previousUpdatedAt))
-        );
-    }
-
-    @Test
-    void shouldChangeShipmentTypeToChildWithRelatedShipmentAndLockShipment() {
-        final Shipment shipment = shipment(null);
-        final ShipmentId relatedShipmentId = new ShipmentId(2L);
-
-        shipment.changeToChildShipment(relatedShipmentId);
-
-        assertAll(
-                () -> assertEquals(ShipmentType.CHILD, shipment.getShipmentType()),
-                () -> assertEquals(relatedShipmentId, shipment.getShipmentRelatedId()),
-                () -> assertEquals(ShipmentStatus.REDIRECT, shipment.getShipmentStatus()),
-                () -> assertTrue(shipment.getLocked())
-        );
-    }
-
-    @Test
     void shouldMarkDeliveredShipmentAsFullyDelivered() {
         final Shipment shipment = shipment(null);
 
@@ -130,10 +99,7 @@ class ShipmentTest {
 
         assertAll(
                 () -> assertThrows(ShipmentModificationException.class, () -> shipment.changeSender(sender())),
-                () -> assertThrows(ShipmentModificationException.class, () -> shipment.changeRecipient(recipient())),
-                () -> assertThrows(ShipmentModificationException.class, shipment::changeToParentShipment),
-                () -> assertThrows(ShipmentModificationException.class,
-                        () -> shipment.changeToChildShipment(new ShipmentId(2L)))
+                () -> assertThrows(ShipmentModificationException.class, () -> shipment.changeRecipient(recipient()))
         );
     }
 
@@ -217,8 +183,7 @@ class ShipmentTest {
 
     @Test
     void shouldRejectRerouteOfLockedShipment() {
-        final Shipment shipment = shipment(null);
-        shipment.lockShipment();
+        final Shipment shipment = DataTestCreator.lockedShipment();
 
         assertThrows(ShipmentModificationException.class, () -> shipment.reroute(sender(), recipient()));
     }
@@ -608,15 +573,6 @@ class ShipmentTest {
     }
 
     @Test
-    void shouldLockShipment() {
-        final Shipment shipment = shipment(null);
-
-        shipment.lockShipment();
-
-        assertTrue(shipment.getLocked());
-    }
-
-    @Test
     void shouldChangeSender() {
         final Shipment shipment = shipment(null);
         final Party newSender = Party.builder().firstName("new sender").build();
@@ -649,20 +605,6 @@ class ShipmentTest {
                 () -> assertEquals(ShipmentType.CHILD, shipment.getShipmentType()),
                 () -> assertEquals(ShipmentStatus.REDIRECT, shipment.getShipmentStatus()),
                 () -> assertTrue(shipment.getLocked())
-        );
-    }
-
-    @Test
-    void shouldChangeChildShipmentBackToParentAndUnlockIt() {
-        final Shipment shipment = shipment(null);
-        shipment.changeToChildShipment(new ShipmentId(22L));
-
-        shipment.changeToParentShipment();
-
-        assertAll(
-                () -> assertEquals(ShipmentType.PARENT, shipment.getShipmentType()),
-                () -> assertNull(shipment.getShipmentRelatedId()),
-                () -> assertFalse(shipment.getLocked())
         );
     }
 
@@ -715,6 +657,17 @@ class ShipmentTest {
 
         assertEquals(ShipmentStatus.UNDELIVERABLE, shipment.getShipmentStatus());
         assertNull(shipment.getShipmentRelatedId());
+    }
+
+    @Test
+    void shouldReturnRejectedShipmentAndPointToReturnShipment() {
+        final Shipment shipment = ShipmentFixture.builder().shipmentStatus(ShipmentStatus.OUT_FOR_DELIVERY).build();
+
+        shipment.returnAfterRejection(new ShipmentId(20L));
+
+        assertEquals(ShipmentStatus.RETURN, shipment.getShipmentStatus());
+        assertEquals(ShipmentType.CHILD, shipment.getShipmentType());
+        assertEquals(new ShipmentId(20L), shipment.getShipmentRelatedId());
     }
 
     @Test

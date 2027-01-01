@@ -17,7 +17,6 @@ import com.warehouse.shipment.domain.event.ShipmentCollected;
 import com.warehouse.shipment.domain.event.ShipmentCreated;
 import com.warehouse.shipment.domain.event.ShipmentDelivered;
 import com.warehouse.shipment.domain.event.ShipmentDocumentAdded;
-import com.warehouse.shipment.domain.event.ShipmentLocked;
 import com.warehouse.shipment.domain.event.ShipmentNoteAdded;
 import com.warehouse.shipment.domain.event.ShipmentRecipientChanged;
 import com.warehouse.shipment.domain.event.ShipmentRedirected;
@@ -89,7 +88,6 @@ public class ShipmentAuditLogTranslator {
             case final ShipmentTypeChanged ignored -> ShipmentAuditLogType.TYPE_CHANGED;
             case final ShipmentRerouted ignored -> ShipmentAuditLogType.REROUTED;
             case final ShipmentCanceled ignored -> ShipmentAuditLogType.CANCELED;
-            case final ShipmentLocked ignored -> ShipmentAuditLogType.LOCKED;
             case final ShipmentSent ignored -> ShipmentAuditLogType.SENT;
             case final ShipmentCollected ignored -> ShipmentAuditLogType.COLLECTED;
             case final ShipmentDelivered ignored -> ShipmentAuditLogType.DELIVERED;

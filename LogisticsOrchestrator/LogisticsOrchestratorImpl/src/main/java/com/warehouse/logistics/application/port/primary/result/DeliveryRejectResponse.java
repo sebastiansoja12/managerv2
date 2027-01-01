@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 
 import com.warehouse.logistics.application.port.primary.command.LogisticsRequest;
 
-public record ShipmentRejectResult(List<ShipmentRejectDetail> details) {
+public record DeliveryRejectResponse(List<ShipmentRejectDetail> details) {
 
     public boolean allSucceeded() {
         return details.stream().allMatch(ShipmentRejectDetail::success);

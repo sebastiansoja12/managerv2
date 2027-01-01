@@ -124,7 +124,7 @@ class DeliveryRejectServiceTest {
         assertThat(saved.getSupplierId()).isEqualTo(new SupplierId(20L));
         assertThat(saved.getDeliveryStatus()).isEqualTo("REJECTED");
         verify(shipmentApiService).rejectShipment(new ShipmentRejectRequestDto(List.of(
-                new ShipmentRejectRequestItemDto(1L, "REJECT", "REJECTED", null))));
+                new ShipmentRejectRequestItemDto(1L, "REJECT", null))));
 
         assertThat(response.deviceInformation()).isEqualTo(DEVICE);
         final DeliveryRejectResponseDetailsDto details = response.deliveryRejectResponseDetails().getFirst();
@@ -183,7 +183,7 @@ class DeliveryRejectServiceTest {
         verify(processHubEventPublisher).publish(event.capture());
         assertThat(event.getValue().getProcessLogId()).isEqualTo(new ProcessId(PROCESS_ID));
         assertThat(event.getValue().getRequest()).isEqualTo("{\"shipments\":[{\"shipmentId\":1,"
-                + "\"processType\":\"REJECT\",\"deliveryStatus\":\"REJECTED\",\"shipmentStatus\":null}]}");
+                + "\"processType\":\"REJECT\",\"shipmentStatus\":null}]}");
     }
 
     @Test

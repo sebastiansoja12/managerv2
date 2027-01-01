@@ -1,7 +1,6 @@
 package com.warehouse.shipment.application.port.primary;
 
 import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
-import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.shipment.application.port.primary.command.*;
 import com.warehouse.shipment.application.port.primary.result.*;
@@ -23,8 +22,6 @@ public interface ShipmentPort {
 
     void changePersonTo(final Party party, final PersonType personType, final ShipmentId shipmentId);
 
-    void changeShipmentTypeTo(final ChangeShipmentTypeRequest request);
-
     void markDelivered(final ShipmentId shipmentId);
 
     void markReturnShipmentDelivered(final ShipmentId returnShipmentId);
@@ -32,8 +29,6 @@ public interface ShipmentPort {
     void markDelivered(final ShipmentId shipmentId, final HandoverReceipt handoverReceipt);
 
     Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId);
-
-    Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId);
 
     ShipmentResult loadShipment(final ShipmentId shipmentId);
 
@@ -81,9 +76,7 @@ public interface ShipmentPort {
 
     boolean existsShipment(final ShipmentId shipmentId);
 
-    void processShipmentDelivery(final ShipmentDeliveryCommand command);
-
-    ShipmentRejectionResult rejectShipment(final ShipmentDeliveryCommand command);
+    ShipmentRejectionResult rejectShipment(final ShipmentId shipmentId);
 
     void cancel(final ShipmentId shipmentId);
 
@@ -101,12 +94,6 @@ public interface ShipmentPort {
 
     void repackAfterIncident(final ShipmentId shipmentId, final PackagingType packagingType, final Weight weight,
                              final Dimensions dimensions);
-
-    void changeShipmentTypeTo(final ShipmentId shipmentId,
-                              final ShipmentType shipmentType,
-                              final ShipmentId relatedShipmentId);
-
-    void lockShipment(final ShipmentId shipmentId);
 
     void redirectShipmentToSender(final ShipmentId shipmentId);
 

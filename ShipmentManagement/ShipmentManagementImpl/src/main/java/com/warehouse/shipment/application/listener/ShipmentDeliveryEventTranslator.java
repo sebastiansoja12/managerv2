@@ -103,7 +103,7 @@ public class ShipmentDeliveryEventTranslator {
         return new DeliveryTargetDerivedIntegrationEvent(target(event.shipmentId()),
                 target(derivation.sourceShipmentId()),
                 DeliveryDerivationType.valueOf(derivation.type().name()),
-                derivation.destinationDepartmentId(), Boolean.TRUE.equals(event.getSnapshot().signatureRequired()),
+                Boolean.TRUE.equals(event.getSnapshot().signatureRequired()),
                 event.getTimestamp());
     }
 

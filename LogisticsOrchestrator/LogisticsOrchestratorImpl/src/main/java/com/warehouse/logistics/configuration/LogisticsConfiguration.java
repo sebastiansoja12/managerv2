@@ -103,7 +103,8 @@ import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryReturnSe
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryCollectDtoMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryHandoverDtoMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryMissedDtoMapper;
-import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryRejectDtoMapper;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryRejectRequestMapper;
+import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryRejectResponseMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeliveryReturnDtoMapper;
 import com.warehouse.logistics.infrastructure.adapter.secondary.mapper.DeviceInformationDtoMapper;
 import org.springframework.context.annotation.Bean;
@@ -486,11 +487,9 @@ public class LogisticsConfiguration {
 
     @Bean
     public DeliveryRejectServicePort deliveryRejectServicePort(final DeliveryRejectService deliveryRejectService,
-                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper,
-                                                               final ProcessHubEventPublisher processHubEventPublisher,
-                                                               final XmlToStringService xmlToStringService) {
+                                                               final DeviceInformationDtoMapper deviceInformationDtoMapper) {
         return new DeliveryRejectServiceAdapter(deliveryRejectService,
-                new DeliveryRejectDtoMapper(deviceInformationDtoMapper), processHubEventPublisher, xmlToStringService);
+                new DeliveryRejectRequestMapper(deviceInformationDtoMapper), new DeliveryRejectResponseMapper());
     }
 
     @Bean

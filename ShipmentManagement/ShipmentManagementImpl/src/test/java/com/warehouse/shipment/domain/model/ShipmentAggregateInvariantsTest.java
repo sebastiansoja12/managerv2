@@ -114,23 +114,6 @@ class ShipmentAggregateInvariantsTest {
     }
 
     @Test
-    void shouldCreateSplitParentReferencingChildWithoutPayment() {
-        final Shipment child = newShipment(ShipmentStatus.CREATED, new PricedShipment(PRICE_QUOTE_ID, PRICE));
-        child.markAsPaid();
-
-        final Shipment parent = this.shipmentFactory.createSplitParent(child, RELATED_SHIPMENT_ID,
-                new TrackingNumber("MGR-PARENT"), ShipmentStatus.CREATED);
-
-        assertThat(parent).isNotSameAs(child);
-        assertThat(parent.getShipmentId()).isEqualTo(RELATED_SHIPMENT_ID);
-        assertThat(parent.getShipmentRelatedId()).isEqualTo(child.getShipmentId());
-        assertThat(parent.getPaymentState()).isEqualTo(PaymentState.NOT_REQUIRED);
-        assertThat(parent.getPriceQuoteId()).isNull();
-        assertThat(parent.getLocked()).isFalse();
-        assertThat(parent.getVersion()).isNull();
-    }
-
-    @Test
     void shouldRestorePersistedStateWithoutChangingIt() {
         final LocalDateTime createdAt = LocalDateTime.of(2026, 1, 1, 10, 0);
         final LocalDateTime updatedAt = LocalDateTime.of(2026, 1, 2, 10, 0);
@@ -185,49 +168,6 @@ class ShipmentAggregateInvariantsTest {
         assertThat(shipment.getShipmentStatus()).isEqualTo(ShipmentStatus.ACCEPTED);
         assertThat(shipment.getAcceptedAt()).isNotNull();
         assertThat(shipment.getVersion()).isEqualTo(3L);
-    }
-
-    @Test
-    void shouldRejectChangingToChildWithoutParent() {
-        final Shipment shipment = ShipmentFixture.builder().build();
-
-        assertThatThrownBy(() -> shipment.changeToChildShipment(null)).isInstanceOf(NullPointerException.class);
-        assertThat(shipment.getShipmentType()).isEqualTo(ShipmentType.PARENT);
-    }
-
-    @Test
-    void shouldRejectChangingToChildOfItself() {
-        final Shipment shipment = ShipmentFixture.builder().build();
-
-        assertThatThrownBy(() -> shipment.changeToChildShipment(SHIPMENT_ID))
-                .isInstanceOf(ShipmentModificationException.class);
-        assertThat(shipment.getShipmentType()).isEqualTo(ShipmentType.PARENT);
-        assertThat(shipment.getShipmentRelatedId()).isNull();
-    }
-
-    @Test
-    void shouldIgnoreChangingParentShipmentToParent() {
-        final Shipment shipment = ShipmentFixture.builder().build();
-        final LocalDateTime updatedAt = shipment.getUpdatedAt();
-
-        shipment.changeToParentShipment();
-
-        assertThat(shipment.getShipmentType()).isEqualTo(ShipmentType.PARENT);
-        assertThat(shipment.getUpdatedAt()).isEqualTo(updatedAt);
-    }
-
-    @Test
-    void shouldKeepTypeAndRelationConsistentWhenChangingTypeBackAndForth() {
-        final Shipment shipment = ShipmentFixture.builder().build();
-
-        shipment.changeToChildShipment(RELATED_SHIPMENT_ID);
-        assertThat(shipment.getShipmentType()).isEqualTo(ShipmentType.CHILD);
-        assertThat(shipment.getShipmentRelatedId()).isEqualTo(RELATED_SHIPMENT_ID);
-
-        shipment.changeToParentShipment();
-        assertThat(shipment.getShipmentType()).isEqualTo(ShipmentType.PARENT);
-        assertThat(shipment.getShipmentRelatedId()).isNull();
-        assertThat(shipment.getLocked()).isFalse();
     }
 
     @Test
@@ -382,8 +322,6 @@ class ShipmentAggregateInvariantsTest {
                 Arguments.of("repack", (Consumer<Shipment>) shipment -> shipment.repack(PackagingType.BOX, null, null)),
                 Arguments.of("notifyRelatedShipmentRedirected", (Consumer<Shipment>) shipment ->
                         shipment.notifyRelatedShipmentRedirected(RELATED_SHIPMENT_ID)),
-                Arguments.of("changeToChildShipment", (Consumer<Shipment>) shipment ->
-                        shipment.changeToChildShipment(RELATED_SHIPMENT_ID)),
                 Arguments.of("acceptInDepartment", (Consumer<Shipment>) Shipment::acceptInDepartment));
     }
 

@@ -16,8 +16,6 @@ public enum ErrorCode {
     SHIPMENT_EXTENDED_LIMITATIONS(400, "Shipment invalid limitations"),
     SHIPMENT_NOT_PRICEABLE(400, "Shipment cannot be priced"),
     BILLING_CUSTOMER_NOT_ACTIVE(403, "Business customer is not active"),
-    SHIPMENT_TYPE_UNCHANGED(400, "Shipment type cannot be changed to the same type"),
-    SHIPMENT_STATE_NOT_ALLOWED(400, "Shipment state does not allow this operation"),
     DOMESTIC_SHIPPING_NOT_ENABLED(400, "Tenant does not offer domestic shipping"),
     INTERNATIONAL_SHIPPING_NOT_ENABLED(400, "Tenant does not offer international shipping"),
     EXPRESS_SHIPPING_NOT_ENABLED(400, "Tenant does not offer express shipping"),

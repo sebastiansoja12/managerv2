@@ -15,7 +15,6 @@ import com.warehouse.process.application.service.InFlightProcessService;
 import com.warehouse.process.domain.event.ProcessDeliveryCollected;
 import com.warehouse.process.domain.event.ProcessDeliveryCompleted;
 import com.warehouse.process.domain.event.ProcessDeliveryMissed;
-import com.warehouse.process.domain.event.ProcessDeliveryRejected;
 import com.warehouse.process.domain.event.ProcessDeliveryReturned;
 import com.warehouse.process.domain.event.ProcessDeviceValidated;
 import com.warehouse.process.domain.event.ProcessFinished;
@@ -142,15 +141,6 @@ public class ProcessPortImpl implements ProcessPort {
                 processLog -> processLog.registerDeliveryReturn(command.exchange(),
                         this.currentUserServicePort.getCurrentUserId(), now),
                 processLog -> new ProcessDeliveryReturned(processLog.snapshot(), command.exchange(), now));
-    }
-
-    @Override
-    public void registerDeliveryRejection(final RegisterServiceExchangeCommand command) {
-        final Instant now = Instant.now(this.clock);
-        this.inFlightProcessService.change(command.processId(),
-                processLog -> processLog.registerDeliveryRejection(command.exchange(),
-                        this.currentUserServicePort.getCurrentUserId(), now),
-                processLog -> new ProcessDeliveryRejected(processLog.snapshot(), command.exchange(), now));
     }
 
     @Override

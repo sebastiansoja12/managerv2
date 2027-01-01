@@ -11,7 +11,6 @@ import com.warehouse.shipment.application.port.primary.result.ShipmentCreateResp
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
 
-import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.domain.exception.ShipmentCreationRejectedException;
@@ -163,17 +162,6 @@ public class ShipmentInternalController {
         this.shipmentPort.changePersonTo(party,
                 com.warehouse.shipment.domain.enumeration.PersonType.valueOf(personType.name()),
                 this.shipmentPort.findShipmentId(new TrackingNumber(trackingNumber)));
-        return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
-    }
-
-    @PutMapping("/shipment-type")
-    @AccessUserControl(permissions = {UserPermission.ROLE_ADMIN_UPDATE, UserPermission.ROLE_MANAGER_UPDATE})
-    @Counted(value = "controller.shipment.type.update")
-    @Timed(value = "controller.shipment.type.update")
-	public ResponseEntity<?> changeShipmentType(@RequestParam("shipmentType") final ShipmentType shipmentType,
-                                                @RequestParam("shipmentId") final Long shipmentId) {
-        final ChangeShipmentTypeRequest request = new ChangeShipmentTypeRequest(new ShipmentId(shipmentId), shipmentType);
-        this.shipmentPort.changeShipmentTypeTo(request);
         return ResponseEntity.status(HttpStatus.OK).body(new ShipmentResponseInformation(Status.OK));
     }
 

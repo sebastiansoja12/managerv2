@@ -7,19 +7,16 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
-import com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRejectionResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRerouteResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentReturnResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
-import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
 import com.warehouse.shipment.domain.vo.Dimensions;
 import com.warehouse.shipment.domain.vo.Party;
 import com.warehouse.shipment.domain.vo.RouteLogRecord;
@@ -33,7 +30,6 @@ import com.warehouse.shipment.infrastructure.dto.ShipmentDimensionsDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDocumentDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentPartyDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentPaymentReferenceDto;
-import com.warehouse.shipment.infrastructure.dto.ShipmentRejectRequestItemDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRejectResponseItemDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentRerouteDetailsDto;
 import com.warehouse.shipment.infrastructure.dto.ShipmentReturnResponseDto;
@@ -44,19 +40,14 @@ import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
 @Component
 public class ShipmentApiServiceMapper {
 
-    public ShipmentDeliveryCommand mapRejection(final ShipmentRejectRequestItemDto rejection) {
-        return new ShipmentDeliveryCommand(new ShipmentId(rejection.shipmentId()), DeliveryMethod.COURIER, null,
-                DeliveryStatus.valueOf(rejection.deliveryStatus()));
-    }
-
     public ShipmentRejectResponseItemDto mapRejection(final ShipmentRejectionResult rejection) {
         return new ShipmentRejectResponseItemDto(rejection.shipmentId().getValue(),
                 rejection.newShipmentId().getValue(), true, true, null, value(rejection.newTrackingNumber()));
     }
 
-    public ShipmentRejectResponseItemDto mapRejectionFailure(final ShipmentDeliveryCommand rejection,
+    public ShipmentRejectResponseItemDto mapRejectionFailure(final ShipmentId rejectedShipmentId,
                                                              final RuntimeException failure) {
-        final Long shipmentId = rejection.getShipmentId().getValue();
+        final Long shipmentId = rejectedShipmentId.getValue();
         return new ShipmentRejectResponseItemDto(shipmentId, shipmentId, false, false, failure.getMessage(), null);
     }
 

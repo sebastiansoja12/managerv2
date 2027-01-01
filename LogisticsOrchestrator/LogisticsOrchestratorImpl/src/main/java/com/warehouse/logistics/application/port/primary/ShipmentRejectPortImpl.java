@@ -1,7 +1,7 @@
 package com.warehouse.logistics.application.port.primary;
 
-import com.warehouse.logistics.application.port.primary.command.ShipmentRejectCommand;
-import com.warehouse.logistics.application.port.primary.result.ShipmentRejectResult;
+import com.warehouse.logistics.application.port.primary.command.DeliveryRejectRequest;
+import com.warehouse.logistics.application.port.primary.result.DeliveryRejectResponse;
 import com.warehouse.logistics.application.port.secondary.DeliveryRejectServicePort;
 import com.warehouse.logistics.application.service.LogisticsService;
 
@@ -18,8 +18,8 @@ public class ShipmentRejectPortImpl implements ShipmentRejectPort {
     }
 
     @Override
-    public ShipmentRejectResult reject(final ShipmentRejectCommand command) {
-        final ShipmentRejectResult result = deliveryRejectServicePort.reject(command);
+    public DeliveryRejectResponse reject(final DeliveryRejectRequest deliveryRejectRequest) {
+        final DeliveryRejectResponse result = deliveryRejectServicePort.reject(deliveryRejectRequest);
         logisticsService.save(result.deliveryAttempts());
         return result;
     }

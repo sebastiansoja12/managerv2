@@ -72,13 +72,13 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
     }
 
     @Test
-    void shouldRespondWithNewTrackingNumberOfRedirectedShipment() {
-        final ShipmentId redirectedShipmentId = redirectedShipmentId();
+    void shouldRespondWithTrackingNumberOfReturnShipment() {
+        final ShipmentId returnShipmentId = returnShipmentId();
 
         final String newTrackingNumber = response.text(
                 "RejectResponse/DeliveryRejectResponseDetails/DeliveryRejectResponseDetail/NewTrackingNumber");
 
-        assertThat(newTrackingNumber).isEqualTo(shipment(redirectedShipmentId).get("tracking_number"));
+        assertThat(newTrackingNumber).isEqualTo(shipment(returnShipmentId).get("tracking_number"));
     }
 
     @Test
@@ -142,23 +142,25 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
     }
 
     @Test
-    void shouldRedirectRejectedShipmentAndCreateShipmentBackToSender() {
-        final ShipmentId redirectedShipmentId = redirectedShipmentId();
+    void shouldReturnRejectedShipmentAndCreateReturnShipmentToSender() {
+        final ShipmentId returnShipmentId = returnShipmentId();
 
         final Map<String, Object> rejectedShipment = shipment(REJECTED_SHIPMENT_ID);
-        final Map<String, Object> redirectedShipment = shipment(redirectedShipmentId);
+        final Map<String, Object> returnShipment = shipment(returnShipmentId);
 
-        assertThat(rejectedShipment.get("status")).isEqualTo("REDIRECT");
+        assertThat(rejectedShipment.get("status")).isEqualTo("RETURN");
         assertThat(rejectedShipment.get("type")).isEqualTo("CHILD");
-        assertThat(rejectedShipment.get("locked")).isEqualTo(true);
-        assertThat(redirectedShipment.get("type")).isEqualTo("CHILD");
-        assertThat(((Number) redirectedShipment.get("shipment_related_id")).longValue())
-                .isEqualTo(REJECTED_SHIPMENT_ID.getValue());
-        assertThat(redirectedShipment.get("first_name")).isEqualTo(rejectedShipment.get("recipient_first_name"));
-        assertThat(redirectedShipment.get("sender_city")).isEqualTo(rejectedShipment.get("recipient_city"));
-        assertThat(redirectedShipment.get("recipient_first_name")).isEqualTo(rejectedShipment.get("first_name"));
-        assertThat(redirectedShipment.get("recipient_city")).isEqualTo(rejectedShipment.get("sender_city"));
-        assertThat(redirectedShipment.get("tracking_number")).isNotEqualTo(rejectedShipment.get("tracking_number"));
+        assertThat(returnShipment.get("type")).isEqualTo("PARENT");
+        assertThat(returnShipment.get("first_name")).isEqualTo(rejectedShipment.get("recipient_first_name"));
+        assertThat(returnShipment.get("sender_city")).isEqualTo(rejectedShipment.get("recipient_city"));
+        assertThat(returnShipment.get("recipient_first_name")).isEqualTo(rejectedShipment.get("first_name"));
+        assertThat(returnShipment.get("recipient_city")).isEqualTo(rejectedShipment.get("sender_city"));
+        assertThat(returnShipment.get("tracking_number")).isNotEqualTo(rejectedShipment.get("tracking_number"));
+    }
+
+    @Test
+    void shouldNotLinkReturnShipmentBackToRejectedShipment() {
+        assertThat(shipment(returnShipmentId()).get("shipment_related_id")).isNull();
     }
 
     @Test
@@ -202,26 +204,28 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
     }
 
     @Test
-    void shouldCreateDerivedDeliveryForRedirectedShipmentThroughKafka() {
-        final ShipmentId redirectedShipmentId = redirectedShipmentId();
+    void shouldCreateDerivedDeliveryForReturnShipmentThroughKafka() {
+        final ShipmentId returnShipmentId = returnShipmentId();
 
         await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> {
             final List<Map<String, Object>> deliveries = jdbcClient.sql("""
-                            SELECT delivery_type, status
+                            SELECT delivery_type, status, destination_department_id
                             FROM delivery
                             WHERE target_type = 'SHIPMENT'
                               AND shipment_id = :shipmentId
                             """)
-                    .param("shipmentId", redirectedShipmentId.getValue())
+                    .param("shipmentId", returnShipmentId.getValue())
                     .query()
                     .listOfRows();
 
             assertThat(deliveries).hasSize(1);
             assertThat(deliveries.getFirst().get("status")).isEqualTo("CREATED");
+            assertThat(((Number) deliveries.getFirst().get("destination_department_id")).longValue())
+                    .isEqualTo(DEPARTMENT_ID.value());
         });
     }
 
-    private ShipmentId redirectedShipmentId() {
+    private ShipmentId returnShipmentId() {
         return jdbcClient.sql("SELECT shipment_related_id FROM shipment WHERE shipment_id = :shipmentId")
                 .param("shipmentId", REJECTED_SHIPMENT_ID.getValue())
                 .query(Long.class)

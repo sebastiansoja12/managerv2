@@ -6,10 +6,10 @@ import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.logistics.application.port.primary.command.ShipmentRejectCommand;
+import com.warehouse.logistics.application.port.primary.command.DeliveryRejectRequest;
 import com.warehouse.logistics.application.port.primary.command.ShipmentRejectItem;
 import com.warehouse.logistics.application.port.primary.result.ShipmentRejectDetail;
-import com.warehouse.logistics.application.port.primary.result.ShipmentRejectResult;
+import com.warehouse.logistics.application.port.primary.result.DeliveryRejectResponse;
 import com.warehouse.logistics.domain.vo.RejectReason;
 import com.warehouse.logistics.infrastructure.adapter.primary.TerminalProcessContext;
 import com.warehouse.terminal.jaxb.DeliveryRejectDetailType;
@@ -21,16 +21,16 @@ import com.warehouse.terminal.jaxb.RejectResponse;
 
 public class RejectMapper {
 
-    public ShipmentRejectCommand map(final TerminalProcessContext context, final RejectRequest request) {
+    public DeliveryRejectRequest map(final TerminalProcessContext context, final RejectRequest request) {
         final List<ShipmentRejectItem> items = request.getDeliveryRejectDetails() == null
                 ? List.of()
                 : request.getDeliveryRejectDetails().getDeliveryRejectDetail().stream()
                         .map(this::map)
                         .toList();
-        return new ShipmentRejectCommand(context.processId(), context.deviceInformation(), items);
+        return new DeliveryRejectRequest(context.processId(), context.deviceInformation(), items);
     }
 
-    public RejectResponse map(final TerminalProcessContext context, final ShipmentRejectResult result) {
+    public RejectResponse map(final TerminalProcessContext context, final DeliveryRejectResponse result) {
         final DeliveryRejectResponseDetailsType details = new DeliveryRejectResponseDetailsType();
         result.details().stream()
                 .map(this::map)

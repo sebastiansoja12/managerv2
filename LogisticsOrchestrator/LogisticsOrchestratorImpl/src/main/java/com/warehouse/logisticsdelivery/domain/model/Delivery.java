@@ -146,17 +146,15 @@ public class Delivery {
 
     public static Delivery derivedFrom(final Delivery source, final ShipmentId shipmentId,
                                        final DeliveryDerivationType derivationType,
-                                       final DepartmentId destinationDepartmentId,
                                        final Boolean signatureRequired, final UserId userId) {
         final DeliveryTarget target = DeliveryTarget.shipment(shipmentId);
         if (derivationType.reversesRoute()) {
             return new Delivery(target, shipmentId, DeliveryType.OUTBOUND, source.destinationDepartmentId,
-                    Objects.requireNonNullElse(destinationDepartmentId, source.originDepartmentId),
-                    PickupMethod.DEPARTMENT, DeliveryMethod.COURIER, null, null, null, signatureRequired, userId);
+                    source.originDepartmentId, PickupMethod.DEPARTMENT, DeliveryMethod.COURIER, null, null, null,
+                    signatureRequired, userId);
         }
         return new Delivery(target, shipmentId, DeliveryType.OUTBOUND, source.originDepartmentId,
-                Objects.requireNonNullElse(destinationDepartmentId, source.destinationDepartmentId),
-                source.pickupMethod, source.method, source.pickupPointId,
+                source.destinationDepartmentId, source.pickupMethod, source.method, source.pickupPointId,
                 source.deliveryPickupPointId, null, signatureRequired, userId);
     }
 

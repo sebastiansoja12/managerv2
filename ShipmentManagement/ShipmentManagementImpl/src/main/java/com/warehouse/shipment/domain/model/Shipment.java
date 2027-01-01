@@ -318,12 +318,6 @@ public class Shipment {
         this.version = persistedVersion;
     }
 
-    public void lockShipment() {
-        ensureShipmentIsNotLost();
-        this.locked = true;
-        markAsModified();
-    }
-
     public void changeSender(final Party sender) {
         ensureCanBeModified();
         this.sender = Objects.requireNonNull(sender, "sender is required");
@@ -333,30 +327,6 @@ public class Shipment {
     public void changeRecipient(final Party recipient) {
         ensureCanBeModified();
         this.recipient = Objects.requireNonNull(recipient, "recipient is required");
-        markAsModified();
-    }
-
-    public void changeToChildShipment(final ShipmentId parentShipmentId) {
-        ensurePaid();
-        ensureShipmentIsActive();
-        ensureShipmentIsNotCanceled();
-        ensureValidRelatedShipment(parentShipmentId);
-        this.shipmentType = ShipmentType.CHILD;
-        this.shipmentRelatedId = parentShipmentId;
-        this.locked = true;
-        this.shipmentStatus = ShipmentStatus.REDIRECT;
-        markAsModified();
-    }
-
-    public void changeToParentShipment() {
-        ensureShipmentIsActive();
-        ensureShipmentIsNotCanceled();
-        if (!ShipmentType.CHILD.equals(this.shipmentType)) {
-            return;
-        }
-        this.shipmentType = ShipmentType.PARENT;
-        this.shipmentRelatedId = null;
-        this.locked = false;
         markAsModified();
     }
 
@@ -473,6 +443,16 @@ public class Shipment {
             throw new ShipmentModificationException("Cannot return shipment in current status");
         }
         ensureValidRelatedShipment(returnShipmentId);
+        this.shipmentStatus = ShipmentStatus.RETURN;
+        linkToReturnShipment(returnShipmentId);
+    }
+
+    public void returnAfterRejection(final ShipmentId returnShipmentId) {
+        ensurePaid();
+        ensureShipmentIsActive();
+        ensureShipmentIsNotCanceled();
+        ensureValidRelatedShipment(returnShipmentId);
+        ensureStatusCanChangeTo(ShipmentStatus.RETURN, inTransitStatuses());
         this.shipmentStatus = ShipmentStatus.RETURN;
         linkToReturnShipment(returnShipmentId);
     }

@@ -2,12 +2,9 @@ package com.warehouse.shipment.application.service;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
-import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
-import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
 import com.warehouse.shipment.application.port.secondary.PickupPointServicePort;
-import com.warehouse.shipment.application.port.secondary.ShipmentReadModelRepository;
 import com.warehouse.shipment.domain.enumeration.ShipmentSource;
 import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
@@ -15,7 +12,6 @@ import com.warehouse.shipment.domain.helper.Result;
 import com.warehouse.shipment.domain.model.Shipment;
 import com.warehouse.shipment.domain.vo.Address;
 import com.warehouse.shipment.domain.vo.Party;
-import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
 import com.warehouse.shipment.domain.vo.conf.ShipmentValidationRules;
 
 import java.util.Optional;
@@ -25,41 +21,13 @@ public class ShipmentDepartmentResolutionService {
     private final PickupPointServicePort pickupPointServicePort;
     private final TenantContextProvider tenantContextProvider;
     private final DestinationDepartmentResolver destinationDepartmentResolver;
-    private final ShipmentReadModelRepository shipmentReadModelRepository;
-    private final DepartmentServicePort departmentServicePort;
 
     public ShipmentDepartmentResolutionService(final PickupPointServicePort pickupPointServicePort,
                                                final TenantContextProvider tenantContextProvider,
-                                               final DestinationDepartmentResolver destinationDepartmentResolver,
-                                               final ShipmentReadModelRepository shipmentReadModelRepository,
-                                               final DepartmentServicePort departmentServicePort) {
+                                               final DestinationDepartmentResolver destinationDepartmentResolver) {
         this.pickupPointServicePort = pickupPointServicePort;
         this.tenantContextProvider = tenantContextProvider;
         this.destinationDepartmentResolver = destinationDepartmentResolver;
-        this.shipmentReadModelRepository = shipmentReadModelRepository;
-        this.departmentServicePort = departmentServicePort;
-    }
-
-    public DepartmentId resolveSameRouteDestinationDepartmentId(final ShipmentId sourceShipmentId,
-                                                                final Address derivedRecipientAddress) {
-        return inheritActiveDepartment(this.shipmentReadModelRepository.findDeliveryDetails(sourceShipmentId)
-                .map(ShipmentDeliveryDetails::destinationDepartmentId)
-                .orElse(null), derivedRecipientAddress);
-    }
-
-    public DepartmentId resolveReversedRouteDestinationDepartmentId(final ShipmentId sourceShipmentId,
-                                                                    final Address derivedRecipientAddress) {
-        return inheritActiveDepartment(this.shipmentReadModelRepository.findDeliveryDetails(sourceShipmentId)
-                .map(ShipmentDeliveryDetails::originDepartmentId)
-                .orElse(null), derivedRecipientAddress);
-    }
-
-    private DepartmentId inheritActiveDepartment(final DepartmentId inheritedDepartmentId,
-                                                 final Address derivedRecipientAddress) {
-        if (inheritedDepartmentId == null || this.departmentServicePort.isActive(inheritedDepartmentId)) {
-            return inheritedDepartmentId;
-        }
-        return resolveCourierDestinationDepartmentId(derivedRecipientAddress).orElse(null);
     }
 
     public Result<DepartmentId, ErrorCode> resolveTargetDepartmentId(final ShipmentCreateCommand command,

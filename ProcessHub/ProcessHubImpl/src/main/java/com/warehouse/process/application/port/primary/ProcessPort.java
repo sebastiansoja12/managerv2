@@ -30,8 +30,6 @@ public interface ProcessPort {
 
     void registerDeliveryReturn(final RegisterServiceExchangeCommand command);
 
-    void registerDeliveryRejection(final RegisterServiceExchangeCommand command);
-
     void registerDeliveryMiss(final RegisterServiceExchangeCommand command);
 
     void registerDeliveryCollect(final RegisterServiceExchangeCommand command);

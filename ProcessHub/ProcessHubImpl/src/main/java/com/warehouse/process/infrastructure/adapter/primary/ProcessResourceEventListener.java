@@ -19,7 +19,6 @@ import com.warehouse.process.infrastructure.adapter.primary.mapper.RequestMapper
 import com.warehouse.process.infrastructure.event.DeliveryCollectCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryCompletionCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryMissedCommunicationEvent;
-import com.warehouse.process.infrastructure.event.DeliveryRejectCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryReturnCommunicationEvent;
 import com.warehouse.process.infrastructure.event.HandoverTokenVerificationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.PalletScanCommunicationEvent;
@@ -117,12 +116,6 @@ public class ProcessResourceEventListener {
     public void handle(final DeliveryReturnCommunicationEvent event) {
         logEvent(event);
         this.processPort.registerDeliveryReturn(RequestMapper.map(event, this.traceIdProvider.currentTraceId()));
-    }
-
-    @EventListener
-    public void handle(final DeliveryRejectCommunicationEvent event) {
-        logEvent(event);
-        this.processPort.registerDeliveryRejection(RequestMapper.map(event, this.traceIdProvider.currentTraceId()));
     }
 
     @EventListener

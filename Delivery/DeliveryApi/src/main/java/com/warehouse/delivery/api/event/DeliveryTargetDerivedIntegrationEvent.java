@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
-import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventType;
 
@@ -16,7 +15,6 @@ public class DeliveryTargetDerivedIntegrationEvent extends DeliveryTargetIntegra
 
     private final DeliveryTargetDto source;
     private final DeliveryDerivationType derivationType;
-    private final DepartmentId destinationDepartmentId;
     private final boolean signatureRequired;
 
     @JsonCreator
@@ -24,13 +22,11 @@ public class DeliveryTargetDerivedIntegrationEvent extends DeliveryTargetIntegra
             @JsonProperty("target") final DeliveryTargetDto target,
             @JsonProperty("source") final DeliveryTargetDto source,
             @JsonProperty("derivationType") final DeliveryDerivationType derivationType,
-            @JsonProperty("destinationDepartmentId") final DepartmentId destinationDepartmentId,
             @JsonProperty("signatureRequired") final boolean signatureRequired,
             @JsonProperty("reportedAt") final Instant reportedAt) {
         super(target, reportedAt);
         this.source = source;
         this.derivationType = derivationType;
-        this.destinationDepartmentId = destinationDepartmentId;
         this.signatureRequired = signatureRequired;
     }
 
@@ -42,11 +38,6 @@ public class DeliveryTargetDerivedIntegrationEvent extends DeliveryTargetIntegra
     @JsonProperty("derivationType")
     public DeliveryDerivationType derivationType() {
         return this.derivationType;
-    }
-
-    @JsonProperty("destinationDepartmentId")
-    public DepartmentId destinationDepartmentId() {
-        return this.destinationDepartmentId;
     }
 
     @JsonProperty("signatureRequired")

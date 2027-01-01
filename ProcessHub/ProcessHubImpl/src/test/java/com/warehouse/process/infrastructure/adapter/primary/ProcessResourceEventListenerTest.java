@@ -27,7 +27,6 @@ import com.warehouse.process.domain.vo.ServiceExchange;
 import com.warehouse.process.infrastructure.event.DeliveryCollectCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryCompletionCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryMissedCommunicationEvent;
-import com.warehouse.process.infrastructure.event.DeliveryRejectCommunicationEvent;
 import com.warehouse.process.infrastructure.event.DeliveryReturnCommunicationEvent;
 import com.warehouse.process.infrastructure.event.HandoverTokenVerificationCommunicationEvent;
 import com.warehouse.process.infrastructure.event.PalletScanCommunicationEvent;
@@ -96,8 +95,6 @@ class ProcessResourceEventListenerTest {
                         (Consumer<ProcessPort>) port -> port.registerPalletUnload(COMMAND)),
                 arguments(new DeliveryReturnCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
                         (Consumer<ProcessPort>) port -> port.registerDeliveryReturn(COMMAND)),
-                arguments(new DeliveryRejectCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
-                        (Consumer<ProcessPort>) port -> port.registerDeliveryRejection(COMMAND)),
                 arguments(new DeliveryMissedCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
                         (Consumer<ProcessPort>) port -> port.registerDeliveryMiss(COMMAND)),
                 arguments(new DeliveryCollectCommunicationEvent(PROCESS_ID, SOURCE, TARGET, PROCESS_TYPE, SERVICE_CALL),
