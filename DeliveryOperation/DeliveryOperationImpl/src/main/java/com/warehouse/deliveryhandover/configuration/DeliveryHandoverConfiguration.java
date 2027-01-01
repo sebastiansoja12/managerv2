@@ -12,6 +12,7 @@ import com.warehouse.deliveryhandover.application.port.primary.HandoverRequireme
 import com.warehouse.deliveryhandover.application.port.secondary.HandoverTokenServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.TenantConfigurationServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ProcessHubServicePort;
+import com.warehouse.deliveryhandover.application.port.secondary.RecipientSignatureServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ShipmentHandoverServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.SupplierConfigurationServicePort;
 import com.warehouse.deliveryhandover.application.service.HandoverCodeVerifier;
@@ -71,12 +72,17 @@ public class DeliveryHandoverConfiguration {
     }
 
     @Bean
+    public RecipientSignatureServicePort recipientSignatureServicePort(final DeliveryApiService deliveryApiService) {
+        return new RecipientSignatureServiceAdapter(deliveryApiService);
+    }
+
+    @Bean
     public ShipmentHandoverServicePort shipmentHandoverServicePort(final ShipmentApiService shipmentApiService,
-                                                                   final DeliveryApiService deliveryApiService,
+                                                                   final RecipientSignatureServicePort recipientSignatureServicePort,
                                                                    final TransactionOperations transactionOperations,
                                                                    final ProcessHubEventPublisher processHubEventPublisher,
                                                                    final ObjectConvertToStringService objectConvertToStringService) {
-        return new ShipmentHandoverServiceAdapter(shipmentApiService, deliveryApiService,
+        return new ShipmentHandoverServiceAdapter(shipmentApiService, recipientSignatureServicePort,
                 transactionOperations, processHubEventPublisher,
                 objectConvertToStringService);
     }

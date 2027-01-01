@@ -7,11 +7,10 @@ import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.deliveryhandover.application.port.secondary.RecipientSignatureServicePort;
 import com.warehouse.deliveryhandover.application.port.secondary.ShipmentHandoverServicePort;
 import com.warehouse.deliveryhandover.domain.vo.HandoverResponse;
 import com.warehouse.deliveryhandover.domain.vo.RecipientConfirmation;
-import com.warehouse.logisticsdelivery.api.DeliveryApiService;
-import com.warehouse.logisticsdelivery.api.dto.RecipientSignatureRequestDto;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.process.infrastructure.event.ServiceCall;
 import com.warehouse.process.infrastructure.event.ShipmentHandoverCommunicationEvent;
@@ -33,7 +32,7 @@ public class ShipmentHandoverServiceAdapter implements ShipmentHandoverServicePo
 
     private final ShipmentApiService shipmentApiService;
 
-    private final DeliveryApiService deliveryApiService;
+    private final RecipientSignatureServicePort recipientSignatureServicePort;
 
     private final TransactionOperations transactionOperations;
 
@@ -42,12 +41,12 @@ public class ShipmentHandoverServiceAdapter implements ShipmentHandoverServicePo
     private final ObjectConvertToStringService objectConvertToStringService;
 
     public ShipmentHandoverServiceAdapter(final ShipmentApiService shipmentApiService,
-                                          final DeliveryApiService deliveryApiService,
+                                          final RecipientSignatureServicePort recipientSignatureServicePort,
                                           final TransactionOperations transactionOperations,
                                           final ProcessHubEventPublisher processHubEventPublisher,
                                           final ObjectConvertToStringService objectConvertToStringService) {
         this.shipmentApiService = shipmentApiService;
-        this.deliveryApiService = deliveryApiService;
+        this.recipientSignatureServicePort = recipientSignatureServicePort;
         this.transactionOperations = transactionOperations;
         this.processHubEventPublisher = processHubEventPublisher;
         this.objectConvertToStringService = objectConvertToStringService;
@@ -86,8 +85,8 @@ public class ShipmentHandoverServiceAdapter implements ShipmentHandoverServicePo
     private ShipmentDetailsDto handOverWithSignature(final ShipmentHandoverRequestDto request,
                                                      final RecipientConfirmation recipientConfirmation) {
         final ShipmentId shipmentId = shipmentApiService.getShipment(request.trackingNumber()).shipmentId();
-        deliveryApiService.registerRecipientSignature(new RecipientSignatureRequestDto(shipmentId,
-                request.signatureId(), recipientConfirmation.recipientName(), recipientConfirmation.signature()));
+        recipientSignatureServicePort.registerRecipientSignature(shipmentId, request.signatureId(),
+                recipientConfirmation);
         return shipmentApiService.handOverShipment(request);
     }
 
