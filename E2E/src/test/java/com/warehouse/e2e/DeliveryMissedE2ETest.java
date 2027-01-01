@@ -16,12 +16,16 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@ExtendWith(OutputCaptureExtension.class)
 class DeliveryMissedE2ETest extends AbstractE2ETest {
 
     private static final Duration ASYNC_TIMEOUT = Duration.ofSeconds(30);
@@ -80,6 +84,25 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
         assertAttempt(reportMissed(COURIER_WITH_TENANT_LIMIT, missed), missed, "1", "2");
 
         assertThat(savedAttempts(missed)).containsExactly(1);
+    }
+
+    @Test
+    void shouldMailSenderOnceWhenFailedAttemptIsReportedTwiceTheSameDay(final CapturedOutput output) {
+        final TrackingNumber missed = new TrackingNumber("E2E-MISSED-0507");
+
+        reportMissed(COURIER_WITH_TENANT_LIMIT, missed);
+        reportMissed(COURIER_WITH_TENANT_LIMIT, missed);
+
+        await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> assertThat(output.getAll())
+                .contains("e-mail 'Nieudana próba doręczenia przesyłki E2E-MISSED-0507' was not sent"));
+        assertThat(jdbcClient.sql("""
+                        SELECT COUNT(*)
+                        FROM integration_event_outbox
+                        WHERE event_type = 'shipment.exception-reported' AND payload LIKE '%E2E-MISSED-0507%'
+                        """)
+                .query(Integer.class)
+                .single()).isEqualTo(1);
+        assertThat(shipmentStatus(missed)).isEqualTo("OUT_FOR_DELIVERY");
     }
 
     @Test
