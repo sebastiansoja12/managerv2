@@ -21,7 +21,7 @@ public class TenantShipmentNotificationPolicyAdapter implements ShipmentNotifica
     @Override
     public ShipmentNotificationPolicy policyFor(final TenantId tenantId) {
         if (tenantId == null) {
-            log.debug("Shipment event carries no tenant, recipient e-mails are not restricted");
+            log.debug("Shipment event carries no tenant, e-mails are not restricted");
             return ShipmentNotificationPolicy.unrestricted();
         }
         final ShipmentNotificationConfigurationDto configuration =
@@ -29,6 +29,7 @@ public class TenantShipmentNotificationPolicyAdapter implements ShipmentNotifica
         return new ShipmentNotificationPolicy(
                 configuration.shouldSendEmailToRecipient(configuration.notifyRecipientOnCreated()),
                 configuration.shouldSendEmailToRecipient(configuration.notifyRecipientOnDispatched()),
-                configuration.shouldSendEmailToRecipient(configuration.notifyRecipientOnDelivered()));
+                configuration.shouldSendEmailToRecipient(configuration.notifyRecipientOnDelivered()),
+                configuration.notifySenderOnException());
     }
 }

@@ -27,6 +27,7 @@
 - Generic resilient call executor with retry and circuit breaker, row locking in criteria queries, time-ordered id generation and a database-backed scheduled job lock.
 - AWS deployment to a single EC2 host with Aurora IAM authentication through the AWS Advanced JDBC Wrapper, Terraform scripts and HTTPS on app.managerv2.net behind Cloudflare.
 - Gitleaks scanning, a local secrets generator and container log rotation.
+- E-mail to the sender about a failed delivery attempt reported on the terminal, a damaged shipment, an invalid address, a lost shipment and a started return, controlled by the tenant setting `notifySenderOnException` (FFT-143).
 - E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, tenant isolation, device activation, delivery return, missed delivery and warehouse access.
 
 ### Changed

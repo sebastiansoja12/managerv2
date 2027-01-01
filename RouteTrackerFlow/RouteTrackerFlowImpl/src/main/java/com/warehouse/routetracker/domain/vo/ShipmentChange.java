@@ -32,9 +32,9 @@ public record ShipmentChange(EventId eventId,
 
     public ProcessType processType() {
         return switch (shipmentStatus) {
-            case PLANNED, CREATED, PREPARED, ACCEPTED -> ProcessType.CREATED;
+            case PLANNED, CREATED, PREPARED -> ProcessType.CREATED;
             case REROUTE -> ProcessType.REROUTE;
-            case COLLECTED, SENT, OUT_FOR_DELIVERY, HANDOVER, DELIVERY, LOST -> ProcessType.ROUTE;
+            case COLLECTED, ACCEPTED, SENT, OUT_FOR_DELIVERY, HANDOVER, DELIVERY, LOST -> ProcessType.ROUTE;
             case UNDELIVERABLE -> ProcessType.MISS;
             case RETURN -> ProcessType.RETURN;
             case REDIRECT -> ProcessType.REDIRECT;

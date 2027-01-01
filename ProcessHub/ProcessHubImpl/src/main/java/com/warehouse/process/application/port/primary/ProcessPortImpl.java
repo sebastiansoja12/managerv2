@@ -36,6 +36,7 @@ import com.warehouse.process.domain.event.ProcessShipmentUpdated;
 import com.warehouse.process.domain.event.ProcessSupplierAssigned;
 import com.warehouse.process.domain.event.ProcessTenantConfigurationRetrieved;
 import com.warehouse.process.domain.event.ProcessShipmentIdentified;
+import com.warehouse.process.domain.event.ProcessDeliveryAttemptNotified;
 import com.warehouse.process.domain.event.ProcessDeliveryInstructionRetrieved;
 import com.warehouse.process.domain.event.ProcessSupplierConfigurationRetrieved;
 import com.warehouse.process.domain.model.ProcessLog;
@@ -215,6 +216,15 @@ public class ProcessPortImpl implements ProcessPort {
                 processLog -> processLog.registerShipmentIdentification(command.exchange(),
                         this.currentUserServicePort.getCurrentUserId(), now),
                 processLog -> new ProcessShipmentIdentified(processLog.snapshot(), command.exchange(), now));
+    }
+
+    @Override
+    public void registerDeliveryAttemptNotification(final RegisterServiceExchangeCommand command) {
+        final Instant now = Instant.now(this.clock);
+        this.inFlightProcessService.change(command.processId(),
+                processLog -> processLog.registerDeliveryAttemptNotification(command.exchange(),
+                        this.currentUserServicePort.getCurrentUserId(), now),
+                processLog -> new ProcessDeliveryAttemptNotified(processLog.snapshot(), command.exchange(), now));
     }
 
     @Override

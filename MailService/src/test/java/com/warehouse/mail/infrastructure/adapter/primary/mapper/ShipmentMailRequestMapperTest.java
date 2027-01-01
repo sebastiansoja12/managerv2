@@ -59,7 +59,7 @@ class ShipmentMailRequestMapperTest {
     @Test
     void shouldSkipPartiesWithoutValidEmail() {
         final List<MailRequest> requests = mapper.mapStatusChanged(shipment(ShipmentStatus.SENT,
-                party("Jan", "not-an-email", "PL"), party("Anna", " ", "PL")));
+                party("Jan", "not-an-email", "PL"), party("Anna", " ", "PL")), true);
 
         assertTrue(requests.isEmpty());
     }
@@ -67,7 +67,7 @@ class ShipmentMailRequestMapperTest {
     @Test
     void shouldBuildStatusSpecificTemplateKey() {
         final List<MailRequest> requests = mapper.mapStatusChanged(shipment(ShipmentStatus.UNDELIVERABLE,
-                party("Jan", "jan@example.com", null), party("Anna", "anna@example.com", "AT")));
+                party("Jan", "jan@example.com", null), party("Anna", "anna@example.com", "AT")), true);
 
         assertEquals("shipment.status.undeliverable.sender", requests.get(0).templateKey());
         assertEquals(POLISH, requests.get(0).locale());

@@ -25,6 +25,7 @@ import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
 import com.warehouse.eventoutbox.publication.DomainEventTranslationBridge;
 import com.warehouse.eventoutbox.publication.IntegrationEventTranslationRegistry;
 import com.warehouse.commonassets.enumeration.CancellationReason;
+import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.ShipmentId;
@@ -41,6 +42,7 @@ import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDeliveredIntegrationEvent;
 import com.warehouse.shipment.api.event.HandoverTokenRequestedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
+import com.warehouse.shipment.api.event.ShipmentExceptionReportedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentOutForDeliveryIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentStatusChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.snapshot.PaymentStateDto;
@@ -55,6 +57,7 @@ import com.warehouse.shipment.domain.event.ShipmentCollected;
 import com.warehouse.shipment.domain.event.ShipmentCreated;
 import com.warehouse.shipment.domain.event.ShipmentDelivered;
 import com.warehouse.shipment.domain.event.ShipmentDestinationChanged;
+import com.warehouse.shipment.domain.event.ShipmentExceptionReported;
 import com.warehouse.shipment.domain.event.ShipmentNoteAdded;
 import com.warehouse.shipment.domain.event.ShipmentReturned;
 import com.warehouse.shipment.domain.event.ShipmentSent;
@@ -103,6 +106,16 @@ class ShipmentIntegrationEventTranslatorTest {
         assertEquals(new DepartmentId(10L), event.delivery().destinationDepartmentId());
         assertEquals(ShipmentDeliveryData.PickupMethod.PICKUP_POINT, event.delivery().pickupMethod());
         assertEquals(ShipmentDeliveryData.DeliveryMethod.LOCKER, event.delivery().deliveryMethod());
+    }
+
+    @Test
+    void shouldPublishReportedExceptionWithItsType() {
+        this.bridge.onDomainEvent(new ShipmentExceptionReported(this.shipment.snapshot(),
+                ShipmentExceptionType.INVALID_ADDRESS, Instant.now()));
+
+        assertPublished(ShipmentExceptionReportedIntegrationEvent.class);
+        assertEquals(ShipmentExceptionType.INVALID_ADDRESS,
+                ((ShipmentExceptionReportedIntegrationEvent) this.published.getFirst()).exceptionType());
     }
 
     @Test

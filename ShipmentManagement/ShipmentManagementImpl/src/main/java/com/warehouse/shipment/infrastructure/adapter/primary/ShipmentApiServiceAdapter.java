@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.warehouse.commonassets.context.TenantContext;
+import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
 import com.warehouse.commonassets.identificator.PriceQuoteId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -177,6 +178,11 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public void completeReturn(final ShipmentId shipmentId) {
         shipmentPort.notifyShipmentReturnCompleted(shipmentId);
+    }
+
+    @Override
+    public void notifyDeliveryAttemptFailed(final ShipmentId shipmentId) {
+        shipmentPort.reportException(shipmentId, ShipmentExceptionType.DELIVERY_ATTEMPT_FAILED);
     }
 
     @Override

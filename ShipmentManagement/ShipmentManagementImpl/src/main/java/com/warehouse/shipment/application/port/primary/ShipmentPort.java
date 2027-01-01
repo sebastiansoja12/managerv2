@@ -1,5 +1,6 @@
 package com.warehouse.shipment.application.port.primary;
 
+import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
 import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.*;
 import com.warehouse.shipment.application.port.primary.command.*;
@@ -87,6 +88,8 @@ public interface ShipmentPort {
     void cancel(final ShipmentId shipmentId);
 
     void markLost(final ShipmentId shipmentId);
+
+    void reportException(final ShipmentId shipmentId, final ShipmentExceptionType exceptionType);
 
     void markAsPaid(final PriceQuoteId priceQuoteId);
 

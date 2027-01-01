@@ -24,6 +24,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
 import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
 import com.warehouse.commonassets.enumeration.ProcessType;
@@ -75,6 +76,13 @@ class ShipmentApiServiceAdapterTest {
     @BeforeEach
     void setUp() {
         this.adapter = new ShipmentApiServiceAdapter(this.shipmentPort, new ShipmentApiServiceMapper(), new TenantContext());
+    }
+
+    @Test
+    void shouldReportFailedDeliveryAttemptAsShipmentException() {
+        this.adapter.notifyDeliveryAttemptFailed(new ShipmentId(7L));
+
+        verify(this.shipmentPort).reportException(new ShipmentId(7L), ShipmentExceptionType.DELIVERY_ATTEMPT_FAILED);
     }
 
     @Test

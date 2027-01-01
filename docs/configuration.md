@@ -110,13 +110,26 @@ the customer API `POST /external/v1/shipments` returns it in `code`.
 
 `MailService` consumes shipment integration events from Kafka in `MailKafkaListener`
 (`shipment.created`, `shipment.events` status changes, `shipment.out-for-delivery`, `shipment.delivered`,
-`shipment.reroute.requested`), maps each event to generic `MailRequest`s (template key, recipient, locale,
-variables) and sends them over SMTP. Mail texts are not in code: they are stored in the `mail_templates`
+`shipment.reroute.requested`, `shipment.exception-reported`), maps each event to generic `MailRequest`s
+(template key, recipient, locale, variables) and sends them over SMTP. Mail texts are not in code: they are stored in the `mail_templates`
 table (`template_key`, `locale`, `subject`, `body`) seeded by Liquibase in `pl`, `en` and `de`.
 Templates use `{{variable}}` placeholders and optional `{{#variable}}...{{/variable}}` sections.
 A request without a template is skipped, so adding a template row enables a new notification
 (for example `shipment.status.prepared.recipient`). The recipient language is resolved from the
 party country code (`MAIL_COUNTRY_LOCALES`) with fallback to the language and then to `MAIL_DEFAULT_LOCALE`.
+
+The tenant setting `notifySenderOnException` decides whether the sender is told about a shipment problem:
+
+| Problem | Template |
+|---|---|
+| Failed delivery attempt reported on the terminal | `shipment.exception.delivery_attempt_failed.sender` |
+| Incident with category `DAMAGED` | `shipment.exception.damaged.sender` |
+| Incident with category `INVALID_ADDRESS` | `shipment.exception.invalid_address.sender` |
+| Shipment marked as lost | `shipment.status.lost.sender` |
+| Shipment returned to the sender | `shipment.status.return.sender` |
+
+The setting does not depend on `notificationChannel`, which applies to the recipient only. Other incident categories
+do not send a mail.
 
 In local development the `dev` profile sends every e-mail to MailHog (SMTP `localhost:1025`, web UI
 http://localhost:8025, service `mailhog` in `docker.compose.yml`), so no e-mail leaves the machine.

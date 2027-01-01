@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.warehouse.mail.MailFixture.party;
 import static com.warehouse.mail.MailFixture.shipment;
@@ -30,11 +31,26 @@ class MailTemplateSeedTest {
 
     private static final Path SEED = Path.of(
             "../Application/src/main/resources/changelog/db/postgresql/changes/2026-10-18-mail-templates.xml");
+    private static final Path SHIPMENT_EXCEPTION_SEED = SEED.resolveSibling(
+            "2027-01-01-mail-templates-shipment-exception.xml");
     private static final Set<String> LOCALES = Set.of("pl", "en", "de");
 
     @Test
     void shouldProvideEveryTemplateInEveryLanguageAndRenderWithMapperVariables() throws Exception {
-        final List<MailTemplate> templates = seededTemplates();
+        assertTemplates(seededTemplates(SEED), 17);
+    }
+
+    @Test
+    void shouldProvideSenderExceptionTemplatesInEveryLanguage() throws Exception {
+        final List<MailTemplate> templates = seededTemplates(SHIPMENT_EXCEPTION_SEED);
+
+        assertTemplates(templates, 4);
+        assertEquals(Set.of("shipment.exception.delivery_attempt_failed.sender", "shipment.exception.damaged.sender",
+                        "shipment.exception.invalid_address.sender", "shipment.status.lost.sender"),
+                templates.stream().map(MailTemplate::key).collect(Collectors.toSet()));
+    }
+
+    private static void assertTemplates(final List<MailTemplate> templates, final int expectedKeys) {
         final Map<String, Set<String>> localesByKey = new HashMap<>();
         templates.forEach(template -> localesByKey.computeIfAbsent(template.key(), key -> new HashSet<>())
                 .add(template.locale().toLanguageTag()));
@@ -46,7 +62,7 @@ class MailTemplateSeedTest {
         variables.put("code", "123456");
         variables.put("validMinutes", "15");
 
-        assertEquals(17, localesByKey.size());
+        assertEquals(expectedKeys, localesByKey.size());
         localesByKey.forEach((key, locales) -> assertEquals(LOCALES, locales, key));
         templates.forEach(template -> {
             final MailMessage message = renderer.render(template, new MailRequest(template.key(), template.locale(),
@@ -57,8 +73,8 @@ class MailTemplateSeedTest {
         });
     }
 
-    private static List<MailTemplate> seededTemplates() throws Exception {
-        final NodeList inserts = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(SEED.toFile())
+    private static List<MailTemplate> seededTemplates(final Path seed) throws Exception {
+        final NodeList inserts = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(seed.toFile())
                 .getElementsByTagName("insert");
         final List<MailTemplate> templates = new ArrayList<>();
         for (int index = 0; index < inserts.getLength(); index++) {

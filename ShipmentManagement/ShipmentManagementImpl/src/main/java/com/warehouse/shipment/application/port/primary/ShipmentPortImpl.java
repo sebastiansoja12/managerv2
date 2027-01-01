@@ -1,6 +1,7 @@
 package com.warehouse.shipment.application.port.primary;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
+import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
 import com.warehouse.shipment.domain.enumeration.ShipmentDerivationType;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.enumeration.ShipmentType;
@@ -174,6 +175,13 @@ public class ShipmentPortImpl implements ShipmentPort {
         }
         this.shipmentRepository.createOrUpdate(shipment);
         publishStatusChanged(previousSnapshot, shipment);
+    }
+
+    @Override
+    @Transactional
+    public void reportException(final ShipmentId shipmentId, final ShipmentExceptionType exceptionType) {
+        this.domainEventPublisher.publish(new ShipmentExceptionReported(find(shipmentId).snapshot(), exceptionType,
+                Instant.now()));
     }
 
     @Override

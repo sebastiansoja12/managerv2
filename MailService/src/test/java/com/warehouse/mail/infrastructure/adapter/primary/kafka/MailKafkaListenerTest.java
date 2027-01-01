@@ -1,5 +1,6 @@
 package com.warehouse.mail.infrastructure.adapter.primary.kafka;
 
+import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.mail.application.port.primary.MailPort;
@@ -10,10 +11,14 @@ import com.warehouse.shipment.api.event.ShipmentChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDeliveredIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentDestinationChangedIntegrationEvent;
+import com.warehouse.shipment.api.event.ShipmentExceptionReportedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentOutForDeliveryIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentStatusChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.snapshot.ShipmentEventData;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventListener;
 
@@ -21,6 +26,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static com.warehouse.mail.MailFixture.party;
@@ -81,7 +87,7 @@ class MailKafkaListenerTest {
 
     @Test
     void shouldSkipRecipientMailsDisabledByTenantConfiguration() {
-        policies.put(TENANT_ID, new ShipmentNotificationPolicy(false, false, false));
+        policies.put(TENANT_ID, new ShipmentNotificationPolicy(false, false, false, true));
 
         listener.handle(tenantEvent(new ShipmentCreatedIntegrationEvent(shipment, null)));
         listener.handle(tenantEvent(new ShipmentOutForDeliveryIntegrationEvent(shipment)));
@@ -93,13 +99,60 @@ class MailKafkaListenerTest {
 
     @Test
     void shouldApplyTenantConfigurationPerMilestone() {
-        policies.put(TENANT_ID, new ShipmentNotificationPolicy(false, true, false));
+        policies.put(TENANT_ID, new ShipmentNotificationPolicy(false, true, false, true));
 
         listener.handle(tenantEvent(new ShipmentCreatedIntegrationEvent(shipment, null)));
         listener.handle(tenantEvent(new ShipmentOutForDeliveryIntegrationEvent(shipment)));
 
         assertEquals(List.of("shipment.created.sender", "shipment.out-for-delivery.sender",
                 "shipment.out-for-delivery.recipient"), mailPort.templateKeys());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "DELIVERY_ATTEMPT_FAILED, shipment.exception.delivery_attempt_failed.sender",
+            "DAMAGED, shipment.exception.damaged.sender",
+            "INVALID_ADDRESS, shipment.exception.invalid_address.sender"
+    })
+    void shouldNotifyOnlySenderAboutReportedException(final ShipmentExceptionType exceptionType,
+                                                      final String templateKey) {
+        listener.handle(tenantEvent(new ShipmentExceptionReportedIntegrationEvent(shipment, exceptionType)));
+
+        assertEquals(List.of(templateKey), mailPort.templateKeys());
+    }
+
+    @ParameterizedTest
+    @EnumSource(ShipmentExceptionType.class)
+    void shouldNotNotifySenderAboutReportedExceptionWhenTenantTurnedItOff(final ShipmentExceptionType exceptionType) {
+        policies.put(TENANT_ID, new ShipmentNotificationPolicy(true, true, true, false));
+
+        listener.handle(tenantEvent(new ShipmentExceptionReportedIntegrationEvent(shipment, exceptionType)));
+
+        assertEquals(List.of(), mailPort.templateKeys());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ShipmentStatus.class, names = {"LOST", "RETURN"})
+    void shouldNotifySenderAboutLostOrReturnedShipmentOnlyWhenTenantAllowsIt(final ShipmentStatus status) {
+        final ShipmentEventData exceptional = shipment(status, party("Jan", "jan@example.com", "PL"),
+                party("Anna", "anna@example.com", "PL"));
+        final String template = "shipment.status." + status.name().toLowerCase(Locale.ROOT);
+
+        listener.handle(tenantEvent(new ShipmentStatusChangedIntegrationEvent(exceptional)));
+        policies.put(TENANT_ID, new ShipmentNotificationPolicy(true, true, true, false));
+        listener.handle(tenantEvent(new ShipmentStatusChangedIntegrationEvent(exceptional)));
+
+        assertEquals(List.of(template + ".sender", template + ".recipient", template + ".recipient"),
+                mailPort.templateKeys());
+    }
+
+    @Test
+    void shouldKeepOtherSenderMailsWhenExceptionNotificationsAreTurnedOff() {
+        policies.put(TENANT_ID, new ShipmentNotificationPolicy(true, true, true, false));
+
+        listener.handle(tenantEvent(new ShipmentStatusChangedIntegrationEvent(shipment)));
+
+        assertEquals(List.of("shipment.status.sent.sender", "shipment.status.sent.recipient"), mailPort.templateKeys());
     }
 
     private static <T extends ShipmentChangedIntegrationEvent> T tenantEvent(final T event) {

@@ -1,5 +1,6 @@
 package com.warehouse.shipment;
 
+import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
 import com.warehouse.commonassets.identificator.IncidentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.UserId;
@@ -14,13 +15,18 @@ import com.warehouse.shipment.domain.vo.ShipmentNoteIncidentSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -52,6 +58,30 @@ class ShipmentIncidentPortImplTest {
 
         verify(shipmentPort).notifyIncidentOpened(SHIPMENT_ID);
         verifyNote(command);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"DAMAGED, DAMAGED", "INVALID_ADDRESS, INVALID_ADDRESS"})
+    void shouldReportShipmentExceptionWhenIncidentConcernsSender(final String category,
+                                                                 final ShipmentExceptionType exceptionType) {
+        shipmentIncidentPort.reportIncident(note(IncidentNoteType.REPORTED, category, null));
+
+        verify(shipmentPort).reportException(SHIPMENT_ID, exceptionType);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"MISSING", "LABEL_ISSUE", "WEIGHT_MISMATCH", "MISSING_DOCUMENTS", "OTHER"})
+    void shouldNotReportShipmentExceptionForInternalIncident(final String category) {
+        shipmentIncidentPort.reportIncident(note(IncidentNoteType.REPORTED, category, null));
+
+        verify(shipmentPort, never()).reportException(any(), any());
+    }
+
+    @Test
+    void shouldNotReportShipmentExceptionAgainWhenIncidentIsReopened() {
+        shipmentIncidentPort.reopenIncident(note(IncidentNoteType.REOPENED, "DAMAGED", "Still damaged"));
+
+        verify(shipmentPort, never()).reportException(any(), any());
     }
 
     @Test

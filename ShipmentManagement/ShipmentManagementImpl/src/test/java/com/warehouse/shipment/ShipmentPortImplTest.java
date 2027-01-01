@@ -1,5 +1,6 @@
 package com.warehouse.shipment;
 
+import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
 import com.warehouse.shipment.domain.enumeration.ShipmentDerivationType;
 import com.warehouse.shipment.domain.event.ShipmentDelivered;
 import com.warehouse.shipment.domain.vo.HandoverReceipt;
@@ -586,6 +587,19 @@ class ShipmentPortImplTest {
         final ShipmentStatusChanged event = publishedEvent(ShipmentStatusChanged.class);
         assertEquals(ShipmentStatus.COLLECTED, event.getPreviousSnapshot().orElseThrow().shipmentStatus());
         assertEquals(ShipmentStatus.LOST, event.getSnapshot().shipmentStatus());
+    }
+
+    @Test
+    void shouldPublishReportedExceptionWithoutChangingShipment() {
+        final Shipment shipment = shipment();
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+
+        this.shipmentPort.reportException(shipmentId(), ShipmentExceptionType.DAMAGED);
+
+        final ShipmentExceptionReported event = publishedEvent(ShipmentExceptionReported.class);
+        assertEquals(ShipmentExceptionType.DAMAGED, event.getExceptionType());
+        assertEquals(shipment.snapshot(), event.getSnapshot());
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
     }
 
     @Test

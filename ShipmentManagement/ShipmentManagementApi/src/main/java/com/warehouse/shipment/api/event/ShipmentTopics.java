@@ -13,6 +13,7 @@ public final class ShipmentTopics {
     public static final String READ_MODEL_SYNC = "shipment.read-model.sync";
     public static final String DELIVERY_READ_MODEL_SYNC = "shipment.read-model.delivery-sync";
     public static final String PALLET_READ_MODEL_SYNC = "shipment.read-model.pallet-sync";
+    public static final String EXCEPTION_REPORTED = "shipment.exception-reported";
     public static final String INCIDENT_EVENTS = "shipment.incident.events";
 
     private ShipmentTopics() {
