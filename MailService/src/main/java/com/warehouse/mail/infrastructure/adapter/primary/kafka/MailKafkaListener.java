@@ -30,7 +30,14 @@ public class MailKafkaListener {
 
     @IntegrationEventListener(group = "manager-mail-shipment-status-changed")
     public void handle(final ShipmentStatusChangedIntegrationEvent event) {
-        this.mailPort.send(this.shipmentMailRequestMapper.mapStatusChanged(event.payload()));
+        this.mailPort.send(this.shipmentMailRequestMapper.mapStatusChanged(event.payload(),
+                policyFor(event).notifySenderOnException()));
+    }
+
+    @IntegrationEventListener(group = "manager-mail-shipment-exception-reported")
+    public void handle(final ShipmentExceptionReportedIntegrationEvent event) {
+        this.mailPort.send(this.shipmentMailRequestMapper.mapException(event.payload(), event.exceptionType(),
+                policyFor(event).notifySenderOnException()));
     }
 
     @IntegrationEventListener(group = "manager-mail-shipment-out-for-delivery")

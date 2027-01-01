@@ -26,7 +26,7 @@ class TenantShipmentNotificationPolicyAdapterTest {
         when(tenantConfigurationApiService.getShipmentNotificationConfiguration(TENANT_ID))
                 .thenReturn(configuration(ShipmentNotificationChannelDto.BOTH));
 
-        assertEquals(new ShipmentNotificationPolicy(true, false, true), adapter.policyFor(TENANT_ID));
+        assertEquals(new ShipmentNotificationPolicy(true, false, true, true), adapter.policyFor(TENANT_ID));
     }
 
     @Test
@@ -34,7 +34,16 @@ class TenantShipmentNotificationPolicyAdapterTest {
         when(tenantConfigurationApiService.getShipmentNotificationConfiguration(TENANT_ID))
                 .thenReturn(configuration(ShipmentNotificationChannelDto.SMS));
 
-        assertEquals(new ShipmentNotificationPolicy(false, false, false), adapter.policyFor(TENANT_ID));
+        assertEquals(new ShipmentNotificationPolicy(false, false, false, true), adapter.policyFor(TENANT_ID));
+    }
+
+    @Test
+    void shouldNotNotifySenderAboutExceptionWhenTenantTurnedItOff() {
+        when(tenantConfigurationApiService.getShipmentNotificationConfiguration(TENANT_ID))
+                .thenReturn(new ShipmentNotificationConfigurationDto(true, true, true, false,
+                        ShipmentNotificationChannelDto.BOTH));
+
+        assertEquals(new ShipmentNotificationPolicy(true, true, true, false), adapter.policyFor(TENANT_ID));
     }
 
     @Test

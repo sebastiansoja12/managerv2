@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2027-01-01-mail-templates-shipment-exception-delivery-attempt-failed" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM mail_templates WHERE template_key = 'shipment.exception.delivery_attempt_failed.sender'</sqlCheck>
+        </preConditions>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="00efed78-6e97-4680-ab63-f88a732a186e"/>
+            <column name="template_key" value="shipment.exception.delivery_attempt_failed.sender"/>
+            <column name="locale" value="pl"/>
+            <column name="subject" value="Nieudana próba doręczenia przesyłki {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Dzień dobry{{#firstName}} {{firstName}}{{/firstName}},
+
+Kurier próbował doręczyć Twoją przesyłkę, ale odbiorca jej nie odebrał.
+
+Numer przesyłki: {{trackingNumber}}{{#trackingUrl}}
+Śledź przesyłkę: {{trackingUrl}}{{/trackingUrl}}
+
+Pozdrawiamy,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="ff0315b8-fa2d-414b-8d7f-62faed833692"/>
+            <column name="template_key" value="shipment.exception.delivery_attempt_failed.sender"/>
+            <column name="locale" value="en"/>
+            <column name="subject" value="Delivery attempt failed for shipment {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Hello{{#firstName}} {{firstName}}{{/firstName}},
+
+The courier tried to deliver your shipment, but the recipient did not receive it.
+
+Tracking number: {{trackingNumber}}{{#trackingUrl}}
+Track your shipment: {{trackingUrl}}{{/trackingUrl}}
+
+Kind regards,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="1d33625c-fab2-44ee-9896-7cb09d9bc82e"/>
+            <column name="template_key" value="shipment.exception.delivery_attempt_failed.sender"/>
+            <column name="locale" value="de"/>
+            <column name="subject" value="Zustellversuch für Sendung {{trackingNumber}} fehlgeschlagen"/>
+            <column name="body"><![CDATA[Guten Tag{{#firstName}} {{firstName}}{{/firstName}},
+
+Der Kurier hat versucht, Ihre Sendung zuzustellen, aber der Empfänger hat sie nicht entgegengenommen.
+
+Sendungsnummer: {{trackingNumber}}{{#trackingUrl}}
+Sendung verfolgen: {{trackingUrl}}{{/trackingUrl}}
+
+Mit freundlichen Grüßen
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+    <changeSet id="2027-01-01-mail-templates-shipment-exception-damaged" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM mail_templates WHERE template_key = 'shipment.exception.damaged.sender'</sqlCheck>
+        </preConditions>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="78a5d708-be57-494b-b0c5-76bc721bcc09"/>
+            <column name="template_key" value="shipment.exception.damaged.sender"/>
+            <column name="locale" value="pl"/>
+            <column name="subject" value="Przesyłka {{trackingNumber}} została uszkodzona"/>
+            <column name="body"><![CDATA[Dzień dobry{{#firstName}} {{firstName}}{{/firstName}},
+
+Stwierdziliśmy uszkodzenie Twojej przesyłki. Wyjaśniamy sprawę.
+
+Numer przesyłki: {{trackingNumber}}{{#trackingUrl}}
+Śledź przesyłkę: {{trackingUrl}}{{/trackingUrl}}
+
+Pozdrawiamy,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="a376f9bb-e50f-4943-8146-f8ffe28741f5"/>
+            <column name="template_key" value="shipment.exception.damaged.sender"/>
+            <column name="locale" value="en"/>
+            <column name="subject" value="Shipment {{trackingNumber}} has been damaged"/>
+            <column name="body"><![CDATA[Hello{{#firstName}} {{firstName}}{{/firstName}},
+
+We have found that your shipment is damaged. We are looking into it.
+
+Tracking number: {{trackingNumber}}{{#trackingUrl}}
+Track your shipment: {{trackingUrl}}{{/trackingUrl}}
+
+Kind regards,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="00c74216-6fa8-4fc0-b6b9-ef337440cda2"/>
+            <column name="template_key" value="shipment.exception.damaged.sender"/>
+            <column name="locale" value="de"/>
+            <column name="subject" value="Sendung {{trackingNumber}} wurde beschädigt"/>
+            <column name="body"><![CDATA[Guten Tag{{#firstName}} {{firstName}}{{/firstName}},
+
+Wir haben festgestellt, dass Ihre Sendung beschädigt ist. Wir klären den Fall.
+
+Sendungsnummer: {{trackingNumber}}{{#trackingUrl}}
+Sendung verfolgen: {{trackingUrl}}{{/trackingUrl}}
+
+Mit freundlichen Grüßen
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+    <changeSet id="2027-01-01-mail-templates-shipment-exception-invalid-address" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM mail_templates WHERE template_key = 'shipment.exception.invalid_address.sender'</sqlCheck>
+        </preConditions>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="9019090b-2320-4528-8cc4-d108deabde85"/>
+            <column name="template_key" value="shipment.exception.invalid_address.sender"/>
+            <column name="locale" value="pl"/>
+            <column name="subject" value="Nieprawidłowy adres przesyłki {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Dzień dobry{{#firstName}} {{firstName}}{{/firstName}},
+
+Nie możemy doręczyć Twojej przesyłki, ponieważ adres odbiorcy jest nieprawidłowy. Wyjaśniamy sprawę.
+
+Numer przesyłki: {{trackingNumber}}{{#trackingUrl}}
+Śledź przesyłkę: {{trackingUrl}}{{/trackingUrl}}
+
+Pozdrawiamy,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="f3f016e0-c9db-4496-bd79-ffec7107b9cb"/>
+            <column name="template_key" value="shipment.exception.invalid_address.sender"/>
+            <column name="locale" value="en"/>
+            <column name="subject" value="Invalid address for shipment {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Hello{{#firstName}} {{firstName}}{{/firstName}},
+
+We cannot deliver your shipment because the recipient address is invalid. We are looking into it.
+
+Tracking number: {{trackingNumber}}{{#trackingUrl}}
+Track your shipment: {{trackingUrl}}{{/trackingUrl}}
+
+Kind regards,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="7b792d99-affc-4969-969a-b363c57235b9"/>
+            <column name="template_key" value="shipment.exception.invalid_address.sender"/>
+            <column name="locale" value="de"/>
+            <column name="subject" value="Ungültige Adresse der Sendung {{trackingNumber}}"/>
+            <column name="body"><![CDATA[Guten Tag{{#firstName}} {{firstName}}{{/firstName}},
+
+Wir können Ihre Sendung nicht zustellen, weil die Adresse des Empfängers ungültig ist. Wir klären den Fall.
+
+Sendungsnummer: {{trackingNumber}}{{#trackingUrl}}
+Sendung verfolgen: {{trackingUrl}}{{/trackingUrl}}
+
+Mit freundlichen Grüßen
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+    <changeSet id="2027-01-01-mail-templates-shipment-exception-lost" author="s-soja">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM mail_templates WHERE template_key = 'shipment.status.lost.sender'</sqlCheck>
+        </preConditions>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="87edc9db-f78d-4c9e-b091-21859a42ad4b"/>
+            <column name="template_key" value="shipment.status.lost.sender"/>
+            <column name="locale" value="pl"/>
+            <column name="subject" value="Przesyłka {{trackingNumber}} zaginęła"/>
+            <column name="body"><![CDATA[Dzień dobry{{#firstName}} {{firstName}}{{/firstName}},
+
+Nie udało nam się odnaleźć Twojej przesyłki i uznaliśmy ją za zaginioną. Przepraszamy za tę sytuację.
+
+Numer przesyłki: {{trackingNumber}}{{#trackingUrl}}
+Śledź przesyłkę: {{trackingUrl}}{{/trackingUrl}}
+
+Pozdrawiamy,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="6901f470-6f51-46a2-8dd7-5834f0473c9d"/>
+            <column name="template_key" value="shipment.status.lost.sender"/>
+            <column name="locale" value="en"/>
+            <column name="subject" value="Shipment {{trackingNumber}} has been lost"/>
+            <column name="body"><![CDATA[Hello{{#firstName}} {{firstName}}{{/firstName}},
+
+We could not find your shipment and have marked it as lost. We are sorry about this.
+
+Tracking number: {{trackingNumber}}{{#trackingUrl}}
+Track your shipment: {{trackingUrl}}{{/trackingUrl}}
+
+Kind regards,
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="mail_templates">
+            <column name="template_id" value="90ca3534-ac47-46b5-99de-11db417d6ef3"/>
+            <column name="template_key" value="shipment.status.lost.sender"/>
+            <column name="locale" value="de"/>
+            <column name="subject" value="Sendung {{trackingNumber}} ist verloren gegangen"/>
+            <column name="body"><![CDATA[Guten Tag{{#firstName}} {{firstName}}{{/firstName}},
+
+Wir konnten Ihre Sendung nicht finden und haben sie als verloren eingestuft. Wir bitten um Entschuldigung.
+
+Sendungsnummer: {{trackingNumber}}{{#trackingUrl}}
+Sendung verfolgen: {{trackingUrl}}{{/trackingUrl}}
+
+Mit freundlichen Grüßen
+{{fromName}}]]></column>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
