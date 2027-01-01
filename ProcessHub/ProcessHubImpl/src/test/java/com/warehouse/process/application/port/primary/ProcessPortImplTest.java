@@ -48,7 +48,6 @@ import com.warehouse.process.domain.event.ProcessCreated;
 import com.warehouse.process.domain.event.ProcessDeliveryCollected;
 import com.warehouse.process.domain.event.ProcessDeliveryCompleted;
 import com.warehouse.process.domain.event.ProcessDeliveryMissed;
-import com.warehouse.process.domain.event.ProcessDeliveryRejected;
 import com.warehouse.process.domain.event.ProcessDeliveryReturned;
 import com.warehouse.process.domain.event.ProcessExchangeRegistered;
 import com.warehouse.process.domain.event.ProcessFinished;
@@ -185,9 +184,6 @@ class ProcessPortImplTest {
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerDeliveryReturn(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessDeliveryReturned.class, USER_ID),
-                arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerDeliveryRejection(
-                                new RegisterServiceExchangeCommand(processId, EXCHANGE)),
-                        ProcessDeliveryRejected.class, USER_ID),
                 arguments((BiConsumer<ProcessPort, ProcessId>) (port, processId) -> port.registerDeliveryMiss(
                                 new RegisterServiceExchangeCommand(processId, EXCHANGE)),
                         ProcessDeliveryMissed.class, USER_ID),

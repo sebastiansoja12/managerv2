@@ -117,12 +117,6 @@ public class ProcessLog {
         registerExchange(ExchangeType.DELIVERY_RETURN, exchange, returnedBy, now);
     }
 
-    public void registerDeliveryRejection(final ServiceExchange exchange,
-                                          final UserId rejectedBy,
-                                          final Instant now) {
-        registerExchange(ExchangeType.DELIVERY_REJECTION, exchange, rejectedBy, now);
-    }
-
     public void registerDeliveryMiss(final ServiceExchange exchange,
                                      final UserId reportedBy,
                                      final Instant now) {

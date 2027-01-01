@@ -14,7 +14,6 @@ import com.warehouse.process.domain.event.ProcessCreated;
 import com.warehouse.process.domain.event.ProcessDeliveryCollected;
 import com.warehouse.process.domain.event.ProcessDeliveryCompleted;
 import com.warehouse.process.domain.event.ProcessDeliveryMissed;
-import com.warehouse.process.domain.event.ProcessDeliveryRejected;
 import com.warehouse.process.domain.event.ProcessDeliveryReturned;
 import com.warehouse.process.domain.event.ProcessDeviceValidated;
 import com.warehouse.process.domain.event.ProcessFinished;
@@ -90,7 +89,6 @@ class ProcessReadModelSyncIntegrationEventTranslatorTest {
                 new ProcessPalletScanned(snapshot, null, CREATED_AT),
                 new ProcessPalletUnloaded(snapshot, null, CREATED_AT),
                 new ProcessDeliveryReturned(snapshot, null, CREATED_AT),
-                new ProcessDeliveryRejected(snapshot, null, CREATED_AT),
                 new ProcessDeliveryMissed(snapshot, null, CREATED_AT),
                 new ProcessDeliveryCollected(snapshot, null, CREATED_AT),
                 new ProcessDeliveryCompleted(snapshot, null, CREATED_AT),
