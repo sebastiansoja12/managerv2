@@ -5,7 +5,7 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.logisticsdelivery.application.port.primary.CourierWorkPort;
 import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadPage;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierWorkState;
+import com.warehouse.commonassets.enumeration.delivery.CourierWorkState;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.CourierWorkReassignApiRequest;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.CourierWorkReassignApiResponse;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.primary.api.CourierWorkSummaryApiResponse;

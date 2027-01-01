@@ -2,7 +2,7 @@ package com.warehouse.logisticsdelivery.domain.model;
 
 import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.commonassets.enumeration.delivery.CourierAssignmentDateField;
 import com.warehouse.logisticsdelivery.domain.enumeration.DepartmentAssignmentRunStatus;
 import com.warehouse.logisticsdelivery.domain.exception.DepartmentAssignmentRunStateException;
 import com.warehouse.logisticsdelivery.domain.vo.AssignmentRunSummary;

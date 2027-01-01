@@ -27,22 +27,38 @@ import com.warehouse.commonassets.context.TenantContext;
 
 import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.repository.TenantContextProvider;
+import com.warehouse.delivery.api.CourierAssignmentApiService;
+import com.warehouse.delivery.api.CourierWorkApiService;
 import com.warehouse.delivery.api.DeliveryApiService;
 import com.warehouse.delivery.api.DeliveryReadModelRebuildApiService;
+import com.warehouse.delivery.api.DepartmentWorkloadApiService;
 import com.warehouse.delivery.api.McpDeliveryApiService;
+import com.warehouse.delivery.application.port.primary.CourierAssignmentPort;
+import com.warehouse.delivery.application.port.primary.CourierAssignmentPortImpl;
+import com.warehouse.delivery.application.port.primary.CourierWorkPort;
+import com.warehouse.delivery.application.port.primary.CourierWorkPortImpl;
 import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPort;
 import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPortImpl;
 import com.warehouse.delivery.application.port.primary.DeliveryPort;
 import com.warehouse.delivery.application.port.primary.DeliveryPortImpl;
+import com.warehouse.delivery.application.port.primary.DepartmentWorkloadPort;
+import com.warehouse.delivery.application.port.primary.DepartmentWorkloadPortImpl;
 import com.warehouse.delivery.application.port.secondary.DeliveryEventDataMapperPort;
+import com.warehouse.delivery.application.port.secondary.DeliveryReadModelRepository;
 import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
+import com.warehouse.delivery.application.service.CourierWorkCalculator;
 import com.warehouse.delivery.application.service.DeliveryChangeService;
 import com.warehouse.delivery.application.service.DeliveryFinder;
 import com.warehouse.delivery.application.service.DeliveryRelationService;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
+import com.warehouse.delivery.infrastructure.adapter.primary.CourierAssignmentApiServiceAdapter;
+import com.warehouse.delivery.infrastructure.adapter.primary.CourierWorkApiServiceAdapter;
 import com.warehouse.delivery.infrastructure.adapter.primary.DeliveryApiServiceAdapter;
 import com.warehouse.delivery.infrastructure.adapter.primary.DeliveryReadModelRebuildApiServiceAdapter;
+import com.warehouse.delivery.infrastructure.adapter.primary.DepartmentWorkloadApiServiceAdapter;
 import com.warehouse.delivery.infrastructure.adapter.primary.McpDeliveryApiServiceAdapter;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.CourierAssignmentDtoMapper;
+import com.warehouse.delivery.infrastructure.adapter.primary.mapper.CourierWorkDtoMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiDtoMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiRequestMapper;
 import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiResponseMapper;
@@ -198,5 +214,47 @@ public class DeliveryConfiguration {
     public DeliveryReadModelRebuildApiService deliveryReadModelRebuildApiService(
             final DeliveryReadModelPort deliveryReadModelPort, final TenantContext tenantContext) {
         return new DeliveryReadModelRebuildApiServiceAdapter(deliveryReadModelPort, tenantContext);
+    }
+
+    @Bean("delivery.courierAssignmentPort")
+    public CourierAssignmentPort courierAssignmentPort(final DeliveryFinder deliveryFinder,
+                                                       final DeliveryRepository deliveryRepository,
+                                                       final DomainEventPublisher domainEventPublisher) {
+        return new CourierAssignmentPortImpl(deliveryFinder, deliveryRepository, domainEventPublisher,
+                Clock.systemDefaultZone());
+    }
+
+    @Bean("delivery.courierWorkPort")
+    public CourierWorkPort courierWorkPort(final BaseRepository<DeliveryReadEntity> repository,
+                                           final DeliveryFinder deliveryFinder,
+                                           final DeliveryChangeService deliveryChangeService) {
+        final DeliveryReadModelRepository deliveryReadModelRepository = new DeliveryReadModelRepositoryImpl(
+                repository, new DeliveryReadModelMapper());
+        return new CourierWorkPortImpl(deliveryReadModelRepository,
+                new CourierWorkCalculator(deliveryReadModelRepository), deliveryFinder, deliveryChangeService);
+    }
+
+    @Bean("delivery.departmentWorkloadPort")
+    public DepartmentWorkloadPort departmentWorkloadPort(final DeliveryRepository deliveryRepository,
+                                                         final DeliveryChangeService deliveryChangeService) {
+        return new DepartmentWorkloadPortImpl(deliveryRepository, deliveryChangeService, Clock.systemDefaultZone());
+    }
+
+    @Bean("delivery.courierAssignmentApiService")
+    public CourierAssignmentApiService courierAssignmentApiService(
+            final CourierAssignmentPort courierAssignmentPort) {
+        return new CourierAssignmentApiServiceAdapter(courierAssignmentPort, new CourierAssignmentDtoMapper());
+    }
+
+    @Bean("delivery.courierWorkApiService")
+    public CourierWorkApiService courierWorkApiService(final CourierWorkPort courierWorkPort) {
+        return new CourierWorkApiServiceAdapter(courierWorkPort, new CourierWorkDtoMapper(),
+                new DeliveryApiDtoMapper());
+    }
+
+    @Bean("delivery.departmentWorkloadApiService")
+    public DepartmentWorkloadApiService departmentWorkloadApiService(
+            final DepartmentWorkloadPort departmentWorkloadPort) {
+        return new DepartmentWorkloadApiServiceAdapter(departmentWorkloadPort);
     }
 }

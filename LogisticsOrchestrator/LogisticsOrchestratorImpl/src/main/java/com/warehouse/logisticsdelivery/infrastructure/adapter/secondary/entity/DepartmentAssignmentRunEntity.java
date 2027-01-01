@@ -3,7 +3,7 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity;
 import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.model.BelongsToTenant;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.commonassets.enumeration.delivery.CourierAssignmentDateField;
 import com.warehouse.logisticsdelivery.domain.enumeration.DepartmentAssignmentRunStatus;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;

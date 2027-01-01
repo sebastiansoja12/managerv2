@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.application.service;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
+import com.warehouse.logisticsdelivery.application.port.secondary.DepartmentWorkloadServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.DepartmentCapacityServicePort;
 import com.warehouse.logisticsdelivery.domain.service.DepartmentCapacityBalancer;
 import com.warehouse.logisticsdelivery.domain.vo.DepartmentLoad;
@@ -13,7 +13,7 @@ import java.util.List;
 
 public class DepartmentLoadCalculator {
 
-    private final DeliveryRepository deliveryRepository;
+    private final DepartmentWorkloadServicePort departmentWorkloadServicePort;
 
     private final DepartmentCapacityServicePort departmentCapacityServicePort;
 
@@ -21,11 +21,11 @@ public class DepartmentLoadCalculator {
 
     private final Clock clock;
 
-    public DepartmentLoadCalculator(final DeliveryRepository deliveryRepository,
+    public DepartmentLoadCalculator(final DepartmentWorkloadServicePort departmentWorkloadServicePort,
                                     final DepartmentCapacityServicePort departmentCapacityServicePort,
                                     final DepartmentCapacityBalancer departmentCapacityBalancer,
                                     final Clock clock) {
-        this.deliveryRepository = deliveryRepository;
+        this.departmentWorkloadServicePort = departmentWorkloadServicePort;
         this.departmentCapacityServicePort = departmentCapacityServicePort;
         this.departmentCapacityBalancer = departmentCapacityBalancer;
         this.clock = clock;
@@ -40,7 +40,7 @@ public class DepartmentLoadCalculator {
 
     private long deliveriesToday(final DepartmentId departmentId) {
         final LocalDateTime startOfDay = LocalDate.now(this.clock).atStartOfDay();
-        return this.deliveryRepository.countCreatedForDestinationBetween(departmentId, startOfDay,
+        return this.departmentWorkloadServicePort.countCreatedForDestination(departmentId, startOfDay,
                 startOfDay.plusDays(1));
     }
 }

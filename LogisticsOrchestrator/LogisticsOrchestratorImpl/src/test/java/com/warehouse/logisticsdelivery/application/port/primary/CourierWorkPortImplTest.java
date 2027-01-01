@@ -19,7 +19,7 @@ import com.warehouse.logisticsdelivery.application.service.CourierWorkCalculator
 import com.warehouse.logisticsdelivery.application.service.CourierWorkReassigner;
 import com.warehouse.logisticsdelivery.application.service.DeliveryChangeService;
 import com.warehouse.logisticsdelivery.application.service.DeliveryFinder;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierWorkState;
+import com.warehouse.commonassets.enumeration.delivery.CourierWorkState;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryTargetType;
@@ -27,6 +27,7 @@ import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
 import com.warehouse.logisticsdelivery.domain.event.DeliveryModified;
 import com.warehouse.logisticsdelivery.domain.model.Delivery;
 import com.warehouse.logisticsdelivery.domain.vo.CourierWorkSummary;
+import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.OldCourierWorkServiceAdapter;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -58,10 +59,10 @@ class CourierWorkPortImplTest {
 
     private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);
 
-    private final CourierWorkPort courierWorkPort = new CourierWorkPortImpl(this.repository,
-            new CourierWorkCalculator(this.repository),
-            new CourierWorkReassigner(new DeliveryFinder(this.deliveryRepository),
-                    new DeliveryChangeService(this.deliveryRepository, this.domainEventPublisher)),
+    private final CourierWorkPort courierWorkPort = new CourierWorkPortImpl(
+            new OldCourierWorkServiceAdapter(this.repository, new CourierWorkCalculator(this.repository),
+                    new CourierWorkReassigner(new DeliveryFinder(this.deliveryRepository),
+                            new DeliveryChangeService(this.deliveryRepository, this.domainEventPublisher))),
             Clock.fixed(Instant.parse("2026-12-23T10:00:00Z"), ZoneOffset.UTC));
 
     @Test

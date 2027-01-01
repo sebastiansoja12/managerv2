@@ -7,6 +7,7 @@ import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.delivery.domain.enumeration.DeliveryFailure;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import com.warehouse.delivery.domain.exception.DeliveryModificationException;
@@ -263,6 +264,20 @@ public class Delivery {
         this.carrier = newCarrier;
     }
 
+    public void assignAwaitingCourier(final DeliveryCarrier newCarrier) {
+        if (!isAwaitingCourierAtDestination()) {
+            throw new DeliveryModificationException(DeliveryFailure.NOT_AWAITING_COURIER.message());
+        }
+        this.carrier = newCarrier;
+    }
+
+    public void transferToCourier(final SupplierId currentSupplierId, final DeliveryCarrier nextCarrier) {
+        if (!isActive() || !isAssignedTo(currentSupplierId)) {
+            return;
+        }
+        this.carrier = nextCarrier;
+    }
+
     public void changePlan(final DeliveryOrigin newOrigin, final DeliveryDestination newDestination,
                            final DeliveryConditions newConditions) {
         ensureActive();
@@ -297,6 +312,16 @@ public class Delivery {
         this.destination = this.destination.withDepartment(destinationDepartmentId);
     }
 
+    public void transferDepartment(final DepartmentId sourceDepartmentId, final DepartmentId targetDepartmentId,
+                                   final Instant requestedAt) {
+        changeDepartments(
+                sourceDepartmentId.equals(this.origin.departmentId()) ? targetDepartmentId
+                        : this.origin.departmentId(),
+                sourceDepartmentId.equals(this.destination.departmentId()) ? targetDepartmentId
+                        : this.destination.departmentId(),
+                requestedAt);
+    }
+
     public void correctAttemptResult(final DeliveryStepId stepId, final DeliveryAttemptResult result) {
         ensureActive();
         step(stepId).correctAttemptResult(result);
@@ -321,7 +346,7 @@ public class Delivery {
         }
     }
 
-    private boolean isInDestinationDepartment() {
+    public boolean isInDestinationDepartment() {
         return this.destination.departmentId() != null
                 && this.destination.departmentId().equals(currentDepartmentId());
     }
@@ -441,6 +466,10 @@ public class Delivery {
 
     private boolean isActive() {
         return this.status == DeliveryStatus.CREATED || this.status == DeliveryStatus.IN_PROGRESS;
+    }
+
+    private boolean isAssignedTo(final SupplierId supplierId) {
+        return Objects.equals(this.carrier == null ? null : this.carrier.supplierId(), supplierId);
     }
 
     private void ensureCourier(final DeliveryCarrier courier) {

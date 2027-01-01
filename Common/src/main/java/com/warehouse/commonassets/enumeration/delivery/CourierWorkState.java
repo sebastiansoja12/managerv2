@@ -1,4 +1,4 @@
-package com.warehouse.delivery.domain.enumeration;
+package com.warehouse.commonassets.enumeration.delivery;
 
 public enum CourierWorkState {
     TO_DO,

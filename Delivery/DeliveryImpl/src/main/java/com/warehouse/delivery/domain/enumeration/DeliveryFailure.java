@@ -6,6 +6,8 @@ public enum DeliveryFailure {
     ROUTE_LOCKED("Route cannot be changed after pickup"),
     CLOSED("Closed delivery cannot be canceled"),
     COURIER_REQUIRED("Courier is required"),
+    NOT_AWAITING_COURIER("Delivery is not awaiting a courier in its destination department"),
+    CHANGED_CONCURRENTLY("Delivery was changed in the meantime"),
     CANCEL_REASON_REQUIRED("Cancel reason is required"),
     ATTEMPT_RESULT_REQUIRED("Result of a failed attempt is required"),
     NOT_A_FAILED_ATTEMPT("Only the result of a failed attempt can be corrected"),

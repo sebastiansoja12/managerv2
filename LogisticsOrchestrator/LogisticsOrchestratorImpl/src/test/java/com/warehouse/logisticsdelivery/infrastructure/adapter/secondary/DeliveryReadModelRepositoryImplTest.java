@@ -13,7 +13,7 @@ import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.logisticsdelivery.application.port.primary.command.CourierWorkFilter;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadItem;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryReadModelRepository;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierWorkState;
+import com.warehouse.commonassets.enumeration.delivery.CourierWorkState;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryType;
 import com.warehouse.logisticsdelivery.domain.enumeration.PickupMethod;

@@ -12,7 +12,7 @@ import com.warehouse.logisticsdelivery.application.port.primary.command.SearchDe
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadItem;
 import com.warehouse.logisticsdelivery.application.port.primary.result.DeliveryReadPage;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryReadModelRepository;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierWorkState;
+import com.warehouse.commonassets.enumeration.delivery.CourierWorkState;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryStepOutcome;

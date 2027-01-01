@@ -12,7 +12,7 @@ import com.warehouse.logisticsdelivery.domain.vo.DeliveryTarget;
 import com.warehouse.logisticsdelivery.application.port.secondary.AwaitingCourierDelivery;
 import com.warehouse.logisticsdelivery.application.port.secondary.AwaitingCourierQuery;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.commonassets.enumeration.delivery.CourierAssignmentDateField;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryMethod;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryTargetType;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryAssignmentCursor;

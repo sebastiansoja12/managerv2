@@ -3,7 +3,7 @@ package com.warehouse.logisticsdelivery.infrastructure.adapter.secondary;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.logisticsdelivery.application.port.secondary.DepartmentAssignmentConfigServicePort;
 import com.warehouse.logisticsdelivery.domain.enumeration.AssignmentWindowType;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.commonassets.enumeration.delivery.CourierAssignmentDateField;
 import com.warehouse.logisticsdelivery.domain.vo.DepartmentAssignmentConfig;
 import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.api.dto.DepartmentConfigurationDto;

@@ -25,6 +25,7 @@ import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
 import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
@@ -532,5 +533,86 @@ class DeliveryTest {
 
     private static Instant at(final int second) {
         return REQUESTED_AT.plusSeconds(second);
+    }
+
+    @Test
+    void shouldAssignCourierToAwaitingDeliveryWithoutChangingStatus() {
+        final Delivery delivery = awaitingCourierAtDestination(new ShipmentId(1L));
+        final DeliverySnapshot awaiting = delivery.snapshot();
+
+        delivery.assignAwaitingCourier(COURIER);
+
+        assertThat(delivery.snapshot().carrier()).isEqualTo(COURIER);
+        assertThat(delivery.snapshot().status()).isEqualTo(awaiting.status());
+        assertThat(delivery.snapshot().steps()).isEqualTo(awaiting.steps());
+        assertThat(delivery.isAwaitingCourierAtDestination()).isFalse();
+    }
+
+    @Test
+    void shouldRefuseToAssignCourierToDeliveryThatIsNotAwaitingOne() {
+        final Delivery inTransit = shipmentDelivery();
+        final Delivery assigned = assignedTo(new ShipmentId(1L), OTHER_COURIER.supplierId());
+
+        Stream.of(inTransit, assigned, closedDelivery()).forEach(delivery ->
+                assertThatThrownBy(() -> delivery.assignAwaitingCourier(COURIER))
+                        .isInstanceOf(DeliveryModificationException.class));
+
+        assertThat(inTransit.snapshot().carrier()).isNull();
+        assertThat(assigned.snapshot().carrier().supplierId()).isEqualTo(OTHER_COURIER.supplierId());
+    }
+
+    @Test
+    void shouldKeepStatusWhenDispatcherAssignsAndUnassignsCourier() {
+        final Delivery delivery = awaitingCourierAtDestination(new ShipmentId(1L));
+        final DeliveryStatus status = delivery.snapshot().status();
+
+        delivery.assignCourier(COURIER);
+        assertThat(delivery.snapshot().status()).isEqualTo(status);
+
+        delivery.assignCourier(null);
+        assertThat(delivery.snapshot().status()).isEqualTo(status);
+        assertThat(delivery.isAwaitingCourierAtDestination()).isTrue();
+    }
+
+    @Test
+    void shouldTransferDeliveryOnlyFromGivenCourier() {
+        final Delivery held = assignedTo(new ShipmentId(1L), COURIER.supplierId());
+        final Delivery withoutCourier = shipmentDelivery();
+
+        held.transferToCourier(null, OTHER_COURIER);
+        assertThat(held.snapshot().carrier().supplierId()).isEqualTo(COURIER.supplierId());
+
+        held.transferToCourier(COURIER.supplierId(), OTHER_COURIER);
+        assertThat(held.snapshot().carrier()).isEqualTo(OTHER_COURIER);
+
+        held.transferToCourier(OTHER_COURIER.supplierId(), null);
+        assertThat(held.snapshot().carrier()).isNull();
+
+        withoutCourier.transferToCourier(null, COURIER);
+        assertThat(withoutCourier.snapshot().carrier()).isEqualTo(COURIER);
+    }
+
+    @Test
+    void shouldNotTransferFinishedDelivery() {
+        final Delivery canceled = canceledDelivery();
+
+        canceled.transferToCourier(null, COURIER);
+
+        assertThat(canceled.snapshot().carrier()).isNull();
+    }
+
+    @Test
+    void shouldReplaceOnlyTransferredDepartment() {
+        final DepartmentId target = new DepartmentId(8L);
+        final Delivery fromOrigin = shipmentDelivery();
+        final Delivery fromDestination = shipmentDelivery();
+
+        fromOrigin.transferDepartment(ORIGIN, target, STEP_REQUESTED_AT);
+        fromDestination.transferDepartment(DESTINATION, target, STEP_REQUESTED_AT);
+
+        assertThat(fromOrigin.snapshot().origin().departmentId()).isEqualTo(target);
+        assertThat(fromOrigin.snapshot().destination().departmentId()).isEqualTo(DESTINATION);
+        assertThat(fromDestination.snapshot().origin().departmentId()).isEqualTo(ORIGIN);
+        assertThat(fromDestination.snapshot().destination().departmentId()).isEqualTo(target);
     }
 }

@@ -1,14 +1,11 @@
 package com.warehouse.logisticsdelivery.application.service;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.logisticsdelivery.application.port.primary.result.AssignmentBatch;
-import com.warehouse.logisticsdelivery.application.port.secondary.AwaitingCourierDelivery;
-import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
+import com.warehouse.logisticsdelivery.application.port.secondary.AssignmentCandidate;
+import com.warehouse.logisticsdelivery.application.port.secondary.AwaitingDeliveryServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.ShipmentServicePort;
-import com.warehouse.logisticsdelivery.domain.event.DeliveryModified;
 import com.warehouse.logisticsdelivery.domain.model.CourierRoster;
-import com.warehouse.logisticsdelivery.domain.model.Delivery;
 import com.warehouse.logisticsdelivery.domain.vo.AssignmentRunSummary;
 import com.warehouse.logisticsdelivery.domain.vo.Courier;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryAssignmentCursor;
@@ -22,33 +19,28 @@ import java.util.Optional;
 
 public class AssignmentBatchAssigner {
 
-    private final DeliveryRepository deliveryRepository;
+    private final AwaitingDeliveryServicePort awaitingDeliveryServicePort;
 
     private final ShipmentServicePort shipmentServicePort;
 
-    private final DomainEventPublisher domainEventPublisher;
-
     private final Clock clock;
 
-    public AssignmentBatchAssigner(final DeliveryRepository deliveryRepository,
+    public AssignmentBatchAssigner(final AwaitingDeliveryServicePort awaitingDeliveryServicePort,
                                    final ShipmentServicePort shipmentServicePort,
-                                   final DomainEventPublisher domainEventPublisher,
                                    final Clock clock) {
-        this.deliveryRepository = deliveryRepository;
+        this.awaitingDeliveryServicePort = awaitingDeliveryServicePort;
         this.shipmentServicePort = shipmentServicePort;
-        this.domainEventPublisher = domainEventPublisher;
         this.clock = clock;
     }
 
-    public AssignmentBatch assign(final List<AwaitingCourierDelivery> candidates,
+    public AssignmentBatch assign(final List<AssignmentCandidate> candidates,
                                   final DeliveryAssignmentCursor previousCursor,
                                   final int batchSize,
                                   final CourierRoster sourceRoster) {
         final CourierRoster roster = sourceRoster.copy();
         final Map<ShipmentId, String> postalCodes = this.shipmentServicePort.findRecipientPostalCodes(candidates.stream()
-                .map(AwaitingCourierDelivery::delivery)
-                .filter(Delivery::isAwaitingCourierAtDestination)
-                .map(Delivery::getShipmentId)
+                .filter(AssignmentCandidate::awaitingCourier)
+                .map(AssignmentCandidate::shipmentId)
                 .filter(Objects::nonNull)
                 .toList());
         long eligible = 0;
@@ -58,19 +50,18 @@ public class AssignmentBatchAssigner {
         long skippedConcurrent = 0;
         long invalidDestination = 0;
         Instant maxEligibleAt = null;
-        for (final AwaitingCourierDelivery candidate : candidates) {
-            final Delivery delivery = candidate.delivery();
-            if (!delivery.isInDestinationDepartment()) {
+        for (final AssignmentCandidate candidate : candidates) {
+            if (!candidate.inDestinationDepartment()) {
                 skippedNotAtDepartment++;
                 continue;
             }
-            if (!delivery.isAwaitingCourierAtDestination()) {
+            if (!candidate.awaitingCourier()) {
                 continue;
             }
             eligible++;
             final Instant eligibleAt = candidate.position().eventTime().atZone(this.clock.getZone()).toInstant();
             maxEligibleAt = maxEligibleAt == null || eligibleAt.isAfter(maxEligibleAt) ? eligibleAt : maxEligibleAt;
-            final Optional<String> postalCode = Optional.ofNullable(postalCodes.get(delivery.getShipmentId()))
+            final Optional<String> postalCode = Optional.ofNullable(postalCodes.get(candidate.shipmentId()))
                     .map(String::trim)
                     .filter(code -> !code.isEmpty());
             if (postalCode.isEmpty()) {
@@ -82,12 +73,10 @@ public class AssignmentBatchAssigner {
                 noCourier++;
                 continue;
             }
-            delivery.assignCourier(courier.get().supplierId(), courier.get().vehicleId());
-            if (!this.deliveryRepository.assignCourier(delivery)) {
+            if (!this.awaitingDeliveryServicePort.assignCourier(candidate, courier.get())) {
                 skippedConcurrent++;
                 continue;
             }
-            this.domainEventPublisher.publish(new DeliveryModified(delivery.snapshot(), this.clock.instant()));
             roster.registerAssignment(courier.get());
             assigned++;
         }

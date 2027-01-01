@@ -5,6 +5,7 @@ import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher
 import com.warehouse.logisticsdelivery.application.port.secondary.AssignmentRunMetrics;
 import com.warehouse.logisticsdelivery.application.port.secondary.AwaitingCourierDelivery;
 import com.warehouse.logisticsdelivery.application.port.secondary.AwaitingCourierQuery;
+import com.warehouse.logisticsdelivery.application.port.secondary.AwaitingDeliveryServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.logisticsdelivery.application.port.secondary.DepartmentAssignmentRunRepository;
 import com.warehouse.logisticsdelivery.application.port.secondary.ShipmentServicePort;
@@ -13,6 +14,7 @@ import com.warehouse.logisticsdelivery.domain.model.CourierRoster;
 import com.warehouse.logisticsdelivery.domain.model.Delivery;
 import com.warehouse.logisticsdelivery.domain.model.DepartmentAssignmentRun;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryAssignmentCursor;
+import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.OldAwaitingDeliveryServiceAdapter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -64,10 +66,12 @@ class AssignmentRunProcessorTest {
         courierRosterLoader = mock(CourierRosterLoader.class);
         metrics = mock(AssignmentRunMetrics.class);
         final Clock clock = Clock.fixed(Instant.parse("2026-11-24T13:00:00Z"), WARSAW);
-        processor = new AssignmentRunProcessor(runRepository, deliveryRepository, courierRosterLoader,
-                new AssignmentBatchAssigner(deliveryRepository, shipmentServicePort, mock(DomainEventPublisher.class),
-                        clock), metrics, TransactionOperations.withoutTransaction(), clock, WORKER,
-                Duration.ofMinutes(5), 3, 10);
+        final AwaitingDeliveryServicePort awaitingDeliveryServicePort = new OldAwaitingDeliveryServiceAdapter(
+                deliveryRepository, new AwaitingDeliveryAssigner(deliveryRepository,
+                mock(DomainEventPublisher.class), clock));
+        processor = new AssignmentRunProcessor(runRepository, awaitingDeliveryServicePort, courierRosterLoader,
+                new AssignmentBatchAssigner(awaitingDeliveryServicePort, shipmentServicePort, clock), metrics,
+                TransactionOperations.withoutTransaction(), clock, WORKER, Duration.ofMinutes(5), 3, 10);
         run = processingRun();
         when(runRepository.claim(eq(RUN_ID), eq(WORKER), any(), any())).thenReturn(true);
         when(runRepository.findById(RUN_ID)).thenReturn(Optional.of(run));
@@ -92,6 +96,8 @@ class AssignmentRunProcessorTest {
         final Delivery first = awaitingCourierAtDestination("d-1", new ShipmentId(1L));
         final Delivery second = awaitingCourierAtDestination("d-2", new ShipmentId(2L));
         final Delivery third = awaitingCourierAtDestination("d-3", new ShipmentId(3L));
+        List.of(first, second, third).forEach(delivery ->
+                when(deliveryRepository.findById(delivery.getDeliveryId())).thenReturn(Optional.of(delivery)));
         when(deliveryRepository.findAwaitingCourier(any()))
                 .thenReturn(List.of(candidate(first), candidate(second)))
                 .thenReturn(List.of(candidate(third)));
