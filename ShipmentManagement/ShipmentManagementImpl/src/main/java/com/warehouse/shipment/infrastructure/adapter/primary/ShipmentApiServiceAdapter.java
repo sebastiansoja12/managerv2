@@ -134,12 +134,12 @@ public class ShipmentApiServiceAdapter implements ShipmentApiService {
     @Override
     public ShipmentRejectResponseDto rejectShipment(final ShipmentRejectRequestDto shipmentRejectRequest) {
         return new ShipmentRejectResponseDto(shipmentRejectRequest.shipments().stream()
-                .map(mapper::mapRejection)
-                .map(command -> {
+                .map(item -> new ShipmentId(item.shipmentId()))
+                .map(shipmentId -> {
                     try {
-                        return mapper.mapRejection(shipmentPort.rejectShipment(command));
+                        return mapper.mapRejection(shipmentPort.rejectShipment(shipmentId));
                     } catch (final RuntimeException failure) {
-                        return mapper.mapRejectionFailure(command, failure);
+                        return mapper.mapRejectionFailure(shipmentId, failure);
                     }
                 })
                 .toList());

@@ -82,17 +82,16 @@ class ShipmentDeliveryEventTranslatorTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"RETURN, RETURN", "REDIRECT, REDIRECT", "SPLIT, SPLIT"})
+    @CsvSource({"RETURN, RETURN", "REDIRECT, REDIRECT"})
     void shouldRequestDeliveryDerivedFromSourceShipment(final ShipmentDerivationType shipmentDerivation,
                                                         final DeliveryDerivationType deliveryDerivation) {
         final DeliveryTargetDerivedIntegrationEvent request = translate(new ShipmentCreated(snapshot,
-                new ShipmentDerivation(new ShipmentId(7L), shipmentDerivation, DESTINATION), NOW),
+                new ShipmentDerivation(new ShipmentId(7L), shipmentDerivation), NOW),
                 DeliveryTargetDerivedIntegrationEvent.class);
 
         assertThat(request.target()).isEqualTo(target);
         assertThat(request.source()).isEqualTo(target(new ShipmentId(7L)));
         assertThat(request.derivationType()).isEqualTo(deliveryDerivation);
-        assertThat(request.destinationDepartmentId()).isEqualTo(DESTINATION);
     }
 
     @Test

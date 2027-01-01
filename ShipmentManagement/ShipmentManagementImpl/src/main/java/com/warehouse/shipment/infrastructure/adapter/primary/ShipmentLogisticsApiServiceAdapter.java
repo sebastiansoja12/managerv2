@@ -92,9 +92,4 @@ public class ShipmentLogisticsApiServiceAdapter implements ShipmentLogisticsApiS
     public Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId) {
         return shipmentPort.resolveDestinationDepartment(shipmentId);
     }
-
-    @Override
-    public Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId) {
-        return shipmentPort.resolveDerivedDestinationDepartment(derivedShipmentId);
-    }
 }

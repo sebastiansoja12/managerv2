@@ -37,6 +37,4 @@ public interface ShipmentLogisticsApiService {
     void markDelivered(final ShipmentId shipmentId, final HandoverReceiptDto handoverReceipt);
 
     Optional<DepartmentId> resolveDestinationDepartment(final ShipmentId shipmentId);
-
-    Optional<DepartmentId> resolveDerivedDestinationDepartment(final ShipmentId derivedShipmentId);
 }

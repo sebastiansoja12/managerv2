@@ -9,8 +9,6 @@ import com.warehouse.shipment.application.port.secondary.DepartmentServicePort;
 
 public class DepartmentServiceAdapter implements DepartmentServicePort {
 
-	private static final String ACTIVE_STATUS = "ACTIVE";
-
 	private final DepartmentApiService departmentApiService;
 
 	public DepartmentServiceAdapter(final DepartmentApiService departmentApiService) {
@@ -22,12 +20,6 @@ public class DepartmentServiceAdapter implements DepartmentServicePort {
 		final DepartmentDto department = this.departmentApiService.getDepartmentById(departmentId);
 		return new DepartmentCode(department.departmentCode());
 	}
-
-    @Override
-    public boolean isActive(final DepartmentId departmentId) {
-        final DepartmentDto department = this.departmentApiService.getDepartmentById(departmentId);
-        return department != null && (department.status() == null || ACTIVE_STATUS.equals(department.status()));
-    }
 
     @Override
     public boolean exists(final DepartmentId departmentId) {

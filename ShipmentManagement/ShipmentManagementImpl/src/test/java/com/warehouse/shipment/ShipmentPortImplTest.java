@@ -16,7 +16,6 @@ import com.warehouse.returning.api.dto.ReturnDetailsDto;
 import com.warehouse.returning.api.dto.StringValueDto;
 import com.warehouse.shipment.domain.service.ShipmentFeatureValidationService;
 import com.warehouse.shipment.application.port.primary.ShipmentPortImpl;
-import com.warehouse.shipment.application.port.primary.command.ChangeShipmentTypeRequest;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
 import com.warehouse.shipment.application.port.primary.command.ShipmentHandoverCommand;
 import com.warehouse.shipment.application.port.primary.result.ShipmentRouteLog;
@@ -25,7 +24,6 @@ import com.warehouse.shipment.application.port.primary.result.ShipmentResult;
 import com.warehouse.shipment.application.port.primary.result.ShipmentReturnRequestResult;
 import com.warehouse.shipment.application.port.secondary.*;
 import com.warehouse.shipment.application.service.*;
-import com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrategyResolver;
 import com.warehouse.shipment.domain.enumeration.DeliveryMethod;
 import com.warehouse.shipment.domain.enumeration.PaymentState;
 import com.warehouse.commonassets.enumeration.CancellationReason;
@@ -45,9 +43,7 @@ import com.warehouse.shipment.domain.model.ShipmentFixture;
 import com.warehouse.shipment.domain.service.AddressValidationService;
 import com.warehouse.shipment.domain.service.ShipmentStateValidatorServiceImpl;
 import com.warehouse.eventoutbox.domain.model.DomainEvent;
-import com.warehouse.shipment.domain.vo.Address;
 import com.warehouse.shipment.domain.vo.CustomerReference;
-import com.warehouse.shipment.domain.vo.ShipmentDeliveryDetails;
 import com.warehouse.shipment.domain.vo.ShipmentDeliveryPlan;
 import com.warehouse.shipment.domain.vo.Dimensions;
 import com.warehouse.shipment.domain.vo.LengthUnit;
@@ -113,9 +109,6 @@ class ShipmentPortImplTest {
     private TenantContextProvider tenantContextProvider;
 
     @Mock
-    private ShipmentDeliveryStrategyResolver shipmentDeliveryStrategyResolver;
-
-    @Mock
     private TrackingNumberGenerationService trackingNumberGenerationService;
 
     @Mock
@@ -163,7 +156,7 @@ class ShipmentPortImplTest {
 				departmentServicePort, routeLogService, returningServicePort, mock(ShipmentReadModelRepository.class));
 		final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService =
 				new ShipmentDepartmentResolutionService(pickupPointServicePort, tenantContextProvider,
-						destinationDepartmentResolver, shipmentReadModelRepository, departmentServicePort);
+						destinationDepartmentResolver);
 		final ShipmentCountryService shipmentCountryService =
 				new ShipmentCountryService(this.postalCodeServicePort, this.departmentCountryAvailabilityService);
 		final ShipmentFeatureValidationService shipmentFeatureValidationService = new ShipmentFeatureValidationService();
@@ -171,7 +164,6 @@ class ShipmentPortImplTest {
 				this.logger,
 				shipmentResultFactory,
                 this.trackingNumberGenerationService, this.shipmentConfigurationPort,
-                shipmentDeliveryStrategyResolver,
                 this.domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
                 shipmentCountryService, tenantServicePort,
                 new ShipmentCreationValidationService(shipmentCountryService, this.addressValidationService,
@@ -338,49 +330,6 @@ class ShipmentPortImplTest {
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verifyNoInteractions(domainEventPublisher);
         verifyNoInteractions(trackingNumberGenerationService);
-    }
-
-    @Test
-    void shouldRejectSplitOfUnpaidShipmentWithoutSavingParent() {
-        final Shipment shipment = unpaidShipment();
-        final TenantShipmentConfiguration configuration = permissiveConfiguration();
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-        when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration()).thenReturn(configuration);
-        when(this.trackingNumberGenerationService.generate(eq(configuration.trackingNumberRule()),
-                any(ShipmentId.class), any())).thenReturn(new TrackingNumber("MGR-PARENT"));
-
-        final ChangeShipmentTypeRequest request = new ChangeShipmentTypeRequest(shipmentId(), ShipmentType.CHILD);
-
-        assertThrows(ShipmentModificationException.class,
-                () -> shipmentPort.changeShipmentTypeTo(request));
-
-        verify(this.shipmentRepository, never()).createOrUpdate(any());
-        verifyNoInteractions(domainEventPublisher);
-    }
-
-    @Test
-    void shouldCreateParentAsPaymentNotRequiredWhenShipmentIsSplit() {
-        final Shipment shipment = shipment();
-        final TenantShipmentConfiguration configuration = permissiveConfiguration();
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-        when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration()).thenReturn(configuration);
-        when(this.trackingNumberGenerationService.generate(eq(configuration.trackingNumberRule()),
-                any(ShipmentId.class), any())).thenReturn(new TrackingNumber("MGR-PARENT"));
-        final ArgumentCaptor<Shipment> shipmentCaptor = ArgumentCaptor.forClass(Shipment.class);
-
-        shipmentPort.changeShipmentTypeTo(new ChangeShipmentTypeRequest(shipmentId(), ShipmentType.CHILD));
-
-        verify(this.shipmentRepository, times(2)).createOrUpdate(shipmentCaptor.capture());
-        final Shipment parent = shipmentCaptor.getAllValues().stream()
-                .filter(saved -> !shipmentId().equals(saved.getShipmentId()))
-                .findFirst()
-                .orElseThrow();
-        assertEquals(PaymentState.NOT_REQUIRED, parent.getPaymentState());
-        assertNull(parent.getPriceQuoteId());
-        assertEquals(shipmentId(), parent.getShipmentRelatedId());
-        final ShipmentDerivation derivation = publishedEvent(ShipmentCreated.class).getDerivation().orElseThrow();
-        assertEquals(shipmentId(), derivation.sourceShipmentId());
-        assertEquals(ShipmentDerivationType.SPLIT, derivation.type());
     }
 
     @Test
@@ -647,18 +596,6 @@ class ShipmentPortImplTest {
                 .findById(shipmentId);
         final Executable executable = () -> shipmentPort.changePersonTo(recipient(), PersonType.RECIPIENT, shipmentId);
         final RestException exception = assertThrows(RestException.class, executable);
-        assertEquals(SHIPMENT_WAS_NOT_FOUND, exception.getMessage());
-    }
-
-    @Test
-    void shouldNotChangeShipmentTypeToWhenShipmentWasNotFound() {
-        final ShipmentId shipmentId = shipmentId();
-        final ChangeShipmentTypeRequest request = new ChangeShipmentTypeRequest(shipmentId, ShipmentType.PARENT);
-        doThrow(new ShipmentNotFoundException(SHIPMENT_WAS_NOT_FOUND))
-                .when(shipmentRepository)
-                .findById(shipmentId);
-        final Executable executable = () -> shipmentPort.changeShipmentTypeTo(request);
-        final ShipmentNotFoundException exception = assertThrows(ShipmentNotFoundException.class, executable);
         assertEquals(SHIPMENT_WAS_NOT_FOUND, exception.getMessage());
     }
 
@@ -1005,21 +942,6 @@ class ShipmentPortImplTest {
     }
 
     @Test
-    void shouldChangeShipmentTypeWithRelatedShipment() {
-        final Shipment shipment = shipment();
-        final ShipmentId relatedShipmentId = new ShipmentId(22L);
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-
-        this.shipmentPort.changeShipmentTypeTo(shipmentId(), ShipmentType.CHILD, relatedShipmentId);
-
-        assertEquals(ShipmentType.CHILD, shipment.getShipmentType());
-        assertEquals(relatedShipmentId, shipment.getShipmentRelatedId());
-        assertEquals(ShipmentStatus.REDIRECT, shipment.getShipmentStatus());
-        assertTrue(shipment.getLocked());
-        verify(this.shipmentRepository).createOrUpdate(shipment);
-    }
-
-    @Test
     void shouldMarkUnpaidShipmentAsPaidAndPublishChange() {
         final Shipment shipment = unpaidShipment();
         when(this.shipmentRepository.findByPriceQuoteId(new PriceQuoteId(55L))).thenReturn(Optional.of(shipment));
@@ -1176,18 +1098,6 @@ class ShipmentPortImplTest {
     }
 
     @Test
-    void shouldLockShipmentAndPublishEvent() {
-        final Shipment shipment = shipment();
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-
-        this.shipmentPort.lockShipment(shipmentId());
-
-        assertTrue(shipment.getLocked());
-        verify(this.shipmentRepository).createOrUpdate(shipment);
-        verify(this.domainEventPublisher).publish(any(ShipmentLocked.class));
-    }
-
-    @Test
     void shouldPublishCreatedEventWithoutRouteWhenReturningShipmentToSender() {
         final ShipmentId returnedShipmentId = new ShipmentId(2L);
         final Shipment shipment = sourceShipment(ShipmentStatus.RETURN, ShipmentType.PARENT, returnedShipmentId);
@@ -1203,49 +1113,26 @@ class ShipmentPortImplTest {
         final ShipmentCreated created = publishedEvent(ShipmentCreated.class);
         assertEquals(returnedShipmentId, created.getSnapshot().shipmentId());
         assertTrue(created.getDeliveryPlan().isEmpty());
+        assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.RETURN)),
+                created.getDerivation());
+        verifyNoInteractions(this.destinationDepartmentResolver, this.shipmentReadModelRepository);
     }
 
     @Test
-    void shouldUseSourceOriginDepartmentAsDestinationOfShipmentReturnedToSender() {
-        final ShipmentId returnedShipmentId = new ShipmentId(2L);
-        final Shipment shipment = sourceShipment(ShipmentStatus.RETURN, ShipmentType.PARENT, returnedShipmentId);
-        final TenantShipmentConfiguration configuration = permissiveConfiguration();
-        final DepartmentId sourceOriginDepartmentId = new DepartmentId(4L);
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-        when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration()).thenReturn(configuration);
-        when(this.shipmentReadModelRepository.findDeliveryDetails(shipmentId())).thenReturn(Optional.of(
-                new ShipmentDeliveryDetails(sourceOriginDepartmentId, new DepartmentId(8L), null, null, null)));
-        when(this.departmentServicePort.isActive(sourceOriginDepartmentId)).thenReturn(true);
-        when(this.trackingNumberGenerationService.generate(eq(configuration.workflowSettings()),
-                eq(configuration.trackingNumberRule()), any(ShipmentId.class), eq(sourceOriginDepartmentId)))
-                .thenReturn(new TrackingNumber("KT1-RETURN"));
-
-        this.shipmentPort.returnToSender(shipmentId());
-
-        final ShipmentCreated created = publishedEvent(ShipmentCreated.class);
-        assertEquals("KT1-RETURN", created.getSnapshot().trackingNumber().value());
-        assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.RETURN,
-                sourceOriginDepartmentId)), created.getDerivation());
-    }
-
-    @Test
-    void shouldUseSourceDestinationDepartmentAsDestinationOfRedirectedShipment() {
+    void shouldPublishSourceOfRedirectedShipmentAndLeaveItsRouteToDelivery() {
         final Shipment shipment = sourceShipment(ShipmentStatus.REDIRECT, ShipmentType.CHILD, new ShipmentId(2L));
         final TenantShipmentConfiguration configuration = permissiveConfiguration();
-        final DepartmentId sourceDestinationDepartmentId = new DepartmentId(8L);
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
         when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration()).thenReturn(configuration);
-        when(this.shipmentReadModelRepository.findDeliveryDetails(shipmentId())).thenReturn(Optional.of(
-                new ShipmentDeliveryDetails(new DepartmentId(4L), sourceDestinationDepartmentId, null, null, null)));
-        when(this.departmentServicePort.isActive(sourceDestinationDepartmentId)).thenReturn(true);
         when(this.trackingNumberGenerationService.generate(eq(configuration.workflowSettings()),
-                eq(configuration.trackingNumberRule()), any(ShipmentId.class), eq(sourceDestinationDepartmentId)))
-                .thenReturn(new TrackingNumber("WR1-REDIRECT"));
+                eq(configuration.trackingNumberRule()), any(ShipmentId.class), any()))
+                .thenReturn(new TrackingNumber("MGR-REDIRECT"));
 
         this.shipmentPort.redirectShipmentToSender(shipmentId());
 
-        assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.REDIRECT,
-                sourceDestinationDepartmentId)), publishedEvent(ShipmentCreated.class).getDerivation());
+        assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.REDIRECT)),
+                publishedEvent(ShipmentCreated.class).getDerivation());
+        verifyNoInteractions(this.destinationDepartmentResolver, this.shipmentReadModelRepository);
     }
 
     @Test
@@ -1275,80 +1162,6 @@ class ShipmentPortImplTest {
         assertEquals(ShipmentType.CHILD, shipment.getShipmentType());
         assertEquals(draftShipmentId, shipment.getShipmentRelatedId());
         assertEquals(draftShipmentId, publishedEvent(ShipmentTypeChanged.class).getSnapshot().shipmentRelatedId());
-    }
-
-    @Test
-    void shouldAssignNewDeliveringDepartmentToReturnOfDeliveredShipmentWhenOriginDepartmentWasArchived() {
-        final Shipment shipment = DataTestCreator.shipment(null, false);
-        shipment.notifyShipmentCollected();
-        shipment.markAsDelivered();
-        final String originalSenderCity = shipment.getSender().getCity();
-        final TenantShipmentConfiguration configuration = permissiveConfiguration();
-        final DepartmentId archivedOriginDepartmentId = new DepartmentId(4L);
-        final DepartmentId newDeliveringDepartmentId = new DepartmentId(9L);
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-        when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration()).thenReturn(configuration);
-        when(this.shipmentReadModelRepository.findDeliveryDetails(shipmentId())).thenReturn(Optional.of(
-                new ShipmentDeliveryDetails(archivedOriginDepartmentId, new DepartmentId(8L), null, null, null)));
-        when(this.departmentServicePort.isActive(archivedOriginDepartmentId)).thenReturn(false);
-        final ArgumentCaptor<Address> returnRecipientAddress = ArgumentCaptor.forClass(Address.class);
-        when(this.destinationDepartmentResolver.resolve(returnRecipientAddress.capture()))
-                .thenReturn(Result.success(newDeliveringDepartmentId));
-        when(this.trackingNumberGenerationService.generate(eq(configuration.workflowSettings()),
-                eq(configuration.trackingNumberRule()), any(ShipmentId.class), eq(newDeliveringDepartmentId)))
-                .thenReturn(new TrackingNumber("WR1-RETURN"));
-
-        this.shipmentPort.createReturnShipmentDraft(shipmentId());
-
-        final ShipmentCreated created = publishedEvent(ShipmentCreated.class);
-        assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.RETURN,
-                newDeliveringDepartmentId)), created.getDerivation());
-        assertEquals("WR1-RETURN", created.getSnapshot().trackingNumber().value());
-        assertEquals(originalSenderCity, returnRecipientAddress.getValue().getCity());
-    }
-
-    @Test
-    void shouldAssignNewDeliveringDepartmentToShipmentReturnedToSenderWhenOriginDepartmentWasDeleted() {
-        final ShipmentId returnedShipmentId = new ShipmentId(2L);
-        final Shipment shipment = sourceShipment(ShipmentStatus.RETURN, ShipmentType.PARENT, returnedShipmentId);
-        final TenantShipmentConfiguration configuration = permissiveConfiguration();
-        final DepartmentId deletedOriginDepartmentId = new DepartmentId(4L);
-        final DepartmentId newDeliveringDepartmentId = new DepartmentId(9L);
-        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
-        when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration()).thenReturn(configuration);
-        when(this.shipmentReadModelRepository.findDeliveryDetails(shipmentId())).thenReturn(Optional.of(
-                new ShipmentDeliveryDetails(deletedOriginDepartmentId, new DepartmentId(8L), null, null, null)));
-        when(this.departmentServicePort.isActive(deletedOriginDepartmentId)).thenReturn(false);
-        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(newDeliveringDepartmentId));
-        when(this.trackingNumberGenerationService.generate(eq(configuration.workflowSettings()),
-                eq(configuration.trackingNumberRule()), any(ShipmentId.class), eq(newDeliveringDepartmentId)))
-                .thenReturn(new TrackingNumber("WR1-RETURN"));
-
-        this.shipmentPort.returnToSender(shipmentId());
-
-        assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.RETURN,
-                newDeliveringDepartmentId)), publishedEvent(ShipmentCreated.class).getDerivation());
-    }
-
-    @Test
-    void shouldResolveDeliveringDepartmentOfLinkedReturnShipmentForDelivery() {
-        final ShipmentId returnShipmentId = new ShipmentId(2L);
-        final Shipment returnShipment = DataTestCreator.shipment(null, false);
-        final Shipment sourceShipment = DataTestCreator.shipment(returnShipmentId, false);
-        sourceShipment.notifyShipmentCollected();
-        sourceShipment.markAsDelivered();
-        sourceShipment.notifyShipmentReturned(returnShipmentId);
-        final DepartmentId archivedOriginDepartmentId = new DepartmentId(4L);
-        when(this.shipmentRepository.findById(returnShipmentId)).thenReturn(returnShipment);
-        when(this.shipmentRepository.findSourceShipment(returnShipment)).thenReturn(Optional.of(sourceShipment));
-        when(this.shipmentReadModelRepository.findDeliveryDetails(sourceShipment.getShipmentId())).thenReturn(
-                Optional.of(new ShipmentDeliveryDetails(archivedOriginDepartmentId, new DepartmentId(8L), null, null,
-                        null)));
-        when(this.departmentServicePort.isActive(archivedOriginDepartmentId)).thenReturn(false);
-        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(new DepartmentId(9L)));
-
-        assertEquals(Optional.of(new DepartmentId(9L)),
-                this.shipmentPort.resolveDerivedDestinationDepartment(returnShipmentId));
     }
 
     @Test
@@ -1650,57 +1463,40 @@ class ShipmentPortImplTest {
     }
 
     @Test
-    void shouldRejectShipmentAndKeepItsOwnIdWhenNoShipmentWasDerived() {
-        final Shipment shipment = ShipmentFixture.builder().shipmentId(new ShipmentId(1L))
-                .trackingNumber(new TrackingNumber("FTM-1")).build();
-        givenRejection(shipment);
+    void shouldReturnRejectedShipmentAndPublishShipmentReturned() {
+        final Shipment shipment = sourceShipment(ShipmentStatus.OUT_FOR_DELIVERY, ShipmentType.PARENT, null);
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
 
-        final ShipmentRejectionResult result = shipmentPort.rejectShipment(rejection(1L));
+        final ShipmentRejectionResult result = this.shipmentPort.rejectShipment(shipmentId());
 
-        assertEquals(new ShipmentRejectionResult(new ShipmentId(1L), new ShipmentId(1L), new TrackingNumber("FTM-1")),
-                result);
+        assertEquals(ShipmentStatus.RETURN, shipment.getShipmentStatus());
+        assertEquals(shipment.getShipmentRelatedId(), result.newShipmentId());
+        assertEquals(shipmentId(), result.shipmentId());
+        verify(this.shipmentRepository).createOrUpdate(shipment);
+        assertEquals(shipment.getShipmentRelatedId(),
+                publishedEvent(ShipmentReturned.class).getSnapshot().shipmentRelatedId());
     }
 
     @Test
-    void shouldRejectShipmentAndReturnDerivedShipmentWithItsTrackingNumber() {
-        final Shipment shipment = ShipmentFixture.builder().shipmentId(new ShipmentId(1L))
-                .shipmentRelatedId(new ShipmentId(99L)).build();
-        givenRejection(shipment);
-        when(this.shipmentRepository.findTrackingNumbers(List.of(new ShipmentId(99L))))
-                .thenReturn(Map.of(new ShipmentId(99L), new TrackingNumber("FTM-REDIRECT-99")));
+    void shouldReturnTrackingNumberOfReturnShipmentAfterRejection() {
+        final Shipment shipment = sourceShipment(ShipmentStatus.OUT_FOR_DELIVERY, ShipmentType.PARENT, null);
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+        when(this.shipmentRepository.findTrackingNumbers(any())).thenAnswer(invocation ->
+                Map.of(shipment.getShipmentRelatedId(), new TrackingNumber("FTM-RETURN-99")));
 
-        final ShipmentRejectionResult result = shipmentPort.rejectShipment(rejection(1L));
+        final ShipmentRejectionResult result = this.shipmentPort.rejectShipment(shipmentId());
 
-        assertEquals(new ShipmentId(99L), result.newShipmentId());
-        assertEquals(new TrackingNumber("FTM-REDIRECT-99"), result.newTrackingNumber());
+        assertEquals(new TrackingNumber("FTM-RETURN-99"), result.newTrackingNumber());
     }
 
     @Test
-    void shouldRejectShipmentWithoutTrackingNumberWhenDerivedShipmentIsNotStoredYet() {
-        final Shipment shipment = ShipmentFixture.builder().shipmentId(new ShipmentId(1L))
-                .shipmentRelatedId(new ShipmentId(98L)).build();
-        givenRejection(shipment);
-        when(this.shipmentRepository.findTrackingNumbers(List.of(new ShipmentId(98L)))).thenReturn(Map.of());
+    void shouldNotRejectDeliveredShipment() {
+        final Shipment shipment = sourceShipment(ShipmentStatus.DELIVERY, ShipmentType.PARENT, null);
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
 
-        final ShipmentRejectionResult result = shipmentPort.rejectShipment(rejection(1L));
+        assertThrows(ShipmentModificationException.class, () -> this.shipmentPort.rejectShipment(shipmentId()));
 
-        assertEquals(new ShipmentId(98L), result.newShipmentId());
-        assertNull(result.newTrackingNumber());
-    }
-
-    private void givenRejection(final Shipment shipment) {
-        final com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrategy strategy =
-                mock(com.warehouse.shipment.application.service.delivery.ShipmentDeliveryStrategy.class);
-        when(this.shipmentRepository.findById(shipment.getShipmentId())).thenReturn(shipment);
-        when(this.shipmentDeliveryStrategyResolver.resolve(com.warehouse.commonassets.enumeration.DeliveryStatus.REJECTED))
-                .thenReturn(strategy);
-        when(strategy.process(shipment)).thenReturn(Optional.empty());
-    }
-
-    private static com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand rejection(
-            final long shipmentId) {
-        return new com.warehouse.shipment.application.port.primary.command.ShipmentDeliveryCommand(
-                new ShipmentId(shipmentId), DeliveryMethod.COURIER, null,
-                com.warehouse.commonassets.enumeration.DeliveryStatus.REJECTED);
+        verify(this.shipmentRepository, never()).createOrUpdate(any());
+        verify(this.domainEventPublisher, never()).publish(any());
     }
 }

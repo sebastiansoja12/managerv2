@@ -2,7 +2,6 @@ package com.warehouse.shipment;
 
 import com.warehouse.shipment.application.listener.ShipmentDomainEventListener;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
-import com.warehouse.shipment.domain.event.ShipmentLocked;
 import com.warehouse.shipment.domain.event.ShipmentRedirected;
 import com.warehouse.shipment.domain.event.ShipmentReturned;
 import com.warehouse.shipment.domain.model.Shipment;
@@ -36,15 +35,6 @@ class ShipmentDomainEventListenerTest {
         this.listener.handle(new ShipmentReturned(shipment.snapshot(), Instant.now()));
 
         verify(this.shipmentPort).returnToSender(shipment.getShipmentId());
-    }
-
-    @Test
-    void shouldLockShipmentAfterLockedEvent() {
-        final Shipment shipment = DataTestCreator.shipment();
-
-        this.listener.handle(new ShipmentLocked(shipment.snapshot(), Instant.now()));
-
-        verify(this.shipmentPort).lockShipment(shipment.getShipmentId());
     }
 
     @Test

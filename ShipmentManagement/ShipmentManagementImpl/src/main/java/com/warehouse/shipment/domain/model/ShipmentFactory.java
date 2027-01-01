@@ -59,21 +59,6 @@ public class ShipmentFactory {
                 paymentRequired ? pricedShipment.quoteId() : null, billingCustomerId, false, null);
     }
 
-    public Shipment createSplitParent(final Shipment childShipment,
-                                      final ShipmentId parentShipmentId,
-                                      final TrackingNumber trackingNumber,
-                                      final ShipmentStatus initialStatus) {
-        ensureNewShipmentData(parentShipmentId, childShipment.getSender(), childShipment.getRecipient(),
-                trackingNumber, initialStatus);
-        final LocalDateTime now = LocalDateTime.now();
-        return new Shipment(parentShipmentId, childShipment.getSender(), childShipment.getRecipient(), initialStatus,
-                ShipmentType.CHILD, childShipment.getShipmentId(), childShipment.getPrice(), now, now, false,
-                Boolean.TRUE.equals(childShipment.getSignatureRequired()), childShipment.getShipmentPriority(),
-                trackingNumber, ExternalId.randomUUID(), null, null, null, null, null, null, null, null,
-                ShipmentServiceLevel.STANDARD, null, ShipmentSource.WEB, PaymentState.NOT_REQUIRED, null, null,
-                false, null);
-    }
-
     private void ensureNewShipmentData(final ShipmentId shipmentId,
                                        final Party sender,
                                        final Party recipient,

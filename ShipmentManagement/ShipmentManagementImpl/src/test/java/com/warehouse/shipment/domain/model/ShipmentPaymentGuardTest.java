@@ -2,7 +2,6 @@ package com.warehouse.shipment.domain.model;
 
 import com.warehouse.commonassets.enumeration.CancellationReason;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
-import com.warehouse.commonassets.enumeration.ShipmentType;
 import com.warehouse.commonassets.identificator.ExternalId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
@@ -205,33 +204,12 @@ class ShipmentPaymentGuardTest {
         assertThat(derived.getBillingCustomerId()).isNull();
     }
 
-    @Test
-    void shouldRejectSplitOfUnpaidShipment() {
-        final Shipment shipment = ShipmentFixture.unpaidCreated();
-
-        assertThatThrownBy(() -> shipment.changeToChildShipment(new ShipmentId(2L)))
-                .isInstanceOf(ShipmentModificationException.class)
-                .hasMessage(UNPAID_MESSAGE);
-        assertThat(shipment.getShipmentType()).isEqualTo(ShipmentType.PARENT);
-        assertThat(shipment.getShipmentStatus()).isEqualTo(ShipmentStatus.CREATED);
-        assertThat(shipment.getShipmentRelatedId()).isNull();
-    }
-
-    @Test
-    void shouldAllowSplitOfPaidShipment() {
-        final Shipment shipment = ShipmentFixture.unpaidCreated();
-        shipment.markAsPaid();
-
-        shipment.changeToChildShipment(new ShipmentId(2L));
-
-        assertThat(shipment.getShipmentType()).isEqualTo(ShipmentType.CHILD);
-        assertThat(shipment.getShipmentRelatedId()).isEqualTo(new ShipmentId(2L));
-    }
-
     static Stream<Arguments> redirects() {
         return Stream.of(
                 Arguments.of("notifyRelatedShipmentRedirected", (Consumer<Shipment>) shipment ->
                         shipment.notifyRelatedShipmentRedirected(new ShipmentId(2L))),
+                Arguments.of("returnAfterRejection", (Consumer<Shipment>) shipment ->
+                        shipment.returnAfterRejection(new ShipmentId(2L))),
                 Arguments.of("redirectToSender", (Consumer<Shipment>) shipment ->
                         shipment.redirectToSender(new TrackingNumber("MGR-2"), ExternalId.randomUUID(),
                                 ShipmentWorkflowSettings.defaults())));

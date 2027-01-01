@@ -121,13 +121,12 @@ class ShipmentIntegrationEventTranslatorTest {
     @Test
     void shouldPublishCreatedIntegrationEventWithoutDeliveryDataForDerivedShipment() {
         this.bridge.onDomainEvent(new ShipmentCreated(this.shipment.snapshot(),
-                new ShipmentDerivation(new ShipmentId(7L), ShipmentDerivationType.RETURN, new DepartmentId(9L)),
+                new ShipmentDerivation(new ShipmentId(7L), ShipmentDerivationType.RETURN),
                 Instant.now()));
 
         assertPublished(ShipmentCreatedIntegrationEvent.class);
         final ShipmentCreatedIntegrationEvent event = (ShipmentCreatedIntegrationEvent) this.published.getFirst();
         assertNull(event.delivery());
-        assertEquals(new DepartmentId(9L), event.derivedDestinationDepartmentId());
     }
 
     @Test
@@ -143,19 +142,6 @@ class ShipmentIntegrationEventTranslatorTest {
         this.bridge.onDomainEvent(new ShipmentReturned(this.shipment.snapshot(), Instant.now()));
 
         assertPublished(ShipmentStatusChangedIntegrationEvent.class);
-    }
-
-    @Test
-    void shouldPublishStatusChangedWhenTypeChangeRedirectsShipment() {
-        final ShipmentSnapshot previousSnapshot = this.shipment.snapshot();
-        this.shipment.changeToChildShipment(new ShipmentId(987654L));
-
-        this.bridge.onDomainEvent(
-                new ShipmentTypeChanged(previousSnapshot, this.shipment.snapshot(), Instant.now()));
-
-        assertPublished(ShipmentStatusChangedIntegrationEvent.class);
-        assertEquals(ShipmentStatus.REDIRECT,
-                ((ShipmentStatusChangedIntegrationEvent) this.published.getFirst()).payload().shipmentStatus());
     }
 
     @Test

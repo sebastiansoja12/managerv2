@@ -46,7 +46,6 @@ import com.warehouse.shipment.application.port.primary.ShipmentPortImpl;
 import com.warehouse.shipment.application.port.primary.ShipmentReadModelSyncPort;
 import com.warehouse.shipment.application.port.secondary.*;
 import com.warehouse.shipment.application.service.*;
-import com.warehouse.shipment.application.service.delivery.*;
 import com.warehouse.shipment.domain.service.*;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
@@ -74,7 +73,6 @@ import com.warehouse.tools.routelog.RouteTrackerLogProperties;
 import com.warehouse.geocoding.api.PostalCodeService;
 
 import java.time.Clock;
-import java.util.List;
 import com.warehouse.geocoding.api.GeocodingCoordinatesService;
 import com.warehouse.organisationstructure.deliveryarea.api.DeliveryAreaApiService;
 import com.warehouse.shipment.infrastructure.adapter.secondary.DepartmentCapacityServiceAdapter;
@@ -155,7 +153,6 @@ public class ShipmentConfiguration {
 									 final ShipmentResultFactory shipmentResultFactory,
 									 final TrackingNumberGenerationService trackingNumberGenerationService,
                                      final ShipmentConfigurationPort shipmentConfigurationServicePort,
-                                     final ShipmentDeliveryStrategyResolver shipmentDeliveryStrategyResolver,
                                      final DomainEventPublisher domainEventPublisher,
                                      final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService,
                                      final PostalCodeServicePort postalCodeServicePort,
@@ -173,7 +170,6 @@ public class ShipmentConfiguration {
 				shipmentResultFactory,
 				trackingNumberGenerationService,
 				shipmentConfigurationServicePort,
-                shipmentDeliveryStrategyResolver,
                 domainEventPublisher, shipmentDepartmentResolutionService, addressValidationService,
                 shipmentCountryService, shipmentTenantServicePort,
                 new ShipmentCreationValidationService(shipmentCountryService, addressValidationService,
@@ -211,11 +207,9 @@ public class ShipmentConfiguration {
     public ShipmentDepartmentResolutionService shipmentDepartmentResolutionService(
             final PickupPointServicePort pickupPointServicePort,
             final TenantContextProvider tenantContextProvider,
-            final DestinationDepartmentResolver shipmentDestinationDepartmentResolver,
-            final ShipmentReadModelRepository shipmentReadModelRepository,
-            final DepartmentServicePort departmentServicePort) {
+            final DestinationDepartmentResolver shipmentDestinationDepartmentResolver) {
         return new ShipmentDepartmentResolutionService(pickupPointServicePort, tenantContextProvider,
-                shipmentDestinationDepartmentResolver, shipmentReadModelRepository, departmentServicePort);
+                shipmentDestinationDepartmentResolver);
     }
 
     @Bean
@@ -255,37 +249,6 @@ public class ShipmentConfiguration {
     @Bean
     public PickupPointServicePort pickupPointServicePort(final PickupPointApiService pickupPointApiService) {
         return new PickupPointServiceAdapter(pickupPointApiService);
-    }
-
-    @Bean
-    public ShipmentDeliveryStrategy shipmentDeliveredStrategy() {
-        return new ShipmentDeliveredStrategy();
-    }
-
-    @Bean
-    public ShipmentDeliveryStrategy shipmentReturnedStrategy() {
-        return new ShipmentReturnedStrategy();
-    }
-
-    @Bean
-    public ShipmentDeliveryStrategy shipmentRedirectedStrategy() {
-        return new ShipmentRedirectedStrategy();
-    }
-
-    @Bean
-    public ShipmentDeliveryStrategy shipmentSentStrategy() {
-        return new ShipmentSentStrategy();
-    }
-
-    @Bean
-    public ShipmentDeliveryStrategy shipmentUnchangedStrategy() {
-        return new ShipmentUnchangedStrategy();
-    }
-
-    @Bean
-    public ShipmentDeliveryStrategyResolver shipmentDeliveryStrategyResolver(
-            final List<ShipmentDeliveryStrategy> strategies) {
-        return new ShipmentDeliveryStrategyResolver(strategies);
     }
 
 	@Bean

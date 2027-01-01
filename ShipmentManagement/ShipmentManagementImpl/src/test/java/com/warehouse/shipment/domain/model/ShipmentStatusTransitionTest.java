@@ -44,7 +44,9 @@ class ShipmentStatusTransitionTest {
                 new Operation("deliver return shipment", Shipment::markReturnShipmentAsDelivered, DELIVERY,
                         with(IN_TRANSIT, REDIRECT, PLANNED, CREATED, PREPARED)),
                 new Operation("redirect", shipment -> shipment.notifyRelatedShipmentRedirected(RELATED_SHIPMENT_ID),
-                        REDIRECT, IN_TRANSIT));
+                        REDIRECT, IN_TRANSIT),
+                new Operation("return after rejection", shipment -> shipment.returnAfterRejection(RELATED_SHIPMENT_ID),
+                        RETURN, IN_TRANSIT));
     }
 
     static Stream<Arguments> allowedTransitions() {

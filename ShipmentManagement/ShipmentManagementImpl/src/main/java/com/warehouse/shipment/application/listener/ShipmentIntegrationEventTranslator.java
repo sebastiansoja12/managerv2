@@ -32,8 +32,6 @@ import com.warehouse.shipment.domain.event.ShipmentDestinationChanged;
 import com.warehouse.shipment.domain.event.ShipmentExceptionReported;
 import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
 import com.warehouse.shipment.domain.event.ShipmentStatusChanged;
-import com.warehouse.shipment.domain.event.ShipmentTypeChanged;
-import com.warehouse.shipment.domain.vo.ShipmentDerivation;
 import com.warehouse.shipment.domain.vo.ShipmentSnapshot;
 
 @Component
@@ -57,8 +55,7 @@ public class ShipmentIntegrationEventTranslator {
     @IntegrationEventTranslation
     public ShipmentCreatedIntegrationEvent translate(final ShipmentCreated event) {
         return new ShipmentCreatedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
-                event.getDeliveryPlan().map(shipmentEventDataMapper::map).orElse(null),
-                event.getDerivation().map(ShipmentDerivation::destinationDepartmentId).orElse(null));
+                event.getDeliveryPlan().map(shipmentEventDataMapper::map).orElse(null));
     }
 
     @IntegrationEventTranslation
@@ -70,15 +67,6 @@ public class ShipmentIntegrationEventTranslator {
     public ShipmentExceptionReportedIntegrationEvent translate(final ShipmentExceptionReported event) {
         return new ShipmentExceptionReportedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
                 event.getExceptionType());
-    }
-
-    @IntegrationEventTranslation
-    public List<IntegrationEvent> translate(final ShipmentTypeChanged event) {
-        return event.getPreviousSnapshot()
-                .filter(previousSnapshot -> previousSnapshot.shipmentStatus() != event.getSnapshot().shipmentStatus())
-                .<List<IntegrationEvent>>map(previousSnapshot -> List.of(
-                        new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()))))
-                .orElseGet(List::of);
     }
 
     @IntegrationEventTranslation
