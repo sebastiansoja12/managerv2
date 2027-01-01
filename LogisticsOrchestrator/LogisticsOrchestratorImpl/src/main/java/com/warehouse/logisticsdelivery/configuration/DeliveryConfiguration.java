@@ -81,12 +81,17 @@ public class DeliveryConfiguration {
     }
 
     @Bean
-    public CourierWorkPort courierWorkPort(final DeliveryReadModelRepository deliveryReadModelRepository,
-                                           final DeliveryFinder deliveryFinder,
-                                           final DeliveryChangeService deliveryChangeService) {
-        return new CourierWorkPortImpl(deliveryReadModelRepository,
+    public CourierWorkServicePort courierWorkServicePort(final DeliveryReadModelRepository deliveryReadModelRepository,
+                                                         final DeliveryFinder deliveryFinder,
+                                                         final DeliveryChangeService deliveryChangeService) {
+        return new OldCourierWorkServiceAdapter(deliveryReadModelRepository,
                 new CourierWorkCalculator(deliveryReadModelRepository),
-                new CourierWorkReassigner(deliveryFinder, deliveryChangeService), Clock.systemDefaultZone());
+                new CourierWorkReassigner(deliveryFinder, deliveryChangeService));
+    }
+
+    @Bean
+    public CourierWorkPort courierWorkPort(final CourierWorkServicePort courierWorkServicePort) {
+        return new CourierWorkPortImpl(courierWorkServicePort, Clock.systemDefaultZone());
     }
 
     @Bean
@@ -201,19 +206,26 @@ public class DeliveryConfiguration {
     }
 
     @Bean
-    public DepartmentLoadCalculator departmentLoadCalculator(
+    public DepartmentWorkloadServicePort departmentWorkloadServicePort(
             final DeliveryRepository deliveryRepository,
+            final DomainEventPublisher domainEventPublisher) {
+        return new OldDepartmentWorkloadServiceAdapter(deliveryRepository,
+                new DepartmentDeliveryTransferrer(deliveryRepository, domainEventPublisher));
+    }
+
+    @Bean
+    public DepartmentLoadCalculator departmentLoadCalculator(
+            final DepartmentWorkloadServicePort departmentWorkloadServicePort,
             final DepartmentCapacityServicePort departmentCapacityServicePort) {
-        return new DepartmentLoadCalculator(deliveryRepository, departmentCapacityServicePort,
+        return new DepartmentLoadCalculator(departmentWorkloadServicePort, departmentCapacityServicePort,
                 new DepartmentCapacityBalancer(), Clock.systemDefaultZone());
     }
 
     @Bean
-    public DepartmentWorkloadPort departmentWorkloadPort(final DeliveryRepository deliveryRepository,
-                                                         final DomainEventPublisher domainEventPublisher,
-                                                         final DepartmentLoadCalculator departmentLoadCalculator) {
-        return new DepartmentWorkloadPortImpl(deliveryRepository, domainEventPublisher,
-                departmentLoadCalculator);
+    public DepartmentWorkloadPort departmentWorkloadPort(
+            final DepartmentWorkloadServicePort departmentWorkloadServicePort,
+            final DepartmentLoadCalculator departmentLoadCalculator) {
+        return new DepartmentWorkloadPortImpl(departmentWorkloadServicePort, departmentLoadCalculator);
     }
 
     @Bean

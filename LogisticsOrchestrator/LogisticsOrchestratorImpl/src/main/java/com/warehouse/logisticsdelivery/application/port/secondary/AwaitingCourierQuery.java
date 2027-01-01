@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.application.port.secondary;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.commonassets.enumeration.delivery.CourierAssignmentDateField;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryAssignmentCursor;
 import com.warehouse.logisticsdelivery.domain.vo.DeliveryTimeRange;
 

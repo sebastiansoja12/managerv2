@@ -10,6 +10,7 @@ import com.warehouse.logisticsdelivery.application.port.primary.DepartmentAssign
 import com.warehouse.logisticsdelivery.application.port.primary.DepartmentAssignmentPortImpl;
 import com.warehouse.logisticsdelivery.application.port.secondary.AssignmentRunExecutionServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.AssignmentRunMetrics;
+import com.warehouse.logisticsdelivery.application.port.secondary.AwaitingDeliveryServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.CourierServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.logisticsdelivery.application.port.secondary.DepartmentAssignmentConfigServicePort;
@@ -18,6 +19,7 @@ import com.warehouse.logisticsdelivery.application.port.secondary.ShipmentServic
 import com.warehouse.logisticsdelivery.application.service.AssignmentBatchAssigner;
 import com.warehouse.logisticsdelivery.application.service.AssignmentOrchestrator;
 import com.warehouse.logisticsdelivery.application.service.AssignmentRunProcessor;
+import com.warehouse.logisticsdelivery.application.service.AwaitingDeliveryAssigner;
 import com.warehouse.logisticsdelivery.application.service.CourierRosterLoader;
 import com.warehouse.logisticsdelivery.domain.service.AssignmentWindowCalculator;
 import com.warehouse.logisticsdelivery.domain.service.DepartmentAssignmentRunFactory;
@@ -31,6 +33,7 @@ import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.CourierS
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.DepartmentAssignmentConfigServiceAdapter;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.DepartmentAssignmentRunRepositoryImpl;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.MicrometerAssignmentRunMetrics;
+import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.OldAwaitingDeliveryServiceAdapter;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.entity.DepartmentAssignmentRunEntity;
 import com.warehouse.logisticsdelivery.infrastructure.adapter.secondary.mapper.DepartmentAssignmentRunEntityMapper;
 import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
@@ -99,12 +102,19 @@ public class DepartmentAssignmentConfiguration {
     }
 
     @Bean
+    public AwaitingDeliveryServicePort awaitingDeliveryServicePort(final DeliveryRepository deliveryRepository,
+                                                                   final DomainEventPublisher domainEventPublisher) {
+        return new OldAwaitingDeliveryServiceAdapter(deliveryRepository, new AwaitingDeliveryAssigner(
+                deliveryRepository, domainEventPublisher, Clock.systemDefaultZone()));
+    }
+
+    @Bean
     public CourierRosterLoader courierRosterLoader(final CourierServicePort courierServicePort,
-                                                   final DeliveryRepository deliveryRepository,
+                                                   final AwaitingDeliveryServicePort awaitingDeliveryServicePort,
                                                    final PlatformTransactionManager transactionManager) {
         final TransactionTemplate readOnly = new TransactionTemplate(transactionManager);
         readOnly.setReadOnly(true);
-        return new CourierRosterLoader(courierServicePort, deliveryRepository, readOnly);
+        return new CourierRosterLoader(courierServicePort, awaitingDeliveryServicePort, readOnly);
     }
 
     @Bean("courierAssignmentTaskExecutor")
@@ -141,7 +151,7 @@ public class DepartmentAssignmentConfiguration {
     public DepartmentAssignmentPort departmentAssignmentPort(
             final DepartmentAssignmentConfigServicePort departmentAssignmentConfigServicePort,
             final DepartmentAssignmentRunRepository departmentAssignmentRunRepository,
-            final DeliveryRepository deliveryRepository,
+            final AwaitingDeliveryServicePort awaitingDeliveryServicePort,
             @Qualifier("logisticsDelivery.shipmentServicePort") final ShipmentServicePort shipmentServicePort,
             final CourierRosterLoader courierRosterLoader,
             final DomainEventPublisher domainEventPublisher,
@@ -162,9 +172,9 @@ public class DepartmentAssignmentConfiguration {
                 departmentAssignmentRunRepository, new DepartmentAssignmentRunFactory(clock),
                 new AssignmentWindowCalculator(), domainEventPublisher, transactionTemplate, clock);
         final AssignmentRunProcessor processor = new AssignmentRunProcessor(departmentAssignmentRunRepository,
-                deliveryRepository, courierRosterLoader, new AssignmentBatchAssigner(deliveryRepository,
-                shipmentServicePort, domainEventPublisher, clock), assignmentRunMetrics, transactionTemplate, clock,
-                workerId(), lease, maxRetries, infoLogEvery);
+                awaitingDeliveryServicePort, courierRosterLoader, new AssignmentBatchAssigner(
+                awaitingDeliveryServicePort, shipmentServicePort, clock), assignmentRunMetrics, transactionTemplate,
+                clock, workerId(), lease, maxRetries, infoLogEvery);
         return new DepartmentAssignmentPortImpl(orchestrator, processor, departmentAssignmentRunRepository,
                 assignmentRunExecutionServicePort, assignmentRunMetrics, transactionTemplate, clock, pendingDelay,
                 retention, recoveryLimit);

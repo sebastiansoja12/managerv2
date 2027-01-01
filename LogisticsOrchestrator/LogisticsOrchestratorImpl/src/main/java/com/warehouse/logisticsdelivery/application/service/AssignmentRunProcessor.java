@@ -4,7 +4,7 @@ import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
 import com.warehouse.logisticsdelivery.application.port.primary.result.AssignmentBatch;
 import com.warehouse.logisticsdelivery.application.port.secondary.AssignmentRunMetrics;
 import com.warehouse.logisticsdelivery.application.port.secondary.AwaitingCourierQuery;
-import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
+import com.warehouse.logisticsdelivery.application.port.secondary.AwaitingDeliveryServicePort;
 import com.warehouse.logisticsdelivery.application.port.secondary.DepartmentAssignmentRunRepository;
 import com.warehouse.logisticsdelivery.domain.model.CourierRoster;
 import com.warehouse.logisticsdelivery.domain.model.DepartmentAssignmentRun;
@@ -26,7 +26,7 @@ public class AssignmentRunProcessor {
 
     private final DepartmentAssignmentRunRepository runRepository;
 
-    private final DeliveryRepository deliveryRepository;
+    private final AwaitingDeliveryServicePort awaitingDeliveryServicePort;
 
     private final CourierRosterLoader courierRosterLoader;
 
@@ -47,7 +47,7 @@ public class AssignmentRunProcessor {
     private final int infoLogEveryBatches;
 
     public AssignmentRunProcessor(final DepartmentAssignmentRunRepository runRepository,
-                                  final DeliveryRepository deliveryRepository,
+                                  final AwaitingDeliveryServicePort awaitingDeliveryServicePort,
                                   final CourierRosterLoader courierRosterLoader,
                                   final AssignmentBatchAssigner batchAssigner,
                                   final AssignmentRunMetrics metrics,
@@ -58,7 +58,7 @@ public class AssignmentRunProcessor {
                                   final int maxRetries,
                                   final int infoLogEveryBatches) {
         this.runRepository = runRepository;
-        this.deliveryRepository = deliveryRepository;
+        this.awaitingDeliveryServicePort = awaitingDeliveryServicePort;
         this.courierRosterLoader = courierRosterLoader;
         this.batchAssigner = batchAssigner;
         this.metrics = metrics;
@@ -100,7 +100,8 @@ public class AssignmentRunProcessor {
                 final CourierRoster batchRoster = roster;
                 batch = Objects.requireNonNull(this.transactionOperations.execute(status -> {
                     final AssignmentBatch processed = this.batchAssigner.assign(
-                            this.deliveryRepository.findAwaitingCourier(new AwaitingCourierQuery(run.getDepartmentId(),
+                            this.awaitingDeliveryServicePort.findAwaitingCourier(new AwaitingCourierQuery(
+                                    run.getDepartmentId(),
                                     run.getDateField(), range, run.getCursor(), run.getBatchSize())),
                             run.getCursor(), run.getBatchSize(), batchRoster);
                     final Instant now = this.clock.instant();

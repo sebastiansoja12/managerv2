@@ -1,65 +1,36 @@
 package com.warehouse.logisticsdelivery.application.port.primary;
 
-import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.logisticsdelivery.application.port.secondary.DeliveryRepository;
+import com.warehouse.logisticsdelivery.application.port.secondary.DepartmentWorkloadServicePort;
 import com.warehouse.logisticsdelivery.application.service.DepartmentLoadCalculator;
-import com.warehouse.logisticsdelivery.domain.event.DeliveryModified;
-import com.warehouse.logisticsdelivery.domain.exception.DeliveryModificationException;
-import com.warehouse.logisticsdelivery.domain.model.Delivery;
 import com.warehouse.logisticsdelivery.domain.vo.DepartmentLoad;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.List;
-import java.util.Objects;
 
 public class DepartmentWorkloadPortImpl implements DepartmentWorkloadPort {
 
-    private static final Logger log = LoggerFactory.getLogger(DepartmentWorkloadPortImpl.class);
-
-    private final DeliveryRepository deliveryRepository;
-
-    private final DomainEventPublisher domainEventPublisher;
+    private final DepartmentWorkloadServicePort departmentWorkloadServicePort;
 
     private final DepartmentLoadCalculator departmentLoadCalculator;
 
-    public DepartmentWorkloadPortImpl(final DeliveryRepository deliveryRepository,
-                                      final DomainEventPublisher domainEventPublisher,
+    public DepartmentWorkloadPortImpl(final DepartmentWorkloadServicePort departmentWorkloadServicePort,
                                       final DepartmentLoadCalculator departmentLoadCalculator) {
-        this.deliveryRepository = deliveryRepository;
-        this.domainEventPublisher = domainEventPublisher;
+        this.departmentWorkloadServicePort = departmentWorkloadServicePort;
         this.departmentLoadCalculator = departmentLoadCalculator;
     }
 
     @Override
     @Transactional(readOnly = true)
     public long countActiveDeliveries(final DepartmentId departmentId) {
-        return this.deliveryRepository.countActiveByDepartment(departmentId);
+        return this.departmentWorkloadServicePort.countActiveDeliveries(departmentId);
     }
 
     @Override
     @Transactional
     public void transferActiveDeliveries(final DepartmentId sourceDepartmentId,
                                          final DepartmentId targetDepartmentId) {
-        for (final Delivery delivery : this.deliveryRepository.findActiveByDepartment(sourceDepartmentId)) {
-            final DepartmentId originDepartmentId = Objects.equals(delivery.getOriginDepartmentId(),
-                    sourceDepartmentId) ? targetDepartmentId : delivery.getOriginDepartmentId();
-            final DepartmentId destinationDepartmentId = Objects.equals(delivery.getDestinationDepartmentId(),
-                    sourceDepartmentId) ? targetDepartmentId : delivery.getDestinationDepartmentId();
-            try {
-                delivery.changeRoute(originDepartmentId, destinationDepartmentId, delivery.getPickupMethod(),
-                        delivery.getPickupPointId(), delivery.getDeliveryPickupPointId());
-                this.deliveryRepository.createOrUpdate(delivery);
-                this.domainEventPublisher.publish(new DeliveryModified(delivery.snapshot(), Instant.now()));
-            } catch (final DeliveryModificationException exception) {
-                log.warn("Delivery {} was not transferred from department {} to {}: {}",
-                        delivery.getDeliveryId().getId(), sourceDepartmentId.getValue(),
-                        targetDepartmentId.getValue(), exception.getMessage());
-            }
-        }
+        this.departmentWorkloadServicePort.transferActiveDeliveries(sourceDepartmentId, targetDepartmentId);
     }
 
     @Override

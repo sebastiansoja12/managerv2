@@ -8,7 +8,7 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.VehicleId;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierAssignmentDateField;
+import com.warehouse.commonassets.enumeration.delivery.CourierAssignmentDateField;
 import com.warehouse.logisticsdelivery.domain.enumeration.AssignmentWindowType;
 import com.warehouse.logisticsdelivery.domain.enumeration.DepartmentAssignmentRunStatus;
 import com.warehouse.logisticsdelivery.domain.enumeration.DeliveryLifecycleStatus;

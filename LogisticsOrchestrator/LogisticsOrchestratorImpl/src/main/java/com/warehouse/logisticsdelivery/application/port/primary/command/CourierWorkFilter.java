@@ -1,7 +1,7 @@
 package com.warehouse.logisticsdelivery.application.port.primary.command;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.logisticsdelivery.domain.enumeration.CourierWorkState;
+import com.warehouse.commonassets.enumeration.delivery.CourierWorkState;
 
 import java.time.LocalDate;
 import java.util.Objects;
