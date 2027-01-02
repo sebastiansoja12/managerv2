@@ -201,6 +201,16 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional
+    public void notifyAttemptFailed(final DeliveryTarget target, final DeliveryAttemptResult result,
+                                    final String comment, final DeliveryStepContext context,
+                                    final Instant requestedAt) {
+        this.deliveryChangeService.change(this.deliveryFinder.getLatest(target),
+                delivery -> delivery.notifyAttemptFailed(result, comment, context, requestedAt),
+                DeliveryAttemptRecorded::new);
+    }
+
+    @Override
+    @Transactional
     public void notifyDelivered(final DeliveryTarget target, final SignatureId signatureId,
                                 final HandoverReceipt handoverReceipt, final DeliveryStepContext context,
                                 final Instant requestedAt) {

@@ -69,6 +69,9 @@ public interface DeliveryPort {
 
     void notifySentOut(final DeliveryTarget target, final DeliveryStepContext context, final Instant requestedAt);
 
+    void notifyAttemptFailed(final DeliveryTarget target, final DeliveryAttemptResult result, final String comment,
+                             final DeliveryStepContext context, final Instant requestedAt);
+
     void notifyDelivered(final DeliveryTarget target, final SignatureId signatureId,
                          final HandoverReceipt handoverReceipt, final DeliveryStepContext context,
                          final Instant requestedAt);

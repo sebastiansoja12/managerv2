@@ -207,7 +207,7 @@ class DeliveryRepositoryIntegrationTest {
         deliveryRelationService = new DeliveryRelationService(new DeliveryRelationRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryRelationEntityMapper()));
         final DeliveryFinder deliveryFinder = new DeliveryFinder(deliveryRepository);
-        historyPort = new DeliveryHistoryPortImpl(deliveryFinder, new DeliveryHistoryRepositoryImpl(
+        historyPort = new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryHistoryEntityMapper()));
         final DeliveryReadModelRepository readModelRepository = new DeliveryReadModelRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryReadModelMapper());

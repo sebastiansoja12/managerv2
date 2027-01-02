@@ -83,7 +83,7 @@ class DeliveryReadControllerTest {
                             new DeliveryRelationService(relationRepository)),
                     new DeliveryReadModelPortImpl(deliveryRepository, readModelRepository, domainEventPublisher,
                             Clock.systemUTC()),
-                    new DeliveryHistoryPortImpl(deliveryFinder, historyRepository),
+                    new DeliveryHistoryPortImpl(historyRepository),
                     new DeliverySignaturePortImpl(deliveryFinder, signatureRepository),
                     new DeliveryApiRequestMapper(), new DeliveryApiResponseMapper()))
             .setControllerAdvice(new ExceptionHandler())
@@ -101,7 +101,7 @@ class DeliveryReadControllerTest {
                 DeliveryMethod.DEPARTMENT, 3, CREATED_AT, null, new SupplierId(Long.MAX_VALUE),
                 DeliveryStepStatus.ATTEMPT_FAILED, DeliveryAttemptResult.REJECTED)), 1, 10, true));
 
-        mockMvc.perform(get("/v2/deliveries/query").param("page", "1").param("size", "10"))
+        mockMvc.perform(get("/deliveries/query").param("page", "1").param("size", "10"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.page").value(1))
                 .andExpect(jsonPath("$.size").value(10))
@@ -121,7 +121,7 @@ class DeliveryReadControllerTest {
 
     @Test
     void shouldPassAllFiltersToSearch() throws Exception {
-        mockMvc.perform(get("/v2/deliveries/query?page=2&size=50&text= pal &statuses=CREATED,IN_PROGRESS&hideCanceled=true"
+        mockMvc.perform(get("/deliveries/query?page=2&size=50&text= pal &statuses=CREATED,IN_PROGRESS&hideCanceled=true"
                         + "&hideClosed=true&lastStepStatuses=ACCEPTED&attemptResults=REJECTED&targetType=PALLET"
                         + "&method=LOCKER&departmentId=1&currentDepartmentId=2&missingDestination=true"
                         + "&createdFrom=2026-12-01&createdTo=2026-12-31&sort=TARGET&direction=ASC"))
@@ -137,7 +137,7 @@ class DeliveryReadControllerTest {
 
     @Test
     void shouldSearchNewestDeliveriesWhenNothingIsGiven() throws Exception {
-        mockMvc.perform(get("/v2/deliveries/query")).andExpect(status().isOk());
+        mockMvc.perform(get("/deliveries/query")).andExpect(status().isOk());
 
         assertThat(searched()).isEqualTo(new SearchDeliveriesCommand(0, 25, DeliveryReadFilter.none(),
                 DeliveryReadSort.newestFirst()));
@@ -147,7 +147,7 @@ class DeliveryReadControllerTest {
     @ValueSource(strings = {"page=-1", "page=1000001", "size=0", "size=101", "statuses=MODIFIED", "sort=TYPE",
             "createdFrom=yesterday", "createdFrom=2026-12-31&createdTo=2026-12-01", "departmentId=KT1"})
     void shouldRejectInvalidSearch(final String query) throws Exception {
-        mockMvc.perform(get("/v2/deliveries/query?" + query)).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/deliveries/query?" + query)).andExpect(status().isBadRequest());
 
         verify(readModelRepository, never()).search(any());
     }
@@ -158,7 +158,7 @@ class DeliveryReadControllerTest {
         final DeliveryId deliveryId = delivery.snapshot().deliveryId();
         when(deliveryRepository.findById(deliveryId)).thenReturn(Optional.of(delivery));
 
-        mockMvc.perform(get("/v2/deliveries/{id}", deliveryId.getId()))
+        mockMvc.perform(get("/deliveries/{id}", deliveryId.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id.value").value(deliveryId.getId()))
                 .andExpect(jsonPath("$.target.type").value("SHIPMENT"))
@@ -187,17 +187,17 @@ class DeliveryReadControllerTest {
         when(deliveryRepository.findById(new DeliveryId("locker"))).thenReturn(Optional.of(toLocker));
         when(deliveryRepository.findById(new DeliveryId("pallet"))).thenReturn(Optional.of(pallet));
 
-        mockMvc.perform(get("/v2/deliveries/locker"))
+        mockMvc.perform(get("/deliveries/locker"))
                 .andExpect(jsonPath("$.origin.pickupPointId.value").value(PICKUP_POINT.value().toString()))
                 .andExpect(jsonPath("$.destination.pickupPointId.value").value(PICKUP_POINT.value().toString()));
-        mockMvc.perform(get("/v2/deliveries/pallet"))
+        mockMvc.perform(get("/deliveries/pallet"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.origin.method").value(nullValue()));
     }
 
     @Test
     void shouldAnswerNotFoundWhenDeliveryDoesNotExist() throws Exception {
-        mockMvc.perform(get("/v2/deliveries/unknown")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/deliveries/unknown")).andExpect(status().isNotFound());
     }
 
     @Test
@@ -205,7 +205,7 @@ class DeliveryReadControllerTest {
         final Delivery latest = palletDelivery();
         when(deliveryRepository.findByTarget(PALLET)).thenReturn(List.of(latest, palletDelivery()));
 
-        mockMvc.perform(get("/v2/deliveries/targets/PALLET/PAL-1"))
+        mockMvc.perform(get("/deliveries/targets/PALLET/PAL-1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id.value").value(latest.deliveryId().getId()))
                 .andExpect(jsonPath("$.target.id").value("PAL-1"));
@@ -213,12 +213,12 @@ class DeliveryReadControllerTest {
 
     @Test
     void shouldAnswerNotFoundWhenTargetHasNoDelivery() throws Exception {
-        mockMvc.perform(get("/v2/deliveries/targets/SHIPMENT/10")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/deliveries/targets/SHIPMENT/10")).andExpect(status().isNotFound());
     }
 
     @Test
     void shouldRejectUnknownTargetType() throws Exception {
-        mockMvc.perform(get("/v2/deliveries/targets/PACKAGE/10")).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/deliveries/targets/PACKAGE/10")).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -229,7 +229,7 @@ class DeliveryReadControllerTest {
                 DeliveryStatus.IN_PROGRESS, DeliveryStepStatus.ATTEMPT_FAILED, DeliveryAttemptResult.REJECTED,
                 delivery.origin(), delivery.destination(), COURIER, null, delivery.conditions(), 2)));
 
-        mockMvc.perform(get("/v2/deliveries/{id}/histories", delivery.deliveryId().getId()))
+        mockMvc.perform(get("/deliveries/{id}/histories", delivery.deliveryId().getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].eventType").value("ATTEMPT_RECORDED"))
@@ -248,7 +248,7 @@ class DeliveryReadControllerTest {
         when(relationRepository.findByDeliveryId(delivery.deliveryId())).thenReturn(List.of(new DeliveryRelation(
                 delivery.deliveryId(), new DeliveryId("later"), DeliveryRelationType.RETURN, CREATED_AT)));
 
-        mockMvc.perform(get("/v2/deliveries/{id}/relations", delivery.deliveryId().getId()))
+        mockMvc.perform(get("/deliveries/{id}/relations", delivery.deliveryId().getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].earlierDeliveryId.value").value(delivery.deliveryId().getId()))
                 .andExpect(jsonPath("$[0].laterDeliveryId.value").value("later"))
@@ -264,7 +264,7 @@ class DeliveryReadControllerTest {
         when(signatureRepository.findById(signatureId)).thenReturn(Optional.of(new Signature(signatureId, "Anna",
                 REQUESTED_AT, SignatureMethod.HANDWRITTEN, null, "drawing".getBytes(StandardCharsets.UTF_8))));
 
-        mockMvc.perform(get("/v2/deliveries/{id}/signatures", delivery.deliveryId().getId()))
+        mockMvc.perform(get("/deliveries/{id}/signatures", delivery.deliveryId().getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id.value").value(3))
                 .andExpect(jsonPath("$.signerName").value("Anna"))
@@ -276,18 +276,24 @@ class DeliveryReadControllerTest {
     void shouldAnswerNotFoundWhenDeliveryHasNoSignature() throws Exception {
         final DeliverySnapshot delivery = stored(closedDelivery());
 
-        mockMvc.perform(get("/v2/deliveries/{id}/signatures", delivery.deliveryId().getId()))
+        mockMvc.perform(get("/deliveries/{id}/signatures", delivery.deliveryId().getId()))
                 .andExpect(status().isNotFound());
 
         verify(signatureRepository, never()).findById(any());
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"histories", "relations", "signatures"})
-    void shouldAnswerNotFoundForPartsOfUnknownDelivery(final String part) throws Exception {
-        mockMvc.perform(get("/v2/deliveries/unknown/" + part)).andExpect(status().isNotFound());
+    @Test
+    void shouldReturnEmptyHistoryOfUnknownDelivery() throws Exception {
+        mockMvc.perform(get("/deliveries/unknown/histories"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 
-        verify(historyRepository, never()).findByDeliveryId(any());
+    @ParameterizedTest
+    @ValueSource(strings = {"relations", "signatures"})
+    void shouldAnswerNotFoundForPartsOfUnknownDelivery(final String part) throws Exception {
+        mockMvc.perform(get("/deliveries/unknown/" + part)).andExpect(status().isNotFound());
+
         verify(relationRepository, never()).findByDeliveryId(any());
     }
 

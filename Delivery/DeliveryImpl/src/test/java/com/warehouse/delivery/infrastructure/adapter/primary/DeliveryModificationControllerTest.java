@@ -185,7 +185,7 @@ class DeliveryModificationControllerTest {
 
     @Test
     void shouldAnswerNotFoundForUnknownDelivery() throws Exception {
-        send(put("/v2/deliveries/unknown/carriers"), CARRIER, 404);
+        send(put("/deliveries/unknown/carriers"), CARRIER, 404);
     }
 
     @ParameterizedTest
@@ -303,7 +303,7 @@ class DeliveryModificationControllerTest {
     @ParameterizedTest
     @ValueSource(strings = {"attempts", "completions", "cancellations"})
     void shouldAnswerNotFoundWhenUnknownDeliveryIsFinished(final String part) throws Exception {
-        send(post("/v2/deliveries/unknown/" + part), "{\"result\": \"REJECTED\"}", 404);
+        send(post("/deliveries/unknown/" + part), "{\"result\": \"REJECTED\"}", 404);
     }
 
     private Delivery stored(final Delivery delivery) {
@@ -312,7 +312,7 @@ class DeliveryModificationControllerTest {
     }
 
     private String path(final Delivery delivery, final String part) {
-        return "/v2/deliveries/" + delivery.snapshot().deliveryId().getId() + "/" + part;
+        return "/deliveries/" + delivery.snapshot().deliveryId().getId() + "/" + part;
     }
 
     private void send(final MockHttpServletRequestBuilder request, final String body, final int expectedStatus)

@@ -1,22 +1,17 @@
 package com.warehouse.delivery.application.port.primary;
 
-import java.util.List;
-
 import com.warehouse.commonassets.identificator.DeliveryId;
 import com.warehouse.delivery.application.port.primary.result.DeliveryHistoryEntry;
 import com.warehouse.delivery.application.port.secondary.DeliveryHistoryRepository;
-import com.warehouse.delivery.application.service.DeliveryFinder;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 public class DeliveryHistoryPortImpl implements DeliveryHistoryPort {
 
-    private final DeliveryFinder deliveryFinder;
-
     private final DeliveryHistoryRepository deliveryHistoryRepository;
 
-    public DeliveryHistoryPortImpl(final DeliveryFinder deliveryFinder,
-                                   final DeliveryHistoryRepository deliveryHistoryRepository) {
-        this.deliveryFinder = deliveryFinder;
+    public DeliveryHistoryPortImpl(final DeliveryHistoryRepository deliveryHistoryRepository) {
         this.deliveryHistoryRepository = deliveryHistoryRepository;
     }
 
@@ -31,7 +26,6 @@ public class DeliveryHistoryPortImpl implements DeliveryHistoryPort {
     @Override
     @Transactional(readOnly = true)
     public List<DeliveryHistoryEntry> findHistory(final DeliveryId deliveryId) {
-        return this.deliveryHistoryRepository.findByDeliveryId(
-                this.deliveryFinder.get(deliveryId).deliveryId());
+        return this.deliveryHistoryRepository.findByDeliveryId(deliveryId);
     }
 }
