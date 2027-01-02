@@ -28,12 +28,12 @@ import com.warehouse.deliverynetwork.infrastructure.adapter.primary.DeliveryNetw
 import com.warehouse.deliverynetwork.application.port.secondary.DeliveryNetworkConfigurationServicePort;
 import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentLifecycleParticipant;
-import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.ShipmentDeliveryServiceAdapter;
+import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.DeliveryTargetDepartmentsServiceAdapter;
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.document.PdfShipmentRouteDocumentServiceAdapter;
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.entity.DeliveryNetworkEntity;
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.mapper.DeliveryNetworkPersistenceMapper;
 import com.warehouse.deliverynetwork.infrastructure.adapter.secondary.mapper.DepartmentDirectoryMapper;
-import com.warehouse.logisticsdelivery.api.DeliveryApiService;
+import com.warehouse.delivery.api.DeliveryApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import jakarta.persistence.EntityManager;
@@ -93,7 +93,7 @@ public class DeliveryNetworkConfiguration {
     public ShipmentDeliveryServicePort shipmentDeliveryServicePort(
             final ShipmentApiService shipmentApiService,
             final DeliveryApiService deliveryApiService) {
-        return new ShipmentDeliveryServiceAdapter(shipmentApiService, deliveryApiService);
+        return new DeliveryTargetDepartmentsServiceAdapter(shipmentApiService, deliveryApiService);
     }
 
     @Bean
