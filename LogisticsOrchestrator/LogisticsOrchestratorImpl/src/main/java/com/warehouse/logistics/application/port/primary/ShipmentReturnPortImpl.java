@@ -7,7 +7,6 @@ import com.warehouse.logistics.application.port.primary.command.ShipmentReturnCo
 import com.warehouse.logistics.application.port.primary.command.ShipmentReturnItem;
 import com.warehouse.logistics.application.port.primary.result.ShipmentReturnDetail;
 import com.warehouse.logistics.application.port.primary.result.ShipmentReturnResult;
-import com.warehouse.logistics.application.service.LogisticsService;
 import com.warehouse.logistics.application.service.ShipmentReturnDispatcher;
 
 public class ShipmentReturnPortImpl implements ShipmentReturnPort {
@@ -16,12 +15,8 @@ public class ShipmentReturnPortImpl implements ShipmentReturnPort {
 
     private final ShipmentReturnDispatcher shipmentReturnDispatcher;
 
-    private final LogisticsService logisticsService;
-
-    public ShipmentReturnPortImpl(final ShipmentReturnDispatcher shipmentReturnDispatcher,
-                                  final LogisticsService logisticsService) {
+    public ShipmentReturnPortImpl(final ShipmentReturnDispatcher shipmentReturnDispatcher) {
         this.shipmentReturnDispatcher = shipmentReturnDispatcher;
-        this.logisticsService = logisticsService;
     }
 
     @Override
@@ -38,9 +33,6 @@ public class ShipmentReturnPortImpl implements ShipmentReturnPort {
                 .filter(item -> !item.hasReturnToken())
                 .map(item -> ShipmentReturnDetail.failed(item, RETURN_TOKEN_REQUIRED))
                 .toList();
-        final ShipmentReturnResult result = new ShipmentReturnResult(
-                Stream.concat(dispatched.stream(), rejected.stream()).toList());
-        logisticsService.save(result.deliveryAttempts());
-        return result;
+        return new ShipmentReturnResult(Stream.concat(dispatched.stream(), rejected.stream()).toList());
     }
 }

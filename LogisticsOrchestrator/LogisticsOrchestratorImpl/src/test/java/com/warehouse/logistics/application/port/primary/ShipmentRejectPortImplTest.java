@@ -3,30 +3,24 @@ package com.warehouse.logistics.application.port.primary;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
-import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.logistics.application.port.primary.command.LogisticsRequest;
 import com.warehouse.logistics.application.port.primary.command.DeliveryRejectRequest;
 import com.warehouse.logistics.application.port.primary.result.ShipmentRejectDetail;
 import com.warehouse.logistics.application.port.primary.result.DeliveryRejectResponse;
 import com.warehouse.logistics.application.port.secondary.DeliveryRejectServicePort;
-import com.warehouse.logistics.application.service.LogisticsService;
 import com.warehouse.logistics.domain.vo.RejectReason;
 
 class ShipmentRejectPortImplTest {
@@ -37,13 +31,12 @@ class ShipmentRejectPortImplTest {
     private static final RejectReason REASON = new RejectReason("Recipient unavailable");
 
     private final DeliveryRejectServicePort deliveryRejectServicePort = mock(DeliveryRejectServicePort.class);
-    private final LogisticsService logisticsService = mock(LogisticsService.class);
 
     private final ShipmentRejectPortImpl shipmentRejectPort =
-            new ShipmentRejectPortImpl(deliveryRejectServicePort, logisticsService);
+            new ShipmentRejectPortImpl(deliveryRejectServicePort);
 
     @Test
-    void shouldRecordDeliveryAttemptsOnlyForSuccessfullyRejectedShipments() {
+    void shouldReturnResultOfRejection() {
         final DeliveryRejectRequest command = new DeliveryRejectRequest(PROCESS_ID, null, List.of());
         final DeliveryRejectResponse result = new DeliveryRejectResponse(List.of(
                 detail("TRK-1", 1L, 11L, true, null),
@@ -55,25 +48,6 @@ class ShipmentRejectPortImplTest {
         assertSame(result, rejected);
         assertFalse(rejected.allSucceeded());
         assertEquals("Shipment TRK-2 not found", rejected.failureDescription());
-        final LogisticsRequest attempt = LogisticsRequest.builder()
-                .shipmentId(new ShipmentId(1L))
-                .newShipmentId(new ShipmentId(11L))
-                .departmentCode(DEPARTMENT)
-                .supplierCode(SUPPLIER)
-                .deliveryStatus(DeliveryStatus.REJECTED)
-                .rejectReason(REASON)
-                .processType(ProcessType.REJECT)
-                .build();
-        verify(logisticsService).save(argThat((Set<LogisticsRequest> attempts) ->
-                attempts.size() == 1 && sameAttempt(attempts.iterator().next(), attempt)));
-    }
-
-    private static boolean sameAttempt(final LogisticsRequest actual, final LogisticsRequest expected) {
-        return expected.getShipmentId().equals(actual.getShipmentId())
-                && expected.getNewShipmentId().equals(actual.getNewShipmentId())
-                && expected.getRejectReason().equals(actual.getRejectReason())
-                && expected.getProcessType() == actual.getProcessType()
-                && expected.getDeliveryStatus() == actual.getDeliveryStatus();
     }
 
     private static ShipmentRejectDetail detail(final String trackingNumber, final Long shipmentId,

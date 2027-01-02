@@ -4,31 +4,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.commonassets.enumeration.DeliveryStatus;
-import com.warehouse.commonassets.enumeration.ProcessType;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.logistics.application.port.primary.command.LogisticsRequest;
 import com.warehouse.logistics.application.port.primary.command.ShipmentReturnCommand;
 import com.warehouse.logistics.application.port.primary.command.ShipmentReturnItem;
 import com.warehouse.logistics.application.port.primary.result.ShipmentReturnDetail;
 import com.warehouse.logistics.application.port.primary.result.ShipmentReturnResult;
-import com.warehouse.logistics.application.service.LogisticsService;
 import com.warehouse.logistics.application.service.ShipmentReturnDispatcher;
 import com.warehouse.logistics.domain.enumeration.UpdateStatus;
 import com.warehouse.logistics.domain.vo.ReturnToken;
@@ -40,13 +35,11 @@ class ShipmentReturnPortImplTest {
 
     private final ShipmentReturnDispatcher shipmentReturnDispatcher = mock(ShipmentReturnDispatcher.class);
 
-    private final LogisticsService logisticsService = mock(LogisticsService.class);
-
     private final ShipmentReturnPortImpl shipmentReturnPort =
-            new ShipmentReturnPortImpl(shipmentReturnDispatcher, logisticsService);
+            new ShipmentReturnPortImpl(shipmentReturnDispatcher);
 
     @Test
-    void shouldRecordReturnAttemptsOnlyForDetailsWithoutError() {
+    void shouldReportFailureWhenOneReturnFailed() {
         final ShipmentReturnCommand command = new ShipmentReturnCommand(PROCESS_ID, null, List.of(item("TRK-1", TOKEN)));
         when(shipmentReturnDispatcher.dispatch(command)).thenReturn(new ShipmentReturnResult(List.of(
                 detail("TRK-1", 1L, UpdateStatus.OK, null),
@@ -56,7 +49,6 @@ class ShipmentReturnPortImplTest {
 
         assertFalse(result.allSucceeded());
         assertEquals("Wrong return token", result.failureDescription());
-        verifyRecordedReturnAttempt(new ShipmentId(1L));
     }
 
     @Test
@@ -71,7 +63,6 @@ class ShipmentReturnPortImplTest {
                 && ShipmentReturnPortImpl.RETURN_TOKEN_REQUIRED.equals(detail.errorMessage())));
         assertEquals(new TrackingNumber("TRK-1"), result.details().getFirst().trackingNumber());
         verify(shipmentReturnDispatcher, never()).dispatch(any());
-        verify(logisticsService).save(Set.of());
     }
 
     @Test
@@ -90,7 +81,6 @@ class ShipmentReturnPortImplTest {
                 .map(ShipmentReturnDetail::trackingNumber).toList());
         assertEquals(UpdateStatus.OK, result.details().get(0).updateStatus());
         assertEquals(ShipmentReturnPortImpl.RETURN_TOKEN_REQUIRED, result.details().get(1).errorMessage());
-        verifyRecordedReturnAttempt(new ShipmentId(1L));
     }
 
     @Test
@@ -109,14 +99,6 @@ class ShipmentReturnPortImplTest {
 
         assertFalse(result.allSucceeded());
         assertEquals("Return failed for at least one shipment", result.failureDescription());
-    }
-
-    private void verifyRecordedReturnAttempt(final ShipmentId shipmentId) {
-        verify(logisticsService).save(argThat((Set<LogisticsRequest> attempts) -> attempts.size() == 1
-                && attempts.iterator().next().getShipmentId().equals(shipmentId)
-                && attempts.iterator().next().getProcessType() == ProcessType.RETURN
-                && attempts.iterator().next().getDeliveryStatus() == DeliveryStatus.RETURN
-                && TOKEN.equals(attempts.iterator().next().getReturnToken())));
     }
 
     private static ShipmentReturnItem item(final String trackingNumber, final ReturnToken returnToken) {

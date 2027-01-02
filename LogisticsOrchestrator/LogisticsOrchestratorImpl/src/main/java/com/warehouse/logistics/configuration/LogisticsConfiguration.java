@@ -23,7 +23,6 @@ import com.warehouse.logistics.application.port.primary.SupplierValidatorPortImp
 import com.warehouse.logistics.application.port.secondary.DeliveryCollectServicePort;
 import com.warehouse.logistics.application.port.secondary.ShipmentAcceptServicePort;
 import com.warehouse.logistics.application.port.secondary.DeliveryHandoverServicePort;
-import com.warehouse.logistics.application.port.secondary.DeliveryAttemptServicePort;
 import com.warehouse.logistics.application.port.secondary.DeliveryServicePort;
 import com.warehouse.logistics.application.port.secondary.DepartmentServicePort;
 import com.warehouse.logistics.application.port.secondary.CurrentUserServicePort;
@@ -37,8 +36,6 @@ import com.warehouse.logistics.application.port.secondary.ShipmentIdentification
 import com.warehouse.logistics.application.port.secondary.SupplierRepository;
 import com.warehouse.logistics.application.port.secondary.SupplierServicePort;
 import com.warehouse.logistics.application.port.secondary.TenantConfigurationServicePort;
-import com.warehouse.logistics.application.service.LogisticsService;
-import com.warehouse.logistics.application.service.LogisticsServiceImpl;
 import com.warehouse.logistics.infrastructure.adapter.primary.DeviceAccessValidatorAspect;
 import com.warehouse.logistics.infrastructure.adapter.primary.DeviceContextAuthenticator;
 import com.warehouse.logistics.infrastructure.adapter.primary.DeviceTypeResolver;
@@ -61,8 +58,7 @@ import com.warehouse.logistics.infrastructure.adapter.primary.mapper.PalletScanM
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryCollectServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentAcceptServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryHandoverServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryAttemptServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryServiceAdapter;
+import com.warehouse.logistics.infrastructure.adapter.secondary.DeliveryTargetServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DepartmentServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.DeviceAgentServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.PalletScanServiceAdapter;
@@ -116,7 +112,7 @@ import org.springframework.transaction.support.TransactionOperations;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.deliverycollect.api.DeliveryCollectApiService;
 import com.warehouse.deliveryhandover.api.DeliveryHandoverApiService;
-import com.warehouse.logisticsdelivery.api.DeliveryApiService;
+import com.warehouse.delivery.api.DeliveryApiService;
 import com.warehouse.palletmanagement.api.PalletApiService;
 import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
@@ -203,25 +199,13 @@ public class LogisticsConfiguration {
         return new ProcessHubServiceAdapter(processHubApiService, userApiService, processHubEventPublisher);
     }
 
-	@Bean
-	public LogisticsService logisticsService(final DeliveryAttemptServicePort deliveryAttemptServicePort,
-                                             final DepartmentServicePort departmentServicePort,
-                                             final TenantContextProvider tenantContextProvider) {
-		return new LogisticsServiceImpl(deliveryAttemptServicePort, departmentServicePort, tenantContextProvider);
-	}
-
-    @Bean("logistics.deliveryAttemptServicePort")
-    public DeliveryAttemptServicePort deliveryAttemptServicePort(final DeliveryApiService deliveryApiService) {
-        return new DeliveryAttemptServiceAdapter(deliveryApiService);
-    }
-
     @Bean("logistics.deliveryServicePort")
     public DeliveryServicePort deliveryServicePort(final DeliveryApiService deliveryApiService,
                                                    final ShipmentLogisticsApiService shipmentLogisticsApiService,
                                                    final IntegrationEventPublisher integrationEventPublisher,
                                                    final TransactionOperations transactionOperations) {
-        return new DeliveryServiceAdapter(deliveryApiService, shipmentLogisticsApiService, integrationEventPublisher,
-                transactionOperations);
+        return new DeliveryTargetServiceAdapter(deliveryApiService, shipmentLogisticsApiService,
+                integrationEventPublisher, transactionOperations);
     }
 
     @Bean
@@ -466,15 +450,13 @@ public class LogisticsConfiguration {
     }
 
     @Bean
-    public ShipmentRejectPort shipmentRejectPort(final DeliveryRejectServicePort deliveryRejectServicePort,
-                                                 final LogisticsService logisticsService) {
-        return new ShipmentRejectPortImpl(deliveryRejectServicePort, logisticsService);
+    public ShipmentRejectPort shipmentRejectPort(final DeliveryRejectServicePort deliveryRejectServicePort) {
+        return new ShipmentRejectPortImpl(deliveryRejectServicePort);
     }
 
     @Bean
-    public ShipmentReturnPort shipmentReturnPort(final ShipmentReturnDispatcher shipmentReturnDispatcher,
-                                                 final LogisticsService logisticsService) {
-        return new ShipmentReturnPortImpl(shipmentReturnDispatcher, logisticsService);
+    public ShipmentReturnPort shipmentReturnPort(final ShipmentReturnDispatcher shipmentReturnDispatcher) {
+        return new ShipmentReturnPortImpl(shipmentReturnDispatcher);
     }
 
     @Bean
