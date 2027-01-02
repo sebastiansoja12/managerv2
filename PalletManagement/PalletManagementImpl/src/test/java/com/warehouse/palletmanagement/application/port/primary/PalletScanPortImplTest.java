@@ -30,6 +30,9 @@ import com.warehouse.palletmanagement.domain.vo.ShipmentLoadResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
 
@@ -40,8 +43,10 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -56,6 +61,7 @@ class PalletScanPortImplTest {
     private ShipmentServicePort shipmentServicePort;
     private DomainEventPublisher domainEventPublisher;
     private TenantContextProvider tenantContextProvider;
+    private PlatformTransactionManager transactionManager;
     private PalletScanPortImpl palletScanPort;
 
     @BeforeEach
@@ -64,13 +70,14 @@ class PalletScanPortImplTest {
         this.shipmentServicePort = mock(ShipmentServicePort.class);
         this.domainEventPublisher = mock(DomainEventPublisher.class);
         this.tenantContextProvider = mock(TenantContextProvider.class);
+        this.transactionManager = mock(PlatformTransactionManager.class);
         this.palletScanPort = new PalletScanPortImpl(this.palletHandlingManagerServicePort, this.shipmentServicePort,
                 new PalletTransportService(mock(PalletTransportRepository.class)), this.domainEventPublisher,
-                this.tenantContextProvider);
+                this.tenantContextProvider, new TransactionTemplate(this.transactionManager));
     }
 
     @Test
-    void shouldLoadAllShipmentsAndPublishPalletLoaded() {
+    void shouldLoadAllShipmentsAndPublishPalletLoadedInTransaction() {
         when(this.palletHandlingManagerServicePort.getByTrackingNumber(PalletFixture.TRACKING_NUMBER))
                 .thenReturn(PalletFixture.readyPallet(1L, 2L));
         when(this.shipmentServicePort.loadOnPallet(any())).thenAnswer(invocation ->
@@ -79,7 +86,11 @@ class PalletScanPortImplTest {
         final PalletScanResult result = this.palletScanPort.scan(COMMAND);
 
         final ArgumentCaptor<PalletLoaded> event = ArgumentCaptor.forClass(PalletLoaded.class);
-        verify(this.domainEventPublisher).publish(event.capture());
+        final InOrder inOrder = inOrder(this.shipmentServicePort, this.transactionManager, this.domainEventPublisher);
+        inOrder.verify(this.shipmentServicePort, times(2)).loadOnPallet(any());
+        inOrder.verify(this.transactionManager).getTransaction(any());
+        inOrder.verify(this.domainEventPublisher).publish(event.capture());
+        inOrder.verify(this.transactionManager).commit(any());
         assertThat(result.success()).isTrue();
         assertThat(result.shipments()).hasSize(2).allMatch(ShipmentLoadResult::loaded);
         assertThat(event.getValue().getSnapshot().palletId()).isEqualTo(PalletFixture.PALLET_ID);
@@ -152,7 +163,7 @@ class PalletScanPortImplTest {
     }
 
     @Test
-    void shouldRevertPalletAndShipmentsAndPublishPalletLoadingReverted() {
+    void shouldRevertPalletAndShipmentsAndPublishPalletLoadingRevertedInTransaction() {
         when(this.palletHandlingManagerServicePort.revertLoading(PalletFixture.PALLET_ID))
                 .thenReturn(PalletFixture.readyPallet(1L, 2L));
         when(this.shipmentServicePort.revertLoadingFromPallet(any())).thenAnswer(invocation ->
@@ -161,7 +172,11 @@ class PalletScanPortImplTest {
         final PalletDetails pallet = this.palletScanPort.revertLoading(PalletFixture.PALLET_ID);
 
         final ArgumentCaptor<PalletLoadingReverted> event = ArgumentCaptor.forClass(PalletLoadingReverted.class);
-        verify(this.domainEventPublisher).publish(event.capture());
+        final InOrder inOrder = inOrder(this.shipmentServicePort, this.transactionManager, this.domainEventPublisher);
+        inOrder.verify(this.shipmentServicePort, times(2)).revertLoadingFromPallet(any());
+        inOrder.verify(this.transactionManager).getTransaction(any());
+        inOrder.verify(this.domainEventPublisher).publish(event.capture());
+        inOrder.verify(this.transactionManager).commit(any());
         verify(this.shipmentServicePort).revertLoadingFromPallet(new ShipmentId(1L));
         verify(this.shipmentServicePort).revertLoadingFromPallet(new ShipmentId(2L));
         assertThat(pallet.palletStatus()).isEqualTo(PalletStatus.READY);
@@ -181,7 +196,7 @@ class PalletScanPortImplTest {
     }
 
     @Test
-    void shouldUnloadPalletAndShipmentsAndPublishPalletUnloaded() {
+    void shouldUnloadPalletAndShipmentsAndPublishPalletUnloadedInTransaction() {
         when(this.palletHandlingManagerServicePort.getPallet(PalletFixture.PALLET_ID))
                 .thenReturn(PalletFixture.inTransitPallet(DESTINATION_DEPARTMENT_ID, 1L, 2L));
         when(this.palletHandlingManagerServicePort.unload(PalletFixture.PALLET_ID))
@@ -195,7 +210,11 @@ class PalletScanPortImplTest {
                 List.of(new ShipmentId(2L))));
 
         final ArgumentCaptor<PalletUnloaded> event = ArgumentCaptor.forClass(PalletUnloaded.class);
-        verify(this.domainEventPublisher).publish(event.capture());
+        final InOrder inOrder = inOrder(this.shipmentServicePort, this.transactionManager, this.domainEventPublisher);
+        inOrder.verify(this.shipmentServicePort).unloadFromPallet(any());
+        inOrder.verify(this.transactionManager).getTransaction(any());
+        inOrder.verify(this.domainEventPublisher).publish(event.capture());
+        inOrder.verify(this.transactionManager).commit(any());
         verify(this.shipmentServicePort).unloadFromPallet(new ShipmentId(1L));
         verify(this.shipmentServicePort, never()).unloadFromPallet(new ShipmentId(2L));
         assertThat(pallet.palletStatus()).isEqualTo(PalletStatus.DELIVERED);
