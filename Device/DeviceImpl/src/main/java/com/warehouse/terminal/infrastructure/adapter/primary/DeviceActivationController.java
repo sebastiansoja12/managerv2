@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
+import com.warehouse.terminal.application.port.primary.DevicePairPort;
+import com.warehouse.terminal.application.port.primary.command.DeviceActivationCommand;
 import com.warehouse.terminal.domain.exception.DeviceAccessException;
-import com.warehouse.terminal.domain.model.command.DeviceActivationCommand;
-import com.warehouse.terminal.domain.port.primary.DevicePairPort;
 import com.warehouse.terminal.domain.vo.ActivationCode;
 import com.warehouse.terminal.infrastructure.adapter.primary.mapper.TerminalResponseMapper;
 import com.warehouse.terminal.request.DeviceActivationRequestDto;

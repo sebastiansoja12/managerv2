@@ -10,42 +10,68 @@ import org.springframework.context.annotation.Configuration;
 import com.warehouse.auth.UserApiService;
 import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
+import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.terminal.DeviceApiService;
-import com.warehouse.terminal.domain.port.primary.DevicePairPort;
-import com.warehouse.terminal.domain.port.primary.DevicePairPortImpl;
-import com.warehouse.terminal.domain.port.primary.DevicePort;
-import com.warehouse.terminal.domain.port.primary.DevicePortImpl;
-import com.warehouse.terminal.domain.port.secondary.*;
-import com.warehouse.terminal.domain.service.*;
-import com.warehouse.terminal.infrastructure.adapter.primary.DeviceOwnerLookup;
+import com.warehouse.terminal.application.port.primary.DeviceAccessPort;
+import com.warehouse.terminal.application.port.primary.DeviceAccessPortImpl;
+import com.warehouse.terminal.application.port.primary.DevicePairPort;
+import com.warehouse.terminal.application.port.primary.DevicePairPortImpl;
+import com.warehouse.terminal.application.port.primary.DevicePort;
+import com.warehouse.terminal.application.port.primary.DevicePortImpl;
+import com.warehouse.terminal.application.port.primary.DeviceValidationPort;
+import com.warehouse.terminal.application.port.primary.DeviceValidationPortImpl;
+import com.warehouse.terminal.application.port.secondary.*;
+import com.warehouse.terminal.application.service.*;
+import com.warehouse.terminal.domain.model.DeviceActivationCodeFactory;
+import com.warehouse.terminal.domain.model.DevicePairFactory;
+import com.warehouse.terminal.domain.model.device.DeviceFactory;
+import com.warehouse.terminal.domain.service.DevicePairKeyService;
 import com.warehouse.terminal.infrastructure.adapter.primary.DeviceServiceAdapter;
 import com.warehouse.terminal.infrastructure.adapter.secondary.*;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.MobileEntity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.ScannerEntity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.TerminalEntity;
+import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.EntityToModelMapper;
 
 
 @Configuration
 public class TerminalConfiguration {
 
     @Bean
+    public DeviceFactory deviceFactory() {
+        return new DeviceFactory();
+    }
+
+    @Bean
+    public DevicePairFactory devicePairFactory() {
+        return new DevicePairFactory();
+    }
+
+    @Bean
+    public DeviceActivationCodeFactory deviceActivationCodeFactory() {
+        return new DeviceActivationCodeFactory();
+    }
+
+    @Bean
     public DevicePairPort terminalPairPort(final DeviceGenericService deviceGenericService,
-                                           final UserService userService,
                                            final DevicePairService devicePairService,
                                            final DeviceVersionService deviceVersionService,
                                            final DevicePairValidationService devicePairValidationService,
                                            final DeviceActivationService deviceActivationService,
-                                           final TenantContext tenantContext) {
-        return new DevicePairPortImpl(deviceGenericService, userService, devicePairService, deviceVersionService,
-                devicePairValidationService, deviceActivationService, tenantContext);
+                                           final TenantContext tenantContext,
+                                           final DeviceFactory deviceFactory) {
+        return new DevicePairPortImpl(deviceGenericService, devicePairService, deviceVersionService,
+                devicePairValidationService, deviceActivationService, tenantContext, deviceFactory);
     }
 
     @Bean
     public DeviceActivationService deviceActivationService(
             final DeviceActivationCodeRepository deviceActivationCodeRepository,
+            final DeviceActivationCodeFactory deviceActivationCodeFactory,
             @Value("${device.activation.code-validity:PT15M}") final Duration activationCodeValidity) {
-        return new DeviceActivationServiceImpl(deviceActivationCodeRepository, activationCodeValidity);
+        return new DeviceActivationServiceImpl(deviceActivationCodeRepository, deviceActivationCodeFactory,
+                activationCodeValidity);
     }
 
     @Bean
@@ -60,17 +86,12 @@ public class TerminalConfiguration {
     }
 
     @Bean
-    public DeviceValidatorService terminalValidatorService(final DeviceVersionRepository deviceVersionRepository,
-                                                           final DeviceGenericRepository deviceRepository,
-                                                           final DepartmentServicePort departmentServicePort,
-                                                           final UserServicePort userServicePort) {
-        return new DeviceValidatorServiceImpl(deviceVersionRepository, deviceRepository, departmentServicePort,
+    public DeviceValidationPort deviceValidationPort(final DeviceVersionRepository deviceVersionRepository,
+                                                     final DeviceGenericRepository deviceRepository,
+                                                     final DepartmentServicePort departmentServicePort,
+                                                     final UserServicePort userServicePort) {
+        return new DeviceValidationPortImpl(deviceVersionRepository, deviceRepository, departmentServicePort,
                 userServicePort);
-    }
-
-    @Bean("terminal.supplierRepository")
-    public SupplierRepository supplierRepository(final SupplierReadRepository repository) {
-        return new SupplierRepositoryImpl(repository);
     }
 
     @Bean
@@ -82,9 +103,10 @@ public class TerminalConfiguration {
     public DeviceVersionRepository deviceVersionRepository(final TenantFilteredRepository<TerminalEntity> terminalRepository,
                                                            final TenantFilteredRepository<MobileEntity> mobileRepository,
                                                            final TenantFilteredRepository<ScannerEntity> scannerRepository,
-                                                           final DeviceVersionReadRepository deviceVersionReadRepository) {
+                                                           final DeviceVersionReadRepository deviceVersionReadRepository,
+                                                           final EntityToModelMapper entityToModelMapper) {
         return new DeviceVersionRepositoryImpl(terminalRepository, mobileRepository, scannerRepository,
-                deviceVersionReadRepository);
+                deviceVersionReadRepository, entityToModelMapper);
     }
 
     @Bean
@@ -94,8 +116,9 @@ public class TerminalConfiguration {
 
     @Bean
     public DeviceGenericService terminalService(final DeviceGenericRepository deviceGenericRepository,
-                                                final DeviceSettingsRepository deviceSettingsRepository) {
-        return new DeviceGenericServiceImpl(deviceGenericRepository, deviceSettingsRepository);
+                                                final DeviceSettingsRepository deviceSettingsRepository,
+                                                final DomainEventPublisher domainEventPublisher) {
+        return new DeviceGenericServiceImpl(deviceGenericRepository, deviceSettingsRepository, domainEventPublisher);
     }
 
     @Bean("device.userService")
@@ -112,10 +135,11 @@ public class TerminalConfiguration {
     public DevicePairService devicePairService(
             final DevicePairRepository devicePairRepository,
             final DevicePairKeyService devicePairKeyService,
+            final DevicePairFactory devicePairFactory,
             @Value("${device.activation.pair-key-validity:P180D}") final Duration activatedPairKeyValidity,
             @Value("${device.operator-session.validity:PT12H}") final Duration operatorSessionValidity) {
-        return new DevicePairServiceImpl(devicePairRepository, devicePairKeyService, activatedPairKeyValidity,
-                operatorSessionValidity);
+        return new DevicePairServiceImpl(devicePairRepository, devicePairKeyService, devicePairFactory,
+                activatedPairKeyValidity, operatorSessionValidity);
     }
 
     @Bean
@@ -124,16 +148,19 @@ public class TerminalConfiguration {
     }
 
     @Bean
-    public DevicePairRepository devicePairRepository(final DevicePairReadRepository devicePairReadRepository) {
-        return new DevicePairRepositoryImpl(devicePairReadRepository);
+    public DevicePairRepository devicePairRepository(final DevicePairReadRepository devicePairReadRepository,
+                                                     final EntityToModelMapper entityToModelMapper) {
+        return new DevicePairRepositoryImpl(devicePairReadRepository, entityToModelMapper);
     }
 
     @Bean
     public DevicePort terminalPort(final DeviceGenericService deviceGenericService,
                                    final UserService userService,
                                    final DepartmentServicePort departmentServicePort,
-                                   final UserServicePort userServicePort) {
-        return new DevicePortImpl(deviceGenericService, userService, departmentServicePort, userServicePort);
+                                   final UserServicePort userServicePort,
+                                   final DeviceFactory deviceFactory) {
+        return new DevicePortImpl(deviceGenericService, userService, departmentServicePort, userServicePort,
+                deviceFactory);
     }
 
     @Bean
@@ -142,13 +169,18 @@ public class TerminalConfiguration {
     }
 
     @Bean
-    public DeviceApiService deviceApiService(final DevicePairService devicePairService,
+    public DeviceAccessPort deviceAccessPort(final DevicePairService devicePairService,
                                              final DeviceGenericService deviceGenericService,
                                              final UserService userService,
                                              final DepartmentRepository departmentRepository,
                                              final TenantContext tenantContext) {
-        return new DeviceServiceAdapter(devicePairService, deviceGenericService,
+        return new DeviceAccessPortImpl(devicePairService, deviceGenericService,
                 new DeviceOwnerLookup(userService, departmentRepository, tenantContext), Clock.systemUTC());
+    }
+
+    @Bean
+    public DeviceApiService deviceApiService(final DeviceAccessPort deviceAccessPort) {
+        return new DeviceServiceAdapter(deviceAccessPort, Clock.systemUTC());
     }
 
     @Bean
@@ -157,7 +189,8 @@ public class TerminalConfiguration {
     }
 
     @Bean
-    public DeviceSettingsRepository deviceSettingsRepository(final DeviceSettingsReadRepository deviceSettingsReadRepository) {
-        return new DeviceSettingsRepositoryImpl(deviceSettingsReadRepository);
+    public DeviceSettingsRepository deviceSettingsRepository(final DeviceSettingsReadRepository deviceSettingsReadRepository,
+                                                             final EntityToModelMapper entityToModelMapper) {
+        return new DeviceSettingsRepositoryImpl(deviceSettingsReadRepository, entityToModelMapper);
     }
 }

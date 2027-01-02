@@ -1,4 +1,6 @@
 package com.warehouse.terminal.domain.event;
 
-public interface DeviceEvent {
+import com.warehouse.eventoutbox.domain.model.DomainEvent;
+
+public interface DeviceEvent extends DomainEvent {
 }

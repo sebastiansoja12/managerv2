@@ -12,8 +12,8 @@ import org.springframework.context.annotation.Bean;
 
 import com.warehouse.exceptionhandler.ExceptionHandler;
 import com.warehouse.auth.CurrentUserApiService;
-import com.warehouse.terminal.domain.port.primary.DevicePairPort;
-import com.warehouse.terminal.domain.port.primary.DevicePort;
+import com.warehouse.terminal.application.port.primary.DevicePairPort;
+import com.warehouse.terminal.application.port.primary.DevicePort;
 import com.warehouse.terminal.infrastructure.adapter.primary.DeviceController;
 import com.warehouse.terminal.infrastructure.adapter.primary.validation.DeviceRequestValidationService;
 

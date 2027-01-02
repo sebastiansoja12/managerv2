@@ -4,7 +4,6 @@ import java.time.Instant;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DeviceId;
-import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceVersionEntity;
 
 public class DeviceVersion {
 
@@ -41,15 +40,11 @@ public class DeviceVersion {
         this.deviceId = deviceId;
     }
 
-    public Long getId() {
+    public Long id() {
         return id;
     }
 
-    public void setId(final Long id) {
-        this.id = id;
-    }
-
-    public DeviceType getDeviceType() {
+    public DeviceType deviceType() {
         return deviceType;
     }
 
@@ -58,7 +53,7 @@ public class DeviceVersion {
         markAsModified();
     }
 
-    public String getVersion() {
+    public String version() {
         return version;
     }
 
@@ -67,22 +62,15 @@ public class DeviceVersion {
         markAsModified();
     }
 
-    public DeviceId getDeviceId() {
+    public DeviceId deviceId() {
         return deviceId;
     }
 
-    public Instant getLastUpdate() {
+    public Instant lastUpdate() {
         return lastUpdate;
     }
 
     public void markAsModified() {
         this.lastUpdate = Instant.now();
     }
-
-
-	public static DeviceVersion from(final DeviceVersionEntity deviceVersionEntity) {
-		return new DeviceVersion(deviceVersionEntity.getId(), deviceVersionEntity.getDeviceType(),
-				deviceVersionEntity.getVersion(), deviceVersionEntity.getDeviceId(),
-				deviceVersionEntity.getLastUpdate());
-	}
 }

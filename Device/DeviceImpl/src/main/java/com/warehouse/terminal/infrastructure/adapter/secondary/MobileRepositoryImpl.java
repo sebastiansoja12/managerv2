@@ -11,9 +11,9 @@ import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.NoTenantContextRepository;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
+import com.warehouse.terminal.application.port.secondary.DeviceRepository;
 import com.warehouse.terminal.domain.exception.DeviceNotFoundException;
 import com.warehouse.terminal.domain.model.device.Mobile;
-import com.warehouse.terminal.domain.port.secondary.DeviceRepository;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.MobileEntity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.EntityToModelMapper;
 import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.ModelToEntityMapper;
@@ -76,7 +76,7 @@ public class MobileRepositoryImpl implements DeviceRepository<Mobile> {
     @Override
     public void saveOrUpdate(final Mobile mobile) {
         final MobileEntity entity = toEntityMapper.map(mobile);
-        if (findEntity(mobile.getDeviceId()).isPresent()) {
+        if (findEntity(mobile.deviceId()).isPresent()) {
             repository.update(entity);
         } else {
             repository.create(entity);

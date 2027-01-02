@@ -11,9 +11,9 @@ import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.NoTenantContextRepository;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
+import com.warehouse.terminal.application.port.secondary.DeviceRepository;
 import com.warehouse.terminal.domain.exception.DeviceNotFoundException;
 import com.warehouse.terminal.domain.model.device.Terminal;
-import com.warehouse.terminal.domain.port.secondary.DeviceRepository;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.TerminalEntity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.EntityToModelMapper;
 import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.ModelToEntityMapper;
@@ -76,7 +76,7 @@ public class TerminalRepositoryImpl implements DeviceRepository<Terminal> {
     @Override
     public void saveOrUpdate(final Terminal terminal) {
         final TerminalEntity entity = toEntityMapper.map(terminal);
-        if (findEntity(terminal.getDeviceId()).isPresent()) {
+        if (findEntity(terminal.deviceId()).isPresent()) {
             repository.update(entity);
         } else {
             repository.create(entity);

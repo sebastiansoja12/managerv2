@@ -11,9 +11,9 @@ import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.NoTenantContextRepository;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
+import com.warehouse.terminal.application.port.secondary.DeviceRepository;
 import com.warehouse.terminal.domain.exception.DeviceNotFoundException;
 import com.warehouse.terminal.domain.model.device.Scanner;
-import com.warehouse.terminal.domain.port.secondary.DeviceRepository;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.ScannerEntity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.EntityToModelMapper;
 import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.ModelToEntityMapper;
@@ -76,7 +76,7 @@ public class ScannerRepositoryImpl implements DeviceRepository<Scanner> {
     @Override
     public void saveOrUpdate(final Scanner scanner) {
         final ScannerEntity entity = toEntityMapper.map(scanner);
-        if (findEntity(scanner.getDeviceId()).isPresent()) {
+        if (findEntity(scanner.deviceId()).isPresent()) {
             repository.update(entity);
         } else {
             repository.create(entity);

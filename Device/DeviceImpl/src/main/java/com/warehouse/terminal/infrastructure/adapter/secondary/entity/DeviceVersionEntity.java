@@ -30,7 +30,7 @@ public class DeviceVersionEntity {
     @Column(name = "last_update", nullable = false)
     private Instant lastUpdate;
 
-    public DeviceVersionEntity() {
+    protected DeviceVersionEntity() {
     }
 
     public DeviceVersionEntity(final Long id, final DeviceType deviceType, final String version, final DeviceId deviceId) {
@@ -42,15 +42,8 @@ public class DeviceVersionEntity {
     }
 
     public static DeviceVersionEntity from(final DeviceVersion deviceVersion) {
-        return new DeviceVersionEntity(deviceVersion.getId(), deviceVersion.getDeviceType(), deviceVersion.getVersion(),
-                deviceVersion.getDeviceId());
-    }
-
-    public DeviceVersionEntity update(final DeviceType deviceType, final String version) {
-        this.deviceType = deviceType;
-        this.version = version;
-        this.lastUpdate = Instant.now();
-        return this;
+        return new DeviceVersionEntity(deviceVersion.id(), deviceVersion.deviceType(), deviceVersion.version(),
+                deviceVersion.deviceId());
     }
 
     public Instant getLastUpdate() {
@@ -61,31 +54,15 @@ public class DeviceVersionEntity {
         return id;
     }
 
-    public void setId(final Long id) {
-        this.id = id;
-    }
-
     public DeviceType getDeviceType() {
         return deviceType;
-    }
-
-    public void setDeviceType(final DeviceType deviceType) {
-        this.deviceType = deviceType;
     }
 
     public String getVersion() {
         return version;
     }
 
-    public void setVersion(final String version) {
-        this.version = version;
-    }
-
     public DeviceId getDeviceId() {
         return deviceId;
-    }
-
-    public void setDeviceId(final DeviceId deviceId) {
-        this.deviceId = deviceId;
     }
 }

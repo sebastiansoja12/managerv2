@@ -1,6 +1,8 @@
 package com.warehouse.terminal.domain.enumeration;
 
-public enum NetworkType {
+import com.warehouse.commonassets.enumeration.EnumValue;
+
+public enum NetworkType implements EnumValue {
     WIFI,
     CELLULAR,
     ETHERNET,

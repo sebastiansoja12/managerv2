@@ -7,9 +7,10 @@ import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.terminal.application.port.secondary.DeviceActivationCodeRepository;
 import com.warehouse.terminal.domain.model.DeviceActivationCode;
-import com.warehouse.terminal.domain.port.secondary.DeviceActivationCodeRepository;
 import com.warehouse.terminal.domain.vo.DeviceActivationCodeId;
+import com.warehouse.terminal.domain.vo.DeviceActivationCodeState;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceActivationCodeEntity;
 
 public class DeviceActivationCodeRepositoryImpl implements DeviceActivationCodeRepository {
@@ -47,19 +48,19 @@ public class DeviceActivationCodeRepositoryImpl implements DeviceActivationCodeR
 
     private DeviceActivationCodeEntity toEntity(final DeviceActivationCode activationCode) {
         return new DeviceActivationCodeEntity(
-                activationCode.getActivationCodeId().value(),
-                activationCode.getDeviceId(),
-                activationCode.getUserId() != null ? activationCode.getUserId().value() : null,
-                activationCode.getTenantId() != null ? activationCode.getTenantId().value() : null,
-                activationCode.getDepartmentCode() != null ? activationCode.getDepartmentCode().value() : null,
-                activationCode.getCodeHash(),
-                activationCode.getCreatedAt(),
-                activationCode.getExpiresAt(),
-                activationCode.getUsedAt());
+                activationCode.activationCodeId().value(),
+                activationCode.deviceId(),
+                activationCode.userId() != null ? activationCode.userId().value() : null,
+                activationCode.tenantId() != null ? activationCode.tenantId().value() : null,
+                activationCode.departmentCode() != null ? activationCode.departmentCode().value() : null,
+                activationCode.codeHash(),
+                activationCode.createdAt(),
+                activationCode.expiresAt(),
+                activationCode.usedAt());
     }
 
     private DeviceActivationCode toModel(final DeviceActivationCodeEntity entity) {
-        return new DeviceActivationCode(
+        return DeviceActivationCode.rehydrate(new DeviceActivationCodeState(
                 new DeviceActivationCodeId(entity.getActivationCodeId()),
                 entity.getDeviceId(),
                 entity.getUserId() != null ? new UserId(entity.getUserId()) : null,
@@ -68,6 +69,6 @@ public class DeviceActivationCodeRepositoryImpl implements DeviceActivationCodeR
                 entity.getCodeHash(),
                 entity.getCreatedAt(),
                 entity.getExpiresAt(),
-                entity.getUsedAt());
+                entity.getUsedAt()));
     }
 }

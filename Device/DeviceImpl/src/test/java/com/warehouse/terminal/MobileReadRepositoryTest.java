@@ -29,6 +29,7 @@ import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.enumeration.NetworkType;
 import com.warehouse.terminal.infrastructure.adapter.secondary.MobileReadRepository;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.*;
+import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceEntityState;
 
 @ExtendWith(SpringExtension.class)
 @DataJpaTest
@@ -106,9 +107,28 @@ class MobileReadRepositoryTest {
 
     @Test
     void shouldApplyDefaultsForMobileWhenOptionalFieldsAreMissing() {
-        final MobileEntity entity = new MobileEntity();
-        entity.setId(new DeviceId("MB:mobile-defaults-01"));
-        entity.setExternalDeviceId(new ExternalId<>("ext-mobile-default-01"));
+        final MobileEntity entity = new MobileEntity(new DeviceEntityState(
+                new DeviceId("MB:mobile-defaults-01"),
+                new ExternalId<>("ext-mobile-default-01"),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null));
 
         repository.saveAndFlush(entity);
 
@@ -124,8 +144,8 @@ class MobileReadRepositoryTest {
 
     @Test
     void shouldPersistInstalledAppsForMobile() {
-        final MobileEntity entity = createMobile("MB:mobile-apps-01", DeviceStatus.ACTIVE);
-        entity.setInstalledApps(new HashSet<>(Set.of("com.wh.app1", "com.wh.app2", "com.wh.app3")));
+        final MobileEntity entity = createMobile("MB:mobile-apps-01", DeviceStatus.ACTIVE, "2.0.0",
+                Set.of("com.wh.app1", "com.wh.app2", "com.wh.app3"), BASE_TIME.plusSeconds(30));
 
         repository.saveAndFlush(entity);
 
@@ -162,14 +182,8 @@ class MobileReadRepositoryTest {
     void shouldUpdateExistingMobileRow() {
         repository.saveAndFlush(createMobile("MB:mobile-update-01", DeviceStatus.ACTIVE));
 
-        final MobileEntity toUpdate = repository.findById(new DeviceId("MB:mobile-update-01")).orElseThrow();
-        toUpdate.setStatus(DeviceStatus.RETIRED);
-        toUpdate.setVersion("3.0.0");
-        toUpdate.setInstalledApps(new HashSet<>(Set.of("com.wh.newapp")));
-        toUpdate.setActive(Boolean.FALSE);
-        toUpdate.setUpdatedAt(BASE_TIME.plusSeconds(300));
-        toUpdate.setLastUpdate(BASE_TIME.plusSeconds(300));
-        repository.saveAndFlush(toUpdate);
+        repository.saveAndFlush(createMobile("MB:mobile-update-01", DeviceStatus.RETIRED, "3.0.0",
+                Set.of("com.wh.newapp"), BASE_TIME.plusSeconds(300)));
 
         final MobileEntity updated = repository.findById(new DeviceId("MB:mobile-update-01")).orElseThrow();
 
@@ -204,105 +218,102 @@ class MobileReadRepositoryTest {
     }
 
     private MobileEntity createMobile(final String id, final DeviceStatus status) {
-        final MobileEntity entity = new MobileEntity();
-        entity.setId(new DeviceId(id));
-        entity.setExternalDeviceId(new ExternalId<>("ext-" + id));
-        entity.setDeviceType(DeviceType.MOBILE);
-        entity.setStatus(status);
-        entity.setCreatedAt(BASE_TIME);
-        entity.setUpdatedAt(BASE_TIME.plusSeconds(30));
-        entity.setUserId(new UserId(2001L));
-        entity.setDepartmentCode(new DepartmentCode("KR1"));
-        entity.setVersion("2.0.0");
-        entity.setLastUpdate(BASE_TIME.plusSeconds(60));
-        entity.setActive(DeviceStatus.ACTIVE.equals(status));
+        return createMobile(id, status, "2.0.0", Set.of("com.wh.mobile", "com.wh.scanner"), BASE_TIME.plusSeconds(30));
+    }
 
-        entity.setIdentity(new Identity(
-                UUID.fromString("223e4567-e89b-12d3-a456-426614174000"),
-                "SN-" + id,
-                "IMEI-" + id,
-                "MAC-" + id,
-                "ASSET-" + id,
-                "BAR-" + id,
-                "EXTSYS-" + id,
-                "MDM-" + id
-        ));
-
-        entity.setHardware(new Hardware(
-                "MANU-" + id,
-                "MODEL-" + id,
-                "PRODUCT-" + id,
-                "CPU-" + id,
-                8192,
-                128000,
-                "1170x2532",
-                true,
-                true,
-                true,
-                true,
-                false
-        ));
-
-        entity.setSoftware(new Software(
-                "android-" + id,
-                "14",
-                "fw-2",
-                "kernel-2",
-                "boot-2",
-                "2.0.0",
-                "build-2",
-                false,
-                true
-        ));
-
-        entity.setInstalledApps(new HashSet<>(Set.of("com.wh.mobile", "com.wh.scanner")));
-
-        entity.setNetwork(new Network(
-                "10.0.1.5",
-                "90.90.90.5",
-                NetworkType.CELLULAR,
-                "Carrier-B",
-                "SIM-987",
-                true,
-                true,
-                "CourierNet",
-                "BT-44-55-66"
-        ));
-
-        entity.setSecurity(new Security(
-                true,
-                true,
-                false,
-                true,
-                true,
-                false,
-                0,
-                BASE_TIME.plusSeconds(15),
-                "POLICY-2",
-                "CERT-XYZ"
-        ));
-
-        entity.setLocation(new Location(
-                50.0614,
-                19.9366,
-                220.0,
-                3.1f,
-                "Krakow",
-                "PL-SOUTH",
-                true,
-                BASE_TIME.plusSeconds(20)
-        ));
-
-        entity.setOwnership(new Ownership(
-                new UserId(2000L),
-                new TeamId(7101L),
-                new VehicleId(9101L),
-                "COURIER",
+    private MobileEntity createMobile(final String id, final DeviceStatus status, final String version,
+                                      final Set<String> installedApps, final Instant updatedAt) {
+        return new MobileEntity(new DeviceEntityState(
+                new DeviceId(id),
+                new ExternalId<>("ext-" + id),
+                DeviceType.MOBILE,
+                status,
                 BASE_TIME,
+                updatedAt,
+                new UserId(2001L),
+                new DepartmentCode("KR1"),
+                version,
+                updatedAt,
+                DeviceStatus.ACTIVE.equals(status),
+                new Identity(
+                        UUID.fromString("223e4567-e89b-12d3-a456-426614174000"),
+                        "SN-" + id,
+                        "IMEI-" + id,
+                        "MAC-" + id,
+                        "ASSET-" + id,
+                        "BAR-" + id,
+                        "EXTSYS-" + id,
+                        "MDM-" + id
+                ),
+                new Hardware(
+                        "MANU-" + id,
+                        "MODEL-" + id,
+                        "PRODUCT-" + id,
+                        "CPU-" + id,
+                        8192,
+                        128000,
+                        "1170x2532",
+                        true,
+                        true,
+                        true,
+                        true,
+                        false
+                ),
+                new Software(
+                        "android-" + id,
+                        "14",
+                        "fw-2",
+                        "kernel-2",
+                        "boot-2",
+                        "2.0.0",
+                        "build-2",
+                        false,
+                        true
+                ),
+                new HashSet<>(installedApps),
+                new Network(
+                        "10.0.1.5",
+                        "90.90.90.5",
+                        NetworkType.CELLULAR,
+                        "Carrier-B",
+                        "SIM-987",
+                        true,
+                        true,
+                        "CourierNet",
+                        "BT-44-55-66"
+                ),
+                new Security(
+                        true,
+                        true,
+                        false,
+                        true,
+                        true,
+                        false,
+                        0,
+                        BASE_TIME.plusSeconds(15),
+                        "POLICY-2",
+                        "CERT-XYZ"
+                ),
+                new Location(
+                        50.0614,
+                        19.9366,
+                        220.0,
+                        3.1f,
+                        "Krakow",
+                        "PL-SOUTH",
+                        true,
+                        BASE_TIME.plusSeconds(20)
+                ),
+                new Ownership(
+                        new UserId(2000L),
+                        new TeamId(7101L),
+                        new VehicleId(9101L),
+                        "COURIER",
+                        BASE_TIME,
+                        null,
+                        DeviceAssignmentMode.PERSONAL
+                ),
                 null,
-                DeviceAssignmentMode.PERSONAL
-        ));
-
-        return entity;
+                null));
     }
 }

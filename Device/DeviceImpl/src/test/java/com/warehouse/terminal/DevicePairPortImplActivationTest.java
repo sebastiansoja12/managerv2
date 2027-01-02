@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -24,28 +25,30 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DeviceId;
+import com.warehouse.terminal.application.port.primary.DevicePairPortImpl;
+import com.warehouse.terminal.application.port.primary.command.DeviceActivationCommand;
+import com.warehouse.terminal.application.port.primary.command.DeviceHeartbeatCommand;
+import com.warehouse.terminal.application.port.primary.command.DeviceOperatorSessionCommand;
+import com.warehouse.terminal.application.port.primary.result.DeviceActivationResult;
+import com.warehouse.terminal.application.port.primary.result.DeviceOperatorSessionResult;
+import com.warehouse.terminal.application.port.secondary.DeviceVersionRepository;
+import com.warehouse.terminal.application.service.DeviceActivationService;
+import com.warehouse.terminal.application.service.DeviceGenericService;
+import com.warehouse.terminal.application.service.DevicePairService;
+import com.warehouse.terminal.application.service.DevicePairValidationService;
+import com.warehouse.terminal.application.service.DeviceVersionServiceImpl;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.exception.DeviceAccessException;
 import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.DeviceActivationCode;
+import com.warehouse.terminal.domain.model.DeviceActivationCodeFactory;
 import com.warehouse.terminal.domain.model.DevicePair;
-import com.warehouse.terminal.domain.model.command.DeviceActivationCommand;
-import com.warehouse.terminal.domain.model.command.DeviceHeartbeatCommand;
-import com.warehouse.terminal.domain.model.command.DeviceOperatorSessionCommand;
+import com.warehouse.terminal.domain.model.DeviceVersion;
+import com.warehouse.terminal.domain.model.device.DeviceFactory;
 import com.warehouse.terminal.domain.model.device.Mobile;
-import com.warehouse.terminal.domain.port.primary.DevicePairPortImpl;
-import com.warehouse.terminal.domain.service.DeviceActivationService;
-import com.warehouse.terminal.domain.service.DeviceGenericService;
-import com.warehouse.terminal.domain.service.DevicePairService;
-import com.warehouse.terminal.domain.service.DevicePairValidationService;
-import com.warehouse.terminal.domain.service.DeviceVersionService;
-import com.warehouse.terminal.domain.service.UserService;
 import com.warehouse.terminal.domain.vo.ActivationCode;
-import com.warehouse.terminal.domain.vo.DeviceActivationCodeId;
-import com.warehouse.terminal.domain.vo.DeviceActivationResult;
 import com.warehouse.terminal.domain.vo.DeviceHardware;
-import com.warehouse.terminal.domain.vo.DeviceOperatorSessionResult;
 import com.warehouse.terminal.domain.vo.DevicePairKey;
 import com.warehouse.terminal.domain.vo.DeviceSoftware;
 import com.warehouse.terminal.domain.vo.IssuedDevicePairKey;
@@ -57,13 +60,10 @@ class DevicePairPortImplActivationTest {
     private DeviceGenericService deviceGenericService;
 
     @Mock
-    private UserService userService;
-
-    @Mock
     private DevicePairService devicePairService;
 
     @Mock
-    private DeviceVersionService deviceVersionService;
+    private DeviceVersionRepository deviceVersionRepository;
 
     @Mock
     private DevicePairValidationService devicePairValidationService;
@@ -75,8 +75,9 @@ class DevicePairPortImplActivationTest {
 
     @BeforeEach
     void setUp() {
-        this.devicePairPort = new DevicePairPortImpl(deviceGenericService, userService, devicePairService,
-                deviceVersionService, devicePairValidationService, deviceActivationService, new TenantContext());
+        this.devicePairPort = new DevicePairPortImpl(deviceGenericService, devicePairService,
+                new DeviceVersionServiceImpl(deviceVersionRepository), devicePairValidationService,
+                deviceActivationService, new TenantContext(), new DeviceFactory());
     }
 
     @Test
@@ -123,18 +124,18 @@ class DevicePairPortImplActivationTest {
 
         verify(deviceGenericService).create(createdDevice.capture());
         assertInstanceOf(Mobile.class, createdDevice.getValue());
-        assertEquals(newDeviceId, result.device().getDeviceId());
-        assertEquals(DeviceAccessFixture.OWNER_ID, createdDevice.getValue().getUserId());
-        assertEquals(DeviceAccessFixture.DEPARTMENT_CODE, createdDevice.getValue().getOwnership().getDepartmentCode());
-        assertEquals("app:installation-1", createdDevice.getValue().getIdentity().getExternalSystemId());
-        assertEquals("Pixel 8", createdDevice.getValue().getHardware().getModel());
+        assertEquals(newDeviceId, result.device().deviceId());
+        assertEquals(DeviceAccessFixture.OWNER_ID, createdDevice.getValue().userId());
+        assertEquals(DeviceAccessFixture.DEPARTMENT_CODE, createdDevice.getValue().ownership().departmentCode());
+        assertEquals("app:installation-1", createdDevice.getValue().identity().externalSystemId());
+        assertEquals("Pixel 8", createdDevice.getValue().hardware().model());
     }
 
     @Test
     void shouldPairKnownPhoneAndMovePersonalDeviceToScanningUser() {
         final ActivationCode activationCode = new ActivationCode("ABCD-EFGH");
         final Device device = DeviceAccessFixture.device(DeviceStatus.ACTIVE, DeviceAssignmentMode.PERSONAL);
-        when(device.getUserId()).thenReturn(DeviceAccessFixture.OTHER_USER_ID);
+        when(device.userId()).thenReturn(DeviceAccessFixture.OTHER_USER_ID);
         when(deviceActivationService.consume(activationCode)).thenReturn(userPairingCode());
         when(deviceGenericService.findByExternalSystemId("app:installation-1")).thenReturn(Optional.of(device));
         when(devicePairService.activateDevice(device)).thenReturn(new IssuedDevicePairKey(
@@ -231,9 +232,18 @@ class DevicePairPortImplActivationTest {
     }
 
     @Test
+    void shouldRequireUpdateWhenStoredDeviceVersionIsMissing() {
+        final DeviceVersion reportedVersion = new DeviceVersion("1.1.0", DeviceAccessFixture.DEVICE_ID);
+        when(deviceVersionRepository.find(DeviceAccessFixture.DEVICE_ID))
+                .thenReturn(Optional.of(new DeviceVersion(null, DeviceAccessFixture.DEVICE_ID)));
+
+        assertTrue(devicePairPort.updateRequired(DeviceAccessFixture.DEVICE_ID, reportedVersion));
+    }
+
+    @Test
     void shouldReportHardwareAndOperatingSystemOnHeartbeat() {
         final Device device = DeviceAccessFixture.device(DeviceStatus.ACTIVE, DeviceAssignmentMode.PERSONAL);
-        when(device.getDeviceType()).thenReturn(DeviceType.MOBILE);
+        when(device.deviceType()).thenReturn(DeviceType.MOBILE);
         final DevicePair devicePair = DeviceAccessFixture.devicePair();
         when(devicePairService.findValidByPairKey(DeviceAccessFixture.PAIR_KEY)).thenReturn(Optional.of(devicePair));
         when(deviceGenericService.findByDeviceId(DeviceAccessFixture.DEVICE_ID)).thenReturn(device);
@@ -245,24 +255,19 @@ class DevicePairPortImplActivationTest {
 
         verify(deviceGenericService).updateHardware(eq(DeviceAccessFixture.DEVICE_ID), hardwareCaptor.capture());
         verify(deviceGenericService).updateSoftware(eq(DeviceAccessFixture.DEVICE_ID), softwareCaptor.capture());
-        assertEquals("TC52", hardwareCaptor.getValue().getModel());
-        assertEquals("Android", softwareCaptor.getValue().getOsName());
-        assertEquals("1.0.0", softwareCaptor.getValue().getAppVersion());
+        assertEquals("TC52", hardwareCaptor.getValue().model());
+        assertEquals("Android", softwareCaptor.getValue().osName());
+        assertEquals("1.0.0", softwareCaptor.getValue().appVersion());
     }
 
     @Test
     void shouldNotWriteUnchangedHardwareAndSoftwareOnHeartbeat() {
         final Device device = DeviceAccessFixture.device(DeviceStatus.ACTIVE, DeviceAssignmentMode.PERSONAL);
-        final DeviceHardware hardware = new DeviceHardware();
-        hardware.setManufacturer("Zebra");
-        hardware.setModel("TC52");
-        final DeviceSoftware software = new DeviceSoftware();
-        software.setOsName("Android");
-        software.setOsVersion("13");
-        software.setAppVersion("1.0.0");
-        when(device.getDeviceType()).thenReturn(DeviceType.MOBILE);
-        when(device.getHardware()).thenReturn(hardware);
-        when(device.getSoftware()).thenReturn(software);
+        final DeviceHardware hardware = DeviceHardware.of("Zebra", "TC52");
+        final DeviceSoftware software = DeviceSoftware.of("Android", "13", "1.0.0");
+        when(device.deviceType()).thenReturn(DeviceType.MOBILE);
+        when(device.hardware()).thenReturn(hardware);
+        when(device.software()).thenReturn(software);
         when(devicePairService.findValidByPairKey(DeviceAccessFixture.PAIR_KEY))
                 .thenReturn(Optional.of(DeviceAccessFixture.devicePair()));
         when(deviceGenericService.findByDeviceId(DeviceAccessFixture.DEVICE_ID)).thenReturn(device);
@@ -278,7 +283,7 @@ class DevicePairPortImplActivationTest {
     @Test
     void shouldNotReportOperatingSystemOfScanner() {
         final Device device = DeviceAccessFixture.device(DeviceStatus.ACTIVE, DeviceAssignmentMode.SHARED);
-        when(device.getDeviceType()).thenReturn(DeviceType.SCANNER);
+        when(device.deviceType()).thenReturn(DeviceType.SCANNER);
         final DevicePair devicePair = DeviceAccessFixture.devicePair();
         when(devicePairService.findValidByPairKey(DeviceAccessFixture.PAIR_KEY)).thenReturn(Optional.of(devicePair));
         when(deviceGenericService.findByDeviceId(DeviceAccessFixture.DEVICE_ID)).thenReturn(device);
@@ -308,12 +313,13 @@ class DevicePairPortImplActivationTest {
     }
 
     private DeviceActivationCode deviceActivationCode() {
-        return new DeviceActivationCode(DeviceActivationCodeId.generate(), DeviceAccessFixture.DEVICE_ID, null, null,
-                null, "hash", Instant.now(), Instant.now().plus(Duration.ofMinutes(15)), null);
+        return new DeviceActivationCodeFactory().issueForDevice(DeviceAccessFixture.DEVICE_ID, "hash", Instant.now(),
+                Duration.ofMinutes(15));
     }
 
     private DeviceActivationCode userPairingCode() {
-        return DeviceActivationCode.issueForUser(DeviceAccessFixture.OWNER_ID, DeviceAccessFixture.TENANT_ID,
-                DeviceAccessFixture.DEPARTMENT_CODE, "hash", Instant.now(), Duration.ofMinutes(15));
+        return new DeviceActivationCodeFactory().issueForUser(DeviceAccessFixture.OWNER_ID,
+                DeviceAccessFixture.TENANT_ID, DeviceAccessFixture.DEPARTMENT_CODE, "hash", Instant.now(),
+                Duration.ofMinutes(15));
     }
 }

@@ -4,68 +4,62 @@ import java.time.Instant;
 import java.util.Optional;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
-import com.warehouse.commonassets.enumeration.ExecutionSourceType;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.ExternalId;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
-import com.warehouse.terminal.domain.model.command.DeviceUpdateCommand;
 import com.warehouse.terminal.domain.vo.*;
 
 public interface Device {
 
-    DeviceId getDeviceId();
+    DeviceId deviceId();
 
-    ExternalId<String> getExternalDeviceId();
+    ExternalId<String> externalDeviceId();
 
-    DeviceType getDeviceType();
+    DeviceType deviceType();
 
-    DeviceStatus getStatus();
+    DeviceStatus status();
 
-    DeviceIdentity getIdentity();
+    DeviceIdentity identity();
 
-    DeviceHardware getHardware();
+    DeviceHardware hardware();
 
-    DeviceSoftware getSoftware();
+    DeviceSoftware software();
 
-    DeviceNetwork getNetwork();
+    DeviceNetwork network();
 
-    SecurityProfile getSecurity();
+    SecurityProfile security();
 
-    DeviceLocation getLocation();
+    DeviceLocation location();
 
-    OwnershipProfile getOwnership();
+    OwnershipProfile ownership();
 
-    Instant getCreatedAt();
+    Instant createdAt();
 
-    Instant getUpdatedAt();
+    Instant updatedAt();
 
     DeviceSnapshot toSnapshot();
 
-    UserId getUserId();
+    UserId userId();
 
-    DepartmentCode getDepartmentCode();
+    DepartmentCode departmentCode();
 
-    default TenantId getTenantId() {
-        return Optional.ofNullable(getOwnership()).map(OwnershipProfile::getTenantId).orElse(null);
+    default TenantId tenantId() {
+        return Optional.ofNullable(ownership()).map(OwnershipProfile::tenantId).orElse(null);
     }
 
     default boolean isShared() {
-        return Optional.ofNullable(getOwnership()).map(OwnershipProfile::isShared).orElse(false);
+        return Optional.ofNullable(ownership()).map(OwnershipProfile::isShared).orElse(false);
     }
 
-    String getVersion();
+    String version();
 
-    Instant getLastUpdate();
+    Instant lastUpdate();
 
     default Boolean isActive() {
-        return DeviceStatus.ACTIVE.equals(getStatus());
-    }
-
-    default String getType() {
-        return ExecutionSourceType.DEVICE.name();
+        return DeviceStatus.ACTIVE.equals(status());
     }
 
     void assignUser(UserId userId);
@@ -102,7 +96,7 @@ public interface Device {
 
     void updateDeviceType(final DeviceType deviceType);
 
-    void update(final DeviceUpdateCommand request);
+    void update(final DeviceChanges changes);
 
     default void changeVersion(final String version) {
         updateVersion(version);

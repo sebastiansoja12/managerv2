@@ -45,16 +45,12 @@ public class OwnershipProfile {
                 tenantId, DeviceAssignmentMode.PERSONAL);
     }
 
-    public TenantId getTenantId() {
+    public TenantId tenantId() {
         return tenantId;
     }
 
-    public DeviceAssignmentMode getAssignmentMode() {
+    public DeviceAssignmentMode assignmentMode() {
         return assignmentMode;
-    }
-
-    public void setAssignmentMode(final DeviceAssignmentMode assignmentMode) {
-        this.assignmentMode = assignmentMode;
     }
 
     public void reassignTo(final UserId newUserId, final Instant timestamp) {
@@ -71,97 +67,69 @@ public class OwnershipProfile {
         return DeviceAssignmentMode.SHARED.equals(assignmentMode);
     }
 
-    public Instant getAssignedAt() {
+    public Instant assignedAt() {
         return assignedAt;
     }
 
-    public void setAssignedAt(final Instant assignedAt) {
-        this.assignedAt = assignedAt;
-    }
-
-    public String getAssignedRole() {
+    public String assignedRole() {
         return assignedRole;
     }
 
-    public void setAssignedRole(final String assignedRole) {
-        this.assignedRole = assignedRole;
-    }
-
-    public DepartmentCode getDepartmentCode() {
+    public DepartmentCode departmentCode() {
         return departmentCode;
     }
 
-    public void setDepartmentCode(final DepartmentCode departmentCode) {
+    public void assignDepartment(final DepartmentCode departmentCode) {
         this.departmentCode = departmentCode;
     }
 
-    public UserId getPreviousUserId() {
+    public UserId previousUserId() {
         return previousUserId;
     }
 
-    public void setPreviousUserId(final UserId previousUserId) {
-        this.previousUserId = previousUserId;
-    }
-
-    public TeamId getTeamId() {
+    public TeamId teamId() {
         return teamId;
     }
 
-    public void setTeamId(final TeamId teamId) {
-        this.teamId = teamId;
-    }
-
-    public Instant getUnassignedAt() {
+    public Instant unassignedAt() {
         return unassignedAt;
     }
 
-    public void setUnassignedAt(final Instant unassignedAt) {
-        this.unassignedAt = unassignedAt;
-    }
-
-    public UserId getUserId() {
+    public UserId userId() {
         return userId;
     }
 
-    public void setUserId(final UserId userId) {
-        this.userId = userId;
-    }
-
-    public VehicleId getVehicleId() {
+    public VehicleId vehicleId() {
         return vehicleId;
     }
 
-    public void setVehicleId(final VehicleId vehicleId) {
-        this.vehicleId = vehicleId;
-    }
-
     public OwnershipProfile update(final OwnershipProfile ownership) {
-        if (ownership.getUserId() != null) {
-            this.userId = ownership.getUserId();
+        if (ownership.userId() != null) {
+            this.userId = ownership.userId();
         }
-        if (ownership.getPreviousUserId() != null) {
-            this.previousUserId = ownership.getPreviousUserId();
+        if (ownership.previousUserId() != null) {
+            this.previousUserId = ownership.previousUserId();
         }
-        if (ownership.getDepartmentCode() != null) {
-            this.departmentCode = ownership.getDepartmentCode();
+        if (ownership.departmentCode() != null) {
+            this.departmentCode = ownership.departmentCode();
         }
-        if (ownership.getTeamId() != null) {
-            this.teamId = ownership.getTeamId();
+        if (ownership.teamId() != null) {
+            this.teamId = ownership.teamId();
         }
-        if (ownership.getVehicleId() != null) {
-            this.vehicleId = ownership.getVehicleId();
+        if (ownership.vehicleId() != null) {
+            this.vehicleId = ownership.vehicleId();
         }
-        if (ownership.getAssignedRole() != null) {
-            this.assignedRole = ownership.getAssignedRole();
+        if (ownership.assignedRole() != null) {
+            this.assignedRole = ownership.assignedRole();
         }
-        if (ownership.getAssignedAt() != null) {
-            this.assignedAt = ownership.getAssignedAt();
+        if (ownership.assignedAt() != null) {
+            this.assignedAt = ownership.assignedAt();
         }
-        if (ownership.getUnassignedAt() != null) {
-            this.unassignedAt = ownership.getUnassignedAt();
+        if (ownership.unassignedAt() != null) {
+            this.unassignedAt = ownership.unassignedAt();
         }
-        if (ownership.getAssignmentMode() != null) {
-            this.assignmentMode = ownership.getAssignmentMode();
+        if (ownership.assignmentMode() != null) {
+            this.assignmentMode = ownership.assignmentMode();
         }
         return this;
     }

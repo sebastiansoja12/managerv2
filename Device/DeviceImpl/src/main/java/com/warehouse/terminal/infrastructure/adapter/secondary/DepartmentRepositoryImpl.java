@@ -1,9 +1,9 @@
 package com.warehouse.terminal.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
+import com.warehouse.terminal.application.port.secondary.DepartmentRepository;
+import com.warehouse.terminal.application.port.secondary.DepartmentServicePort;
 import com.warehouse.terminal.domain.model.Department;
-import com.warehouse.terminal.domain.port.secondary.DepartmentRepository;
-import com.warehouse.terminal.domain.port.secondary.DepartmentServicePort;
 
 public class DepartmentRepositoryImpl implements DepartmentRepository {
 

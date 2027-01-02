@@ -14,14 +14,4 @@ public record DeviceValidatedContext(
         ServiceType sourceServiceType,
         ServiceType targetServiceType,
         LocalDateTime timestamp) {
-
-    public static DeviceValidatedContext from(final DeviceValidationRequest request) {
-        return new DeviceValidatedContext(
-                request.processId(),
-                request.deviceId(),
-                request.processType(),
-                request.sourceServiceType(),
-                request.targetServiceType(),
-                LocalDateTime.now());
-    }
 }

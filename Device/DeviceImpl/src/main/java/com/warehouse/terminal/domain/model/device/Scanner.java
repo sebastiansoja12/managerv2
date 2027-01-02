@@ -3,8 +3,7 @@ package com.warehouse.terminal.domain.model.device;
 import java.time.Instant;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
-import com.warehouse.commonassets.enumeration.ExecutionSourceType;
-import com.warehouse.commonassets.helper.ExecutionSourceResolver;
+import com.warehouse.commonassets.enumeration.EnumValue;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.ExternalId;
@@ -13,10 +12,9 @@ import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.DeviceHandler;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
-import com.warehouse.terminal.domain.model.command.DeviceUpdateCommand;
 import com.warehouse.terminal.domain.vo.*;
 
-public class Scanner implements Device, DeviceHandler, ExecutionSourceResolver {
+public class Scanner implements Device, DeviceHandler {
 
     private DeviceId deviceId;
     private ExternalId<String> externalDeviceId;
@@ -31,13 +29,13 @@ public class Scanner implements Device, DeviceHandler, ExecutionSourceResolver {
     private Instant createdAt;
     private Instant updatedAt;
 
-    public Scanner(final DeviceId deviceId,
-                   final DeviceIdentity identity,
-                   final DeviceHardware hardware,
-                   final DeviceNetwork network,
-                   final OwnershipProfile ownership,
-                   final ScanType scanType,
-                   final ScannerType scannerType) {
+    Scanner(final DeviceId deviceId,
+            final DeviceIdentity identity,
+            final DeviceHardware hardware,
+            final DeviceNetwork network,
+            final OwnershipProfile ownership,
+            final ScanType scanType,
+            final ScannerType scannerType) {
         this.deviceId = deviceId;
         this.externalDeviceId = ExternalId.generateId();
         this.deviceType = DeviceType.SCANNER;
@@ -52,94 +50,87 @@ public class Scanner implements Device, DeviceHandler, ExecutionSourceResolver {
         this.scannerType = scannerType;
     }
 
-    public Scanner(final DeviceId deviceId,
-                   final ExternalId<String> externalDeviceId,
-                   final DeviceType deviceType,
-                   final DeviceStatus status,
-                   final DeviceIdentity identity,
-                   final DeviceHardware hardware,
-                   final DeviceNetwork network,
-                   final OwnershipProfile ownership,
-                   final Instant createdAt,
-                   final Instant updatedAt,
-                   final ScanType scanType,
-                   final ScannerType scannerType) {
-        this.deviceId = deviceId;
-        this.externalDeviceId = externalDeviceId;
-        this.deviceType = deviceType;
-        this.status = status;
-        this.identity = identity;
-        this.hardware = hardware;
-        this.network = network;
-        this.ownership = ownership;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.scanType = scanType;
-        this.scannerType = scannerType;
+    private Scanner(final DeviceSnapshot snapshot) {
+        this.deviceId = snapshot.deviceId();
+        this.externalDeviceId = snapshot.externalDeviceId();
+        this.deviceType = snapshot.deviceType();
+        this.status = snapshot.status();
+        this.identity = snapshot.identity();
+        this.hardware = snapshot.hardware();
+        this.network = snapshot.network();
+        this.ownership = snapshot.ownership();
+        this.createdAt = snapshot.createdAt();
+        this.updatedAt = snapshot.updatedAt();
+        this.scanType = snapshot.scanType();
+        this.scannerType = snapshot.scannerType();
+    }
+
+    public static Scanner rehydrate(final DeviceSnapshot snapshot) {
+        return new Scanner(snapshot);
     }
 
     @Override
-    public DeviceId getDeviceId() {
+    public DeviceId deviceId() {
         return deviceId;
     }
 
     @Override
-    public ExternalId<String> getExternalDeviceId() {
+    public ExternalId<String> externalDeviceId() {
         return externalDeviceId;
     }
 
     @Override
-    public DeviceType getDeviceType() {
+    public DeviceType deviceType() {
         return deviceType;
     }
 
     @Override
-    public DeviceStatus getStatus() {
+    public DeviceStatus status() {
         return status;
     }
 
     @Override
-    public DeviceIdentity getIdentity() {
+    public DeviceIdentity identity() {
         return identity;
     }
 
     @Override
-    public DeviceHardware getHardware() {
+    public DeviceHardware hardware() {
         return hardware;
     }
 
     @Override
-    public DeviceSoftware getSoftware() {
+    public DeviceSoftware software() {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public DeviceNetwork getNetwork() {
+    public DeviceNetwork network() {
         return network;
     }
 
     @Override
-    public SecurityProfile getSecurity() {
+    public SecurityProfile security() {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public DeviceLocation getLocation() {
+    public DeviceLocation location() {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public OwnershipProfile getOwnership() {
+    public OwnershipProfile ownership() {
         return ownership;
     }
 
     @Override
-    public Instant getCreatedAt() {
+    public Instant createdAt() {
         return createdAt;
     }
 
     @Override
-    public Instant getUpdatedAt() {
+    public Instant updatedAt() {
         return updatedAt;
     }
 
@@ -160,34 +151,34 @@ public class Scanner implements Device, DeviceHandler, ExecutionSourceResolver {
                 null,
                 this.createdAt,
                 this.updatedAt,
-                getLastUpdate(),
+                lastUpdate(),
                 isActive(),
                 this.scanType,
                 this.scannerType
         );
     }
 
-    public ScanType getScanType() {
+    public ScanType scanType() {
         return scanType;
     }
 
     @Override
-    public UserId getUserId() {
-        return this.ownership != null ? this.ownership.getUserId() : null;
+    public UserId userId() {
+        return this.ownership != null ? this.ownership.userId() : null;
     }
 
     @Override
-    public DepartmentCode getDepartmentCode() {
-        return this.ownership != null ? this.ownership.getDepartmentCode() : null;
+    public DepartmentCode departmentCode() {
+        return this.ownership != null ? this.ownership.departmentCode() : null;
     }
 
     @Override
-    public String getVersion() {
+    public String version() {
         return null;
     }
 
     @Override
-    public Instant getLastUpdate() {
+    public Instant lastUpdate() {
         return this.updatedAt;
     }
 
@@ -197,63 +188,55 @@ public class Scanner implements Device, DeviceHandler, ExecutionSourceResolver {
     }
 
     @Override
-    public void update(final DeviceUpdateCommand request) {
-        if (request.deviceType() != null) {
-            updateDeviceType(request.deviceType());
+    public void update(final DeviceChanges changes) {
+        if (changes.deviceType() != null) {
+            updateDeviceType(changes.deviceType());
         }
-        if (request.active() != null) {
-            updateActive(request.active());
+        if (changes.active() != null) {
+            updateActive(changes.active());
         }
-        if (request.status() != null) {
-            updateStatus(request.status());
+        if (changes.status() != null) {
+            updateStatus(changes.status());
         }
-        if (request.identity() != null) {
-            updateIdentity(request.identity());
+        if (changes.identity() != null) {
+            updateIdentity(changes.identity());
         }
-        if (request.hardware() != null) {
-            updateHardware(request.hardware());
+        if (changes.hardware() != null) {
+            updateHardware(changes.hardware());
         }
-        if (request.software() != null) {
-            updateSoftware(request.software());
+        if (changes.software() != null) {
+            updateSoftware(changes.software());
         }
-        if (request.network() != null) {
-            updateNetwork(request.network());
+        if (changes.network() != null) {
+            updateNetwork(changes.network());
         }
-        if (request.security() != null) {
-            updateSecurity(request.security());
+        if (changes.security() != null) {
+            updateSecurity(changes.security());
         }
-        if (request.location() != null) {
-            updateLocation(request.location());
+        if (changes.location() != null) {
+            updateLocation(changes.location());
         }
-        if (request.ownership() != null) {
-            updateOwnership(request.ownership());
+        if (changes.ownership() != null) {
+            updateOwnership(changes.ownership());
         }
-        if (request.userId() != null) {
-            assignUser(request.userId());
+        if (changes.userId() != null) {
+            assignUser(changes.userId());
         }
-        if (request.departmentCode() != null) {
-            assignDepartmentCode(request.departmentCode());
+        if (changes.departmentCode() != null) {
+            assignDepartmentCode(changes.departmentCode());
         }
-        if (request.version() != null) {
-            updateVersion(request.version());
+        if (changes.version() != null) {
+            updateVersion(changes.version());
         }
     }
 
-    public void setScanType(final ScanType scanType) {
-        this.scanType = scanType;
-    }
-
-    public ScannerType getScannerType() {
+    public ScannerType scannerType() {
         return scannerType;
-    }
-
-    public void setScannerType(final ScannerType scannerType) {
-        this.scannerType = scannerType;
     }
 
     @Override
     public void assignDepartmentCode(final DepartmentCode departmentCode) {
-        ensureOwnership().setDepartmentCode(departmentCode);
+        ensureOwnership().assignDepartment(departmentCode);
         markAsModified();
     }
 
@@ -277,7 +260,7 @@ public class Scanner implements Device, DeviceHandler, ExecutionSourceResolver {
         if (this.identity == null) {
             this.identity = identity;
         } else {
-            this.identity.update(identity);
+            this.identity = this.identity.merge(identity);
         }
         markAsModified();
     }
@@ -287,14 +270,14 @@ public class Scanner implements Device, DeviceHandler, ExecutionSourceResolver {
         if (this.hardware == null) {
             this.hardware = hardware;
         } else {
-            this.hardware.update(hardware);
+            this.hardware = this.hardware.merge(hardware);
         }
         markAsModified();
     }
 
     @Override
     public void updateNetwork(final DeviceNetwork network) {
-        this.network.update(network);
+        this.network = this.network.merge(network);
     }
 
     @Override
@@ -345,16 +328,11 @@ public class Scanner implements Device, DeviceHandler, ExecutionSourceResolver {
         return DeviceType.SCANNER.equals(deviceType);
     }
 
-    @Override
-    public ExecutionSourceType getExecutionSourceType() {
-        return ExecutionSourceType.DEVICE;
-    }
-
-    public enum ScanType {
+    public enum ScanType implements EnumValue {
         BARCODE, QRCODE
     }
 
-    public enum ScannerType {
+    public enum ScannerType implements EnumValue {
         HANDHELD,
         WRIST_WORN,
         RING,
