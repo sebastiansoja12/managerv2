@@ -18,13 +18,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DeliveryId;
-import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
-import com.warehouse.logisticsdelivery.application.port.primary.DeliveryPort;
-import com.warehouse.logisticsdelivery.domain.vo.DeliverySnapshot;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class CollectAnotherCourierE2ETest extends AbstractE2ETest {
@@ -45,15 +41,8 @@ class CollectAnotherCourierE2ETest extends AbstractE2ETest {
 
     private static final String WAREHOUSE_WORKER = "0074";
 
-    private final DeliveryPort deliveryPort;
-
-    private final TenantContext tenantContext;
-
-    CollectAnotherCourierE2ETest(@LocalServerPort final int serverPort, final DataSource dataSource,
-                                 final DeliveryPort deliveryPort, final TenantContext tenantContext) {
+    CollectAnotherCourierE2ETest(@LocalServerPort final int serverPort, final DataSource dataSource) {
         super(serverPort, dataSource);
-        this.deliveryPort = deliveryPort;
-        this.tenantContext = tenantContext;
     }
 
     @BeforeAll
@@ -71,9 +60,10 @@ class CollectAnotherCourierE2ETest extends AbstractE2ETest {
 
         assertThat(response.text("CollectResponse/Success")).isEqualTo("true");
         assertThat(shipmentStatus(trackingNumber)).isEqualTo("COLLECTED");
+        await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> assertThat(collectedBy(COLLECTING_COURIER_ID))
+                .contains(deliveryId));
         assertThat(delivery(deliveryId)).containsEntry("supplier_id", CONSENTING_COURIER_ID)
                 .containsEntry("collected_by_supplier_id", COLLECTING_COURIER_ID);
-        assertThat(collectedBy(COLLECTING_COURIER_ID)).contains(deliveryId);
         await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> assertThat(collectingCouriersInHistory(deliveryId))
                 .contains(COLLECTING_COURIER_ID));
 
@@ -116,9 +106,10 @@ class CollectAnotherCourierE2ETest extends AbstractE2ETest {
         final TerminalSoapClient.SoapResponse response = collect(COURIER_WITHOUT_CONSENT, trackingNumber);
 
         assertThat(response.text("CollectResponse/Success")).isEqualTo("true");
-        assertThat(delivery(new DeliveryId("e2e-collect-other-0703")))
+        await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> assertThat(
+                delivery(new DeliveryId("e2e-collect-other-0703")))
                 .containsEntry("supplier_id", COURIER_WITHOUT_CONSENT_ID)
-                .containsEntry("collected_by_supplier_id", COURIER_WITHOUT_CONSENT_ID);
+                .containsEntry("collected_by_supplier_id", COURIER_WITHOUT_CONSENT_ID));
     }
 
     private void assertCollectionRejected(final TrackingNumber trackingNumber, final DeliveryId deliveryId) {
@@ -155,9 +146,17 @@ class CollectAnotherCourierE2ETest extends AbstractE2ETest {
     }
 
     private List<DeliveryId> collectedBy(final long supplierId) {
-        return tenantContext.runAs(TENANT_ID, () -> deliveryPort.findDeliveriesCollectedBy(
-                        new SupplierId(supplierId), 0, 25)).stream()
-                .map(DeliverySnapshot::deliveryId)
+        return jdbcClient.sql("""
+                        SELECT id
+                        FROM deliveries
+                        WHERE collected_by_supplier_id = :supplierId
+                          AND collection_released_at IS NULL
+                        """)
+                .param("supplierId", supplierId)
+                .query(String.class)
+                .list()
+                .stream()
+                .map(DeliveryId::new)
                 .toList();
     }
 
@@ -169,7 +168,7 @@ class CollectAnotherCourierE2ETest extends AbstractE2ETest {
     }
 
     private Map<String, Object> delivery(final DeliveryId deliveryId) {
-        return jdbcClient.sql("SELECT supplier_id, collected_by_supplier_id, version FROM delivery WHERE id = :id")
+        return jdbcClient.sql("SELECT supplier_id, collected_by_supplier_id, version FROM deliveries WHERE id = :id")
                 .param("id", deliveryId.getId())
                 .query()
                 .singleRow();
@@ -178,7 +177,7 @@ class CollectAnotherCourierE2ETest extends AbstractE2ETest {
     private List<Long> collectingCouriersInHistory(final DeliveryId deliveryId) {
         return jdbcClient.sql("""
                         SELECT collected_by_supplier_id
-                        FROM delivery_history
+                        FROM deliveries_history
                         WHERE delivery_id = :id
                           AND collected_by_supplier_id IS NOT NULL
                         """)

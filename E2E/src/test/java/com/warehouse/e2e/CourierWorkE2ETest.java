@@ -59,10 +59,10 @@ class CourierWorkE2ETest extends AbstractE2ETest {
     @Test
     @Order(2)
     void shouldMoveDeliveryToTheAssignedCourier() {
-        final HttpResponse<String> assigned = manager.put("/deliveries/e2e-work-waiting/supplier",
-                "{\"supplierId\":940031,\"vehicleId\":null}");
+        final HttpResponse<String> assigned = manager.put("/deliveries/e2e-work-waiting/carriers",
+                "{\"supplierId\":{\"value\":940031},\"vehicleId\":null}");
 
-        assertThat(assigned.statusCode()).as(assigned.body()).isEqualTo(200);
+        assertThat(assigned.statusCode()).as(assigned.body()).isEqualTo(204);
         await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(body(SUMMARY))
                 .contains("{\"supplierId\":{\"value\":940031},\"toDo\":1,\"failed\":0,\"completed\":0}")
                 .doesNotContain("\"supplierId\":null"));

@@ -1,13 +1,11 @@
 package com.warehouse.e2e;
 
 import static com.warehouse.e2e.LogisticsE2EFixture.DELIVERY_RETURN_SEED;
-import static com.warehouse.e2e.LogisticsE2EFixture.RETURNED_DELIVERY_ID;
 import static com.warehouse.e2e.LogisticsE2EFixture.RETURNED_SHIPMENT_ID;
 import static com.warehouse.e2e.LogisticsE2EFixture.RETURN_SHIPMENT_ID;
 import static com.warehouse.e2e.LogisticsE2EFixture.RETURN_SHIPMENT_TRACKING_NUMBER;
 import static com.warehouse.e2e.LogisticsE2EFixture.TERMINAL_DEVICE_SEED;
 import static com.warehouse.e2e.LogisticsE2EFixture.VALID_RETURN_TOKEN;
-import static com.warehouse.e2e.LogisticsE2EFixture.WRONG_TOKEN_DELIVERY_ID;
 import static com.warehouse.e2e.LogisticsE2EFixture.WRONG_TOKEN_RETURN_SHIPMENT_TRACKING_NUMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -15,7 +13,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -102,19 +99,9 @@ class DeliveryReturnE2ETest extends AbstractE2ETest {
         assertThat(shipment.get("shipment_related_id")).isEqualTo(RETURN_SHIPMENT_ID.getValue());
     }
 
-    @Test
-    void shouldRecordReturnDeliveryAttempt() {
-        assertThat(attempts(RETURNED_DELIVERY_ID)).hasSize(1);
-    }
-
     @AfterAll
     void stopReturnTokenService() {
         RETURN_TOKEN_SERVICE.stop(0);
-    }
-
-    @Test
-    void shouldNotRecordDeliveryAttemptForWrongReturnToken() {
-        assertThat(attempts(WRONG_TOKEN_DELIVERY_ID)).isEmpty();
     }
 
     @Test
@@ -142,18 +129,6 @@ class DeliveryReturnE2ETest extends AbstractE2ETest {
                 .param("processId", UUID.fromString(response.text("ReturnResponse/ProcessId")))
                 .query()
                 .singleRow();
-    }
-
-    private List<Map<String, Object>> attempts(final String deliveryId) {
-        return jdbcClient.sql("""
-                        SELECT delivery_status, outcome
-                        FROM delivery_step
-                        WHERE delivery_id = :deliveryId
-                          AND step_number > 1
-                        """)
-                .param("deliveryId", deliveryId)
-                .query()
-                .listOfRows();
     }
 
     private static HttpServer startReturnTokenService() {

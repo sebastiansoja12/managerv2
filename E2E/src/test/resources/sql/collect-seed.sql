@@ -25,17 +25,14 @@ VALUES (900000101, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'K
         'SENT', 'PARENT', '2026-01-01 10:00:00', '2026-01-01 10:00:00', false, 'MEDIUM', 'STANDARD', false, 25.00,
         'PLN', 30.000, 20.000, 10.000, 'CM', 2.500, 'KG', '3b0f6d1e-6a2c-4f8e-9d5b-2e7a1c9f0104', 'E2E-COLLECT-0104', 1, 'NOT_REQUIRED');
 
-INSERT INTO delivery (id, shipment_id, target_type, target_id, delivery_type, created, delivery_status, status,
-                      origin_department_id, destination_department_id, current_department_id,
-                      current_department_since, delivery_method, supplier_id, signature_required, tenant_id)
-VALUES ('e2e-collect-0101', 900000101, 'SHIPMENT', '900000101', 'OUTBOUND', now(), 0, 'CREATED', 1, 1, 1,
-        now(), 'COURIER', NULL, false, 1),
-       ('e2e-collect-0102', 900000102, 'SHIPMENT', '900000102', 'OUTBOUND', now(), 0, 'CREATED', 1, 1, 1,
-        now(), 'COURIER', NULL, false, 1),
-       ('e2e-collect-0103', 900000103, 'SHIPMENT', '900000103', 'OUTBOUND', now(), 0, 'CREATED', 1, 1, 1,
-        now(), 'COURIER', NULL, false, 1);
+INSERT INTO deliveries (id, target_type, target_id, status, origin_department_id, origin_method,
+                        destination_department_id, destination_method, current_department_since, supplier_id,
+                        signature_required, created_at, version, tenant_id)
+VALUES ('e2e-collect-0101', 'SHIPMENT', '900000101', 'CREATED', 1, 'DEPARTMENT', 1, 'COURIER', now(), NULL, false, now(), 0, 1),
+       ('e2e-collect-0102', 'SHIPMENT', '900000102', 'CREATED', 1, 'DEPARTMENT', 1, 'COURIER', now(), NULL, false, now(), 0, 1),
+       ('e2e-collect-0103', 'SHIPMENT', '900000103', 'CREATED', 1, 'DEPARTMENT', 1, 'COURIER', now(), NULL, false, now(), 0, 1);
 
-INSERT INTO delivery_step (id, delivery_id, step_number, attempted_at, outcome, delivery_status, comment)
-SELECT gen_random_uuid(), id, 1, now(), 'IN_PROGRESS', 'DEPOT', 'Shipment created'
-FROM delivery
+INSERT INTO delivery_steps (id, delivery_id, step_number, status, location_type, current_department_id, occurred_at)
+SELECT gen_random_uuid(), id, 1, 'CREATED', 'DEPARTMENT', origin_department_id, created_at
+FROM deliveries
 WHERE id LIKE 'e2e-collect-01%';

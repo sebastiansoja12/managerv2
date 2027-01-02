@@ -19,27 +19,32 @@ UPDATE shipment
 SET shipment_related_id = shipment_id
 WHERE shipment_id = 940001;
 
-INSERT INTO delivery (id, shipment_id, target_type, target_id, delivery_type, created, delivery_status, status,
-                      origin_department_id, destination_department_id, current_department_id,
-                      current_department_since, delivery_method, supplier_id, signature_required, tenant_id)
-VALUES ('e2e-work-waiting', 940001, 'SHIPMENT', '940001', 'OUTBOUND', now() - interval '1 day', 0, 'MODIFIED', 2001, 2001, 2001,
-        now(), 'COURIER', NULL, false, 2001),
-       ('e2e-work-failed', 940002, 'SHIPMENT', '940002', 'OUTBOUND', now() - interval '1 day', 0, 'MODIFIED', 2001, 2001, 2001,
-        now(), 'COURIER', 940030, false, 2001),
-       ('e2e-work-other-tenant', 940003, 'SHIPMENT', '940003', 'OUTBOUND', now() - interval '1 day', 0, 'MODIFIED', 2001,
-        2001, 2001, now(), 'COURIER', 940030, false, 2002);
+INSERT INTO deliveries (id, target_type, target_id, status, origin_department_id, origin_method,
+                        destination_department_id, destination_method, current_department_since, supplier_id,
+                        signature_required, created_at, version, tenant_id)
+VALUES ('e2e-work-waiting', 'SHIPMENT', '940001', 'IN_PROGRESS', 2001, 'DEPARTMENT', 2001, 'COURIER', now(), NULL, false,
+        now() - interval '1 day', 0, 2001),
+       ('e2e-work-failed', 'SHIPMENT', '940002', 'IN_PROGRESS', 2001, 'DEPARTMENT', 2001, 'COURIER', now(), 940030, false,
+        now() - interval '1 day', 0, 2001),
+       ('e2e-work-other-tenant', 'SHIPMENT', '940003', 'IN_PROGRESS', 2001, 'DEPARTMENT', 2001, 'COURIER', now(), 940030,
+        false, now() - interval '1 day', 0, 2002);
 
-INSERT INTO delivery_step (id, delivery_id, step_number, attempted_at, outcome, delivery_status, department_id)
-VALUES (gen_random_uuid(), 'e2e-work-waiting', 1, now(), 'IN_PROGRESS', 'DEPOT', 2001),
-       (gen_random_uuid(), 'e2e-work-failed', 1, now(), 'IN_PROGRESS', 'DEPOT', 2001),
-       (gen_random_uuid(), 'e2e-work-failed', 2, now(), 'FAILED', 'UNAVAILABLE', 2001);
+INSERT INTO delivery_steps (id, delivery_id, step_number, status, attempt_result, location_type,
+                            current_department_id, occurred_at, supplier_id)
+VALUES (gen_random_uuid(), 'e2e-work-waiting', 1, 'ACCEPTED', NULL, 'DEPARTMENT', 2001, now() - interval '1 hour', NULL),
+       (gen_random_uuid(), 'e2e-work-failed', 1, 'ACCEPTED', NULL, 'DEPARTMENT', 2001, now() - interval '1 hour', NULL),
+       (gen_random_uuid(), 'e2e-work-failed', 2, 'ATTEMPT_FAILED', 'RECIPIENT_UNAVAILABLE', 'RECIPIENT', 2001, now(),
+        940030),
+       (gen_random_uuid(), 'e2e-work-other-tenant', 1, 'ACCEPTED', NULL, 'DEPARTMENT', 2001, now() - interval '1 hour',
+        NULL);
 
-INSERT INTO delivery_rd (id, shipment_id, target_type, target_id, delivery_type, delivery_status, status, origin_department_id,
-                         destination_department_id, current_department_id, delivery_method, step_count, created,
-                         tenant_id, supplier_id, last_step_status, last_step_outcome)
-SELECT d.id, d.shipment_id, d.target_type, d.target_id, d.delivery_type, 'DEPOT', d.status, d.origin_department_id,
-       d.destination_department_id, d.current_department_id, d.delivery_method, 1, d.created, d.tenant_id,
-       d.supplier_id, CASE WHEN d.id = 'e2e-work-failed' THEN 'UNAVAILABLE' ELSE 'DEPOT' END,
-       CASE WHEN d.id = 'e2e-work-failed' THEN 'FAILED' ELSE 'IN_PROGRESS' END
-FROM delivery d
-WHERE d.id LIKE 'e2e-work-%';
+INSERT INTO deliveries_rd (id, target_type, target_id, status, last_step_status, attempt_result, origin_department_id,
+                           destination_department_id, current_department_id, destination_method, step_count, created_at,
+                           supplier_id, last_event_at, tenant_id)
+SELECT d.id, d.target_type, d.target_id, d.status, step.status, step.attempt_result, d.origin_department_id,
+       d.destination_department_id, step.current_department_id, d.destination_method, step.step_number, d.created_at,
+       d.supplier_id, now(), d.tenant_id
+FROM deliveries d
+         JOIN delivery_steps step ON step.delivery_id = d.id
+WHERE d.id LIKE 'e2e-work-%'
+  AND step.step_number = (SELECT MAX(last_step.step_number) FROM delivery_steps last_step WHERE last_step.delivery_id = d.id);

@@ -9,13 +9,15 @@ VALUES (900000001, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'K
         'SENT', 'PARENT', now(), now(), false, 'MEDIUM', 'STANDARD', false, 25.00, 'PLN', 30.000, 20.000, 10.000,
         'CM', 2.500, 'KG', '3b0f6d1e-6a2c-4f8e-9d5b-2e7a1c9f0001', 'E2E-REJECT-0001', 1, 'NOT_REQUIRED');
 
-INSERT INTO delivery (id, shipment_id, target_type, target_id, delivery_type, created, delivery_status, status,
-                      origin_department_id, destination_department_id, signature_required, tenant_id)
-VALUES ('e2e-reject-delivery-0001', 900000001, 'SHIPMENT', '900000001', 'OUTBOUND', now(), 0, 'CREATED', 1, 1, false, 1);
+INSERT INTO deliveries (id, target_type, target_id, status, origin_department_id, origin_method,
+                        destination_department_id, destination_method, current_department_since, supplier_id,
+                        signature_required, created_at, version, tenant_id)
+VALUES ('e2e-reject-delivery-0001', 'SHIPMENT', '900000001', 'CREATED', 1, 'DEPARTMENT', 1, 'COURIER', now(), NULL, false, now(), 0, 1);
 
-INSERT INTO delivery_step (id, delivery_id, step_number, attempted_at, outcome, delivery_status, comment)
-VALUES ('6f1c5e2a-0e7b-4c39-9a51-0d6f4f0e2001', 'e2e-reject-delivery-0001', 1, now(), 'IN_PROGRESS', 'DEPOT',
-        'Shipment created');
+INSERT INTO delivery_steps (id, delivery_id, step_number, status, location_type, current_department_id, occurred_at)
+SELECT gen_random_uuid(), id, 1, 'CREATED', 'DEPARTMENT', origin_department_id, created_at
+FROM deliveries
+WHERE id LIKE 'e2e-reject-delivery-%';
 
 INSERT INTO suppliers (supplier_id, supplier_code, department_id, first_name, last_name, status, city, country,
                        created_at, tenant_id)
