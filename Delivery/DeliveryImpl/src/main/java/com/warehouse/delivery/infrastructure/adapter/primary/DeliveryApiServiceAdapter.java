@@ -30,6 +30,11 @@ public class DeliveryApiServiceAdapter implements DeliveryApiService {
     }
 
     @Override
+    public Optional<DeliveryDto> findLatestDelivery(final DeliveryTargetDto target) {
+        return this.deliveryPort.findLatestDeliveryIfPresent(this.mapper.map(target)).map(this.mapper::map);
+    }
+
+    @Override
     public DeliveryDto getLatestDelivery(final DeliveryTargetDto target) {
         return this.mapper.map(this.deliveryPort.findLatestDelivery(this.mapper.map(target)));
     }

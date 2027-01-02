@@ -51,6 +51,8 @@ public interface DeliveryPort {
 
     DeliverySnapshot findLatestDelivery(final DeliveryTarget target);
 
+    Optional<DeliverySnapshot> findLatestDeliveryIfPresent(final DeliveryTarget target);
+
     List<DeliverySnapshot> findDeliveries(final DepartmentId departmentId, final SupplierId supplierId,
                                           final int offset, final int limit);
 

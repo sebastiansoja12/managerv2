@@ -101,6 +101,22 @@ class DeliveryApiServiceAdapterTest {
     }
 
     @Test
+    void shouldFindLatestDeliveryOfShipment() {
+        final Delivery delivery = signedDelivery();
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of(delivery));
+
+        assertThat(deliveryApiService.findLatestDelivery(SHIPMENT_TARGET))
+                .hasValueSatisfying(latest -> assertThat(latest.deliveryId()).isEqualTo(delivery.deliveryId()));
+    }
+
+    @Test
+    void shouldFindNothingWhenTargetHasNoDelivery() {
+        when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of());
+
+        assertThat(deliveryApiService.findLatestDelivery(SHIPMENT_TARGET)).isEmpty();
+    }
+
+    @Test
     void shouldReportMissingDeliveryOfTarget() {
         when(deliveryRepository.findByTarget(SHIPMENT)).thenReturn(List.of());
 

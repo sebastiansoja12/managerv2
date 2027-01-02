@@ -10,6 +10,8 @@ public interface DeliveryApiService {
 
     Optional<DeliveryDto> findActiveDelivery(final DeliveryTargetDto target);
 
+    Optional<DeliveryDto> findLatestDelivery(final DeliveryTargetDto target);
+
     DeliveryDto getLatestDelivery(final DeliveryTargetDto target);
 
     void registerRecipientSignature(final RecipientSignatureDto recipientSignature);
