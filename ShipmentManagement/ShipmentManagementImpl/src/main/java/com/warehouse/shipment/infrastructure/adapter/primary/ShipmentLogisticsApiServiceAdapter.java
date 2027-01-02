@@ -9,7 +9,9 @@ import java.util.Set;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.shipment.application.port.primary.ShipmentPort;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 import com.warehouse.shipment.infrastructure.adapter.primary.mapper.ShipmentApiServiceMapper;
@@ -62,8 +64,10 @@ public class ShipmentLogisticsApiServiceAdapter implements ShipmentLogisticsApiS
     }
 
     @Override
-    public ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber) {
-        return mapper.map(shipmentPort.acceptShipmentInDepartment(trackingNumber));
+    public ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber,
+                                                         final SupplierId supplierId,
+                                                         final VehicleId vehicleId) {
+        return mapper.map(shipmentPort.acceptShipmentInDepartment(trackingNumber, supplierId, vehicleId));
     }
 
     @Override

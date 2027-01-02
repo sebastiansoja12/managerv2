@@ -10,6 +10,7 @@ import java.util.function.Function;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.terminal.jaxb.PalletScanRequest;
 import com.warehouse.terminal.jaxb.PalletScanResponse;
 import com.warehouse.terminal.jaxb.PalletScanResponseDetailType;
@@ -46,8 +47,10 @@ public class PalletScanMapper {
 
     public PalletUnloadCommand map(final ProcessId processId, final PalletUnloadRequest palletUnloadRequest) {
         final String trackingNumber = palletUnloadRequest.getPalletTrackingNumber();
+        final String supplierCode = palletUnloadRequest.getSupplierCode();
         return new PalletUnloadCommand(processId,
-                trackingNumber == null ? null : new PalletTrackingNumber(trackingNumber.trim()));
+                trackingNumber == null ? null : new PalletTrackingNumber(trackingNumber.trim()),
+                supplierCode == null || supplierCode.isBlank() ? null : new SupplierCode(supplierCode.trim()));
     }
 
     public PalletUnloadResponse map(final ProcessId processId, final PalletUnloadOutcome outcome,

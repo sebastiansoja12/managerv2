@@ -3,9 +3,11 @@ package com.warehouse.delivery.infrastructure.adapter.primary.mapper;
 import com.warehouse.commonassets.identificator.SignatureId;
 import com.warehouse.delivery.application.port.primary.command.DeliveryReadFilter;
 import com.warehouse.delivery.application.port.primary.command.DeliveryReadSort;
+import com.warehouse.delivery.application.port.primary.command.SearchCourierIntakesCommand;
 import com.warehouse.delivery.application.port.primary.command.SearchDeliveriesCommand;
 import com.warehouse.delivery.domain.vo.DeliveryStepContext;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.AttachSignatureApiRequest;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.SearchCourierIntakesApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.SearchDeliveriesApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.SortDirection;
 
@@ -81,6 +83,13 @@ public class DeliveryApiRequestMapper {
                         Boolean.TRUE.equals(request.missingDestination()), request.createdFrom(),
                         request.createdTo()),
                 new DeliveryReadSort(request.sort(), request.direction() == SortDirection.ASC));
+    }
+
+    public SearchCourierIntakesCommand map(final SearchCourierIntakesApiRequest request) {
+        return new SearchCourierIntakesCommand(request.page(), request.size(),
+                request.supplierId() == null ? null : new SupplierId(request.supplierId()),
+                departmentId(request.departmentId()), request.targetType(), request.broughtFrom(),
+                request.broughtTo());
     }
 
     public DeliveryStepContext stepContext(final UserId userId) {

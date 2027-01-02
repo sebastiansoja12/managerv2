@@ -9,6 +9,7 @@ import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.terminal.jaxb.PalletScanRequest;
 import com.warehouse.terminal.jaxb.PalletScanResponse;
 import com.warehouse.terminal.jaxb.PalletUnloadRequest;
@@ -59,14 +60,24 @@ class PalletScanMapperTest {
     }
 
     @Test
-    void shouldMapUnloadRequestWithTrimmedTrackingNumber() {
+    void shouldMapUnloadRequestWithTrimmedValues() {
         final PalletUnloadRequest request = new PalletUnloadRequest();
         request.setPalletTrackingNumber(" PAL000000000001 ");
+        request.setSupplierCode(" SUP-01 ");
 
         final PalletUnloadCommand command = this.mapper.map(PROCESS_ID, request);
 
         assertThat(command.processId()).isEqualTo(PROCESS_ID);
         assertThat(command.trackingNumber()).isEqualTo(new PalletTrackingNumber("PAL000000000001"));
+        assertThat(command.supplierCode()).isEqualTo(new SupplierCode("SUP-01"));
+    }
+
+    @Test
+    void shouldMapUnloadRequestWithoutCourier() {
+        final PalletUnloadRequest request = new PalletUnloadRequest();
+        request.setPalletTrackingNumber("PAL000000000001");
+
+        assertThat(this.mapper.map(PROCESS_ID, request).supplierCode()).isNull();
     }
 
     @Test

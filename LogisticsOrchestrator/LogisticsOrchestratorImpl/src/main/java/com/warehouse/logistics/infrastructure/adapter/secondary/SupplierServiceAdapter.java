@@ -3,6 +3,7 @@ package com.warehouse.logistics.infrastructure.adapter.secondary;
 import java.util.Optional;
 
 import com.warehouse.commonassets.enumeration.SupplierSetting;
+import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.commonassets.repository.TenantDetails;
@@ -10,6 +11,7 @@ import com.warehouse.logistics.application.port.secondary.SupplierServicePort;
 import com.warehouse.logistics.domain.vo.SupplierAssignment;
 import com.warehouse.supplier.api.SupplierApiService;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
+import com.warehouse.supplier.api.dto.SupplierProfileDto;
 
 public class SupplierServiceAdapter implements SupplierServicePort {
 
@@ -32,6 +34,13 @@ public class SupplierServiceAdapter implements SupplierServicePort {
         return tenantContextProvider.currentContext()
                 .map(TenantDetails::userId)
                 .flatMap(supplierApiService::findProfileByUserId)
+                .map(profile -> new SupplierAssignment(profile.supplierId(), profile.vehicleId()));
+    }
+
+    @Override
+    public Optional<SupplierAssignment> findActiveSupplier(final SupplierCode supplierCode) {
+        return supplierApiService.findProfileByCode(supplierCode)
+                .filter(SupplierProfileDto::active)
                 .map(profile -> new SupplierAssignment(profile.supplierId(), profile.vehicleId()));
     }
 

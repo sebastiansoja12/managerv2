@@ -32,6 +32,10 @@
 - `DeliveryApi` operations of the new delivery module for callers that need an immediate answer: latest and active delivery, recipient signature, delivery management and read model rebuild (FFT-383).
 - `DeliveryApi` operations of the new delivery module for automatic courier assignment, courier work and department workload; LogisticsOrchestrator reaches deliveries through three ports (FFT-384).
 - Deliveries assigned to a courier on `GET /deliveries/suppliers/{supplierId}` and deliveries the courier holds on `/collections`, read by the terminal.
+- Optional courier code on the terminal acceptance: the courier who brought the shipments is recorded on the acceptance step, the assigned courier stays, and an unknown or inactive code rejects the whole request (FFT-341).
+- Optional courier code on pallet unloading, on the terminal and in the GUI; an unknown or inactive code leaves the pallet loaded (FFT-341).
+- Record of which courier brought which shipment or pallet to the department, searchable by courier, department, type and date on `GET /deliveries/intakes` (FFT-341).
+- Tracking numbers of many shipments at once on `GET /shipments/tracking-numbers?shipmentIds=` (FFT-341).
 
 ### Changed
 - Deliveries of shipments and pallets are handled by the new delivery module only: terminal processes, courier assignment, courier work, department workload, MCP tools and the read model rebuild use `DeliveryApi`; earlier deliveries are not migrated (FFT-386).

@@ -113,7 +113,7 @@ public class DeliveryTargetEventListener {
     @IntegrationEventListener(group = GROUP)
     public void handle(final DeliveryTargetsUnloadedIntegrationEvent event) {
         this.deliveryConsolidationPort.notifyConsolidationCompleted(this.mapper.map(event.target()),
-                event.completionDepartmentId(), this.mapper.map(event.resumedTargets()), event.userId(),
-                event.reportedAt());
+                event.completionDepartmentId(), this.mapper.map(event.resumedTargets()),
+                this.mapper.mapContext(event), event.reportedAt());
     }
 }

@@ -205,6 +205,29 @@ class DeliveryTest {
     }
 
     @Test
+    void shouldRecordCourierWhoBroughtShipmentAndKeepAssignedCourier() {
+        final Delivery delivery = shipmentDelivery();
+        delivery.assignCourier(COURIER);
+
+        delivery.notifyAcceptedAtDepartment(ORIGIN, new DeliveryStepContext(USER_ID, OTHER_COURIER, OCCURRED_AT),
+                at(1));
+
+        assertThat(delivery.snapshot().carrier()).isEqualTo(COURIER);
+        assertThat(delivery.snapshot().steps().getLast().carrier()).isEqualTo(OTHER_COURIER);
+    }
+
+    @Test
+    void shouldRecordNoCourierWhenShipmentCameFromAnotherDepartment() {
+        final Delivery delivery = shipmentDelivery();
+        delivery.assignCourier(COURIER);
+
+        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
+
+        assertThat(delivery.snapshot().carrier()).isEqualTo(COURIER);
+        assertThat(delivery.snapshot().steps().getLast().carrier()).isNull();
+    }
+
+    @Test
     void shouldNotRecordAcceptanceTwiceInSameDepartment() {
         final Delivery delivery = shipmentDelivery();
         delivery.notifyAcceptedAtDepartment(ORIGIN, BY_DEPARTMENT, at(1));

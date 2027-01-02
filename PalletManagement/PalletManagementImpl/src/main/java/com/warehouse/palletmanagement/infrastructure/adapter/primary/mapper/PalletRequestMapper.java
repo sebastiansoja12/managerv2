@@ -16,6 +16,7 @@ import com.warehouse.palletmanagement.infrastructure.adapter.primary.dto.PalletC
 import com.warehouse.palletmanagement.infrastructure.adapter.primary.dto.PalletStatusRequestApi;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.palletmanagement.application.port.primary.command.AddPalletShipmentsCommand;
 import com.warehouse.palletmanagement.domain.vo.PalletDepartmentsChange;
 import com.warehouse.commonassets.identificator.PalletId;
@@ -56,10 +57,10 @@ public class PalletRequestMapper {
     public UnloadPalletCommand map(final PalletId palletId, final PalletUnloadRequestApi request,
                                    final Map<TrackingNumber, ShipmentId> resolvedShipmentIds) {
         if (request == null) {
-            return new UnloadPalletCommand(palletId, List.of());
+            return new UnloadPalletCommand(palletId, List.of(), null);
         }
         return new UnloadPalletCommand(palletId, shipmentIds(request.missingShipmentIds(),
-                request.missingTrackingNumbers(), resolvedShipmentIds));
+                request.missingTrackingNumbers(), resolvedShipmentIds), supplierCode(request.supplierCode()));
     }
 
     public List<TrackingNumber> trackingNumbers(final List<String> trackingNumbers) {
@@ -68,6 +69,10 @@ public class PalletRequestMapper {
                 .map(trackingNumber -> new TrackingNumber(trackingNumber.trim()))
                 .distinct()
                 .toList();
+    }
+
+    private SupplierCode supplierCode(final String supplierCode) {
+        return supplierCode == null || supplierCode.isBlank() ? null : new SupplierCode(supplierCode.trim());
     }
 
     private List<ShipmentId> shipmentIds(final List<Long> shipmentIds, final List<String> trackingNumbers,
@@ -96,7 +101,7 @@ public class PalletRequestMapper {
     }
 
     public PalletUnloadScanCommand map(final PalletUnloadRequestDto request) {
-        return new PalletUnloadScanCommand(request.trackingNumber());
+        return new PalletUnloadScanCommand(request.trackingNumber(), request.supplierCode());
     }
 
     public PalletCarrierAssignment map(final PalletCarrierRequestApi request) {

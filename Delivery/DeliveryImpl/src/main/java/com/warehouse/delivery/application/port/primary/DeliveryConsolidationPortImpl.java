@@ -6,8 +6,6 @@ import com.warehouse.delivery.domain.event.DeliveryChanged;
 import java.util.function.Consumer;
 import java.util.function.BiFunction;
 import java.time.Instant;
-import java.time.Clock;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,18 +34,15 @@ public class DeliveryConsolidationPortImpl implements DeliveryConsolidationPort 
     private final DeliveryFinder deliveryFinder;
     private final DeliveryChangeService deliveryChangeService;
     private final DomainEventPublisher domainEventPublisher;
-    private final Clock clock;
 
     public DeliveryConsolidationPortImpl(final DeliveryFactory deliveryFactory,
                                          final DeliveryFinder deliveryFinder,
                                          final DeliveryChangeService deliveryChangeService,
-                                         final DomainEventPublisher domainEventPublisher,
-                                         final Clock clock) {
+                                         final DomainEventPublisher domainEventPublisher) {
         this.deliveryFactory = deliveryFactory;
         this.deliveryFinder = deliveryFinder;
         this.deliveryChangeService = deliveryChangeService;
         this.domainEventPublisher = domainEventPublisher;
-        this.clock = clock;
     }
 
     @Override
@@ -76,12 +71,11 @@ public class DeliveryConsolidationPortImpl implements DeliveryConsolidationPort 
     @Override
     @Transactional
     public void notifyConsolidationCompleted(final DeliveryTarget target, final DepartmentId departmentId,
-                                             final List<DeliveryTarget> resumedTargets, final UserId userId,
-                                             final Instant requestedAt) {
-        finish(target, requestedAt, delivery -> delivery.notifyDeliveredToDepartment(departmentId,
-                new DeliveryStepContext(userId, null, LocalDateTime.now(this.clock)), requestedAt),
-                DeliveryCompleted::new);
-        resume(resumedTargets, departmentId, userId, requestedAt);
+                                             final List<DeliveryTarget> resumedTargets,
+                                             final DeliveryStepContext context, final Instant requestedAt) {
+        finish(target, requestedAt, delivery -> delivery.notifyDeliveredToDepartment(departmentId, context,
+                requestedAt), DeliveryCompleted::new);
+        resume(resumedTargets, departmentId, context.userId(), requestedAt);
     }
 
     private Delivery startConsolidation(final CreateDeliveryCommand command) {

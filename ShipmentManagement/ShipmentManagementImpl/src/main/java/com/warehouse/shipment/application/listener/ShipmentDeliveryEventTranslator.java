@@ -62,7 +62,8 @@ public class ShipmentDeliveryEventTranslator {
 
     @IntegrationEventTranslation
     public DeliveryTargetAcceptedIntegrationEvent translate(final ShipmentAcceptedInDepartment event) {
-        return new DeliveryTargetAcceptedIntegrationEvent(target(event.shipmentId()), event.getTimestamp());
+        return new DeliveryTargetAcceptedIntegrationEvent(target(event.shipmentId()), event.getSupplierId(),
+                event.getVehicleId(), event.getTimestamp());
     }
 
     @IntegrationEventTranslation

@@ -73,8 +73,17 @@ own values. Consumers read only the result through `SupplierConfigurationApiServ
   response contains the attempt number and the limit. A shipment that has reached the limit is not sent out for
   delivery again; the other shipments in the request are. The courier has to return it to the sender.
 - After a missed delivery the shipment stays `OUT_FOR_DELIVERY` until the department accepts it back on the terminal.
-  Acceptance adds a `DEPOT` step to the delivery and keeps the assigned courier, who can then send the shipment out
+  Acceptance adds an `ACCEPTED` step to the delivery and keeps the assigned courier, who can then send the shipment out
   again. A shipment that has reached the limit can be accepted back too.
+- The terminal acceptance may carry the code of the courier who brought the shipments. That courier is recorded on the
+  `ACCEPTED` step of every accepted shipment. An unknown or inactive code rejects the whole request with
+  `COURIER_NOT_FOUND`. Without a code, for shipments from another department, the step has no courier.
+- Pallet unloading, on the terminal and in the GUI, may carry the code of the courier who brought the pallet. An unknown
+  or inactive code leaves the pallet loaded and is refused with `PALLET_COURIER_NOT_FOUND`.
+- Every shipment or pallet brought by a courier is stored in `courier_intakes` with the courier, vehicle, department,
+  worker and time. Shipments from a pallet are not listed separately. `GET /deliveries/intakes` lists them from the
+  newest, with optional courier, department, type and date filters. A courier corrected on the delivery step is
+  corrected there too.
 - Preferences: the tenant `autoGenerateLabels` is the `AUTO_GENERATE_LABELS` value of every courier who has not
   chosen their own, and a courier value overrides it. Resetting a courier configuration restores the tenant value.
 - Only values chosen by the courier are stored. Tenant and policy values are applied on read, so a courier follows

@@ -47,7 +47,7 @@ class ShipmentPalletReadModelTranslatorTest {
     void shouldClearPalletTrackingNumberOnlyForUnloadedShipments() {
         final List<ShipmentPalletReadModelChanged> events = this.translator.translate(new PalletUnloaded(new PalletUnloadedSnapshot(PalletFixture.PALLET_ID,
                 PalletFixture.TRACKING_NUMBER, List.of(new ShipmentId(1L)), List.of(new ShipmentId(2L)),
-                new DepartmentId(6L)), Instant.now()));
+                new DepartmentId(6L), null), Instant.now()));
 
         assertThat(events).extracting(ShipmentPalletReadModelChanged::payload).containsExactly(new ShipmentPalletReadModelData(new ShipmentId(1L), null));
     }

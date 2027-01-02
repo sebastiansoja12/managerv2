@@ -1,7 +1,7 @@
 package com.warehouse.logistics.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.ShipmentId;
-import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.logistics.application.port.secondary.AcceptShipmentInDepartmentRequest;
 import com.warehouse.logistics.application.port.secondary.ShipmentAcceptServicePort;
 import com.warehouse.shipment.infrastructure.ShipmentLogisticsApiService;
 
@@ -14,7 +14,8 @@ public class ShipmentAcceptServiceAdapter implements ShipmentAcceptServicePort {
     }
 
     @Override
-    public ShipmentId acceptInDepartment(final TrackingNumber trackingNumber) {
-        return shipmentLogisticsApiService.acceptShipmentInDepartment(trackingNumber).shipmentId();
+    public ShipmentId acceptInDepartment(final AcceptShipmentInDepartmentRequest request) {
+        return shipmentLogisticsApiService.acceptShipmentInDepartment(request.trackingNumber(),
+                request.supplierId(), request.vehicleId()).shipmentId();
     }
 }

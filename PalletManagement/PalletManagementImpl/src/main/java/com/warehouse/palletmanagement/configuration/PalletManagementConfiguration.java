@@ -2,6 +2,7 @@ package com.warehouse.palletmanagement.configuration;
 
 import com.warehouse.eventoutbox.application.port.secondary.IntegrationEventPublisher;
 import org.springframework.beans.factory.annotation.Qualifier;
+import com.warehouse.palletmanagement.application.service.PalletCourierFinder;
 import com.warehouse.palletmanagement.application.service.PalletDocumentService;
 import com.warehouse.palletmanagement.application.service.PalletGrossWeightService;
 import com.warehouse.palletmanagement.application.service.PalletTransportService;
@@ -10,6 +11,7 @@ import com.warehouse.palletmanagement.application.port.secondary.CarrierServiceP
 import com.warehouse.palletmanagement.application.port.secondary.PalletTransportRepository;
 import com.warehouse.palletmanagement.infrastructure.adapter.secondary.AuditLogServiceAdapter;
 import com.warehouse.palletmanagement.infrastructure.adapter.secondary.DriverHubCarrierServiceAdapter;
+import com.warehouse.palletmanagement.infrastructure.adapter.secondary.PalletSupplierServiceAdapter;
 import com.warehouse.palletmanagement.infrastructure.adapter.secondary.PalletTransportRepositoryImpl;
 import com.warehouse.palletmanagement.infrastructure.adapter.secondary.entity.PalletTransportEntity;
 import com.warehouse.commonassets.repository.BaseRepository;
@@ -42,6 +44,7 @@ import com.warehouse.palletmanagement.infrastructure.adapter.secondary.PalletHan
 import com.warehouse.palletmanagement.infrastructure.adapter.secondary.ShipmentServiceAdapter;
 import com.warehouse.palletmanagement.infrastructure.adapter.secondary.mapper.PalletHandlingManagerResponseMapper;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
+import com.warehouse.supplier.api.SupplierApiService;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.retry.Retry;
@@ -135,11 +138,18 @@ public class PalletManagementConfiguration {
     public PalletScanPort palletScanPort(final PalletHandlingManagerServicePort palletHandlingManagerServicePort,
                                          final ShipmentServicePort palletShipmentServicePort,
                                          final PalletTransportService palletTransportService,
+                                         final PalletCourierFinder palletCourierFinder,
                                          final DomainEventPublisher domainEventPublisher,
                                          final TenantContextProvider tenantContextProvider,
                                          final TransactionOperations transactionOperations) {
         return new PalletScanPortImpl(palletHandlingManagerServicePort, palletShipmentServicePort,
-                palletTransportService, domainEventPublisher, tenantContextProvider, transactionOperations);
+                palletTransportService, palletCourierFinder, domainEventPublisher, tenantContextProvider,
+                transactionOperations);
+    }
+
+    @Bean
+    public PalletCourierFinder palletCourierFinder(final SupplierApiService supplierApiService) {
+        return new PalletCourierFinder(new PalletSupplierServiceAdapter(supplierApiService));
     }
 
     @Bean

@@ -1224,9 +1224,11 @@ class ShipmentPortImplTest {
         shipment.notifyShipmentSent();
         when(this.shipmentRepository.findByTrackingNumber(trackingNumber)).thenReturn(shipment);
 
-        this.shipmentPort.acceptShipmentInDepartment(trackingNumber);
+        this.shipmentPort.acceptShipmentInDepartment(trackingNumber, new SupplierId(4L), new VehicleId(7L));
 
         final ShipmentAcceptedInDepartment event = publishedEvent(ShipmentAcceptedInDepartment.class);
+        assertEquals(new SupplierId(4L), event.getSupplierId());
+        assertEquals(new VehicleId(7L), event.getVehicleId());
         assertEquals(ShipmentStatus.SENT, event.getPreviousSnapshot().orElseThrow().shipmentStatus());
         assertEquals(ShipmentStatus.ACCEPTED, event.getSnapshot().shipmentStatus());
     }

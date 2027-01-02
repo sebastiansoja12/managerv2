@@ -402,13 +402,14 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     @Transactional
-    public ShipmentResult acceptShipmentInDepartment(final TrackingNumber trackingNumber) {
+    public ShipmentResult acceptShipmentInDepartment(final TrackingNumber trackingNumber, final SupplierId supplierId,
+                                                     final VehicleId vehicleId) {
         final Shipment shipment = find(trackingNumber);
         final ShipmentSnapshot previousSnapshot = shipment.snapshot();
         shipment.acceptInDepartment();
         this.shipmentRepository.createOrUpdate(shipment);
         this.domainEventPublisher.publish(new ShipmentAcceptedInDepartment(previousSnapshot, shipment.snapshot(),
-                Instant.now()));
+                supplierId, vehicleId, Instant.now()));
         return this.shipmentResultFactory.create(shipment);
     }
 

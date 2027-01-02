@@ -18,8 +18,6 @@ import com.warehouse.logistics.application.port.primary.ShipmentHandoverPort;
 import com.warehouse.logistics.application.port.primary.ShipmentHandoverPortImpl;
 import com.warehouse.logistics.application.port.primary.ShipmentIdentificationPort;
 import com.warehouse.logistics.application.port.primary.ShipmentIdentificationPortImpl;
-import com.warehouse.logistics.application.port.primary.SupplierValidatorPort;
-import com.warehouse.logistics.application.port.primary.SupplierValidatorPortImpl;
 import com.warehouse.logistics.application.port.secondary.DeliveryCollectServicePort;
 import com.warehouse.logistics.application.port.secondary.ShipmentAcceptServicePort;
 import com.warehouse.logistics.application.port.secondary.DeliveryHandoverServicePort;
@@ -33,7 +31,6 @@ import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.logistics.application.port.secondary.PalletScanServicePort;
 import com.warehouse.logistics.application.port.secondary.ProcessHubServicePort;
 import com.warehouse.logistics.application.port.secondary.ShipmentIdentificationServicePort;
-import com.warehouse.logistics.application.port.secondary.SupplierRepository;
 import com.warehouse.logistics.application.port.secondary.SupplierServicePort;
 import com.warehouse.logistics.application.port.secondary.TenantConfigurationServicePort;
 import com.warehouse.logistics.infrastructure.adapter.primary.DeviceAccessValidatorAspect;
@@ -45,6 +42,7 @@ import com.warehouse.logistics.infrastructure.adapter.primary.mapper.AcceptMappe
 import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPort;
 import com.warehouse.logistics.application.port.primary.ShipmentOutForDeliveryPortImpl;
 import com.warehouse.logistics.application.port.secondary.ShipmentOutForDeliveryServicePort;
+import com.warehouse.logistics.application.service.ShipmentAcceptDispatcher;
 import com.warehouse.logistics.application.service.ShipmentCollectDispatcher;
 import com.warehouse.logistics.application.service.CollectAssignmentValidator;
 import com.warehouse.logistics.application.service.ShipmentCollectValidationService;
@@ -64,8 +62,6 @@ import com.warehouse.logistics.infrastructure.adapter.secondary.DeviceAgentServi
 import com.warehouse.logistics.infrastructure.adapter.secondary.PalletScanServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.ProcessHubServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.ShipmentIdentificationServiceAdapter;
-import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierReadRepository;
-import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierRepositoryImpl;
 import com.warehouse.logistics.infrastructure.adapter.secondary.SupplierServiceAdapter;
 import com.warehouse.logistics.infrastructure.adapter.secondary.TenantConfigurationServiceAdapter;
 import com.warehouse.deliverymissed.DeliveryMissedService;
@@ -209,16 +205,6 @@ public class LogisticsConfiguration {
     }
 
     @Bean
-    public SupplierValidatorPort supplierValidatorPort(final SupplierRepository supplierRepository) {
-        return new SupplierValidatorPortImpl(supplierRepository);
-    }
-
-    @Bean("logistics.supplierRepository")
-    public SupplierRepository supplierRepository(final SupplierReadRepository repository) {
-        return new SupplierRepositoryImpl(repository);
-    }
-
-    @Bean
     public DepartmentValidatorPort departmentValidatorPort(final DepartmentServicePort departmentServicePort) {
         return new DepartmentValidatorPortImpl(departmentServicePort);
     }
@@ -294,9 +280,18 @@ public class LogisticsConfiguration {
     }
 
     @Bean
-    public ShipmentAcceptPort shipmentAcceptPort(final ShipmentAcceptServicePort shipmentAcceptServicePort,
-                                                 final ProcessHubServicePort processHubServicePort) {
-        return new ShipmentAcceptPortImpl(shipmentAcceptServicePort, processHubServicePort);
+    public ShipmentAcceptDispatcher shipmentAcceptDispatcher(
+            final ShipmentAcceptServicePort shipmentAcceptServicePort,
+            final ProcessHubServicePort processHubServicePort,
+            final ObjectConvertToStringService objectConvertToStringService) {
+        return new ShipmentAcceptDispatcher(shipmentAcceptServicePort, processHubServicePort,
+                objectConvertToStringService);
+    }
+
+    @Bean
+    public ShipmentAcceptPort shipmentAcceptPort(final ShipmentAcceptDispatcher shipmentAcceptDispatcher,
+                                                 final SupplierServicePort supplierServicePort) {
+        return new ShipmentAcceptPortImpl(shipmentAcceptDispatcher, supplierServicePort);
     }
 
     @Bean

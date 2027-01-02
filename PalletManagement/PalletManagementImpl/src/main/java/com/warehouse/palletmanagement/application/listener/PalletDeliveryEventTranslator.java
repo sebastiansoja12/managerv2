@@ -21,6 +21,7 @@ import com.warehouse.palletmanagement.domain.event.PalletDepartmentsChanged;
 import com.warehouse.palletmanagement.domain.event.PalletLoaded;
 import com.warehouse.palletmanagement.domain.event.PalletLoadingReverted;
 import com.warehouse.palletmanagement.domain.event.PalletUnloaded;
+import com.warehouse.palletmanagement.domain.vo.PalletCourier;
 import com.warehouse.palletmanagement.domain.vo.PalletDepartmentsChangedSnapshot;
 import com.warehouse.palletmanagement.domain.vo.PalletLoadedSnapshot;
 import com.warehouse.palletmanagement.domain.vo.PalletLoadingRevertedSnapshot;
@@ -48,8 +49,11 @@ public class PalletDeliveryEventTranslator {
     @IntegrationEventTranslation
     public DeliveryTargetsUnloadedIntegrationEvent translate(final PalletUnloaded event) {
         final PalletUnloadedSnapshot pallet = event.getSnapshot();
+        final PalletCourier courier = pallet.courier();
         return new DeliveryTargetsUnloadedIntegrationEvent(target(pallet.palletId()),
-                pallet.unloadDepartmentId(), targets(pallet.unloadedShipmentIds()), event.getTimestamp());
+                pallet.unloadDepartmentId(), targets(pallet.unloadedShipmentIds()),
+                courier == null ? null : courier.supplierId(), courier == null ? null : courier.vehicleId(),
+                event.getTimestamp());
     }
 
     @IntegrationEventTranslation
