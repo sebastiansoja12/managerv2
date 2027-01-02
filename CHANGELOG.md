@@ -40,7 +40,9 @@
 - A handed over shipment gets the `DELIVERY` status at once, without waiting for the delivery module (FFT-386).
 - Failed delivery attempts and rejections are reported to the new delivery module (FFT-386).
 - A rejection from the terminal is logged in ProcessHub once, as the call to ShipmentManagement; the call between LogisticsOrchestrator and DeliveryOperation is no longer logged separately (FFT-393).
-- The route of a returned or redirected shipment is taken over from the source delivery by the delivery module; ShipmentManagement no longer reads it from the shipment read model, so such a shipment gets a temporary tracking number when the prefix is the destination department code (FFT-393).
+- The route of a returned or redirected shipment is taken over from the source delivery by the delivery module; ShipmentManagement no longer reads it from the shipment read model, so a redirected shipment gets a temporary tracking number when the prefix is the destination department code (FFT-393).
+- The tracking number of a return uses the code of the department where the returned shipment was posted, read from its latest delivery; without a known department it stays temporary.
+- A client return request takes the department from the latest delivery of the shipment instead of geocoding the recipient address.
 - MCP configuration tools say which tenant settings are stored but have no effect yet (FFT-151).
 - Rebuilt RouteTrackerFlow on hexagonal layers with an immutable route log aggregate: the history is returned in time order, repeated events are recorded once, a missing history returns 404 and the unused `GET /routes` list is removed.
 - Route log records belong to a tenant and point to a target type and id instead of a shipment id; an event without a tenant is moved to the dead letter topic. Their statuses and process types are stored as text.
@@ -50,6 +52,7 @@
 - A handed-over shipment is saved together with the recipient signature and a `shipment.handed-over` integration event, and the delivery is completed by the consumer of that event instead of a synchronous call.
 - Handover reads of the supplier and tenant configuration are recorded in the process log.
 - Renamed the shipment `control-center` REST endpoints to `details`.
+- A department can accept a shipment that another department has already accepted.
 - Sending, delivering and redirecting a shipment check its current status and refuse a change that is not allowed, without saving the shipment or publishing an event (FFT-377).
 - Return tokens are keyed on the return shipment instead of the shipment the return was created from; the terminal validates the token on the scanned return shipment and links it to the original one.
 - Returned, redirected and return draft shipments are created as child shipment aggregates of the original through `ShipmentFactory`, with guarded type, relation and canceled-state invariants and optimistic locking.
