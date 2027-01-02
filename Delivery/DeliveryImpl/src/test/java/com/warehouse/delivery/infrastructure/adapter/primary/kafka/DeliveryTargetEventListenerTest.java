@@ -56,6 +56,7 @@ import com.warehouse.delivery.application.service.DeliveryFinder;
 import com.warehouse.delivery.domain.exception.DeliveryModificationException;
 import com.warehouse.delivery.domain.model.Delivery;
 import com.warehouse.delivery.domain.model.DeliveryFactory;
+import com.warehouse.delivery.domain.vo.DeliveryCarrier;
 import com.warehouse.delivery.domain.vo.DeliveryDestination;
 import com.warehouse.delivery.domain.vo.DeliveryOrigin;
 import com.warehouse.delivery.domain.vo.DeliverySnapshot;
@@ -86,7 +87,7 @@ class DeliveryTargetEventListenerTest {
     private final DeliveryTargetEventListener listener = new DeliveryTargetEventListener(
             new DeliveryPortImpl(deliveryFactory, deliveryFinder, deliveryChangeService, deliveryRelationService),
             new DeliveryConsolidationPortImpl(deliveryFactory, deliveryFinder, deliveryChangeService,
-                    mock(DomainEventPublisher.class), Clock.systemUTC()),
+                    mock(DomainEventPublisher.class)),
             new DeliveryTargetEventMapper());
 
     @BeforeEach
@@ -186,7 +187,8 @@ class DeliveryTargetEventListenerTest {
         createShipmentDelivery(DeliveryMethod.COURIER);
         final DeliveryTargetsUnloadedIntegrationEvent completion =
                 sent(new DeliveryTargetsUnloadedIntegrationEvent(PALLET_DTO, DESTINATION,
-                        List.of(SHIPMENT_DTO), PRECISE.plusSeconds(20)));
+                        List.of(SHIPMENT_DTO), COURIER.supplierId(), COURIER.vehicleId(),
+                        PRECISE.plusSeconds(20)));
 
         listener.handle(sent(consolidation(10)));
         listener.handle(sent(consolidation(10)));
@@ -196,6 +198,9 @@ class DeliveryTargetEventListenerTest {
 
         assertThat(stored(PALLET)).hasSize(1);
         assertThat(latest(PALLET).status()).isEqualTo(DeliveryStatus.CLOSED);
+        assertThat(latest(PALLET).steps()).filteredOn(step -> step.status() == DeliveryStepStatus.ACCEPTED)
+                .extracting(DeliveryStepSnapshot::carrier).containsExactly(COURIER);
+        assertThat(latest(SHIPMENT).steps()).extracting(DeliveryStepSnapshot::carrier).containsOnlyNulls();
         assertThat(stored(SHIPMENT)).hasSize(2);
         assertThat(latest(SHIPMENT).currentDepartmentId()).isEqualTo(DESTINATION);
     }
@@ -221,7 +226,7 @@ class DeliveryTargetEventListenerTest {
         createShipmentDelivery(DeliveryMethod.COURIER);
 
         listener.handle(sent(collection(10)));
-        listener.handle(sent(new DeliveryTargetAcceptedIntegrationEvent(SHIPMENT_DTO, PRECISE.plusSeconds(20))));
+        listener.handle(sent(acceptance(20, null)));
         listener.handle(sent(new DeliveryTargetSentOutIntegrationEvent(SHIPMENT_DTO, PRECISE.plusSeconds(30))));
         listener.handle(sent(completion(40)));
 
@@ -238,13 +243,25 @@ class DeliveryTargetEventListenerTest {
     }
 
     @Test
+    void shouldRecordCourierWhoBroughtShipmentToDepartment() {
+        createShipmentDelivery(DeliveryMethod.COURIER);
+        listener.handle(sent(collection(10)));
+
+        listener.handle(sent(acceptance(20, OTHER_COURIER)));
+
+        assertThat(latest(SHIPMENT).carrier()).isEqualTo(COURIER);
+        assertThat(latest(SHIPMENT).steps().getLast().status()).isEqualTo(DeliveryStepStatus.ACCEPTED);
+        assertThat(latest(SHIPMENT).steps().getLast().carrier()).isEqualTo(OTHER_COURIER);
+    }
+
+    @Test
     void shouldIgnoreRepeatedAndLateSteps() {
         createShipmentDelivery(DeliveryMethod.COURIER);
         listener.handle(sent(collection(10)));
-        listener.handle(sent(new DeliveryTargetAcceptedIntegrationEvent(SHIPMENT_DTO, PRECISE.plusSeconds(20))));
+        listener.handle(sent(acceptance(20, null)));
 
         listener.handle(sent(collection(10)));
-        listener.handle(sent(new DeliveryTargetAcceptedIntegrationEvent(SHIPMENT_DTO, PRECISE.plusSeconds(20))));
+        listener.handle(sent(acceptance(20, null)));
         listener.handle(sent(completion(40)));
         listener.handle(sent(completion(40)));
         listener.handle(sent(new DeliveryTargetDeliveredIntegrationEvent(SHIPMENT_DTO, null, null,
@@ -259,11 +276,11 @@ class DeliveryTargetEventListenerTest {
         createShipmentDelivery(DeliveryMethod.COURIER);
         listener.handle(sent(consolidation(10)));
         final DeliveryTargetAcceptedIntegrationEvent acceptance =
-                sent(new DeliveryTargetAcceptedIntegrationEvent(SHIPMENT_DTO, PRECISE.plusSeconds(30)));
+                sent(acceptance(30, null));
 
         assertThatThrownBy(() -> listener.handle(acceptance)).isInstanceOf(DeliveryModificationException.class);
         listener.handle(sent(new DeliveryTargetsUnloadedIntegrationEvent(PALLET_DTO, DESTINATION,
-                List.of(SHIPMENT_DTO), PRECISE.plusSeconds(20))));
+                List.of(SHIPMENT_DTO), null, null, PRECISE.plusSeconds(20))));
         listener.handle(acceptance);
 
         assertThat(latest(SHIPMENT).currentDepartmentId()).isEqualTo(ORIGIN);
@@ -272,6 +289,13 @@ class DeliveryTargetEventListenerTest {
     private static DeliveryTargetCollectedIntegrationEvent collection(final int second) {
         return new DeliveryTargetCollectedIntegrationEvent(SHIPMENT_DTO, COURIER.supplierId(),
                 COURIER.vehicleId(), PRECISE.plusSeconds(second));
+    }
+
+    private static DeliveryTargetAcceptedIntegrationEvent acceptance(final int second,
+                                                                     final DeliveryCarrier courier) {
+        return new DeliveryTargetAcceptedIntegrationEvent(SHIPMENT_DTO,
+                courier == null ? null : courier.supplierId(), courier == null ? null : courier.vehicleId(),
+                PRECISE.plusSeconds(second));
     }
 
     private static DeliveryTargetDeliveredIntegrationEvent completion(final int second) {

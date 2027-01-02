@@ -7,6 +7,7 @@ import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
+import com.warehouse.delivery.domain.vo.DeliveryStepContext;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
 
 public interface DeliveryConsolidationPort {
@@ -18,6 +19,6 @@ public interface DeliveryConsolidationPort {
                                      final Instant requestedAt);
 
     void notifyConsolidationCompleted(final DeliveryTarget target, final DepartmentId departmentId,
-                                      final List<DeliveryTarget> resumedTargets, final UserId userId,
-                                     final Instant requestedAt);
+                                      final List<DeliveryTarget> resumedTargets,
+                                      final DeliveryStepContext context, final Instant requestedAt);
 }

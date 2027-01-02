@@ -88,9 +88,8 @@ public class DeliveryConfiguration {
     public DeliveryConsolidationPort deliveryConsolidationPort(final DeliveryFinder deliveryFinder,
                                                                final DeliveryChangeService deliveryChangeService,
                                                                final DomainEventPublisher domainEventPublisher) {
-        final Clock clock = Clock.systemDefaultZone();
-        return new DeliveryConsolidationPortImpl(new DeliveryFactory(clock), deliveryFinder, deliveryChangeService,
-                domainEventPublisher, clock);
+        return new DeliveryConsolidationPortImpl(new DeliveryFactory(Clock.systemDefaultZone()), deliveryFinder,
+                deliveryChangeService, domainEventPublisher);
     }
 
     @Bean

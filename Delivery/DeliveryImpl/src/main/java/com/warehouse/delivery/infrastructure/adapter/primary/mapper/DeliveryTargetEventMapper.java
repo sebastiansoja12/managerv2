@@ -4,14 +4,18 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
+import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.delivery.api.dto.DeliveryHandoverReceiptDto;
 import com.warehouse.delivery.api.dto.DeliveryRouteDto;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
+import com.warehouse.delivery.api.event.DeliveryTargetAcceptedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetCollectedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDerivedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetRegisteredIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetsConsolidatedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetsUnloadedIntegrationEvent;
 import com.warehouse.delivery.domain.model.CreateDeliveryCommand;
 import com.warehouse.delivery.domain.model.DeriveDeliveryCommand;
 import com.warehouse.delivery.domain.vo.DeliveryCarrier;
@@ -50,6 +54,14 @@ public class DeliveryTargetEventMapper {
         return context(event, new DeliveryCarrier(event.supplierId(), event.vehicleId()));
     }
 
+    public DeliveryStepContext mapContext(final DeliveryTargetAcceptedIntegrationEvent event) {
+        return context(event, courier(event.supplierId(), event.vehicleId()));
+    }
+
+    public DeliveryStepContext mapContext(final DeliveryTargetsUnloadedIntegrationEvent event) {
+        return context(event, courier(event.supplierId(), event.vehicleId()));
+    }
+
     public DeliveryStepContext mapContext(final DeliveryTargetIntegrationEvent event) {
         return context(event, null);
     }
@@ -57,6 +69,10 @@ public class DeliveryTargetEventMapper {
     public HandoverReceipt map(final DeliveryHandoverReceiptDto handoverReceipt) {
         return handoverReceipt == null ? null : new HandoverReceipt(handoverReceipt.handoverPlace(),
                 handoverReceipt.receivedBy(), handoverReceipt.note());
+    }
+
+    private DeliveryCarrier courier(final SupplierId supplierId, final VehicleId vehicleId) {
+        return supplierId == null ? null : new DeliveryCarrier(supplierId, vehicleId);
     }
 
     private DeliveryStepContext context(final DeliveryTargetIntegrationEvent event,

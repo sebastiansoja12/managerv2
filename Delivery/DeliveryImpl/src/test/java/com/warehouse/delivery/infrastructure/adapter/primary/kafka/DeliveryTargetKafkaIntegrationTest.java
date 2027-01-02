@@ -165,7 +165,7 @@ class DeliveryTargetKafkaIntegrationTest {
         await(() -> publishedFor(delivery) >= 1);
         await(() -> "CREATED".equals(readModelStatus(shipment)));
 
-        request(new DeliveryTargetAcceptedIntegrationEvent(shipment, at(1)));
+        request(new DeliveryTargetAcceptedIntegrationEvent(shipment, null, null, at(1)));
         await(() -> "IN_PROGRESS".equals(readModelStatus(shipment)));
         assertThat(count("deliveries_rd", shipment)).isEqualTo(1);
         await(() -> List.of("CREATED:" + USER_ID.value(), "MODIFIED:" + USER_ID.value())
@@ -201,7 +201,7 @@ class DeliveryTargetKafkaIntegrationTest {
         request(consolidation(pallet, shipment, 7));
         request(new DeliveryTargetDepartmentsChangedIntegrationEvent(pallet, ORIGIN, OTHER_DEPARTMENT, at(8)));
         request(new DeliveryTargetsUnloadedIntegrationEvent(pallet, OTHER_DEPARTMENT,
-                List.of(shipment), at(9)));
+                List.of(shipment), null, null, at(9)));
 
         final DeliverySnapshot palletDelivery = await(pallet, delivery -> delivery.status() == DeliveryStatus.CLOSED);
         final DeliverySnapshot shipmentDelivery = latest(shipment).orElseThrow();
@@ -224,7 +224,7 @@ class DeliveryTargetKafkaIntegrationTest {
         final DeliveryTargetDto source = shipment("251");
         final DeliveryTargetDto returned = shipment("252");
         request(creation(source, 0));
-        request(new DeliveryTargetAcceptedIntegrationEvent(source, at(1)));
+        request(new DeliveryTargetAcceptedIntegrationEvent(source, null, null, at(1)));
         await(source, delivery -> delivery.status() == DeliveryStatus.IN_PROGRESS);
         request(new DeliveryTargetDerivedIntegrationEvent(returned, source, DeliveryDerivationType.RETURN,
                 false, at(2)));
@@ -261,7 +261,7 @@ class DeliveryTargetKafkaIntegrationTest {
         await(shipment, delivery -> true);
 
         request(new DeliveryTargetsUnloadedIntegrationEvent(pallet, DESTINATION, List.of(shipment),
-                at(2)));
+                null, null, at(2)));
         assertThat(record(DeliveryTopics.TARGETS + ".delivery.retry-0", pallet).value()).contains("PAL-401");
         assertThat(latest(pallet)).isEmpty();
         request(consolidation(pallet, shipment, 1));
@@ -276,7 +276,8 @@ class DeliveryTargetKafkaIntegrationTest {
     void shouldMoveUnloadingWithoutLoadingToDeadLetterTopic() {
         final DeliveryTargetDto pallet = pallet("PAL-501");
 
-        request(new DeliveryTargetsUnloadedIntegrationEvent(pallet, DESTINATION, List.of(), at(1)));
+        request(new DeliveryTargetsUnloadedIntegrationEvent(pallet, DESTINATION, List.of(), null, null,
+                at(1)));
 
         assertThat(record(DeliveryTopics.TARGETS + ".delivery.dlt", pallet).value()).contains("PAL-501");
         assertThat(latest(pallet)).isEmpty();
@@ -301,7 +302,7 @@ class DeliveryTargetKafkaIntegrationTest {
         request(creation(shipment, 0));
         request(new DeliveryTargetCollectedIntegrationEvent(shipment, COURIER.supplierId(), COURIER.vehicleId(),
                 at(1)));
-        request(new DeliveryTargetAcceptedIntegrationEvent(shipment, at(2)));
+        request(new DeliveryTargetAcceptedIntegrationEvent(shipment, null, null, at(2)));
         request(new DeliveryTargetSentOutIntegrationEvent(shipment, at(3)));
 
         request(new DeliveryTargetDeliveredIntegrationEvent(shipment, null,

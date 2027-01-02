@@ -511,7 +511,7 @@ class DeliveryRepositoryIntegrationTest {
         final DeliveryPort deliveries = new DeliveryPortImpl(factory, finder, changes, deliveryRelationService);
         final DeliveryConsolidationPort consolidation =
                 new DeliveryConsolidationPortImpl(factory, finder, changes,
-                        mock(DomainEventPublisher.class), Clock.systemUTC());
+                        mock(DomainEventPublisher.class));
         loaded.forEach(target -> inTransaction(() -> deliveries.createDelivery(
                 command(target, PickupMethod.COURIER, DeliveryMethod.COURIER, true))));
 
@@ -532,7 +532,7 @@ class DeliveryRepositoryIntegrationTest {
             deliveries.changeDepartments(PALLET, ORIGIN, newDestination, at(40));
         });
         IntStream.range(0, 2).forEach(repetition -> transactionTemplate.executeWithoutResult(status ->
-                consolidation.notifyConsolidationCompleted(PALLET, hub, List.of(SHIPMENT, withdrawn), USER_ID,
+                consolidation.notifyConsolidationCompleted(PALLET, hub, List.of(SHIPMENT, withdrawn), BY_DEPARTMENT,
                         at(50))));
 
         assertThat(latest(PALLET).status()).isEqualTo(DeliveryStatus.CLOSED);
@@ -568,13 +568,13 @@ class DeliveryRepositoryIntegrationTest {
         transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(command(nextPallet,
                 PickupMethod.DEPARTMENT, DeliveryMethod.DEPARTMENT, false, at(30)), List.of(SHIPMENT)));
         transactionTemplate.executeWithoutResult(status -> consolidation.notifyConsolidationCompleted(PALLET, hub,
-                List.of(SHIPMENT), USER_ID, at(20)));
+                List.of(SHIPMENT), BY_DEPARTMENT, at(20)));
 
         assertThat(latest(PALLET).status()).isEqualTo(DeliveryStatus.CLOSED);
         assertThat(latest(SHIPMENT).cancelReason()).isEqualTo(DeliveryCancelReason.CONSOLIDATED);
 
         transactionTemplate.executeWithoutResult(status -> consolidation.notifyConsolidationCompleted(nextPallet,
-                DESTINATION, List.of(SHIPMENT), USER_ID, at(40)));
+                DESTINATION, List.of(SHIPMENT), BY_DEPARTMENT, at(40)));
         assertThat(latest(SHIPMENT).currentDepartmentId()).isEqualTo(DESTINATION);
     }
 
@@ -605,12 +605,13 @@ class DeliveryRepositoryIntegrationTest {
                 DeliveryCancelReason.PALLET_LOADING_REVERTED, List.of(SHIPMENT), USER_ID, at(20)));
 
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status ->
-                consolidation.notifyConsolidationCompleted(PALLET, DESTINATION, List.of(SHIPMENT), USER_ID, at(40))))
+                consolidation.notifyConsolidationCompleted(PALLET, DESTINATION, List.of(SHIPMENT), BY_DEPARTMENT,
+                        at(40))))
                 .isInstanceOf(DeliveryModificationException.class);
 
         transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(load(30), List.of(SHIPMENT)));
         transactionTemplate.executeWithoutResult(status -> consolidation.notifyConsolidationCompleted(PALLET,
-                DESTINATION, List.of(SHIPMENT), USER_ID, at(40)));
+                DESTINATION, List.of(SHIPMENT), BY_DEPARTMENT, at(40)));
         assertThat(latest(SHIPMENT).currentDepartmentId()).isEqualTo(DESTINATION);
     }
 
@@ -633,7 +634,7 @@ class DeliveryRepositoryIntegrationTest {
         final DeliveryFinder finder = new DeliveryFinder(deliveryRepository);
         return new DeliveryConsolidationPortImpl(new DeliveryFactory(Clock.systemUTC()), finder,
                 new DeliveryChangeService(finder, deliveryRepository, mock(DomainEventPublisher.class)),
-                mock(DomainEventPublisher.class), Clock.systemUTC());
+                mock(DomainEventPublisher.class));
     }
 
     private static CreateDeliveryCommand load(final int second) {
@@ -650,7 +651,7 @@ class DeliveryRepositoryIntegrationTest {
         final DeliveryConsolidationPort consolidation = new DeliveryConsolidationPortImpl(
                 new DeliveryFactory(Clock.systemUTC()), finder,
                 new DeliveryChangeService(finder, deliveryRepository, mock(DomainEventPublisher.class)),
-                mock(DomainEventPublisher.class), Clock.systemUTC());
+                mock(DomainEventPublisher.class));
         save(shipmentDelivery());
 
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> consolidation.consolidate(

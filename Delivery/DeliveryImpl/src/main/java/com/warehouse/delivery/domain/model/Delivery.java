@@ -135,7 +135,7 @@ public class Delivery {
     void recordAcceptance(final DepartmentId departmentId, final DeliveryStepContext context) {
         releaseCollection(context);
         addStep(DeliveryStep.of(nextStepNumber(), DeliveryStepStatus.ACCEPTED,
-                DeliveryLocation.of(DeliveryLocationType.DEPARTMENT, departmentId), withAssignedCarrier(context)));
+                DeliveryLocation.of(DeliveryLocationType.DEPARTMENT, departmentId), context));
         this.status = DeliveryStatus.IN_PROGRESS;
     }
 
