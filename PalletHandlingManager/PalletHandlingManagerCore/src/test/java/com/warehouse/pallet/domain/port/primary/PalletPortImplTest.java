@@ -11,7 +11,6 @@ import com.warehouse.pallet.domain.enumeration.PalletType;
 import com.warehouse.pallet.domain.enumeration.PalletHandlingPriority;
 import com.warehouse.pallet.domain.vo.SealNumber;
 import com.warehouse.pallet.domain.model.PalletLoadedRequest;
-import com.warehouse.pallet.domain.model.PalletRouteChangedRequest;
 import com.warehouse.pallet.domain.service.DriverStorageService;
 import com.warehouse.pallet.domain.service.PalletStorageService;
 import com.warehouse.pallet.domain.service.SealNumberService;
@@ -106,51 +105,6 @@ class PalletPortImplTest {
 
         assertThatCode(() -> this.palletPort.handlePalletLoaded(new PalletLoadedRequest("event-1", PALLET_ID)))
                 .doesNotThrowAnyException();
-    }
-
-    @Test
-    void shouldChangeDepartmentsAndRecordHistoryWhenDeliveryRouteChanged() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new TenantId(1L),
-                List.of(new ShipmentId(1L)));
-        pallet.changeOriginDepartmentId(new DepartmentId(10L));
-        pallet.changeDestinationDepartmentId(new DepartmentId(11L));
-        when(this.palletStorageService.find(PALLET_ID)).thenReturn(pallet);
-        when(this.palletStorageService.changeDepartments(PALLET_ID, new DepartmentId(20L), new DepartmentId(30L)))
-                .thenReturn(pallet);
-
-        this.palletPort.handleDeliveryRouteChanged(new PalletRouteChangedRequest("event-1", PALLET_ID,
-                new DepartmentId(20L), new DepartmentId(30L)));
-
-        final ArgumentCaptor<PalletHistoryEntry> entry = ArgumentCaptor.forClass(PalletHistoryEntry.class);
-        verify(this.palletStorageService).changeDepartments(PALLET_ID, new DepartmentId(20L), new DepartmentId(30L));
-        verify(this.palletHistoryRepository).append(entry.capture());
-        assertThat(entry.getValue().eventType()).isEqualTo(PalletHistoryEventType.DEPARTMENTS_CHANGED);
-        assertThat(entry.getValue().details()).isEqualTo("20 -> 30");
-        assertThat(entry.getValue().eventId()).isNotNull();
-        assertThat(entry.getValue().tenantId()).isEqualTo(new TenantId(1L));
-    }
-
-    @Test
-    void shouldNotChangeDepartmentsWhenDeliveryRouteMatchesPallet() {
-        final Pallet pallet = Pallet.withShipments(PALLET_ID, TRACKING_NUMBER, new TenantId(1L),
-                List.of(new ShipmentId(1L)));
-        pallet.changeOriginDepartmentId(new DepartmentId(20L));
-        pallet.changeDestinationDepartmentId(new DepartmentId(30L));
-        when(this.palletStorageService.find(PALLET_ID)).thenReturn(pallet);
-
-        this.palletPort.handleDeliveryRouteChanged(new PalletRouteChangedRequest("event-1", PALLET_ID,
-                new DepartmentId(20L), new DepartmentId(30L)));
-
-        verify(this.palletStorageService, never()).changeDepartments(any(), any(), any());
-        verify(this.palletHistoryRepository, never()).append(any());
-    }
-
-    @Test
-    void shouldIgnoreDeliveryRouteChangeWhenPalletDoesNotExist() {
-        when(this.palletStorageService.find(PALLET_ID)).thenThrow(new PalletNotFoundException("Pallet not found"));
-
-        assertThatCode(() -> this.palletPort.handleDeliveryRouteChanged(new PalletRouteChangedRequest("event-1",
-                PALLET_ID, new DepartmentId(20L), new DepartmentId(30L)))).doesNotThrowAnyException();
     }
 
     @Test

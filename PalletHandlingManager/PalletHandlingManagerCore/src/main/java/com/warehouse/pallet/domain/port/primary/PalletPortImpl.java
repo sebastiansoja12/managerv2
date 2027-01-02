@@ -3,7 +3,6 @@ package com.warehouse.pallet.domain.port.primary;
 import com.warehouse.pallet.domain.model.PalletUpdate;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -26,7 +25,6 @@ import com.warehouse.pallet.domain.model.Driver;
 import com.warehouse.pallet.domain.model.Pallet;
 import com.warehouse.pallet.domain.model.PalletLoadedRequest;
 import com.warehouse.pallet.domain.model.PalletPage;
-import com.warehouse.pallet.domain.model.PalletRouteChangedRequest;
 import com.warehouse.pallet.domain.model.PalletSearchCriteria;
 import com.warehouse.pallet.domain.model.SealNumberRequest;
 import com.warehouse.pallet.domain.model.ShipmentAttachRequest;
@@ -156,28 +154,6 @@ public class PalletPortImpl implements PalletPort {
                        | PalletStatusTransitionException exception) {
             log.warn("Pallet loaded event {} for pallet {} cannot be applied: {}",
                     palletLoadedRequest.eventId(), palletId.value(), exception.getMessage());
-        }
-    }
-
-    @Override
-    public void handleDeliveryRouteChanged(final PalletRouteChangedRequest palletRouteChangedRequest) {
-        final PalletId palletId = palletRouteChangedRequest.palletId();
-        final DepartmentId originDepartmentId = palletRouteChangedRequest.originDepartmentId();
-        final DepartmentId destinationDepartmentId = palletRouteChangedRequest.destinationDepartmentId();
-        try {
-            final Pallet current = this.palletStorageService.find(palletId);
-            if (Objects.equals(current.getOriginDepartmentId(), originDepartmentId)
-                    && Objects.equals(current.getDestinationDepartmentId(), destinationDepartmentId)) {
-                return;
-            }
-            record(this.palletStorageService.changeDepartments(palletId, originDepartmentId, destinationDepartmentId),
-                    PalletHistoryEventType.DEPARTMENTS_CHANGED,
-                    departmentDetails(originDepartmentId) + " -> " + departmentDetails(destinationDepartmentId));
-            log.info("Pallet {} departments changed by delivery event {}", palletId.value(),
-                    palletRouteChangedRequest.eventId());
-        } catch (final PalletNotFoundException exception) {
-            log.warn("Delivery event {} for pallet {} cannot be applied: {}",
-                    palletRouteChangedRequest.eventId(), palletId.value(), exception.getMessage());
         }
     }
 

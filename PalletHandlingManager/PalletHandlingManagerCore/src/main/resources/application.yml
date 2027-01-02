@@ -41,7 +41,6 @@ manager:
   kafka:
     topics:
       pallet-loaded: ${PALLET_LOADED_TOPIC:pallet.loaded}
-      delivery-events: ${DELIVERY_EVENTS_TOPIC:delivery.events}
       pallet-events: ${PALLET_EVENTS_TOPIC:pallet.events}
 
 logging:
