@@ -357,7 +357,7 @@ public class ShipmentPortImpl implements ShipmentPort {
         return this.shipmentRepository.findAllByTrackingNumbers(List.of(trackingNumber)).stream()
                 .findFirst()
                 .flatMap(shipment -> this.shipmentDepartmentResolutionService
-                        .resolveCourierDestinationDepartmentId(Address.from(shipment.getRecipient()))
+                        .resolveDeliveryDepartmentId(shipment.getShipmentId())
                         .map(departmentId -> new ShipmentReturnRequestResult(shipment.snapshot(), departmentId)));
     }
 
@@ -533,7 +533,8 @@ public class ShipmentPortImpl implements ShipmentPort {
         final TenantShipmentConfiguration shipmentConfiguration = currentConfiguration();
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
-                returnShipmentId, null);
+                returnShipmentId,
+                this.shipmentDepartmentResolutionService.resolveReturnDestinationDepartmentId(shipmentId).orElse(null));
         final ShipmentSnapshot previousSnapshot = shipment.snapshot();
         final Shipment returnShipment = shipment.prepareReturnShipmentDraft(returnShipmentId, trackingNumber,
                 shipmentConfiguration.workflowSettings(), ExternalId.randomUUID());
@@ -584,7 +585,8 @@ public class ShipmentPortImpl implements ShipmentPort {
         final TenantShipmentConfiguration shipmentConfiguration = currentConfiguration();
         final TrackingNumber trackingNumber = this.trackingNumberGenerationService.generate(
                 shipmentConfiguration.workflowSettings(), shipmentConfiguration.trackingNumberRule(),
-                returnedShipmentId, null);
+                returnedShipmentId,
+                this.shipmentDepartmentResolutionService.resolveReturnDestinationDepartmentId(shipmentId).orElse(null));
         final Shipment returnedShipment = shipment.returnToSender(trackingNumber,
                 shipmentConfiguration.workflowSettings(), ExternalId.randomUUID());
         this.shipmentRepository.createOrUpdate(returnedShipment);

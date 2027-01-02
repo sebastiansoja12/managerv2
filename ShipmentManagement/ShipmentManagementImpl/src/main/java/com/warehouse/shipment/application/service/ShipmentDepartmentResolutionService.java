@@ -2,8 +2,10 @@ package com.warehouse.shipment.application.service;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
+import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
+import com.warehouse.shipment.application.port.secondary.DeliveryDepartmentServicePort;
 import com.warehouse.shipment.application.port.secondary.PickupPointServicePort;
 import com.warehouse.shipment.domain.enumeration.ShipmentSource;
 import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
@@ -21,13 +23,24 @@ public class ShipmentDepartmentResolutionService {
     private final PickupPointServicePort pickupPointServicePort;
     private final TenantContextProvider tenantContextProvider;
     private final DestinationDepartmentResolver destinationDepartmentResolver;
+    private final DeliveryDepartmentServicePort deliveryDepartmentServicePort;
 
     public ShipmentDepartmentResolutionService(final PickupPointServicePort pickupPointServicePort,
                                                final TenantContextProvider tenantContextProvider,
-                                               final DestinationDepartmentResolver destinationDepartmentResolver) {
+                                               final DestinationDepartmentResolver destinationDepartmentResolver,
+                                               final DeliveryDepartmentServicePort deliveryDepartmentServicePort) {
         this.pickupPointServicePort = pickupPointServicePort;
         this.tenantContextProvider = tenantContextProvider;
         this.destinationDepartmentResolver = destinationDepartmentResolver;
+        this.deliveryDepartmentServicePort = deliveryDepartmentServicePort;
+    }
+
+    public Optional<DepartmentId> resolveReturnDestinationDepartmentId(final ShipmentId returnedShipmentId) {
+        return this.deliveryDepartmentServicePort.findOriginDepartmentId(returnedShipmentId);
+    }
+
+    public Optional<DepartmentId> resolveDeliveryDepartmentId(final ShipmentId shipmentId) {
+        return this.deliveryDepartmentServicePort.findDestinationDepartmentId(shipmentId);
     }
 
     public Result<DepartmentId, ErrorCode> resolveTargetDepartmentId(final ShipmentCreateCommand command,

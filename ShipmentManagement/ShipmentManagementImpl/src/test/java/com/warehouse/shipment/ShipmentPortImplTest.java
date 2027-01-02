@@ -134,6 +134,9 @@ class ShipmentPortImplTest {
     private DestinationDepartmentResolver destinationDepartmentResolver;
 
     @Mock
+    private DeliveryDepartmentServicePort deliveryDepartmentServicePort;
+
+    @Mock
     private ShipmentReadModelRepository shipmentReadModelRepository;
 
     @Mock
@@ -157,7 +160,7 @@ class ShipmentPortImplTest {
 				departmentServicePort, routeLogService, returningServicePort, mock(ShipmentReadModelRepository.class));
 		final ShipmentDepartmentResolutionService shipmentDepartmentResolutionService =
 				new ShipmentDepartmentResolutionService(pickupPointServicePort, tenantContextProvider,
-						destinationDepartmentResolver);
+						destinationDepartmentResolver, deliveryDepartmentServicePort);
 		final ShipmentCountryService shipmentCountryService =
 				new ShipmentCountryService(this.postalCodeServicePort, this.departmentCountryAvailabilityService);
 		final ShipmentFeatureValidationService shipmentFeatureValidationService = new ShipmentFeatureValidationService();
@@ -876,19 +879,20 @@ class ShipmentPortImplTest {
         final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
         final Shipment shipment = shipment();
         when(this.shipmentRepository.findAllByTrackingNumbers(List.of(trackingNumber))).thenReturn(List.of(shipment));
-        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(new DepartmentId(3L)));
+        when(this.deliveryDepartmentServicePort.findDestinationDepartmentId(shipment.getShipmentId()))
+                .thenReturn(Optional.of(new DepartmentId(3L)));
 
         final ShipmentReturnRequestResult result = this.shipmentPort.findForReturnRequest(trackingNumber).orElseThrow();
 
         assertEquals(shipment.snapshot(), result.snapshot());
         assertEquals(new DepartmentId(3L), result.destinationDepartmentId());
+        verifyNoInteractions(this.destinationDepartmentResolver);
     }
 
     @Test
     void shouldNotFindShipmentForReturnRequestWithoutDestinationDepartment() {
         final TrackingNumber trackingNumber = new TrackingNumber("MGR-RET-1");
         when(this.shipmentRepository.findAllByTrackingNumbers(List.of(trackingNumber))).thenReturn(List.of(shipment()));
-        when(this.destinationDepartmentResolver.resolve(any())).thenReturn(Result.success(null));
 
         assertTrue(this.shipmentPort.findForReturnRequest(trackingNumber).isEmpty());
     }
@@ -1105,14 +1109,17 @@ class ShipmentPortImplTest {
         final TenantShipmentConfiguration configuration = permissiveConfiguration();
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
         when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration()).thenReturn(configuration);
+        when(this.deliveryDepartmentServicePort.findOriginDepartmentId(shipmentId()))
+                .thenReturn(Optional.of(new DepartmentId(1L)));
         when(this.trackingNumberGenerationService.generate(eq(configuration.workflowSettings()),
-                eq(configuration.trackingNumberRule()), any(ShipmentId.class), any()))
+                eq(configuration.trackingNumberRule()), eq(returnedShipmentId), eq(new DepartmentId(1L))))
                 .thenReturn(new TrackingNumber("MGR-RETURN"));
 
         this.shipmentPort.returnToSender(shipmentId());
 
         final ShipmentCreated created = publishedEvent(ShipmentCreated.class);
         assertEquals(returnedShipmentId, created.getSnapshot().shipmentId());
+        assertEquals(new TrackingNumber("MGR-RETURN"), created.getSnapshot().trackingNumber());
         assertTrue(created.getDeliveryPlan().isEmpty());
         assertEquals(Optional.of(new ShipmentDerivation(shipmentId(), ShipmentDerivationType.RETURN)),
                 created.getDerivation());
@@ -1144,8 +1151,10 @@ class ShipmentPortImplTest {
         final TenantShipmentConfiguration configuration = permissiveConfiguration();
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
         when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration()).thenReturn(configuration);
+        when(this.deliveryDepartmentServicePort.findOriginDepartmentId(shipmentId()))
+                .thenReturn(Optional.of(new DepartmentId(1L)));
         when(this.trackingNumberGenerationService.generate(eq(configuration.workflowSettings()),
-                eq(configuration.trackingNumberRule()), any(ShipmentId.class), any()))
+                eq(configuration.trackingNumberRule()), any(ShipmentId.class), eq(new DepartmentId(1L))))
                 .thenReturn(new TrackingNumber("MGR-RETURN-DRAFT"));
 
         final ShipmentId draftShipmentId = this.shipmentPort.createReturnShipmentDraft(shipmentId());
@@ -1153,6 +1162,7 @@ class ShipmentPortImplTest {
         final ShipmentCreated created = publishedEvent(ShipmentCreated.class);
         assertEquals(draftShipmentId, created.getSnapshot().shipmentId());
         assertEquals(ShipmentStatus.PLANNED, created.getSnapshot().shipmentStatus());
+        assertEquals(new TrackingNumber("MGR-RETURN-DRAFT"), created.getSnapshot().trackingNumber());
         final ArgumentCaptor<Shipment> savedShipment = ArgumentCaptor.forClass(Shipment.class);
         verify(this.shipmentRepository, times(2)).createOrUpdate(savedShipment.capture());
         assertEquals(draftShipmentId, savedShipment.getAllValues().get(0).getShipmentId());
@@ -1163,6 +1173,26 @@ class ShipmentPortImplTest {
         assertEquals(ShipmentType.CHILD, shipment.getShipmentType());
         assertEquals(draftShipmentId, shipment.getShipmentRelatedId());
         assertEquals(draftShipmentId, publishedEvent(ShipmentTypeChanged.class).getSnapshot().shipmentRelatedId());
+        verifyNoInteractions(this.destinationDepartmentResolver);
+    }
+
+    @Test
+    void shouldCreateReturnShipmentDraftWhenOriginDepartmentIsUnknown() {
+        final Shipment shipment = DataTestCreator.shipment(null, false);
+        shipment.notifyShipmentCollected();
+        shipment.markAsDelivered();
+        final TenantShipmentConfiguration configuration = permissiveConfiguration();
+        final TrackingNumber temporary = new TrackingNumber("temporary");
+        when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
+        when(this.shipmentConfigurationPort.getCurrentTenantShipmentConfiguration()).thenReturn(configuration);
+        when(this.deliveryDepartmentServicePort.findOriginDepartmentId(shipmentId())).thenReturn(Optional.empty());
+        when(this.trackingNumberGenerationService.generate(eq(configuration.workflowSettings()),
+                eq(configuration.trackingNumberRule()), any(ShipmentId.class), isNull()))
+                .thenReturn(temporary);
+
+        this.shipmentPort.createReturnShipmentDraft(shipmentId());
+
+        assertEquals(temporary, publishedEvent(ShipmentCreated.class).getSnapshot().trackingNumber());
     }
 
     @Test

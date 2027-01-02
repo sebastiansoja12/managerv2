@@ -3,8 +3,10 @@ package com.warehouse.shipment;
 import com.warehouse.commonassets.enumeration.CountryCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
+import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.shipment.application.port.primary.command.ShipmentCreateCommand;
+import com.warehouse.shipment.application.port.secondary.DeliveryDepartmentServicePort;
 import com.warehouse.shipment.application.port.secondary.PickupPointServicePort;
 import com.warehouse.shipment.application.service.DestinationDepartmentResolver;
 import com.warehouse.shipment.application.service.ShipmentDepartmentResolutionService;
@@ -34,8 +36,12 @@ class ShipmentDepartmentResolutionServiceTest {
     private final DestinationDepartmentResolver destinationDepartmentResolver =
             mock(DestinationDepartmentResolver.class);
 
+    private final DeliveryDepartmentServicePort deliveryDepartmentServicePort =
+            mock(DeliveryDepartmentServicePort.class);
+
     private final ShipmentDepartmentResolutionService service = new ShipmentDepartmentResolutionService(
-            pickupPointServicePort, mock(TenantContextProvider.class), destinationDepartmentResolver);
+            pickupPointServicePort, mock(TenantContextProvider.class), destinationDepartmentResolver,
+            deliveryDepartmentServicePort);
 
     private static final Address RECIPIENT_ADDRESS = new Address("Warszawa", "Długa 1", "00-001", CountryCode.PL);
 
@@ -121,6 +127,24 @@ class ShipmentDepartmentResolutionServiceTest {
                 ShipmentValidationRules.defaults());
 
         assertThat(result.getSuccess()).isEqualTo(new DepartmentId(5L));
+        verifyNoInteractions(destinationDepartmentResolver);
+    }
+
+    @Test
+    void shouldSendReturnToDepartmentWhereReturnedShipmentWasPosted() {
+        when(deliveryDepartmentServicePort.findOriginDepartmentId(new ShipmentId(10L)))
+                .thenReturn(Optional.of(new DepartmentId(1L)));
+
+        assertThat(service.resolveReturnDestinationDepartmentId(new ShipmentId(10L))).contains(new DepartmentId(1L));
+        verifyNoInteractions(destinationDepartmentResolver);
+    }
+
+    @Test
+    void shouldTakeDepartmentOfDeliveredShipmentFromItsDelivery() {
+        when(deliveryDepartmentServicePort.findDestinationDepartmentId(new ShipmentId(10L)))
+                .thenReturn(Optional.of(new DepartmentId(2L)));
+
+        assertThat(service.resolveDeliveryDepartmentId(new ShipmentId(10L))).contains(new DepartmentId(2L));
         verifyNoInteractions(destinationDepartmentResolver);
     }
 

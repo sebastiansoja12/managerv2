@@ -23,6 +23,7 @@ import com.warehouse.commonassets.repository.TenantFilteredRepository;
 import com.warehouse.commonassets.searchobject.SpecificationRepository;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentCapacityApiService;
+import com.warehouse.delivery.api.DeliveryApiService;
 import com.warehouse.mail.infrastructure.adapter.primary.event.NotificationEventPublisher;
 import com.warehouse.billing.api.BillingCustomerApiService;
 import com.warehouse.billing.api.PriceQuoteApiService;
@@ -207,9 +208,16 @@ public class ShipmentConfiguration {
     public ShipmentDepartmentResolutionService shipmentDepartmentResolutionService(
             final PickupPointServicePort pickupPointServicePort,
             final TenantContextProvider tenantContextProvider,
-            final DestinationDepartmentResolver shipmentDestinationDepartmentResolver) {
+            final DestinationDepartmentResolver shipmentDestinationDepartmentResolver,
+            final DeliveryDepartmentServicePort shipmentDeliveryDepartmentServicePort) {
         return new ShipmentDepartmentResolutionService(pickupPointServicePort, tenantContextProvider,
-                shipmentDestinationDepartmentResolver);
+                shipmentDestinationDepartmentResolver, shipmentDeliveryDepartmentServicePort);
+    }
+
+    @Bean
+    public DeliveryDepartmentServicePort shipmentDeliveryDepartmentServicePort(
+            final DeliveryApiService deliveryApiService) {
+        return new DeliveryDepartmentServiceAdapter(deliveryApiService);
     }
 
     @Bean
