@@ -12,13 +12,13 @@ import com.warehouse.deliverymissed.application.port.secondary.SupplierConfigura
 import com.warehouse.deliverymissed.domain.model.DeliveryMissedFactory;
 import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineService;
 import com.warehouse.deliverymissed.domain.service.SuggestedActionDetermineServiceImpl;
-import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryInstructionServiceAdapter;
+import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryTargetInstructionServiceAdapter;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.DeliveryMissedDetailsRepositoryImpl;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.ShipmentIdentificationServiceAdapter;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.ShipmentNotificationServiceAdapter;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.SupplierConfigurationServiceAdapter;
 import com.warehouse.deliverymissed.infrastructure.adapter.secondary.entity.DeliveryMissedDetailsEntity;
-import com.warehouse.logisticsdelivery.api.DeliveryManagementApiService;
+import com.warehouse.delivery.api.DeliveryApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.supplier.api.SupplierConfigurationApiService;
@@ -62,10 +62,10 @@ public class DeliveryMissedConfiguration {
 
 	@Bean
 	public DeliveryInstructionServicePort deliveryInstructionServicePort(
-			final DeliveryManagementApiService deliveryManagementApiService,
+			final DeliveryApiService deliveryApiService,
 			final ProcessHubEventPublisher processHubEventPublisher,
 			final ObjectConvertToStringService objectConvertToStringService) {
-		return new DeliveryInstructionServiceAdapter(deliveryManagementApiService, processHubEventPublisher,
+		return new DeliveryTargetInstructionServiceAdapter(deliveryApiService, processHubEventPublisher,
 				objectConvertToStringService);
 	}
 

@@ -20,7 +20,7 @@ import com.warehouse.deliveryhandover.domain.validator.DeliveryScanValidator;
 import com.warehouse.deliveryhandover.infrastructure.adapter.primary.DeliveryHandoverApiServiceAdapter;
 import com.warehouse.deliveryhandover.infrastructure.adapter.primary.mapper.DeliveryHandoverApiMapper;
 import com.warehouse.deliveryhandover.infrastructure.adapter.secondary.*;
-import com.warehouse.logisticsdelivery.api.DeliveryApiService;
+import com.warehouse.delivery.api.DeliveryApiService;
 import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
@@ -73,7 +73,7 @@ public class DeliveryHandoverConfiguration {
 
     @Bean
     public RecipientSignatureServicePort recipientSignatureServicePort(final DeliveryApiService deliveryApiService) {
-        return new RecipientSignatureServiceAdapter(deliveryApiService);
+        return new DeliveryTargetSignatureServiceAdapter(deliveryApiService);
     }
 
     @Bean
