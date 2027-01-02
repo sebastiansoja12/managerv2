@@ -21,6 +21,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.ArgumentMatchers.any;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
 import com.warehouse.commonassets.identificator.DeliveryId;
+import com.warehouse.commonassets.identificator.DeliveryStepId;
 import com.warehouse.delivery.api.event.DeliveryChangedIntegrationEvent;
 import com.warehouse.delivery.application.listener.DeliveryIntegrationEventTranslator;
 import com.warehouse.delivery.infrastructure.adapter.primary.kafka.DeliveryHistoryEventListener;
@@ -138,6 +139,9 @@ import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.repository.BaseRepository;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.commonassets.repository.TenantDetails;
+import com.warehouse.delivery.application.port.primary.command.SearchCourierIntakesCommand;
+import com.warehouse.delivery.application.port.primary.result.CourierIntakePage;
+import com.warehouse.delivery.application.port.secondary.CourierIntakeRepository;
 import com.warehouse.delivery.application.port.secondary.DeliveryRepository;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
 import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
@@ -145,10 +149,13 @@ import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPort
 import com.warehouse.delivery.application.port.primary.DeliveryConsolidationPortImpl;
 import com.warehouse.delivery.domain.exception.DeliveryNotFoundException;
 import com.warehouse.delivery.domain.model.Delivery;
+import com.warehouse.delivery.domain.vo.CourierIntake;
 import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.domain.vo.HandoverReceipt;
+import com.warehouse.delivery.infrastructure.adapter.secondary.entity.CourierIntakeEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryEntity;
 import com.warehouse.delivery.infrastructure.adapter.secondary.entity.DeliveryStepEntity;
+import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.CourierIntakeEntityMapper;
 import com.warehouse.delivery.infrastructure.adapter.secondary.mapper.DeliveryEntityMapper;
 
 import jakarta.persistence.EntityManagerFactory;
@@ -168,6 +175,7 @@ class DeliveryRepositoryIntegrationTest {
     private static JdbcTemplate jdbcTemplate;
     private static TransactionTemplate transactionTemplate;
     private static DeliveryRepository deliveryRepository;
+    private static CourierIntakeRepository courierIntakeRepository;
     private static DeliveryHistoryPort historyPort;
     private static DeliveryReadModelPort readModelPort;
     private static DeliverySignaturePort signaturePort;
@@ -194,7 +202,7 @@ class DeliveryRepositoryIntegrationTest {
         entityManagerFactoryBean.setManagedTypes(PersistenceManagedTypes.of(DeliveryEntity.class.getName(),
                 DeliveryStepEntity.class.getName(), DeliveryRelationEntity.class.getName(),
                 DeliveryHistoryEntity.class.getName(), DeliveryReadEntity.class.getName(),
-                SignatureEntity.class.getName()));
+                SignatureEntity.class.getName(), CourierIntakeEntity.class.getName()));
         entityManagerFactoryBean.afterPropertiesSet();
         final EntityManagerFactory entityManagerFactory = entityManagerFactoryBean.getObject();
         final TenantContextProvider tenantContextProvider =
@@ -204,6 +212,8 @@ class DeliveryRepositoryIntegrationTest {
         final EntityManager entityManager = SharedEntityManagerCreator.createSharedEntityManager(entityManagerFactory);
         deliveryRepository = new DeliveryRepositoryImpl(new BaseRepository<>(entityManager, tenantContextProvider),
                 new DeliveryEntityMapper());
+        courierIntakeRepository = new CourierIntakeRepositoryImpl(
+                new BaseRepository<>(entityManager, tenantContextProvider), new CourierIntakeEntityMapper());
         deliveryRelationService = new DeliveryRelationService(new DeliveryRelationRepositoryImpl(
                 new BaseRepository<>(entityManager, tenantContextProvider), new DeliveryRelationEntityMapper()));
         final DeliveryFinder deliveryFinder = new DeliveryFinder(deliveryRepository);
@@ -250,7 +260,35 @@ class DeliveryRepositoryIntegrationTest {
     void cleanDeliveries() {
         jdbcTemplate.update("DELETE FROM deliveries_history");
         jdbcTemplate.update("DELETE FROM deliveries_rd");
+        jdbcTemplate.update("DELETE FROM courier_intakes");
         jdbcTemplate.update("DELETE FROM deliveries");
+    }
+
+    @Test
+    void shouldSearchCourierIntakesFromNewest() {
+        final CourierIntake morning = new CourierIntake(DeliveryStepId.generate(), SHIPMENT, COURIER, ORIGIN, USER_ID,
+                OCCURRED_AT);
+        final CourierIntake noon = new CourierIntake(DeliveryStepId.generate(), PALLET, COURIER, DESTINATION, USER_ID,
+                OCCURRED_AT.plusHours(2));
+        final CourierIntake nextDay = new CourierIntake(DeliveryStepId.generate(), SHIPMENT, OTHER_COURIER, ORIGIN,
+                USER_ID, OCCURRED_AT.plusDays(1));
+        transactionTemplate.executeWithoutResult(status ->
+                List.of(morning, noon, nextDay).forEach(courierIntakeRepository::createOrUpdate));
+        transactionTemplate.executeWithoutResult(status -> courierIntakeRepository.createOrUpdate(morning));
+
+        final CourierIntakePage firstPage = search(new SearchCourierIntakesCommand(0, 2, null, null, null, null, null));
+        assertThat(firstPage.items()).containsExactly(nextDay, noon);
+        assertThat(firstPage.hasNext()).isTrue();
+        final CourierIntakePage lastPage = search(new SearchCourierIntakesCommand(1, 2, null, null, null, null, null));
+        assertThat(lastPage.items()).containsExactly(morning);
+        assertThat(lastPage.hasNext()).isFalse();
+        assertThat(search(new SearchCourierIntakesCommand(0, 10, COURIER.supplierId(), ORIGIN,
+                DeliveryTargetType.SHIPMENT, OCCURRED_AT.toLocalDate(), OCCURRED_AT.toLocalDate())).items())
+                .containsExactly(morning);
+    }
+
+    private static CourierIntakePage search(final SearchCourierIntakesCommand command) {
+        return inTransaction(() -> courierIntakeRepository.search(command));
     }
 
     @Test

@@ -8,8 +8,10 @@ import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.delivery.application.port.primary.result.DeliveryHistoryEntry;
 import com.warehouse.delivery.application.port.primary.result.DeliveryReadItem;
+import com.warehouse.delivery.application.port.primary.result.CourierIntakePage;
 import com.warehouse.delivery.application.port.primary.result.DeliveryReadPage;
 import com.warehouse.delivery.domain.model.Signature;
+import com.warehouse.delivery.domain.vo.CourierIntake;
 import com.warehouse.delivery.domain.vo.DeliveryCarrier;
 import com.warehouse.delivery.domain.vo.DeliveryCollection;
 import com.warehouse.delivery.domain.vo.DeliveryConditions;
@@ -21,6 +23,8 @@ import com.warehouse.delivery.domain.vo.DeliverySnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryStepSnapshot;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
 import com.warehouse.delivery.domain.vo.HandoverReceipt;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.CourierIntakeApiDto;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.CourierIntakePageApiResponse;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryCarrierApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryCollectionApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryConditionsApiDto;
@@ -71,6 +75,16 @@ public class DeliveryApiResponseMapper {
     public DeliveryRelationApiDto map(final DeliveryRelation relation) {
         return new DeliveryRelationApiDto(new DeliveryIdDto(relation.earlierDeliveryId().getId()),
                 new DeliveryIdDto(relation.laterDeliveryId().getId()), relation.type(), relation.createdAt());
+    }
+
+    public CourierIntakePageApiResponse map(final CourierIntakePage page) {
+        return new CourierIntakePageApiResponse(page.items().stream().map(this::map).toList(), page.page(),
+                page.size(), page.hasNext());
+    }
+
+    public CourierIntakeApiDto map(final CourierIntake intake) {
+        return new CourierIntakeApiDto(new DeliveryStepIdDto(intake.stepId().value()), map(intake.target()),
+                map(intake.courier()), map(intake.departmentId()), map(intake.acceptedBy()), intake.broughtAt());
     }
 
     public SignatureApiResponse map(final Signature signature) {

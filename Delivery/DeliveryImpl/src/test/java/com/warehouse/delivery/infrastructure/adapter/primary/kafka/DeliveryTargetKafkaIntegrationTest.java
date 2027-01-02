@@ -4,6 +4,7 @@ import com.warehouse.delivery.api.event.DeliveryTargetReturnCanceledIntegrationE
 import static com.warehouse.delivery.domain.model.DeliveryFixture.COURIER;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.DESTINATION;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.ORIGIN;
+import static com.warehouse.delivery.domain.model.DeliveryFixture.OTHER_COURIER;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.REQUESTED_AT;
 import static com.warehouse.delivery.domain.model.DeliveryFixture.USER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -254,6 +255,32 @@ class DeliveryTargetKafkaIntegrationTest {
     }
 
     @Test
+    void shouldRecordWhichCourierBroughtShipmentAndPalletOnce() {
+        final DeliveryTargetDto shipment = shipment("351");
+        final DeliveryTargetDto loaded = shipment("352");
+        final DeliveryTargetDto pallet = pallet("PAL-351");
+        request(creation(shipment, 0));
+        request(creation(loaded, 0));
+        request(new DeliveryTargetAcceptedIntegrationEvent(shipment, COURIER.supplierId(), COURIER.vehicleId(),
+                at(1)));
+        request(new DeliveryTargetAcceptedIntegrationEvent(shipment, COURIER.supplierId(), COURIER.vehicleId(),
+                at(1)));
+        request(new DeliveryTargetAcceptedIntegrationEvent(shipment, OTHER_COURIER.supplierId(),
+                OTHER_COURIER.vehicleId(), at(2)));
+        request(consolidation(pallet, loaded, 3));
+        request(new DeliveryTargetsUnloadedIntegrationEvent(pallet, DESTINATION, List.of(loaded),
+                OTHER_COURIER.supplierId(), OTHER_COURIER.vehicleId(), at(4)));
+        request(new DeliveryTargetDestinationChangedIntegrationEvent(shipment, OTHER_DEPARTMENT, at(5)));
+
+        await(shipment, delivery -> OTHER_DEPARTMENT.equals(delivery.destination().departmentId()));
+        await(pallet, delivery -> delivery.status() == DeliveryStatus.CLOSED);
+
+        assertThat(intakes(shipment)).containsExactly("SHIPMENT:11:21:1");
+        assertThat(intakes(pallet)).containsExactly("PALLET:12:22:2");
+        assertThat(intakes(loaded)).isEmpty();
+    }
+
+    @Test
     void shouldRetryUnloadingUntilLoadingArrives() {
         final DeliveryTargetDto shipment = shipment("401");
         final DeliveryTargetDto pallet = pallet("PAL-401");
@@ -373,6 +400,14 @@ class DeliveryTargetKafkaIntegrationTest {
                   JOIN deliveries delivery ON delivery.id = relation.from_delivery_id
                  WHERE delivery.target_id = ?
                 """, String.class, target.id());
+    }
+
+    private List<String> intakes(final DeliveryTargetDto target) {
+        return this.jdbcTemplate.queryForList("""
+                SELECT target_type || ':' || supplier_id || ':' || vehicle_id || ':' || department_id
+                  FROM courier_intakes
+                 WHERE target_id = ? AND tenant_id = ?
+                """, String.class, target.id(), TENANT.value());
     }
 
     private int publishedFor(final DeliverySnapshot delivery) {
