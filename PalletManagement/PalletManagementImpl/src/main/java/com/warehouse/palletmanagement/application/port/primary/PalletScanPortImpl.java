@@ -27,6 +27,7 @@ import com.warehouse.palletmanagement.domain.vo.PalletUnloadedSnapshot;
 import com.warehouse.palletmanagement.domain.vo.ShipmentLoadResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.time.Instant;
 import java.util.List;
@@ -41,17 +42,20 @@ public class PalletScanPortImpl implements PalletScanPort {
     private final PalletTransportService palletTransportService;
     private final DomainEventPublisher domainEventPublisher;
     private final TenantContextProvider tenantContextProvider;
+    private final TransactionOperations transactionOperations;
 
     public PalletScanPortImpl(final PalletHandlingManagerServicePort palletHandlingManagerServicePort,
                               final ShipmentServicePort shipmentServicePort,
                               final PalletTransportService palletTransportService,
                               final DomainEventPublisher domainEventPublisher,
-                              final TenantContextProvider tenantContextProvider) {
+                              final TenantContextProvider tenantContextProvider,
+                              final TransactionOperations transactionOperations) {
         this.palletHandlingManagerServicePort = palletHandlingManagerServicePort;
         this.shipmentServicePort = shipmentServicePort;
         this.palletTransportService = palletTransportService;
         this.domainEventPublisher = domainEventPublisher;
         this.tenantContextProvider = tenantContextProvider;
+        this.transactionOperations = transactionOperations;
     }
 
     @Override
@@ -80,7 +84,9 @@ public class PalletScanPortImpl implements PalletScanPort {
         }
 
         if (palletScan.requiresLoadedNotification(results)) {
-            this.domainEventPublisher.publish(new PalletLoaded(palletScan.loadedSnapshot(), Instant.now()));
+            final PalletLoaded palletLoaded = new PalletLoaded(palletScan.loadedSnapshot(), Instant.now());
+            this.transactionOperations.executeWithoutResult(
+                    status -> this.domainEventPublisher.publish(palletLoaded));
             log.info("Pallet {} loaded with {} shipments", pallet.trackingNumber().value(), results.size());
         } else {
             log.info("Pallet {} rescanned, already loaded", pallet.trackingNumber().value());
@@ -99,8 +105,11 @@ public class PalletScanPortImpl implements PalletScanPort {
             log.warn("Pallet {} loading reverted with {} of {} shipments not updated",
                     pallet.trackingNumber().value(), failedCount, pallet.shipmentIds().size());
         }
-        this.domainEventPublisher.publish(new PalletLoadingReverted(new PalletLoadingRevertedSnapshot(
-                pallet.palletId(), pallet.trackingNumber(), pallet.shipmentIds()), Instant.now()));
+        final PalletLoadingReverted palletLoadingReverted = new PalletLoadingReverted(
+                new PalletLoadingRevertedSnapshot(pallet.palletId(), pallet.trackingNumber(), pallet.shipmentIds()),
+                Instant.now());
+        this.transactionOperations.executeWithoutResult(
+                status -> this.domainEventPublisher.publish(palletLoadingReverted));
         log.info("Pallet {} loading reverted", pallet.trackingNumber().value());
         return this.palletTransportService.withTransport(pallet);
     }
@@ -138,9 +147,11 @@ public class PalletScanPortImpl implements PalletScanPort {
             log.warn("Pallet {} unloaded with {} of {} shipments not updated",
                     pallet.trackingNumber().value(), failedCount, unloadedShipmentIds.size());
         }
-        this.domainEventPublisher.publish(new PalletUnloaded(new PalletUnloadedSnapshot(pallet.palletId(),
+        final PalletUnloaded palletUnloaded = new PalletUnloaded(new PalletUnloadedSnapshot(pallet.palletId(),
                 pallet.trackingNumber(), unloadedShipmentIds, missingShipmentIds, unloadDepartmentId),
-                Instant.now()));
+                Instant.now());
+        this.transactionOperations.executeWithoutResult(
+                status -> this.domainEventPublisher.publish(palletUnloaded));
         log.info("Pallet {} unloaded with {} shipments, {} missing", pallet.trackingNumber().value(),
                 unloadedShipmentIds.size(), missingShipmentIds.size());
         return PalletUnloadResult.unloaded(this.palletTransportService.withTransport(pallet), results);

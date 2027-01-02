@@ -34,6 +34,7 @@ import com.warehouse.palletmanagement.domain.vo.PalletUpdate;
 import com.warehouse.palletmanagement.domain.vo.TransportCarrier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -52,6 +53,7 @@ public class PalletPortImpl implements PalletPort {
     private final PalletGrossWeightService palletGrossWeightService;
     private final PalletDocumentService palletDocumentService;
     private final DomainEventPublisher domainEventPublisher;
+    private final TransactionOperations transactionOperations;
 
     public PalletPortImpl(final PalletHandlingManagerServicePort palletHandlingManagerServicePort,
                           final ShipmentServicePort shipmentServicePort,
@@ -59,7 +61,8 @@ public class PalletPortImpl implements PalletPort {
                           final PalletTransportService palletTransportService,
                           final PalletGrossWeightService palletGrossWeightService,
                           final PalletDocumentService palletDocumentService,
-                          final DomainEventPublisher domainEventPublisher) {
+                          final DomainEventPublisher domainEventPublisher,
+                          final TransactionOperations transactionOperations) {
         this.palletHandlingManagerServicePort = palletHandlingManagerServicePort;
         this.shipmentServicePort = shipmentServicePort;
         this.carrierServicePort = carrierServicePort;
@@ -67,6 +70,7 @@ public class PalletPortImpl implements PalletPort {
         this.palletGrossWeightService = palletGrossWeightService;
         this.palletDocumentService = palletDocumentService;
         this.domainEventPublisher = domainEventPublisher;
+        this.transactionOperations = transactionOperations;
     }
 
     @Override
@@ -146,9 +150,11 @@ public class PalletPortImpl implements PalletPort {
     public PalletDetails changeDepartments(final PalletId palletId, final PalletDepartmentsChange departmentsChange) {
         final PalletDetails pallet = this.palletHandlingManagerServicePort.changeDepartments(palletId,
                 departmentsChange);
-        this.domainEventPublisher.publish(new PalletDepartmentsChanged(new PalletDepartmentsChangedSnapshot(
-                pallet.palletId(), pallet.trackingNumber(), pallet.originDepartmentId(),
-                pallet.destinationDepartmentId()), Instant.now()));
+        final PalletDepartmentsChanged departmentsChanged = new PalletDepartmentsChanged(
+                new PalletDepartmentsChangedSnapshot(pallet.palletId(), pallet.trackingNumber(),
+                        pallet.originDepartmentId(), pallet.destinationDepartmentId()), Instant.now());
+        this.transactionOperations.executeWithoutResult(
+                status -> this.domainEventPublisher.publish(departmentsChanged));
         log.info("Pallet {} departments changed", pallet.trackingNumber().value());
         return this.palletTransportService.withTransport(pallet);
     }

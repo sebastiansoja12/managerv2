@@ -42,6 +42,9 @@ import com.warehouse.palletmanagement.domain.vo.PalletDocumentFile;
 import com.warehouse.palletmanagement.domain.vo.PalletDocumentShipment;
 import com.warehouse.commonassets.identificator.PalletTrackingNumber;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import com.warehouse.palletmanagement.domain.exception.PalletServiceUnavailableException;
 import com.warehouse.palletmanagement.domain.vo.PalletShipment;
 import com.warehouse.palletmanagement.domain.vo.PalletWeight;
@@ -55,6 +58,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -71,6 +75,7 @@ class PalletPortImplTest {
     private CarrierServicePort carrierServicePort;
     private PalletTransportRepository palletTransportRepository;
     private DomainEventPublisher domainEventPublisher;
+    private PlatformTransactionManager transactionManager;
 
     @BeforeEach
     void setUp() {
@@ -81,16 +86,18 @@ class PalletPortImplTest {
         this.carrierServicePort = mock(CarrierServicePort.class);
         this.palletTransportRepository = mock(PalletTransportRepository.class);
         this.domainEventPublisher = mock(DomainEventPublisher.class);
+        this.transactionManager = mock(PlatformTransactionManager.class);
         when(this.palletTransportRepository.findCurrent(any(PalletId.class))).thenReturn(Optional.empty());
         this.palletPort = new PalletPortImpl(this.palletHandlingManagerServicePort, this.shipmentServicePort,
                 this.carrierServicePort, new PalletTransportService(this.palletTransportRepository),
                 new PalletGrossWeightService(this.palletHandlingManagerServicePort, this.shipmentServicePort),
                 new PalletDocumentService(this.shipmentServicePort, this.departmentServicePort,
-                        this.palletDocumentRendererServicePort), this.domainEventPublisher);
+                        this.palletDocumentRendererServicePort), this.domainEventPublisher,
+                new TransactionTemplate(this.transactionManager));
     }
 
     @Test
-    void shouldPublishDepartmentsChangedEventWhenPalletDepartmentsAreChanged() {
+    void shouldPublishDepartmentsChangedEventInTransactionWhenPalletDepartmentsAreChanged() {
         final PalletDetails base = PalletFixture.readyPallet(1L);
         final PalletDetails changed = new PalletDetails(base.palletId(), base.trackingNumber(), base.palletStatus(),
                 base.storageStatus(), base.shipmentIds(), false, true, null, null, null, new DepartmentId(10L),
@@ -103,7 +110,10 @@ class PalletPortImplTest {
         final PalletDetails result = this.palletPort.changeDepartments(PalletFixture.PALLET_ID, departmentsChange);
 
         final ArgumentCaptor<PalletDepartmentsChanged> event = ArgumentCaptor.forClass(PalletDepartmentsChanged.class);
-        verify(this.domainEventPublisher).publish(event.capture());
+        final InOrder inOrder = inOrder(this.transactionManager, this.domainEventPublisher);
+        inOrder.verify(this.transactionManager).getTransaction(any());
+        inOrder.verify(this.domainEventPublisher).publish(event.capture());
+        inOrder.verify(this.transactionManager).commit(any());
         assertThat(event.getValue().getSnapshot()).isEqualTo(new PalletDepartmentsChangedSnapshot(
                 PalletFixture.PALLET_ID, PalletFixture.TRACKING_NUMBER, new DepartmentId(10L), new DepartmentId(20L)));
         assertThat(result.destinationDepartmentId()).isEqualTo(new DepartmentId(20L));

@@ -50,6 +50,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
@@ -63,9 +64,11 @@ public class PalletManagementConfiguration {
                                  final PalletTransportService palletTransportService,
                                  final PalletGrossWeightService palletGrossWeightService,
                                  final PalletDocumentService palletDocumentService,
-                                 final DomainEventPublisher domainEventPublisher) {
+                                 final DomainEventPublisher domainEventPublisher,
+                                 final TransactionOperations transactionOperations) {
         return new PalletPortImpl(palletHandlingManagerServicePort, palletShipmentServicePort, palletCarrierServicePort,
-                palletTransportService, palletGrossWeightService, palletDocumentService, domainEventPublisher);
+                palletTransportService, palletGrossWeightService, palletDocumentService, domainEventPublisher,
+                transactionOperations);
     }
 
     @Bean
@@ -133,9 +136,10 @@ public class PalletManagementConfiguration {
                                          final ShipmentServicePort palletShipmentServicePort,
                                          final PalletTransportService palletTransportService,
                                          final DomainEventPublisher domainEventPublisher,
-                                         final TenantContextProvider tenantContextProvider) {
+                                         final TenantContextProvider tenantContextProvider,
+                                         final TransactionOperations transactionOperations) {
         return new PalletScanPortImpl(palletHandlingManagerServicePort, palletShipmentServicePort,
-                palletTransportService, domainEventPublisher, tenantContextProvider);
+                palletTransportService, domainEventPublisher, tenantContextProvider, transactionOperations);
     }
 
     @Bean
