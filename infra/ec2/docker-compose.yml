@@ -81,7 +81,6 @@ services:
       SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA: dp
       RETURN_TOKEN_CODE_SECRET: ${RETURN_TOKEN_CODE_SECRET}
       HANDOVER_TOKEN_CODE_SECRET: ${HANDOVER_TOKEN_CODE_SECRET}
-      SHIPMENT_URL: http://application:8080/v1/api/%s
     mem_limit: 768m
     depends_on:
       kafka:

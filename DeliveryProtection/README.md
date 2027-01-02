@@ -4,7 +4,7 @@
 
 DeliveryProtection owns credentials that authorize or confirm a specific logistics action. It does not own shipment status, parcel routing, pickup point data, or the physical operation itself. ShipmentManagement, DeliveryOperation, and ReturningTrackManager remain the owners of those processes. A successful token redemption is evidence for the owning process to perform its state transition; it is not a direct shipment update in DeliveryProtection.
 
-The module contains four distinct domains:
+The design covers four distinct domains. `handovertoken` and `returntoken` are implemented; `deliverytoken` and `pickuptoken` are planned and have no code yet:
 
 | Domain | Meaning | Issuer | Redemption context |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ The module contains four distinct domains:
 | `returntoken` | Authorization to hand a shipment back into the return flow | DeliveryProtection after a valid return request | One return operation and shipment |
 | `pickuptoken` | Code for **sending** a parcel at a parcel locker or staffed drop-off point | Carrier or pickup provider; DeliveryProtection stores and controls its use | One shipment, provider, drop-off location, and channel (`LOCKER` or `POINT`) |
 
-`PickupToken` is a code for the sender to **send** a parcel. `DeliveryToken` is a code for the addressee to **collect** it. `HandoverToken` confirms direct delivery to the addressee; it does not apply to collection at a point or locker. The existing `deliverytoken` code implements supplier delivery-data protection rather than this target role, so it needs migration.
+`PickupToken` is a code for the sender to **send** a parcel. `DeliveryToken` is a code for the addressee to **collect** it. `HandoverToken` confirms direct delivery to the addressee; it does not apply to collection at a point or locker.
 
 ## Target structure
 
@@ -59,7 +59,6 @@ flowchart LR
 - `register` accepts a collection code for a `ShipmentId`, provider, `PickupPointId` from the shipment's `deliveryPickupPointId`, channel (`LOCKER` or `POINT`), provider reference, and provider expiry. The provider issues the code when it controls locker or point access; local issuance is allowed only if the provider contract supports it.
 - `present` gives the code only to the authorized addressee through a controlled channel. `confirmCollection` consumes it after an authenticated provider event confirms physical collection. Showing or entering the code alone does not mark the shipment delivered.
 - A change of delivery pickup point, provider cancellation, or replacement of the collection code revokes the old token. One code cannot collect another shipment or be reused after confirmed collection. Publish `CollectionConfirmed` after persistence so ShipmentManagement can record collection.
-- The current `DeliveryTokenService.signDelivery` instead takes parcel/delivery data and a supplier and returns `ProtectedDelivery` plus supplier signatures. Its production `DeliveryTokenMockAdapter` uses a constant protection token. Preserve that contract temporarily in a compatibility adapter; it is not the new DeliveryToken behavior.
 
 ### ReturnToken
 
@@ -87,14 +86,14 @@ flowchart LR
 
 ## API and persistence
 
-Expose one primary port per domain: `HandoverTokenPort`, `DeliveryTokenPort`, `ReturnTokenPort`, and `PickupTokenPort`. The new token flows accept typed commands and return explicit results (`Issued`, `Confirmed`, `Expired`, `Invalid`, `Locked`, `Revoked`) without leaking whether a guessed code belongs to another shipment. Keep the old supplier-protection contract only as a compatibility adapter. HTTP controllers belong in `infrastructure.adapter.primary`. Integration-event contracts consumed by other services live in `application.event`, never entities or controllers.
+Expose one primary port per domain: `HandoverTokenPort`, `DeliveryTokenPort`, `ReturnTokenPort`, and `PickupTokenPort`. The new token flows accept typed commands and return explicit results (`Issued`, `Confirmed`, `Expired`, `Invalid`, `Locked`, `Revoked`) without leaking whether a guessed code belongs to another shipment. HTTP controllers belong in `infrastructure.adapter.primary`. Integration-event contracts consumed by other services live in `application.event`, never entities or controllers.
 
 Use one Liquibase-managed table per domain (`handover_tokens`, `delivery_tokens`, `return_tokens`, `pickup_tokens`). Store the operation id, shipment id, state, issue/expiry/consumption times, failed-attempt count, version, and audit metadata as applicable. Index the operation id and shipment id, and enforce one active token per operation with a database constraint or transactional locking. DeliveryToken and PickupToken additionally store provider, pickup point, channel, provider reference, encrypted code, and code digest. DeliveryProtection owns its database (`dp`) and its Liquibase changelog in `src/main/resources/db/changelog`; each domain adds its table in its own file under `postgresql/tables`. `return_tokens` keeps the full token history per shipment, and the PostgreSQL partial unique index `ux_return_tokens_active_shipment` allows only one `ISSUED` token per shipment. The legacy `return_tokens` table in the main application database is no longer used by this service and is left in place until it is dropped in a separate release.
 
 ## Migration from the current service
 
 1. Introduce the four domain packages/ports, their persistence and endpoints without removing the current `/return-tokens` contract. Wire all four packages into component, entity, repository, and configuration scans.
-2. Integrate HandoverToken with ShipmentManagement's out-for-delivery event and with DeliveryOperation's existing `DeliveryHandover` process and its per-shipment results. Integrate DeliveryToken with the delivery pickup-point plan and collection confirmation from the provider. Move the old supplier-protection behavior behind a compatibility adapter, and remove `DeliveryTokenMockAdapter` from production configuration. Move the existing delivery and return port interfaces out of `domain.port` into `application.port` as their callers migrate.
+2. Integrate HandoverToken with ShipmentManagement's out-for-delivery event and with DeliveryOperation's existing `DeliveryHandover` process and its per-shipment results. Integrate DeliveryToken with the delivery pickup-point plan and collection confirmation from the provider. Move the existing return port interfaces out of `domain.port` into `application.port` as their callers migrate.
 3. Route return issuance and validation through one authority. Today DeliveryProtection issues return tokens while ReturningTrackManager also owns return-token generation and validation; choose DeliveryProtection as the authority and make ReturningTrackManager consume its result through a secondary service port. Migrate existing active return tokens without extending their validity.
 4. Migrate DeliveryOperation and other callers one at a time using compatibility adapters. Preserve response shapes during transition, then remove the old endpoints and tables in a later release after usage reaches zero.
 5. Add unit tests for all four aggregates' expiry, reissue, wrong-context rejection, lockout, and single redemption; persistence tests for concurrent redemption and active-token uniqueness; contract tests for existing clients; and provider callback idempotency tests for DeliveryToken and PickupToken.
