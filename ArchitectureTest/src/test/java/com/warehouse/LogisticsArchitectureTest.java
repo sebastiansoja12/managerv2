@@ -22,7 +22,7 @@ class LogisticsArchitectureTest {
         noClasses().that().resideInAPackage(LOGISTICS + ".domain..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         LOGISTICS + ".application..", LOGISTICS + ".infrastructure..", LOGISTICS + ".configuration..",
-                        "com.warehouse.terminal..", "com.warehouse.logisticsdelivery..", "org.springframework..",
+                        "com.warehouse.terminal..", "com.warehouse.logisticsassignment..", "org.springframework..",
                         "jakarta.persistence..", "com.fasterxml.jackson..", "org.slf4j..")
                 .check(LOGISTICS_CLASSES);
     }
@@ -32,7 +32,7 @@ class LogisticsArchitectureTest {
         noClasses().that().resideInAPackage(LOGISTICS + ".application..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         LOGISTICS + ".infrastructure..", LOGISTICS + ".configuration..", "com.warehouse.terminal.jaxb..",
-                        "com.warehouse.logisticsdelivery..", "jakarta.persistence..")
+                        "com.warehouse.logisticsassignment..", "jakarta.persistence..")
                 .check(LOGISTICS_CLASSES);
     }
 

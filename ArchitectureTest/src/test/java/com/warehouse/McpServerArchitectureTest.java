@@ -34,7 +34,7 @@ class McpServerArchitectureTest {
                         "org.springframework..", "com.warehouse.auth..", "com.warehouse.shipment..",
                         "com.warehouse.process..", "com.warehouse.terminal..",
                         "com.warehouse.organisationstructure..", "com.warehouse.deliverynetwork..",
-                        "com.warehouse.logisticsdelivery..", "com.warehouse.delivery..", "com.warehouse.supplier..")
+                        "com.warehouse.logisticsassignment..", "com.warehouse.delivery..", "com.warehouse.supplier..")
                 .check(MCP_CLASSES);
     }
 
@@ -55,8 +55,8 @@ class McpServerArchitectureTest {
                         "com.warehouse.deliverynetwork.domain..", "com.warehouse.deliverynetwork.application..",
                         "com.warehouse.deliverynetwork.infrastructure..",
                         "com.warehouse.organisationstructure.tenantconfiguration..",
-                        "com.warehouse.logisticsdelivery.domain..", "com.warehouse.logisticsdelivery.application..",
-                        "com.warehouse.logisticsdelivery.infrastructure..",
+                        "com.warehouse.logisticsassignment.domain..", "com.warehouse.logisticsassignment.application..",
+                        "com.warehouse.logisticsassignment.infrastructure..",
                         "com.warehouse.delivery.domain..", "com.warehouse.delivery.application..",
                         "com.warehouse.delivery.infrastructure..",
                         "com.warehouse.supplier.domain..", "com.warehouse.supplier.application..",
