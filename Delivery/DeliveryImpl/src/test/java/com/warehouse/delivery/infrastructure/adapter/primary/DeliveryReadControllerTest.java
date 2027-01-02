@@ -12,6 +12,7 @@ import static com.warehouse.delivery.domain.model.DeliveryFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -219,6 +220,42 @@ class DeliveryReadControllerTest {
     @Test
     void shouldRejectUnknownTargetType() throws Exception {
         mockMvc.perform(get("/deliveries/targets/PACKAGE/10")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturnDeliveriesOfCourier() throws Exception {
+        final Delivery delivery = failedDelivery();
+        delivery.assignCourier(COURIER);
+        when(deliveryRepository.findBySupplier(COURIER.supplierId(), 100, 50)).thenReturn(List.of(delivery));
+
+        mockMvc.perform(get("/deliveries/suppliers/11?offset=100&limit=50"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id.value").value(delivery.deliveryId().getId()))
+                .andExpect(jsonPath("$[0].carrier.supplierId.value").value(11))
+                .andExpect(jsonPath("$[0].steps.length()").value(2));
+    }
+
+    @Test
+    void shouldReturnDeliveriesCollectedByCourier() throws Exception {
+        final Delivery delivery = shipmentDelivery();
+        delivery.notifyCollected(BY_COURIER, STEP_REQUESTED_AT);
+        when(deliveryRepository.findCollectedBy(COURIER.supplierId(), 0, 25)).thenReturn(List.of(delivery));
+
+        mockMvc.perform(get("/deliveries/suppliers/11/collections"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id.value").value(delivery.deliveryId().getId()))
+                .andExpect(jsonPath("$[0].collectedBy.supplierId.value").value(11));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"11?offset=-1", "11?limit=0", "11?limit=101", "11/collections?limit=101", "KT1"})
+    void shouldRejectInvalidCourierDeliveriesRequest(final String request) throws Exception {
+        mockMvc.perform(get("/deliveries/suppliers/" + request)).andExpect(status().isBadRequest());
+
+        verify(deliveryRepository, never()).findBySupplier(any(), anyInt(), anyInt());
+        verify(deliveryRepository, never()).findCollectedBy(any(), anyInt(), anyInt());
     }
 
     @Test

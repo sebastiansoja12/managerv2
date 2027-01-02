@@ -416,6 +416,15 @@ class DeliveryPortImplTest {
     }
 
     @Test
+    void shouldFindDeliveriesCollectedByCourier() {
+        final Delivery delivery = shipmentDelivery();
+        when(deliveryRepository.findCollectedBy(COURIER.supplierId(), 5, 10)).thenReturn(List.of(delivery));
+
+        assertThat(deliveryPort.findCollectedDeliveries(COURIER.supplierId(), 5, 10))
+                .containsExactly(delivery.snapshot());
+    }
+
+    @Test
     void shouldFindDeliveriesOfDepartment() {
         final Delivery delivery = shipmentDelivery();
         when(deliveryRepository.findByDepartment(ORIGIN, 5, 10)).thenReturn(List.of(delivery));

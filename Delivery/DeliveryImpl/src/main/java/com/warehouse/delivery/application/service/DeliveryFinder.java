@@ -38,6 +38,10 @@ public class DeliveryFinder {
         return this.deliveryRepository.findRecent(offset, limit);
     }
 
+    public List<Delivery> findCollected(final SupplierId supplierId, final int offset, final int limit) {
+        return this.deliveryRepository.findCollectedBy(supplierId, offset, limit);
+    }
+
     public Optional<Delivery> findActive(final DeliveryTarget target) {
         return this.deliveryRepository.findActiveByTarget(target);
     }

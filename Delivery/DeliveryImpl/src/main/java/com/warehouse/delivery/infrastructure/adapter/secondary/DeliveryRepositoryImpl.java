@@ -78,7 +78,7 @@ public class DeliveryRepositoryImpl implements DeliveryRepository {
     @Transactional(readOnly = true)
     public List<Delivery> findBySupplier(final SupplierId supplierId, final int offset, final int limit) {
         return toDomain(deliveries().eq("carrier.supplierId.value", supplierId.value())
-                .desc("createdAt").firstResult(offset).maxResults(limit));
+                .desc("createdAt").desc("id.id").firstResult(offset).maxResults(limit));
     }
 
     @Override
@@ -87,7 +87,7 @@ public class DeliveryRepositoryImpl implements DeliveryRepository {
         return toDomain(deliveries().eq("collectedBy.supplierId.value", supplierId.value())
                 .isNull("collectedBy.releasedAt")
                 .in("status", ACTIVE)
-                .desc("collectedBy.collectedAt").firstResult(offset).maxResults(limit));
+                .desc("collectedBy.collectedAt").desc("id.id").firstResult(offset).maxResults(limit));
     }
 
     @Override

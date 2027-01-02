@@ -4,11 +4,13 @@ import java.util.List;
 import com.warehouse.auth.AccessUserControl;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType;
 import com.warehouse.commonassets.identificator.DeliveryId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.delivery.application.port.primary.DeliveryHistoryPort;
 import com.warehouse.delivery.application.port.primary.DeliveryPort;
 import com.warehouse.delivery.application.port.primary.DeliveryReadModelPort;
 import com.warehouse.delivery.application.port.primary.DeliverySignaturePort;
 import com.warehouse.delivery.domain.vo.DeliveryTarget;
+import com.warehouse.delivery.infrastructure.adapter.primary.api.CourierDeliveriesApiRequest;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryDetailsApiResponse;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryHistoryEntryApiDto;
 import com.warehouse.delivery.infrastructure.adapter.primary.api.DeliveryPageApiResponse;
@@ -74,6 +76,24 @@ public class DeliveryReadController {
     @GetMapping("/{deliveryId}/histories")
     public ResponseEntity<List<DeliveryHistoryEntryApiDto>> getHistory(@PathVariable final String deliveryId) {
         return ResponseEntity.ok(this.deliveryHistoryPort.findHistory(new DeliveryId(deliveryId)).stream()
+                .map(this.responseMapper::map)
+                .toList());
+    }
+
+    @GetMapping("/suppliers/{supplierId}")
+    public ResponseEntity<List<DeliveryDetailsApiResponse>> getCourierDeliveries(
+            @PathVariable final Long supplierId, @Valid @ModelAttribute final CourierDeliveriesApiRequest request) {
+        return ResponseEntity.ok(this.deliveryPort.findDeliveries(null, new SupplierId(supplierId),
+                        request.offset(), request.limit()).stream()
+                .map(this.responseMapper::map)
+                .toList());
+    }
+
+    @GetMapping("/suppliers/{supplierId}/collections")
+    public ResponseEntity<List<DeliveryDetailsApiResponse>> getCollectedDeliveries(
+            @PathVariable final Long supplierId, @Valid @ModelAttribute final CourierDeliveriesApiRequest request) {
+        return ResponseEntity.ok(this.deliveryPort.findCollectedDeliveries(new SupplierId(supplierId),
+                        request.offset(), request.limit()).stream()
                 .map(this.responseMapper::map)
                 .toList());
     }

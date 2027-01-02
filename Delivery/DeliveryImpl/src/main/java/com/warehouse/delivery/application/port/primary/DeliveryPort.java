@@ -54,6 +54,8 @@ public interface DeliveryPort {
     List<DeliverySnapshot> findDeliveries(final DepartmentId departmentId, final SupplierId supplierId,
                                           final int offset, final int limit);
 
+    List<DeliverySnapshot> findCollectedDeliveries(final SupplierId supplierId, final int offset, final int limit);
+
     List<DeliveryRelation> findRelations(final DeliveryId deliveryId);
 
     Optional<DeliverySnapshot> findActiveDelivery(final DeliveryTarget target);

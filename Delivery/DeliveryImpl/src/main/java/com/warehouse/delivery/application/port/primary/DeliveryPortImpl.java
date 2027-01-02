@@ -156,6 +156,15 @@ public class DeliveryPortImpl implements DeliveryPort {
 
     @Override
     @Transactional(readOnly = true)
+    public List<DeliverySnapshot> findCollectedDeliveries(final SupplierId supplierId, final int offset,
+                                                          final int limit) {
+        return this.deliveryFinder.findCollected(supplierId, offset, limit).stream()
+                .map(Delivery::snapshot)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<DeliveryRelation> findRelations(final DeliveryId deliveryId) {
         return this.deliveryRelationService.find(this.deliveryFinder.get(deliveryId).deliveryId());
     }
