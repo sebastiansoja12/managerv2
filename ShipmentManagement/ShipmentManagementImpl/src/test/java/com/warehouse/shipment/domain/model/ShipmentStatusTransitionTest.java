@@ -33,7 +33,7 @@ class ShipmentStatusTransitionTest {
                 new Operation("collect", Shipment::notifyShipmentCollected, COLLECTED,
                         EnumSet.of(PLANNED, CREATED, PREPARED)),
                 new Operation("accept in department", Shipment::acceptInDepartment, ACCEPTED,
-                        EnumSet.of(CREATED, PREPARED, COLLECTED, SENT, REROUTE, OUT_FOR_DELIVERY)),
+                        EnumSet.of(CREATED, PREPARED, COLLECTED, ACCEPTED, SENT, REROUTE, OUT_FOR_DELIVERY)),
                 new Operation("send", Shipment::notifyShipmentSent, SENT,
                         EnumSet.of(CREATED, PREPARED, COLLECTED, ACCEPTED, SENT, OUT_FOR_DELIVERY)),
                 new Operation("send out for delivery", Shipment::sendOutForDelivery, OUT_FOR_DELIVERY,

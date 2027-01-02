@@ -298,11 +298,13 @@ class ShipmentTest {
     }
 
     @Test
-    void shouldRejectAcceptingAlreadyAcceptedShipmentInDepartment() {
+    void shouldAcceptAlreadyAcceptedShipmentInNextDepartment() {
         final Shipment shipment = shipment(null);
         shipment.acceptInDepartment();
 
-        assertThrows(ShipmentModificationException.class, shipment::acceptInDepartment);
+        shipment.acceptInDepartment();
+
+        assertEquals(ShipmentStatus.ACCEPTED, shipment.getShipmentStatus());
     }
 
     @Test
