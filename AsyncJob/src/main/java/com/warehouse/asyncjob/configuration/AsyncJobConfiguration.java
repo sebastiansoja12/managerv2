@@ -13,12 +13,12 @@ import com.warehouse.asyncjob.infrastructure.adapter.primary.mapper.AsyncJobResp
 import com.warehouse.asyncjob.infrastructure.adapter.secondary.AsyncJobJpaRepository;
 import com.warehouse.asyncjob.infrastructure.adapter.secondary.AsyncJobRepositoryImpl;
 import com.warehouse.asyncjob.infrastructure.adapter.secondary.AsyncJobSchedulerServiceAdapter;
-import com.warehouse.asyncjob.infrastructure.adapter.secondary.DeliveryReadModelRebuildServiceAdapter;
+import com.warehouse.asyncjob.infrastructure.adapter.secondary.DeliveryTargetReadModelRebuildServiceAdapter;
 import com.warehouse.asyncjob.infrastructure.adapter.secondary.DepartmentReadModelRebuildServiceAdapter;
 import com.warehouse.asyncjob.infrastructure.adapter.secondary.PickupPointReadModelRebuildServiceAdapter;
 import com.warehouse.asyncjob.infrastructure.adapter.secondary.ShipmentReadModelRebuildServiceAdapter;
 import com.warehouse.asyncjob.infrastructure.adapter.secondary.mapper.AsyncJobEntityMapper;
-import com.warehouse.logisticsdelivery.api.DeliveryReadModelRebuildApiService;
+import com.warehouse.delivery.api.DeliveryReadModelRebuildApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentReadModelRebuildApiService;
 import com.warehouse.pickuppoint.api.PickupPointReadModelRebuildApiService;
 import com.warehouse.shipment.infrastructure.ShipmentReadModelRebuildApiService;
@@ -70,7 +70,7 @@ public class AsyncJobConfiguration {
     @Bean
     public ReadModelRebuildServicePort deliveryReadModelRebuildServicePort(
             final DeliveryReadModelRebuildApiService rebuildApiService) {
-        return new DeliveryReadModelRebuildServiceAdapter(rebuildApiService);
+        return new DeliveryTargetReadModelRebuildServiceAdapter(rebuildApiService);
     }
 
     @Bean
