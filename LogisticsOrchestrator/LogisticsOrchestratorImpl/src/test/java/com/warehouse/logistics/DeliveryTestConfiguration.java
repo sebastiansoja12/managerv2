@@ -10,9 +10,9 @@ import com.warehouse.deliverymissed.DeliveryMissedService;
 import com.warehouse.deliveryreject.DeliveryRejectService;
 import com.warehouse.deliveryreturn.infrastructure.api.DeliveryReturnService;
 
-@ComponentScan(basePackages = { "com.warehouse.delivery", "com.warehouse.deliverytoken" })
-@EntityScan(basePackages = { "com.warehouse.delivery", "com.warehouse.deliverytoken" })
-@EnableJpaRepositories(basePackages = { "com.warehouse.delivery", "com.warehouse.deliverytoken" })
+@ComponentScan(basePackages = "com.warehouse.delivery")
+@EntityScan(basePackages = "com.warehouse.delivery")
+@EnableJpaRepositories(basePackages = "com.warehouse.delivery")
 @AutoConfigureDataJpa
 public class DeliveryTestConfiguration {
 
