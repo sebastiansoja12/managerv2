@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,17 +32,17 @@ import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.ExternalId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.terminal.application.port.primary.command.*;
+import com.warehouse.terminal.application.port.primary.DevicePort;
+import com.warehouse.terminal.application.port.primary.result.DeviceCreateResult;
 import com.warehouse.terminal.configuration.DeviceControllerRestClientTestConfiguration;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.exception.DeviceNotFoundException;
 import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
-import com.warehouse.terminal.domain.model.command.*;
-import com.warehouse.terminal.domain.model.device.Mobile;
+import com.warehouse.terminal.domain.model.device.DeviceFactory;
 import com.warehouse.terminal.domain.model.device.Scanner;
-import com.warehouse.terminal.domain.model.device.Terminal;
-import com.warehouse.terminal.domain.port.primary.DevicePort;
-import com.warehouse.terminal.domain.vo.DeviceCreateResult;
+import com.warehouse.terminal.domain.vo.DeviceSnapshot;
 
 @SpringBootTest(
         classes = DeviceControllerRestClientTestConfiguration.class,
@@ -58,6 +59,8 @@ class DeviceControllerRestClientIntegrationTest {
 
     @Autowired
     private DevicePort devicePort;
+
+    private final DeviceFactory deviceFactory = new DeviceFactory();
 
     private RestClient restClient;
 
@@ -205,7 +208,7 @@ class DeviceControllerRestClientIntegrationTest {
         verify(devicePort).updateIdentityField(captor.capture());
 
         assertEquals(deviceId, captor.getValue().deviceId().value());
-        assertEquals("SN-220", captor.getValue().identity().getSerialNumber());
+        assertEquals("SN-220", captor.getValue().identity().serialNumber());
     }
 
     @Test
@@ -281,7 +284,7 @@ class DeviceControllerRestClientIntegrationTest {
         verify(devicePort).updateDevice(captor.capture());
 
         assertEquals("TL:dc-300", captor.getValue().deviceId().value());
-        assertEquals(DeviceStatus.BLOCKED, captor.getValue().status());
+        assertEquals(DeviceStatus.BLOCKED, captor.getValue().changes().status());
     }
 
     @Test
@@ -309,32 +312,39 @@ class DeviceControllerRestClientIntegrationTest {
         verify(devicePort, never()).updateDevice(any());
     }
 
-    private Terminal terminal(final String deviceId, final DeviceStatus status, final long userId, final String departmentCode) {
-        return new Terminal(
+    private Device terminal(final String deviceId, final DeviceStatus status, final long userId, final String departmentCode) {
+        return deviceFactory.create(
                 new DeviceId(deviceId),
+                DeviceType.TERMINAL,
                 null,
                 null,
                 null,
                 null,
                 null,
-                OwnershipProfile.initializeOwnership("OPERATOR", new UserId(userId), new DepartmentCode(departmentCode), null, new TenantId(1L))
+                OwnershipProfile.initializeOwnership("OPERATOR", new UserId(userId), new DepartmentCode(departmentCode), null, new TenantId(1L)),
+                null,
+                null
         );
     }
 
-    private Mobile mobile(final String deviceId, final DeviceStatus status, final long userId, final String departmentCode) {
-        return new Mobile(
+    private Device mobile(final String deviceId, final DeviceStatus status, final long userId, final String departmentCode) {
+        return deviceFactory.create(
                 new DeviceId(deviceId),
+                DeviceType.MOBILE,
                 null,
                 null,
                 null,
                 null,
                 null,
-                OwnershipProfile.initializeOwnership("OPERATOR", new UserId(userId), new DepartmentCode(departmentCode), null, new TenantId(1L))
+                OwnershipProfile.initializeOwnership("OPERATOR", new UserId(userId), new DepartmentCode(departmentCode), null, new TenantId(1L)),
+                null,
+                null
         );
     }
 
     private Scanner scanner(final String deviceId, final DeviceStatus status, final long userId, final String departmentCode) {
-        return new Scanner(
+        final Instant now = Instant.now();
+        return Scanner.rehydrate(new DeviceSnapshot(
                 new DeviceId(deviceId),
                 new ExternalId<>("ext-" + deviceId),
                 DeviceType.SCANNER,
@@ -342,12 +352,18 @@ class DeviceControllerRestClientIntegrationTest {
                 null,
                 null,
                 null,
+                null,
+                null,
+                null,
                 OwnershipProfile.initializeOwnership("OPERATOR", new UserId(userId), new DepartmentCode(departmentCode), null, new TenantId(1L)),
-                java.time.Instant.now(),
-                java.time.Instant.now(),
+                null,
+                now,
+                now,
+                now,
+                DeviceStatus.ACTIVE.equals(status),
                 Scanner.ScanType.BARCODE,
                 Scanner.ScannerType.HANDHELD
-        );
+        ));
     }
 
     private Map<String, Object> validCreateRequest(final String deviceType) {

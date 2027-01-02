@@ -1,5 +1,7 @@
 package com.warehouse.terminal.domain.enumeration;
 
-public enum DeviceStatus {
+import com.warehouse.commonassets.enumeration.EnumValue;
+
+public enum DeviceStatus implements EnumValue {
     ACTIVE, BLOCKED, LOST, RETIRED
 }

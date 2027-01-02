@@ -29,10 +29,6 @@ public class ScannerEntity extends BelongsToTenant {
         return deviceId;
     }
 
-    public void setId(final DeviceId deviceId) {
-        this.deviceId = deviceId;
-    }
-
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "device_id"))
     private DeviceId deviceId;
@@ -83,7 +79,37 @@ public class ScannerEntity extends BelongsToTenant {
     @Column(name = "scanner_type")
     private Scanner.ScannerType scannerType;
 
-    public ScannerEntity() {
+    protected ScannerEntity() {
+    }
+
+    public ScannerEntity(final DeviceId deviceId,
+                         final ExternalId<String> externalDeviceId,
+                         final DeviceType deviceType,
+                         final DeviceStatus status,
+                         final Instant createdAt,
+                         final Instant updatedAt,
+                         final UserId userId,
+                         final DepartmentCode departmentCode,
+                         final Identity identity,
+                         final Hardware hardware,
+                         final Network network,
+                         final Ownership ownership,
+                         final Scanner.ScanType scanType,
+                         final Scanner.ScannerType scannerType) {
+        this.deviceId = deviceId;
+        this.externalDeviceId = externalDeviceId;
+        this.deviceType = deviceType;
+        this.status = status;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.userId = userId;
+        this.departmentCode = departmentCode;
+        this.identity = identity;
+        this.hardware = hardware;
+        this.network = network;
+        this.ownership = ownership;
+        this.scanType = scanType;
+        this.scannerType = scannerType;
     }
 
     @PrePersist
@@ -156,61 +182,5 @@ public class ScannerEntity extends BelongsToTenant {
 
     public Scanner.ScannerType getScannerType() {
         return scannerType;
-    }
-
-    public void setDeviceId(final DeviceId deviceId) {
-        this.deviceId = deviceId;
-    }
-
-    public void setExternalDeviceId(final ExternalId<String> externalDeviceId) {
-        this.externalDeviceId = externalDeviceId;
-    }
-
-    public void setDeviceType(final DeviceType deviceType) {
-        this.deviceType = deviceType;
-    }
-
-    public void setStatus(final DeviceStatus status) {
-        this.status = status;
-    }
-
-    public void setCreatedAt(final Instant createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public void setUpdatedAt(final Instant updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public void setUserId(final UserId userId) {
-        this.userId = userId;
-    }
-
-    public void setDepartmentCode(final DepartmentCode departmentCode) {
-        this.departmentCode = departmentCode;
-    }
-
-    public void setIdentity(final Identity identity) {
-        this.identity = identity;
-    }
-
-    public void setHardware(final Hardware hardware) {
-        this.hardware = hardware;
-    }
-
-    public void setNetwork(final Network network) {
-        this.network = network;
-    }
-
-    public void setOwnership(final Ownership ownership) {
-        this.ownership = ownership;
-    }
-
-    public void setScanType(final Scanner.ScanType scanType) {
-        this.scanType = scanType;
-    }
-
-    public void setScannerType(final Scanner.ScannerType scannerType) {
-        this.scannerType = scannerType;
     }
 }

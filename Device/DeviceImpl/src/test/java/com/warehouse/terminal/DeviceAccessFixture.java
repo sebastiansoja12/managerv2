@@ -15,6 +15,7 @@ import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.DevicePair;
+import com.warehouse.terminal.domain.model.DevicePairFactory;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.vo.DevicePairId;
 
@@ -34,20 +35,21 @@ final class DeviceAccessFixture {
         final Device device = mock(Device.class);
         final OwnershipProfile ownership = new OwnershipProfile(Instant.now(), "COURIER", DEPARTMENT_CODE, null,
                 null, null, OWNER_ID, null, TENANT_ID, assignmentMode);
-        lenient().when(device.getDeviceId()).thenReturn(DEVICE_ID);
-        lenient().when(device.getDeviceType()).thenReturn(DeviceType.TERMINAL);
-        lenient().when(device.getStatus()).thenReturn(status);
-        lenient().when(device.getOwnership()).thenReturn(ownership);
-        lenient().when(device.getUserId()).thenReturn(OWNER_ID);
-        lenient().when(device.getDepartmentCode()).thenReturn(DEPARTMENT_CODE);
-        lenient().when(device.getTenantId()).thenReturn(TENANT_ID);
+        lenient().when(device.deviceId()).thenReturn(DEVICE_ID);
+        lenient().when(device.deviceType()).thenReturn(DeviceType.TERMINAL);
+        lenient().when(device.status()).thenReturn(status);
+        lenient().when(device.ownership()).thenReturn(ownership);
+        lenient().when(device.userId()).thenReturn(OWNER_ID);
+        lenient().when(device.departmentCode()).thenReturn(DEPARTMENT_CODE);
+        lenient().when(device.tenantId()).thenReturn(TENANT_ID);
         lenient().when(device.isShared()).thenReturn(DeviceAssignmentMode.SHARED.equals(assignmentMode));
-        lenient().when(device.getVersion()).thenReturn("1.0.0");
+        lenient().when(device.version()).thenReturn("1.0.0");
         return device;
     }
 
     static DevicePair devicePair() {
-        return new DevicePair(DEVICE_ID, PAIR_KEY, Instant.now().plus(Duration.ofDays(1)), new DevicePairId(1L));
+        return new DevicePairFactory().create(new DevicePairId(1L), DEVICE_ID, PAIR_KEY,
+                Instant.now().plus(Duration.ofDays(1)));
     }
 
     static DevicePair devicePairWithOperator(final UserId userId, final Instant sessionExpiresAt) {

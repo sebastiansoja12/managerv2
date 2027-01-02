@@ -21,14 +21,16 @@ import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.warehouse.terminal.application.port.primary.command.DevicePairingCodeCommand;
+import com.warehouse.terminal.application.port.primary.result.DeviceActivationCodeIssue;
+import com.warehouse.terminal.application.port.secondary.DeviceActivationCodeRepository;
+import com.warehouse.terminal.application.service.DeviceActivationServiceImpl;
 import com.warehouse.terminal.domain.exception.DeviceAccessException;
 import com.warehouse.terminal.domain.model.DeviceActivationCode;
-import com.warehouse.terminal.domain.model.command.DevicePairingCodeCommand;
-import com.warehouse.terminal.domain.port.secondary.DeviceActivationCodeRepository;
-import com.warehouse.terminal.domain.service.DeviceActivationServiceImpl;
+import com.warehouse.terminal.domain.model.DeviceActivationCodeFactory;
 import com.warehouse.terminal.domain.vo.ActivationCode;
 import com.warehouse.terminal.domain.vo.DeviceActivationCodeId;
-import com.warehouse.terminal.domain.vo.DeviceActivationCodeIssue;
+import com.warehouse.terminal.domain.vo.DeviceActivationCodeState;
 
 @ExtendWith(MockitoExtension.class)
 class DeviceActivationServiceImplTest {
@@ -42,7 +44,8 @@ class DeviceActivationServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        this.deviceActivationService = new DeviceActivationServiceImpl(deviceActivationCodeRepository, VALIDITY);
+        this.deviceActivationService = new DeviceActivationServiceImpl(deviceActivationCodeRepository,
+                new DeviceActivationCodeFactory(), VALIDITY);
     }
 
     @Test
@@ -54,8 +57,8 @@ class DeviceActivationServiceImplTest {
         final InOrder order = inOrder(deviceActivationCodeRepository);
         order.verify(deviceActivationCodeRepository).deleteUnusedByDeviceId(DeviceAccessFixture.DEVICE_ID);
         order.verify(deviceActivationCodeRepository).save(captor.capture());
-        assertEquals(issue.activationCode().hash(), captor.getValue().getCodeHash());
-        assertEquals(issue.expiresAt(), captor.getValue().getExpiresAt());
+        assertEquals(issue.activationCode().hash(), captor.getValue().codeHash());
+        assertEquals(issue.expiresAt(), captor.getValue().expiresAt());
         assertTrue(issue.expiresAt().isAfter(Instant.now().plus(VALIDITY).minusSeconds(5)));
     }
 
@@ -69,7 +72,7 @@ class DeviceActivationServiceImplTest {
         verify(deviceActivationCodeRepository).deleteUnusedByUserId(DeviceAccessFixture.OWNER_ID);
         verify(deviceActivationCodeRepository).save(captor.capture());
         assertTrue(captor.getValue().isUserPairing());
-        assertEquals(DeviceAccessFixture.DEPARTMENT_CODE, captor.getValue().getDepartmentCode());
+        assertEquals(DeviceAccessFixture.DEPARTMENT_CODE, captor.getValue().departmentCode());
     }
 
     @Test
@@ -82,7 +85,7 @@ class DeviceActivationServiceImplTest {
 
         final DeviceActivationCode consumed = deviceActivationService.consume(activationCode);
 
-        assertEquals(DeviceAccessFixture.DEVICE_ID, consumed.getDeviceId());
+        assertEquals(DeviceAccessFixture.DEVICE_ID, consumed.deviceId());
     }
 
     @Test
@@ -117,7 +120,8 @@ class DeviceActivationServiceImplTest {
     private DeviceActivationCode activationCode(final ActivationCode activationCode,
                                                 final Instant expiresAt,
                                                 final Instant usedAt) {
-        return new DeviceActivationCode(DeviceActivationCodeId.generate(), DeviceAccessFixture.DEVICE_ID, null, null,
-                null, activationCode.hash(), Instant.now().minus(Duration.ofMinutes(1)), expiresAt, usedAt);
+        return DeviceActivationCode.rehydrate(new DeviceActivationCodeState(DeviceActivationCodeId.generate(),
+                DeviceAccessFixture.DEVICE_ID, null, null, null, activationCode.hash(),
+                Instant.now().minus(Duration.ofMinutes(1)), expiresAt, usedAt));
     }
 }

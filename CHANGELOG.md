@@ -69,12 +69,15 @@
 - Removed Lombok from all modules and dropped the unused Utility caching module.
 - Shipments are identified by tracking number in pallets, documents, notes and incidents.
 - Malformed bodies, invalid parameters and missing required fields return 4xx problem details instead of 500.
+- The terminal context follows the hexagonal DDD layout: ports and services are in the application layer, devices, device pairs and activation codes are created through factories, and device events are published through the shared publisher (FFT-184).
+- An unknown user or department given when creating a device or changing its profile or ownership returns 404 with the `USER_NOT_FOUND` or `DEPARTMENT_NOT_FOUND` problem code instead of 500 (FFT-184).
 
 ### Fixed
 - Criteria queries keep every ordering instead of replacing the previous one.
 - Automatic delivery assignment only picks couriers who enabled assignment by delivery area.
 - Return token writes are flushed so the previous token is revoked before the new one is inserted.
 - A shipment rejected by the recipient is returned instead of redirected, and its return shipment no longer points back to it (FFT-393).
+- Changed settings of a device that already has saved settings are stored, and the responsible user and department code validation flags are no longer swapped.
 
 ### Removed
 - Old delivery code and REST addresses in LogisticsOrchestrator, except `/deliveries/courier-work` and `/deliveries/department-loads`, and the `logistics.delivery.attempt-limit` property; the database tables stay (FFT-386).

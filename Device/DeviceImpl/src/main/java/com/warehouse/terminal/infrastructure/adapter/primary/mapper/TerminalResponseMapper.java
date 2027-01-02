@@ -5,14 +5,14 @@ import java.time.Instant;
 import org.mapstruct.Mapper;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
+import com.warehouse.terminal.application.port.primary.result.DeviceActivationCodeIssue;
+import com.warehouse.terminal.application.port.primary.result.DeviceActivationResult;
+import com.warehouse.terminal.application.port.primary.result.DeviceHeartbeatResult;
+import com.warehouse.terminal.application.port.primary.result.DeviceInformationResponse;
+import com.warehouse.terminal.application.port.primary.result.DeviceOperatorSessionResult;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
-import com.warehouse.terminal.domain.vo.DeviceActivationCodeIssue;
-import com.warehouse.terminal.domain.vo.DeviceActivationResult;
-import com.warehouse.terminal.domain.vo.DeviceHeartbeatResult;
-import com.warehouse.terminal.domain.vo.DeviceInformationResponse;
-import com.warehouse.terminal.domain.vo.DeviceOperatorSessionResult;
 import com.warehouse.terminal.dto.DepartmentCodeDto;
 import com.warehouse.terminal.dto.DeviceDto;
 import com.warehouse.terminal.dto.DeviceIdDto;
@@ -29,8 +29,8 @@ import com.warehouse.terminal.response.DeviceOperatorSessionResponseDto;
 public interface TerminalResponseMapper {
 
     default DeviceDto mapToDeviceResponse(final Device device) {
-        final DeviceIdDto deviceId = new DeviceIdDto(device.getDeviceId() != null ? device.getDeviceId().value() : null);
-        final DeviceTypeDto deviceType = map(device.getDeviceType());
+        final DeviceIdDto deviceId = new DeviceIdDto(device.deviceId() != null ? device.deviceId().value() : null);
+        final DeviceTypeDto deviceType = map(device.deviceType());
 
         final VersionDto version = version(device);
         final UsernameDto username = username(device);
@@ -43,7 +43,7 @@ public interface TerminalResponseMapper {
     }
 
     default String assignmentMode(final Device device) {
-        final OwnershipProfile ownership = device.getOwnership();
+        final OwnershipProfile ownership = device.ownership();
         return ownership != null && ownership.isShared()
                 ? DeviceAssignmentMode.SHARED.name()
                 : DeviceAssignmentMode.PERSONAL.name();
@@ -51,7 +51,7 @@ public interface TerminalResponseMapper {
 
     default VersionDto version(final Device device) {
         try {
-            return device.getVersion() != null ? new VersionDto(device.getVersion()) : null;
+            return device.version() != null ? new VersionDto(device.version()) : null;
         } catch (final UnsupportedOperationException ignored) {
             return null;
         }
@@ -59,7 +59,7 @@ public interface TerminalResponseMapper {
 
     default UsernameDto username(final Device device) {
         try {
-            return device.getUserId() != null ? new UsernameDto(String.valueOf(device.getUserId().value())) : null;
+            return device.userId() != null ? new UsernameDto(String.valueOf(device.userId().value())) : null;
         } catch (final UnsupportedOperationException ignored) {
             return null;
         }
@@ -67,7 +67,7 @@ public interface TerminalResponseMapper {
 
     default DepartmentCodeDto departmentCode(final Device device) {
         try {
-            return device.getDepartmentCode() != null ? new DepartmentCodeDto(device.getDepartmentCode().value()) : null;
+            return device.departmentCode() != null ? new DepartmentCodeDto(device.departmentCode().value()) : null;
         } catch (final UnsupportedOperationException ignored) {
             return null;
         }
@@ -75,10 +75,10 @@ public interface TerminalResponseMapper {
 
     default Instant lastUpdate(final Device device) {
         try {
-            final Instant value = device.getLastUpdate();
-            return value != null ? value : device.getUpdatedAt();
+            final Instant value = device.lastUpdate();
+            return value != null ? value : device.updatedAt();
         } catch (final UnsupportedOperationException ignored) {
-            return device.getUpdatedAt();
+            return device.updatedAt();
         }
     }
 

@@ -20,10 +20,6 @@ public class MobileEntity extends BelongsToTenant {
         return deviceId;
     }
 
-    public void setId(final DeviceId deviceId) {
-        this.deviceId = deviceId;
-    }
-
     @EmbeddedId
     @AttributeOverride(name = "value", column = @Column(name = "device_id"))
     private DeviceId deviceId;
@@ -89,7 +85,47 @@ public class MobileEntity extends BelongsToTenant {
     @Embedded
     private Ownership ownership;
 
-    public MobileEntity() {
+    protected MobileEntity() {
+    }
+
+    public MobileEntity(final DeviceId deviceId,
+                        final ExternalId<String> externalDeviceId,
+                        final DeviceType deviceType,
+                        final DeviceStatus status,
+                        final Instant createdAt,
+                        final Instant updatedAt,
+                        final UserId userId,
+                        final DepartmentCode departmentCode,
+                        final String version,
+                        final Instant lastUpdate,
+                        final Boolean active,
+                        final Identity identity,
+                        final Hardware hardware,
+                        final Software software,
+                        final Set<String> installedApps,
+                        final Network network,
+                        final Security security,
+                        final Location location,
+                        final Ownership ownership) {
+        this.deviceId = deviceId;
+        this.externalDeviceId = externalDeviceId;
+        this.deviceType = deviceType;
+        this.status = status;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.userId = userId;
+        this.departmentCode = departmentCode;
+        this.version = version;
+        this.lastUpdate = lastUpdate;
+        this.active = active;
+        this.identity = identity;
+        this.hardware = hardware;
+        this.software = software;
+        this.installedApps = installedApps;
+        this.network = network;
+        this.security = security;
+        this.location = location;
+        this.ownership = ownership;
     }
 
     @PrePersist
@@ -188,81 +224,5 @@ public class MobileEntity extends BelongsToTenant {
 
     public Ownership getOwnership() {
         return ownership;
-    }
-
-    public void setDeviceId(final DeviceId deviceId) {
-        this.deviceId = deviceId;
-    }
-
-    public void setExternalDeviceId(final ExternalId<String> externalDeviceId) {
-        this.externalDeviceId = externalDeviceId;
-    }
-
-    public void setDeviceType(final DeviceType deviceType) {
-        this.deviceType = deviceType;
-    }
-
-    public void setStatus(final DeviceStatus status) {
-        this.status = status;
-    }
-
-    public void setCreatedAt(final Instant createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public void setUpdatedAt(final Instant updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public void setUserId(final UserId userId) {
-        this.userId = userId;
-    }
-
-    public void setDepartmentCode(final DepartmentCode departmentCode) {
-        this.departmentCode = departmentCode;
-    }
-
-    public void setVersion(final String version) {
-        this.version = version;
-    }
-
-    public void setLastUpdate(final Instant lastUpdate) {
-        this.lastUpdate = lastUpdate;
-    }
-
-    public void setActive(final Boolean active) {
-        this.active = active;
-    }
-
-    public void setIdentity(final Identity identity) {
-        this.identity = identity;
-    }
-
-    public void setHardware(final Hardware hardware) {
-        this.hardware = hardware;
-    }
-
-    public void setSoftware(final Software software) {
-        this.software = software;
-    }
-
-    public void setInstalledApps(final Set<String> installedApps) {
-        this.installedApps = installedApps;
-    }
-
-    public void setNetwork(final Network network) {
-        this.network = network;
-    }
-
-    public void setSecurity(final Security security) {
-        this.security = security;
-    }
-
-    public void setLocation(final Location location) {
-        this.location = location;
-    }
-
-    public void setOwnership(final Ownership ownership) {
-        this.ownership = ownership;
     }
 }

@@ -5,12 +5,13 @@ import java.util.Optional;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.repository.TenantFilteredRepository;
+import com.warehouse.terminal.application.port.secondary.DeviceVersionRepository;
 import com.warehouse.terminal.domain.model.DeviceVersion;
-import com.warehouse.terminal.domain.port.secondary.DeviceVersionRepository;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceVersionEntity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.MobileEntity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.ScannerEntity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.TerminalEntity;
+import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.EntityToModelMapper;
 
 public class DeviceVersionRepositoryImpl implements DeviceVersionRepository {
 
@@ -24,14 +25,18 @@ public class DeviceVersionRepositoryImpl implements DeviceVersionRepository {
 
     private final DeviceVersionReadRepository deviceVersionReadRepository;
 
+    private final EntityToModelMapper toModelMapper;
+
     public DeviceVersionRepositoryImpl(final TenantFilteredRepository<TerminalEntity> terminalRepository,
                                        final TenantFilteredRepository<MobileEntity> mobileRepository,
                                        final TenantFilteredRepository<ScannerEntity> scannerRepository,
-                                       final DeviceVersionReadRepository deviceVersionReadRepository) {
+                                       final DeviceVersionReadRepository deviceVersionReadRepository,
+                                       final EntityToModelMapper toModelMapper) {
         this.terminalRepository = terminalRepository;
         this.mobileRepository = mobileRepository;
         this.scannerRepository = scannerRepository;
         this.deviceVersionReadRepository = deviceVersionReadRepository;
+        this.toModelMapper = toModelMapper;
     }
 
     @Override
@@ -59,14 +64,15 @@ public class DeviceVersionRepositoryImpl implements DeviceVersionRepository {
     public Optional<DeviceVersion> find(final DeviceId deviceId) {
         return this.deviceVersionReadRepository
                 .findFirstByDeviceIdOrderByIdDesc(deviceId)
-                .map(DeviceVersion::from);
+                .map(this.toModelMapper::map);
     }
 
     @Override
     public void saveOrUpdate(final DeviceVersion deviceVersion) {
         final DeviceVersionEntity deviceVersionEntity = this.deviceVersionReadRepository
-                .findFirstByDeviceIdOrderByIdDesc(deviceVersion.getDeviceId())
-                .map(existing -> existing.update(deviceVersion.getDeviceType(), deviceVersion.getVersion()))
+                .findFirstByDeviceIdOrderByIdDesc(deviceVersion.deviceId())
+                .map(existing -> new DeviceVersionEntity(existing.getId(), deviceVersion.deviceType(),
+                        deviceVersion.version(), existing.getDeviceId()))
                 .orElseGet(() -> DeviceVersionEntity.from(deviceVersion));
         this.deviceVersionReadRepository.save(deviceVersionEntity);
     }

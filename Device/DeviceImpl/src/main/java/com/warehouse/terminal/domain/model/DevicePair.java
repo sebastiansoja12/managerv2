@@ -8,7 +8,7 @@ import org.apache.commons.lang3.StringUtils;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.vo.DevicePairId;
-import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DevicePairEntity;
+import com.warehouse.terminal.domain.vo.DevicePairState;
 
 public class DevicePair {
 
@@ -32,69 +32,62 @@ public class DevicePair {
 
 	private Instant lastSeenAt;
 
-	public DevicePair(final DevicePairId devicePairId,
-					  final DeviceId deviceId,
-					  final boolean paired,
-					  final Instant loginTime,
-                      final String errorDescription,
-					  final String pairKey,
-					  final Instant pairKeyExpiresAt) {
+	DevicePair(final DevicePairId devicePairId,
+			   final DeviceId deviceId,
+			   final String pairKey,
+			   final Instant pairKeyExpiresAt) {
 		this.devicePairId = devicePairId;
 		this.deviceId = deviceId;
-		this.paired = paired;
-		this.loginTime = loginTime;
-		this.errorDescription = errorDescription;
-        this.pairKey = pairKey;
-		this.pairKeyExpiresAt = pairKeyExpiresAt;
-    }
-
-	public DevicePair(final DeviceId deviceId,
-					  final String pairKey,
-					  final Instant pairKeyExpiresAt,
-					  final DevicePairId devicePairId) {
-		this.pairKey = pairKey;
-		this.pairKeyExpiresAt = pairKeyExpiresAt;
 		this.paired = true;
-		this.deviceId = deviceId;
 		this.loginTime = Instant.now();
 		this.errorDescription = StringUtils.EMPTY;
-		this.devicePairId = devicePairId;
+		this.pairKey = pairKey;
+		this.pairKeyExpiresAt = pairKeyExpiresAt;
 	}
 
-	public DevicePair(final boolean paired) {
+	private DevicePair(final DevicePairState state) {
+		this.devicePairId = state.devicePairId();
+		this.deviceId = state.deviceId();
+		this.paired = state.paired();
+		this.loginTime = state.loginTime();
+		this.errorDescription = state.errorDescription();
+		this.pairKey = state.pairKey();
+		this.pairKeyExpiresAt = state.pairKeyExpiresAt();
+		this.operatorUserId = state.operatorUserId();
+		this.operatorSessionExpiresAt = state.operatorSessionExpiresAt();
+		this.lastSeenAt = state.lastSeenAt();
+	}
+
+	private DevicePair(final boolean paired) {
 		this.paired = paired;
 	}
 
-	public String getPairKey() {
+	public static DevicePair rehydrate(final DevicePairState state) {
+		return new DevicePair(state);
+	}
+
+	public static DevicePair notPaired() {
+		return new DevicePair(false);
+	}
+
+	public String pairKey() {
 		return pairKey;
 	}
 
-	public void setPairKey(final String pairKey) {
-		this.pairKey = pairKey;
-	}
-
-	public Instant getPairKeyExpiresAt() {
+	public Instant pairKeyExpiresAt() {
 		return pairKeyExpiresAt;
 	}
 
-	public void setPairKeyExpiresAt(final Instant pairKeyExpiresAt) {
-		this.pairKeyExpiresAt = pairKeyExpiresAt;
+	public void expirePairKey(final Instant timestamp) {
+		this.pairKeyExpiresAt = timestamp;
 	}
 
-	public DevicePairId getDevicePairId() {
+	public DevicePairId devicePairId() {
 		return devicePairId;
 	}
 
-	public void setDevicePairId(final DevicePairId devicePairId) {
-		this.devicePairId = devicePairId;
-	}
-
-	public DeviceId getDeviceId() {
+	public DeviceId deviceId() {
 		return deviceId;
-	}
-
-	public void setDeviceId(final DeviceId deviceId) {
-		this.deviceId = deviceId;
 	}
 
 	public boolean isPaired() {
@@ -116,7 +109,7 @@ public class DevicePair {
         this.paired = false;
     }
 
-	public Instant getLoginTime() {
+	public Instant loginTime() {
 		return loginTime;
 	}
 
@@ -124,26 +117,9 @@ public class DevicePair {
 		this.loginTime = Instant.now();
 	}
 
-	public String getErrorDescription() {
+	public String errorDescription() {
 		return errorDescription;
 	}
-
-	public void setErrorDescription(final String errorDescription) {
-		this.errorDescription = errorDescription;
-	}
-
-    public static DevicePair from(final DevicePairEntity devicePairEntity) {
-        final DevicePairId pairId = new DevicePairId(devicePairEntity.getDevicePairId());
-        final DevicePair devicePair = new DevicePair(pairId, devicePairEntity.getDeviceId(),
-                devicePairEntity.isPaired(), devicePairEntity.getLoginTime(),
-                devicePairEntity.getErrorDescription(),
-                devicePairEntity.getPairKey(),
-				devicePairEntity.getPairKeyExpiresAt());
-		devicePair.operatorUserId = devicePairEntity.getOperatorUserId();
-		devicePair.operatorSessionExpiresAt = devicePairEntity.getOperatorSessionExpiresAt();
-		devicePair.lastSeenAt = devicePairEntity.getLastSeenAt();
-        return devicePair;
-    }
 
 	public void activate(final String pairKey, final Instant pairKeyExpiresAt) {
 		pair(pairKey, pairKeyExpiresAt);
@@ -182,15 +158,15 @@ public class DevicePair {
 		this.lastSeenAt = now;
 	}
 
-	public UserId getOperatorUserId() {
+	public UserId operatorUserId() {
 		return operatorUserId;
 	}
 
-	public Instant getOperatorSessionExpiresAt() {
+	public Instant operatorSessionExpiresAt() {
 		return operatorSessionExpiresAt;
 	}
 
-	public Instant getLastSeenAt() {
+	public Instant lastSeenAt() {
 		return lastSeenAt;
 	}
 

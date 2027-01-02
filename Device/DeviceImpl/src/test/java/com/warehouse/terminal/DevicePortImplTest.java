@@ -16,22 +16,25 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.enumeration.DeviceUserType;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.*;
+import com.warehouse.terminal.application.port.primary.DevicePortImpl;
+import com.warehouse.terminal.application.port.primary.command.*;
+import com.warehouse.terminal.application.port.primary.result.DeviceCreateResult;
+import com.warehouse.terminal.application.port.secondary.DepartmentServicePort;
+import com.warehouse.terminal.application.port.secondary.UserServicePort;
+import com.warehouse.terminal.application.service.DeviceGenericService;
+import com.warehouse.terminal.application.service.UserService;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
+import com.warehouse.terminal.domain.exception.DepartmentNotFoundException;
 import com.warehouse.terminal.domain.exception.UserNotFoundException;
 import com.warehouse.terminal.domain.model.Department;
 import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.DeviceSettings;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
-import com.warehouse.terminal.domain.model.command.*;
-import com.warehouse.terminal.domain.model.device.Mobile;
+import com.warehouse.terminal.domain.model.device.DeviceFactory;
 import com.warehouse.terminal.domain.model.device.Scanner;
 import com.warehouse.terminal.domain.model.device.Terminal;
-import com.warehouse.terminal.domain.port.primary.DevicePortImpl;
-import com.warehouse.terminal.domain.port.secondary.DepartmentServicePort;
-import com.warehouse.terminal.domain.port.secondary.UserServicePort;
-import com.warehouse.terminal.domain.service.DeviceGenericService;
-import com.warehouse.terminal.domain.service.UserService;
 import com.warehouse.terminal.domain.vo.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -55,11 +58,14 @@ class DevicePortImplTest {
     @Captor
     private ArgumentCaptor<DeviceSettings> deviceSettingsCaptor;
 
+    private final DeviceFactory deviceFactory = new DeviceFactory();
+
     private DevicePortImpl devicePort;
 
     @BeforeEach
     void setUp() {
-        this.devicePort = new DevicePortImpl(deviceGenericService, userService, departmentServicePort, userServicePort);
+        this.devicePort = new DevicePortImpl(deviceGenericService, userService, departmentServicePort, userServicePort,
+                deviceFactory);
     }
 
     @Test
@@ -77,10 +83,10 @@ class DevicePortImplTest {
         verify(deviceGenericService).create(deviceCaptor.capture());
         final Device created = deviceCaptor.getValue();
         assertInstanceOf(Terminal.class, created);
-        assertEquals(DeviceType.TERMINAL, created.getDeviceType());
-        assertEquals(nextId, created.getDeviceId());
-        assertEquals(command.getUserId(), created.getUserId());
-        assertEquals(command.getDepartmentCode().value(), created.getDepartmentCode().value());
+        assertEquals(DeviceType.TERMINAL, created.deviceType());
+        assertEquals(nextId, created.deviceId());
+        assertEquals(command.getUserId(), created.userId());
+        assertEquals(command.getDepartmentCode().value(), created.departmentCode().value());
     }
 
     @Test
@@ -97,8 +103,8 @@ class DevicePortImplTest {
         assertEquals(nextId, result.deviceId());
         verify(deviceGenericService).create(deviceCaptor.capture());
         final Scanner created = assertInstanceOf(Scanner.class, deviceCaptor.getValue());
-        assertEquals(Scanner.ScanType.BARCODE, created.getScanType());
-        assertEquals(Scanner.ScannerType.HANDHELD, created.getScannerType());
+        assertEquals(Scanner.ScanType.BARCODE, created.scanType());
+        assertEquals(Scanner.ScannerType.HANDHELD, created.scannerType());
     }
 
     @Test
@@ -107,9 +113,26 @@ class DevicePortImplTest {
 
         when(userServicePort.findUserById(command.getUserId())).thenReturn(null);
 
-        assertThrows(UserNotFoundException.class, () -> devicePort.create(command));
+        final UserNotFoundException exception = assertThrows(UserNotFoundException.class,
+                () -> devicePort.create(command));
+        assertEquals(404, exception.getStatus());
+        assertEquals(ProblemCode.USER_NOT_FOUND, exception.getCode());
         verify(departmentServicePort, never()).getDepartment(any());
         verify(deviceGenericService, never()).nextDeviceId(any());
+        verify(deviceGenericService, never()).create(any());
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenCreateDepartmentDoesNotExist() {
+        final DeviceCreateCommand command = createCommand(DeviceType.MOBILE, null, null);
+        when(userServicePort.findUserById(command.getUserId()))
+                .thenReturn(user(command.getUserId(), command.getDepartmentCode()));
+
+        final DepartmentNotFoundException exception = assertThrows(DepartmentNotFoundException.class,
+                () -> devicePort.create(command));
+
+        assertEquals(404, exception.getStatus());
+        assertEquals(ProblemCode.DEPARTMENT_NOT_FOUND, exception.getCode());
         verify(deviceGenericService, never()).create(any());
     }
 
@@ -155,33 +178,18 @@ class DevicePortImplTest {
         final OwnershipProfile ownership = OwnershipProfile.initializeOwnership("OPERATOR", new UserId(202L), new DepartmentCode("KT2"), null, new TenantId(1L));
         final DeviceUpdateCommand request = new DeviceUpdateCommand(
                 new DeviceId("TL:update-1"),
-                null,
-                null,
-                null,
-                userId,
-                departmentCode,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                ownership
+                new DeviceChanges(null, null, null, null, null, null, null, null, null, ownership,
+                        userId, departmentCode, null)
         );
 
         when(userService.findByUserId(userId)).thenReturn(user(userId, departmentCode));
-        when(userService.findByUserId(ownership.getUserId())).thenReturn(user(ownership.getUserId(), ownership.getDepartmentCode()));
+        when(userService.findByUserId(ownership.userId())).thenReturn(user(ownership.userId(), ownership.departmentCode()));
         when(departmentServicePort.getDepartment(any())).thenReturn(department(new DepartmentCode("KTX")));
 
         devicePort.updateDevice(request);
 
         verify(userService).findByUserId(userId);
-        verify(userService).findByUserId(ownership.getUserId());
+        verify(userService).findByUserId(ownership.userId());
         verify(departmentServicePort).getDepartment(argThat(code -> "KT1".equals(code.value())));
         verify(departmentServicePort).getDepartment(argThat(code -> "KT2".equals(code.value())));
         verify(deviceGenericService).updateDevice(request);
@@ -192,23 +200,8 @@ class DevicePortImplTest {
         final UserId userId = new UserId(333L);
         final DeviceUpdateCommand request = new DeviceUpdateCommand(
                 new DeviceId("TL:update-user-missing"),
-                null,
-                null,
-                null,
-                userId,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null
+                new DeviceChanges(null, null, null, null, null, null, null, null, null, null,
+                        userId, null, null)
         );
         when(userService.findByUserId(userId)).thenReturn(null);
 
@@ -220,7 +213,7 @@ class DevicePortImplTest {
     void shouldThrowWhenUpdateOwnershipUserDoesNotExist() {
         final OwnershipProfile ownership = OwnershipProfile.initializeOwnership("OPERATOR", new UserId(777L), new DepartmentCode("KT1"), null, new TenantId(1L));
         final DeviceOwnershipUpdateCommand request = new DeviceOwnershipUpdateCommand(new DeviceId("TL:ownership-missing"), ownership);
-        when(userService.findByUserId(ownership.getUserId())).thenReturn(null);
+        when(userService.findByUserId(ownership.userId())).thenReturn(null);
 
         assertThrows(UserNotFoundException.class, () -> devicePort.updateOwnershipField(request));
         verify(deviceGenericService, never()).updateOwnership(any(), any());
@@ -230,12 +223,12 @@ class DevicePortImplTest {
     void shouldValidateOwnershipAndUpdateOwnershipField() {
         final OwnershipProfile ownership = OwnershipProfile.initializeOwnership("OPERATOR", new UserId(888L), new DepartmentCode("KT3"), null, new TenantId(1L));
         final DeviceOwnershipUpdateCommand request = new DeviceOwnershipUpdateCommand(new DeviceId("TL:ownership-ok"), ownership);
-        when(userService.findByUserId(ownership.getUserId())).thenReturn(user(ownership.getUserId(), ownership.getDepartmentCode()));
-        when(departmentServicePort.getDepartment(any())).thenReturn(department(ownership.getDepartmentCode()));
+        when(userService.findByUserId(ownership.userId())).thenReturn(user(ownership.userId(), ownership.departmentCode()));
+        when(departmentServicePort.getDepartment(any())).thenReturn(department(ownership.departmentCode()));
 
         devicePort.updateOwnershipField(request);
 
-        verify(userService).findByUserId(ownership.getUserId());
+        verify(userService).findByUserId(ownership.userId());
         verify(departmentServicePort).getDepartment(argThat(code -> "KT3".equals(code.value())));
         verify(deviceGenericService).updateOwnership(request.deviceId(), ownership);
     }
@@ -253,32 +246,38 @@ class DevicePortImplTest {
 
         verify(deviceGenericService).updateSettings(eq(request.getDeviceId()), deviceSettingsCaptor.capture());
         final DeviceSettings settings = deviceSettingsCaptor.getValue();
-        assertEquals(request.getDeviceId(), settings.getDeviceId());
-        assertEquals(Boolean.TRUE, settings.getCrossCourierDelivery());
-        assertEquals(Boolean.FALSE, settings.getValidateResponsibleUser());
-        assertEquals(Boolean.TRUE, settings.getValidateDepartmentCode());
+        assertEquals(request.getDeviceId(), settings.deviceId());
+        assertEquals(Boolean.TRUE, settings.crossCourierDelivery());
+        assertEquals(Boolean.FALSE, settings.validateResponsibleUser());
+        assertEquals(Boolean.TRUE, settings.validateDepartmentCode());
     }
 
     @Test
     void shouldReturnAllDevicesFromGenericService() {
         final List<Device> devices = List.of(
-                new Terminal(
+                deviceFactory.create(
                         new DeviceId("TL:all-1"),
+                        DeviceType.TERMINAL,
                         null,
                         null,
                         null,
                         null,
                         null,
-                        OwnershipProfile.initializeOwnership("OPERATOR", new UserId(1L), new DepartmentCode("KT1"), null, new TenantId(1L))
+                        OwnershipProfile.initializeOwnership("OPERATOR", new UserId(1L), new DepartmentCode("KT1"), null, new TenantId(1L)),
+                        null,
+                        null
                 ),
-                new Mobile(
+                deviceFactory.create(
                         new DeviceId("MB:all-2"),
+                        DeviceType.MOBILE,
                         null,
                         null,
                         null,
                         null,
                         null,
-                        OwnershipProfile.initializeOwnership("OPERATOR", new UserId(2L), new DepartmentCode("KT2"), null, new TenantId(1L))
+                        OwnershipProfile.initializeOwnership("OPERATOR", new UserId(2L), new DepartmentCode("KT2"), null, new TenantId(1L)),
+                        null,
+                        null
                 )
         );
         when(deviceGenericService.findAll()).thenReturn(devices);
@@ -291,11 +290,14 @@ class DevicePortImplTest {
     @Test
     void shouldReturnDeviceByIdFromGenericService() {
         final DeviceId deviceId = new DeviceId("SC:get-1");
-        final Device device = new Scanner(
+        final Device device = deviceFactory.create(
                 deviceId,
-                new DeviceIdentity(),
-                new DeviceHardware(),
-                new DeviceNetwork(),
+                DeviceType.SCANNER,
+                DeviceIdentity.empty(),
+                DeviceHardware.empty(),
+                null,
+                DeviceNetwork.empty(),
+                null,
                 OwnershipProfile.initializeOwnership("OPERATOR", new UserId(3L), new DepartmentCode("KT3"), null, new TenantId(1L)),
                 Scanner.ScanType.QRCODE,
                 Scanner.ScannerType.RING
@@ -326,9 +328,9 @@ class DevicePortImplTest {
     @Test
     void shouldDelegateIdentityHardwareSoftwareUpdates() {
         final DeviceId deviceId = new DeviceId("TL:field-2");
-        final DeviceIdentity identity = new DeviceIdentity();
-        final DeviceHardware hardware = new DeviceHardware();
-        final com.warehouse.terminal.domain.vo.DeviceSoftware software = new com.warehouse.terminal.domain.vo.DeviceSoftware();
+        final DeviceIdentity identity = DeviceIdentity.empty();
+        final DeviceHardware hardware = DeviceHardware.empty();
+        final com.warehouse.terminal.domain.vo.DeviceSoftware software = com.warehouse.terminal.domain.vo.DeviceSoftware.empty();
         final DeviceIdentityUpdateCommand identityCommand = new DeviceIdentityUpdateCommand(deviceId, identity);
         final DeviceHardwareUpdateCommand hardwareCommand = new DeviceHardwareUpdateCommand(deviceId, hardware);
         final DeviceSoftwareUpdateCommand softwareCommand = new DeviceSoftwareUpdateCommand(deviceId, software);
@@ -345,9 +347,9 @@ class DevicePortImplTest {
     @Test
     void shouldDelegateNetworkSecurityLocationAndVersionUpdates() {
         final DeviceId deviceId = new DeviceId("TL:field-3");
-        final DeviceNetwork network = new DeviceNetwork();
-        final SecurityProfile security = new SecurityProfile();
-        final DeviceLocation location = new DeviceLocation();
+        final DeviceNetwork network = DeviceNetwork.empty();
+        final SecurityProfile security = SecurityProfile.empty();
+        final DeviceLocation location = DeviceLocation.empty();
         final DeviceNetworkUpdateCommand networkCommand = new DeviceNetworkUpdateCommand(deviceId, network);
         final DeviceSecurityUpdateCommand securityCommand = new DeviceSecurityUpdateCommand(deviceId, security);
         final DeviceLocationUpdateCommand locationCommand = new DeviceLocationUpdateCommand(deviceId, location);

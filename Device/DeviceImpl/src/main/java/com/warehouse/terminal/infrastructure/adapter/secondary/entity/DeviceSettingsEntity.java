@@ -26,7 +26,7 @@ public class DeviceSettingsEntity {
     @Column(name = "validate_department_code", nullable = false)
     private Boolean validateDepartmentCode;
 
-    public DeviceSettingsEntity() {
+    protected DeviceSettingsEntity() {
     }
 
     public DeviceSettingsEntity(final String deviceSettingsId,
@@ -42,47 +42,27 @@ public class DeviceSettingsEntity {
     }
 
     public static DeviceSettingsEntity from(final DeviceSettings deviceSettings, final String deviceSettingsId) {
-        return new DeviceSettingsEntity(deviceSettingsId, deviceSettings.getDeviceId(), deviceSettings.getCrossCourierDelivery(),
-                deviceSettings.getValidateDepartmentCode(), deviceSettings.getValidateResponsibleUser());
+        return new DeviceSettingsEntity(deviceSettingsId, deviceSettings.deviceId(), deviceSettings.crossCourierDelivery(),
+                deviceSettings.validateResponsibleUser(), deviceSettings.validateDepartmentCode());
     }
 
     public String getDeviceSettingsId() {
         return deviceSettingsId;
     }
 
-    public void setDeviceSettingsId(final String deviceSettingsId) {
-        this.deviceSettingsId = deviceSettingsId;
-    }
-
     public DeviceId getDeviceId() {
         return deviceId;
-    }
-
-    public void setDeviceId(final DeviceId deviceId) {
-        this.deviceId = deviceId;
     }
 
     public Boolean getCrossCourierDelivery() {
         return crossCourierDelivery;
     }
 
-    public void setCrossCourierDelivery(final Boolean crossCourierDelivery) {
-        this.crossCourierDelivery = crossCourierDelivery;
-    }
-
     public Boolean getValidateResponsibleUser() {
         return validateResponsibleUser;
     }
 
-    public void setValidateResponsibleUser(final Boolean validateResponsibleUser) {
-        this.validateResponsibleUser = validateResponsibleUser;
-    }
-
     public Boolean getValidateDepartmentCode() {
         return validateDepartmentCode;
-    }
-
-    public void setValidateDepartmentCode(final Boolean validateDepartmentCode) {
-        this.validateDepartmentCode = validateDepartmentCode;
     }
 }

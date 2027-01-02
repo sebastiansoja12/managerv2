@@ -11,12 +11,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.warehouse.terminal.application.service.DevicePairValidationServiceImpl;
+import com.warehouse.terminal.application.service.UserService;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.exception.DeviceAccessException;
 import com.warehouse.terminal.domain.model.Device;
-import com.warehouse.terminal.domain.service.DevicePairValidationServiceImpl;
-import com.warehouse.terminal.domain.service.UserService;
 
 @ExtendWith(MockitoExtension.class)
 class DevicePairValidationServiceImplTest {

@@ -2,7 +2,6 @@ package com.warehouse.terminal.domain.model;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
-import com.warehouse.organisationstructure.department.api.dto.DepartmentDto;
 
 public class Department {
     private DepartmentId departmentId;
@@ -30,43 +29,27 @@ public class Department {
         this.departmentId = departmentId;
     }
 
-    public static Department from(final DepartmentDto department) {
-        return new Department(
-                department.departmentId() != null ? new DepartmentId(department.departmentId()) : null,
-                new DepartmentCode(department.departmentCode()),
-                department.coordinates().latitude(),
-                department.coordinates().longitude());
-    }
-
-    public DepartmentId getDepartmentId() {
+    public DepartmentId departmentId() {
         return departmentId;
     }
 
-    public DepartmentCode getDepartmentCode() {
+    public DepartmentCode departmentCode() {
         return departmentCode;
-    }
-
-    public void setDepartmentCode(final DepartmentCode departmentCode) {
-        this.departmentCode = departmentCode;
-    }
-
-    public void setActive(final Boolean active) {
-        this.active = active;
     }
 
     public boolean isActive() {
         return active;
     }
 
-    public Double getLatitude() {
+    public Double latitude() {
         return latitude;
     }
 
-    public Double getLongitude() {
+    public Double longitude() {
         return longitude;
     }
 
-    public Coordinates getCoordinates() {
+    public Coordinates coordinates() {
         return new Coordinates(latitude, longitude);
     }
 
@@ -79,11 +62,11 @@ public class Department {
             this.longitude = longitude;
         }
 
-        public Double getLatitude() {
+        public Double latitude() {
             return latitude;
         }
 
-        public Double getLongitude() {
+        public Double longitude() {
             return longitude;
         }
     }

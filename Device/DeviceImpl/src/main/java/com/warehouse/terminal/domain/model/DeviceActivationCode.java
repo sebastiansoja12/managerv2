@@ -1,6 +1,5 @@
 package com.warehouse.terminal.domain.model;
 
-import java.time.Duration;
 import java.time.Instant;
 
 import com.warehouse.commonassets.identificator.DepartmentCode;
@@ -8,6 +7,7 @@ import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.vo.DeviceActivationCodeId;
+import com.warehouse.terminal.domain.vo.DeviceActivationCodeState;
 
 public class DeviceActivationCode {
 
@@ -21,15 +21,15 @@ public class DeviceActivationCode {
     private final Instant expiresAt;
     private final Instant usedAt;
 
-    public DeviceActivationCode(final DeviceActivationCodeId activationCodeId,
-                                final DeviceId deviceId,
-                                final UserId userId,
-                                final TenantId tenantId,
-                                final DepartmentCode departmentCode,
-                                final String codeHash,
-                                final Instant createdAt,
-                                final Instant expiresAt,
-                                final Instant usedAt) {
+    DeviceActivationCode(final DeviceActivationCodeId activationCodeId,
+                         final DeviceId deviceId,
+                         final UserId userId,
+                         final TenantId tenantId,
+                         final DepartmentCode departmentCode,
+                         final String codeHash,
+                         final Instant createdAt,
+                         final Instant expiresAt,
+                         final Instant usedAt) {
         this.activationCodeId = activationCodeId;
         this.deviceId = deviceId;
         this.userId = userId;
@@ -41,22 +41,17 @@ public class DeviceActivationCode {
         this.usedAt = usedAt;
     }
 
-    public static DeviceActivationCode issue(final DeviceId deviceId,
-                                             final String codeHash,
-                                             final Instant timestamp,
-                                             final Duration validity) {
-        return new DeviceActivationCode(DeviceActivationCodeId.generate(), deviceId, null, null, null, codeHash,
-                timestamp, timestamp.plus(validity), null);
-    }
-
-    public static DeviceActivationCode issueForUser(final UserId userId,
-                                                    final TenantId tenantId,
-                                                    final DepartmentCode departmentCode,
-                                                    final String codeHash,
-                                                    final Instant timestamp,
-                                                    final Duration validity) {
-        return new DeviceActivationCode(DeviceActivationCodeId.generate(), null, userId, tenantId, departmentCode,
-                codeHash, timestamp, timestamp.plus(validity), null);
+    public static DeviceActivationCode rehydrate(final DeviceActivationCodeState state) {
+        return new DeviceActivationCode(
+                state.activationCodeId(),
+                state.deviceId(),
+                state.userId(),
+                state.tenantId(),
+                state.departmentCode(),
+                state.codeHash(),
+                state.createdAt(),
+                state.expiresAt(),
+                state.usedAt());
     }
 
     public boolean isUsable(final Instant timestamp) {
@@ -67,39 +62,39 @@ public class DeviceActivationCode {
         return deviceId == null && userId != null;
     }
 
-    public DeviceActivationCodeId getActivationCodeId() {
+    public DeviceActivationCodeId activationCodeId() {
         return activationCodeId;
     }
 
-    public DeviceId getDeviceId() {
+    public DeviceId deviceId() {
         return deviceId;
     }
 
-    public UserId getUserId() {
+    public UserId userId() {
         return userId;
     }
 
-    public TenantId getTenantId() {
+    public TenantId tenantId() {
         return tenantId;
     }
 
-    public DepartmentCode getDepartmentCode() {
+    public DepartmentCode departmentCode() {
         return departmentCode;
     }
 
-    public String getCodeHash() {
+    public String codeHash() {
         return codeHash;
     }
 
-    public Instant getCreatedAt() {
+    public Instant createdAt() {
         return createdAt;
     }
 
-    public Instant getExpiresAt() {
+    public Instant expiresAt() {
         return expiresAt;
     }
 
-    public Instant getUsedAt() {
+    public Instant usedAt() {
         return usedAt;
     }
 }

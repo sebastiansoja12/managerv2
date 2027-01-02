@@ -9,15 +9,17 @@ import org.mapstruct.Mapping;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.enumeration.DeviceUserType;
 import com.warehouse.commonassets.identificator.*;
+import com.warehouse.terminal.application.port.primary.command.*;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.enumeration.NetworkType;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
-import com.warehouse.terminal.domain.model.command.DeviceCreateCommand;
-import com.warehouse.terminal.domain.model.command.DeviceUpdateCommand;
 import com.warehouse.terminal.domain.model.device.Scanner;
 import com.warehouse.terminal.domain.vo.*;
 import com.warehouse.terminal.dto.DeviceIdDto;
+import com.warehouse.terminal.dto.DeviceSettingsRequestDto;
+import com.warehouse.terminal.dto.DeviceValidationRequestDto;
+import com.warehouse.terminal.event.DeviceValidationEvent;
 import com.warehouse.terminal.request.*;
 
 @Mapper
@@ -45,24 +47,43 @@ public interface TerminalRequestMapper {
     default DeviceUpdateCommand map(final DeviceUpdateRequestDto request) {
         return new DeviceUpdateCommand(
                 map(request.deviceId()),
-                mapExternalId(request.externalDeviceId()),
-                request.deviceType() != null ? DeviceType.valueOf(request.deviceType().name()) : null,
-                mapStatus(request.status()),
-                request.userId() != null ? new UserId(request.userId().value()) : null,
-                request.departmentCode() != null ? new DepartmentCode(request.departmentCode().value()) : null,
-                request.version() != null ? request.version().value() : null,
-                request.createdAt(),
-                request.updatedAt(),
-                request.lastUpdate(),
-                request.active(),
-                map(request.identity()),
-                map(request.hardware()),
-                map(request.software()),
-                map(request.network()),
-                map(request.security()),
-                map(request.location()),
-                map(request.ownership())
+                new DeviceChanges(
+                        request.deviceType() != null ? DeviceType.valueOf(request.deviceType().name()) : null,
+                        request.active(),
+                        mapStatus(request.status()),
+                        map(request.identity()),
+                        map(request.hardware()),
+                        map(request.software()),
+                        map(request.network()),
+                        map(request.security()),
+                        map(request.location()),
+                        map(request.ownership()),
+                        request.userId() != null ? new UserId(request.userId().value()) : null,
+                        request.departmentCode() != null ? new DepartmentCode(request.departmentCode().value()) : null,
+                        request.version() != null ? request.version().value() : null
+                )
         );
+    }
+
+    default DeviceValidationRequest map(final DeviceValidationEvent event) {
+        final DeviceValidationRequestDto request = event.getDeviceValidationRequest();
+        return new DeviceValidationRequest(
+                event.getProcessId(),
+                event.getSourceServiceType(),
+                event.getTargetServiceType(),
+                event.getProcessType(),
+                new DeviceId(request.deviceId().value()),
+                new DepartmentCode(request.departmentCode().value()),
+                new Username(request.username().value()),
+                request.version().value(),
+                DeviceUserType.valueOf(request.deviceUserType().name()),
+                DeviceType.valueOf(request.deviceType().name()),
+                request.active());
+    }
+
+    default DeviceSettingsRequest map(final DeviceSettingsRequestDto request) {
+        return new DeviceSettingsRequest(new DeviceId(request.deviceIdValue()), request.crossCourierDelivery(),
+                request.validateResponsibleUser(), request.validateDepartmentCode());
     }
 
     DeviceTypeChangeCommand map(final DeviceTypeRequestDto deviceTypeRequest);
@@ -223,13 +244,6 @@ public interface TerminalRequestMapper {
                         ? DeviceAssignmentMode.valueOf(request.assignmentMode().toUpperCase(Locale.ROOT))
                         : null
         );
-    }
-
-    default ExternalId<String> mapExternalId(final String externalDeviceId) {
-        if (externalDeviceId == null || externalDeviceId.isBlank()) {
-            return null;
-        }
-        return new ExternalId<>(externalDeviceId);
     }
 
     default DeviceStatus mapStatus(final String status) {

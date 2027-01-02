@@ -113,9 +113,21 @@ class ScannerReadRepositoryTest {
 
     @Test
     void shouldApplyDefaultsForScannerWhenOptionalFieldsAreMissing() {
-        final ScannerEntity entity = new ScannerEntity();
-        entity.setId(new DeviceId("SC:scanner-defaults-01"));
-        entity.setExternalDeviceId(new ExternalId<>("ext-scanner-default-01"));
+        final ScannerEntity entity = new ScannerEntity(
+                new DeviceId("SC:scanner-defaults-01"),
+                new ExternalId<>("ext-scanner-default-01"),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
 
         repository.saveAndFlush(entity);
 
@@ -129,9 +141,8 @@ class ScannerReadRepositoryTest {
 
     @Test
     void shouldPersistScannerSpecificEnums() {
-        final ScannerEntity entity = createScanner("SC:scanner-types-01", DeviceStatus.ACTIVE);
-        entity.setScanType(Scanner.ScanType.QRCODE);
-        entity.setScannerType(Scanner.ScannerType.RING);
+        final ScannerEntity entity = createScanner("SC:scanner-types-01", DeviceStatus.ACTIVE, Scanner.ScanType.QRCODE,
+                Scanner.ScannerType.RING, BASE_TIME.plusSeconds(20));
 
         repository.saveAndFlush(entity);
 
@@ -162,12 +173,8 @@ class ScannerReadRepositoryTest {
     void shouldUpdateExistingScannerRow() {
         repository.saveAndFlush(createScanner("SC:scanner-update-01", DeviceStatus.ACTIVE));
 
-        final ScannerEntity toUpdate = repository.findById(new DeviceId("SC:scanner-update-01")).orElseThrow();
-        toUpdate.setStatus(DeviceStatus.RETIRED);
-        toUpdate.setUpdatedAt(BASE_TIME.plusSeconds(500));
-        toUpdate.setScanType(Scanner.ScanType.BARCODE);
-        toUpdate.setScannerType(Scanner.ScannerType.GLOVE);
-        repository.saveAndFlush(toUpdate);
+        repository.saveAndFlush(createScanner("SC:scanner-update-01", DeviceStatus.RETIRED, Scanner.ScanType.BARCODE,
+                Scanner.ScannerType.GLOVE, BASE_TIME.plusSeconds(500)));
 
         final ScannerEntity updated = repository.findById(new DeviceId("SC:scanner-update-01")).orElseThrow();
 
@@ -200,66 +207,67 @@ class ScannerReadRepositoryTest {
     }
 
     private ScannerEntity createScanner(final String id, final DeviceStatus status) {
-        final ScannerEntity entity = new ScannerEntity();
-        entity.setId(new DeviceId(id));
-        entity.setExternalDeviceId(new ExternalId<>("ext-" + id));
-        entity.setDeviceType(DeviceType.SCANNER);
-        entity.setStatus(status);
-        entity.setCreatedAt(BASE_TIME);
-        entity.setUpdatedAt(BASE_TIME.plusSeconds(20));
-        entity.setUserId(new UserId(3001L));
-        entity.setDepartmentCode(new DepartmentCode("WR1"));
+        return createScanner(id, status, Scanner.ScanType.BARCODE, Scanner.ScannerType.HANDHELD,
+                BASE_TIME.plusSeconds(20));
+    }
 
-        entity.setIdentity(new Identity(
-                UUID.fromString("323e4567-e89b-12d3-a456-426614174000"),
-                "SN-" + id,
-                "IMEI-" + id,
-                "MAC-" + id,
-                "ASSET-" + id,
-                "BAR-" + id,
-                "EXTSYS-" + id,
-                "MDM-" + id
-        ));
-
-        entity.setHardware(new Hardware(
-                "MANU-" + id,
-                "MODEL-" + id,
-                "PRODUCT-" + id,
-                "CPU-" + id,
-                2048,
-                32000,
-                "800x600",
-                true,
-                false,
-                false,
-                false,
-                true
-        ));
-
-        entity.setNetwork(new Network(
-                "172.16.0.5",
-                "91.91.91.5",
-                NetworkType.ETHERNET,
-                "Carrier-C",
-                "SIM-555",
-                false,
-                false,
-                "Warehouse-LAN",
-                "BT-77-88-99"
-        ));
-
-        entity.setOwnership(new Ownership(
-                new UserId(3000L),
-                new TeamId(7201L),
-                new VehicleId(9201L),
-                "PICKER",
+    private ScannerEntity createScanner(final String id, final DeviceStatus status, final Scanner.ScanType scanType,
+                                        final Scanner.ScannerType scannerType, final Instant updatedAt) {
+        final ScannerEntity entity = new ScannerEntity(
+                new DeviceId(id),
+                new ExternalId<>("ext-" + id),
+                DeviceType.SCANNER,
+                status,
                 BASE_TIME,
-                null,
-                DeviceAssignmentMode.PERSONAL
-        ));
-
-        entity.setScanType(Scanner.ScanType.BARCODE);
-        entity.setScannerType(Scanner.ScannerType.HANDHELD);
+                updatedAt,
+                new UserId(3001L),
+                new DepartmentCode("WR1"),
+                new Identity(
+                        UUID.fromString("323e4567-e89b-12d3-a456-426614174000"),
+                        "SN-" + id,
+                        "IMEI-" + id,
+                        "MAC-" + id,
+                        "ASSET-" + id,
+                        "BAR-" + id,
+                        "EXTSYS-" + id,
+                        "MDM-" + id
+                ),
+                new Hardware(
+                        "MANU-" + id,
+                        "MODEL-" + id,
+                        "PRODUCT-" + id,
+                        "CPU-" + id,
+                        2048,
+                        32000,
+                        "800x600",
+                        true,
+                        false,
+                        false,
+                        false,
+                        true
+                ),
+                new Network(
+                        "172.16.0.5",
+                        "91.91.91.5",
+                        NetworkType.ETHERNET,
+                        "Carrier-C",
+                        "SIM-555",
+                        false,
+                        false,
+                        "Warehouse-LAN",
+                        "BT-77-88-99"
+                ),
+                new Ownership(
+                        new UserId(3000L),
+                        new TeamId(7201L),
+                        new VehicleId(9201L),
+                        "PICKER",
+                        BASE_TIME,
+                        null,
+                        DeviceAssignmentMode.PERSONAL
+                ),
+                scanType,
+                scannerType);
 
         return entity;
     }

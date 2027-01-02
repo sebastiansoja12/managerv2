@@ -3,8 +3,6 @@ package com.warehouse.terminal.domain.model.device;
 import java.time.Instant;
 
 import com.warehouse.commonassets.enumeration.DeviceType;
-import com.warehouse.commonassets.enumeration.ExecutionSourceType;
-import com.warehouse.commonassets.helper.ExecutionSourceResolver;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.ExternalId;
@@ -13,10 +11,9 @@ import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.DeviceHandler;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
-import com.warehouse.terminal.domain.model.command.DeviceUpdateCommand;
 import com.warehouse.terminal.domain.vo.*;
 
-public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
+public class Mobile implements Device, DeviceHandler {
     private DeviceId deviceId;
     private ExternalId<String> externalDeviceId;
     private DeviceType deviceType;
@@ -34,13 +31,13 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
     private String version;
     private Instant lastUpdate;
 
-    public Mobile(final DeviceId deviceId,
-                  final DeviceIdentity identity,
-                  final DeviceHardware hardware,
-                  final DeviceSoftware software,
-                  final DeviceNetwork network,
-                  final DeviceLocation location,
-                  final OwnershipProfile ownership) {
+    Mobile(final DeviceId deviceId,
+           final DeviceIdentity identity,
+           final DeviceHardware hardware,
+           final DeviceSoftware software,
+           final DeviceNetwork network,
+           final DeviceLocation location,
+           final OwnershipProfile ownership) {
         this(deviceId,
                 ExternalId.generateId(),
                 DeviceType.MOBILE,
@@ -54,25 +51,25 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
                 ownership,
                 Instant.now(),
                 Instant.now(),
-                software != null ? software.getAppVersion() : null,
+                software != null ? software.appVersion() : null,
                 Instant.now());
     }
 
-    public Mobile(final DeviceId deviceId,
-                  final ExternalId<String> externalDeviceId,
-                  final DeviceType deviceType,
-                  final DeviceStatus status,
-                  final DeviceIdentity identity,
-                  final DeviceHardware hardware,
-                  final DeviceSoftware software,
-                  final DeviceNetwork network,
-                  final SecurityProfile security,
-                  final DeviceLocation location,
-                  final OwnershipProfile ownership,
-                  final Instant createdAt,
-                  final Instant updatedAt,
-                  final String version,
-                  final Instant lastUpdate) {
+    private Mobile(final DeviceId deviceId,
+                   final ExternalId<String> externalDeviceId,
+                   final DeviceType deviceType,
+                   final DeviceStatus status,
+                   final DeviceIdentity identity,
+                   final DeviceHardware hardware,
+                   final DeviceSoftware software,
+                   final DeviceNetwork network,
+                   final SecurityProfile security,
+                   final DeviceLocation location,
+                   final OwnershipProfile ownership,
+                   final Instant createdAt,
+                   final Instant updatedAt,
+                   final String version,
+                   final Instant lastUpdate) {
         this.deviceId = deviceId;
         this.externalDeviceId = externalDeviceId;
         this.deviceType = deviceType;
@@ -90,68 +87,87 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
         this.lastUpdate = lastUpdate;
     }
 
+    public static Mobile rehydrate(final DeviceSnapshot snapshot) {
+        return new Mobile(
+                snapshot.deviceId(),
+                snapshot.externalDeviceId(),
+                snapshot.deviceType(),
+                snapshot.status(),
+                snapshot.identity(),
+                snapshot.hardware(),
+                snapshot.software(),
+                snapshot.network(),
+                snapshot.security(),
+                snapshot.location(),
+                snapshot.ownership(),
+                snapshot.createdAt(),
+                snapshot.updatedAt(),
+                snapshot.version(),
+                snapshot.lastUpdate());
+    }
+
     @Override
-    public DeviceId getDeviceId() {
+    public DeviceId deviceId() {
         return deviceId;
     }
 
     @Override
-    public ExternalId<String> getExternalDeviceId() {
+    public ExternalId<String> externalDeviceId() {
         return externalDeviceId;
     }
 
     @Override
-    public DeviceType getDeviceType() {
+    public DeviceType deviceType() {
         return deviceType;
     }
 
     @Override
-    public DeviceStatus getStatus() {
+    public DeviceStatus status() {
         return status;
     }
 
     @Override
-    public DeviceIdentity getIdentity() {
+    public DeviceIdentity identity() {
         return identity;
     }
 
     @Override
-    public DeviceHardware getHardware() {
+    public DeviceHardware hardware() {
         return hardware;
     }
 
     @Override
-    public DeviceSoftware getSoftware() {
+    public DeviceSoftware software() {
         return software;
     }
 
     @Override
-    public DeviceNetwork getNetwork() {
+    public DeviceNetwork network() {
         return network;
     }
 
     @Override
-    public SecurityProfile getSecurity() {
+    public SecurityProfile security() {
         return security;
     }
 
     @Override
-    public DeviceLocation getLocation() {
+    public DeviceLocation location() {
         return location;
     }
 
     @Override
-    public OwnershipProfile getOwnership() {
+    public OwnershipProfile ownership() {
         return ownership;
     }
 
     @Override
-    public Instant getCreatedAt() {
+    public Instant createdAt() {
         return createdAt;
     }
 
     @Override
-    public Instant getUpdatedAt() {
+    public Instant updatedAt() {
         return updatedAt;
     }
 
@@ -180,71 +196,71 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
     }
 
     @Override
-    public UserId getUserId() {
-        return ownership.getUserId();
+    public UserId userId() {
+        return ownership.userId();
     }
 
     @Override
-    public DepartmentCode getDepartmentCode() {
-        return ownership.getDepartmentCode();
+    public DepartmentCode departmentCode() {
+        return ownership.departmentCode();
     }
 
     @Override
-    public String getVersion() {
+    public String version() {
         return version;
     }
 
     @Override
-    public Instant getLastUpdate() {
+    public Instant lastUpdate() {
         return lastUpdate;
     }
 
     @Override
-    public void update(final DeviceUpdateCommand request) {
-        if (request.deviceType() != null) {
-            updateDeviceType(request.deviceType());
+    public void update(final DeviceChanges changes) {
+        if (changes.deviceType() != null) {
+            updateDeviceType(changes.deviceType());
         }
-        if (request.active() != null) {
-            updateActive(request.active());
+        if (changes.active() != null) {
+            updateActive(changes.active());
         }
-        if (request.status() != null) {
-            updateStatus(request.status());
+        if (changes.status() != null) {
+            updateStatus(changes.status());
         }
-        if (request.identity() != null) {
-            updateIdentity(request.identity());
+        if (changes.identity() != null) {
+            updateIdentity(changes.identity());
         }
-        if (request.hardware() != null) {
-            updateHardware(request.hardware());
+        if (changes.hardware() != null) {
+            updateHardware(changes.hardware());
         }
-        if (request.software() != null) {
-            updateSoftware(request.software());
+        if (changes.software() != null) {
+            updateSoftware(changes.software());
         }
-        if (request.network() != null) {
-            updateNetwork(request.network());
+        if (changes.network() != null) {
+            updateNetwork(changes.network());
         }
-        if (request.security() != null) {
-            updateSecurity(request.security());
+        if (changes.security() != null) {
+            updateSecurity(changes.security());
         }
-        if (request.location() != null) {
-            updateLocation(request.location());
+        if (changes.location() != null) {
+            updateLocation(changes.location());
         }
-        if (request.ownership() != null) {
-            updateOwnership(request.ownership());
+        if (changes.ownership() != null) {
+            updateOwnership(changes.ownership());
         }
-        if (request.userId() != null) {
-            assignUser(request.userId());
+        if (changes.userId() != null) {
+            assignUser(changes.userId());
         }
-        if (request.departmentCode() != null) {
-            assignDepartmentCode(request.departmentCode());
+        if (changes.departmentCode() != null) {
+            assignDepartmentCode(changes.departmentCode());
         }
-        if (request.version() != null) {
-            updateVersion(request.version());
+        if (changes.version() != null) {
+            updateVersion(changes.version());
         }
     }
 
     @Override
     public void assignDepartmentCode(final DepartmentCode departmentCode) {
-        ensureOwnership().setDepartmentCode(departmentCode);
+        ensureOwnership().assignDepartment(departmentCode);
         markAsModified();
     }
 
@@ -269,7 +285,7 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
         if (this.identity == null) {
             this.identity = identity;
         } else {
-            this.identity.update(identity);
+            this.identity = this.identity.merge(identity);
         }
         markAsModified();
     }
@@ -279,7 +295,7 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
         if (this.hardware == null) {
             this.hardware = hardware;
         } else {
-            this.hardware.update(hardware);
+            this.hardware = this.hardware.merge(hardware);
         }
         markAsModified();
     }
@@ -289,9 +305,9 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
         if (this.software == null) {
             this.software = software;
         } else {
-            this.software.update(software);
+            this.software = this.software.merge(software);
         }
-        this.version = this.software.getAppVersion();
+        this.version = this.software.appVersion();
         markAsModified();
     }
 
@@ -300,7 +316,7 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
         if (this.network == null) {
             this.network = network;
         } else {
-            this.network.update(network);
+            this.network = this.network.merge(network);
         }
         markAsModified();
     }
@@ -310,7 +326,7 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
         if (this.security == null) {
             this.security = security;
         } else {
-            this.security.update(security);
+            this.security = this.security.merge(security);
         }
         markAsModified();
     }
@@ -320,7 +336,7 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
         if (this.location == null) {
             this.location = location;
         } else {
-            this.location.update(location);
+            this.location = this.location.merge(location);
         }
         markAsModified();
     }
@@ -337,10 +353,7 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
 
     @Override
     public void updateVersion(final String version) {
-        if (this.software == null) {
-            this.software = new DeviceSoftware();
-        }
-        this.software.setAppVersion(version);
+        this.software = (this.software == null ? DeviceSoftware.empty() : this.software).withAppVersion(version);
         this.version = version;
         markAsModified();
     }
@@ -372,10 +385,5 @@ public class Mobile implements Device, DeviceHandler, ExecutionSourceResolver {
     @Override
     public boolean canHandle(final DeviceType deviceType) {
         return DeviceType.MOBILE.equals(deviceType);
-    }
-
-    @Override
-    public ExecutionSourceType getExecutionSourceType() {
-        return ExecutionSourceType.DEVICE;
     }
 }

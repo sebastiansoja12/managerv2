@@ -6,8 +6,8 @@ import java.util.UUID;
 import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.identificator.Username;
-import com.warehouse.terminal.domain.port.secondary.UserRepository;
-import com.warehouse.terminal.domain.port.secondary.UserServicePort;
+import com.warehouse.terminal.application.port.secondary.UserRepository;
+import com.warehouse.terminal.application.port.secondary.UserServicePort;
 import com.warehouse.terminal.domain.vo.User;
 import com.warehouse.terminal.domain.vo.UserToken;
 

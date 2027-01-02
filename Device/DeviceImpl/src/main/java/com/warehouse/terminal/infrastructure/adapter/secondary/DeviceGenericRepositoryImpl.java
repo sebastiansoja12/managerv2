@@ -9,9 +9,9 @@ import org.springframework.stereotype.Repository;
 import com.warehouse.commonassets.enumeration.DeviceType;
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.terminal.application.port.secondary.DeviceGenericRepository;
+import com.warehouse.terminal.application.port.secondary.DeviceRepository;
 import com.warehouse.terminal.domain.model.Device;
-import com.warehouse.terminal.domain.port.secondary.DeviceGenericRepository;
-import com.warehouse.terminal.domain.port.secondary.DeviceRepository;
 
 @Repository
 public class DeviceGenericRepositoryImpl implements DeviceGenericRepository {
@@ -54,13 +54,13 @@ public class DeviceGenericRepositoryImpl implements DeviceGenericRepository {
 
     @Override
     public void create(final Device device) {
-        final DeviceRepository repository = determineDeviceRepository(device.getDeviceType());
+        final DeviceRepository repository = determineDeviceRepository(device.deviceType());
         repository.saveOrUpdate(device);
     }
 
     @Override
     public void update(final Device device) {
-        final DeviceRepository repository = determineDeviceRepository(device.getDeviceType());
+        final DeviceRepository repository = determineDeviceRepository(device.deviceType());
         repository.saveOrUpdate(device);
     }
 

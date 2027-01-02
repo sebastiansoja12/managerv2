@@ -14,10 +14,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouse.commonassets.identificator.DeviceId;
 import com.warehouse.commonassets.identificator.Username;
+import com.warehouse.terminal.application.port.primary.DevicePairPort;
+import com.warehouse.terminal.application.port.primary.command.DeviceHeartbeatCommand;
+import com.warehouse.terminal.application.port.primary.result.DeviceInformationResponse;
 import com.warehouse.terminal.domain.model.DeviceVersion;
-import com.warehouse.terminal.domain.model.command.DeviceHeartbeatCommand;
-import com.warehouse.terminal.domain.port.primary.DevicePairPort;
-import com.warehouse.terminal.domain.vo.DeviceInformationResponse;
 import com.warehouse.terminal.domain.vo.DevicePairKey;
 import com.warehouse.terminal.infrastructure.adapter.primary.mapper.TerminalResponseMapper;
 import com.warehouse.terminal.request.DeviceHeartbeatRequestDto;

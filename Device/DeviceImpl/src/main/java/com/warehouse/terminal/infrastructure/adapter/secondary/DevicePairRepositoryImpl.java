@@ -6,18 +6,23 @@ import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
 
 import com.warehouse.commonassets.identificator.DeviceId;
+import com.warehouse.terminal.application.port.secondary.DevicePairRepository;
 import com.warehouse.terminal.domain.model.DevicePair;
 import com.warehouse.terminal.domain.model.device.Terminal;
-import com.warehouse.terminal.domain.port.secondary.DevicePairRepository;
 import com.warehouse.terminal.domain.vo.DevicePairId;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DevicePairEntity;
+import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.EntityToModelMapper;
 
 public class DevicePairRepositoryImpl implements DevicePairRepository {
 
     private final DevicePairReadRepository repository;
 
-    public DevicePairRepositoryImpl(final DevicePairReadRepository repository) {
+    private final EntityToModelMapper toModelMapper;
+
+    public DevicePairRepositoryImpl(final DevicePairReadRepository repository,
+                                    final EntityToModelMapper toModelMapper) {
         this.repository = repository;
+        this.toModelMapper = toModelMapper;
     }
 
     @Override
@@ -30,7 +35,7 @@ public class DevicePairRepositoryImpl implements DevicePairRepository {
     public void unpair(final Terminal terminal, final DevicePairId devicePairId) {
         final DevicePairEntity devicePairEntity = new DevicePairEntity(
                 devicePairId,
-                terminal.getDeviceId(),
+                terminal.deviceId(),
                 false,
                 Instant.now(),
                 StringUtils.EMPTY,
@@ -42,7 +47,7 @@ public class DevicePairRepositoryImpl implements DevicePairRepository {
     @Override
     public DevicePair findDevicePairByDeviceId(final DeviceId deviceId) {
         final Optional<DevicePairEntity> devicePairEntity = this.repository.findByDeviceId(deviceId);
-        return devicePairEntity.map(DevicePair::from).orElse(new DevicePair(false));
+        return devicePairEntity.map(this.toModelMapper::map).orElse(DevicePair.notPaired());
     }
 
     @Override
@@ -54,12 +59,12 @@ public class DevicePairRepositoryImpl implements DevicePairRepository {
     @Override
     public Optional<DevicePair> findByDeviceId(final DeviceId deviceId) {
         final Optional<DevicePairEntity> devicePairEntity = this.repository.findByDeviceId(deviceId);
-        return devicePairEntity.map(DevicePair::from);
+        return devicePairEntity.map(this.toModelMapper::map);
     }
 
     @Override
     public Optional<DevicePair> findByPairKey(final String pairKey) {
-        return this.repository.findByPairKey(pairKey).map(DevicePair::from);
+        return this.repository.findByPairKey(pairKey).map(this.toModelMapper::map);
     }
 
     @Override

@@ -10,6 +10,9 @@ import com.warehouse.commonassets.identificator.ExternalId;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
+import com.warehouse.terminal.domain.model.DevicePair;
+import com.warehouse.terminal.domain.model.DeviceSettings;
+import com.warehouse.terminal.domain.model.DeviceVersion;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.model.device.Mobile;
 import com.warehouse.terminal.domain.model.device.Scanner;
@@ -21,11 +24,12 @@ import com.warehouse.terminal.infrastructure.adapter.secondary.entity.*;
 public class EntityToModelMapper {
 
     public Terminal map(final TerminalEntity entity) {
-        return new Terminal(
+        final DeviceStatus status = resolveStatus(entity.getStatus(), entity.getActive());
+        return Terminal.rehydrate(new DeviceSnapshot(
                 entity.getId(),
                 entity.getExternalDeviceId() != null ? entity.getExternalDeviceId() : ExternalId.generateId(),
                 entity.getDeviceType() != null ? entity.getDeviceType() : DeviceType.TERMINAL,
-                resolveStatus(entity.getStatus(), entity.getActive()),
+                status,
                 mapIdentity(entity.getIdentity()),
                 mapHardware(entity.getHardware()),
                 mapSoftware(entity.getSoftware(), null),
@@ -33,18 +37,22 @@ public class EntityToModelMapper {
                 mapSecurity(entity.getSecurity()),
                 mapLocation(entity.getLocation()),
                 mapOwnership(entity.getUserId(), entity.getDepartmentCode(), entity.getOwnership(), entity.tenantId()),
+                coalesce(entity.getVersion(), appVersion(entity.getSoftware())),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
-                coalesce(entity.getVersion(), appVersion(entity.getSoftware())),
-                entity.getLastUpdate());
+                entity.getLastUpdate(),
+                DeviceStatus.ACTIVE.equals(status),
+                null,
+                null));
     }
 
     public Mobile map(final MobileEntity entity) {
-        return new Mobile(
+        final DeviceStatus status = resolveStatus(entity.getStatus(), entity.getActive());
+        return Mobile.rehydrate(new DeviceSnapshot(
                 entity.getId(),
                 entity.getExternalDeviceId() != null ? entity.getExternalDeviceId() : ExternalId.generateId(),
                 entity.getDeviceType() != null ? entity.getDeviceType() : DeviceType.MOBILE,
-                resolveStatus(entity.getStatus(), entity.getActive()),
+                status,
                 mapIdentity(entity.getIdentity()),
                 mapHardware(entity.getHardware()),
                 mapSoftware(entity.getSoftware(), entity.getInstalledApps()),
@@ -52,26 +60,59 @@ public class EntityToModelMapper {
                 mapSecurity(entity.getSecurity()),
                 mapLocation(entity.getLocation()),
                 mapOwnership(entity.getUserId(), entity.getDepartmentCode(), entity.getOwnership(), entity.tenantId()),
+                coalesce(entity.getVersion(), appVersion(entity.getSoftware())),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
-                coalesce(entity.getVersion(), appVersion(entity.getSoftware())),
-                entity.getLastUpdate());
+                entity.getLastUpdate(),
+                DeviceStatus.ACTIVE.equals(status),
+                null,
+                null));
     }
 
     public Scanner map(final ScannerEntity entity) {
-        return new Scanner(
+        return Scanner.rehydrate(new DeviceSnapshot(
                 entity.getId(),
                 entity.getExternalDeviceId(),
                 entity.getDeviceType(),
                 entity.getStatus(),
                 mapIdentity(entity.getIdentity()),
                 mapHardware(entity.getHardware()),
+                null,
                 mapNetwork(entity.getNetwork()),
+                null,
+                null,
                 mapOwnership(entity.getUserId(), entity.getDepartmentCode(), entity.getOwnership(), entity.tenantId()),
+                null,
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
+                entity.getUpdatedAt(),
+                DeviceStatus.ACTIVE.equals(entity.getStatus()),
                 entity.getScanType(),
-                entity.getScannerType());
+                entity.getScannerType()));
+    }
+
+    public DevicePair map(final DevicePairEntity entity) {
+        return DevicePair.rehydrate(new DevicePairState(
+                new DevicePairId(entity.getDevicePairId()),
+                entity.getDeviceId(),
+                entity.isPaired(),
+                entity.getLoginTime(),
+                entity.getErrorDescription(),
+                entity.getPairKey(),
+                entity.getPairKeyExpiresAt(),
+                entity.getOperatorUserId(),
+                entity.getOperatorSessionExpiresAt(),
+                entity.getLastSeenAt()));
+    }
+
+    public DeviceVersion map(final DeviceVersionEntity entity) {
+        return new DeviceVersion(entity.getId(), entity.getDeviceType(), entity.getVersion(), entity.getDeviceId(),
+                entity.getLastUpdate());
+    }
+
+    public DeviceSettings map(final DeviceSettingsEntity entity) {
+        return new DeviceSettings(entity.getDeviceId(), entity.getCrossCourierDelivery(),
+                entity.getValidateResponsibleUser(), entity.getValidateDepartmentCode());
     }
 
     private DeviceStatus resolveStatus(final DeviceStatus status, final Boolean active) {

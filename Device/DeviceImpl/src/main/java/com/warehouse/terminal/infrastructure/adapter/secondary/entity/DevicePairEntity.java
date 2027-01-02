@@ -52,7 +52,7 @@ public class DevicePairEntity {
     @Column(name = "last_seen_at")
     private Instant lastSeenAt;
 
-    public DevicePairEntity() {
+    protected DevicePairEntity() {
     }
 
     public DevicePairEntity(final Long devicePairId,
@@ -104,29 +104,29 @@ public class DevicePairEntity {
 
     public static DevicePairEntity from(final DevicePair devicePair, final Terminal terminal) {
         final DevicePairEntity entity = new DevicePairEntity(
-                devicePair.getDevicePairId(),
-                terminal.getDeviceId(),
+                devicePair.devicePairId(),
+                terminal.deviceId(),
                 devicePair.isPaired(),
-                devicePair.getLoginTime(),
-                devicePair.getErrorDescription(),
-                devicePair.getPairKey(),
-                devicePair.getPairKeyExpiresAt());
-        entity.applyOperatorSession(devicePair.getOperatorUserId(), devicePair.getOperatorSessionExpiresAt(),
-                devicePair.getLastSeenAt());
+                devicePair.loginTime(),
+                devicePair.errorDescription(),
+                devicePair.pairKey(),
+                devicePair.pairKeyExpiresAt());
+        entity.applyOperatorSession(devicePair.operatorUserId(), devicePair.operatorSessionExpiresAt(),
+                devicePair.lastSeenAt());
         return entity;
     }
 
     public static DevicePairEntity from(final DevicePair devicePair) {
         final DevicePairEntity entity = new DevicePairEntity(
-                devicePair.getDevicePairId(),
-                devicePair.getDeviceId(),
+                devicePair.devicePairId(),
+                devicePair.deviceId(),
                 devicePair.isPaired(),
-                devicePair.getLoginTime(),
-                devicePair.getErrorDescription(),
-                devicePair.getPairKey(),
-                devicePair.getPairKeyExpiresAt());
-        entity.applyOperatorSession(devicePair.getOperatorUserId(), devicePair.getOperatorSessionExpiresAt(),
-                devicePair.getLastSeenAt());
+                devicePair.loginTime(),
+                devicePair.errorDescription(),
+                devicePair.pairKey(),
+                devicePair.pairKeyExpiresAt());
+        entity.applyOperatorSession(devicePair.operatorUserId(), devicePair.operatorSessionExpiresAt(),
+                devicePair.lastSeenAt());
         return entity;
     }
 
@@ -142,40 +142,20 @@ public class DevicePairEntity {
         return devicePairId;
     }
 
-    public void setDevicePairId(final Long devicePairId) {
-        this.devicePairId = devicePairId;
-    }
-
     public DeviceId getDeviceId() {
         return deviceId;
-    }
-
-    public void setDeviceId(final DeviceId deviceId) {
-        this.deviceId = deviceId;
     }
 
     public Boolean isPaired() {
         return paired;
     }
 
-    public void setPaired(final boolean paired) {
-        this.paired = paired;
-    }
-
     public Instant getLoginTime() {
         return loginTime;
     }
 
-    public void setLoginTime(final Instant loginTime) {
-        this.loginTime = loginTime;
-    }
-
     public String getErrorDescription() {
         return errorDescription;
-    }
-
-    public void setErrorDescription(final String errorDescription) {
-        this.errorDescription = errorDescription;
     }
 
     public String getPairKey() {
@@ -196,9 +176,5 @@ public class DevicePairEntity {
 
     public Instant getLastSeenAt() {
         return lastSeenAt;
-    }
-
-    public void pair() {
-        this.paired = true;
     }
 }

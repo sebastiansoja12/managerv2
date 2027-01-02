@@ -2,145 +2,44 @@ package com.warehouse.terminal.domain.vo;
 
 import java.util.Set;
 
-public class DeviceSoftware {
-    private String osName;
-    private String osVersion;
-    private String firmwareVersion;
-    private String kernelVersion;
-    private String bootloaderVersion;
-    private String appVersion;
-    private String buildNumber;
-    private Boolean rooted;
-    private Boolean developerModeEnabled;
-    private Set<String> installedApps;
+public record DeviceSoftware(
+        String appVersion,
+        String bootloaderVersion,
+        String buildNumber,
+        Boolean developerModeEnabled,
+        String firmwareVersion,
+        Set<String> installedApps,
+        String kernelVersion,
+        String osName,
+        String osVersion,
+        Boolean rooted
+) {
 
-    public DeviceSoftware() {}
-
-	public DeviceSoftware(final String appVersion, final String bootloaderVersion, final String buildNumber,
-                          final Boolean developerModeEnabled, final String firmwareVersion, final Set<String> installedApps,
-                          final String kernelVersion, final String osName, final String osVersion, final Boolean rooted) {
-        this.appVersion = appVersion;
-        this.bootloaderVersion = bootloaderVersion;
-        this.buildNumber = buildNumber;
-        this.developerModeEnabled = developerModeEnabled;
-        this.firmwareVersion = firmwareVersion;
-        this.installedApps = installedApps;
-        this.kernelVersion = kernelVersion;
-        this.osName = osName;
-        this.osVersion = osVersion;
-        this.rooted = rooted;
+    public static DeviceSoftware empty() {
+        return new DeviceSoftware(null, null, null, null, null, null, null, null, null, null);
     }
 
-    public String getAppVersion() {
-        return appVersion;
+    public static DeviceSoftware of(final String osName, final String osVersion, final String appVersion) {
+        return new DeviceSoftware(appVersion, null, null, null, null, null, null, osName, osVersion, null);
     }
 
-    public void setAppVersion(final String appVersion) {
-        this.appVersion = appVersion;
+    public DeviceSoftware withAppVersion(final String appVersion) {
+        return new DeviceSoftware(appVersion, bootloaderVersion, buildNumber, developerModeEnabled,
+                firmwareVersion, installedApps, kernelVersion, osName, osVersion, rooted);
     }
 
-    public String getBootloaderVersion() {
-        return bootloaderVersion;
-    }
-
-    public void setBootloaderVersion(final String bootloaderVersion) {
-        this.bootloaderVersion = bootloaderVersion;
-    }
-
-    public String getBuildNumber() {
-        return buildNumber;
-    }
-
-    public void setBuildNumber(final String buildNumber) {
-        this.buildNumber = buildNumber;
-    }
-
-    public Boolean getDeveloperModeEnabled() {
-        return developerModeEnabled;
-    }
-
-    public void setDeveloperModeEnabled(final Boolean developerModeEnabled) {
-        this.developerModeEnabled = developerModeEnabled;
-    }
-
-    public String getFirmwareVersion() {
-        return firmwareVersion;
-    }
-
-    public void setFirmwareVersion(final String firmwareVersion) {
-        this.firmwareVersion = firmwareVersion;
-    }
-
-    public Set<String> getInstalledApps() {
-        return installedApps;
-    }
-
-    public void setInstalledApps(final Set<String> installedApps) {
-        this.installedApps = installedApps;
-    }
-
-    public String getKernelVersion() {
-        return kernelVersion;
-    }
-
-    public void setKernelVersion(final String kernelVersion) {
-        this.kernelVersion = kernelVersion;
-    }
-
-    public String getOsName() {
-        return osName;
-    }
-
-    public void setOsName(final String osName) {
-        this.osName = osName;
-    }
-
-    public String getOsVersion() {
-        return osVersion;
-    }
-
-    public void setOsVersion(final String osVersion) {
-        this.osVersion = osVersion;
-    }
-
-    public Boolean getRooted() {
-        return rooted;
-    }
-
-    public void setRooted(final Boolean rooted) {
-        this.rooted = rooted;
-    }
-
-    public void update(final DeviceSoftware software) {
-        if (software.getOsName() != null) {
-            this.osName = software.getOsName();
-        }
-        if (software.getOsVersion() != null) {
-            this.osVersion = software.getOsVersion();
-        }
-        if (software.getFirmwareVersion() != null) {
-            this.firmwareVersion = software.getFirmwareVersion();
-        }
-        if (software.getKernelVersion() != null) {
-            this.kernelVersion = software.getKernelVersion();
-        }
-        if (software.getBootloaderVersion() != null) {
-            this.bootloaderVersion = software.getBootloaderVersion();
-        }
-        if (software.getAppVersion() != null) {
-            this.appVersion = software.getAppVersion();
-        }
-        if (software.getBuildNumber() != null) {
-            this.buildNumber = software.getBuildNumber();
-        }
-        if (software.getRooted() != null) {
-            this.rooted = software.getRooted();
-        }
-        if (software.getDeveloperModeEnabled() != null) {
-            this.developerModeEnabled = software.getDeveloperModeEnabled();
-        }
-        if (software.getInstalledApps() != null) {
-            this.installedApps = software.getInstalledApps();
-        }
+    public DeviceSoftware merge(final DeviceSoftware changes) {
+        return new DeviceSoftware(
+                changes.appVersion != null ? changes.appVersion : this.appVersion,
+                changes.bootloaderVersion != null ? changes.bootloaderVersion : this.bootloaderVersion,
+                changes.buildNumber != null ? changes.buildNumber : this.buildNumber,
+                changes.developerModeEnabled != null ? changes.developerModeEnabled : this.developerModeEnabled,
+                changes.firmwareVersion != null ? changes.firmwareVersion : this.firmwareVersion,
+                changes.installedApps != null ? changes.installedApps : this.installedApps,
+                changes.kernelVersion != null ? changes.kernelVersion : this.kernelVersion,
+                changes.osName != null ? changes.osName : this.osName,
+                changes.osVersion != null ? changes.osVersion : this.osVersion,
+                changes.rooted != null ? changes.rooted : this.rooted
+        );
     }
 }

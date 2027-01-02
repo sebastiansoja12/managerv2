@@ -1,7 +1,6 @@
 package com.warehouse.terminal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -17,6 +16,7 @@ import com.warehouse.terminal.domain.model.DeviceVersion;
 import com.warehouse.terminal.infrastructure.adapter.secondary.DeviceVersionReadRepository;
 import com.warehouse.terminal.infrastructure.adapter.secondary.DeviceVersionRepositoryImpl;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceVersionEntity;
+import com.warehouse.terminal.infrastructure.adapter.secondary.mapper.EntityToModelMapper;
 
 class DeviceVersionRepositoryImplTest {
 
@@ -25,7 +25,7 @@ class DeviceVersionRepositoryImplTest {
     @SuppressWarnings("unchecked")
     private final DeviceVersionRepositoryImpl repository = new DeviceVersionRepositoryImpl(
             mock(TenantFilteredRepository.class), mock(TenantFilteredRepository.class),
-            mock(TenantFilteredRepository.class), readRepository);
+            mock(TenantFilteredRepository.class), readRepository, new EntityToModelMapper());
 
     @Test
     void shouldUpdateExistingVersionRowInsteadOfInsertingNewOne() {
@@ -38,9 +38,9 @@ class DeviceVersionRepositoryImplTest {
         repository.saveOrUpdate(new DeviceVersion(DeviceType.MOBILE, "1.1.0", DeviceAccessFixture.DEVICE_ID));
 
         verify(readRepository).save(saved.capture());
-        assertSame(existing, saved.getValue());
         assertEquals(7L, saved.getValue().getId());
         assertEquals("1.1.0", saved.getValue().getVersion());
+        assertEquals("1.0.0", existing.getVersion());
     }
 
     @Test

@@ -116,9 +116,25 @@ class TerminalReadRepositoryTest {
 
     @Test
     void shouldApplyDefaultsForTerminalWhenOptionalFieldsAreMissing() {
-        final TerminalEntity entity = new TerminalEntity();
-        entity.setId(new DeviceId("TL:terminal-defaults-01"));
-        entity.setExternalDeviceId(new ExternalId<>("ext-default-01"));
+        final TerminalEntity entity = new TerminalEntity(
+                new DeviceId("TL:terminal-defaults-01"),
+                new ExternalId<>("ext-default-01"),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
 
         repository.saveAndFlush(entity);
 
@@ -134,10 +150,25 @@ class TerminalReadRepositoryTest {
 
     @Test
     void shouldApplyBlockedStatusToActiveFlagWhenActiveIsNull() {
-        final TerminalEntity entity = new TerminalEntity();
-        entity.setId(new DeviceId("TL:terminal-defaults-02"));
-        entity.setExternalDeviceId(new ExternalId<>("ext-default-02"));
-        entity.setStatus(DeviceStatus.BLOCKED);
+        final TerminalEntity entity = new TerminalEntity(
+                new DeviceId("TL:terminal-defaults-02"),
+                new ExternalId<>("ext-default-02"),
+                null,
+                DeviceStatus.BLOCKED,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
 
         repository.saveAndFlush(entity);
 
@@ -149,11 +180,25 @@ class TerminalReadRepositoryTest {
 
     @Test
     void shouldKeepExplicitActiveFlagWhenProvided() {
-        final TerminalEntity entity = new TerminalEntity();
-        entity.setId(new DeviceId("TL:terminal-defaults-03"));
-        entity.setExternalDeviceId(new ExternalId<>("ext-default-03"));
-        entity.setStatus(DeviceStatus.BLOCKED);
-        entity.setActive(Boolean.TRUE);
+        final TerminalEntity entity = new TerminalEntity(
+                new DeviceId("TL:terminal-defaults-03"),
+                new ExternalId<>("ext-default-03"),
+                null,
+                DeviceStatus.BLOCKED,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                Boolean.TRUE,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
 
         repository.saveAndFlush(entity);
 
@@ -189,13 +234,8 @@ class TerminalReadRepositoryTest {
         final TerminalEntity original = createTerminal("TL:terminal-update-01", DeviceStatus.ACTIVE);
         repository.saveAndFlush(original);
 
-        final TerminalEntity toUpdate = repository.findById(new DeviceId("TL:terminal-update-01")).orElseThrow();
-        toUpdate.setStatus(DeviceStatus.RETIRED);
-        toUpdate.setVersion("2.0.0");
-        toUpdate.setActive(Boolean.FALSE);
-        toUpdate.setUpdatedAt(BASE_TIME.plusSeconds(600));
-        toUpdate.setLastUpdate(BASE_TIME.plusSeconds(600));
-        repository.saveAndFlush(toUpdate);
+        repository.saveAndFlush(createTerminal("TL:terminal-update-01", DeviceStatus.RETIRED, "2.0.0",
+                BASE_TIME.plusSeconds(600)));
 
         final TerminalEntity updated = repository.findById(new DeviceId("TL:terminal-update-01")).orElseThrow();
 
@@ -228,19 +268,11 @@ class TerminalReadRepositoryTest {
     }
 
     private TerminalEntity createTerminal(final String id, final DeviceStatus status) {
-        final TerminalEntity entity = new TerminalEntity();
-        entity.setId(new DeviceId(id));
-        entity.setExternalDeviceId(new ExternalId<>("ext-" + id));
-        entity.setDeviceType(DeviceType.TERMINAL);
-        entity.setStatus(status);
-        entity.setCreatedAt(BASE_TIME);
-        entity.setUpdatedAt(BASE_TIME.plusSeconds(60));
-        entity.setUserId(new UserId(1001L));
-        entity.setDepartmentCode(new DepartmentCode("KT1"));
-        entity.setVersion("1.0.0");
-        entity.setLastUpdate(BASE_TIME.plusSeconds(120));
-        entity.setActive(DeviceStatus.ACTIVE.equals(status));
+        return createTerminal(id, status, "1.0.0", BASE_TIME.plusSeconds(60));
+    }
 
+    private TerminalEntity createTerminal(final String id, final DeviceStatus status, final String version,
+                                          final Instant updatedAt) {
         final Identity identity = new Identity(
                 UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
                 "SN-" + id,
@@ -325,13 +357,25 @@ class TerminalReadRepositoryTest {
                 DeviceAssignmentMode.PERSONAL
         );
 
-        entity.setIdentity(identity);
-        entity.setHardware(hardware);
-        entity.setSoftware(software);
-        entity.setNetwork(network);
-        entity.setSecurity(security);
-        entity.setLocation(location);
-        entity.setOwnership(ownership);
+        final TerminalEntity entity = new TerminalEntity(
+                new DeviceId(id),
+                new ExternalId<>("ext-" + id),
+                DeviceType.TERMINAL,
+                status,
+                BASE_TIME,
+                updatedAt,
+                new UserId(1001L),
+                new DepartmentCode("KT1"),
+                version,
+                updatedAt,
+                DeviceStatus.ACTIVE.equals(status),
+                identity,
+                hardware,
+                software,
+                network,
+                security,
+                location,
+                ownership);
 
         return entity;
     }

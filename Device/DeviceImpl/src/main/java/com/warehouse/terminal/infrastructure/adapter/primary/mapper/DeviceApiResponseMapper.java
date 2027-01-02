@@ -27,11 +27,11 @@ public interface DeviceApiResponseMapper {
                                                                      final DepartmentId departmentId) {
         return new DeviceAuthenticationResponseDto(
                 true,
-                new DeviceIdDto(device.getDeviceId().value()),
-                device.getDepartmentCode() != null ? new DepartmentCodeDto(device.getDepartmentCode().value()) : null,
+                new DeviceIdDto(device.deviceId().value()),
+                device.departmentCode() != null ? new DepartmentCodeDto(device.departmentCode().value()) : null,
                 userId != null ? new UserIdDto(userId.value()) : null,
                 username != null ? new UsernameDto(username.value()) : null,
-                device.getTenantId(),
+                device.tenantId(),
                 departmentId);
     }
 
@@ -39,20 +39,20 @@ public interface DeviceApiResponseMapper {
         final Optional<DevicePair> pair = Optional.ofNullable(devicePair);
         final Optional<UserId> activeOperator = pair.flatMap(existing -> existing.activeOperator(now));
         return new DeviceAccessDto(
-                device.getDeviceId().value(),
-                device.getDeviceType().name(),
-                device.getStatus().name(),
-                device.getUserId() != null ? device.getUserId().value() : null,
-                device.getDepartmentCode() != null ? device.getDepartmentCode().value() : null,
-                device.getVersion(),
-                device.getLastUpdate(),
+                device.deviceId().value(),
+                device.deviceType().name(),
+                device.status().name(),
+                device.userId() != null ? device.userId().value() : null,
+                device.departmentCode() != null ? device.departmentCode().value() : null,
+                device.version(),
+                device.lastUpdate(),
                 pair.map(DevicePair::isPaired).orElse(false),
-                pair.map(DevicePair::getPairKeyExpiresAt).orElse(null),
-                pair.map(DevicePair::getLoginTime).orElse(null),
+                pair.map(DevicePair::pairKeyExpiresAt).orElse(null),
+                pair.map(DevicePair::loginTime).orElse(null),
                 assignmentMode(device),
-                pair.map(DevicePair::getLastSeenAt).orElse(null),
+                pair.map(DevicePair::lastSeenAt).orElse(null),
                 activeOperator.map(UserId::value).orElse(null),
-                activeOperator.flatMap(operator -> pair.map(DevicePair::getOperatorSessionExpiresAt)).orElse(null));
+                activeOperator.flatMap(operator -> pair.map(DevicePair::operatorSessionExpiresAt)).orElse(null));
     }
 
     default String assignmentMode(final Device device) {

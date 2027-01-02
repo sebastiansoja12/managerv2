@@ -1,5 +1,7 @@
 package com.warehouse.terminal.domain.enumeration;
 
-public enum DeviceAssignmentMode {
+import com.warehouse.commonassets.enumeration.EnumValue;
+
+public enum DeviceAssignmentMode implements EnumValue {
     PERSONAL, SHARED
 }

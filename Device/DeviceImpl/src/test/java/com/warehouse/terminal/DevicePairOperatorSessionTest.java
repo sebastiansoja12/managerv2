@@ -39,7 +39,7 @@ class DevicePairOperatorSessionTest {
         devicePair.activate("new-pair-key", Instant.now().plus(Duration.ofDays(180)));
 
         assertTrue(devicePair.activeOperator(Instant.now()).isEmpty());
-        assertNotEquals(DeviceAccessFixture.PAIR_KEY, devicePair.getPairKey());
+        assertNotEquals(DeviceAccessFixture.PAIR_KEY, devicePair.pairKey());
         assertTrue(devicePair.isPaired());
     }
 
@@ -52,7 +52,7 @@ class DevicePairOperatorSessionTest {
 
         devicePair.extendOperatorSession(now, extendedExpiry);
 
-        assertEquals(extendedExpiry, devicePair.getOperatorSessionExpiresAt());
+        assertEquals(extendedExpiry, devicePair.operatorSessionExpiresAt());
     }
 
     @Test
@@ -63,7 +63,7 @@ class DevicePairOperatorSessionTest {
 
         devicePair.extendOperatorSession(now, now.plus(Duration.ofHours(1)));
 
-        assertEquals(expiresAt, devicePair.getOperatorSessionExpiresAt());
+        assertEquals(expiresAt, devicePair.operatorSessionExpiresAt());
     }
 
     @Test
@@ -74,8 +74,18 @@ class DevicePairOperatorSessionTest {
 
         devicePair.extendOperatorSession(now, now.plus(Duration.ofHours(12)));
 
-        assertEquals(expiredAt, devicePair.getOperatorSessionExpiresAt());
+        assertEquals(expiredAt, devicePair.operatorSessionExpiresAt());
         assertTrue(devicePair.activeOperator(now).isEmpty());
+    }
+
+    @Test
+    void shouldInvalidatePairKeyWhenExpired() {
+        final DevicePair devicePair = DeviceAccessFixture.devicePair();
+        final Instant now = Instant.now();
+
+        devicePair.expirePairKey(now);
+
+        assertFalse(devicePair.containsValidPairKey(now));
     }
 
     @Test

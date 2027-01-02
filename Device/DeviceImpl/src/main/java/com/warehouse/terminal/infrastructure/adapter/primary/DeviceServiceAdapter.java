@@ -6,13 +6,9 @@ import java.time.Clock;
 import java.util.List;
 
 import com.warehouse.commonassets.identificator.DeviceId;
-import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.terminal.DeviceApiService;
+import com.warehouse.terminal.application.port.primary.DeviceAccessPort;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
-import com.warehouse.terminal.domain.model.Device;
-import com.warehouse.terminal.domain.model.DevicePair;
-import com.warehouse.terminal.domain.service.DeviceGenericService;
-import com.warehouse.terminal.domain.service.DevicePairService;
 import com.warehouse.terminal.dto.DeviceAccessDto;
 import com.warehouse.terminal.dto.DeviceIdDto;
 import com.warehouse.terminal.infrastructure.adapter.primary.mapper.DeviceApiResponseMapper;
@@ -21,19 +17,12 @@ import com.warehouse.terminal.response.DeviceInformationResponseDto;
 
 public class DeviceServiceAdapter implements DeviceApiService {
 
-    private final DevicePairService devicePairService;
-    private final DeviceGenericService deviceGenericService;
-    private final DeviceOwnerLookup deviceOwnerLookup;
+    private final DeviceAccessPort deviceAccessPort;
     private final Clock clock;
     private final DeviceApiResponseMapper responseMapper = getMapper(DeviceApiResponseMapper.class);
 
-    public DeviceServiceAdapter(final DevicePairService devicePairService,
-                                final DeviceGenericService deviceGenericService,
-                                final DeviceOwnerLookup deviceOwnerLookup,
-                                final Clock clock) {
-        this.devicePairService = devicePairService;
-        this.deviceGenericService = deviceGenericService;
-        this.deviceOwnerLookup = deviceOwnerLookup;
+    public DeviceServiceAdapter(final DeviceAccessPort deviceAccessPort, final Clock clock) {
+        this.deviceAccessPort = deviceAccessPort;
         this.clock = clock;
     }
 
@@ -44,51 +33,32 @@ public class DeviceServiceAdapter implements DeviceApiService {
 
     @Override
     public DeviceAuthenticationResponseDto authenticateByPairKey(final String pairKey) {
-        if (pairKey == null || pairKey.isBlank()) {
-            return DeviceAuthenticationResponseDto.invalid();
-        }
-        return this.devicePairService.findValidByPairKey(pairKey)
-                .flatMap(devicePair -> this.deviceGenericService.findByDeviceIdForAuthentication(devicePair.getDeviceId())
-                        .filter(device -> DeviceStatus.ACTIVE.equals(device.getStatus()))
-                        .map(device -> authenticate(devicePair, device)))
+        return this.deviceAccessPort.authenticateByPairKey(pairKey)
+                .map(authentication -> this.responseMapper.toAuthenticationResponse(authentication.device(),
+                        authentication.userId(), authentication.username(), authentication.departmentId()))
                 .orElseGet(DeviceAuthenticationResponseDto::invalid);
     }
 
     @Override
     public List<DeviceAccessDto> findAllAccess() {
-        return this.deviceGenericService.findAll()
+        return this.deviceAccessPort.findAllAccess()
                 .stream()
-                .map(device -> this.responseMapper.toAccess(device,
-                        this.devicePairService.findExistingByDeviceId(device.getDeviceId()).orElse(null),
-                        this.clock.instant()))
+                .map(access -> this.responseMapper.toAccess(access.device(), access.devicePair(), this.clock.instant()))
                 .toList();
     }
 
     @Override
     public boolean revokeAccess(final DeviceIdDto deviceId) {
-        return this.devicePairService.revokePairing(new DeviceId(deviceId.value()));
+        return this.deviceAccessPort.revokeAccess(new DeviceId(deviceId.value()));
     }
 
     @Override
     public void changeStatus(final DeviceIdDto deviceId, final String status) {
-        this.deviceGenericService.updateStatus(new DeviceId(deviceId.value()), DeviceStatus.valueOf(status));
+        this.deviceAccessPort.changeStatus(new DeviceId(deviceId.value()), DeviceStatus.valueOf(status));
     }
 
     @Override
     public int retireAll() {
-        final List<Device> devices = this.deviceGenericService.findAll();
-        devices.forEach(device -> {
-            this.devicePairService.revokePairing(device.getDeviceId());
-            this.deviceGenericService.updateStatus(device.getDeviceId(), DeviceStatus.RETIRED);
-        });
-        return devices.size();
-    }
-
-    private DeviceAuthenticationResponseDto authenticate(final DevicePair devicePair, final Device device) {
-        final UserId userId = devicePair.activeOperator(this.clock.instant())
-                .orElseGet(() -> device.isShared() ? null : device.getUserId());
-        return this.responseMapper.toAuthenticationResponse(device, userId,
-                this.deviceOwnerLookup.findUsername(device.getTenantId(), userId).orElse(null),
-                this.deviceOwnerLookup.findDepartmentId(device.getTenantId(), device.getDepartmentCode()).orElse(null));
+        return this.deviceAccessPort.retireAll();
     }
 }
