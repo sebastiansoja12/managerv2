@@ -55,14 +55,13 @@ public class TerminalConfiguration {
 
     @Bean
     public DevicePairPort terminalPairPort(final DeviceGenericService deviceGenericService,
-                                           final UserService userService,
                                            final DevicePairService devicePairService,
                                            final DeviceVersionService deviceVersionService,
                                            final DevicePairValidationService devicePairValidationService,
                                            final DeviceActivationService deviceActivationService,
                                            final TenantContext tenantContext,
                                            final DeviceFactory deviceFactory) {
-        return new DevicePairPortImpl(deviceGenericService, userService, devicePairService, deviceVersionService,
+        return new DevicePairPortImpl(deviceGenericService, devicePairService, deviceVersionService,
                 devicePairValidationService, deviceActivationService, tenantContext, deviceFactory);
     }
 

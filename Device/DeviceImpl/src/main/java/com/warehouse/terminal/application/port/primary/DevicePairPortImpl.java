@@ -36,8 +36,6 @@ public class DevicePairPortImpl implements DevicePairPort {
 
     private final DeviceGenericService deviceGenericService;
 
-    private final UserService userService;
-
     private final DevicePairService devicePairService;
 
     private final DeviceVersionService deviceVersionService;
@@ -51,7 +49,6 @@ public class DevicePairPortImpl implements DevicePairPort {
     private final DeviceFactory deviceFactory;
 
     public DevicePairPortImpl(final DeviceGenericService deviceGenericService,
-                              final UserService userService,
                               final DevicePairService devicePairService,
                               final DeviceVersionService deviceVersionService,
                               final DevicePairValidationService devicePairValidationService,
@@ -59,7 +56,6 @@ public class DevicePairPortImpl implements DevicePairPort {
                               final TenantContext tenantContext,
                               final DeviceFactory deviceFactory) {
         this.deviceGenericService = deviceGenericService;
-        this.userService = userService;
         this.devicePairService = devicePairService;
         this.deviceVersionService = deviceVersionService;
         this.devicePairValidationService = devicePairValidationService;
@@ -106,7 +102,7 @@ public class DevicePairPortImpl implements DevicePairPort {
         if (device == null) {
             return false;
         }
-        return this.userService.existsByUsername(username);
+        return this.devicePairValidationService.userExists(username);
     }
 
     @Override
@@ -124,7 +120,7 @@ public class DevicePairPortImpl implements DevicePairPort {
     @Override
     public boolean updateRequired(final DeviceId deviceId, final DeviceVersion version) {
         final DeviceVersion deviceVersion = this.deviceVersionService.findByDeviceId(deviceId);
-        return deviceVersion != null && !deviceVersion.version().equals(version.version());
+        return deviceVersion != null && !Objects.equals(deviceVersion.version(), version.version());
     }
 
     @Override
@@ -202,8 +198,8 @@ public class DevicePairPortImpl implements DevicePairPort {
                 StringUtils.trimToNull(command.osVersion()), StringUtils.trimToNull(command.appVersion()));
         final OwnershipProfile ownership = OwnershipProfile.initializeOwnership("", activationCode.userId(),
                 activationCode.departmentCode(), null, activationCode.tenantId());
-        final Device device = this.deviceFactory.create(deviceId, deviceType, identity, hardware, software,
-                DeviceNetwork.empty(), DeviceLocation.empty(), ownership, null, null);
+        final Device device = this.deviceFactory.create(new DeviceDraft(deviceId, deviceType, identity, hardware,
+                software, DeviceNetwork.empty(), DeviceLocation.empty(), ownership, null, null));
         this.deviceGenericService.create(device);
         log.info("Created device [{}] while pairing with user [{}]", deviceId.getValue(),
                 activationCode.userId().value());

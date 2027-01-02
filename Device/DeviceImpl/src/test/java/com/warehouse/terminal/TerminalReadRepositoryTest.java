@@ -31,6 +31,7 @@ import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.enumeration.NetworkType;
 import com.warehouse.terminal.infrastructure.adapter.secondary.TerminalReadRepository;
+import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceEntityState;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.Hardware;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.Identity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.Location;
@@ -116,7 +117,7 @@ class TerminalReadRepositoryTest {
 
     @Test
     void shouldApplyDefaultsForTerminalWhenOptionalFieldsAreMissing() {
-        final TerminalEntity entity = new TerminalEntity(
+        final TerminalEntity entity = new TerminalEntity(new DeviceEntityState(
                 new DeviceId("TL:terminal-defaults-01"),
                 new ExternalId<>("ext-default-01"),
                 null,
@@ -134,7 +135,10 @@ class TerminalReadRepositoryTest {
                 null,
                 null,
                 null,
-                null);
+                null,
+                null,
+                null,
+                null));
 
         repository.saveAndFlush(entity);
 
@@ -150,7 +154,7 @@ class TerminalReadRepositoryTest {
 
     @Test
     void shouldApplyBlockedStatusToActiveFlagWhenActiveIsNull() {
-        final TerminalEntity entity = new TerminalEntity(
+        final TerminalEntity entity = new TerminalEntity(new DeviceEntityState(
                 new DeviceId("TL:terminal-defaults-02"),
                 new ExternalId<>("ext-default-02"),
                 null,
@@ -168,7 +172,10 @@ class TerminalReadRepositoryTest {
                 null,
                 null,
                 null,
-                null);
+                null,
+                null,
+                null,
+                null));
 
         repository.saveAndFlush(entity);
 
@@ -180,7 +187,7 @@ class TerminalReadRepositoryTest {
 
     @Test
     void shouldKeepExplicitActiveFlagWhenProvided() {
-        final TerminalEntity entity = new TerminalEntity(
+        final TerminalEntity entity = new TerminalEntity(new DeviceEntityState(
                 new DeviceId("TL:terminal-defaults-03"),
                 new ExternalId<>("ext-default-03"),
                 null,
@@ -198,7 +205,10 @@ class TerminalReadRepositoryTest {
                 null,
                 null,
                 null,
-                null);
+                null,
+                null,
+                null,
+                null));
 
         repository.saveAndFlush(entity);
 
@@ -357,7 +367,7 @@ class TerminalReadRepositoryTest {
                 DeviceAssignmentMode.PERSONAL
         );
 
-        final TerminalEntity entity = new TerminalEntity(
+        return new TerminalEntity(new DeviceEntityState(
                 new DeviceId(id),
                 new ExternalId<>("ext-" + id),
                 DeviceType.TERMINAL,
@@ -372,11 +382,12 @@ class TerminalReadRepositoryTest {
                 identity,
                 hardware,
                 software,
+                null,
                 network,
                 security,
                 location,
-                ownership);
-
-        return entity;
+                ownership,
+                null,
+                null));
     }
 }

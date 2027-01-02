@@ -1,6 +1,7 @@
 package com.warehouse.terminal;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -26,6 +27,8 @@ import com.warehouse.terminal.application.port.secondary.DeviceVersionRepository
 import com.warehouse.terminal.application.port.secondary.UserServicePort;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
+import com.warehouse.terminal.domain.exception.DepartmentNotFoundException;
+import com.warehouse.terminal.domain.exception.DeviceAccessException;
 import com.warehouse.terminal.domain.exception.DeviceValidationException;
 import com.warehouse.terminal.domain.model.Department;
 import com.warehouse.terminal.domain.model.Device;
@@ -33,11 +36,12 @@ import com.warehouse.terminal.domain.vo.User;
 
 class DeviceValidationPortImplTest {
 
+    private final DeviceVersionRepository deviceVersionRepository = mock(DeviceVersionRepository.class);
     private final DeviceGenericRepository deviceRepository = mock(DeviceGenericRepository.class);
     private final DepartmentServicePort departmentServicePort = mock(DepartmentServicePort.class);
     private final UserServicePort userServicePort = mock(UserServicePort.class);
     private final DeviceValidationPortImpl deviceValidationPort = new DeviceValidationPortImpl(
-            mock(DeviceVersionRepository.class), deviceRepository, departmentServicePort, userServicePort);
+            deviceVersionRepository, deviceRepository, departmentServicePort, userServicePort);
 
     @BeforeEach
     void setUp() {
@@ -57,8 +61,9 @@ class DeviceValidationPortImplTest {
     void shouldRejectOperatorFromOtherDepartmentOnSharedDevice() {
         givenDevice(DeviceAssignmentMode.SHARED);
         givenUser("operator", new DepartmentCode("KT9"));
+        final DeviceValidationRequest request = request("operator");
 
-        assertThrows(DeviceValidationException.class, () -> deviceValidationPort.validateDevice(request("operator")));
+        assertThrows(DeviceValidationException.class, () -> deviceValidationPort.validateDevice(request));
     }
 
     @Test
@@ -74,8 +79,28 @@ class DeviceValidationPortImplTest {
     void shouldRejectOtherUserOnPersonalDevice() {
         givenDevice(DeviceAssignmentMode.PERSONAL);
         givenUser("operator", DeviceAccessFixture.DEPARTMENT_CODE);
+        final DeviceValidationRequest request = request("operator");
 
-        assertThrows(DeviceValidationException.class, () -> deviceValidationPort.validateDevice(request("operator")));
+        assertThrows(DeviceValidationException.class, () -> deviceValidationPort.validateDevice(request));
+    }
+
+    @Test
+    void shouldRejectInactiveDepartment() {
+        when(departmentServicePort.getDepartment(DeviceAccessFixture.DEPARTMENT_CODE))
+                .thenReturn(new Department(DeviceAccessFixture.DEPARTMENT_CODE, false));
+        final String departmentCode = DeviceAccessFixture.DEPARTMENT_CODE.value();
+
+        assertThrows(DepartmentNotFoundException.class, () -> deviceValidationPort.validateDepartment(departmentCode));
+    }
+
+    @Test
+    void shouldRejectDeviceWithOutdatedVersion() {
+        when(deviceVersionRepository.updateRequired(DeviceAccessFixture.DEVICE_ID)).thenReturn(true);
+
+        final DeviceAccessException exception = assertThrows(DeviceAccessException.class,
+                () -> deviceValidationPort.validateTerminalVersion(DeviceAccessFixture.DEVICE_ID));
+
+        assertEquals("Device needs to be updated", exception.getMessage());
     }
 
     private void givenDevice(final DeviceAssignmentMode assignmentMode) {

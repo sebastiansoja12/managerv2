@@ -255,7 +255,7 @@ class DevicePortImplTest {
     @Test
     void shouldReturnAllDevicesFromGenericService() {
         final List<Device> devices = List.of(
-                deviceFactory.create(
+                deviceFactory.create(new DeviceDraft(
                         new DeviceId("TL:all-1"),
                         DeviceType.TERMINAL,
                         null,
@@ -266,8 +266,8 @@ class DevicePortImplTest {
                         OwnershipProfile.initializeOwnership("OPERATOR", new UserId(1L), new DepartmentCode("KT1"), null, new TenantId(1L)),
                         null,
                         null
-                ),
-                deviceFactory.create(
+                )),
+                deviceFactory.create(new DeviceDraft(
                         new DeviceId("MB:all-2"),
                         DeviceType.MOBILE,
                         null,
@@ -278,7 +278,7 @@ class DevicePortImplTest {
                         OwnershipProfile.initializeOwnership("OPERATOR", new UserId(2L), new DepartmentCode("KT2"), null, new TenantId(1L)),
                         null,
                         null
-                )
+                ))
         );
         when(deviceGenericService.findAll()).thenReturn(devices);
 
@@ -290,7 +290,7 @@ class DevicePortImplTest {
     @Test
     void shouldReturnDeviceByIdFromGenericService() {
         final DeviceId deviceId = new DeviceId("SC:get-1");
-        final Device device = deviceFactory.create(
+        final Device device = deviceFactory.create(new DeviceDraft(
                 deviceId,
                 DeviceType.SCANNER,
                 DeviceIdentity.empty(),
@@ -301,7 +301,7 @@ class DevicePortImplTest {
                 OwnershipProfile.initializeOwnership("OPERATOR", new UserId(3L), new DepartmentCode("KT3"), null, new TenantId(1L)),
                 Scanner.ScanType.QRCODE,
                 Scanner.ScannerType.RING
-        );
+        ));
         when(deviceGenericService.findByDeviceId(deviceId)).thenReturn(device);
 
         final Device result = devicePort.getDevice(deviceId);

@@ -38,7 +38,8 @@ public class Terminal implements Device, DeviceHandler {
              final DeviceNetwork network,
              final DeviceLocation location,
              final OwnershipProfile ownership) {
-        this(deviceId,
+        this(new DeviceSnapshot(
+                deviceId,
                 ExternalId.generateId(),
                 DeviceType.TERMINAL,
                 DeviceStatus.ACTIVE,
@@ -49,61 +50,35 @@ public class Terminal implements Device, DeviceHandler {
                 SecurityProfile.empty(),
                 location,
                 ownership,
-                Instant.now(),
-                Instant.now(),
                 software != null ? software.appVersion() : null,
-                Instant.now());
+                Instant.now(),
+                Instant.now(),
+                Instant.now(),
+                true,
+                null,
+                null));
     }
 
-    private Terminal(final DeviceId deviceId,
-                     final ExternalId<String> externalDeviceId,
-                     final DeviceType deviceType,
-                     final DeviceStatus status,
-                     final DeviceIdentity identity,
-                     final DeviceHardware hardware,
-                     final DeviceSoftware software,
-                     final DeviceNetwork network,
-                     final SecurityProfile security,
-                     final DeviceLocation location,
-                     final OwnershipProfile ownership,
-                     final Instant createdAt,
-                     final Instant updatedAt,
-                     final String version,
-                     final Instant lastUpdate) {
-        this.deviceId = deviceId;
-        this.externalDeviceId = externalDeviceId;
-        this.deviceType = deviceType;
-        this.status = status;
-        this.identity = identity;
-        this.hardware = hardware;
-        this.software = software;
-        this.network = network;
-        this.security = security;
-        this.location = location;
-        this.ownership = ownership;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.version = version;
-        this.lastUpdate = lastUpdate;
+    private Terminal(final DeviceSnapshot snapshot) {
+        this.deviceId = snapshot.deviceId();
+        this.externalDeviceId = snapshot.externalDeviceId();
+        this.deviceType = snapshot.deviceType();
+        this.status = snapshot.status();
+        this.identity = snapshot.identity();
+        this.hardware = snapshot.hardware();
+        this.software = snapshot.software();
+        this.network = snapshot.network();
+        this.security = snapshot.security();
+        this.location = snapshot.location();
+        this.ownership = snapshot.ownership();
+        this.createdAt = snapshot.createdAt();
+        this.updatedAt = snapshot.updatedAt();
+        this.version = snapshot.version();
+        this.lastUpdate = snapshot.lastUpdate();
     }
 
     public static Terminal rehydrate(final DeviceSnapshot snapshot) {
-        return new Terminal(
-                snapshot.deviceId(),
-                snapshot.externalDeviceId(),
-                snapshot.deviceType(),
-                snapshot.status(),
-                snapshot.identity(),
-                snapshot.hardware(),
-                snapshot.software(),
-                snapshot.network(),
-                snapshot.security(),
-                snapshot.location(),
-                snapshot.ownership(),
-                snapshot.createdAt(),
-                snapshot.updatedAt(),
-                snapshot.version(),
-                snapshot.lastUpdate());
+        return new Terminal(snapshot);
     }
 
     public DeviceId terminalId() {

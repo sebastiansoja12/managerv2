@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -30,12 +31,12 @@ import com.warehouse.terminal.application.port.primary.command.DeviceHeartbeatCo
 import com.warehouse.terminal.application.port.primary.command.DeviceOperatorSessionCommand;
 import com.warehouse.terminal.application.port.primary.result.DeviceActivationResult;
 import com.warehouse.terminal.application.port.primary.result.DeviceOperatorSessionResult;
+import com.warehouse.terminal.application.port.secondary.DeviceVersionRepository;
 import com.warehouse.terminal.application.service.DeviceActivationService;
 import com.warehouse.terminal.application.service.DeviceGenericService;
 import com.warehouse.terminal.application.service.DevicePairService;
 import com.warehouse.terminal.application.service.DevicePairValidationService;
-import com.warehouse.terminal.application.service.DeviceVersionService;
-import com.warehouse.terminal.application.service.UserService;
+import com.warehouse.terminal.application.service.DeviceVersionServiceImpl;
 import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.exception.DeviceAccessException;
@@ -43,6 +44,7 @@ import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.DeviceActivationCode;
 import com.warehouse.terminal.domain.model.DeviceActivationCodeFactory;
 import com.warehouse.terminal.domain.model.DevicePair;
+import com.warehouse.terminal.domain.model.DeviceVersion;
 import com.warehouse.terminal.domain.model.device.DeviceFactory;
 import com.warehouse.terminal.domain.model.device.Mobile;
 import com.warehouse.terminal.domain.vo.ActivationCode;
@@ -58,13 +60,10 @@ class DevicePairPortImplActivationTest {
     private DeviceGenericService deviceGenericService;
 
     @Mock
-    private UserService userService;
-
-    @Mock
     private DevicePairService devicePairService;
 
     @Mock
-    private DeviceVersionService deviceVersionService;
+    private DeviceVersionRepository deviceVersionRepository;
 
     @Mock
     private DevicePairValidationService devicePairValidationService;
@@ -76,9 +75,9 @@ class DevicePairPortImplActivationTest {
 
     @BeforeEach
     void setUp() {
-        this.devicePairPort = new DevicePairPortImpl(deviceGenericService, userService, devicePairService,
-                deviceVersionService, devicePairValidationService, deviceActivationService, new TenantContext(),
-                new DeviceFactory());
+        this.devicePairPort = new DevicePairPortImpl(deviceGenericService, devicePairService,
+                new DeviceVersionServiceImpl(deviceVersionRepository), devicePairValidationService,
+                deviceActivationService, new TenantContext(), new DeviceFactory());
     }
 
     @Test
@@ -230,6 +229,15 @@ class DevicePairPortImplActivationTest {
         verify(deviceGenericService, never()).updateHardware(any(), any());
         verify(deviceGenericService, never()).updateSoftware(any(), any());
         assertFalse(updateRequired);
+    }
+
+    @Test
+    void shouldRequireUpdateWhenStoredDeviceVersionIsMissing() {
+        final DeviceVersion reportedVersion = new DeviceVersion("1.1.0", DeviceAccessFixture.DEVICE_ID);
+        when(deviceVersionRepository.find(DeviceAccessFixture.DEVICE_ID))
+                .thenReturn(Optional.of(new DeviceVersion(null, DeviceAccessFixture.DEVICE_ID)));
+
+        assertTrue(devicePairPort.updateRequired(DeviceAccessFixture.DEVICE_ID, reportedVersion));
     }
 
     @Test

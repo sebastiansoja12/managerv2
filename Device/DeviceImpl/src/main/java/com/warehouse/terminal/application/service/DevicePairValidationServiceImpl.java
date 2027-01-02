@@ -3,6 +3,7 @@ package com.warehouse.terminal.application.service;
 import java.util.Objects;
 
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.commonassets.identificator.Username;
 import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.exception.DeviceAccessException;
 import com.warehouse.terminal.domain.model.Device;
@@ -30,5 +31,10 @@ public class DevicePairValidationServiceImpl implements DevicePairValidationServ
         if (!Objects.equals(device.userId(), userId)) {
             throw DeviceAccessException.deviceNotAssignedToUser();
         }
+    }
+
+    @Override
+    public boolean userExists(final Username username) {
+        return this.userService.existsByUsername(username);
     }
 }

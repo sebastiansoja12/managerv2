@@ -82,34 +82,21 @@ public class ScannerEntity extends BelongsToTenant {
     protected ScannerEntity() {
     }
 
-    public ScannerEntity(final DeviceId deviceId,
-                         final ExternalId<String> externalDeviceId,
-                         final DeviceType deviceType,
-                         final DeviceStatus status,
-                         final Instant createdAt,
-                         final Instant updatedAt,
-                         final UserId userId,
-                         final DepartmentCode departmentCode,
-                         final Identity identity,
-                         final Hardware hardware,
-                         final Network network,
-                         final Ownership ownership,
-                         final Scanner.ScanType scanType,
-                         final Scanner.ScannerType scannerType) {
-        this.deviceId = deviceId;
-        this.externalDeviceId = externalDeviceId;
-        this.deviceType = deviceType;
-        this.status = status;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.userId = userId;
-        this.departmentCode = departmentCode;
-        this.identity = identity;
-        this.hardware = hardware;
-        this.network = network;
-        this.ownership = ownership;
-        this.scanType = scanType;
-        this.scannerType = scannerType;
+    public ScannerEntity(final DeviceEntityState state) {
+        this.deviceId = state.deviceId();
+        this.externalDeviceId = state.externalDeviceId();
+        this.deviceType = state.deviceType();
+        this.status = state.status();
+        this.createdAt = state.createdAt();
+        this.updatedAt = state.updatedAt();
+        this.userId = state.userId();
+        this.departmentCode = state.departmentCode();
+        this.identity = state.identity();
+        this.hardware = state.hardware();
+        this.network = state.network();
+        this.ownership = state.ownership();
+        this.scanType = state.scanType();
+        this.scannerType = state.scannerType();
     }
 
     @PrePersist

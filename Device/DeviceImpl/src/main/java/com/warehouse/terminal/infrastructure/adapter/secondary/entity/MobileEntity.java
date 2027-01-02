@@ -88,44 +88,26 @@ public class MobileEntity extends BelongsToTenant {
     protected MobileEntity() {
     }
 
-    public MobileEntity(final DeviceId deviceId,
-                        final ExternalId<String> externalDeviceId,
-                        final DeviceType deviceType,
-                        final DeviceStatus status,
-                        final Instant createdAt,
-                        final Instant updatedAt,
-                        final UserId userId,
-                        final DepartmentCode departmentCode,
-                        final String version,
-                        final Instant lastUpdate,
-                        final Boolean active,
-                        final Identity identity,
-                        final Hardware hardware,
-                        final Software software,
-                        final Set<String> installedApps,
-                        final Network network,
-                        final Security security,
-                        final Location location,
-                        final Ownership ownership) {
-        this.deviceId = deviceId;
-        this.externalDeviceId = externalDeviceId;
-        this.deviceType = deviceType;
-        this.status = status;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.userId = userId;
-        this.departmentCode = departmentCode;
-        this.version = version;
-        this.lastUpdate = lastUpdate;
-        this.active = active;
-        this.identity = identity;
-        this.hardware = hardware;
-        this.software = software;
-        this.installedApps = installedApps;
-        this.network = network;
-        this.security = security;
-        this.location = location;
-        this.ownership = ownership;
+    public MobileEntity(final DeviceEntityState state) {
+        this.deviceId = state.deviceId();
+        this.externalDeviceId = state.externalDeviceId();
+        this.deviceType = state.deviceType();
+        this.status = state.status();
+        this.createdAt = state.createdAt();
+        this.updatedAt = state.updatedAt();
+        this.userId = state.userId();
+        this.departmentCode = state.departmentCode();
+        this.version = state.version();
+        this.lastUpdate = state.lastUpdate();
+        this.active = state.active();
+        this.identity = state.identity();
+        this.hardware = state.hardware();
+        this.software = state.software();
+        this.installedApps = state.installedApps();
+        this.network = state.network();
+        this.security = state.security();
+        this.location = state.location();
+        this.ownership = state.ownership();
     }
 
     @PrePersist

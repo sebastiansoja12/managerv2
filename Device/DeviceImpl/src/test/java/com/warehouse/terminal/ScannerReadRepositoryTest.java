@@ -32,6 +32,7 @@ import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.enumeration.NetworkType;
 import com.warehouse.terminal.domain.model.device.Scanner;
 import com.warehouse.terminal.infrastructure.adapter.secondary.ScannerReadRepository;
+import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceEntityState;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.Hardware;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.Identity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.Network;
@@ -113,7 +114,7 @@ class ScannerReadRepositoryTest {
 
     @Test
     void shouldApplyDefaultsForScannerWhenOptionalFieldsAreMissing() {
-        final ScannerEntity entity = new ScannerEntity(
+        final ScannerEntity entity = new ScannerEntity(new DeviceEntityState(
                 new DeviceId("SC:scanner-defaults-01"),
                 new ExternalId<>("ext-scanner-default-01"),
                 null,
@@ -127,7 +128,14 @@ class ScannerReadRepositoryTest {
                 null,
                 null,
                 null,
-                null);
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null));
 
         repository.saveAndFlush(entity);
 
@@ -213,7 +221,7 @@ class ScannerReadRepositoryTest {
 
     private ScannerEntity createScanner(final String id, final DeviceStatus status, final Scanner.ScanType scanType,
                                         final Scanner.ScannerType scannerType, final Instant updatedAt) {
-        final ScannerEntity entity = new ScannerEntity(
+        return new ScannerEntity(new DeviceEntityState(
                 new DeviceId(id),
                 new ExternalId<>("ext-" + id),
                 DeviceType.SCANNER,
@@ -222,6 +230,9 @@ class ScannerReadRepositoryTest {
                 updatedAt,
                 new UserId(3001L),
                 new DepartmentCode("WR1"),
+                null,
+                null,
+                null,
                 new Identity(
                         UUID.fromString("323e4567-e89b-12d3-a456-426614174000"),
                         "SN-" + id,
@@ -246,6 +257,8 @@ class ScannerReadRepositoryTest {
                         false,
                         true
                 ),
+                null,
+                null,
                 new Network(
                         "172.16.0.5",
                         "91.91.91.5",
@@ -257,6 +270,8 @@ class ScannerReadRepositoryTest {
                         "Warehouse-LAN",
                         "BT-77-88-99"
                 ),
+                null,
+                null,
                 new Ownership(
                         new UserId(3000L),
                         new TeamId(7201L),
@@ -267,8 +282,6 @@ class ScannerReadRepositoryTest {
                         DeviceAssignmentMode.PERSONAL
                 ),
                 scanType,
-                scannerType);
-
-        return entity;
+                scannerType));
     }
 }

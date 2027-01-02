@@ -13,6 +13,7 @@ import com.warehouse.terminal.domain.enumeration.DeviceAssignmentMode;
 import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.model.device.DeviceFactory;
+import com.warehouse.terminal.domain.vo.DeviceDraft;
 import com.warehouse.terminal.domain.vo.DeviceHardware;
 import com.warehouse.terminal.domain.vo.DeviceIdentity;
 import com.warehouse.terminal.domain.vo.DeviceLocation;
@@ -48,9 +49,10 @@ class OwnershipReassignmentTest {
 
     @Test
     void shouldMovePreviousOwnerWhenMobileDeviceIsAssignedToAnotherUser() {
-        final Device mobile = new DeviceFactory().create(new DeviceId("MB:00000000-0000-0000-0000-000000000001"),
+        final Device mobile = new DeviceFactory().create(new DeviceDraft(
+                new DeviceId("MB:00000000-0000-0000-0000-000000000001"),
                 DeviceType.MOBILE, DeviceIdentity.empty(), DeviceHardware.empty(), DeviceSoftware.empty(),
-                DeviceNetwork.empty(), DeviceLocation.empty(), ownership(), null, null);
+                DeviceNetwork.empty(), DeviceLocation.empty(), ownership(), null, null));
 
         mobile.assignUser(DeviceAccessFixture.OTHER_USER_ID);
 

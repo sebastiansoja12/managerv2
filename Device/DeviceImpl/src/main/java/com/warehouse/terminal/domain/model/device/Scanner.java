@@ -50,46 +50,23 @@ public class Scanner implements Device, DeviceHandler {
         this.scannerType = scannerType;
     }
 
-    private Scanner(final DeviceId deviceId,
-                    final ExternalId<String> externalDeviceId,
-                    final DeviceType deviceType,
-                    final DeviceStatus status,
-                    final DeviceIdentity identity,
-                    final DeviceHardware hardware,
-                    final DeviceNetwork network,
-                    final OwnershipProfile ownership,
-                    final Instant createdAt,
-                    final Instant updatedAt,
-                    final ScanType scanType,
-                    final ScannerType scannerType) {
-        this.deviceId = deviceId;
-        this.externalDeviceId = externalDeviceId;
-        this.deviceType = deviceType;
-        this.status = status;
-        this.identity = identity;
-        this.hardware = hardware;
-        this.network = network;
-        this.ownership = ownership;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.scanType = scanType;
-        this.scannerType = scannerType;
+    private Scanner(final DeviceSnapshot snapshot) {
+        this.deviceId = snapshot.deviceId();
+        this.externalDeviceId = snapshot.externalDeviceId();
+        this.deviceType = snapshot.deviceType();
+        this.status = snapshot.status();
+        this.identity = snapshot.identity();
+        this.hardware = snapshot.hardware();
+        this.network = snapshot.network();
+        this.ownership = snapshot.ownership();
+        this.createdAt = snapshot.createdAt();
+        this.updatedAt = snapshot.updatedAt();
+        this.scanType = snapshot.scanType();
+        this.scannerType = snapshot.scannerType();
     }
 
     public static Scanner rehydrate(final DeviceSnapshot snapshot) {
-        return new Scanner(
-                snapshot.deviceId(),
-                snapshot.externalDeviceId(),
-                snapshot.deviceType(),
-                snapshot.status(),
-                snapshot.identity(),
-                snapshot.hardware(),
-                snapshot.network(),
-                snapshot.ownership(),
-                snapshot.createdAt(),
-                snapshot.updatedAt(),
-                snapshot.scanType(),
-                snapshot.scannerType());
+        return new Scanner(snapshot);
     }
 
     @Override

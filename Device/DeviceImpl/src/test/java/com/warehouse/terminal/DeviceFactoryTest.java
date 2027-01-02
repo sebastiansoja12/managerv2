@@ -17,6 +17,7 @@ import com.warehouse.terminal.domain.model.device.DeviceFactory;
 import com.warehouse.terminal.domain.model.device.Mobile;
 import com.warehouse.terminal.domain.model.device.Scanner;
 import com.warehouse.terminal.domain.model.device.Terminal;
+import com.warehouse.terminal.domain.vo.DeviceDraft;
 import com.warehouse.terminal.domain.vo.DeviceHardware;
 import com.warehouse.terminal.domain.vo.DeviceIdentity;
 import com.warehouse.terminal.domain.vo.DeviceLocation;
@@ -75,8 +76,8 @@ class DeviceFactoryTest {
 
     @Test
     void shouldNotAddDefaultsForMissingValues() {
-        final Device device = deviceFactory.create(DeviceAccessFixture.DEVICE_ID, DeviceType.TERMINAL, null, null, null,
-                null, null, null, null, null);
+        final Device device = deviceFactory.create(new DeviceDraft(DeviceAccessFixture.DEVICE_ID, DeviceType.TERMINAL,
+                null, null, null, null, null, null, null, null));
 
         assertNull(device.identity());
         assertNull(device.hardware());
@@ -87,9 +88,18 @@ class DeviceFactoryTest {
         assertNull(device.version());
     }
 
+    @Test
+    void shouldReturnNoUserAndDepartmentWhenMobileHasNoOwnership() {
+        final Device mobile = deviceFactory.create(new DeviceDraft(DeviceAccessFixture.DEVICE_ID, DeviceType.MOBILE,
+                null, null, null, null, null, null, null, null));
+
+        assertNull(mobile.userId());
+        assertNull(mobile.departmentCode());
+    }
+
     private Device create(final DeviceType deviceType) {
-        return deviceFactory.create(DeviceAccessFixture.DEVICE_ID, deviceType, identity, hardware, software, network,
-                location, ownership, Scanner.ScanType.QRCODE, Scanner.ScannerType.RING);
+        return deviceFactory.create(new DeviceDraft(DeviceAccessFixture.DEVICE_ID, deviceType, identity, hardware,
+                software, network, location, ownership, Scanner.ScanType.QRCODE, Scanner.ScannerType.RING));
     }
 
     private void assertNewDevice(final Device device) {

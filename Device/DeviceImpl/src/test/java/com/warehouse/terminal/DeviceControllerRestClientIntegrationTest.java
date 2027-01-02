@@ -42,6 +42,7 @@ import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.model.device.DeviceFactory;
 import com.warehouse.terminal.domain.model.device.Scanner;
+import com.warehouse.terminal.domain.vo.DeviceDraft;
 import com.warehouse.terminal.domain.vo.DeviceSnapshot;
 
 @SpringBootTest(
@@ -76,7 +77,7 @@ class DeviceControllerRestClientIntegrationTest {
     @Test
     void shouldGetDeviceById() {
         final String deviceId = "TL:dc-001";
-        when(devicePort.getDevice(new DeviceId(deviceId))).thenReturn(terminal(deviceId, DeviceStatus.ACTIVE, 1001L, "KT1"));
+        when(devicePort.getDevice(new DeviceId(deviceId))).thenReturn(terminal(deviceId, 1001L, "KT1"));
 
         final ResponseEntity<Map<String, Object>> response = restClient
                 .get()
@@ -124,8 +125,8 @@ class DeviceControllerRestClientIntegrationTest {
 
     @Test
     void shouldGetAllDevices() {
-        final Device terminal = terminal("TL:dc-101", DeviceStatus.ACTIVE, 1010L, "KT1");
-        final Device mobile = mobile("MB:dc-102", DeviceStatus.ACTIVE, 1020L, "KT2");
+        final Device terminal = terminal("TL:dc-101", 1010L, "KT1");
+        final Device mobile = mobile("MB:dc-102", 1020L, "KT2");
         final Device scanner = scanner("SC:dc-103", DeviceStatus.BLOCKED, 1030L, "KT3");
 
         when(devicePort.allDevices()).thenReturn(List.of(terminal, mobile, scanner));
@@ -312,8 +313,8 @@ class DeviceControllerRestClientIntegrationTest {
         verify(devicePort, never()).updateDevice(any());
     }
 
-    private Device terminal(final String deviceId, final DeviceStatus status, final long userId, final String departmentCode) {
-        return deviceFactory.create(
+    private Device terminal(final String deviceId, final long userId, final String departmentCode) {
+        return deviceFactory.create(new DeviceDraft(
                 new DeviceId(deviceId),
                 DeviceType.TERMINAL,
                 null,
@@ -324,11 +325,11 @@ class DeviceControllerRestClientIntegrationTest {
                 OwnershipProfile.initializeOwnership("OPERATOR", new UserId(userId), new DepartmentCode(departmentCode), null, new TenantId(1L)),
                 null,
                 null
-        );
+        ));
     }
 
-    private Device mobile(final String deviceId, final DeviceStatus status, final long userId, final String departmentCode) {
-        return deviceFactory.create(
+    private Device mobile(final String deviceId, final long userId, final String departmentCode) {
+        return deviceFactory.create(new DeviceDraft(
                 new DeviceId(deviceId),
                 DeviceType.MOBILE,
                 null,
@@ -339,7 +340,7 @@ class DeviceControllerRestClientIntegrationTest {
                 OwnershipProfile.initializeOwnership("OPERATOR", new UserId(userId), new DepartmentCode(departmentCode), null, new TenantId(1L)),
                 null,
                 null
-        );
+        ));
     }
 
     private Scanner scanner(final String deviceId, final DeviceStatus status, final long userId, final String departmentCode) {

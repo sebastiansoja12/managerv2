@@ -33,6 +33,10 @@ public class DeviceAccessException extends ProblemDetailsException {
         return new DeviceAccessException(403, "Device is not active");
     }
 
+    public static DeviceAccessException deviceUpdateRequired() {
+        return new DeviceAccessException(403, "Device needs to be updated");
+    }
+
     public static DeviceAccessException deviceNotAssignedToUser() {
         return new DeviceAccessException(403, "Device does not belong to user");
     }

@@ -11,6 +11,8 @@ import com.warehouse.terminal.application.port.secondary.DepartmentServicePort;
 import com.warehouse.terminal.application.port.secondary.DeviceGenericRepository;
 import com.warehouse.terminal.application.port.secondary.DeviceVersionRepository;
 import com.warehouse.terminal.application.port.secondary.UserServicePort;
+import com.warehouse.terminal.domain.exception.DepartmentNotFoundException;
+import com.warehouse.terminal.domain.exception.DeviceAccessException;
 import com.warehouse.terminal.domain.exception.DeviceValidationException;
 import com.warehouse.terminal.domain.model.Department;
 import com.warehouse.terminal.domain.model.Device;
@@ -40,14 +42,14 @@ public class DeviceValidationPortImpl implements DeviceValidationPort {
     public void validateDepartment(final String departmentCode) {
         final Department department = this.departmentServicePort.getDepartment(new DepartmentCode(departmentCode));
         if (Objects.isNull(department) || !department.isActive()) {
-            throw new RuntimeException("User is not assigned to given department or department is not valid");
+            throw new DepartmentNotFoundException(departmentCode);
         }
     }
 
     @Override
     public void validateTerminalVersion(final DeviceId deviceId) {
         if (deviceVersionRepository.updateRequired(deviceId)) {
-            throw new RuntimeException("Device needs to be updated");
+            throw DeviceAccessException.deviceUpdateRequired();
         }
     }
 

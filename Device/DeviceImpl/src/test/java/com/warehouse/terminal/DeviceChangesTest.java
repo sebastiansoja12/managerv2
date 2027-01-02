@@ -21,6 +21,7 @@ import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.model.device.DeviceFactory;
 import com.warehouse.terminal.domain.model.device.Scanner;
 import com.warehouse.terminal.domain.vo.DeviceChanges;
+import com.warehouse.terminal.domain.vo.DeviceDraft;
 import com.warehouse.terminal.domain.vo.DeviceHardware;
 import com.warehouse.terminal.domain.vo.DeviceIdentity;
 import com.warehouse.terminal.domain.vo.DeviceLocation;
@@ -49,19 +50,19 @@ class DeviceChangesTest {
 
     @Test
     void shouldKeepFieldsMissingFromChanges() {
-        final DeviceHardware hardware = DeviceHardware.empty();
-        final DeviceSoftware software = DeviceSoftware.of(null, null, "1.0.0");
+        final DeviceHardware emptyHardware = DeviceHardware.empty();
+        final DeviceSoftware versionedSoftware = DeviceSoftware.of(null, null, "1.0.0");
         final OwnershipProfile ownership = OwnershipProfile.initializeOwnership("OPERATOR", new UserId(1L),
                 new DepartmentCode("KT1"), null, new TenantId(1L));
-        final Device mobile = new DeviceFactory().create(new DeviceId("MB:changes-1"), DeviceType.MOBILE, null, hardware,
-                software, null, null, ownership, null, null);
+        final Device mobile = new DeviceFactory().create(new DeviceDraft(new DeviceId("MB:changes-1"),
+                DeviceType.MOBILE, null, emptyHardware, versionedSoftware, null, null, ownership, null, null));
         final DeviceChanges changes = new DeviceChanges(null, null, DeviceStatus.BLOCKED, null, null, null, null,
                 null, null, null, null, null, null);
 
         mobile.update(changes);
 
         assertEquals(DeviceStatus.BLOCKED, mobile.status());
-        assertSame(hardware, mobile.hardware());
+        assertSame(emptyHardware, mobile.hardware());
         assertSame(ownership, mobile.ownership());
         assertEquals(new UserId(1L), mobile.userId());
         assertEquals("1.0.0", mobile.version());
@@ -126,7 +127,7 @@ class DeviceChangesTest {
     private Device device(final DeviceType deviceType) {
         final OwnershipProfile ownership = OwnershipProfile.initializeOwnership("OPERATOR", new UserId(1L),
                 new DepartmentCode("KT1"), null, new TenantId(1L));
-        return new DeviceFactory().create(new DeviceId("DV:merge-1"), deviceType, identity, hardware, software, network,
-                location, ownership, Scanner.ScanType.QRCODE, Scanner.ScannerType.RING);
+        return new DeviceFactory().create(new DeviceDraft(new DeviceId("DV:merge-1"), deviceType, identity,
+                hardware, software, network, location, ownership, Scanner.ScanType.QRCODE, Scanner.ScannerType.RING));
     }
 }

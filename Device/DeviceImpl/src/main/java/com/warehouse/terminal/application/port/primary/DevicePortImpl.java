@@ -71,9 +71,9 @@ public class DevicePortImpl implements DevicePort {
 		final OwnershipProfile ownershipProfile = OwnershipProfile.initializeOwnership("", userId, departmentCode,
                 null, user.tenantId());
 
-        final Device device = this.deviceFactory.create(deviceId, deviceType, deviceDeviceIdentity, deviceHardware,
-                deviceSoftware, deviceNetwork, deviceLocation, ownershipProfile, command.getScanType(),
-                command.getScannerType());
+        final Device device = this.deviceFactory.create(new DeviceDraft(deviceId, deviceType, deviceDeviceIdentity,
+                deviceHardware, deviceSoftware, deviceNetwork, deviceLocation, ownershipProfile, command.getScanType(),
+                command.getScannerType()));
         this.deviceGenericService.create(device);
 
         return new DeviceCreateResult(deviceId);

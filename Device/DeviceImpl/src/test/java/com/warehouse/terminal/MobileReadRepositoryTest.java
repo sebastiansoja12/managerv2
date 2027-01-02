@@ -29,6 +29,7 @@ import com.warehouse.terminal.domain.enumeration.DeviceStatus;
 import com.warehouse.terminal.domain.enumeration.NetworkType;
 import com.warehouse.terminal.infrastructure.adapter.secondary.MobileReadRepository;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.*;
+import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceEntityState;
 
 @ExtendWith(SpringExtension.class)
 @DataJpaTest
@@ -106,7 +107,7 @@ class MobileReadRepositoryTest {
 
     @Test
     void shouldApplyDefaultsForMobileWhenOptionalFieldsAreMissing() {
-        final MobileEntity entity = new MobileEntity(
+        final MobileEntity entity = new MobileEntity(new DeviceEntityState(
                 new DeviceId("MB:mobile-defaults-01"),
                 new ExternalId<>("ext-mobile-default-01"),
                 null,
@@ -125,7 +126,9 @@ class MobileReadRepositoryTest {
                 null,
                 null,
                 null,
-                null);
+                null,
+                null,
+                null));
 
         repository.saveAndFlush(entity);
 
@@ -220,7 +223,7 @@ class MobileReadRepositoryTest {
 
     private MobileEntity createMobile(final String id, final DeviceStatus status, final String version,
                                       final Set<String> installedApps, final Instant updatedAt) {
-        final MobileEntity entity = new MobileEntity(
+        return new MobileEntity(new DeviceEntityState(
                 new DeviceId(id),
                 new ExternalId<>("ext-" + id),
                 DeviceType.MOBILE,
@@ -309,8 +312,8 @@ class MobileReadRepositoryTest {
                         BASE_TIME,
                         null,
                         DeviceAssignmentMode.PERSONAL
-                ));
-
-        return entity;
+                ),
+                null,
+                null));
     }
 }

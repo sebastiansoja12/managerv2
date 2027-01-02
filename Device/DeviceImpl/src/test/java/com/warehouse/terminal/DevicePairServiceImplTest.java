@@ -1,7 +1,7 @@
 package com.warehouse.terminal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -39,7 +39,7 @@ class DevicePairServiceImplTest {
         assertTrue(saved.getValue().isPaired());
         assertTrue(saved.getValue().devicePairId().value() > 0);
         assertEquals(DeviceAccessFixture.DEVICE_ID, saved.getValue().deviceId());
-        assertTrue(issued.pairKey().hash().equals(saved.getValue().pairKey()));
-        assertFalse(issued.pairKey().value().equals(saved.getValue().pairKey()));
+        assertEquals(issued.pairKey().hash(), saved.getValue().pairKey());
+        assertNotEquals(issued.pairKey().value(), saved.getValue().pairKey());
     }
 }

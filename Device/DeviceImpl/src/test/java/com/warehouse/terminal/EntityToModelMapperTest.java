@@ -22,6 +22,7 @@ import com.warehouse.terminal.domain.model.device.Terminal;
 import com.warehouse.terminal.domain.vo.DevicePairId;
 import com.warehouse.terminal.domain.vo.DevicePairState;
 import com.warehouse.terminal.domain.vo.DeviceSnapshot;
+import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceEntityState;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DevicePairEntity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.MobileEntity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.ScannerEntity;
@@ -65,7 +66,7 @@ class EntityToModelMapperTest {
 
     @Test
     void shouldRestoreTerminalWithoutSoftwareAndVersion() {
-        final TerminalEntity entity = new TerminalEntity(
+        final TerminalEntity entity = new TerminalEntity(new DeviceEntityState(
                 DeviceAccessFixture.DEVICE_ID,
                 null,
                 null,
@@ -83,7 +84,10 @@ class EntityToModelMapperTest {
                 null,
                 null,
                 null,
-                null);
+                null,
+                null,
+                null,
+                null));
 
         final Terminal restored = mapper.map(entity);
 
@@ -106,7 +110,7 @@ class EntityToModelMapperTest {
 
     @Test
     void shouldRestoreStoredStateOfTerminal() {
-        final TerminalEntity entity = new TerminalEntity(
+        final TerminalEntity entity = new TerminalEntity(new DeviceEntityState(
                 DeviceAccessFixture.DEVICE_ID,
                 EXTERNAL_ID,
                 DeviceType.MOBILE,
@@ -124,7 +128,10 @@ class EntityToModelMapperTest {
                 null,
                 null,
                 null,
-                null);
+                null,
+                null,
+                null,
+                null));
         entity.assignTenant(DeviceAccessFixture.TENANT_ID);
 
         final Terminal restored = mapper.map(entity);
@@ -143,7 +150,7 @@ class EntityToModelMapperTest {
 
     @Test
     void shouldRestoreStoredStateOfMobile() {
-        final MobileEntity entity = new MobileEntity(
+        final MobileEntity entity = new MobileEntity(new DeviceEntityState(
                 DeviceAccessFixture.DEVICE_ID,
                 EXTERNAL_ID,
                 null,
@@ -162,7 +169,9 @@ class EntityToModelMapperTest {
                 null,
                 null,
                 null,
-                null);
+                null,
+                null,
+                null));
 
         final Mobile restored = mapper.map(entity);
 
@@ -178,7 +187,7 @@ class EntityToModelMapperTest {
 
     @Test
     void shouldRestoreScannerWithScanConfigurationAndWithoutSoftware() {
-        final ScannerEntity entity = new ScannerEntity(
+        final ScannerEntity entity = new ScannerEntity(new DeviceEntityState(
                 DeviceAccessFixture.DEVICE_ID,
                 EXTERNAL_ID,
                 DeviceType.SCANNER,
@@ -191,8 +200,15 @@ class EntityToModelMapperTest {
                 null,
                 null,
                 null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
                 Scanner.ScanType.QRCODE,
-                Scanner.ScannerType.RING);
+                Scanner.ScannerType.RING));
 
         final Scanner restored = mapper.map(entity);
 
@@ -214,7 +230,7 @@ class EntityToModelMapperTest {
 
     @Test
     void shouldRestoreScannerWithoutDefaultsForMissingValues() {
-        final ScannerEntity entity = new ScannerEntity(
+        final ScannerEntity entity = new ScannerEntity(new DeviceEntityState(
                 DeviceAccessFixture.DEVICE_ID,
                 null,
                 null,
@@ -228,7 +244,14 @@ class EntityToModelMapperTest {
                 null,
                 null,
                 null,
-                null);
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null));
 
         final Scanner restored = mapper.map(entity);
 

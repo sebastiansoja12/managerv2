@@ -39,6 +39,7 @@ import com.warehouse.terminal.domain.model.DeviceVersion;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.model.device.DeviceFactory;
 import com.warehouse.terminal.domain.vo.DeviceChanges;
+import com.warehouse.terminal.domain.vo.DeviceDraft;
 import com.warehouse.terminal.domain.vo.DeviceSoftware;
 
 class DeviceGenericServiceImplTest {
@@ -160,15 +161,15 @@ class DeviceGenericServiceImplTest {
     }
 
     private Device ownedTerminal() {
-        return new DeviceFactory().create(DeviceAccessFixture.DEVICE_ID, DeviceType.TERMINAL, null, null,
-                new DeviceSoftware("2.4.1", null, null, null, null, null, null, null, null, null), null, null,
+        return new DeviceFactory().create(new DeviceDraft(DeviceAccessFixture.DEVICE_ID, DeviceType.TERMINAL, null,
+                null, new DeviceSoftware("2.4.1", null, null, null, null, null, null, null, null, null), null, null,
                 OwnershipProfile.initializeOwnership("", DeviceAccessFixture.OWNER_ID,
-                        DeviceAccessFixture.DEPARTMENT_CODE, null, DeviceAccessFixture.TENANT_ID), null, null);
+                        DeviceAccessFixture.DEPARTMENT_CODE, null, DeviceAccessFixture.TENANT_ID), null, null));
     }
 
     private Device terminal() {
-        return new DeviceFactory().create(DeviceAccessFixture.DEVICE_ID, DeviceType.TERMINAL, null, null,
-                new DeviceSoftware("2.4.1", null, null, null, null, null, null, null, null, null), null, null, null,
-                null, null);
+        return new DeviceFactory().create(new DeviceDraft(DeviceAccessFixture.DEVICE_ID, DeviceType.TERMINAL, null,
+                null, new DeviceSoftware("2.4.1", null, null, null, null, null, null, null, null, null), null, null,
+                null, null, null));
     }
 }

@@ -35,6 +35,7 @@ import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.model.device.DeviceFactory;
 import com.warehouse.terminal.domain.vo.DeviceChanges;
+import com.warehouse.terminal.domain.vo.DeviceDraft;
 import com.warehouse.terminal.domain.vo.User;
 
 class DevicePortImplReferenceValidationTest {
@@ -59,9 +60,10 @@ class DevicePortImplReferenceValidationTest {
 
     @BeforeEach
     void setUp() {
-        final Device device = new DeviceFactory().create(DeviceAccessFixture.DEVICE_ID, DeviceType.TERMINAL, null,
-                null, null, null, null, OwnershipProfile.initializeOwnership("", DeviceAccessFixture.OWNER_ID,
-                        DeviceAccessFixture.DEPARTMENT_CODE, null, DeviceAccessFixture.TENANT_ID), null, null);
+        final Device device = new DeviceFactory().create(new DeviceDraft(DeviceAccessFixture.DEVICE_ID,
+                DeviceType.TERMINAL, null, null, null, null, null,
+                OwnershipProfile.initializeOwnership("", DeviceAccessFixture.OWNER_ID,
+                        DeviceAccessFixture.DEPARTMENT_CODE, null, DeviceAccessFixture.TENANT_ID), null, null));
         when(deviceRepository.findById(DeviceAccessFixture.DEVICE_ID)).thenReturn(Optional.of(device));
     }
 
@@ -85,10 +87,11 @@ class DevicePortImplReferenceValidationTest {
         when(userRepository.findById(DeviceAccessFixture.OTHER_USER_ID)).thenReturn(new User(
                 DeviceAccessFixture.OTHER_USER_ID, MISSING_DEPARTMENT_CODE, new Username("john.doe"),
                 DeviceAccessFixture.TENANT_ID));
+        final DeviceOwnershipUpdateCommand request = new DeviceOwnershipUpdateCommand(DeviceAccessFixture.DEVICE_ID,
+                ownership);
 
         final DepartmentNotFoundException exception = assertThrows(DepartmentNotFoundException.class,
-                () -> devicePort.updateOwnershipField(
-                        new DeviceOwnershipUpdateCommand(DeviceAccessFixture.DEVICE_ID, ownership)));
+                () -> devicePort.updateOwnershipField(request));
 
         assertEquals(404, exception.getStatus());
         assertEquals(ProblemCode.DEPARTMENT_NOT_FOUND, exception.getCode());

@@ -2,10 +2,8 @@ package com.warehouse.terminal.infrastructure.adapter.secondary.mapper;
 
 import java.time.Instant;
 
-import com.warehouse.commonassets.identificator.DepartmentCode;
 import com.warehouse.commonassets.identificator.ExternalId;
-import com.warehouse.commonassets.identificator.TenantId;
-import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.terminal.domain.model.Device;
 import com.warehouse.terminal.domain.model.OwnershipProfile;
 import com.warehouse.terminal.domain.model.device.Mobile;
 import com.warehouse.terminal.domain.model.device.Scanner;
@@ -14,8 +12,10 @@ import com.warehouse.terminal.domain.vo.DeviceHardware;
 import com.warehouse.terminal.domain.vo.DeviceIdentity;
 import com.warehouse.terminal.domain.vo.DeviceLocation;
 import com.warehouse.terminal.domain.vo.DeviceNetwork;
-import com.warehouse.terminal.domain.vo.SecurityProfile;
+import com.warehouse.terminal.domain.vo.DeviceSnapshot;
 import com.warehouse.terminal.domain.vo.DeviceSoftware;
+import com.warehouse.terminal.domain.vo.SecurityProfile;
+import com.warehouse.terminal.infrastructure.adapter.secondary.entity.DeviceEntityState;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.Hardware;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.Identity;
 import com.warehouse.terminal.infrastructure.adapter.secondary.entity.Location;
@@ -33,89 +33,48 @@ import org.springframework.stereotype.Component;
 public class ModelToEntityMapper {
 
     public TerminalEntity map(final Terminal terminal) {
-        final Instant updatedAt = terminal.updatedAt() != null ? terminal.updatedAt() : Instant.now();
-        final TerminalEntity entity = new TerminalEntity(
-                terminal.deviceId(),
-                terminal.externalDeviceId() != null ? terminal.externalDeviceId() : ExternalId.generateId(),
-                terminal.deviceType(),
-                terminal.status(),
-                terminal.createdAt() != null ? terminal.createdAt() : Instant.now(),
-                updatedAt,
-                terminal.userId(),
-                terminal.departmentCode(),
-                terminal.version(),
-                terminal.lastUpdate() != null ? terminal.lastUpdate() : updatedAt,
-                terminal.isActive(),
-                mapIdentity(terminal.identity()),
-                mapHardware(terminal.hardware()),
-                mapSoftware(terminal.software()),
-                mapNetwork(terminal.network()),
-                mapSecurity(terminal.security()),
-                mapLocation(terminal.location()),
-                mapOwnership(terminal.ownership()));
-        entity.assignTenant(resolveTenantId(terminal.ownership()));
+        final TerminalEntity entity = new TerminalEntity(mapState(terminal));
+        entity.assignTenant(terminal.tenantId());
         return entity;
     }
 
     public MobileEntity map(final Mobile mobile) {
-        final Instant updatedAt = mobile.updatedAt() != null ? mobile.updatedAt() : Instant.now();
-        final MobileEntity entity = new MobileEntity(
-                mobile.deviceId(),
-                mobile.externalDeviceId() != null ? mobile.externalDeviceId() : ExternalId.generateId(),
-                mobile.deviceType(),
-                mobile.status(),
-                mobile.createdAt() != null ? mobile.createdAt() : Instant.now(),
-                updatedAt,
-                mobile.userId(),
-                mobile.departmentCode(),
-                mobile.version(),
-                mobile.lastUpdate() != null ? mobile.lastUpdate() : updatedAt,
-                mobile.isActive(),
-                mapIdentity(mobile.identity()),
-                mapHardware(mobile.hardware()),
-                mapSoftware(mobile.software()),
-                mobile.software() != null ? mobile.software().installedApps() : null,
-                mapNetwork(mobile.network()),
-                mapSecurity(mobile.security()),
-                mapLocation(mobile.location()),
-                mapOwnership(mobile.ownership()));
-        entity.assignTenant(resolveTenantId(mobile.ownership()));
+        final MobileEntity entity = new MobileEntity(mapState(mobile));
+        entity.assignTenant(mobile.tenantId());
         return entity;
     }
 
     public ScannerEntity map(final Scanner scanner) {
-        final Instant updatedAt = scanner.updatedAt() != null ? scanner.updatedAt() : Instant.now();
-        final ScannerEntity entity = new ScannerEntity(
-                scanner.deviceId(),
-                scanner.externalDeviceId() != null ? scanner.externalDeviceId() : ExternalId.generateId(),
-                scanner.deviceType(),
-                scanner.status(),
-                scanner.createdAt() != null ? scanner.createdAt() : Instant.now(),
-                updatedAt,
-                resolveScannerUserId(scanner),
-                resolveScannerDepartmentCode(scanner),
-                mapIdentity(scanner.identity()),
-                mapHardware(scanner.hardware()),
-                mapNetwork(scanner.network()),
-                mapOwnership(scanner.ownership()),
-                scanner.scanType(),
-                scanner.scannerType());
-        entity.assignTenant(resolveTenantId(scanner.ownership()));
+        final ScannerEntity entity = new ScannerEntity(mapState(scanner));
+        entity.assignTenant(scanner.tenantId());
         return entity;
     }
 
-    private UserId resolveScannerUserId(final Scanner scanner) {
-        if (scanner.ownership() != null && scanner.ownership().userId() != null) {
-            return scanner.ownership().userId();
-        }
-        return scanner.userId();
-    }
-
-    private DepartmentCode resolveScannerDepartmentCode(final Scanner scanner) {
-        if (scanner.ownership() != null && scanner.ownership().departmentCode() != null) {
-            return scanner.ownership().departmentCode();
-        }
-        return scanner.departmentCode();
+    private DeviceEntityState mapState(final Device device) {
+        final DeviceSnapshot snapshot = device.toSnapshot();
+        final Instant updatedAt = snapshot.updatedAt() != null ? snapshot.updatedAt() : Instant.now();
+        return new DeviceEntityState(
+                snapshot.deviceId(),
+                snapshot.externalDeviceId() != null ? snapshot.externalDeviceId() : ExternalId.generateId(),
+                snapshot.deviceType(),
+                snapshot.status(),
+                snapshot.createdAt() != null ? snapshot.createdAt() : Instant.now(),
+                updatedAt,
+                device.userId(),
+                device.departmentCode(),
+                snapshot.version(),
+                snapshot.lastUpdate() != null ? snapshot.lastUpdate() : updatedAt,
+                snapshot.active(),
+                mapIdentity(snapshot.identity()),
+                mapHardware(snapshot.hardware()),
+                mapSoftware(snapshot.software()),
+                snapshot.software() != null ? snapshot.software().installedApps() : null,
+                mapNetwork(snapshot.network()),
+                mapSecurity(snapshot.security()),
+                mapLocation(snapshot.location()),
+                mapOwnership(snapshot.ownership()),
+                snapshot.scanType(),
+                snapshot.scannerType());
     }
 
     private Identity mapIdentity(final DeviceIdentity identity) {
@@ -214,10 +173,6 @@ public class ModelToEntityMapper {
                 location.geoZone(),
                 location.gpsEnabled(),
                 location.lastLocationUpdateAt());
-    }
-
-    private TenantId resolveTenantId(final OwnershipProfile ownership) {
-        return ownership != null ? ownership.tenantId() : null;
     }
 
     private Ownership mapOwnership(final OwnershipProfile ownership) {

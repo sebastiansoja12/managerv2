@@ -3,10 +3,10 @@ package com.warehouse.terminal.application.port.primary.command;
 import com.warehouse.commonassets.identificator.DeviceId;
 
 public class DeviceSettingsRequest {
-    private DeviceId deviceId;
-    private Boolean enableCrossCourierDelivery;
-    private Boolean validateResponsibleUser;
-    private Boolean validateDepartmentCode;
+    private final DeviceId deviceId;
+    private final Boolean enableCrossCourierDelivery;
+    private final Boolean validateResponsibleUser;
+    private final Boolean validateDepartmentCode;
 
     public DeviceSettingsRequest(final DeviceId deviceId,
             final Boolean enableCrossCourierDelivery,
