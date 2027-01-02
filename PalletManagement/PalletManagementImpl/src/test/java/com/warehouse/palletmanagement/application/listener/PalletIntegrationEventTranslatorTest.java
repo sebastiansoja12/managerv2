@@ -65,7 +65,7 @@ class PalletIntegrationEventTranslatorTest {
     void shouldPublishPalletUnloadedIntegrationEvent() {
         final PalletUnloadedIntegrationEvent event = this.translator.translate(new PalletUnloaded(new PalletUnloadedSnapshot(PalletFixture.PALLET_ID,
                 PalletFixture.TRACKING_NUMBER, List.of(new ShipmentId(1L)), List.of(new ShipmentId(2L)),
-                new DepartmentId(6L)), Instant.now()));
+                new DepartmentId(6L), null), Instant.now()));
 
         assertThat(event.payload().unloadedShipmentIds()).containsExactly(new ShipmentId(1L));
         assertThat(event.payload().missingShipmentIds()).containsExactly(new ShipmentId(2L));

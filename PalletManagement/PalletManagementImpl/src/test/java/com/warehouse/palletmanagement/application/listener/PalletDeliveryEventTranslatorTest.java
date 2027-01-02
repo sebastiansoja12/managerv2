@@ -13,6 +13,8 @@ import com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType;
 import com.warehouse.commonassets.enumeration.delivery.PickupMethod;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.delivery.api.dto.DeliveryRouteDto;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.delivery.api.event.DeliveryTargetDepartmentsChangedIntegrationEvent;
@@ -24,6 +26,7 @@ import com.warehouse.palletmanagement.domain.event.PalletDepartmentsChanged;
 import com.warehouse.palletmanagement.domain.event.PalletLoaded;
 import com.warehouse.palletmanagement.domain.event.PalletLoadingReverted;
 import com.warehouse.palletmanagement.domain.event.PalletUnloaded;
+import com.warehouse.palletmanagement.domain.vo.PalletCourier;
 import com.warehouse.palletmanagement.domain.vo.PalletDepartmentsChangedSnapshot;
 import com.warehouse.palletmanagement.domain.vo.PalletLoadedSnapshot;
 import com.warehouse.palletmanagement.domain.vo.PalletLoadingRevertedSnapshot;
@@ -38,6 +41,7 @@ class PalletDeliveryEventTranslatorTest {
     private static final List<ShipmentId> SHIPMENTS = List.of(new ShipmentId(10L), new ShipmentId(11L));
     private static final DepartmentId ORIGIN = new DepartmentId(1L);
     private static final DepartmentId DESTINATION = new DepartmentId(2L);
+    private static final PalletCourier COURIER = new PalletCourier(new SupplierId(3L), new VehicleId(4L));
     private static final Instant NOW = Instant.parse("2026-12-29T10:00:00Z");
 
     private final PalletDeliveryEventTranslator translator = new PalletDeliveryEventTranslator();
@@ -70,11 +74,23 @@ class PalletDeliveryEventTranslatorTest {
     void shouldRequestCompletionOnlyForUnloadedShipments() {
         final DeliveryTargetsUnloadedIntegrationEvent request = translator.translate(
                 new PalletUnloaded(new PalletUnloadedSnapshot(PalletFixture.PALLET_ID, PalletFixture.TRACKING_NUMBER,
-                        List.of(new ShipmentId(10L)), List.of(new ShipmentId(11L)), DESTINATION), NOW));
+                        List.of(new ShipmentId(10L)), List.of(new ShipmentId(11L)), DESTINATION, COURIER), NOW));
 
         assertThat(request.target()).isEqualTo(PALLET);
         assertThat(request.completionDepartmentId()).isEqualTo(DESTINATION);
         assertThat(request.resumedTargets()).containsExactly(FIRST);
+        assertThat(request.supplierId()).isEqualTo(COURIER.supplierId());
+        assertThat(request.vehicleId()).isEqualTo(COURIER.vehicleId());
+    }
+
+    @Test
+    void shouldRequestCompletionWithoutCourierOfPalletFromAnotherDepartment() {
+        final DeliveryTargetsUnloadedIntegrationEvent request = translator.translate(
+                new PalletUnloaded(new PalletUnloadedSnapshot(PalletFixture.PALLET_ID, PalletFixture.TRACKING_NUMBER,
+                        SHIPMENTS, List.of(), DESTINATION, null), NOW));
+
+        assertThat(request.supplierId()).isNull();
+        assertThat(request.vehicleId()).isNull();
     }
 
     @Test

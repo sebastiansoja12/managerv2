@@ -4,6 +4,7 @@ import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PalletId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierCode;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.palletmanagement.application.port.primary.command.PalletScanCommand;
@@ -13,6 +14,7 @@ import com.warehouse.palletmanagement.application.port.primary.result.PalletScan
 import com.warehouse.palletmanagement.application.port.primary.result.PalletUnloadResult;
 import com.warehouse.palletmanagement.application.port.secondary.PalletHandlingManagerServicePort;
 import com.warehouse.palletmanagement.application.port.secondary.ShipmentServicePort;
+import com.warehouse.palletmanagement.application.service.PalletCourierFinder;
 import com.warehouse.palletmanagement.application.service.PalletTransportService;
 import com.warehouse.palletmanagement.domain.enumeration.PalletScanErrorCode;
 import com.warehouse.palletmanagement.domain.enumeration.PalletStatus;
@@ -21,6 +23,7 @@ import com.warehouse.palletmanagement.domain.event.PalletLoadingReverted;
 import com.warehouse.palletmanagement.domain.event.PalletUnloaded;
 import com.warehouse.palletmanagement.domain.model.PalletScan;
 import com.warehouse.palletmanagement.domain.service.PalletTransportPolicy;
+import com.warehouse.palletmanagement.domain.vo.PalletCourier;
 import com.warehouse.palletmanagement.domain.vo.PalletDetails;
 import com.warehouse.palletmanagement.domain.vo.PalletLoadingRevertedSnapshot;
 import com.warehouse.palletmanagement.domain.vo.PalletUnloadedSnapshot;
@@ -40,6 +43,7 @@ public class PalletScanPortImpl implements PalletScanPort {
     private final PalletHandlingManagerServicePort palletHandlingManagerServicePort;
     private final ShipmentServicePort shipmentServicePort;
     private final PalletTransportService palletTransportService;
+    private final PalletCourierFinder palletCourierFinder;
     private final DomainEventPublisher domainEventPublisher;
     private final TenantContextProvider tenantContextProvider;
     private final TransactionOperations transactionOperations;
@@ -47,12 +51,14 @@ public class PalletScanPortImpl implements PalletScanPort {
     public PalletScanPortImpl(final PalletHandlingManagerServicePort palletHandlingManagerServicePort,
                               final ShipmentServicePort shipmentServicePort,
                               final PalletTransportService palletTransportService,
+                              final PalletCourierFinder palletCourierFinder,
                               final DomainEventPublisher domainEventPublisher,
                               final TenantContextProvider tenantContextProvider,
                               final TransactionOperations transactionOperations) {
         this.palletHandlingManagerServicePort = palletHandlingManagerServicePort;
         this.shipmentServicePort = shipmentServicePort;
         this.palletTransportService = palletTransportService;
+        this.palletCourierFinder = palletCourierFinder;
         this.domainEventPublisher = domainEventPublisher;
         this.tenantContextProvider = tenantContextProvider;
         this.transactionOperations = transactionOperations;
@@ -117,15 +123,17 @@ public class PalletScanPortImpl implements PalletScanPort {
     @Override
     public PalletDetails unload(final UnloadPalletCommand command) {
         return unload(this.palletHandlingManagerServicePort.getPallet(command.palletId()),
-                command.missingShipmentIds()).pallet();
+                command.missingShipmentIds(), command.supplierCode()).pallet();
     }
 
     @Override
     public PalletUnloadResult unloadScanned(final PalletUnloadScanCommand command) {
-        return unload(this.palletHandlingManagerServicePort.getByTrackingNumber(command.trackingNumber()), List.of());
+        return unload(this.palletHandlingManagerServicePort.getByTrackingNumber(command.trackingNumber()), List.of(),
+                command.supplierCode());
     }
 
-    private PalletUnloadResult unload(final PalletDetails current, final List<ShipmentId> missingShipmentIds) {
+    private PalletUnloadResult unload(final PalletDetails current, final List<ShipmentId> missingShipmentIds,
+                                      final SupplierCode supplierCode) {
         if (current.palletStatus() == PalletStatus.DELIVERED) {
             log.info("Pallet {} already unloaded", current.trackingNumber().value());
             return PalletUnloadResult.alreadyUnloaded(this.palletTransportService.withTransport(current));
@@ -134,6 +142,7 @@ public class PalletScanPortImpl implements PalletScanPort {
                 .map(TenantDetails::departmentId)
                 .orElse(current.destinationDepartmentId());
         PalletTransportPolicy.ensureUnloadable(current, unloadDepartmentId, missingShipmentIds);
+        final PalletCourier courier = this.palletCourierFinder.find(supplierCode);
 
         final PalletDetails pallet = this.palletHandlingManagerServicePort.unload(current.palletId());
         final List<ShipmentId> unloadedShipmentIds = pallet.shipmentIds().stream()
@@ -148,8 +157,8 @@ public class PalletScanPortImpl implements PalletScanPort {
                     pallet.trackingNumber().value(), failedCount, unloadedShipmentIds.size());
         }
         final PalletUnloaded palletUnloaded = new PalletUnloaded(new PalletUnloadedSnapshot(pallet.palletId(),
-                pallet.trackingNumber(), unloadedShipmentIds, missingShipmentIds, unloadDepartmentId),
-                Instant.now());
+                pallet.trackingNumber(), unloadedShipmentIds, missingShipmentIds, unloadDepartmentId,
+                courier), Instant.now());
         this.transactionOperations.executeWithoutResult(
                 status -> this.domainEventPublisher.publish(palletUnloaded));
         log.info("Pallet {} unloaded with {} shipments, {} missing", pallet.trackingNumber().value(),

@@ -1,9 +1,13 @@
 package com.warehouse.palletmanagement.application.port.primary;
 
 import com.warehouse.eventoutbox.application.port.secondary.DomainEventPublisher;
+import com.warehouse.commonassets.exception.ProblemCode;
 import com.warehouse.commonassets.identificator.DepartmentId;
+import com.warehouse.commonassets.identificator.SupplierCode;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
+import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.commonassets.repository.TenantDetails;
 import com.warehouse.palletmanagement.application.port.primary.command.PalletUnloadScanCommand;
@@ -17,12 +21,15 @@ import com.warehouse.palletmanagement.application.port.primary.result.PalletScan
 import com.warehouse.palletmanagement.application.port.secondary.PalletHandlingManagerServicePort;
 import com.warehouse.palletmanagement.application.port.secondary.PalletTransportRepository;
 import com.warehouse.palletmanagement.application.port.secondary.ShipmentServicePort;
+import com.warehouse.palletmanagement.application.port.secondary.SupplierServicePort;
+import com.warehouse.palletmanagement.application.service.PalletCourierFinder;
 import com.warehouse.palletmanagement.application.service.PalletTransportService;
 import com.warehouse.palletmanagement.domain.enumeration.PalletLoadBlockReason;
 import com.warehouse.palletmanagement.domain.enumeration.PalletScanErrorCode;
 import com.warehouse.palletmanagement.domain.enumeration.PalletStatus;
 import com.warehouse.palletmanagement.domain.event.PalletLoaded;
 import com.warehouse.palletmanagement.domain.event.PalletLoadingReverted;
+import com.warehouse.palletmanagement.domain.vo.PalletCourier;
 import com.warehouse.palletmanagement.domain.vo.PalletDetails;
 import com.warehouse.palletmanagement.domain.exception.PalletRequestRejectedException;
 import com.warehouse.palletmanagement.domain.vo.PalletShipment;
@@ -57,8 +64,13 @@ class PalletScanPortImplTest {
 
     private static final PalletScanCommand COMMAND = new PalletScanCommand(PalletFixture.TRACKING_NUMBER);
 
+    private static final SupplierCode COURIER_CODE = new SupplierCode("SUP-01");
+
+    private static final PalletCourier COURIER = new PalletCourier(new SupplierId(3L), new VehicleId(4L));
+
     private PalletHandlingManagerServicePort palletHandlingManagerServicePort;
     private ShipmentServicePort shipmentServicePort;
+    private SupplierServicePort supplierServicePort;
     private DomainEventPublisher domainEventPublisher;
     private TenantContextProvider tenantContextProvider;
     private PlatformTransactionManager transactionManager;
@@ -68,11 +80,14 @@ class PalletScanPortImplTest {
     void setUp() {
         this.palletHandlingManagerServicePort = mock(PalletHandlingManagerServicePort.class);
         this.shipmentServicePort = mock(ShipmentServicePort.class);
+        this.supplierServicePort = mock(SupplierServicePort.class);
+        when(this.supplierServicePort.findActiveCourier(COURIER_CODE)).thenReturn(Optional.of(COURIER));
         this.domainEventPublisher = mock(DomainEventPublisher.class);
         this.tenantContextProvider = mock(TenantContextProvider.class);
         this.transactionManager = mock(PlatformTransactionManager.class);
         this.palletScanPort = new PalletScanPortImpl(this.palletHandlingManagerServicePort, this.shipmentServicePort,
-                new PalletTransportService(mock(PalletTransportRepository.class)), this.domainEventPublisher,
+                new PalletTransportService(mock(PalletTransportRepository.class)),
+                new PalletCourierFinder(this.supplierServicePort), this.domainEventPublisher,
                 this.tenantContextProvider, new TransactionTemplate(this.transactionManager));
     }
 
@@ -207,7 +222,7 @@ class PalletScanPortImplTest {
                 ShipmentLoadResult.loaded(invocation.getArgument(0), "ACCEPTED"));
 
         final PalletDetails pallet = this.palletScanPort.unload(new UnloadPalletCommand(PalletFixture.PALLET_ID,
-                List.of(new ShipmentId(2L))));
+                List.of(new ShipmentId(2L)), COURIER_CODE));
 
         final ArgumentCaptor<PalletUnloaded> event = ArgumentCaptor.forClass(PalletUnloaded.class);
         final InOrder inOrder = inOrder(this.shipmentServicePort, this.transactionManager, this.domainEventPublisher);
@@ -221,6 +236,22 @@ class PalletScanPortImplTest {
         assertThat(event.getValue().getSnapshot().unloadedShipmentIds()).containsExactly(new ShipmentId(1L));
         assertThat(event.getValue().getSnapshot().missingShipmentIds()).containsExactly(new ShipmentId(2L));
         assertThat(event.getValue().getSnapshot().unloadDepartmentId()).isEqualTo(DESTINATION_DEPARTMENT_ID);
+        assertThat(event.getValue().getSnapshot().courier()).isEqualTo(COURIER);
+    }
+
+    @Test
+    void shouldNotUnloadPalletWhenCourierCodeIsUnknownOrInactive() {
+        when(this.palletHandlingManagerServicePort.getByTrackingNumber(PalletFixture.TRACKING_NUMBER))
+                .thenReturn(PalletFixture.inTransitPallet(DESTINATION_DEPARTMENT_ID, 1L));
+        final PalletUnloadScanCommand command =
+                new PalletUnloadScanCommand(PalletFixture.TRACKING_NUMBER, new SupplierCode("SUP-X"));
+
+        assertThatThrownBy(() -> this.palletScanPort.unloadScanned(command))
+                .isInstanceOfSatisfying(PalletRequestRejectedException.class, exception ->
+                        assertThat(exception.getCode()).isEqualTo(ProblemCode.PALLET_COURIER_NOT_FOUND));
+
+        verify(this.palletHandlingManagerServicePort, never()).unload(any());
+        verifyNoInteractions(this.shipmentServicePort, this.domainEventPublisher);
     }
 
     @Test
@@ -230,7 +261,8 @@ class PalletScanPortImplTest {
         when(this.tenantContextProvider.currentContext()).thenReturn(Optional.of(
                 new TenantDetails(new TenantId(1L), new UserId(1L), new DepartmentId(99L))));
 
-        assertThatThrownBy(() -> this.palletScanPort.unload(new UnloadPalletCommand(PalletFixture.PALLET_ID, null)))
+        assertThatThrownBy(() -> this.palletScanPort.unload(
+                new UnloadPalletCommand(PalletFixture.PALLET_ID, null, null)))
                 .isInstanceOf(PalletRequestRejectedException.class);
 
         verify(this.palletHandlingManagerServicePort, never()).unload(any());
@@ -242,7 +274,8 @@ class PalletScanPortImplTest {
         when(this.palletHandlingManagerServicePort.getPallet(PalletFixture.PALLET_ID))
                 .thenReturn(PalletFixture.pallet(PalletStatus.DELIVERED, false, null, 1L));
 
-        final PalletDetails pallet = this.palletScanPort.unload(new UnloadPalletCommand(PalletFixture.PALLET_ID, null));
+        final PalletDetails pallet = this.palletScanPort.unload(
+                new UnloadPalletCommand(PalletFixture.PALLET_ID, null, null));
 
         assertThat(pallet.palletStatus()).isEqualTo(PalletStatus.DELIVERED);
         verify(this.palletHandlingManagerServicePort, never()).unload(any());
@@ -259,7 +292,7 @@ class PalletScanPortImplTest {
                 .thenReturn(ShipmentLoadResult.loaded(new ShipmentId(1L), "ACCEPTED"));
 
         final PalletUnloadResult result = this.palletScanPort.unloadScanned(
-                new PalletUnloadScanCommand(PalletFixture.TRACKING_NUMBER));
+                new PalletUnloadScanCommand(PalletFixture.TRACKING_NUMBER, null));
 
         assertThat(result.success()).isTrue();
         assertThat(result.alreadyUnloaded()).isFalse();

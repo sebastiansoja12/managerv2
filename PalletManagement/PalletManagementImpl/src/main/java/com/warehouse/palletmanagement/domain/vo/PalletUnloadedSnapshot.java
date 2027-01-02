@@ -9,5 +9,5 @@ import java.util.List;
 
 public record PalletUnloadedSnapshot(PalletId palletId, PalletTrackingNumber trackingNumber,
                                      List<ShipmentId> unloadedShipmentIds, List<ShipmentId> missingShipmentIds,
-                                     DepartmentId unloadDepartmentId) {
+                                     DepartmentId unloadDepartmentId, PalletCourier courier) {
 }
