@@ -31,6 +31,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 
 @AccessUserControl
 @RestController
@@ -101,6 +105,15 @@ public class ShipmentInternalController {
         final ShipmentRouteLog shipmentDetails = shipmentPort.loadShipmentWithRouteLog(
                 new ShipmentId(shipmentId));
         return ResponseEntity.status(HttpStatus.OK).body(responseMapper.mapShipmentRouteLog(shipmentDetails, departmentServicePort));
+    }
+
+    @GetMapping("/tracking-numbers")
+    @Counted(value = "controller.shipment.trackingnumbers.get")
+    @Timed(value = "controller.shipment.trackingnumbers.get")
+    public Map<Long, String> getTrackingNumbers(@RequestParam final List<Long> shipmentIds) {
+        return this.shipmentPort.loadTrackingNumbers(shipmentIds.stream().map(ShipmentId::new).toList())
+                .entrySet().stream()
+                .collect(Collectors.toMap(entry -> entry.getKey().getValue(), entry -> entry.getValue().value()));
     }
 
     @GetMapping("/tracking-numbers/{trackingNumber}")
