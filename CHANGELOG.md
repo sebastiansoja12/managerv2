@@ -31,6 +31,7 @@
 - E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, tenant isolation, device activation, delivery return, missed delivery and warehouse access.
 - `DeliveryApi` operations of the new delivery module for callers that need an immediate answer: latest and active delivery, recipient signature, delivery management and read model rebuild (FFT-383).
 - `DeliveryApi` operations of the new delivery module for automatic courier assignment, courier work and department workload; LogisticsOrchestrator reaches deliveries through three ports (FFT-384).
+- Deliveries assigned to a courier on `GET /deliveries/suppliers/{supplierId}` and deliveries the courier holds on `/collections`, read by the terminal.
 
 ### Changed
 - Deliveries of shipments and pallets are handled by the new delivery module only: terminal processes, courier assignment, courier work, department workload, MCP tools and the read model rebuild use `DeliveryApi`; earlier deliveries are not migrated (FFT-386).
@@ -72,6 +73,7 @@
 - Old delivery code and REST addresses in LogisticsOrchestrator, except `/deliveries/courier-work` and `/deliveries/department-loads`, and the `logistics.delivery.attempt-limit` property; the database tables stay (FFT-386).
 - Pallet route update from delivery events in PalletHandlingManager and delivery details sent to the shipment read model (FFT-386).
 - Changing the shipment type (`PUT .../shipment-type`), which split a shipment into a parent and a child, is no longer available (FFT-393).
+- Unused supplier delivery signing (`deliverytoken`) in DeliveryProtection, which returned a constant token, together with its `allowed.supplier` and `shipment.*` properties.
 - REST endpoints for setting any shipment status and for shipment delivery updates, together with the status change strategies; the status changes only through the business operations (FFT-377).
 - Default secrets from the configuration.
 
