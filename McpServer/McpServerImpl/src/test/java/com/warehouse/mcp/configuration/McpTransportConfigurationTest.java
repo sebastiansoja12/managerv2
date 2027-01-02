@@ -3,8 +3,9 @@ package com.warehouse.mcp.configuration;
 import com.warehouse.driverhub.api.CarrierApiService;
 import com.warehouse.auth.CurrentUserApiService;
 import com.warehouse.auth.McpToolAccessApiService;
+import com.warehouse.delivery.api.DeliveryApiService;
+import com.warehouse.delivery.api.McpDeliveryApiService;
 import com.warehouse.deliverynetwork.api.DeliveryNetworkApiService;
-import com.warehouse.logisticsdelivery.api.DeliveryManagementApiService;
 import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;
 import com.warehouse.process.ProcessHubApiService;
@@ -37,7 +38,8 @@ class McpTransportConfigurationTest {
             .withBean(CurrentUserApiService.class, () -> mock(CurrentUserApiService.class))
             .withBean(McpToolAccessApiService.class, () -> mock(McpToolAccessApiService.class))
             .withBean(DeliveryNetworkApiService.class, () -> mock(DeliveryNetworkApiService.class))
-            .withBean(DeliveryManagementApiService.class, () -> mock(DeliveryManagementApiService.class))
+            .withBean(DeliveryApiService.class, () -> mock(DeliveryApiService.class))
+            .withBean(McpDeliveryApiService.class, () -> mock(McpDeliveryApiService.class))
             .withBean(TenantConfigurationApiService.class, () -> mock(TenantConfigurationApiService.class))
             .withBean(DepartmentApiService.class, () -> mock(DepartmentApiService.class))
             .withBean(ProcessHubApiService.class, () -> mock(ProcessHubApiService.class))

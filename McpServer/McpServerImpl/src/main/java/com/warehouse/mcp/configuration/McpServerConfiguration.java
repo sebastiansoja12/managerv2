@@ -35,7 +35,8 @@ import com.warehouse.process.ProcessHubApiService;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.terminal.DeviceApiService;
 import org.springframework.beans.factory.annotation.Value;
-import com.warehouse.logisticsdelivery.api.DeliveryManagementApiService;
+import com.warehouse.delivery.api.DeliveryApiService;
+import com.warehouse.delivery.api.McpDeliveryApiService;
 import com.warehouse.mcp.application.port.primary.McpCommandPort;
 import com.warehouse.mcp.application.port.primary.McpCommandPortImpl;
 import com.warehouse.mcp.application.port.secondary.ConfigurationServicePort;
@@ -46,7 +47,8 @@ import com.warehouse.mcp.domain.service.ConfigurationMerge;
 import com.warehouse.mcp.infrastructure.adapter.primary.ManagerMcpCommandTools;
 import com.warehouse.mcp.infrastructure.adapter.secondary.ConfigurationServiceAdapter;
 import com.warehouse.mcp.infrastructure.adapter.secondary.CourierServiceAdapter;
-import com.warehouse.mcp.infrastructure.adapter.secondary.DeliveryServiceAdapter;
+import com.warehouse.mcp.infrastructure.adapter.secondary.DeliveryTargetServiceAdapter;
+import com.warehouse.mcp.infrastructure.adapter.secondary.mapper.DeliveryTargetDetailsMapper;
 import com.warehouse.mcp.infrastructure.adapter.secondary.VehicleServiceAdapter;
 import com.warehouse.driverhub.api.CarrierApiService;
 import com.warehouse.organisationstructure.api.TenantConfigurationApiService;
@@ -100,8 +102,10 @@ public class McpServerConfiguration {
 
     @Bean
     public DeliveryServicePort mcpDeliveryServicePort(
-            final DeliveryManagementApiService deliveryManagementApiService) {
-        return new DeliveryServiceAdapter(deliveryManagementApiService);
+            final DeliveryApiService deliveryApiService,
+            final McpDeliveryApiService mcpDeliveryApiService) {
+        return new DeliveryTargetServiceAdapter(deliveryApiService, mcpDeliveryApiService,
+                new DeliveryTargetDetailsMapper());
     }
 
     @Bean
