@@ -10,4 +10,5 @@
         <DeviceUpToDate>YES</DeviceUpToDate>
     </DeviceInformation>
     <PalletTrackingNumber>PAL000000000001</PalletTrackingNumber>
+    <SupplierCode>SUP-01</SupplierCode>
 </PalletUnloadRequest>

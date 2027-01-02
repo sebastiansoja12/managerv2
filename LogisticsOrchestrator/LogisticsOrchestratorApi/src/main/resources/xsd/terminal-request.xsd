@@ -362,6 +362,7 @@
                 <xs:extension base="TerminalProcessRequestType">
                     <xs:sequence>
                         <xs:element name="PalletTrackingNumber" type="xs:string"/>
+                        <xs:element name="SupplierCode" type="xs:string" minOccurs="0"/>
                     </xs:sequence>
                 </xs:extension>
             </xs:complexContent>

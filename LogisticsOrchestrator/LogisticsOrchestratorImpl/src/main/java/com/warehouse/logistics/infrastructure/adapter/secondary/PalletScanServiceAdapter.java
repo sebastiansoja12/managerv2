@@ -66,7 +66,7 @@ public class PalletScanServiceAdapter implements PalletScanServicePort {
     public PalletUnloadOutcome unload(final PalletUnloadCommand command) {
         final Instant startedAt = Instant.now();
         final PalletUnloadResponseDto response = this.palletApiService.unload(
-                new PalletUnloadRequestDto(command.trackingNumber()));
+                new PalletUnloadRequestDto(command.trackingNumber(), command.supplierCode()));
         this.processHubEventPublisher.publish(new PalletUnloadCommunicationEvent(
                 command.processId(),
                 ServiceType.LOGISTICS_ORCHESTRATOR,
