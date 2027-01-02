@@ -76,7 +76,7 @@ public interface ShipmentPort {
 
     boolean existsShipment(final ShipmentId shipmentId);
 
-    ShipmentRejectionResult rejectShipment(final ShipmentId shipmentId);
+    ShipmentRejectionResult rejectShipment(final ShipmentId shipmentId, final String rejectReason);
 
     void cancel(final ShipmentId shipmentId);
 

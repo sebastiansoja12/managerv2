@@ -582,7 +582,7 @@ public class Shipment {
     }
 
     public void handOver() {
-        if (ShipmentStatus.HANDOVER.equals(this.shipmentStatus)) {
+        if (isFullyDelivered()) {
             return;
         }
         ensurePaid();
@@ -590,7 +590,8 @@ public class Shipment {
         if (!handoverableStatuses().contains(this.shipmentStatus)) {
             throw new ShipmentModificationException("Shipment cannot be handed over from status " + shipmentStatus);
         }
-        this.shipmentStatus = ShipmentStatus.HANDOVER;
+        this.shipmentStatus = ShipmentStatus.DELIVERY;
+        this.locked = true;
         markAsModified();
     }
 

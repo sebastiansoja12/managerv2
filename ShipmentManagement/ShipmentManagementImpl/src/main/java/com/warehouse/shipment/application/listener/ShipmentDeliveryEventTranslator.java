@@ -1,10 +1,12 @@
 package com.warehouse.shipment.application.listener;
 
+import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
 import java.util.List;
 
 import org.springframework.stereotype.Component;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
@@ -16,6 +18,7 @@ import com.warehouse.delivery.api.dto.DeliveryHandoverReceiptDto;
 import com.warehouse.delivery.api.dto.DeliveryRouteDto;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.delivery.api.event.DeliveryTargetAcceptedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetAttemptFailedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDeliveredIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDerivedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDestinationChangedIntegrationEvent;
@@ -30,7 +33,9 @@ import com.warehouse.shipment.domain.event.ShipmentCanceled;
 import com.warehouse.shipment.domain.event.ShipmentCreated;
 import com.warehouse.shipment.domain.event.ShipmentDelivered;
 import com.warehouse.shipment.domain.event.ShipmentDestinationChanged;
+import com.warehouse.shipment.domain.event.ShipmentExceptionReported;
 import com.warehouse.shipment.domain.event.ShipmentHandedOver;
+import com.warehouse.shipment.domain.event.ShipmentRejected;
 import com.warehouse.shipment.domain.event.ShipmentReturnCanceled;
 import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
 import com.warehouse.shipment.domain.event.ShipmentStatusChanged;
@@ -63,6 +68,20 @@ public class ShipmentDeliveryEventTranslator {
     @IntegrationEventTranslation
     public DeliveryTargetSentOutIntegrationEvent translate(final ShipmentSentOutForDelivery event) {
         return new DeliveryTargetSentOutIntegrationEvent(target(event.shipmentId()), event.getTimestamp());
+    }
+
+    @IntegrationEventTranslation
+    public List<DeliveryTargetAttemptFailedIntegrationEvent> translate(final ShipmentExceptionReported event) {
+        return event.getExceptionType() == ShipmentExceptionType.DELIVERY_ATTEMPT_FAILED
+                ? List.of(new DeliveryTargetAttemptFailedIntegrationEvent(target(event.getSnapshot().shipmentId()),
+                        DeliveryAttemptResult.RECIPIENT_UNAVAILABLE, null, event.getTimestamp()))
+                : List.of();
+    }
+
+    @IntegrationEventTranslation
+    public DeliveryTargetAttemptFailedIntegrationEvent translate(final ShipmentRejected event) {
+        return new DeliveryTargetAttemptFailedIntegrationEvent(target(event.getSnapshot().shipmentId()),
+                DeliveryAttemptResult.REJECTED, event.getRejectReason(), event.getTimestamp());
     }
 
     @IntegrationEventTranslation

@@ -96,7 +96,7 @@ public class ShipmentAuditLogTranslator {
             case final ShipmentReturnedCompleted ignored -> ShipmentAuditLogType.RETURN_COMPLETED;
             case final ShipmentReturnCanceled ignored -> ShipmentAuditLogType.STATUS_CHANGED;
             case final ShipmentAcceptedInDepartment ignored -> ShipmentAuditLogType.STATUS_CHANGED;
-            case final ShipmentHandedOver ignored -> ShipmentAuditLogType.STATUS_CHANGED;
+            case final ShipmentHandedOver ignored -> ShipmentAuditLogType.DELIVERED;
             case final ShipmentStatusChanged statusChanged
                     when statusChanged.getClass() == ShipmentStatusChanged.class -> ShipmentAuditLogType.STATUS_CHANGED;
             default -> null;

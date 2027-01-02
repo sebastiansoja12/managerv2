@@ -83,7 +83,7 @@ class ShipmentApiServiceAdapterTest {
 
     @Test
     void shouldMapRejectionResultToResponse() {
-        when(this.shipmentPort.rejectShipment(new ShipmentId(1L)))
+        when(this.shipmentPort.rejectShipment(new ShipmentId(1L), "Damaged"))
                 .thenReturn(new ShipmentRejectionResult(new ShipmentId(1L), new ShipmentId(99L),
                         new TrackingNumber("FTM-RETURN-99")));
 
@@ -100,7 +100,7 @@ class ShipmentApiServiceAdapterTest {
     @Test
     void shouldReturnFailureResponseWhenPortRejectsOperation() {
         doThrow(new IllegalStateException("Cannot reject shipment"))
-                .when(this.shipmentPort).rejectShipment(new ShipmentId(5L));
+                .when(this.shipmentPort).rejectShipment(new ShipmentId(5L), "Damaged");
 
         final ShipmentRejectResponseItemDto response = reject(5L).shipments().getFirst();
 
@@ -127,7 +127,8 @@ class ShipmentApiServiceAdapterTest {
         final ShipmentRejectRequestItemDto item = new ShipmentRejectRequestItemDto(
                 shipmentId,
                 "RETURN",
-                "RETURN"
+                "RETURN",
+                "Damaged"
         );
         return this.adapter.rejectShipment(new ShipmentRejectRequestDto(List.of(item)));
     }
