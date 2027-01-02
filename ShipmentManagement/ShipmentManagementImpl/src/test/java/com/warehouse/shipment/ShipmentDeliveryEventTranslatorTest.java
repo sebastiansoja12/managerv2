@@ -24,6 +24,8 @@ import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.PickupPointId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.SignatureId;
+import com.warehouse.commonassets.identificator.SupplierId;
+import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.delivery.api.dto.DeliveryHandoverReceiptDto;
 import com.warehouse.delivery.api.dto.DeliveryRouteDto;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
@@ -134,8 +136,13 @@ class ShipmentDeliveryEventTranslatorTest {
 
     @Test
     void shouldRequestStepsOfDelivery() {
-        assertThat(translate(new ShipmentAcceptedInDepartment(snapshot, snapshot, NOW),
-                DeliveryTargetAcceptedIntegrationEvent.class).target()).isEqualTo(target);
+        final DeliveryTargetAcceptedIntegrationEvent acceptance = translate(new ShipmentAcceptedInDepartment(
+                snapshot, snapshot, new SupplierId(4L), new VehicleId(7L), NOW),
+                DeliveryTargetAcceptedIntegrationEvent.class);
+
+        assertThat(acceptance.target()).isEqualTo(target);
+        assertThat(acceptance.supplierId()).isEqualTo(new SupplierId(4L));
+        assertThat(acceptance.vehicleId()).isEqualTo(new VehicleId(7L));
         assertThat(translate(new ShipmentSentOutForDelivery(snapshot, snapshot, NOW),
                 DeliveryTargetSentOutIntegrationEvent.class).target()).isEqualTo(target);
     }

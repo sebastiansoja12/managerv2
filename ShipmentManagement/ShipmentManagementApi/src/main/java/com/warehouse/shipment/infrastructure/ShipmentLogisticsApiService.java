@@ -8,7 +8,9 @@ import java.util.Set;
 
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.ShipmentId;
+import com.warehouse.commonassets.identificator.SupplierId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.commonassets.identificator.VehicleId;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
 import com.warehouse.shipment.infrastructure.dto.SourceShipmentDto;
 
@@ -26,7 +28,8 @@ public interface ShipmentLogisticsApiService {
 
     Map<ShipmentId, TrackingNumber> findTrackingNumbers(final Collection<ShipmentId> shipmentIds);
 
-    ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber);
+    ShipmentDetailsDto acceptShipmentInDepartment(final TrackingNumber trackingNumber, final SupplierId supplierId,
+                                                  final VehicleId vehicleId);
 
     ShipmentDetailsDto sendShipmentOutForDelivery(final TrackingNumber trackingNumber);
 

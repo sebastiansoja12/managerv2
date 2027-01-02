@@ -50,7 +50,8 @@ public interface ShipmentPort {
 
     ShipmentResult collectShipment(final TrackingNumber trackingNumber);
 
-    ShipmentResult acceptShipmentInDepartment(final TrackingNumber trackingNumber);
+    ShipmentResult acceptShipmentInDepartment(final TrackingNumber trackingNumber, final SupplierId supplierId,
+                                              final VehicleId vehicleId);
 
     ShipmentResult sendShipmentOutForDelivery(final TrackingNumber trackingNumber);
 
