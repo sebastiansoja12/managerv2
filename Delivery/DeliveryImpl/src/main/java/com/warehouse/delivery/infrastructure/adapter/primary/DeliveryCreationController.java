@@ -27,7 +27,7 @@ import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiR
 
 @AccessUserControl
 @RestController
-@RequestMapping("/v2/deliveries")
+@RequestMapping("/deliveries")
 public class DeliveryCreationController {
 
     private final DeliveryPort deliveryPort;

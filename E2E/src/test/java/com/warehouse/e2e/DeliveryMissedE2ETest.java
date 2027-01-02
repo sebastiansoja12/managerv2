@@ -145,17 +145,18 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
         final Map<String, String> sentOut = Map.of("TrackingNumber", shipment.value(), "Success", "true");
 
         assertThat(sendOut(shipment)).isEqualTo(sentOut);
-        awaitDeliverySteps(shipment, "DEPOT", "DELIVERY");
+        awaitDeliverySteps(shipment, "CREATED", "OUT_FOR_DELIVERY");
         assertAttempt(reportMissed(COURIER_WITH_TENANT_LIMIT, shipment), shipment, "1", "2");
         returnToDepartment(shipment);
-        awaitDeliverySteps(shipment, "DEPOT", "DELIVERY", "DEPOT");
+        awaitDeliverySteps(shipment, "CREATED", "OUT_FOR_DELIVERY", "ATTEMPT_FAILED", "ACCEPTED");
         moveAttemptsToPreviousDay(shipment);
 
         assertThat(sendOut(shipment)).isEqualTo(sentOut);
-        awaitDeliverySteps(shipment, "DEPOT", "DELIVERY", "DEPOT", "DELIVERY");
+        awaitDeliverySteps(shipment, "CREATED", "OUT_FOR_DELIVERY", "ATTEMPT_FAILED", "ACCEPTED", "OUT_FOR_DELIVERY");
         assertAttempt(reportMissed(COURIER_WITH_TENANT_LIMIT, shipment), shipment, "2", "2");
         returnToDepartment(shipment);
-        awaitDeliverySteps(shipment, "DEPOT", "DELIVERY", "DEPOT", "DELIVERY", "DEPOT");
+        awaitDeliverySteps(shipment, "CREATED", "OUT_FOR_DELIVERY", "ATTEMPT_FAILED", "ACCEPTED", "OUT_FOR_DELIVERY",
+                "ATTEMPT_FAILED", "ACCEPTED");
 
         assertThat(sendOut(shipment)).containsEntry("Success", "false")
                 .containsEntry("ErrorMessage", "Shipment 900000506 has reached the delivery attempt limit");
@@ -188,10 +189,10 @@ class DeliveryMissedE2ETest extends AbstractE2ETest {
 
     private void awaitDeliverySteps(final TrackingNumber trackingNumber, final String... statuses) {
         await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> assertThat(jdbcClient.sql("""
-                        SELECT step.delivery_status
-                        FROM delivery_step step
-                        JOIN delivery ON delivery.id = step.delivery_id
-                        JOIN shipment ON shipment.shipment_id = delivery.shipment_id
+                        SELECT step.status
+                        FROM delivery_steps step
+                        JOIN deliveries ON deliveries.id = step.delivery_id
+                        JOIN shipment ON CAST(shipment.shipment_id AS VARCHAR) = deliveries.target_id
                         WHERE shipment.tracking_number = :trackingNumber
                         ORDER BY step.step_number
                         """)

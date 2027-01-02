@@ -45,13 +45,15 @@ VALUES (900000203, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'K
         'SENT', 'PARENT', now(), now(), false, 'MEDIUM', 'STANDARD', false, 25.00, 'PLN', 30.000, 20.000, 10.000,
         'CM', 2.500, 'KG', '3b0f6d1e-6a2c-4f8e-9d5b-2e7a1c9f0203', 'E2E-MISSED-0203', 1, 'NOT_REQUIRED');
 
-INSERT INTO delivery (id, shipment_id, target_type, target_id, delivery_type, created, delivery_status, status,
-                      origin_department_id, destination_department_id, signature_required, tenant_id)
-VALUES ('e2e-missed-delivery-0203', 900000203, 'SHIPMENT', '900000203', 'OUTBOUND', now(), 0, 'CREATED', 1, 1, false, 1);
+INSERT INTO deliveries (id, target_type, target_id, status, origin_department_id, origin_method,
+                        destination_department_id, destination_method, current_department_since, supplier_id,
+                        signature_required, created_at, version, tenant_id)
+VALUES ('e2e-missed-delivery-0203', 'SHIPMENT', '900000203', 'CREATED', 1, 'DEPARTMENT', 1, 'COURIER', now(), NULL, false, now(), 0, 1);
 
-INSERT INTO delivery_step (id, delivery_id, step_number, attempted_at, outcome, delivery_status, comment)
-VALUES ('6f1c5e2a-0e7b-4c39-9a51-0d6f4f0e2203', 'e2e-missed-delivery-0203', 1, now(), 'IN_PROGRESS', 'DEPOT',
-        'Shipment created');
+INSERT INTO delivery_steps (id, delivery_id, step_number, status, location_type, current_department_id, occurred_at)
+SELECT gen_random_uuid(), id, 1, 'CREATED', 'DEPARTMENT', origin_department_id, created_at
+FROM deliveries
+WHERE id LIKE 'e2e-missed-delivery-0203';
 
 INSERT INTO shipment (shipment_id, first_name, last_name, sender_telephone, sender_email, sender_city, sender_street,
                       sender_postal_code, sender_country_code, recipient_first_name, recipient_last_name,
@@ -88,17 +90,17 @@ VALUES (900000501, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'K
         'OUT_FOR_DELIVERY', 'PARENT', now(), now(), false, 'MEDIUM', 'STANDARD', false, 25.00, 'PLN', 30.000, 20.000, 10.000,
         'CM', 2.500, 'KG', '3b0f6d1e-6a2c-4f8e-9d5b-2e7a1c9f0507', 'E2E-MISSED-0507', 1, 'NOT_REQUIRED');
 
-INSERT INTO delivery (id, shipment_id, target_type, target_id, delivery_type, created, delivery_status, status,
-                      supplier_id, origin_department_id, current_department_id, destination_department_id,
-                      signature_required, tenant_id)
-SELECT 'e2e-missed-delivery-' || shipment_id, shipment_id, 'SHIPMENT', shipment_id::varchar, 'OUTBOUND', now(), 0,
-       'CREATED', 930031, 1, 1, 1, false, 1
+INSERT INTO deliveries (id, target_type, target_id, status, origin_department_id, origin_method,
+                        destination_department_id, destination_method, current_department_since, supplier_id,
+                        signature_required, created_at, version, tenant_id)
+SELECT 'e2e-missed-delivery-' || shipment_id, 'SHIPMENT', shipment_id::varchar, 'CREATED', 1, 'DEPARTMENT', 1, 'COURIER', now(),
+       930031, false, now(), 0, 1
 FROM shipment
 WHERE tracking_number LIKE 'E2E-MISSED-05%';
 
-INSERT INTO delivery_step (id, delivery_id, step_number, attempted_at, outcome, delivery_status, comment)
-SELECT gen_random_uuid(), id, 1, now(), 'IN_PROGRESS', 'DEPOT', 'Shipment created'
-FROM delivery
+INSERT INTO delivery_steps (id, delivery_id, step_number, status, location_type, current_department_id, occurred_at)
+SELECT gen_random_uuid(), id, 1, 'CREATED', 'DEPARTMENT', origin_department_id, created_at
+FROM deliveries
 WHERE id LIKE 'e2e-missed-delivery-9%';
 
 INSERT INTO delivery_missed_details (delivery_missed_detail_id, planned_delivery_date, created, address_changed,

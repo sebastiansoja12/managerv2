@@ -1,8 +1,8 @@
 package com.warehouse.platformadministration.infrastructure.adapter.secondary;
 
 import com.warehouse.commonassets.identificator.TenantId;
-import com.warehouse.logisticsdelivery.api.DepartmentAssignmentApiService;
-import com.warehouse.logisticsdelivery.api.dto.DepartmentAssignmentRunDto;
+import com.warehouse.logisticsassignment.api.DepartmentAssignmentApiService;
+import com.warehouse.logisticsassignment.api.dto.DepartmentAssignmentRunDto;
 import com.warehouse.platformadministration.application.port.secondary.DepartmentAssignmentRunServicePort;
 import com.warehouse.platformadministration.domain.vo.DepartmentAssignmentRunView;
 

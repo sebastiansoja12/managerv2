@@ -14,7 +14,9 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import com.warehouse.commonassets.enumeration.HandoverPlace;
+import com.warehouse.commonassets.enumeration.ShipmentExceptionType;
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType;
@@ -26,6 +28,7 @@ import com.warehouse.delivery.api.dto.DeliveryHandoverReceiptDto;
 import com.warehouse.delivery.api.dto.DeliveryRouteDto;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.delivery.api.event.DeliveryTargetAcceptedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetAttemptFailedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDeliveredIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDerivedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDestinationChangedIntegrationEvent;
@@ -44,7 +47,9 @@ import com.warehouse.shipment.domain.event.ShipmentCreated;
 import com.warehouse.shipment.domain.event.ShipmentDelivered;
 import com.warehouse.shipment.domain.event.ShipmentDestinationChanged;
 import com.warehouse.shipment.domain.event.ShipmentEvent;
+import com.warehouse.shipment.domain.event.ShipmentExceptionReported;
 import com.warehouse.shipment.domain.event.ShipmentHandedOver;
+import com.warehouse.shipment.domain.event.ShipmentRejected;
 import com.warehouse.shipment.domain.event.ShipmentSentOutForDelivery;
 import com.warehouse.shipment.domain.event.ShipmentStatusChanged;
 import com.warehouse.shipment.domain.model.ShipmentFixture;
@@ -133,6 +138,28 @@ class ShipmentDeliveryEventTranslatorTest {
                 DeliveryTargetAcceptedIntegrationEvent.class).target()).isEqualTo(target);
         assertThat(translate(new ShipmentSentOutForDelivery(snapshot, snapshot, NOW),
                 DeliveryTargetSentOutIntegrationEvent.class).target()).isEqualTo(target);
+    }
+
+    @Test
+    void shouldReportFailedAttemptWhenRecipientWasUnavailable() {
+        final DeliveryTargetAttemptFailedIntegrationEvent request = translate(new ShipmentExceptionReported(snapshot,
+                ShipmentExceptionType.DELIVERY_ATTEMPT_FAILED, NOW),
+                DeliveryTargetAttemptFailedIntegrationEvent.class);
+
+        assertThat(request.target()).isEqualTo(target);
+        assertThat(request.result()).isEqualTo(DeliveryAttemptResult.RECIPIENT_UNAVAILABLE);
+        assertThat(request.comment()).isNull();
+        assertThat(request.reportedAt()).isEqualTo(NOW);
+    }
+
+    @Test
+    void shouldReportRejectedAttemptWithReason() {
+        final DeliveryTargetAttemptFailedIntegrationEvent request = translate(
+                new ShipmentRejected(snapshot, "Damaged", NOW), DeliveryTargetAttemptFailedIntegrationEvent.class);
+
+        assertThat(request.target()).isEqualTo(target);
+        assertThat(request.result()).isEqualTo(DeliveryAttemptResult.REJECTED);
+        assertThat(request.comment()).isEqualTo("Damaged");
     }
 
     @Test

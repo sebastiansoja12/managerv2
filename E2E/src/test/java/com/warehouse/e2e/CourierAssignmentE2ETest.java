@@ -30,10 +30,10 @@ import com.warehouse.commonassets.context.TenantContext;
 import com.warehouse.commonassets.identificator.DepartmentAssignmentRunId;
 import com.warehouse.commonassets.identificator.DepartmentId;
 import com.warehouse.commonassets.identificator.TenantId;
-import com.warehouse.logisticsdelivery.application.port.primary.DepartmentAssignmentPort;
-import com.warehouse.logisticsdelivery.application.port.primary.result.AssignmentOrchestration;
-import com.warehouse.logisticsdelivery.domain.enumeration.DepartmentAssignmentRunStatus;
-import com.warehouse.logisticsdelivery.domain.vo.DepartmentAssignmentRunSnapshot;
+import com.warehouse.logisticsassignment.application.port.primary.DepartmentAssignmentPort;
+import com.warehouse.logisticsassignment.application.port.primary.result.AssignmentOrchestration;
+import com.warehouse.logisticsassignment.domain.enumeration.DepartmentAssignmentRunStatus;
+import com.warehouse.logisticsassignment.domain.vo.DepartmentAssignmentRunSnapshot;
 import com.warehouse.organisationstructure.department.api.DepartmentReadModelRebuildApiService;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -109,7 +109,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
     @Order(3)
     void shouldPickUpLateArrivingParcelInNextRunThroughBacklogSweep() {
         executeSqlScript("sql/courier-assignment-extra-parcels.sql");
-        jdbcClient.sql("UPDATE delivery SET supplier_id = 920003 WHERE id LIKE 'e2e-courier-delivery-%' "
+        jdbcClient.sql("UPDATE deliveries SET supplier_id = 920003 WHERE id LIKE 'e2e-courier-delivery-%' "
                 + "AND CAST(substring(id from 22) AS INT) BETWEEN 32 AND 60").update();
 
         asTenant(departmentAssignmentPort::orchestrate);
@@ -123,7 +123,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
     @Test
     @Order(4)
     void shouldResumeFromSavedCursorAfterCrash() {
-        jdbcClient.sql("UPDATE delivery SET supplier_id = NULL, version = version + 1 WHERE id IN ("
+        jdbcClient.sql("UPDATE deliveries SET supplier_id = NULL, version = version + 1 WHERE id IN ("
                 + "'e2e-courier-delivery-41', 'e2e-courier-delivery-42', 'e2e-courier-delivery-43', "
                 + "'e2e-courier-delivery-44', 'e2e-courier-delivery-45', 'e2e-courier-delivery-46')").update();
         final UUID runId = UUID.randomUUID();
@@ -143,7 +143,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
     @Test
     @Order(5)
     void shouldLetOnlyOneOfConcurrentWorkersProcessRun() {
-        jdbcClient.sql("UPDATE delivery SET supplier_id = NULL, version = version + 1 WHERE id IN ("
+        jdbcClient.sql("UPDATE deliveries SET supplier_id = NULL, version = version + 1 WHERE id IN ("
                 + "'e2e-courier-delivery-41', 'e2e-courier-delivery-42', 'e2e-courier-delivery-43')").update();
         final UUID runId = UUID.randomUUID();
         insertRun(runId, DEPARTMENT_ID.getValue(), "PENDING", null, null);
@@ -181,7 +181,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
                                                                created_at, updated_at)
                         SELECT CAST(? AS UUID), 0, 1, ?, 'DESTINATION_ARRIVAL', now() - interval '1 hour', now(),
                                now() - interval '1 hour', 2, CAST(? AS VARCHAR),
-                               (SELECT current_department_since FROM delivery WHERE id = CAST(? AS VARCHAR)),
+                               (SELECT current_department_since FROM deliveries WHERE id = CAST(? AS VARCHAR)),
                                CAST(? AS VARCHAR), 0,
                                CASE WHEN CAST(? AS VARCHAR) IS NULL THEN NULL ELSE 'crashed-worker' END,
                                CASE WHEN CAST(? AS VARCHAR) IS NULL THEN NULL ELSE now() + CAST(? AS INTERVAL) END,
@@ -223,7 +223,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
     }
 
     private Long supplierOf(final int parcel) {
-        return jdbcClient.sql("SELECT supplier_id FROM delivery WHERE id = ?")
+        return jdbcClient.sql("SELECT supplier_id FROM deliveries WHERE id = ?")
                 .param("e2e-courier-delivery-" + parcel)
                 .query(Long.class)
                 .optional()
@@ -231,7 +231,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
     }
 
     private Long versionOf(final int parcel) {
-        return jdbcClient.sql("SELECT version FROM delivery WHERE id = ?")
+        return jdbcClient.sql("SELECT version FROM deliveries WHERE id = ?")
                 .param("e2e-courier-delivery-" + parcel)
                 .query(Long.class)
                 .single();
@@ -240,7 +240,7 @@ class CourierAssignmentE2ETest extends AbstractE2ETest {
     private Map<Long, Long> assignedParcelsPerCourier() {
         return jdbcClient.sql("""
                         SELECT supplier_id, COUNT(*) AS parcels
-                        FROM delivery
+                        FROM deliveries
                         WHERE id LIKE 'e2e-courier-delivery-%' AND supplier_id IS NOT NULL
                         GROUP BY supplier_id""")
                 .query((resultSet, rowNumber) -> Map.entry(resultSet.getLong("supplier_id"),

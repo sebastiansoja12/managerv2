@@ -15,6 +15,7 @@ import com.warehouse.shipment.application.service.*;
 import com.warehouse.shipment.domain.enumeration.PackagingType;
 import com.warehouse.shipment.domain.enumeration.PersonType;
 import com.warehouse.shipment.domain.event.*;
+import com.warehouse.shipment.domain.event.ShipmentRejected;
 import com.warehouse.shipment.domain.exception.ShipmentRequestRejectedException;
 import com.warehouse.shipment.domain.exception.enumeration.ErrorCode;
 import com.warehouse.shipment.domain.helper.Result;
@@ -118,11 +119,12 @@ public class ShipmentPortImpl implements ShipmentPort {
 
     @Override
     @Transactional
-    public ShipmentRejectionResult rejectShipment(final ShipmentId shipmentId) {
+    public ShipmentRejectionResult rejectShipment(final ShipmentId shipmentId, final String rejectReason) {
         final Shipment shipment = find(shipmentId);
         final ShipmentId returnShipmentId = ShipmentId.nextId();
         shipment.returnAfterRejection(returnShipmentId);
         this.shipmentRepository.createOrUpdate(shipment);
+        this.domainEventPublisher.publish(new ShipmentRejected(shipment.snapshot(), rejectReason, Instant.now()));
         this.domainEventPublisher.publish(new ShipmentReturned(shipment.snapshot(), Instant.now()));
         return new ShipmentRejectionResult(shipmentId, returnShipmentId,
                 loadTrackingNumbers(List.of(returnShipmentId)).get(returnShipmentId));

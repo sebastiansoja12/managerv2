@@ -22,13 +22,15 @@ import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.warehouse.commonassets.enumeration.ShipmentStatus;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryTargetType;
 import com.warehouse.commonassets.identificator.ProcessId;
 import com.warehouse.commonassets.identificator.ShipmentId;
 import com.warehouse.commonassets.identificator.TrackingNumber;
+import com.warehouse.delivery.api.DeliveryApiService;
+import com.warehouse.delivery.api.dto.DeliveryTargetDto;
+import com.warehouse.delivery.api.dto.RecipientSignatureDto;
 import com.warehouse.deliveryhandover.domain.vo.HandoverResponse;
 import com.warehouse.deliveryhandover.domain.vo.RecipientConfirmation;
-import com.warehouse.logisticsdelivery.api.DeliveryApiService;
-import com.warehouse.logisticsdelivery.api.dto.RecipientSignatureRequestDto;
 import com.warehouse.process.ProcessHubEventPublisher;
 import com.warehouse.shipment.infrastructure.ShipmentApiService;
 import com.warehouse.shipment.infrastructure.dto.ShipmentDetailsDto;
@@ -42,6 +44,7 @@ class ShipmentHandoverServiceAdapterTest {
             new ProcessId(UUID.fromString("5a0b7c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d"));
     private static final TrackingNumber TRACKING_NUMBER = new TrackingNumber("TRK-001");
     private static final ShipmentId SHIPMENT_ID = new ShipmentId(100L);
+    private static final DeliveryTargetDto TARGET = new DeliveryTargetDto(DeliveryTargetType.SHIPMENT, "100");
 
     private final ShipmentApiService shipmentApiService = mock(ShipmentApiService.class);
     private final DeliveryApiService deliveryApiService = mock(DeliveryApiService.class);
@@ -50,14 +53,14 @@ class ShipmentHandoverServiceAdapterTest {
     private final SimpleTransactionStatus transaction = new SimpleTransactionStatus();
 
     private final ShipmentHandoverServiceAdapter adapter = new ShipmentHandoverServiceAdapter(shipmentApiService,
-            new RecipientSignatureServiceAdapter(deliveryApiService), new TransactionTemplate(transactionManager),
+            new DeliveryTargetSignatureServiceAdapter(deliveryApiService), new TransactionTemplate(transactionManager),
             mock(ProcessHubEventPublisher.class), mock(ObjectConvertToStringService.class));
 
     @BeforeEach
     void setUp() {
         when(transactionManager.getTransaction(any())).thenReturn(transaction);
         when(shipmentApiService.getShipment(TRACKING_NUMBER)).thenReturn(shipment(ShipmentStatus.SENT));
-        when(shipmentApiService.handOverShipment(any())).thenReturn(shipment(ShipmentStatus.HANDOVER));
+        when(shipmentApiService.handOverShipment(any())).thenReturn(shipment(ShipmentStatus.DELIVERY));
     }
 
     @Test
@@ -65,8 +68,8 @@ class ShipmentHandoverServiceAdapterTest {
         final HandoverResponse response = adapter.handOver(PROCESS_ID, TRACKING_NUMBER,
                 new RecipientConfirmation("Jan Kowalski", "<svg/>", null, null));
 
-        final ArgumentCaptor<RecipientSignatureRequestDto> signature =
-                ArgumentCaptor.forClass(RecipientSignatureRequestDto.class);
+        final ArgumentCaptor<RecipientSignatureDto> signature =
+                ArgumentCaptor.forClass(RecipientSignatureDto.class);
         final ArgumentCaptor<ShipmentHandoverRequestDto> handover =
                 ArgumentCaptor.forClass(ShipmentHandoverRequestDto.class);
         final InOrder inOrder = inOrder(transactionManager, deliveryApiService, shipmentApiService);
@@ -75,7 +78,7 @@ class ShipmentHandoverServiceAdapterTest {
         inOrder.verify(shipmentApiService).handOverShipment(handover.capture());
         inOrder.verify(transactionManager).commit(transaction);
         assertThat(response).isEqualTo(HandoverResponse.handedOver(TRACKING_NUMBER, SHIPMENT_ID));
-        assertThat(signature.getValue().shipmentId()).isEqualTo(SHIPMENT_ID);
+        assertThat(signature.getValue().target()).isEqualTo(TARGET);
         assertThat(signature.getValue().signerName()).isEqualTo("Jan Kowalski");
         assertThat(signature.getValue().signature()).isEqualTo("<svg/>");
         assertThat(signature.getValue().signatureId()).isNotNull().isEqualTo(handover.getValue().signatureId());
@@ -109,7 +112,7 @@ class ShipmentHandoverServiceAdapterTest {
         adapter.handOver(PROCESS_ID, TRACKING_NUMBER, new RecipientConfirmation(null, null, null, null));
 
         verify(deliveryApiService).registerRecipientSignature(
-                new RecipientSignatureRequestDto(SHIPMENT_ID, null, null, null));
+                new RecipientSignatureDto(TARGET, null, null, null));
         verify(shipmentApiService).handOverShipment(new ShipmentHandoverRequestDto(TRACKING_NUMBER, null,
                 new HandoverReceiptDto(HandoverPlace.RECIPIENT, null, null)));
     }

@@ -3,7 +3,7 @@ package com.warehouse.platformadministration.configuration;
 import tools.jackson.databind.ObjectMapper;
 import com.warehouse.asyncjob.api.ReadModelRebuildApiService;
 import com.warehouse.auth.TenantSessionApiService;
-import com.warehouse.logisticsdelivery.api.DepartmentAssignmentApiService;
+import com.warehouse.logisticsassignment.api.DepartmentAssignmentApiService;
 import com.warehouse.platformadministration.application.port.primary.TenantAdminActionPort;
 import com.warehouse.platformadministration.application.port.primary.TenantAdminActionPortImpl;
 import com.warehouse.organisationstructure.department.api.DepartmentApiService;

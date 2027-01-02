@@ -56,12 +56,12 @@ class ShipmentLifecycleE2ETest extends AbstractE2ETest {
         final String shipmentId = create("NewDelivery").get("shipmentId").asString();
 
         final JsonNode delivery = Awaitility.await().atMost(Duration.ofSeconds(30)).until(
-                () -> manager.json(manager.get("/v2/deliveries/query?text=" + shipmentId)).get("items").path(0),
+                () -> manager.json(manager.get("/deliveries/query?text=" + shipmentId)).get("items").path(0),
                 item -> !item.isMissingNode());
 
         assertThat(delivery.get("target").get("id").asString()).isEqualTo(shipmentId);
         assertThat(delivery.get("status").asString()).isEqualTo("CREATED");
-        final JsonNode details = manager.json(manager.get("/v2/deliveries/"
+        final JsonNode details = manager.json(manager.get("/deliveries/"
                 + delivery.get("id").get("value").asString()));
         assertThat(details.get("steps").size()).isEqualTo(1);
     }

@@ -163,6 +163,20 @@ public class Delivery {
         this.status = DeliveryStatus.IN_PROGRESS;
     }
 
+    public void notifyAttemptFailed(final DeliveryAttemptResult result, final String comment,
+                                    final DeliveryStepContext context, final Instant requestedAt) {
+        if (hasHandled(requestedAt)) {
+            return;
+        }
+        if (isReturned()) {
+            addStep(DeliveryStep.failedAttempt(nextStepNumber(), locatedAt(DeliveryLocationType.RECIPIENT), result,
+                    comment, withAssignedCarrier(context)));
+        } else {
+            notifyAttemptFailed(result, comment, context);
+        }
+        this.requestTimes = this.requestTimes.withLifecycle(requestedAt);
+    }
+
     public void notifyDelivered(final SignatureId signatureId, final HandoverReceipt handoverReceipt,
                                 final DeliveryStepContext context, final Instant requestedAt) {
         if (this.status == DeliveryStatus.CLOSED || hasHandled(requestedAt)) {

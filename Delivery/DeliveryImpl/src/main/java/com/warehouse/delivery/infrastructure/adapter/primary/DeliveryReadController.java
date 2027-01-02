@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @AccessUserControl
 @RestController
-@RequestMapping("/v2/deliveries")
+@RequestMapping("/deliveries")
 public class DeliveryReadController {
 
     private final DeliveryPort deliveryPort;

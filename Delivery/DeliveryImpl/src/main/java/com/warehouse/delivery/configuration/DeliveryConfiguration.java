@@ -146,9 +146,8 @@ public class DeliveryConfiguration {
     }
 
     @Bean("delivery.deliveryHistoryPort")
-    public DeliveryHistoryPort deliveryHistoryPort(final DeliveryFinder deliveryFinder,
-                                                   final BaseRepository<DeliveryHistoryEntity> repository) {
-        return new DeliveryHistoryPortImpl(deliveryFinder, new DeliveryHistoryRepositoryImpl(repository,
+    public DeliveryHistoryPort deliveryHistoryPort(final BaseRepository<DeliveryHistoryEntity> repository) {
+        return new DeliveryHistoryPortImpl(new DeliveryHistoryRepositoryImpl(repository,
                 new DeliveryHistoryEntityMapper()));
     }
 

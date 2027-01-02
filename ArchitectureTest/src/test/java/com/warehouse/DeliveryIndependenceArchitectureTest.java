@@ -21,7 +21,7 @@ class DeliveryIndependenceArchitectureTest {
         noClasses().that().resideInAPackage(DELIVERY + "..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "com.warehouse.shipment..", "com.warehouse.pallet..", "com.warehouse.palletmanagement..",
-                        "com.warehouse.logistics..", "com.warehouse.logisticsdelivery..")
+                        "com.warehouse.logistics..", "com.warehouse.logisticsassignment..")
                 .check(DELIVERY_CLASSES);
     }
 

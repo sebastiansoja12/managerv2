@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.eventoutbox.integration.annotation.IntegrationEventTranslation;
 import com.warehouse.eventoutbox.integration.model.IntegrationEvent;
-import com.warehouse.shipment.api.event.ShipmentHandedOverIntegrationEvent;
 import com.warehouse.shipment.api.event.HandoverTokenRequestedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
@@ -97,8 +96,8 @@ public class ShipmentIntegrationEventTranslator {
     public List<IntegrationEvent> translate(final ShipmentHandedOver event) {
         return List.of(
                 new ShipmentStatusChangedIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot())),
-                new ShipmentHandedOverIntegrationEvent(event.shipmentId(), event.getSignatureId(),
-                        shipmentEventDataMapper.map(event.getHandoverReceipt()), event.getTimestamp()));
+                new ShipmentDeliveredIntegrationEvent(shipmentEventDataMapper.map(event.getSnapshot()),
+                        shipmentEventDataMapper.map(event.getHandoverReceipt())));
     }
 
     @IntegrationEventTranslation

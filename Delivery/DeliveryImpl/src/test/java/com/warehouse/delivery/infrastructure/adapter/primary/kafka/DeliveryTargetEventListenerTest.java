@@ -21,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.warehouse.commonassets.enumeration.HandoverPlace;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryMethod;
@@ -34,6 +35,7 @@ import com.warehouse.delivery.api.dto.DeliveryHandoverReceiptDto;
 import com.warehouse.delivery.api.dto.DeliveryRouteDto;
 import com.warehouse.delivery.api.dto.DeliveryTargetDto;
 import com.warehouse.delivery.api.event.DeliveryTargetAcceptedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetAttemptFailedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetCollectedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDeliveredIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDepartmentsChangedIntegrationEvent;
@@ -196,6 +198,22 @@ class DeliveryTargetEventListenerTest {
         assertThat(latest(PALLET).status()).isEqualTo(DeliveryStatus.CLOSED);
         assertThat(stored(SHIPMENT)).hasSize(2);
         assertThat(latest(SHIPMENT).currentDepartmentId()).isEqualTo(DESTINATION);
+    }
+
+    @Test
+    void shouldRecordFailedAttemptOnceFromRequest() {
+        createShipmentDelivery(DeliveryMethod.COURIER);
+        final DeliveryTargetAttemptFailedIntegrationEvent attempt = sent(
+                new DeliveryTargetAttemptFailedIntegrationEvent(SHIPMENT_DTO, DeliveryAttemptResult.REJECTED,
+                        "Damaged", PRECISE.plusSeconds(10)));
+
+        listener.handle(attempt);
+        listener.handle(attempt);
+
+        assertThat(latest(SHIPMENT).steps()).extracting(DeliveryStepSnapshot::status)
+                .containsExactly(DeliveryStepStatus.CREATED, DeliveryStepStatus.ATTEMPT_FAILED);
+        assertThat(latest(SHIPMENT).steps().getLast().attemptResult()).isEqualTo(DeliveryAttemptResult.REJECTED);
+        assertThat(latest(SHIPMENT).steps().getLast().comment()).isEqualTo("Damaged");
     }
 
     @Test

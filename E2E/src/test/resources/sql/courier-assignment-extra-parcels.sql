@@ -10,24 +10,17 @@ SELECT 930000 + n, 'Jan', 'Nadawca', '+48111222333', 'nadawca@manager.local', 'K
        'CM', 2.500, 'KG', CAST(gen_random_uuid() AS VARCHAR), 'E2E-COURIER-' || n, 'NOT_REQUIRED', 1
 FROM generate_series(31, 60) AS n;
 
-INSERT INTO delivery (id, shipment_id, target_type, target_id, delivery_type, created, delivery_status, status,
-                      origin_department_id, destination_department_id, current_department_id,
-                      current_department_since, delivery_method, signature_required, tenant_id)
-SELECT 'e2e-courier-delivery-' || n, 930000 + n, 'SHIPMENT', CAST(930000 + n AS VARCHAR), 'OUTBOUND',
-       now() - interval '1 day', 0, 'MODIFIED', 2, 1, 1,
+INSERT INTO deliveries (id, target_type, target_id, status, origin_department_id, origin_method,
+                        destination_department_id, destination_method, current_department_since, supplier_id,
+                        signature_required, created_at, version, tenant_id)
+SELECT 'e2e-courier-delivery-' || n, 'SHIPMENT', CAST(930000 + n AS VARCHAR), 'IN_PROGRESS', 2, 'DEPARTMENT', 1, 'COURIER',
        CASE WHEN n = 31 THEN now() - interval '20 hours'
             WHEN n BETWEEN 41 AND 46 THEN now() - interval '50 minutes' + (n - 41) * interval '1 minute'
             ELSE now() - interval '5 minutes' END,
-       'COURIER', false, 1
+       NULL, false, now() - interval '1 day', 0, 1
 FROM generate_series(31, 60) AS n;
 
-UPDATE delivery
-SET current_department_accepted_at = current_department_since
-WHERE id LIKE 'e2e-courier-delivery-%'
-  AND current_department_accepted_at IS NULL
-  AND current_department_id = destination_department_id;
-
-INSERT INTO delivery_step (id, delivery_id, step_number, attempted_at, outcome, delivery_status, department_id, comment)
-SELECT gen_random_uuid(), 'e2e-courier-delivery-' || n, 1, now() - interval '20 hours', 'IN_PROGRESS', 'DEPOT', 1,
-       'Accepted in department'
-FROM generate_series(31, 60) AS n;
+INSERT INTO delivery_steps (id, delivery_id, step_number, status, location_type, current_department_id, occurred_at)
+SELECT gen_random_uuid(), 'e2e-courier-delivery-' || n, 1, 'ACCEPTED', 'DEPARTMENT', 1, current_department_since
+FROM generate_series(31, 60) AS n
+         JOIN deliveries ON deliveries.id = 'e2e-courier-delivery-' || n;

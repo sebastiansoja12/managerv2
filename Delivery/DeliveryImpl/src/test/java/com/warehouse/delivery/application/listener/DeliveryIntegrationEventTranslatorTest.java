@@ -35,7 +35,6 @@ import com.warehouse.eventoutbox.integration.registry.IntegrationEventRegistry;
 import com.warehouse.eventoutbox.integration.registry.IntegrationEventTypeScanner;
 import com.warehouse.eventoutbox.publication.DomainEventTranslationBridge;
 import com.warehouse.eventoutbox.publication.IntegrationEventTranslationRegistry;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 class DeliveryIntegrationEventTranslatorTest {
@@ -73,19 +72,6 @@ class DeliveryIntegrationEventTranslatorTest {
         assertThat(payload.lastStep().status()).isEqualTo(DeliveryStepStatus.ATTEMPT_FAILED);
         assertThat(payload.lastStep().attemptResult()).isEqualTo(DeliveryAttemptResult.RECIPIENT_UNAVAILABLE);
         assertThat(payload.lastStep().supplierId()).isEqualTo(COURIER.supplierId());
-    }
-
-    @Test
-    void shouldKeepPalletRouteReadableForPalletService() {
-        final DeliveryChangedIntegrationEvent event =
-                publish(new DeliveryModified(palletDelivery().snapshot(), TIMESTAMP));
-
-        final JsonNode payload = JSON_MAPPER.valueToTree(event).get("payload");
-
-        assertThat(payload.get("targetType").asString()).isEqualTo("PALLET");
-        assertThat(payload.get("targetId").asString()).isEqualTo("PAL-1");
-        assertThat(payload.get("originDepartmentId").get("value").asLong()).isEqualTo(1L);
-        assertThat(payload.get("destinationDepartmentId").get("value").asLong()).isEqualTo(2L);
     }
 
     @Test

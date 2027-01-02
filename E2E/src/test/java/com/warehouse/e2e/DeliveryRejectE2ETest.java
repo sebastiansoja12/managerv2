@@ -165,22 +165,24 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
 
     @Test
     void shouldRecordFailedDeliveryAttemptByAuthenticatedTerminalUser() {
-        final List<Map<String, Object>> attempts = jdbcClient.sql("""
-                        SELECT outcome, delivery_status, failure_reason, department_id, user_id
-                        FROM delivery_step
-                        WHERE delivery_id = :deliveryId
-                          AND outcome = 'FAILED'
-                        """)
-                .param("deliveryId", REJECTED_DELIVERY_ID)
-                .query()
-                .listOfRows();
+        await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> {
+            final List<Map<String, Object>> attempts = jdbcClient.sql("""
+                            SELECT attempt_result, comment, current_department_id, user_id
+                            FROM delivery_steps
+                            WHERE delivery_id = :deliveryId
+                              AND status = 'ATTEMPT_FAILED'
+                            """)
+                    .param("deliveryId", REJECTED_DELIVERY_ID)
+                    .query()
+                    .listOfRows();
 
-        assertThat(attempts).hasSize(1);
-        final Map<String, Object> attempt = attempts.getFirst();
-        assertThat(attempt.get("delivery_status")).isEqualTo("REJECTED");
-        assertThat(attempt.get("failure_reason")).isEqualTo(REJECT_REASON);
-        assertThat(((Number) attempt.get("department_id")).longValue()).isEqualTo(DEPARTMENT_ID.value());
-        assertThat(((Number) attempt.get("user_id")).longValue()).isEqualTo(TERMINAL_USER_ID.value());
+            assertThat(attempts).hasSize(1);
+            final Map<String, Object> attempt = attempts.getFirst();
+            assertThat(attempt.get("attempt_result")).isEqualTo("REJECTED");
+            assertThat(attempt.get("comment")).isEqualTo(REJECT_REASON);
+            assertThat(((Number) attempt.get("current_department_id")).longValue()).isEqualTo(DEPARTMENT_ID.value());
+            assertThat(((Number) attempt.get("user_id")).longValue()).isEqualTo(TERMINAL_USER_ID.value());
+        });
     }
 
     @Test
@@ -209,12 +211,12 @@ class DeliveryRejectE2ETest extends AbstractE2ETest {
 
         await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> {
             final List<Map<String, Object>> deliveries = jdbcClient.sql("""
-                            SELECT delivery_type, status, destination_department_id
-                            FROM delivery
+                            SELECT status, destination_department_id
+                            FROM deliveries
                             WHERE target_type = 'SHIPMENT'
-                              AND shipment_id = :shipmentId
+                              AND target_id = :targetId
                             """)
-                    .param("shipmentId", returnShipmentId.getValue())
+                    .param("targetId", returnShipmentId.getValue().toString())
                     .query()
                     .listOfRows();
 

@@ -20,6 +20,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.warehouse.commonassets.enumeration.delivery.DeliveryAttemptResult;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryCancelReason;
+import com.warehouse.commonassets.enumeration.delivery.DeliveryDerivationType;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryLocationType;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStatus;
 import com.warehouse.commonassets.enumeration.delivery.DeliveryStepStatus;
@@ -227,6 +228,34 @@ class DeliveryTest {
         assertThat(delivery.snapshot().currentDepartmentId()).isEqualTo(DESTINATION);
         assertThat(delivery.snapshot().acceptedAt()).isEqualTo(OCCURRED_AT.plusHours(1));
         assertThat(delivery.snapshot().steps()).hasSize(3);
+    }
+
+    @Test
+    void shouldRecordRequestedFailedAttemptOnce() {
+        final Delivery delivery = shipmentDelivery();
+        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
+        delivery.assignCourier(COURIER);
+        delivery.notifySentOut(BY_COURIER, at(2));
+
+        delivery.notifyAttemptFailed(DeliveryAttemptResult.REJECTED, "Damaged", BY_COURIER, at(3));
+        delivery.notifyAttemptFailed(DeliveryAttemptResult.REJECTED, "Damaged", BY_COURIER, at(3));
+
+        assertThat(delivery.snapshot().steps()).extracting(DeliveryStepSnapshot::status).containsExactly(
+                DeliveryStepStatus.CREATED, DeliveryStepStatus.ACCEPTED, DeliveryStepStatus.OUT_FOR_DELIVERY,
+                DeliveryStepStatus.ATTEMPT_FAILED);
+        assertThat(delivery.snapshot().steps().getLast().comment()).isEqualTo("Damaged");
+    }
+
+    @Test
+    void shouldRecordRejectedAttemptReportedAfterReturnStarted() {
+        final Delivery delivery = shipmentDelivery();
+        delivery.notifyAcceptedAtDepartment(DESTINATION, BY_DEPARTMENT, at(1));
+        delivery.notifyDerived(DeliveryDerivationType.RETURN);
+
+        delivery.notifyAttemptFailed(DeliveryAttemptResult.REJECTED, null, BY_COURIER, at(2));
+
+        assertThat(delivery.snapshot().status()).isEqualTo(DeliveryStatus.CANCELED);
+        assertThat(delivery.snapshot().steps().getLast().status()).isEqualTo(DeliveryStepStatus.ATTEMPT_FAILED);
     }
 
     @Test

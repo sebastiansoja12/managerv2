@@ -1,6 +1,7 @@
 package com.warehouse.delivery.infrastructure.adapter.primary.kafka;
 
 import com.warehouse.delivery.api.event.DeliveryTargetAcceptedIntegrationEvent;
+import com.warehouse.delivery.api.event.DeliveryTargetAttemptFailedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetCollectedIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDeliveredIntegrationEvent;
 import com.warehouse.delivery.api.event.DeliveryTargetDepartmentsChangedIntegrationEvent;
@@ -72,6 +73,12 @@ public class DeliveryTargetEventListener {
     public void handle(final DeliveryTargetSentOutIntegrationEvent event) {
         this.deliveryPort.notifySentOut(this.mapper.map(event.target()), this.mapper.mapContext(event),
                 event.reportedAt());
+    }
+
+    @IntegrationEventListener(group = GROUP)
+    public void handle(final DeliveryTargetAttemptFailedIntegrationEvent event) {
+        this.deliveryPort.notifyAttemptFailed(this.mapper.map(event.target()), event.result(), event.comment(),
+                this.mapper.mapContext(event), event.reportedAt());
     }
 
     @IntegrationEventListener(group = GROUP)

@@ -60,6 +60,7 @@ import com.warehouse.shipment.domain.vo.conf.TrackingNumberPrefixMode;
 import com.warehouse.shipment.domain.vo.conf.TrackingNumberRule;
 import com.warehouse.shipment.domain.vo.conf.TrackingNumberSource;
 import com.warehouse.shipment.domain.enumeration.ShipmentSource;
+import com.warehouse.shipment.domain.event.ShipmentRejected;
 import com.warehouse.shipment.infrastructure.adapter.secondary.exception.ShipmentNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -1213,10 +1214,10 @@ class ShipmentPortImplTest {
         final ShipmentHandedOver event = publishedEvent(ShipmentHandedOver.class);
         assertEquals(new SignatureId(55L), event.getSignatureId());
         assertEquals(NEIGHBOUR_RECEIPT, event.getHandoverReceipt());
-        assertEquals(ShipmentStatus.HANDOVER, shipment.getShipmentStatus());
-        assertEquals(ShipmentStatus.HANDOVER, result.snapshot().shipmentStatus());
+        assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus());
+        assertEquals(ShipmentStatus.DELIVERY, result.snapshot().shipmentStatus());
         assertEquals(ShipmentStatus.SENT, event.getPreviousSnapshot().orElseThrow().shipmentStatus());
-        assertEquals(ShipmentStatus.HANDOVER, event.getSnapshot().shipmentStatus());
+        assertEquals(ShipmentStatus.DELIVERY, event.getSnapshot().shipmentStatus());
         final InOrder inOrder = inOrder(this.shipmentRepository, this.domainEventPublisher);
         inOrder.verify(this.shipmentRepository).createOrUpdate(shipment);
         inOrder.verify(this.domainEventPublisher).publish(event);
@@ -1232,7 +1233,7 @@ class ShipmentPortImplTest {
 
         final ShipmentResult result = this.shipmentPort.handOverShipment(new ShipmentHandoverCommand(trackingNumber, null, RECIPIENT_RECEIPT));
 
-        assertEquals(ShipmentStatus.HANDOVER, result.snapshot().shipmentStatus());
+        assertEquals(ShipmentStatus.DELIVERY, result.snapshot().shipmentStatus());
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verify(this.domainEventPublisher, never()).publish(any(DomainEvent.class));
     }
@@ -1467,14 +1468,19 @@ class ShipmentPortImplTest {
         final Shipment shipment = sourceShipment(ShipmentStatus.OUT_FOR_DELIVERY, ShipmentType.PARENT, null);
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
 
-        final ShipmentRejectionResult result = this.shipmentPort.rejectShipment(shipmentId());
+        final ShipmentRejectionResult result = this.shipmentPort.rejectShipment(shipmentId(), "Damaged");
 
         assertEquals(ShipmentStatus.RETURN, shipment.getShipmentStatus());
         assertEquals(shipment.getShipmentRelatedId(), result.newShipmentId());
         assertEquals(shipmentId(), result.shipmentId());
         verify(this.shipmentRepository).createOrUpdate(shipment);
-        assertEquals(shipment.getShipmentRelatedId(),
-                publishedEvent(ShipmentReturned.class).getSnapshot().shipmentRelatedId());
+        final ShipmentRejected rejected = publishedEvent(ShipmentRejected.class);
+        final ShipmentReturned returned = publishedEvent(ShipmentReturned.class);
+        assertEquals("Damaged", rejected.getRejectReason());
+        assertEquals(shipment.getShipmentRelatedId(), returned.getSnapshot().shipmentRelatedId());
+        final InOrder inOrder = inOrder(this.domainEventPublisher);
+        inOrder.verify(this.domainEventPublisher).publish(rejected);
+        inOrder.verify(this.domainEventPublisher).publish(returned);
     }
 
     @Test
@@ -1484,7 +1490,7 @@ class ShipmentPortImplTest {
         when(this.shipmentRepository.findTrackingNumbers(any())).thenAnswer(invocation ->
                 Map.of(shipment.getShipmentRelatedId(), new TrackingNumber("FTM-RETURN-99")));
 
-        final ShipmentRejectionResult result = this.shipmentPort.rejectShipment(shipmentId());
+        final ShipmentRejectionResult result = this.shipmentPort.rejectShipment(shipmentId(), "Damaged");
 
         assertEquals(new TrackingNumber("FTM-RETURN-99"), result.newTrackingNumber());
     }
@@ -1494,7 +1500,7 @@ class ShipmentPortImplTest {
         final Shipment shipment = sourceShipment(ShipmentStatus.DELIVERY, ShipmentType.PARENT, null);
         when(this.shipmentRepository.findById(shipmentId())).thenReturn(shipment);
 
-        assertThrows(ShipmentModificationException.class, () -> this.shipmentPort.rejectShipment(shipmentId()));
+        assertThrows(ShipmentModificationException.class, () -> this.shipmentPort.rejectShipment(shipmentId(), "Damaged"));
 
         verify(this.shipmentRepository, never()).createOrUpdate(any());
         verify(this.domainEventPublisher, never()).publish(any());

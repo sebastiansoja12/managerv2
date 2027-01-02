@@ -174,11 +174,11 @@ class HandoverPlaceE2ETest extends AbstractE2ETest {
     private void assertDeliveredAt(final TrackingNumber trackingNumber, final List<String> handoverReceipt) {
         await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> assertThat(jdbcClient.sql("""
                         SELECT step.handover_place, step.handover_received_by, step.handover_note
-                        FROM delivery_step step
-                        JOIN delivery ON delivery.id = step.delivery_id
-                        JOIN shipment ON shipment.shipment_id = delivery.shipment_id
+                        FROM delivery_steps step
+                        JOIN deliveries ON deliveries.id = step.delivery_id
+                        JOIN shipment ON CAST(shipment.shipment_id AS VARCHAR) = deliveries.target_id
                         WHERE shipment.tracking_number = :trackingNumber
-                          AND step.delivery_status = 'DELIVERED'
+                          AND step.status = 'DELIVERED'
                         """)
                 .param("trackingNumber", trackingNumber.value())
                 .query((row, rowNumber) -> Arrays.asList(row.getString("handover_place"),

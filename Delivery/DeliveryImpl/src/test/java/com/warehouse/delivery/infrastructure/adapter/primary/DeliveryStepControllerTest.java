@@ -118,7 +118,7 @@ class DeliveryStepControllerTest {
 
     @Test
     void shouldRejectStepNumberInsteadOfIdentifier() throws Exception {
-        mockMvc.perform(put("/v2/deliveries/{id}/steps/2/comments", stored(failedDelivery()).deliveryId().getId())
+        mockMvc.perform(put("/deliveries/{id}/steps/2/comments", stored(failedDelivery()).deliveryId().getId())
                         .contentType(MediaType.APPLICATION_JSON).content(COMMENT))
                 .andExpect(status().isBadRequest());
     }
@@ -147,7 +147,7 @@ class DeliveryStepControllerTest {
 
     private void send(final Delivery delivery, final DeliveryStepId stepId, final String part, final String body,
                       final int expectedStatus) throws Exception {
-        mockMvc.perform(put("/v2/deliveries/" + delivery.deliveryId().getId() + "/steps/" + stepId.value()
+        mockMvc.perform(put("/deliveries/" + delivery.deliveryId().getId() + "/steps/" + stepId.value()
                         + "/" + part)
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().is(expectedStatus));

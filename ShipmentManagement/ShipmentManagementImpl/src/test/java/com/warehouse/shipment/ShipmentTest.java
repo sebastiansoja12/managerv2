@@ -353,18 +353,18 @@ class ShipmentTest {
 
         shipment.handOver();
 
-        assertEquals(ShipmentStatus.HANDOVER, shipment.getShipmentStatus());
+        assertTrue(shipment.isFullyDelivered());
     }
 
     @Test
-    void shouldKeepHandoverStatusWhenShipmentIsHandedOverAgain() {
+    void shouldStayDeliveredWhenShipmentIsHandedOverAgain() {
         final Shipment shipment = shipment(null);
         shipment.notifyShipmentSent();
         shipment.handOver();
 
         shipment.handOver();
 
-        assertEquals(ShipmentStatus.HANDOVER, shipment.getShipmentStatus());
+        assertTrue(shipment.isFullyDelivered());
     }
 
     @Test
@@ -430,7 +430,7 @@ class ShipmentTest {
 
         shipment.handOver();
 
-        assertEquals(ShipmentStatus.HANDOVER, shipment.getShipmentStatus());
+        assertTrue(shipment.isFullyDelivered());
     }
 
     @Test
@@ -439,60 +439,6 @@ class ShipmentTest {
         shipment.markAsLost();
 
         assertThrows(ShipmentModificationException.class, shipment::handOver);
-    }
-
-    @Test
-    void shouldDeliverShipmentWhenShipmentWasHandedOver() {
-        final Shipment shipment = shipment(null);
-        shipment.notifyShipmentSent();
-        shipment.handOver();
-
-        shipment.markAsDelivered();
-
-        assertEquals(ShipmentStatus.DELIVERY, shipment.getShipmentStatus());
-    }
-
-    @Test
-    void shouldMarkShipmentAsUndeliverableWhenShipmentWasHandedOver() {
-        final Shipment shipment = shipment(null);
-        shipment.notifyShipmentSent();
-        shipment.handOver();
-
-        shipment.markAsUndeliverable();
-
-        assertEquals(ShipmentStatus.UNDELIVERABLE, shipment.getShipmentStatus());
-    }
-
-    @Test
-    void shouldReturnShipmentAfterIncidentWhenShipmentWasHandedOver() {
-        final Shipment shipment = shipment(null);
-        shipment.notifyShipmentSent();
-        shipment.handOver();
-
-        shipment.returnAfterIncident(new ShipmentId(99L));
-
-        assertEquals(ShipmentStatus.RETURN, shipment.getShipmentStatus());
-    }
-
-    @Test
-    void shouldCancelShipmentAfterIncidentWhenShipmentWasHandedOver() {
-        final Shipment shipment = shipment(null);
-        shipment.notifyShipmentSent();
-        shipment.handOver();
-
-        shipment.cancelAfterIncident(LocalDateTime.now());
-
-        assertEquals(ShipmentStatus.CANCELED, shipment.getShipmentStatus());
-    }
-
-    @Test
-    void shouldRejectCancellationByPolicyWhenShipmentWasHandedOver() {
-        final Shipment shipment = shipment(null);
-        shipment.notifyShipmentSent();
-        shipment.handOver();
-
-        assertThrows(ShipmentModificationException.class,
-                () -> shipment.cancel(workflowSettings(60), LocalDateTime.now()));
     }
 
     @Test

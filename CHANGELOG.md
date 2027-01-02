@@ -29,10 +29,15 @@
 - Gitleaks scanning, a local secrets generator and container log rotation.
 - E-mail to the sender about a failed delivery attempt reported on the terminal, a damaged shipment, an invalid address, a lost shipment and a started return, controlled by the tenant setting `notifySenderOnException` (FFT-143).
 - E2E suites for authentication, billing, shipment lifecycle, endpoint security, role matrix, tenant isolation, device activation, delivery return, missed delivery and warehouse access.
-- `DeliveryApi` operations of the new delivery module for callers that need an immediate answer: latest and active delivery, recipient signature, delivery management and read model rebuild, with consumer adapters that are not connected yet (FFT-383).
-- `DeliveryApi` operations of the new delivery module for automatic courier assignment, courier work and department workload; LogisticsOrchestrator reaches deliveries through three ports and still uses the old deliveries, the adapters to the new module are not connected yet (FFT-384).
+- `DeliveryApi` operations of the new delivery module for callers that need an immediate answer: latest and active delivery, recipient signature, delivery management and read model rebuild (FFT-383).
+- `DeliveryApi` operations of the new delivery module for automatic courier assignment, courier work and department workload; LogisticsOrchestrator reaches deliveries through three ports (FFT-384).
 
 ### Changed
+- Deliveries of shipments and pallets are handled by the new delivery module only: terminal processes, courier assignment, courier work, department workload, MCP tools and the read model rebuild use `DeliveryApi`; earlier deliveries are not migrated (FFT-386).
+- The REST addresses of the new delivery module moved from `/v2/deliveries` to `/deliveries` (FFT-386).
+- The `logisticsdelivery` package, left with courier assignment, courier work and department workload, is now `logisticsassignment` (FFT-386).
+- A handed over shipment gets the `DELIVERY` status at once, without waiting for the delivery module (FFT-386).
+- Failed delivery attempts and rejections are reported to the new delivery module (FFT-386).
 - A rejection from the terminal is logged in ProcessHub once, as the call to ShipmentManagement; the call between LogisticsOrchestrator and DeliveryOperation is no longer logged separately (FFT-393).
 - The route of a returned or redirected shipment is taken over from the source delivery by the delivery module; ShipmentManagement no longer reads it from the shipment read model, so such a shipment gets a temporary tracking number when the prefix is the destination department code (FFT-393).
 - MCP configuration tools say which tenant settings are stored but have no effect yet (FFT-151).
@@ -64,6 +69,8 @@
 - A shipment rejected by the recipient is returned instead of redirected, and its return shipment no longer points back to it (FFT-393).
 
 ### Removed
+- Old delivery code and REST addresses in LogisticsOrchestrator, except `/deliveries/courier-work` and `/deliveries/department-loads`, and the `logistics.delivery.attempt-limit` property; the database tables stay (FFT-386).
+- Pallet route update from delivery events in PalletHandlingManager and delivery details sent to the shipment read model (FFT-386).
 - Changing the shipment type (`PUT .../shipment-type`), which split a shipment into a parent and a child, is no longer available (FFT-393).
 - REST endpoints for setting any shipment status and for shipment delivery updates, together with the status change strategies; the status changes only through the business operations (FFT-377).
 - Default secrets from the configuration.

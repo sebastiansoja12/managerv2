@@ -23,7 +23,7 @@ import com.warehouse.delivery.infrastructure.adapter.primary.mapper.DeliveryApiR
 
 @AccessUserControl
 @RestController
-@RequestMapping("/v2/deliveries/{deliveryId}/steps/{stepId}")
+@RequestMapping("/deliveries/{deliveryId}/steps/{stepId}")
 public class DeliveryStepController {
 
     private final DeliveryPort deliveryPort;

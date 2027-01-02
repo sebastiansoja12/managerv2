@@ -35,7 +35,6 @@ import com.warehouse.commonassets.identificator.TenantId;
 import com.warehouse.commonassets.identificator.UserId;
 import com.warehouse.commonassets.repository.TenantContextProvider;
 import com.warehouse.commonassets.repository.TenantDetails;
-import com.warehouse.shipment.api.event.ShipmentHandedOverIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCanceledIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentChangedIntegrationEvent;
 import com.warehouse.shipment.api.event.ShipmentCreatedIntegrationEvent;
@@ -199,19 +198,13 @@ class ShipmentIntegrationEventTranslatorTest {
     }
 
     @Test
-    void shouldPublishStatusChangedAndHandedOverWithSignatureIdWhenShipmentIsHandedOver() {
-        final Instant handedOverAt = Instant.parse("2026-12-14T10:00:00Z");
-
+    void shouldPublishStatusChangedAndDeliveredWithReceiptWhenShipmentIsHandedOver() {
         this.bridge.onDomainEvent(new ShipmentHandedOver(this.shipment.snapshot(), this.shipment.snapshot(),
-                new SignatureId(55L), new HandoverReceipt(HandoverPlace.SAFE_PLACE, null, "za furtką"), handedOverAt));
+                new SignatureId(55L), new HandoverReceipt(HandoverPlace.SAFE_PLACE, null, "za furtką"), Instant.now()));
 
-        assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentHandedOverIntegrationEvent.class);
-        final ShipmentHandedOverIntegrationEvent event =
-                (ShipmentHandedOverIntegrationEvent) this.published.get(1);
-        assertEquals(this.shipment.getShipmentId(), event.shipmentId());
-        assertEquals(new SignatureId(55L), event.signatureId());
-        assertEquals(new HandoverReceiptData(HandoverPlace.SAFE_PLACE, null, "za furtką"), event.handoverReceipt());
-        assertEquals(handedOverAt, event.handedOverAt());
+        assertPublished(ShipmentStatusChangedIntegrationEvent.class, ShipmentDeliveredIntegrationEvent.class);
+        assertEquals(new HandoverReceiptData(HandoverPlace.SAFE_PLACE, null, "za furtką"),
+                ((ShipmentDeliveredIntegrationEvent) this.published.get(1)).handoverReceipt());
     }
 
     @Test
